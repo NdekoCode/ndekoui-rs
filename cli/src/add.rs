@@ -35,7 +35,7 @@ pub struct AddArgs {
 
 pub fn run(arguments: &AddArgs) -> Result<(), String> {
     let project = Project::open(&arguments.project)?;
-    let registry = Registry::local(&arguments.registry.registry)?;
+    let registry = Registry::open(&arguments.registry.registry)?;
     let items = registry.items_with_needs(project.flavour, &arguments.items)?;
     for item in &items {
         check_supported(item)?;

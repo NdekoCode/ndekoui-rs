@@ -1,25 +1,41 @@
 //! The registry: one folder per flavour, each with a JSON file per item and
-//! an `index.json`, as `cargo xtask build-registry` writes them.
+//! an `index.json`, as `cargo xtask build-registry` writes them. It is read
+//! from an address that serves those files, or from a folder on this machine.
 
 use std::collections::BTreeSet;
 use std::fs;
+use std::io::ErrorKind;
+use std::net::IpAddr;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
+use ureq::Agent;
+use ureq::http::Uri;
 
 use crate::flavour::Flavour;
 
 /// Where the public registry serves the items of each flavour. An item names
-/// the items it needs by this address, and a registry folder on this machine
-/// serves them from its own flavour folder.
-const ITEM_ADDRESS: &str = "https://ui.ndekocode.dev/r/rs/";
+/// the items it needs by this address, and any registry serves them from its
+/// own flavour folder.
+pub const PUBLIC_ADDRESS: &str = "https://ui.ndekocode.dev/r/rs/";
+const SECURE_SCHEME: &str = "https://";
+const PLAIN_SCHEME: &str = "http://";
 const RESERVED_NAME: &str = "index";
 const INDEX: &str = "index.json";
+const TIMEOUT: Duration = Duration::from_secs(30);
+const USER_AGENT: &str = concat!("cargo-ndekoui/", env!("CARGO_PKG_VERSION"));
 
-/// A registry read from a folder on this machine.
 pub struct Registry {
-    root: PathBuf,
+    source: Source,
+}
+
+enum Source {
+    /// A folder on this machine, such as `dist/r/rs` in ndekoui-rs.
+    Folder(PathBuf),
+    /// An address that serves the same files, ending with `/`.
+    Address { base: String, agent: Agent },
 }
 
 /// The items of one flavour, in the registry's order.
@@ -54,24 +70,92 @@ pub struct ItemFile {
 }
 
 impl Registry {
-    pub fn local(root: &Path) -> Result<Self, String> {
+    /// An address when `location` starts with `https://` or `http://`, and a
+    /// folder otherwise.
+    pub fn open(location: &str) -> Result<Self, String> {
+        let is_secure = location.starts_with(SECURE_SCHEME);
+        let is_plain = location.starts_with(PLAIN_SCHEME);
+        let is_address = is_secure || is_plain;
+        if is_address {
+            return Self::remote(location);
+        }
+        Self::local(Path::new(location))
+    }
+
+    fn local(root: &Path) -> Result<Self, String> {
         let is_folder = root.is_dir();
         if !is_folder {
             return Err(format!("No registry folder at {}", root.display()));
         }
-        let root = root.to_path_buf();
-        Ok(Self { root })
+        let source = Source::Folder(root.to_path_buf());
+        Ok(Self { source })
     }
 
-    pub fn root(&self) -> &Path {
-        &self.root
+    /// The SHA-256 of each file only proves what the registry sent, so the
+    /// registry itself is read over https. Plain http is for a registry served
+    /// on this machine, such as a copy being checked.
+    fn remote(address: &str) -> Result<Self, String> {
+        let has_extras = address.contains(['?', '#']);
+        if has_extras {
+            return Err(format!(
+                "{address} is not a registry address: it has a `?` or `#` part"
+            ));
+        }
+        let uri: Uri = address
+            .parse()
+            .map_err(|error| format!("{address} is not a registry address: {error}"))?;
+        let Some(host) = uri.host() else {
+            return Err(format!(
+                "{address} is not a registry address: it names no host"
+            ));
+        };
+        let is_secure = address.starts_with(SECURE_SCHEME);
+        let is_on_this_machine = is_loopback(host);
+        let is_allowed = is_secure || is_on_this_machine;
+        if !is_allowed {
+            return Err(format!(
+                "{address} uses http. A registry is read over https, or over http from this machine only (localhost, 127.0.0.1 or [::1])."
+            ));
+        }
+
+        let mut base = address.to_string();
+        let ends_with_slash = base.ends_with('/');
+        if !ends_with_slash {
+            base.push('/');
+        }
+
+        let mut config = Agent::config_builder();
+        config = config.timeout_global(Some(TIMEOUT));
+        config = config.user_agent(USER_AGENT);
+        config = config.https_only(is_secure);
+        if is_on_this_machine {
+            config = config.proxy(None);
+        }
+        let settings = config.build();
+        let agent = Agent::new_with_config(settings);
+        let source = Source::Address { base, agent };
+        Ok(Self { source })
+    }
+
+    /// The folder or the address, as the messages show it.
+    pub fn location(&self) -> String {
+        match &self.source {
+            Source::Folder(root) => root.display().to_string(),
+            Source::Address { base, .. } => base.clone(),
+        }
     }
 
     pub fn index(&self, flavour: Flavour) -> Result<Index, String> {
-        let folder = self.root.join(flavour.name());
-        let path = folder.join(INDEX);
-        let index: Index = read_json(&path)?;
-        check_flavour(&path, &index.flavour, flavour)?;
+        let relative = format!("{}/{INDEX}", flavour.name());
+        let place = self.place(&relative);
+        let Some(text) = self.read(&relative)? else {
+            return Err(format!(
+                "The registry has no {} index: {place} is missing",
+                flavour.title()
+            ));
+        };
+        let index: Index = parse_json(&place, &text)?;
+        check_flavour(&place, &index.flavour, flavour)?;
         Ok(index)
     }
 
@@ -111,29 +195,89 @@ impl Registry {
     }
 
     fn item(&self, flavour: Flavour, name: &str) -> Result<Item, String> {
-        let folder = self.root.join(flavour.name());
-        let file_name = format!("{name}.json");
-        let path = folder.join(file_name);
-        let is_listed = path.is_file();
-        if !is_listed {
+        let relative = format!("{}/{name}.json", flavour.name());
+        let place = self.place(&relative);
+        let Some(text) = self.read(&relative)? else {
             return Err(format!(
-                "The {} registry has no item named `{name}`: {} is missing. `cargo ndekoui list` shows the names.",
-                flavour.title(),
-                path.display()
+                "The {} registry has no item named `{name}`: {place} is missing. `cargo ndekoui list` shows the names.",
+                flavour.title()
             ));
-        }
-        let item: Item = read_json(&path)?;
-        check_flavour(&path, &item.flavour, flavour)?;
+        };
+        let item: Item = parse_json(&place, &text)?;
+        check_flavour(&place, &item.flavour, flavour)?;
         let is_named = item.name == name;
         if !is_named {
-            return Err(format!(
-                "{} holds `{}`, not `{name}`",
-                path.display(),
-                item.name
-            ));
+            return Err(format!("{place} holds `{}`, not `{name}`", item.name));
         }
         Ok(item)
     }
+
+    /// The file or address of a registry file, as the messages show it.
+    fn place(&self, relative: &str) -> String {
+        match &self.source {
+            Source::Folder(root) => {
+                let path = root.join(relative);
+                path.display().to_string()
+            }
+            Source::Address { base, .. } => format!("{base}{relative}"),
+        }
+    }
+
+    /// The text of a registry file, or `None` when the registry has no such
+    /// file. `relative` is built from a flavour and a checked name.
+    fn read(&self, relative: &str) -> Result<Option<String>, String> {
+        match &self.source {
+            Source::Folder(root) => {
+                let path = root.join(relative);
+                read_file(&path)
+            }
+            Source::Address { base, agent } => {
+                let address = format!("{base}{relative}");
+                read_address(agent, &address)
+            }
+        }
+    }
+}
+
+fn read_file(path: &Path) -> Result<Option<String>, String> {
+    match fs::read_to_string(path) {
+        Ok(text) => Ok(Some(text)),
+        Err(error) if error.kind() == ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(format!("Cannot read {}: {error}", path.display())),
+    }
+}
+
+/// A body is read up to ureq's limit of 10 MB.
+fn read_address(agent: &Agent, address: &str) -> Result<Option<String>, String> {
+    let answer = agent.get(address).call();
+    let mut response = match answer {
+        Ok(response) => response,
+        Err(ureq::Error::StatusCode(404)) => return Ok(None),
+        Err(ureq::Error::StatusCode(status)) => {
+            return Err(format!("{address} answered with the HTTP status {status}"));
+        }
+        Err(error) => return Err(format!("Cannot read {address}: {error}")),
+    };
+    let body = response.body_mut();
+    let text = body
+        .read_to_string()
+        .map_err(|error| format!("Cannot read {address}: {error}"))?;
+    Ok(Some(text))
+}
+
+/// `localhost`, or an address of the loopback interface, which the URI gives
+/// in brackets for IPv6.
+fn is_loopback(host: &str) -> bool {
+    let is_localhost = host.eq_ignore_ascii_case("localhost");
+    if is_localhost {
+        return true;
+    }
+    let opened = host.trim_start_matches('[');
+    let bare = opened.trim_end_matches(']');
+    let Ok(ip) = bare.parse::<IpAddr>() else {
+        return false;
+    };
+    ip.is_loopback()
 }
 
 /// An item name becomes a file name in the registry, so it keeps to lowercase
@@ -166,7 +310,7 @@ fn is_name_character(character: char) -> bool {
 /// The item that an address of the same flavour points to:
 /// `https://ui.ndekocode.dev/r/rs/leptos/theme.json` is `theme` for Leptos.
 fn needed_name(flavour: Flavour, owner: &str, address: &str) -> Result<String, String> {
-    let prefix = format!("{ITEM_ADDRESS}{}/", flavour.name());
+    let prefix = format!("{PUBLIC_ADDRESS}{}/", flavour.name());
     let file = address.strip_prefix(prefix.as_str());
     let name = file.and_then(|file| file.strip_suffix(".json"));
     let Some(name) = name else {
@@ -179,21 +323,18 @@ fn needed_name(flavour: Flavour, owner: &str, address: &str) -> Result<String, S
     Ok(name.to_string())
 }
 
-fn read_json<T: DeserializeOwned>(path: &Path) -> Result<T, String> {
-    let shown = path.display();
-    let text = fs::read_to_string(path).map_err(|error| format!("Cannot read {shown}: {error}"))?;
-    serde_json::from_str(&text).map_err(|error| format!("{shown} is not a registry file: {error}"))
+fn parse_json<T: DeserializeOwned>(place: &str, text: &str) -> Result<T, String> {
+    serde_json::from_str(text).map_err(|error| format!("{place} is not a registry file: {error}"))
 }
 
 /// A file found in a flavour's folder must say it belongs to that flavour.
-fn check_flavour(path: &Path, written: &str, flavour: Flavour) -> Result<(), String> {
+fn check_flavour(place: &str, written: &str, flavour: Flavour) -> Result<(), String> {
     let is_same = written == flavour.name();
     if is_same {
         return Ok(());
     }
     Err(format!(
-        "{} belongs to the {written} flavour, not to {}",
-        path.display(),
+        "{place} belongs to the {written} flavour, not to {}",
         flavour.name()
     ))
 }

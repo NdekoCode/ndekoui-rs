@@ -38,9 +38,9 @@ enum Command {
 
 #[derive(Args)]
 pub struct RegistryOptions {
-    /// Registry folder, with one folder per flavour (`dist/r/rs` in ndekoui-rs)
-    #[arg(long, value_name = "PATH")]
-    pub registry: PathBuf,
+    /// Registry to read: its address, or a folder with one folder per flavour (`dist/r/rs` in ndekoui-rs)
+    #[arg(long, value_name = "ADDRESS|PATH", default_value = registry::PUBLIC_ADDRESS)]
+    pub registry: String,
 }
 
 #[derive(Args)]
