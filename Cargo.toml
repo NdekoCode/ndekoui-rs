@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "xtask"]
+members = ["crates/core", "crates/leptos", "xtask"]
 
 [workspace.package]
 version = "0.1.0"
@@ -14,6 +14,7 @@ publish = false
 [workspace.dependencies]
 base64 = "0.23"
 flate2 = "1"
+leptos = { version = "0.8.23", default-features = false }
 # preserve_order keeps ndekoui's token order in the generated theme presets.
 serde_json = { version = "1", features = ["preserve_order"] }
 sha2 = "0.11"
