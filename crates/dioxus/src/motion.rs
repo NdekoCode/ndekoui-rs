@@ -4,13 +4,14 @@
 //! `Presence` part, which plays a presence on an element or on the rows of a
 //! keyed list, popped out of the flow or not, the measure of an element's
 //! size as it changes, the indicator that travels between the choices of a
-//! group, and the reduced motion preference, as ndekoui's
-//! `usePrefersReducedMotion` gives it.
+//! group, the slide of children to their new places, and the reduced motion
+//! preference, as ndekoui's `usePrefersReducedMotion` gives it.
 
 mod pop;
 mod presence;
 mod presence_list;
 mod size;
+mod slide;
 mod travel;
 
 use dioxus::core::spawn_forever;
@@ -26,6 +27,7 @@ pub use presence_list::{
     PresenceItem, PresenceList, use_entering_presence_list, use_presence_list, use_swap,
 };
 pub use size::{MeasuredElement, use_measured_size};
+pub use slide::{LayoutSlide, use_layout_slide};
 pub use travel::{Travel, TravelGroup, use_travel, use_travel_group};
 
 /// Sends the system's reduced motion setting, then sends it again each time
