@@ -25,6 +25,9 @@ pub enum PresenceMode {
 #[derive(Clone, Debug, PartialEq)]
 pub struct PresenceListEntry<K, T> {
     pub key: K,
+    /// The row's number in its list, kept while the row is drawn, so a
+    /// flavour can find its element in the page.
+    pub id: u64,
     /// The item the row draws: the latest while its key is in the list, the
     /// last one while it leaves.
     pub item: T,
@@ -45,6 +48,8 @@ pub struct PresenceListEntry<K, T> {
 #[derive(Clone, Debug, PartialEq)]
 pub struct PresenceListState<K, T> {
     entries: Vec<PresenceListEntry<K, T>>,
+    /// The number the next new row takes.
+    next_id: u64,
 }
 
 impl<K, T> PresenceListState<K, T>
@@ -56,9 +61,11 @@ where
     /// once.
     pub fn first(items: Vec<(K, T)>) -> Self {
         let mut entries = Vec::new();
+        let mut next_id = 0;
         for (key, item) in items {
             let entry = PresenceListEntry {
                 key,
+                id: next_id,
                 item,
                 is_present: true,
                 starts_at_rest: true,
@@ -66,8 +73,9 @@ where
                 pin: None,
             };
             entries.push(entry);
+            next_id += 1;
         }
-        Self { entries }
+        Self { entries, next_id }
     }
 
     /// The rows to draw, in order.
@@ -123,9 +131,11 @@ where
         let mut present_keys = Vec::new();
         for (key, item) in items {
             let starts_at_rest = self.started_at_rest(&key);
+            let id = self.id_for(&key);
             present_keys.push(key.clone());
             let entry = PresenceListEntry {
                 key,
+                id,
                 item,
                 is_present: true,
                 starts_at_rest,
@@ -168,6 +178,18 @@ where
 
     fn entry(&self, key: &K) -> Option<&PresenceListEntry<K, T>> {
         self.entries.iter().find(|entry| entry.key == *key)
+    }
+
+    /// A row kept from the last render keeps its number; a new row takes
+    /// the next one.
+    fn id_for(&mut self, key: &K) -> u64 {
+        let entry = self.entry(key);
+        if let Some(entry) = entry {
+            return entry.id;
+        }
+        let id = self.next_id;
+        self.next_id += 1;
+        id
     }
 
     /// A row kept from the last render keeps how it started; a new row
