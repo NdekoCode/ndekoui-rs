@@ -11,13 +11,14 @@
 use std::f64::consts::SQRT_2;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use js_sys::{Array, Function, Object, Promise, Reflect};
+use js_sys::{Array, Function, Object};
 use leptos::prelude::*;
 use wasm_bindgen::closure::Closure;
 use wasm_bindgen::{JsCast, JsValue};
 use wasm_bindgen_futures::{JsFuture, spawn_local};
 use web_sys::{Document, Element, HtmlElement};
 
+use super::reflect::{method_of, promise_of, set_field};
 use super::theme::Theme;
 
 const THEME_DURATION_MS: f64 = 500.0;
@@ -93,25 +94,6 @@ fn circles_from(origin: TransitionOrigin) -> Circles {
     let point = format!("circle(0% {at})");
     let full = format!("circle({radius_percent}% {at})");
     Circles { point, full }
-}
-
-/// A method of `target`, when the browser has it.
-fn method_of(target: &JsValue, name: &str) -> Option<Function> {
-    let key = JsValue::from_str(name);
-    let value = Reflect::get(target, &key).ok()?;
-    value.dyn_into::<Function>().ok()
-}
-
-fn promise_of(target: &JsValue, name: &str) -> Option<Promise> {
-    let key = JsValue::from_str(name);
-    let value = Reflect::get(target, &key).ok()?;
-    value.dyn_into::<Promise>().ok()
-}
-
-fn set_field(object: &Object, name: &str, value: &JsValue) -> Option<()> {
-    let key = JsValue::from_str(name);
-    let is_set = Reflect::set(object, &key, value).ok()?;
-    is_set.then_some(())
 }
 
 fn prefers_reduced_motion() -> bool {
