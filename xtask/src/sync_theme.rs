@@ -30,10 +30,11 @@ const PRESET_MODES: [(&str, &str); 2] = [("light", ":root"), ("dark", ".dark")];
 const TARGET: &str = "registry/theme";
 const BASE_STYLESHEET: &str = "ndeko.css";
 /// Each starter, and where its copy of `ndeko.css` sits inside it.
-const STARTERS: [(&str, &str); 3] = [
+const STARTERS: [(&str, &str); 4] = [
     ("starters/leptos-csr", "style/ndeko.css"),
     ("starters/leptos-ssr", "style/ndeko.css"),
     ("starters/leptos-tauri", "style/ndeko.css"),
+    ("starters/dioxus", "ndeko.css"),
 ];
 
 type Files = BTreeMap<String, Vec<u8>>;
