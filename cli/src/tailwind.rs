@@ -16,6 +16,10 @@ use crate::registry::Item;
 const DX_SETTINGS: &str = "Dioxus.toml";
 /// The input dx reads when its settings name none.
 const DX_INPUT: &str = "tailwind.css";
+/// Trunk's settings, beside `Cargo.toml`.
+const TRUNK_SETTINGS: &str = "Trunk.toml";
+/// The page Trunk builds when its settings name none.
+const TRUNK_PAGE: &str = "index.html";
 /// Tailwind 4's own import, which a Tailwind input starts with.
 const TAILWIND_IMPORT: &str = "@import \"tailwindcss\";";
 /// Makes `dark:` follow the `dark` class, as the theme's dark colours do.
@@ -136,7 +140,8 @@ pub fn apply(wiring: &Wiring) -> Result<(), String> {
 }
 
 /// cargo-leptos reads the input that `tailwind-input-file` names under
-/// `[package.metadata.leptos]` in `Cargo.toml`.
+/// `[package.metadata.leptos]` in `Cargo.toml`, and Trunk the one its page
+/// links to.
 fn leptos_input(project: &Project) -> Result<Input, String> {
     let keys = ["package", "metadata", "leptos", "tailwind-input-file"];
     let named = setting(&project.manifest, &keys)?;
@@ -145,7 +150,107 @@ fn leptos_input(project: &Project) -> Result<Input, String> {
         let named_by = "`tailwind-input-file` in Cargo.toml".to_string();
         return Ok(Input { target, named_by });
     }
-    Err("cargo-leptos names no Tailwind input: Cargo.toml has no `tailwind-input-file` under `[package.metadata.leptos]`. Name one there, or pass --tailwind-input with its path from the project folder.".to_string())
+    let linked = trunk_input(project)?;
+    if let Some(input) = linked {
+        return Ok(input);
+    }
+    Err("Neither cargo-leptos nor Trunk names a Tailwind input: Cargo.toml has no `tailwind-input-file` under `[package.metadata.leptos]`, and Trunk's page has no `<link data-trunk rel=\"tailwind-css\" href=\"...\">`. Name one, or pass --tailwind-input with its path from the project folder.".to_string())
+}
+
+/// Trunk builds the page that `target` names under `[build]` in `Trunk.toml`,
+/// or else `index.html`, and runs Tailwind on the file of its
+/// `<link data-trunk rel="tailwind-css">`, from the page's folder.
+fn trunk_input(project: &Project) -> Result<Option<Input>, String> {
+    let settings = project.root.join(TRUNK_SETTINGS);
+    let named = setting(&settings, &["build", "target"])?;
+    let page_path = named.unwrap_or_else(|| TRUNK_PAGE.to_string());
+    let page = project.root.join(&page_path);
+    let html = match fs::read_to_string(&page) {
+        Ok(html) => html,
+        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(format!("Cannot read {}: {error}", page.display())),
+    };
+    let Some(href) = tailwind_link(&html) else {
+        return Ok(None);
+    };
+    let page_target = plain_target(&page_path);
+    let page_folder = Path::new(&page_target).parent();
+    let folder = page_folder.unwrap_or(Path::new(""));
+    let linked = folder.join(&href);
+    let shown = linked.to_string_lossy();
+    let target = plain_target(&shown);
+    let named_by = format!("the Tailwind link of {page_target}");
+    Ok(Some(Input { target, named_by }))
+}
+
+/// The `href` of the first `<link>` with `data-trunk` and `rel="tailwind-css"`,
+/// outside comments.
+fn tailwind_link(html: &str) -> Option<String> {
+    let visible = without_comments(html);
+    let mut pieces = visible.split("<link");
+    pieces.next();
+    for piece in pieces {
+        let Some(end) = piece.find('>') else {
+            continue;
+        };
+        let tag = &piece[..end];
+        let attributes: String = tag.chars().map(as_space).collect();
+        let is_trunk = attributes.contains(" data-trunk");
+        let rel = attribute(&attributes, "rel");
+        let is_tailwind = rel.as_deref() == Some("tailwind-css");
+        let is_tailwind_link = is_trunk && is_tailwind;
+        if is_tailwind_link {
+            return attribute(&attributes, "href");
+        }
+    }
+    None
+}
+
+/// The HTML without its `<!-- -->` comments, so a link set aside in one is
+/// not read.
+fn without_comments(html: &str) -> String {
+    let mut visible = String::new();
+    let mut rest = html;
+    while let Some(start) = rest.find("<!--") {
+        let before = &rest[..start];
+        visible.push_str(before);
+        let comment = &rest[start..];
+        let Some(end) = comment.find("-->") else {
+            return visible;
+        };
+        let after = end + "-->".len();
+        rest = &comment[after..];
+    }
+    visible.push_str(rest);
+    visible
+}
+
+/// The value of an attribute in single or double quotes. `attributes` has
+/// a space before each attribute.
+fn attribute(attributes: &str, name: &str) -> Option<String> {
+    for quote in ['"', '\''] {
+        let opening = format!(" {name}={quote}");
+        let Some(start) = attributes.find(&opening) else {
+            continue;
+        };
+        let value_start = start + opening.len();
+        let rest = &attributes[value_start..];
+        let Some(length) = rest.find(quote) else {
+            continue;
+        };
+        let value = &rest[..length];
+        return Some(value.to_string());
+    }
+    None
+}
+
+/// Spaces, tabs and line breaks all become spaces, for a tag written over
+/// several lines.
+fn as_space(character: char) -> char {
+    if character.is_whitespace() {
+        return ' ';
+    }
+    character
 }
 
 /// dx reads the input that `tailwind_input` names under `[application]` in
