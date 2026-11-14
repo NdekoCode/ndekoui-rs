@@ -3,16 +3,16 @@
 
 use clap::Args;
 
-use crate::add;
 use crate::install;
 use crate::project::Project;
-use crate::registry::Registry;
+use crate::registry::{Item, Registry};
 use crate::report;
 use crate::tailwind;
 use crate::{ProjectOptions, RegistryOptions, StyleOptions};
 
 /// The registry item that holds the theme.
 const THEME: &str = "theme";
+const THEME_TYPE: &str = "registry:theme";
 
 #[derive(Args)]
 pub struct InitArgs {
@@ -42,7 +42,7 @@ pub fn run(arguments: &InitArgs) -> Result<(), String> {
     let names = [THEME.to_string()];
     let mut items = registry.items_with_needs(project.flavour, &names)?;
     for item in &mut items {
-        add::check_supported(item)?;
+        check_theme(item)?;
         tailwind::place_beside(&input, item);
     }
     let theme_files = tailwind::file_names(&items);
@@ -68,4 +68,17 @@ pub fn run(arguments: &InitArgs) -> Result<(), String> {
     report::print_summary(&steps);
     report::print_wiring_summary(&input, &wiring);
     Ok(())
+}
+
+/// `init` writes no `mod` lines and no crates, which code items need: `add`
+/// writes them.
+fn check_theme(item: &Item) -> Result<(), String> {
+    let is_theme = item.item_type == THEME_TYPE;
+    if is_theme {
+        return Ok(());
+    }
+    Err(format!(
+        "`{}` is a {} item, and init installs theme items only. `cargo ndekoui add {}` adds it.",
+        item.name, item.item_type, item.name
+    ))
 }
