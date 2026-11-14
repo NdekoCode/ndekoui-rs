@@ -272,7 +272,7 @@ fn is_same_value(first: Option<f64>, second: Option<f64>) -> bool {
 }
 
 /// `Object.is` for numbers: NaN matches NaN, and 0 does not match -0.
-fn is_same_number(first: f64, second: f64) -> bool {
+pub(super) fn is_same_number(first: f64, second: f64) -> bool {
     let is_first_nan = first.is_nan();
     let is_second_nan = second.is_nan();
     let are_both_nan = is_first_nan && is_second_nan;

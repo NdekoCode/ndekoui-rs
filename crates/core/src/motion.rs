@@ -2,10 +2,11 @@
 //! transitions with what CSS needs to play them, presences as data, for one
 //! element or the rows of a keyed list, with the pins that pop leaving rows
 //! out of the flow, the style of a box whose sides follow its content, the
-//! start of an indicator that travels between the choices of a group, and
-//! the plan of a word roll.
+//! start of an indicator that travels between the choices of a group, the
+//! plan of a word roll, and the slots and digit wheels of a motion number.
 //! The flavour crates re-export it next to their motion parts.
 
+mod motion_number;
 mod pop;
 mod presence;
 mod presence_list;
@@ -15,6 +16,11 @@ mod transition;
 mod travel;
 mod word_roll;
 
+pub use motion_number::{
+    CELL_COUNT, DigitWheel, NumberSlot, NumberSlotContent, NumberTrend, NumberTrendState,
+    WheelMove, is_drawn, number_slots, number_structure, strip_text, translate_of_cell,
+    wrap_into_strip,
+};
 pub use pop::{Point, PopBox, PopMeasure, with_pin};
 pub use presence::{
     Length, PresenceMotion, PresencePhase, PresenceReading, PresenceState, PresenceStep, Target,
