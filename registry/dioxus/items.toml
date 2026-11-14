@@ -1,0 +1,14 @@
+# The code items of the Dioxus registry, for `cargo xtask build-registry`.
+# Each one's other fields come from ndekoui's registry.json, at the commit
+# parity.json records for it.
+#
+# crates: the crates of this workspace that the item needs in a project.
+# files = []: the item has no file of its own, since its code lives in those
+# crates. Without it, the item's files are ndekoui's, each at the same place
+# under registry/dioxus/, in snake_case: registry/ndeko/ui/alert-dialog.tsx
+# is registry/dioxus/ui/alert_dialog.rs.
+
+# `cn`, which ndekoui-dioxus exports.
+[utils]
+crates = ["ndekoui-dioxus"]
+files = []
