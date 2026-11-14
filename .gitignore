@@ -1,8 +1,10 @@
 /target
-# The registry that `cargo xtask build-registry` writes in dist/r is
-# committed; anything else in dist is not.
+# The registry that `cargo xtask build-registry` writes in dist/r, and its
+# tree for dx components in dist/dx, are committed; anything else in dist
+# is not.
 /dist/*
 !/dist/r/
+!/dist/dx/
 # What Trunk builds for a gallery.
 /gallery/*/dist/
 node_modules
