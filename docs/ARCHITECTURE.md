@@ -169,14 +169,18 @@ Today `cli/` holds `init`, `add`, `list` and `mcp` (see "MCP"). They read the pu
 - An item file is shaped like shadcn's `registry-item.json`, with ndekoui's field order:
   - `name`, `type`, `title` and `description`, from ndekoui's `registry.json` at the commit `parity.json` gives the item (`theme.commit` for the theme), never retyped;
   - `flavour`, `leptos` or `dioxus`, so the command line tool can refuse an item of the other flavour;
-  - `dependencies`: the crates the item needs, with their version and features. The theme needs none, and the first item that needs one settles the shape of an entry;
+  - `dependencies`: the crates the item needs in a project, each with `name`, `version` (the crate's own version in this workspace, as a Cargo requirement) and `features`. The theme needs none;
   - `registryDependencies`: the full addresses of the items it needs, in the same flavour (`https://ui.ndekocode.dev/r/rs/leptos/theme.json`), from ndekoui's own;
   - `files`: for each file, its `path` in this repository, `type`, `target` in a project, `sha256` (of the content) and `content`;
   - `categories`, from ndekoui's `registry.json`.
-- `index.json` holds `name` (`ndekoui`), `homepage`, `flavour` and `items`: each item with the same fields, in ndekoui's order, without `flavour` and without the files' content.
+- `index.json` holds `name` (`ndekoui`), `homepage`, `flavour` and `items`: each item with the same fields, in ndekoui's order (each item at the commit it follows), without `flavour` and without the files' content.
+- The code items of each flavour are listed in `registry/<flavour>/items.toml`, with `crates`, the crates of this workspace each one needs, and `files = []` for an item whose code lives in those crates: `utils` is `cn`, which ships in `ndekoui-leptos` and `ndekoui-dioxus`. The list and `parity.json` agree: every row that is not a `gap` in the flavour is listed, and nothing else.
+- A code item's files are ndekoui's, at the same place under `registry/<flavour>/` in snake_case with `.rs`: `registry/ndeko/ui/alert-dialog.tsx` is `registry/leptos/ui/alert_dialog.rs`. A `registry:ui` file lands at `src/components/ui/<name>.rs`. The other kinds of files get their places with their first items, and the task refuses them until then.
+- An item's files reach this workspace through the flavour crate only, as [PORTING-GUIDE.md](PORTING-GUIDE.md) says, and name every crate the list gives them. The task refuses a file that names `ndekoui_core` or the other flavour's crate, and a listed crate that no file names, so the dependencies `cargo ndekoui add` writes match the code it copies.
+- The registry holds every item `parity.json` lists, finished or not: the row says which checks passed. Phase 4 settles whether the published registry keeps the unfinished ones.
 - A theme file lands beside the Tailwind input of the flavour's build tool, as in the starters: `style/ndeko.css` in a Leptos project, `ndeko.css` at the root of a Dioxus project, and each preset beside it.
 - An item name becomes a file name, so it keeps to lowercase letters, digits and dashes, and `index` is left to the index.
-- Today the registry holds the theme and its nine colour presets.
+- Today the registry holds the theme, its nine colour presets, `utils` and `button`.
 - `dx components add` accepts a third-party registry: `--git <url>` with an optional `--rev`, or `--path <dir>`. It reads a root `component.json` whose members are folders with their own `component.json`. The Dioxus tree is also published in that format, so Dioxus users can stay in their own tool (phase 0). That format needs one folder per item and a name that is a valid Rust module, so `accordion-01` is `accordion_01` there.
 
 ## MCP
