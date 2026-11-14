@@ -8,6 +8,7 @@ mod page_events;
 mod page_timer;
 pub mod preview_stage;
 mod site_header;
-mod site_shell;
+pub mod site_shell;
 pub mod theme;
 pub mod theme_toggle;
+pub mod tile_header;

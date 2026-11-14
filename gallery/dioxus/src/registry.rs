@@ -2,6 +2,7 @@
 //! each of them. `build.rs` writes the list from `dist/r/rs/dioxus/index.json`.
 
 /// One item of the registry.
+#[derive(PartialEq)]
 pub struct RegistryItem {
     /// The name `cargo ndekoui add` takes, such as `button`.
     pub name: &'static str,

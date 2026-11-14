@@ -1,9 +1,13 @@
-//! The primitives of the catalogue, each with the demo that shows it and the
-//! room its preview takes, as `app/kit/kit-catalog.ts` lists them in ndekoui,
-//! and the addresses of their pages, as `app/kit/kit-paths.ts` gives them. A
-//! group joins the list with its first ported primitive.
+//! The primitives of the catalogue in their groups, each with the demo that
+//! shows it and the room its preview takes, as `app/kit/kit-groups.ts` and
+//! `app/kit/kit-catalog.ts` list them in ndekoui, and the addresses of their
+//! pages, as `app/kit/kit-paths.ts` gives them. A group joins the list with
+//! its first ported primitive.
 
 mod actions_demos;
+mod kit_group;
+mod kit_item;
+pub mod page;
 
 use dioxus::prelude::*;
 
@@ -31,14 +35,37 @@ pub struct KitUnit {
     pub demo: fn() -> Element,
 }
 
-/// A group of primitives, as `app/kit/kit-groups.ts` lists them.
+/// Units are told apart by the registry item they show.
+impl PartialEq for KitUnit {
+    fn eq(&self, other: &Self) -> bool {
+        self.name == other.name
+    }
+}
+
+/// A group of primitives, with a section of its own on the catalogue page.
 pub struct KitGroup {
+    /// Names the section, such as `actions`.
+    pub id: &'static str,
+    /// The section's heading.
+    pub title: &'static str,
+    /// The line under the heading.
+    pub description: &'static str,
     /// Its primitives, in catalogue order.
     pub units: &'static [KitUnit],
 }
 
+/// Groups are told apart by the section they name.
+impl PartialEq for KitGroup {
+    fn eq(&self, other: &Self) -> bool {
+        self.id == other.id
+    }
+}
+
 /// The groups that have a ported primitive, in catalogue order.
 const KIT_GROUPS: &[KitGroup] = &[KitGroup {
+    id: "actions",
+    title: "Actions",
+    description: "Buttons, toggles and the menus they open.",
     units: &[KitUnit {
         name: "button",
         width: PreviewWidth::Full,
