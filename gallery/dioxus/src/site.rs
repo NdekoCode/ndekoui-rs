@@ -5,6 +5,7 @@ mod full_page_button;
 pub mod install_command;
 pub mod logo;
 pub mod not_found;
+mod offscreen_pause;
 mod page_events;
 mod page_timer;
 pub mod preview_stage;

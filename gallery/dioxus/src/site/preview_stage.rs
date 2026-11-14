@@ -6,9 +6,12 @@
 //!
 //! The stage and its content report their sizes through `onresize`, and a
 //! short `document::eval` measures the anchor, so the stage works the same
-//! where Dioxus runs Rust outside the webview. ndekoui's stage also stops the
-//! live clocks of its item off screen, through the `ClockGate` of its live
-//! duration primitive, which comes with that primitive.
+//! where Dioxus runs Rust outside the webview.
+//!
+//! Off screen, the stage holds the loops of its item
+//! (`site/offscreen_pause.rs`). ndekoui's stage also stops the live clocks of
+//! its item there, through the `ClockGate` of its live duration primitive,
+//! which comes with that primitive.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -17,6 +20,7 @@ use dioxus::html::geometry::PixelsSize;
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
+use super::offscreen_pause::{offscreen_attribute_of, use_offscreen_pause};
 use super::page_timer::wait_ms;
 
 const STAGE: &str = "relative flex min-w-0 flex-col overflow-x-auto";
@@ -100,6 +104,7 @@ pub fn PreviewStage(
     children: Element,
 ) -> Element {
     let content_id = use_hook(next_content_id);
+    let offscreen_pause = use_offscreen_pause();
     let mut top_offset = use_signal(|| None::<f64>);
     let mut last_stage_size = use_hook(|| CopyValue::new(None::<PixelsSize>));
     let mut is_settling = use_hook(|| CopyValue::new(settle_ms > 0));
@@ -165,8 +170,15 @@ pub fn PreviewStage(
     let alignment = stage_alignment_of(is_anchored);
     let stage_class = cn(&[STAGE, alignment, &class]);
     let margin_top = margin_top_of(offset);
+    let is_in_view = offscreen_pause.is_in_view.cloned();
+    let offscreen = offscreen_attribute_of(is_in_view);
+    let stage_id = offscreen_pause.region_id;
     rsx! {
-        div { class: "{stage_class}", onresize: follow_stage_size,
+        div {
+            id: "{stage_id}",
+            "data-offscreen": offscreen,
+            class: "{stage_class}",
+            onresize: follow_stage_size,
             div {
                 id: "{content_id}",
                 class: CONTENT,
