@@ -1,0 +1,3 @@
+//! The examples of ndekoui's Word Roll page, `app/docs/word-roll/`.
+
+pub mod word_roll_status;

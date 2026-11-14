@@ -1,0 +1,5 @@
+//! ndekoui's core components, read from the registry itself, so the gallery
+//! shows the very code that `cargo ndekoui add` copies into a project.
+
+#[path = "../../../../../registry/leptos/core/word_roll.rs"]
+pub mod word_roll;
