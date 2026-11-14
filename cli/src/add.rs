@@ -1,12 +1,13 @@
 //! `cargo ndekoui add <items>`: copies items, and the items they need, into
 //! the project. The project's Tailwind input gains an import of each theme
-//! file it lacks, as `init` writes them, and its `Cargo.toml` each crate the
-//! items need.
+//! file it lacks, as `init` writes them, its `Cargo.toml` each crate the
+//! items need, and its modules a `mod` line for each Rust file.
 
 use clap::Args;
 
 use crate::crates;
 use crate::install;
+use crate::modules;
 use crate::project::Project;
 use crate::registry::{Item, Registry};
 use crate::report;
@@ -53,6 +54,7 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
     let wiring = tailwind::wire(&project.root, &input, &theme_files)?;
     let manifest = crates::plan(&project, &items)?;
     let steps = install::plan(&project.root, items, arguments.overwrite)?;
+    let modules = modules::plan(&project.root, &steps)?;
 
     let flavour = project.flavour.title();
     let place = project.root.display();
@@ -72,6 +74,7 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
     }
     report::print_crates(&manifest);
     report::print_crates_note(&manifest);
+    report::print_modules(&modules);
     if arguments.dry_run {
         return Ok(());
     }
@@ -79,9 +82,11 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
     install::apply(&steps)?;
     tailwind::apply(&wiring)?;
     crates::apply(&manifest)?;
+    modules::apply(&modules)?;
     report::print_summary(&steps);
     report::print_wiring_summary(&input, &wiring);
     report::print_crates_summary(&manifest);
+    report::print_modules_summary(&modules);
     Ok(())
 }
 

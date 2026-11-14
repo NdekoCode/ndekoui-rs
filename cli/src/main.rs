@@ -9,6 +9,7 @@ mod init;
 mod install;
 mod list;
 mod mcp;
+mod modules;
 mod project;
 mod registry;
 mod report;

@@ -4,6 +4,7 @@
 use crate::counted;
 use crate::crates::{CrateAction, ManifestPlan};
 use crate::install::{Action, Step};
+use crate::modules::ModulePlan;
 use crate::tailwind::{Input, Wiring};
 
 pub fn print_steps(steps: &[Step]) {
@@ -110,6 +111,42 @@ pub fn print_crates_note(manifest: &ManifestPlan) {
             manifest.name, step.name, step.wanted
         );
     }
+}
+
+/// The `mod` lines each file gains, in the column of the files' actions.
+pub fn print_modules(modules: &ModulePlan) {
+    if !modules.has_rust_files {
+        return;
+    }
+    let has_files = !modules.files.is_empty();
+    if !has_files {
+        println!("`mod` lines: nothing to add.");
+        return;
+    }
+    for file in &modules.files {
+        let target = &file.target;
+        if file.is_new {
+            println!("{target}, a new file:");
+        } else {
+            println!("{target}:");
+        }
+        for line in &file.added {
+            println!("  {:<7}  {line}", "add");
+        }
+    }
+}
+
+pub fn print_modules_summary(modules: &ModulePlan) {
+    let mut count = 0;
+    for file in &modules.files {
+        count += file.added.len();
+    }
+    if count == 0 {
+        return;
+    }
+    let lines = counted(count, "`mod` line", "`mod` lines");
+    let files = counted(modules.files.len(), "file", "files");
+    println!("{lines} written, in {files}.");
 }
 
 pub fn print_crates_summary(manifest: &ManifestPlan) {
