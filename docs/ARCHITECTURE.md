@@ -179,6 +179,7 @@ An item is finished only when every check passes, and `parity.json` records each
 `parity.json` holds:
 
 - `upstream`: the ndekoui repository and the commit the port follows;
+- `theme`: the ndekoui commit `registry/theme/` was generated from, and two checks: `same as ndekoui` (each file compared with ndekoui's, with other tools than the task that wrote it) and `tailwind compiles it` (Tailwind 4.3.4 builds the theme with every preset and a Rust file that uses its classes);
 - `items`: one row per registry name, with the ndekoui commit the port read (`commit`), the state of each flavour (`leptos` and `dioxus`: `done`, `gap` or `todo`), and `checks`, which gives each check above `passed`, `failed`, `not run` or `n/a`, with the date of the run.
 
 ## Free, under MIT
