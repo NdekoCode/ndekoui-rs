@@ -1,0 +1,13 @@
+[package]
+name = "ndekoui-core"
+description = "Behaviour without a DOM for ndekoui-rs: state machines, keyboard maps, positioning, motion math and class merging."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
