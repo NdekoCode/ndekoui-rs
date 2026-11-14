@@ -29,6 +29,12 @@ static IS_FOLLOWED: GlobalSignal<bool> = Signal::global(|| false);
 pub fn use_prefers_reduced_motion() -> ReadSignal<bool> {
     // Effects run after mount, and never on the server.
     use_effect(follow_once);
+    use_hook(read_preference)
+}
+
+/// The setting, read-only. Each one is kept until its component goes away,
+/// so a component makes it once rather than on every render.
+fn read_preference() -> ReadSignal<bool> {
     let preference = PREFERENCE.signal();
     ReadSignal::new(preference)
 }
