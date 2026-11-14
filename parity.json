@@ -85,7 +85,9 @@
   "registry": {
     "checks": {
       "lint": { "result": "passed", "date": "2026-11-19" },
-      "matches the architecture": { "result": "passed", "date": "2026-11-19" }
+      "matches the architecture": { "result": "passed", "date": "2026-11-19" },
+      "dx adds the theme": { "result": "passed", "date": "2026-11-19" },
+      "dx adds an item with its needs": { "result": "not run", "date": "2026-11-19" }
     }
   },
   "cli": {
