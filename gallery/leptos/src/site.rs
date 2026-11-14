@@ -5,6 +5,8 @@ pub mod install_command;
 pub mod logo;
 pub mod not_found;
 pub mod preview_stage;
+mod site_header;
+pub mod site_shell;
 pub mod theme;
 pub mod theme_toggle;
 mod theme_transition;

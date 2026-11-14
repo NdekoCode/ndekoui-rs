@@ -1,15 +1,17 @@
 //! The page for an address the gallery does not know, as `app/not-found.tsx`
-//! words it. The gallery's catalogue is its home page, so ndekoui's two
-//! links, to the components and to the home page, become one.
+//! words it, in the site's frame. The gallery's catalogue is its home page,
+//! so ndekoui's two links, to the components and to the home page, become
+//! one.
 
 use leptos::prelude::*;
 
 use crate::components::ui::button::Button;
+use crate::site::site_shell::SiteShell;
 
 #[component]
 pub fn NotFound() -> impl IntoView {
     view! {
-        <main class="mx-auto w-full max-w-6xl px-4 py-8 md:px-6 md:py-10">
+        <SiteShell>
             <section class="mx-auto flex max-w-md flex-col items-center gap-4 py-24 text-center">
                 <span class="keycap-3d text-muted-foreground flex h-8 items-center rounded-md px-2.5 font-mono text-xs font-medium">
                     "404"
@@ -22,6 +24,6 @@ pub fn NotFound() -> impl IntoView {
                     <Button href="/">"Browse the catalogue"</Button>
                 </div>
             </section>
-        </main>
+        </SiteShell>
     }
 }
