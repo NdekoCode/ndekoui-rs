@@ -16,7 +16,7 @@ pub use ndekoui_core::motion::{
     SpringSample, Target, Transition,
 };
 pub use presence::{Presence, PresenceRow, use_presence, use_row_presence};
-pub use presence_list::{PresenceItem, PresenceList, use_presence_list};
+pub use presence_list::{PresenceItem, PresenceList, use_presence_list, use_swap};
 
 /// Sends the system's reduced motion setting, then sends it again each time
 /// it changes. It runs for as long as the app does. A script reads it, since

@@ -46,6 +46,10 @@
 //! `"data-ndekoui-pop": presence.pop_id()`, so the list finds it in the
 //! page; a row the list cannot find, or an inline one, stays in the flow,
 //! as with motion. The list takes its mode on its first render.
+//!
+//! `use_swap` is the list of one keyed value that most `popLayout` blocks
+//! play, such as a copy icon that turns into a check: the old value pops
+//! out while the new one enters in its place. Draw its rows as above.
 
 use std::rc::Rc;
 
@@ -148,6 +152,19 @@ where
         departures,
         popping: list_number,
     }
+}
+
+/// Swaps one keyed value for the next, as motion's `AnimatePresence
+/// mode='popLayout'` swaps one keyed child: the leaving value is pinned
+/// where it stood while the new one enters in its place. A value of the
+/// first render starts at rest, as with `initial={false}`.
+pub fn use_swap<T, K>(value: &T, key_of: impl Fn(&T) -> K) -> PresenceList<K, T>
+where
+    K: Clone + PartialEq + 'static,
+    T: Clone + 'static,
+{
+    let items = std::slice::from_ref(value);
+    use_presence_list(items, key_of, PresenceMode::PopLayout)
 }
 
 fn popping_of(mode: PresenceMode) -> Option<Popping> {
