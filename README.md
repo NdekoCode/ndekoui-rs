@@ -6,7 +6,7 @@ Items install the shadcn way. A command copies the source of an item into your p
 
 ## Status
 
-Nothing is ready to install yet. The repository holds the groundwork: the theme and the 257 icons, generated from ndekoui. The first item, the button, arrives with the command line tool in this phase. `parity.json` tracks each item against its React original.
+Nothing is ready to install yet. The repository holds the groundwork: the theme and the 257 icons, generated from ndekoui, and two Leptos starters, one that runs in the browser and one with a server. The first item, the button, arrives with the command line tool in this phase. `parity.json` tracks each item against its React original.
 
 ## Flavours
 
