@@ -19,6 +19,7 @@ clap = { version = "4.6", features = ["derive"] }
 dioxus = { version = "0.7.10", default-features = false, features = ["lib"] }
 flate2 = "1"
 leptos = { version = "0.8.23", default-features = false }
+ndekoui-core = { path = "crates/core" }
 rmcp = { version = "3.11", default-features = false, features = ["macros", "server", "transport-io"] }
 serde = { version = "1", features = ["derive"] }
 # preserve_order keeps ndekoui's token order in the generated theme presets.

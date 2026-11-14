@@ -1906,6 +1906,7 @@ name = "ndekoui-leptos"
 version = "0.1.0"
 dependencies = [
  "leptos",
+ "ndekoui-core",
 ]
 
 [[package]]
