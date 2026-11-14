@@ -10,6 +10,7 @@ use rmcp::{ErrorData, ServerHandler, tool, tool_handler, tool_router};
 use tokio::task;
 
 use super::Sources;
+use super::install::{self, InstallArguments};
 use super::list::{self, ListArguments};
 use super::search::{self, SearchArguments};
 
@@ -18,7 +19,7 @@ const NAME: &str = "ndeko-ui-rs";
 const TITLE: &str = "ndekoui for Rust";
 const INSTRUCTIONS: &str = concat!(
     "ndekoui for Rust brings ndekoui, an open-source component library on Tailwind CSS 4, to Leptos and Dioxus. Its pieces share one theme and install with cargo ndekoui.\n",
-    "Find pieces with search_items, or browse with list_items. Each tool reads the framework of the project the server runs in, unless the call names one.\n",
+    "Find pieces with search_items, or browse with list_items, then install them with the command from get_install_command. Each tool reads the framework of the project the server runs in, unless the call names one.\n",
     "The server is read-only: it returns data and commands, and never changes a project.",
 );
 
@@ -71,6 +72,26 @@ impl Server {
     ) -> Result<CallToolResult, ErrorData> {
         let sources = Arc::clone(&self.sources);
         let work = move || list::answer(&sources, &arguments);
+        answer_off_thread(work).await
+    }
+
+    #[tool(
+        title = "Get install command",
+        description = "Build the cargo ndekoui command that installs one or more ndekoui items into the project, with the theme and the other items they need. Run it inside the project.",
+        annotations(
+            title = "Get install command",
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
+    )]
+    async fn get_install_command(
+        &self,
+        Parameters(arguments): Parameters<InstallArguments>,
+    ) -> Result<CallToolResult, ErrorData> {
+        let sources = Arc::clone(&self.sources);
+        let work = move || install::answer(&sources, &arguments);
         answer_off_thread(work).await
     }
 }

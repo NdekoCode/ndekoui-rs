@@ -57,6 +57,13 @@ impl Catalogue {
         }
         Self { flavour, entries }
     }
+
+    /// The entry named `name`, in any case and with spaces around it.
+    pub fn find(&self, name: &str) -> Option<&Entry> {
+        let trimmed = name.trim();
+        let wanted = trimmed.to_lowercase();
+        self.entries.iter().find(|entry| entry.name == wanted)
+    }
 }
 
 impl ItemKind {

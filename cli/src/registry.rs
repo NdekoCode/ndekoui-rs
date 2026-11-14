@@ -150,6 +150,25 @@ impl Registry {
         }
     }
 
+    /// The `--registry` value that reads this registry from any folder, or
+    /// `None` for the public registry, which the commands read by default.
+    pub fn option_value(&self) -> Option<String> {
+        match &self.source {
+            Source::Folder(root) => {
+                let resolved = fs::canonicalize(root);
+                let shown = resolved.unwrap_or_else(|_| root.clone());
+                Some(shown.display().to_string())
+            }
+            Source::Address { base, .. } => {
+                let is_public = base == PUBLIC_ADDRESS;
+                if is_public {
+                    return None;
+                }
+                Some(base.clone())
+            }
+        }
+    }
+
     pub fn index(&self, flavour: Flavour) -> Result<Index, String> {
         let relative = format!("{}/{INDEX}", flavour.name());
         let place = self.place(&relative);

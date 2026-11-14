@@ -3,6 +3,7 @@
 //! with the tools of ndekoui's hosted server. It never changes a project.
 
 mod catalogue;
+mod install;
 mod list;
 mod search;
 mod server;
@@ -81,6 +82,29 @@ impl Sources {
         let index = self.registry.index(flavour)?;
         Ok(Catalogue::of(flavour, index))
     }
+
+    /// `cargo ndekoui add` with the items, as the project runs it: it names
+    /// the flavour unless the project's `Cargo.toml` gives that one, and the
+    /// registry unless it is the public one.
+    fn add_command(&self, flavour: Flavour, names: &[&str]) -> String {
+        let mut command = String::from("cargo ndekoui add");
+        for name in names {
+            let word = shell_word(name);
+            command.push(' ');
+            command.push_str(&word);
+        }
+        let is_found = self.frameworks.is_project_framework(flavour);
+        if !is_found {
+            command.push_str(" --flavour ");
+            command.push_str(flavour.name());
+        }
+        if let Some(location) = self.registry.option_value() {
+            let word = shell_word(&location);
+            command.push_str(" --registry ");
+            command.push_str(&word);
+        }
+        command
+    }
 }
 
 impl Frameworks {
@@ -111,6 +135,34 @@ impl Frameworks {
             )),
         }
     }
+
+    /// Whether `add` finds this framework on its own in the project.
+    fn is_project_framework(&self, flavour: Flavour) -> bool {
+        let Ok(found) = &self.project else {
+            return false;
+        };
+        *found == flavour
+    }
+}
+
+/// A word as a POSIX shell reads it back: as it is when it holds only safe
+/// characters, else in single quotes. Names and addresses come from the
+/// registry, so none may smuggle shell syntax into a command.
+fn shell_word(word: &str) -> String {
+    let has_characters = !word.is_empty();
+    let is_safe = word.chars().all(is_safe_character);
+    let is_plain = has_characters && is_safe;
+    if is_plain {
+        return word.to_string();
+    }
+    let escaped = word.replace('\'', r"'\''");
+    format!("'{escaped}'")
+}
+
+fn is_safe_character(character: char) -> bool {
+    let is_alphanumeric = character.is_ascii_alphanumeric();
+    let is_mark = matches!(character, '-' | '_' | '.' | '/' | ':');
+    is_alphanumeric || is_mark
 }
 
 /// A tool's answer as one block of compact JSON, as the hosted server writes it.
