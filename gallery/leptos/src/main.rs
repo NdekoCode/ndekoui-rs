@@ -1,6 +1,11 @@
 //! The Leptos gallery of ndekoui-rs.
 
+mod components;
+mod site;
+
 use leptos::prelude::*;
+
+use crate::site::not_found::NotFound;
 
 /// The frame of every page, as ndekoui's `BareShell` draws it.
 const BARE_SHELL: &str = "font-[system-ui,-apple-system,'Segoe_UI',Roboto,'Helvetica_Neue',Arial,sans-serif] bg-background text-foreground min-h-screen antialiased";
@@ -10,12 +15,15 @@ fn main() {
     mount_to_body(App);
 }
 
-/// The frame every page of the gallery goes in.
+/// Every address shows the page that says it does not exist, until the
+/// gallery has pages of its own.
 #[component]
 fn App() -> impl IntoView {
     view! {
         <div class="isolate min-h-screen">
-            <div class=BARE_SHELL></div>
+            <div class=BARE_SHELL>
+                <NotFound />
+            </div>
         </div>
     }
 }

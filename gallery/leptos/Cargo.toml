@@ -12,6 +12,7 @@ publish.workspace = true
 [dependencies]
 console_error_panic_hook = "0.1"
 leptos = { workspace = true, features = ["csr"] }
+ndekoui-leptos.workspace = true
 
 [lints]
 workspace = true
