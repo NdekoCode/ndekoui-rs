@@ -4,12 +4,15 @@
 //!
 //! An item takes its type, title, description, categories and item
 //! dependencies from ndekoui's `registry.json`, at the commit `parity.json`
-//! records for it, and its files from this repository. Today the registry
-//! holds the theme: `theme` (`ndeko.css`) and the nine colour presets, read
-//! from `registry/theme/`.
+//! records for it, and its files from this repository. The theme items,
+//! `theme` (`ndeko.css`) and the nine colour presets, come from
+//! `registry/theme/`. The code items of each flavour are listed in
+//! `registry/<flavour>/items.toml`, with the crates they need.
 //!
 //! With `--check`, nothing is written, and the task fails when a file
 //! differs or is not part of the registry.
+
+mod code_items;
 
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
@@ -55,6 +58,14 @@ impl Flavour {
         }
     }
 
+    /// The crate a project adds for the flavour's items.
+    fn crate_name(self) -> &'static str {
+        match self {
+            Self::Leptos => "ndekoui-leptos",
+            Self::Dioxus => "ndekoui-dioxus",
+        }
+    }
+
     /// Where a project keeps the theme's stylesheets: beside the Tailwind
     /// input its build tool reads, as the starters do.
     fn stylesheet_folder(self) -> &'static str {
@@ -96,10 +107,18 @@ struct ItemFile {
     content: String,
 }
 
+/// A crate an item needs in a project.
+struct CrateNeed {
+    name: String,
+    version: String,
+    features: Vec<String>,
+}
+
 /// An item of one flavour, as the registry writes it.
 struct Item {
     info: ItemInfo,
     files: Vec<ItemFile>,
+    crates: Vec<CrateNeed>,
 }
 
 /// ndekoui's `registry.json`, read once for each commit an item follows.
@@ -125,6 +144,15 @@ impl UpstreamRegistry {
         }
         let entries = &self.entries[commit];
         Ok(entries)
+    }
+
+    /// The commits read so far, joined with commas.
+    fn commits(&self) -> String {
+        let mut commits = Vec::new();
+        for commit in self.entries.keys() {
+            commits.push(commit.as_str());
+        }
+        commits.join(", ")
     }
 }
 
@@ -169,9 +197,17 @@ pub fn run(options: &[String]) -> Result<(), String> {
     let mut ndekoui = UpstreamRegistry::new(settings.ndekoui);
     let infos = theme_infos(&mut ndekoui, theme_commit)?;
     let sources = theme_sources(&settings.workspace, &infos)?;
+    let crates = code_items::workspace_crates(&settings.workspace)?;
+    let inputs = code_items::Inputs {
+        workspace: &settings.workspace,
+        parity: &parity,
+        crates: &crates,
+    };
     let mut flavours = Vec::new();
     for flavour in FLAVOURS {
         let mut items = theme_items(&infos, &sources, flavour)?;
+        let code = code_items::items(&inputs, &mut ndekoui, flavour)?;
+        items.extend(code);
         items.sort_by(by_place);
         check_needs(&items)?;
         flavours.push((flavour, items));
@@ -184,11 +220,22 @@ pub fn run(options: &[String]) -> Result<(), String> {
     }
     let changed = write(&target, &outputs)?;
     let count = outputs.len();
-    let item_count = infos.len();
-    println!(
-        "{OUTPUT}: {count} files, {item_count} items in each flavour from ndekoui {theme_commit}, {changed} changed"
-    );
+    let counts = item_counts(&flavours);
+    let commits = ndekoui.commits();
+    println!("{OUTPUT}: {count} files, {counts} from ndekoui {commits}, {changed} changed");
     Ok(())
+}
+
+/// `12 leptos items and 12 dioxus items`.
+fn item_counts(flavours: &[FlavourItems]) -> String {
+    let mut parts = Vec::new();
+    for (flavour, items) in flavours {
+        let flavour_name = flavour.name();
+        let count = items.len();
+        let part = format!("{count} {flavour_name} items");
+        parts.push(part);
+    }
+    parts.join(" and ")
 }
 
 fn read_entries(repository: &Path, commit: &str) -> Result<Vec<Value>, String> {
@@ -379,6 +426,7 @@ fn theme_items(
         let item = Item {
             info: info.clone(),
             files: vec![file],
+            crates: Vec::new(),
         };
         items.push(item);
     }
@@ -456,10 +504,26 @@ fn need_addresses(info: &ItemInfo, flavour: Flavour) -> Vec<String> {
     addresses
 }
 
+/// The crates an item needs, as `cargo ndekoui add` writes them into a
+/// project's `Cargo.toml`.
+fn crate_entries(item: &Item) -> Vec<Value> {
+    let mut entries = Vec::new();
+    for need in &item.crates {
+        let entry = json!({
+            "name": need.name,
+            "version": need.version,
+            "features": need.features,
+        });
+        entries.push(entry);
+    }
+    entries
+}
+
 /// The item file a project installs from: its files carry their content.
 fn item_json(item: &Item, flavour: Flavour) -> Value {
     let info = &item.info;
     let flavour_name = flavour.name();
+    let dependencies = crate_entries(item);
     let needs = need_addresses(info, flavour);
     let mut files = Vec::new();
     for file in &item.files {
@@ -473,7 +537,7 @@ fn item_json(item: &Item, flavour: Flavour) -> Value {
         "title": info.title,
         "description": info.description,
         "flavour": flavour_name,
-        "dependencies": [],
+        "dependencies": dependencies,
         "registryDependencies": needs,
         "files": files,
         "categories": info.categories,
@@ -484,6 +548,7 @@ fn item_json(item: &Item, flavour: Flavour) -> Value {
 /// which the index gives once, and without the files' content.
 fn index_entry(item: &Item, flavour: Flavour) -> Value {
     let info = &item.info;
+    let dependencies = crate_entries(item);
     let needs = need_addresses(info, flavour);
     let mut files = Vec::new();
     for file in &item.files {
@@ -495,7 +560,7 @@ fn index_entry(item: &Item, flavour: Flavour) -> Value {
         "type": info.item_type,
         "title": info.title,
         "description": info.description,
-        "dependencies": [],
+        "dependencies": dependencies,
         "registryDependencies": needs,
         "files": files,
         "categories": info.categories,

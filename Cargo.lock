@@ -3737,6 +3737,7 @@ dependencies = [
  "serde_json",
  "sha2 0.11.1",
  "tar",
+ "toml_edit",
 ]
 
 [[package]]
