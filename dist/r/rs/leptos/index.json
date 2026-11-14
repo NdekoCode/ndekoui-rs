@@ -256,6 +256,24 @@
       "categories": [
         "primitives"
       ]
+    },
+    {
+      "name": "use-prefers-reduced-motion",
+      "type": "registry:hook",
+      "title": "Use prefers reduced motion",
+      "description": "The use-prefers-reduced-motion hook used by ndekoui components.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [],
+      "files": [],
+      "categories": [
+        "hooks"
+      ]
     }
   ]
 }
