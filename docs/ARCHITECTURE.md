@@ -1,0 +1,163 @@
+# Architecture
+
+ndekoui-rs is the Rust edition of ndekoui (<https://ui.ndekocode.dev>). It ships the same items, with the same look and the same motion, for Leptos and for Dioxus. It installs the shadcn way: a command copies the source of an item into your project from a registry, and AI editors reach that registry through MCP.
+
+This document records how the project is built and why. The decisions come from the maintainer. The versions and the choices marked "phase 0" were checked on 2026-11-19.
+
+## Two flavours, one design
+
+- **Leptos** covers the web, plus desktop and mobile through Tauri 2. Tauri draws nothing itself: it shows a web page in a native window, and that page can be a Leptos app.
+- **Dioxus** draws its own web, desktop and mobile apps.
+
+Both flavours live in this repository. An item lands in both in the same change, with the same name, the same props, the same classes and the same motion. When one framework cannot carry an item, the gap is recorded with its reason, never skipped in silence.
+
+## ndekoui is the source of truth
+
+- Every item is ported from the React file at a known ndekoui commit.
+- `parity.json` names the ndekoui commit the port follows, and holds one row per item (see "Parity record").
+- The theme is generated from ndekoui's tokens and never retyped.
+- An item that changes in ndekoui after its port goes back into the queue.
+
+## Versions
+
+Stable Rust only: no nightly toolchain and no nightly-only syntax. Each upgrade below is its own change.
+
+| Piece | Version | Note |
+| --- | --- | --- |
+| Rust | stable, 1.100.0 on 2026-11-19 | the library crates need 1.88, the Tauri starter 1.90 |
+| Leptos | 0.8.23 | with leptos_router 0.8.17, leptos_meta 0.8.7, leptos_axum 0.8.10 |
+| Dioxus and its CLI (`dx`) | 0.7.10 | |
+| Tauri and its CLI | 2.12.7 and 2.12.6 | |
+| cargo-leptos | 0.3.12 | |
+| Trunk | 0.22.2 | |
+| wasm-bindgen and web-sys | 0.2.130 and 0.3.107 | |
+| Tailwind | 4.3.4 | the version ndekoui locks, so both sides generate the same CSS; 4.3.5 is the latest |
+| rmcp | 3.11.0 | the official MCP SDK for Rust |
+
+Leptos 0.8.23 (no default features) and Dioxus 0.7.10 (the `lib` feature) were compiled together with one component each, for the host and for `wasm32-unknown-unknown`, on Rust 1.100.0.
+
+## Layout
+
+```text
+crates/core        behaviour without a DOM: state machines, keyboard maps, positioning, spring and size math, class merge
+crates/leptos      headless parts for Leptos, on top of core
+crates/dioxus      headless parts for Dioxus, on top of core
+registry/leptos/   ui, components, blocks, templates, hooks, lib: the files copied into projects
+registry/dioxus/   the same tree for Dioxus
+registry/theme/    generated from ndekoui's theme
+gallery/leptos     every item on its catalogue tile and on its own full page
+gallery/dioxus     the same, built for the web
+cli/               cargo-ndekoui
+starters/          leptos-csr, leptos-ssr, leptos-tauri, dioxus
+xtask/             sync-theme, build-registry, parity checks
+parity.json        one row per item
+```
+
+A folder joins the workspace with its first real content. Today only `crates/core` exists.
+
+The crates are dependencies of the projects that install items, the way Base UI is a dependency of ndekoui's React files. The registry files are copied into those projects, the way shadcn copies a component. Every crate inherits `publish = false`: nothing goes to crates.io until the maintainer asks for it. Until then, an installed item reaches the crates through git, pinned to a tag of this repository.
+
+## Tailwind 4, with the same class strings
+
+- A Rust file keeps the class strings of the React file, written whole. Tailwind finds classes by reading the files, so a class assembled from pieces with `format!` never reaches the CSS.
+- Variants become a Rust enum whose `match` returns a whole class string.
+- Tailwind 4 reads `.rs` files on its own, since `rs` is one of its template extensions. It skips what `.gitignore` lists, so `target/` stays out, and it skips `.lock` files.
+- A project that keeps items outside the folder Tailwind scans adds an `@source` line for them. The galleries do this for the registry folders.
+- Each build tool downloads its own Tailwind CLI, so the version is set for each one:
+  - cargo-leptos: `LEPTOS_TAILWIND_VERSION=v4.3.4`, since its default is v4.2.1;
+  - Trunk: `tailwindcss = "4.3.4"` under `[tools]` in `Trunk.toml`, since its default is 4.3.3;
+  - `dx` 0.7 downloads a CLI pinned at v4.1.5 and has no version setting, so the Dioxus builds run with `NO_DOWNLOADS=1` and a 4.3.4 `tailwindcss` on `PATH`.
+
+## Class merging (phase 0)
+
+A component merges the classes a project passes with its own, so a later class replaces an earlier one of the same group: `rounded-md` replaces `rounded-full`. ndekoui does it with `cn`, which runs `clsx` and then tailwind-merge, extended with the hairline utilities of the theme.
+
+ndekoui-rs keeps one small merge module of its own in `crates/core`:
+
+- it knows the class groups of Tailwind 4;
+- it knows the ten hairline groups of ndekoui's `cn`: `hairline-border` with the border widths, `hairline-t`, `-b`, `-l`, `-r`, `-x` and `-y` with the border width of their side, `hairline-divide-x` and `-y` with the divide widths, and `hairline-ring` with the ring widths;
+- it is tested against ndekoui's `cn` itself. An xtask runs `cn` in Node over the class strings of the catalogue and stores the answers as fixtures, which the Rust tests read.
+
+Why our own: the merge must agree with ndekoui's `cn` on every class of the catalogue, hairlines included, and the fixtures make that checkable. A dependency would also land in every project that installs an item.
+
+## Behaviour: Base UI's, in our own headless layer
+
+ndekoui's React parts sit on Base UI 1.9.0. The Rust parts reproduce its documented behaviour: keyboard maps, focus management, dismissal, typeahead, ARIA attributes and positioning.
+
+- Logic that needs no DOM lives in `crates/core` as plain Rust state machines with unit tests. Each flavour wraps it in thin parts.
+- A third-party crate is used instead only when it is maintained (a release in the last six months), licensed MIT or Apache-2.0, and passes the same keyboard checks. On 2026-11-19 no headless or positioning crate for Leptos or Dioxus met all three, so the layer is our own (phase 0).
+- Positioning (phase 0): the math lives in `crates/core`: placement, offset, flip, shift, arrow, available size and transform origin. Each flavour measures the anchor and the popup and hands the rectangles over. Leptos measures through web-sys (`getBoundingClientRect`). Dioxus measures through `MountedData::get_client_rect`, which works on web, desktop and mobile.
+
+## Motion
+
+ndekoui exists for its micro-interactions, so the port carries every one of them, with the timings and springs of section 7 of ndekoui's `docs/DESIGN-SYSTEM.md`.
+
+- **CSS first.** Transitions, `@starting-style`, keyframes from the theme and `prefers-reduced-motion` carry press, presence, popups, glide and most travel. They cost nothing at rest and retarget when interrupted.
+- **One shared module for the rest**: AnimatedSize, WordRoll, MotionNumber, drag with momentum, and an indicator that travels between elements.
+- **No `web-sys` outside the browser.** Dioxus desktop and mobile run the Rust side outside the webview. Anything that reads or measures the page goes through Dioxus's element APIs (`onmounted`, `MountedData`) or a short `document::eval`, and behaves the same on web, desktop and mobile.
+- **Reduced motion after mount.** The preference is read after mount, never during the first render, so the server render and the hydration agree (Leptos SSR, Dioxus fullstack). Movement drops and fades stay.
+
+## Icons
+
+ndekoui draws its icons from the free set of Hugeicons, behind Lucide-style names (`CheckIcon`, `XIcon`), stroke 1.75. ndekoui-rs generates inline SVG components from the same icon data (`@hugeicons/core-free-icons`, MIT), and only for the icons the catalogue uses. The Hugeicons notice joins `THIRD_PARTY_NOTICES.md` with the first generated icon.
+
+## Installing: `cargo ndekoui`
+
+The command is `cargo ndekoui` (crate `cargo-ndekoui`), so it never clashes with the npm `ndekoui` command. Its subcommands are `init`, `add`, `list`, `search`, `view`, `diff`, `update` and `mcp`.
+
+- `init` detects the flavour from `Cargo.toml`, then adds the theme CSS and the helpers once. `init --starter <name>` creates a project from a starter.
+- `add` writes the item's files and the files of the items it needs, and adds the `mod` lines.
+- `add` merges the crate dependencies into `Cargo.toml` with `toml_edit`, keeping the formatting.
+- `add` never overwrites a file the user changed unless `--overwrite` is given, and `--dry-run` prints the plan.
+- `add` refuses any target path that leaves the project, and checks each file against the SHA-256 the registry gives.
+- Registry files use `crate::` paths that match the layout `init` creates. When a project keeps its components elsewhere, `add` rewrites those paths: the Rust form of shadcn's aliases.
+
+## Registry
+
+- Each item has one JSON file per flavour, shaped like shadcn's `registry-item.json`: name, type, title, description, files (path, target, content), crate dependencies (version and features) and item dependencies.
+- Each flavour also has an `index.json`.
+- ui.ndekocode.dev serves them at `/r/rs/leptos/<name>.json` and `/r/rs/dioxus/<name>.json`.
+- `dx components add` accepts a third-party registry: `--git <url>` with an optional `--rev`, or `--path <dir>`. It reads a root `component.json` whose members are folders with their own `component.json`. The Dioxus tree is also published in that format, so Dioxus users can stay in their own tool (phase 0). That format needs one folder per item and a name that is a valid Rust module, so `accordion-01` is `accordion_01` there.
+
+## MCP
+
+- The hosted ndekoui server (`/mcp`) gains an optional `framework` argument on `search_items`, `list_items`, `get_item`, `get_install_command` and `get_theme`: `react` (the default), `leptos` or `dioxus`. Nothing changes for today's callers.
+- `cargo ndekoui mcp` serves the same tools over stdio with the official `rmcp` crate.
+- `cargo ndekoui mcp init --client claude|cursor|vscode|codex` writes the configuration for that editor.
+
+## One site
+
+- ui.ndekocode.dev stays the only home, and its look does not change.
+- Each item page gains a framework switch (React, Leptos, Dioxus) for the code and the install command, built from the tabs or the segmented control the site already has.
+- A Rust preview shows the Rust build itself: the static Leptos and Dioxus galleries appear in the site's preview frame.
+
+## Starters
+
+`starters/leptos-csr`, `starters/leptos-ssr` (cargo-leptos with Axum), `starters/leptos-tauri` and `starters/dioxus` (web, desktop and mobile). Each is built and checked whenever the workspace changes version.
+
+## Checks
+
+An item is finished only when every check passes, and `parity.json` records each one:
+
+- **lint**: `cargo fmt --check`, and `cargo clippy --workspace --all-targets -- -D warnings` for the host and for `wasm32-unknown-unknown`;
+- **unit tests**: `crates/core` has a test for every state machine and keyboard map;
+- **builds**: both galleries; each Dioxus item also for desktop with `dx build`; the Leptos Tauri starter once per phase;
+- **side by side**: the React full page on ui.ndekocode.dev and the Rust full page of each flavour, at 1440px and 375px, light and dark, at rest and with every layer open; any visible difference is a defect, except font rendering by another engine;
+- **motion**: the same frames at the same moments, the same direction and easing, durations within 20ms, nothing that jumps, and with reduced motion the movement drops while the fades stay;
+- **engines**: Chromium and WebKit, since Tauri and Dioxus show the app with WebKit on macOS and Linux and with WebView2 on Windows;
+- **keyboard**: the same keys do the same things as on the React item, focus is visible and never lost, and an axe-core pass shows no new violation;
+- **at rest**: once settled, nothing runs unless the React item runs it too;
+- **worst case**: where the item shows data, long names, the empty state and many items.
+
+## Parity record
+
+`parity.json` holds:
+
+- `upstream`: the ndekoui repository and the commit the port follows;
+- `items`: one row per registry name, with the ndekoui commit the port read (`commit`), the state of each flavour (`leptos` and `dioxus`: `done`, `gap` or `todo`), and `checks`, which gives each check above `passed`, `failed`, `not run` or `n/a`, with the date of the run.
+
+## Free, under MIT
+
+- There is no paid tier and no locked item.
+- `LICENSE` keeps ndekoui's copyright lines. `THIRD_PARTY_NOTICES.md` carries the notices of the ndekoui parts this repository ports.
+- No code is copied from another Rust UI library.
