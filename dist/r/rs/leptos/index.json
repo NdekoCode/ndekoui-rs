@@ -283,6 +283,35 @@
       ]
     },
     {
+      "name": "animated-size",
+      "type": "registry:ui",
+      "title": "Animated Size",
+      "description": "A container that animates its height or width to fit content that changes.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/animated_size.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/animated_size.rs",
+          "sha256": "becd2e590b1d25534035313ea63d29a882d5d79086895dd27642d44d5542c2d0"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "use-prefers-reduced-motion",
       "type": "registry:hook",
       "title": "Use prefers reduced motion",

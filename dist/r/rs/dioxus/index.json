@@ -283,6 +283,35 @@
       ]
     },
     {
+      "name": "animated-size",
+      "type": "registry:ui",
+      "title": "Animated Size",
+      "description": "A container that animates its height or width to fit content that changes.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/animated_size.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/animated_size.rs",
+          "sha256": "93d001cc7a1fc936d67f8edd8f5ad0ca75487921b3d64c6f068ec567622968d5"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "use-prefers-reduced-motion",
       "type": "registry:hook",
       "title": "Use prefers reduced motion",

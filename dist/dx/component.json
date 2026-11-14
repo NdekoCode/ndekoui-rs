@@ -13,6 +13,7 @@
     "theme_graphite",
     "theme_sand",
     "motion_presets",
-    "button"
+    "button",
+    "animated_size"
   ]
 }
