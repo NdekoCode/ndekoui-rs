@@ -7,8 +7,9 @@
 //!   others) becomes `<name>.css`, with its light and dark variables in
 //!   ndekoui's order.
 //!
-//! Each starter also carries a copy of `ndeko.css` in its `style/` folder, so
-//! it builds on its own and a project made from it has the theme.
+//! Each starter also carries a copy of `ndeko.css` beside the Tailwind input
+//! its build tool reads, so it builds on its own and a project made from it
+//! has the theme.
 //!
 //! With `--check`, nothing is written, and the task fails when a file differs.
 
@@ -28,12 +29,12 @@ const BASE_THEME: &str = "theme";
 const PRESET_MODES: [(&str, &str); 2] = [("light", ":root"), ("dark", ".dark")];
 const TARGET: &str = "registry/theme";
 const BASE_STYLESHEET: &str = "ndeko.css";
-const STARTERS: [&str; 3] = [
-    "starters/leptos-csr",
-    "starters/leptos-ssr",
-    "starters/leptos-tauri",
+/// Each starter, and where its copy of `ndeko.css` sits inside it.
+const STARTERS: [(&str, &str); 3] = [
+    ("starters/leptos-csr", "style/ndeko.css"),
+    ("starters/leptos-ssr", "style/ndeko.css"),
+    ("starters/leptos-tauri", "style/ndeko.css"),
 ];
-const STARTER_STYLESHEET: &str = "style/ndeko.css";
 
 type Files = BTreeMap<String, Vec<u8>>;
 type Item = Map<String, Value>;
@@ -294,8 +295,8 @@ fn starter_copies<'a>(workspace: &Path, files: &'a Files) -> Result<Vec<StarterC
         .get(BASE_STYLESHEET)
         .ok_or("ndekoui's theme has no ndeko.css")?;
     let mut copies = Vec::new();
-    for starter in STARTERS {
-        let shown = format!("{starter}/{STARTER_STYLESHEET}");
+    for (starter, stylesheet) in STARTERS {
+        let shown = format!("{starter}/{stylesheet}");
         let path = workspace.join(&shown);
         copies.push(StarterCopy {
             starter_name: starter,
