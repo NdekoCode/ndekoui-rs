@@ -1,0 +1,612 @@
+# Porting guide: ndekoui items into Leptos and Dioxus
+
+This guide is the brief for anyone, person or agent, who ports an ndekoui item to ndekoui-rs. Read it completely before writing a file. [ARCHITECTURE.md](ARCHITECTURE.md) says why the project is built this way. This guide says how to write each file.
+
+An item lands in both flavours in the same commit, with the same name, the same props, the same classes and the same motion as the React item.
+
+The Rust blocks of this guide pass `cargo fmt --check` and `cargo clippy -D warnings`, for the host and for `wasm32-unknown-unknown`, with Leptos 0.8.23 and Dioxus 0.7.10. Each block names its file in its fence (` ```rust leptos src/components/ui/badge.rs `), so a script can rebuild the two crates and check them again. Until `cn` lands at phase 1, the check uses a stand-in that only joins the classes.
+
+## Before you start
+
+1. Read the React item at the ndekoui commit `parity.json` follows, with `git -C ndekoui show <sha>:<path>`:
+   - its files under `registry/ndeko/<kind>/` and its entry in `registry.json`;
+   - the primitives, hooks and helpers it imports;
+   - its demo.
+2. Open its page and its full page on ui.ndekocode.dev, and play every interaction. That page is the reference for the look and the motion.
+3. When a piece it needs is missing in ndekoui-rs (a primitive, a hook, a motion recipe, a helper), port that piece first, as its own unit.
+
+## Files and names
+
+| React | Rust |
+| --- | --- |
+| `registry/ndeko/ui/badge.tsx` | `registry/leptos/ui/badge.rs` and `registry/dioxus/ui/badge.rs` |
+| `registry/ndeko/components/button/button-01.tsx` | `registry/<flavour>/components/button/button_01.rs` |
+| registry name `button-01` | the same name, `button-01`; the `dx` format spells it `button_01` |
+| installed at `components/ui/badge.tsx` | installed at `src/components/ui/badge.rs` |
+| component `Badge` | `Badge` |
+| prop `swapKey` | `swap_key` |
+| prop `className` | `class` |
+| export `badgeVariants` | `badge_variants` |
+| the values of `variant` on `Badge` | the enum `BadgeVariant` |
+| variant value `'icon-sm'` | `ButtonSize::IconSm` |
+
+- Keep every export of the React file, under its Rust name.
+- Helpers and headless parts come from the flavour crate: `ndekoui_leptos` or `ndekoui_dioxus`, never `ndekoui_core` directly.
+- Another item comes from its installed path, such as `crate::components::ui::button`. `cargo ndekoui add` rewrites these paths when a project keeps its components elsewhere.
+- Keep the demo content of the React demo.
+
+## React to Leptos 0.8
+
+Over the catalogue at 02233b0, the patterns to map most often are `useState` (2,495 uses), `cn` (2,292), `usePrefersReducedMotion` (1,599), `motion` elements (1,146), `useId` (1,046), `useRef` (1,043), `useEffect` (770), `AnimatePresence` (760) and the `render` prop (364).
+
+| React | Leptos 0.8 |
+| --- | --- |
+| `function Badge(props)` | `#[component] pub fn Badge(...) -> impl IntoView` |
+| a prop with a default (`variant`) | `#[prop(into, optional)] variant: Signal<BadgeVariant>`, defaulting to `BadgeVariant::default()` |
+| an optional prop with no default | `#[prop(into, optional)] name: MaybeProp<T>` |
+| `className` | `#[prop(into, optional)] class: MaybeProp<String>`, merged with `cn` |
+| `children` | `children: Children`, or `ChildrenFn` when the content can mount more than once, as inside `<Show>` |
+| `...props` on the root element | nothing to declare: the caller adds attributes with `attr:` (`attr:role="status"`), and Leptos puts them on the root element |
+| a callback prop (`onOpenChange`) | `#[prop(into, optional)] on_open_change: Option<Callback<bool>>`, called with `.run(value)` |
+| `useState` | `RwSignal::new(value)` |
+| a derived value, `useMemo` | a closure, `Signal::derive`, or `Memo::new` when the work is costly |
+| `useCallback` | a plain `move` closure |
+| `useEffect` | `Effect::new(move \|_\| ...)`: it runs in the browser only, after mount, and again when a signal it read changes |
+| an effect cleanup | `on_cleanup(...)`, called inside the effect for a cleanup on each run |
+| `useLayoutEffect` | `Effect::new` too; the motion check shows any frame drawn before it runs |
+| `useRef` on an element | `NodeRef::<html::Div>::new()`, with `node_ref=` on the element |
+| `useRef` holding a value | `StoredValue::new(value)` |
+| `createContext`, `useContext` | `provide_context(value)`, `expect_context::<T>()`; `use_context` returns an `Option` |
+| `{open && <Panel />}` | `<Show when=move \|\| open.get()>` |
+| `items.map(...)` | `.map(...)` and then `collect_view()`; `<For>` with `each` and `key` for a list that changes |
+| `data-slot`, `aria-*`, `data-*` | the same attributes: `data-slot="badge"`, `aria-expanded=move \|\| open.get().to_string()` |
+| `onClick` on an element | `on:click=move \|_\| ...` |
+| a window listener in an effect | `window_event_listener(...)`, removed in `on_cleanup` |
+| `setTimeout`, `useTimeouts` | `use_timeouts` (port of the hook, phase 3), on `set_timeout_with_handle` |
+| `requestAnimationFrame` | the motion module (phase 2), on `request_animation_frame_with_handle` |
+| `ResizeObserver`, `navigator.clipboard` | helpers in `ndekoui_leptos` on web-sys, written with the first item that needs them |
+| `useId` | `use_id()` from `ndekoui_leptos` (phase 2), with the same ids on the server and in the browser |
+| `usePrefersReducedMotion` | `use_prefers_reduced_motion()` from `ndekoui_leptos` (phase 2): `false` until mounted, then the media query |
+| Base UI parts | the headless parts of `ndekoui_leptos` |
+| `motion` elements, `AnimatePresence`, `layout` | see "Motion" |
+| icons (`<CheckIcon className='size-3.5' />`) | generated icon components with a `class` prop (phase 1) |
+
+## React to Dioxus 0.7
+
+| React | Dioxus 0.7 |
+| --- | --- |
+| `function Badge(props)` | `#[component] pub fn Badge(...) -> Element` |
+| a prop with a default (`variant`) | `#[props(default)] variant: BadgeVariant` |
+| an optional prop with no default | `name: Option<T>` |
+| `className` | `#[props(into)] class: Option<String>`, merged with `cn` |
+| `children` | `children: Element` |
+| `...props` on the root element | `#[props(extends = GlobalAttributes)] attributes: Vec<Attribute>`, then `..attributes` on the root element |
+| a callback prop (`onOpenChange`) | `on_open_change: Option<EventHandler<bool>>`, called with `.call(value)` |
+| `useState` | `use_signal(\|\| value)` |
+| a derived value, `useMemo` | a plain `let`, since the body runs again on each render as in React; `use_memo` when the work is costly |
+| `useCallback` | a plain `move` closure |
+| `useEffect` | `use_effect(move \|\| ...)`: it runs after the render, never on the server, and again when a signal it read changes |
+| an effect cleanup | `use_drop(...)` |
+| `useLayoutEffect` | `use_effect` too; the motion check shows any frame drawn before it runs |
+| `useRef` on an element | `onmounted`, whose `MountedData` measures, scrolls and focuses on web, desktop and mobile |
+| `useRef` holding a value | `use_hook(\|\| Rc::new(RefCell::new(value)))` |
+| `createContext`, `useContext` | `use_context_provider(\|\| value)`, `use_context::<T>()`; `try_use_context` returns an `Option` |
+| `{open && <Panel />}` | `if open { Panel {} }` inside `rsx!` |
+| `items.map(...)` | `for item in items { Item { key: "{item.id}" } }` inside `rsx!` |
+| `data-slot`, `aria-*`, `data-*` | the same attributes: `"data-slot": "badge"`, `aria_expanded: "{is_open}"` |
+| `onClick` on an element | `onclick: move \|_\| ...` |
+| a window listener in an effect | a helper in `ndekoui_dioxus` on `document::eval`, written with the first item that needs it: desktop and mobile have no `window` on the Rust side |
+| `setTimeout`, `useTimeouts` | `use_timeouts` (port of the hook, phase 3), on a sleep that works on web, desktop and mobile |
+| `requestAnimationFrame` | the motion module (phase 2) |
+| `ResizeObserver` | `onresize` on the element |
+| `navigator.clipboard` | a helper in `ndekoui_dioxus` on `document::eval`, written with the first item that needs it |
+| `useId` | `use_id()` from `ndekoui_dioxus` (phase 2), with the same ids on the server and in the browser |
+| `usePrefersReducedMotion` | `use_prefers_reduced_motion()` from `ndekoui_dioxus` (phase 2): `false` until mounted, then read with `document::eval` |
+| Base UI parts | the headless parts of `ndekoui_dioxus` |
+| `motion` elements, `AnimatePresence`, `layout` | see "Motion" |
+| icons (`<CheckIcon className='size-3.5' />`) | generated icon components with a `class` prop (phase 1) |
+
+## Classes
+
+- Copy the class strings of the React file byte for byte, and keep each one whole. Tailwind reads the `.rs` files, so a class assembled from pieces with `format!` never reaches the CSS.
+- A `cva` call becomes:
+  - a `const` for the base classes;
+  - one enum per variant prop, whose `match` returns a whole class string, with `#[default]` on the value of `defaultVariants`;
+  - a `<name>_variants` function that joins the base and the variants with a space, as `cva` does, without merging.
+- `cn(&[...])` merges like ndekoui's `cn`: a later class replaces an earlier one of the same group, hairline groups included. It comes from the flavour crate (phase 1).
+- A conditional class gets a named condition and a named function that returns the whole string, or `""` when nothing applies.
+- No one-line `if ... else` expression: it is the ternary operator ndekoui forbids, and rustfmt keeps the short ones on one line. Write a named function, a `match`, or an `if` with an early `return`.
+- One operation per line, with a named variable for each step of a dense expression and a name for each part of a compound condition.
+
+## Props, children and attributes
+
+- A prop keeps its React name in snake_case. `className` becomes `class`, the name both frameworks give the attribute.
+- In Leptos, a prop that React could change on a later render takes a `Signal<T>` or a `MaybeProp<T>` with `#[prop(into)]`, so a caller can pass a plain value or a signal. The view reads it inside a closure.
+- In Dioxus, props are plain values: Dioxus runs the component again when they change, as React does.
+- Attributes the caller adds land on the root element, as with `...props` in React: Leptos does it on its own, Dioxus through `extends = GlobalAttributes`.
+- A part that React gives a callback (`onOpenChange`, `onValueChange`) takes the same callback, with the same argument.
+
+## The `render` prop
+
+Base UI parts take `render` to draw another element. The catalogue uses it 364 times in 248 files:
+
+- `Button render={<a href />}` (108 uses): a link drawn as a button. Its Rust form is settled with `button` at phase 1.
+- A trigger or a close part drawn as a `Button` (`DropdownMenuTrigger`, `PopoverTrigger`, `TooltipTrigger`, `DialogTrigger`, `DialogClose` and others, 178 uses) or as a plain `<button>` (39 uses). Its Rust form is settled with the first overlay at phase 2. The result must match the React DOM: one `<button>` that carries the trigger's ARIA and state attributes and the button's classes.
+- A trigger drawn as another part, such as a tooltip on a tab or on a menu trigger (14 uses): settled with the tooltip.
+- A description drawn as a `<div>` (8 uses), a part drawn as a `motion` element (7 uses) and a computed `render` (9 uses): settled with their parts.
+- A part that takes `render` only to change its element (`Badge render={<a href />}`, 1 use): the Rust part exports its classes (`badge_variants`), and the caller writes its own element with them.
+
+## Behaviour
+
+- Base UI's documented behaviour comes from the headless parts: keyboard maps, focus, dismissal, typeahead, ARIA and positioning. Never write it again inside an item.
+- Keep the `data-*` state attributes Base UI sets (`data-open`, `data-popup-open`, `data-disabled`, `data-checked`): the class strings select on them (`data-popup-open:bg-foreground/[0.04]`).
+- Put anything that touches the page in an effect. In both frameworks, effects run after mount and never on the server, so the server render and the hydration agree.
+
+## Motion
+
+Micro-interactions are the identity of ndekoui: a port is finished only when it carries every one of the React item, with the timings, easings and springs of section 7 of ndekoui's `docs/DESIGN-SYSTEM.md`.
+
+| React | Rust, in both flavours |
+| --- | --- |
+| press, hover and focus written as classes (`active:scale-[0.97]`) | the same classes |
+| `motion` element with `initial`, `animate` and `exit` inside `AnimatePresence` | `@starting-style` for the entry, and the `Presence` part, which keeps the element until its exit transition ends |
+| `AnimatePresence mode='popLayout'` around a keyed child | the `Swap` part |
+| `layout` on a box whose content changes | `AnimatedSize` |
+| `layoutId` shared by several elements | the travelling indicator |
+| `MotionNumber`, a word roll | `MotionNumber`, `WordRoll` |
+| `drag` with momentum | the drag part |
+| `useSpring`, `useMotionValue`, `useTransform` | the spring and value math of the motion module |
+
+These parts form the motion module of phase 2.
+
+- CSS first: transitions, `@starting-style`, the theme's keyframes and the `data-*` state attributes carry most motion, cost nothing at rest and retarget when interrupted.
+- With reduced motion, movement drops and fades stay. Read the preference with `use_prefers_reduced_motion()`, never during the first render.
+- Once the item settles, nothing runs: no animation frame loop and no timer, unless the React item runs one too.
+
+## Worked example: `Badge`
+
+### The React item
+
+`registry/ndeko/ui/badge.tsx` at 02233b0:
+
+```tsx
+'use client';
+
+import { mergeProps } from '@base-ui/react/merge-props';
+import { useRender } from '@base-ui/react/use-render';
+import { cva, type VariantProps } from 'class-variance-authority';
+
+import { cn } from '@/registry/ndeko/lib/utils';
+
+const badgeVariants = cva(
+  "inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs font-medium [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3",
+  {
+    variants: {
+      variant: {
+        default: 'bg-primary/10 text-primary-ink',
+        secondary: 'bg-foreground/[0.06] text-foreground',
+        outline: 'bg-card text-foreground hairline-ring ring-border',
+        success: 'bg-success/10 text-success-foreground',
+        warning: 'bg-warning/10 text-warning-foreground',
+        info: 'bg-info/10 text-info-foreground',
+        destructive: 'bg-destructive/10 text-destructive-ink',
+      },
+    },
+    defaultVariants: {
+      variant: 'default',
+    },
+  }
+);
+
+type BadgeProps = useRender.ComponentProps<'span'> &
+  VariantProps<typeof badgeVariants>;
+
+function Badge({ className, variant, render, ...props }: BadgeProps) {
+  const defaultProps = {
+    'data-slot': 'badge',
+    className: cn(badgeVariants({ variant }), className),
+  };
+
+  return useRender({
+    defaultTagName: 'span',
+    render,
+    props: mergeProps<'span'>(defaultProps, props),
+  });
+}
+
+export { Badge, badgeVariants, type BadgeProps };
+```
+
+What has to cross over:
+
+- the base classes and the seven variants, as whole strings;
+- `default` as the default variant;
+- `className`, merged after the variant classes;
+- `data-slot="badge"` on a `<span>`;
+- any other attribute, on the `<span>`;
+- the `badgeVariants` export;
+- `render`, used once in the catalogue: `badge_variants` covers it.
+
+### Leptos
+
+`registry/leptos/ui/badge.rs`, installed at `src/components/ui/badge.rs`:
+
+```rust leptos src/components/ui/badge.rs
+use leptos::prelude::*;
+use ndekoui_leptos::cn;
+
+const BADGE_BASE: &str = "inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs font-medium [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3";
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum BadgeVariant {
+    #[default]
+    Default,
+    Secondary,
+    Outline,
+    Success,
+    Warning,
+    Info,
+    Destructive,
+}
+
+impl BadgeVariant {
+    pub fn class(self) -> &'static str {
+        match self {
+            Self::Default => "bg-primary/10 text-primary-ink",
+            Self::Secondary => "bg-foreground/[0.06] text-foreground",
+            Self::Outline => "bg-card text-foreground hairline-ring ring-border",
+            Self::Success => "bg-success/10 text-success-foreground",
+            Self::Warning => "bg-warning/10 text-warning-foreground",
+            Self::Info => "bg-info/10 text-info-foreground",
+            Self::Destructive => "bg-destructive/10 text-destructive-ink",
+        }
+    }
+}
+
+pub fn badge_variants(variant: BadgeVariant) -> String {
+    let parts = [BADGE_BASE, variant.class()];
+    parts.join(" ")
+}
+
+#[component]
+pub fn Badge(
+    #[prop(into, optional)] variant: Signal<BadgeVariant>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    children: Children,
+) -> impl IntoView {
+    let classes = move || {
+        let variant_classes = badge_variants(variant.get());
+        let caller_classes = class.get().unwrap_or_default();
+        cn(&[&variant_classes, &caller_classes])
+    };
+
+    view! {
+        <span data-slot="badge" class=classes>
+            {children()}
+        </span>
+    }
+}
+```
+
+- `variant` and `class` can be signals, so the badge follows a state that changes, as the React badge does when it renders again.
+- The attributes a caller adds with `attr:` reach the `<span>` with no code here.
+
+In use:
+
+```rust leptos src/release_status.rs
+use leptos::prelude::*;
+
+use crate::components::ui::badge::{Badge, BadgeVariant, badge_variants};
+
+const TAGS: [&str; 3] = ["Rust", "Leptos", "Tailwind"];
+
+fn status_variant(is_live: bool) -> BadgeVariant {
+    if is_live {
+        return BadgeVariant::Success;
+    }
+    BadgeVariant::Warning
+}
+
+fn status_label(is_live: bool) -> &'static str {
+    if is_live {
+        return "Live";
+    }
+    "Building"
+}
+
+fn tag_badge(tag: &'static str) -> impl IntoView {
+    view! { <Badge variant=BadgeVariant::Secondary>{tag}</Badge> }
+}
+
+#[component]
+pub fn ReleaseStatus() -> impl IntoView {
+    let is_live = RwSignal::new(false);
+    let variant = Signal::derive(move || status_variant(is_live.get()));
+    let label = move || status_label(is_live.get());
+    let publish = move |_| is_live.set(true);
+    let tags = TAGS.into_iter().map(tag_badge);
+
+    view! {
+        <div class="flex flex-wrap items-center gap-2">
+            <Badge variant=variant attr:role="status">
+                {label}
+            </Badge>
+            <Badge variant=BadgeVariant::Outline class="rounded-full">
+                "Draft"
+            </Badge>
+            <a href="/changelog" class=badge_variants(BadgeVariant::Info)>
+                "Changelog"
+            </a>
+            {tags.collect_view()}
+            <button type="button" on:click=publish>
+                "Publish"
+            </button>
+        </div>
+    }
+}
+```
+
+### Dioxus
+
+`registry/dioxus/ui/badge.rs`, installed at `src/components/ui/badge.rs`:
+
+```rust dioxus src/components/ui/badge.rs
+use dioxus::prelude::*;
+use ndekoui_dioxus::cn;
+
+const BADGE_BASE: &str = "inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs font-medium [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3";
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum BadgeVariant {
+    #[default]
+    Default,
+    Secondary,
+    Outline,
+    Success,
+    Warning,
+    Info,
+    Destructive,
+}
+
+impl BadgeVariant {
+    pub fn class(self) -> &'static str {
+        match self {
+            Self::Default => "bg-primary/10 text-primary-ink",
+            Self::Secondary => "bg-foreground/[0.06] text-foreground",
+            Self::Outline => "bg-card text-foreground hairline-ring ring-border",
+            Self::Success => "bg-success/10 text-success-foreground",
+            Self::Warning => "bg-warning/10 text-warning-foreground",
+            Self::Info => "bg-info/10 text-info-foreground",
+            Self::Destructive => "bg-destructive/10 text-destructive-ink",
+        }
+    }
+}
+
+pub fn badge_variants(variant: BadgeVariant) -> String {
+    let parts = [BADGE_BASE, variant.class()];
+    parts.join(" ")
+}
+
+#[component]
+pub fn Badge(
+    #[props(default)] variant: BadgeVariant,
+    #[props(into)] class: Option<String>,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+    children: Element,
+) -> Element {
+    let variant_classes = badge_variants(variant);
+    let caller_classes = class.unwrap_or_default();
+    let classes = cn(&[&variant_classes, &caller_classes]);
+
+    rsx! {
+        span {
+            "data-slot": "badge",
+            class: classes,
+            ..attributes,
+            {children}
+        }
+    }
+}
+```
+
+- `class` is a prop of its own, so `cn` merges it; the other attributes go through `attributes`.
+- The enum, its strings and `badge_variants` are the same as in Leptos. Only the component differs.
+
+In use:
+
+```rust dioxus src/release_status.rs
+use dioxus::prelude::*;
+
+use crate::components::ui::badge::{Badge, BadgeVariant, badge_variants};
+
+const TAGS: [&str; 3] = ["Rust", "Dioxus", "Tailwind"];
+
+fn status_variant(is_live: bool) -> BadgeVariant {
+    if is_live {
+        return BadgeVariant::Success;
+    }
+    BadgeVariant::Warning
+}
+
+fn status_label(is_live: bool) -> &'static str {
+    if is_live {
+        return "Live";
+    }
+    "Building"
+}
+
+#[component]
+pub fn ReleaseStatus() -> Element {
+    let mut is_live = use_signal(|| false);
+    let variant = status_variant(is_live());
+    let label = status_label(is_live());
+    let changelog_classes = badge_variants(BadgeVariant::Info);
+
+    rsx! {
+        div { class: "flex flex-wrap items-center gap-2",
+            Badge { variant, role: "status", "{label}" }
+            Badge { variant: BadgeVariant::Outline, class: "rounded-full", "Draft" }
+            a { href: "/changelog", class: changelog_classes, "Changelog" }
+            for tag in TAGS {
+                Badge { key: "{tag}", variant: BadgeVariant::Secondary, "{tag}" }
+            }
+            button { r#type: "button", onclick: move |_| is_live.set(true), "Publish" }
+        }
+    }
+}
+```
+
+## The tables in code
+
+The blocks below put the rows of the tables to work in a small disclosure that is not in the catalogue: its state in a context, a callback, an ARIA attribute that follows the state, a panel shown on condition, and a measure taken after mount. The catalogue's `Collapsible` is ported at phase 2, with Base UI's full behaviour.
+
+```rust leptos src/components/disclosure.rs
+use leptos::html;
+use leptos::prelude::*;
+
+#[derive(Clone, Copy)]
+struct DisclosureContext {
+    open: RwSignal<bool>,
+    on_open_change: Option<Callback<bool>>,
+}
+
+fn panel_height_style(height: i32) -> String {
+    format!("--panel-height: {height}px")
+}
+
+#[component]
+pub fn Disclosure(
+    #[prop(into, optional)] on_open_change: Option<Callback<bool>>,
+    children: Children,
+) -> impl IntoView {
+    let open = RwSignal::new(false);
+    provide_context(DisclosureContext {
+        open,
+        on_open_change,
+    });
+
+    view! { <div data-slot="disclosure">{children()}</div> }
+}
+
+#[component]
+pub fn DisclosureTrigger(children: Children) -> impl IntoView {
+    let context = expect_context::<DisclosureContext>();
+    let expanded = move || context.open.get().to_string();
+    let toggle = move |_| {
+        let next = !context.open.get_untracked();
+        context.open.set(next);
+        if let Some(callback) = context.on_open_change {
+            callback.run(next);
+        }
+    };
+
+    view! {
+        <button type="button" aria-expanded=expanded on:click=toggle>
+            {children()}
+        </button>
+    }
+}
+
+#[component]
+pub fn DisclosurePanel(children: ChildrenFn) -> impl IntoView {
+    let context = expect_context::<DisclosureContext>();
+    let panel = NodeRef::<html::Div>::new();
+    let height = RwSignal::new(0);
+    let is_open = move || context.open.get();
+    let style = move || panel_height_style(height.get());
+
+    Effect::new(move |_| {
+        let Some(element) = panel.get() else {
+            return;
+        };
+        height.set(element.scroll_height());
+    });
+
+    view! {
+        <Show when=is_open>
+            <div node_ref=panel style=style>
+                {children()}
+            </div>
+        </Show>
+    }
+}
+```
+
+```rust dioxus src/components/disclosure.rs
+use dioxus::prelude::*;
+
+#[derive(Clone, Copy)]
+struct DisclosureContext {
+    open: Signal<bool>,
+    on_open_change: Option<EventHandler<bool>>,
+}
+
+fn panel_height_style(height: f64) -> String {
+    format!("--panel-height: {height}px")
+}
+
+#[component]
+pub fn Disclosure(on_open_change: Option<EventHandler<bool>>, children: Element) -> Element {
+    let open = use_signal(|| false);
+    use_context_provider(|| DisclosureContext {
+        open,
+        on_open_change,
+    });
+
+    rsx! {
+        div { "data-slot": "disclosure", {children} }
+    }
+}
+
+#[component]
+pub fn DisclosureTrigger(children: Element) -> Element {
+    let mut context = use_context::<DisclosureContext>();
+    let is_open = context.open.cloned();
+    let toggle = move |_| {
+        let next = !context.open.cloned();
+        context.open.set(next);
+        if let Some(handler) = context.on_open_change {
+            handler.call(next);
+        }
+    };
+
+    rsx! {
+        button {
+            r#type: "button",
+            aria_expanded: "{is_open}",
+            onclick: toggle,
+            {children}
+        }
+    }
+}
+
+#[component]
+pub fn DisclosurePanel(children: Element) -> Element {
+    let context = use_context::<DisclosureContext>();
+    let mut height = use_signal(|| 0.0);
+    let is_open = context.open.cloned();
+    let style = panel_height_style(height());
+
+    rsx! {
+        if is_open {
+            div {
+                style,
+                onmounted: move |event| async move {
+                    let measured = event.get_client_rect().await;
+                    let Ok(rect) = measured else {
+                        return;
+                    };
+                    height.set(rect.height());
+                },
+                {children}
+            }
+        }
+    }
+}
+```
+
+## Before you commit
+
+- Both flavours, their gallery entries and the item's `parity.json` row go in one commit.
+- Run every check of [ARCHITECTURE.md](ARCHITECTURE.md#checks), and write each result in the item's `parity.json` row, `not run` included.
+- Write each deliberate difference from the React item, and each gap, in the progress record with its reason.

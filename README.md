@@ -13,7 +13,7 @@ Nothing is ready to install yet. The repository holds the groundwork, and the fi
 - **Leptos** for the web, and for desktop and mobile through Tauri 2.
 - **Dioxus** for its own web, desktop and mobile apps.
 
-How the project is built, and why, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+How the project is built, and why, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). How an item is ported from React is in [docs/PORTING-GUIDE.md](docs/PORTING-GUIDE.md).
 
 ## Licence
 
