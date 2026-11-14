@@ -1,5 +1,8 @@
 /target
-/dist
+# The registry that `cargo xtask build-registry` writes in dist/r is
+# committed; anything else in dist is not.
+/dist/*
+!/dist/r/
 node_modules
 .DS_Store
 .env
