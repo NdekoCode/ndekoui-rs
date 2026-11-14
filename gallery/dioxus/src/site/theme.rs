@@ -8,7 +8,10 @@
 //! Rust outside the webview. It tells the gallery which theme the page shows,
 //! at first and after each change, and the gallery sends it the visitor's
 //! choices. A change made in another tab, or by the system while the visitor
-//! has not chosen, reaches the gallery the same way.
+//! has not chosen, reaches the gallery the same way. A choice plays as
+//! `lib/theme-transition.ts` plays it in ndekoui: towards light, the new
+//! page opens in a circle from the control that asked; towards dark, the old
+//! page closes back into it.
 
 use dioxus::document::Eval;
 use dioxus::prelude::*;
@@ -44,6 +47,21 @@ impl Theme {
     }
 }
 
+/// Where the circle of a theme change starts, in pixels from the top left
+/// of the window.
+#[derive(Clone, Copy, Serialize)]
+pub struct TransitionOrigin {
+    pub x: f64,
+    pub y: f64,
+}
+
+/// A visitor's choice, as the script receives it.
+#[derive(Serialize)]
+struct ThemeChoice {
+    theme: Theme,
+    origin: Option<TransitionOrigin>,
+}
+
 /// The page's theme, shared with every part that shows or changes it.
 #[derive(Clone, Copy)]
 pub struct PageTheme {
@@ -58,9 +76,11 @@ impl PageTheme {
     }
 
     /// Makes `theme` the visitor's choice: stored for their next visits and
-    /// put on the page at once. `current` follows once the page shows it.
-    pub fn choose(self, theme: Theme) {
-        let _ = self.engine.send(theme);
+    /// put on the page in a circle from `origin`, or from the middle of the
+    /// window without one. `current` follows once the page shows it.
+    pub fn choose(self, theme: Theme, origin: Option<TransitionOrigin>) {
+        let choice = ThemeChoice { theme, origin };
+        let _ = self.engine.send(choice);
     }
 }
 
