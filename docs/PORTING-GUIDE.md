@@ -27,8 +27,11 @@ The Rust blocks of this guide pass `cargo fmt --check` and `cargo clippy -D warn
 | component `Badge` | `Badge` |
 | prop `swapKey` | `swap_key` |
 | prop `className` | `class` |
+| prop `contentClassName` | `content_class`: a `xClassName` prop becomes `x_class` |
+| prop `as`, a Rust keyword | `r#as`, as `type` is `r#type` |
 | export `badgeVariants` | `badge_variants` |
 | the values of `variant` on `Badge` | the enum `BadgeVariant` |
+| the values of `as` on `AnimatedSize` (`'div' \| 'span'`) | the enum `AnimatedSizeAs` |
 | variant value `'icon-sm'` | `ButtonSize::IconSm` |
 
 - Keep every export of the React file, under its Rust name.
@@ -48,6 +51,7 @@ Over the catalogue at 02233b0, the patterns to map most often are `useState` (2,
 | `className` | `#[prop(into, optional)] class: MaybeProp<String>`, merged with `cn` |
 | `children` | `children: Children`, or `ChildrenFn` when the content can mount more than once, as inside `<Show>` |
 | `...props` on the root element | nothing to declare: the caller adds attributes with `attr:` (`attr:role="status"`), and Leptos puts them on the root element |
+| `...props` on an inner element, as `AnimatedSize` spreads them on its content | the root element too: `AttributeInterceptor` would move them, but it builds the children again when the caller adds attributes |
 | a callback prop (`onOpenChange`) | `#[prop(into, optional)] on_open_change: Option<Callback<bool>>`, called with `.run(value)` |
 | `useState` | `RwSignal::new(value)` |
 | a derived value, `useMemo` | a closure, `Signal::derive`, or `Memo::new` when the work is costly |
@@ -82,7 +86,7 @@ Over the catalogue at 02233b0, the patterns to map most often are `useState` (2,
 | an optional prop with no default | `name: Option<T>` |
 | `className` | `#[props(into)] class: Option<String>`, merged with `cn` |
 | `children` | `children: Element` |
-| `...props` on the root element | `#[props(extends = GlobalAttributes)] attributes: Vec<Attribute>`, then `..attributes` on the root element |
+| `...props` | `#[props(extends = GlobalAttributes)] attributes: Vec<Attribute>`, then `..attributes` on the element React spreads them on: the root element, or an inner one, as `AnimatedSize`'s content |
 | a callback prop (`onOpenChange`) | `on_open_change: Option<EventHandler<bool>>`, called with `.call(value)` |
 | `useState` | `use_signal(\|\| value)` |
 | a derived value, `useMemo` | a plain `let`, since the body runs again on each render as in React; `use_memo` when the work is costly |
@@ -128,6 +132,7 @@ Over the catalogue at 02233b0, the patterns to map most often are `useState` (2,
 - In Leptos, a prop that React could change on a later render takes a `Signal<T>` or a `MaybeProp<T>` with `#[prop(into)]`, so a caller can pass a plain value or a signal. The view reads it inside a closure.
 - In Dioxus, props are plain values: Dioxus runs the component again when they change, as React does.
 - Attributes the caller adds land on the root element, as with `...props` in React: Leptos does it on its own, Dioxus through `extends = GlobalAttributes`.
+- When React spreads them on an inner element, Dioxus spreads them there too, and Leptos keeps them on the root. The item's doc comment says where they land.
 - A part that React gives a callback (`onOpenChange`, `onValueChange`) takes the same callback, with the same argument.
 - A `Button`'s `onClick`, `onMouseDown`, `onPointerDown`, `onKeyDown` and `onKeyUp` become `on_click`, `on_mouse_down`, `on_pointer_down`, `on_key_down` and `on_key_up` in Leptos, and `onclick`, `onmousedown`, `onpointerdown`, `onkeydown` and `onkeyup` in Dioxus. The part runs them, so it skips them while the button is disabled, as Base UI does. A Leptos `on:click` on the button would still run.
 
