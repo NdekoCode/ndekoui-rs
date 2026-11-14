@@ -63,7 +63,7 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
 
 /// Code items also need their `mod` lines and crate dependencies, which this
 /// version does not write yet.
-fn check_supported(item: &Item) -> Result<(), String> {
+pub fn check_supported(item: &Item) -> Result<(), String> {
     let is_theme = item.item_type == THEME_TYPE;
     if is_theme {
         return Ok(());
@@ -74,7 +74,7 @@ fn check_supported(item: &Item) -> Result<(), String> {
     ))
 }
 
-fn print_steps(steps: &[Step]) {
+pub fn print_steps(steps: &[Step]) {
     let mut widest = 0;
     for step in steps {
         widest = widest.max(step.target.len());
@@ -85,7 +85,7 @@ fn print_steps(steps: &[Step]) {
     }
 }
 
-fn print_kept_note(steps: &[Step]) {
+pub fn print_kept_note(steps: &[Step]) {
     let keeps_one = steps.iter().any(|step| step.action == Action::Keep);
     if keeps_one {
         println!(
@@ -94,7 +94,7 @@ fn print_kept_note(steps: &[Step]) {
     }
 }
 
-fn print_summary(steps: &[Step]) {
+pub fn print_summary(steps: &[Step]) {
     let written = steps.iter().filter(|step| step.action.writes()).count();
     let same = steps
         .iter()
@@ -109,7 +109,7 @@ fn print_summary(steps: &[Step]) {
 }
 
 /// A theme file lands beside the project's Tailwind input, which imports it.
-fn print_imports(steps: &[Step]) {
+pub fn print_imports(steps: &[Step]) {
     let mut imports = Vec::new();
     for step in steps {
         let is_new = step.action == Action::Create;

@@ -4,10 +4,12 @@
 
 mod add;
 mod flavour;
+mod init;
 mod install;
 mod list;
 mod project;
 mod registry;
+mod tailwind;
 
 use std::env;
 use std::ffi::OsString;
@@ -32,6 +34,8 @@ struct Cli {
 enum Command {
     /// Copy items, and the items they need, into the project
     Add(add::AddArgs),
+    /// Set the project up: lay the theme down beside its Tailwind input
+    Init(init::InitArgs),
     /// List the items of the registry, with their titles
     List(list::ListArgs),
 }
@@ -41,6 +45,13 @@ pub struct RegistryOptions {
     /// Registry to read: its address, or a folder with one folder per flavour (`dist/r/rs` in ndekoui-rs)
     #[arg(long, value_name = "ADDRESS|PATH", default_value = registry::PUBLIC_ADDRESS)]
     pub registry: String,
+}
+
+#[derive(Args)]
+pub struct StyleOptions {
+    /// Tailwind input, from the project folder [default: the one the project's build tool reads]
+    #[arg(long, value_name = "PATH")]
+    pub tailwind_input: Option<String>,
 }
 
 #[derive(Args)]
@@ -59,6 +70,7 @@ fn main() -> ExitCode {
     let cli = Cli::parse_from(arguments);
     let outcome = match cli.command {
         Command::Add(options) => add::run(&options),
+        Command::Init(options) => init::run(&options),
         Command::List(options) => list::run(&options),
     };
     let Err(message) = outcome else {
