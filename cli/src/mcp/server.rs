@@ -1,0 +1,90 @@
+//! The server as an MCP client sees it: its name, its instructions and its
+//! tools, with the titles and descriptions of ndekoui's hosted server where
+//! they apply to Rust.
+
+use std::sync::Arc;
+
+use rmcp::handler::server::wrapper::Parameters;
+use rmcp::model::{CallToolResult, ContentBlock, Implementation, ServerCapabilities, ServerConfig};
+use rmcp::{ErrorData, ServerHandler, tool, tool_handler, tool_router};
+use tokio::task;
+
+use super::Sources;
+use super::list::{self, ListArguments};
+
+/// The hosted server is `ndeko-ui`; this one serves the Rust registry.
+const NAME: &str = "ndeko-ui-rs";
+const TITLE: &str = "ndekoui for Rust";
+const INSTRUCTIONS: &str = concat!(
+    "ndekoui for Rust brings ndekoui, an open-source component library on Tailwind CSS 4, to Leptos and Dioxus. Its pieces share one theme and install with cargo ndekoui.\n",
+    "Browse the pieces with list_items. Each tool reads the framework of the project the server runs in, unless the call names one.\n",
+    "The server is read-only: it returns data and commands, and never changes a project.",
+);
+
+#[derive(Clone)]
+pub struct Server {
+    sources: Arc<Sources>,
+}
+
+#[tool_router]
+impl Server {
+    pub fn new(sources: Sources) -> Self {
+        let sources = Arc::new(sources);
+        Self { sources }
+    }
+
+    #[tool(
+        title = "List items",
+        description = "List ndekoui registry items of one kind. Kinds: primitive (building blocks such as button or dialog), component (ready compositions such as accordion-01), block (product sections such as heroes-01), template (whole pages), motion (animation components) and lib (theme, utilities, icons, sample images, hooks). Narrow with category: a category or group slug such as accordion, heroes or application. Paged with offset and limit.",
+        annotations(
+            title = "List items",
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
+    )]
+    async fn list_items(
+        &self,
+        Parameters(arguments): Parameters<ListArguments>,
+    ) -> Result<CallToolResult, ErrorData> {
+        let sources = Arc::clone(&self.sources);
+        let work = move || list::answer(&sources, &arguments);
+        answer_off_thread(work).await
+    }
+}
+
+#[tool_handler]
+impl ServerHandler for Server {
+    fn get_info(&self) -> ServerConfig {
+        let builder = ServerCapabilities::builder();
+        let with_tools = builder.enable_tools();
+        let capabilities = with_tools.build();
+        let version = env!("CARGO_PKG_VERSION");
+        let identity = Implementation::new(NAME, version);
+        let titled = identity.with_title(TITLE);
+        let config = ServerConfig::new(capabilities);
+        let named = config.with_server_info(titled);
+        named.with_instructions(INSTRUCTIONS)
+    }
+}
+
+/// Runs a tool's work on a thread that may block, since reading the registry
+/// can wait on the network. A refusal reaches the model as the tool's answer,
+/// as the hosted server sends it.
+async fn answer_off_thread<F>(work: F) -> Result<CallToolResult, ErrorData>
+where
+    F: FnOnce() -> Result<CallToolResult, String> + Send + 'static,
+{
+    let running = task::spawn_blocking(work);
+    let outcome = running
+        .await
+        .map_err(|error| ErrorData::internal_error(error.to_string(), None))?;
+    let answer = outcome.unwrap_or_else(refusal);
+    Ok(answer)
+}
+
+fn refusal(message: String) -> CallToolResult {
+    let block = ContentBlock::text(message);
+    CallToolResult::error(vec![block])
+}

@@ -1,0 +1,149 @@
+//! The registry's index as the site sorts it: each item with its kind and its
+//! category, by the rules of ndekoui's hosted MCP server.
+
+use rmcp::schemars::{self, JsonSchema};
+use serde::{Deserialize, Serialize};
+
+use crate::flavour::Flavour;
+use crate::registry::{Index, IndexEntry};
+
+const FALLBACK_CATEGORY: &str = "other";
+
+// What an item is, read from the first of its categories. A plain comment:
+// a doc comment would become the description of every `kind` argument.
+#[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+#[schemars(inline)]
+pub enum ItemKind {
+    Primitive,
+    Component,
+    Block,
+    Template,
+    Motion,
+    Lib,
+}
+
+/// The items of one flavour, in the registry's order.
+pub struct Catalogue {
+    pub flavour: Flavour,
+    pub entries: Vec<Entry>,
+}
+
+pub struct Entry {
+    pub name: String,
+    pub title: String,
+    pub kind: ItemKind,
+    /// The slug of the item's category or group, such as `accordion`.
+    pub category: String,
+    pub description: String,
+}
+
+/// An item as the listing tools show it.
+#[derive(Serialize)]
+pub struct Summary<'a> {
+    name: &'a str,
+    title: &'a str,
+    kind: ItemKind,
+    category: &'a str,
+    description: &'a str,
+}
+
+impl Catalogue {
+    pub fn of(flavour: Flavour, index: Index) -> Self {
+        let mut entries = Vec::new();
+        for item in index.items {
+            let entry = Entry::of(item);
+            entries.push(entry);
+        }
+        Self { flavour, entries }
+    }
+}
+
+impl ItemKind {
+    /// Anything outside the five roots of the site, such as `foundations`
+    /// or `hooks`, is lib.
+    fn of(categories: &[String]) -> Self {
+        let first = categories.first();
+        let root = first.map(String::as_str);
+        match root {
+            Some("primitives") => Self::Primitive,
+            Some("components") => Self::Component,
+            Some("blocks") => Self::Block,
+            Some("templates") => Self::Template,
+            Some("motion") => Self::Motion,
+            _ => Self::Lib,
+        }
+    }
+}
+
+impl Entry {
+    fn of(item: IndexEntry) -> Self {
+        let kind = ItemKind::of(&item.categories);
+        let category = category_of(&item.categories, kind);
+        Self {
+            name: item.name,
+            title: item.title,
+            kind,
+            category,
+            description: item.description,
+        }
+    }
+
+    pub fn summary(&self) -> Summary<'_> {
+        Summary {
+            name: &self.name,
+            title: &self.title,
+            kind: self.kind,
+            category: &self.category,
+            description: &self.description,
+        }
+    }
+
+    /// Whether the item sits in `category`, given as a slug or as a name:
+    /// `Empty states` finds `empty-states`.
+    pub fn is_in(&self, category: &str) -> bool {
+        let lowered = category.to_lowercase();
+        let wanted = words_joined(&lowered, '-');
+        self.category == wanted
+    }
+}
+
+/// A lib item sits in its first category, and the others in their second
+/// one: `components`, `accordion` sits in `accordion`. On the site, a motion
+/// item sits in the group of its docs page; the registry does not carry those
+/// groups, so a motion item follows the rule of the others.
+fn category_of(categories: &[String], kind: ItemKind) -> String {
+    let first = categories.first();
+    let second = categories.get(1);
+    let mut chosen = second.or(first);
+    let is_lib = kind == ItemKind::Lib;
+    if is_lib {
+        chosen = first;
+    }
+    let Some(category) = chosen else {
+        return FALLBACK_CATEGORY.to_string();
+    };
+    category.clone()
+}
+
+/// The runs of letters and digits of a lowercase text, joined by `separator`,
+/// as the site writes its slugs: `empty states!` gives `empty-states`.
+pub fn words_joined(lowered: &str, separator: char) -> String {
+    let mut joined = String::new();
+    let mut is_pending = false;
+    for character in lowered.chars() {
+        let is_letter = character.is_ascii_lowercase();
+        let is_digit = character.is_ascii_digit();
+        let is_kept = is_letter || is_digit;
+        if !is_kept {
+            is_pending = !joined.is_empty();
+            continue;
+        }
+        if is_pending {
+            joined.push(separator);
+            is_pending = false;
+        }
+        joined.push(character);
+    }
+    joined
+}

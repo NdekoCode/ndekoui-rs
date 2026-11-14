@@ -7,6 +7,7 @@ mod flavour;
 mod init;
 mod install;
 mod list;
+mod mcp;
 mod project;
 mod registry;
 mod report;
@@ -39,6 +40,8 @@ enum Command {
     Init(init::InitArgs),
     /// List the items of the registry, with their titles
     List(list::ListArgs),
+    /// Serve the registry to AI editors over MCP, on stdin and stdout
+    Mcp(mcp::McpArgs),
 }
 
 #[derive(Args)]
@@ -73,6 +76,7 @@ fn main() -> ExitCode {
         Command::Add(options) => add::run(&options),
         Command::Init(options) => init::run(&options),
         Command::List(options) => list::run(&options),
+        Command::Mcp(options) => mcp::run(&options),
     };
     let Err(message) = outcome else {
         return ExitCode::SUCCESS;

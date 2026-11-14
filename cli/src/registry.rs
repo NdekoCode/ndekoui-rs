@@ -49,6 +49,11 @@ pub struct Index {
 pub struct IndexEntry {
     pub name: String,
     pub title: String,
+    #[serde(default)]
+    pub description: String,
+    /// The site's categories, the root one first (`components`, `accordion`).
+    #[serde(default)]
+    pub categories: Vec<String>,
 }
 
 #[derive(Deserialize)]

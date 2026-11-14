@@ -1,8 +1,13 @@
 //! The two flavours of the registry, one per Rust framework.
 
 use clap::ValueEnum;
+use rmcp::schemars::{self, JsonSchema};
+use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Copy, PartialEq, Eq, ValueEnum)]
+/// Written in lowercase, as the registry's folders and the MCP tools name it.
+#[derive(Clone, Copy, PartialEq, Eq, ValueEnum, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+#[schemars(inline)]
 pub enum Flavour {
     Leptos,
     Dioxus,
