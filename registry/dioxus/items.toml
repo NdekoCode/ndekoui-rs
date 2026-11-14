@@ -31,5 +31,8 @@ crates = ["ndekoui-dioxus"]
 [animated-size]
 crates = ["ndekoui-dioxus"]
 
+[motion-number]
+crates = ["ndekoui-dioxus"]
+
 [motion-word-roll]
 crates = ["ndekoui-dioxus"]
