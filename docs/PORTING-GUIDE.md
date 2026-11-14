@@ -23,6 +23,7 @@ The Rust blocks of this guide pass `cargo fmt --check` and `cargo clippy -D warn
 | `registry/ndeko/components/button/button-01.tsx` | `registry/<flavour>/components/button/button_01.rs` |
 | registry name `button-01` | the same name, `button-01`; the `dx` format spells it `button_01` |
 | installed at `components/ui/badge.tsx` | installed at `src/components/ui/badge.rs` |
+| `registry/ndeko/lib/motion-presets.ts`, installed at `lib/motion-presets.ts` | `registry/<flavour>/lib/motion_presets.rs`, installed at `src/components/lib/motion_presets.rs` |
 | component `Badge` | `Badge` |
 | prop `swapKey` | `swap_key` |
 | prop `className` | `class` |
@@ -32,7 +33,7 @@ The Rust blocks of this guide pass `cargo fmt --check` and `cargo clippy -D warn
 
 - Keep every export of the React file, under its Rust name.
 - Helpers and headless parts come from the flavour crate: `ndekoui_leptos` or `ndekoui_dioxus`, never `ndekoui_core` directly.
-- Another item comes from its installed path, such as `crate::components::ui::button`. `cargo ndekoui add` rewrites these paths when a project keeps its components elsewhere.
+- Another item comes from its installed path, such as `crate::components::ui::button` or `crate::components::lib::motion_presets`. `cargo ndekoui add` rewrites these paths when a project keeps its components elsewhere.
 - Keep the demo content of the React demo.
 
 ## React to Leptos 0.8
