@@ -1,0 +1,123 @@
+//! The project a command works on: its folder and the framework its
+//! `Cargo.toml` depends on.
+
+use std::env;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use toml_edit::DocumentMut;
+
+use crate::ProjectOptions;
+use crate::flavour::Flavour;
+
+const MANIFEST: &str = "Cargo.toml";
+
+pub struct Project {
+    /// The folder of the project's `Cargo.toml`, with every link resolved.
+    pub root: PathBuf,
+    pub flavour: Flavour,
+}
+
+impl Project {
+    pub fn open(options: &ProjectOptions) -> Result<Self, String> {
+        let manifest = manifest_path(options)?;
+        let frameworks = frameworks(&manifest)?;
+        let flavour = settle_flavour(options.flavour, &frameworks, &manifest)?;
+        let root = project_root(&manifest)?;
+        Ok(Self { root, flavour })
+    }
+}
+
+fn manifest_path(options: &ProjectOptions) -> Result<PathBuf, String> {
+    if let Some(path) = &options.manifest_path {
+        return Ok(path.clone());
+    }
+    let current =
+        env::current_dir().map_err(|error| format!("Cannot read the current folder: {error}"))?;
+    for folder in current.ancestors() {
+        let candidate = folder.join(MANIFEST);
+        if candidate.is_file() {
+            return Ok(candidate);
+        }
+    }
+    Err(format!(
+        "No {MANIFEST} in this folder or above it. Run the command inside a Leptos or Dioxus project, or pass --manifest-path."
+    ))
+}
+
+/// The flavours whose framework the manifest's `[dependencies]` name.
+fn frameworks(manifest: &Path) -> Result<Vec<Flavour>, String> {
+    let shown = manifest.display();
+    let text =
+        fs::read_to_string(manifest).map_err(|error| format!("Cannot read {shown}: {error}"))?;
+    let document: DocumentMut = text
+        .parse()
+        .map_err(|error| format!("{shown} is not valid TOML: {error}"))?;
+    let crates = dependency_crates(&document);
+    let mut found = Vec::new();
+    for flavour in Flavour::ALL {
+        let is_used = crates.iter().any(|name| name == flavour.name());
+        if is_used {
+            found.push(flavour);
+        }
+    }
+    Ok(found)
+}
+
+/// The crate behind each entry of `[dependencies]`: its key, or its `package`
+/// when the entry renames the crate.
+fn dependency_crates(document: &DocumentMut) -> Vec<String> {
+    let mut crates = Vec::new();
+    let Some(section) = document.get("dependencies") else {
+        return crates;
+    };
+    let Some(table) = section.as_table_like() else {
+        return crates;
+    };
+    for (key, entry) in table.iter() {
+        let package = entry.get("package");
+        let renamed = package.and_then(|value| value.as_str());
+        let name = renamed.unwrap_or(key);
+        crates.push(name.to_string());
+    }
+    crates
+}
+
+/// The project's flavour is the framework its manifest depends on. `--flavour`
+/// decides when the manifest names neither framework or both, and must agree
+/// with it otherwise.
+fn settle_flavour(
+    asked: Option<Flavour>,
+    found: &[Flavour],
+    manifest: &Path,
+) -> Result<Flavour, String> {
+    let shown = manifest.display();
+    match (asked, found) {
+        (None, [only]) => Ok(*only),
+        (Some(flavour), [only]) if flavour == *only => Ok(flavour),
+        (Some(flavour), [only]) => Err(format!(
+            "{shown} depends on {}, so the project takes {} items, not {} ones",
+            only.name(),
+            only.title(),
+            flavour.title()
+        )),
+        (Some(flavour), _) => Ok(flavour),
+        (None, []) => Err(format!(
+            "{shown} depends on neither leptos nor dioxus. Pass --flavour leptos or --flavour dioxus."
+        )),
+        (None, _) => Err(format!(
+            "{shown} depends on both leptos and dioxus. Pass --flavour leptos or --flavour dioxus."
+        )),
+    }
+}
+
+/// The folder that holds the manifest, with every link resolved, so that each
+/// target can be checked against it.
+fn project_root(manifest: &Path) -> Result<PathBuf, String> {
+    let folder = match manifest.parent() {
+        Some(folder) if !folder.as_os_str().is_empty() => folder,
+        _ => Path::new("."),
+    };
+    fs::canonicalize(folder)
+        .map_err(|error| format!("Cannot read the folder of {}: {error}", manifest.display()))
+}

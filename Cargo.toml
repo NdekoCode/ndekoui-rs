@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/dioxus", "crates/leptos", "xtask"]
+members = ["cli", "crates/core", "crates/dioxus", "crates/leptos", "xtask"]
 # Each starter is a project of its own, with its own lockfile.
 exclude = ["starters"]
 
@@ -15,13 +15,16 @@ publish = false
 
 [workspace.dependencies]
 base64 = "0.23"
+clap = { version = "4.6", features = ["derive"] }
 dioxus = { version = "0.7.10", default-features = false, features = ["lib"] }
 flate2 = "1"
 leptos = { version = "0.8.23", default-features = false }
+serde = { version = "1", features = ["derive"] }
 # preserve_order keeps ndekoui's token order in the generated theme presets.
 serde_json = { version = "1", features = ["preserve_order"] }
 sha2 = "0.11"
 tar = "0.4"
+toml_edit = "0.25"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

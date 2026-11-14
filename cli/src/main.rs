@@ -1,0 +1,87 @@
+//! `cargo ndekoui` copies ndekoui items into a Leptos or Dioxus project, the
+//! shadcn way: each item's files come from a registry and become the
+//! project's own code.
+
+mod add;
+mod flavour;
+mod install;
+mod project;
+mod registry;
+
+use std::env;
+use std::ffi::OsString;
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+use clap::{Args, Parser, Subcommand};
+
+use crate::flavour::Flavour;
+
+/// Cargo runs `cargo-ndekoui ndekoui <arguments>` for `cargo ndekoui <arguments>`.
+const SUBCOMMAND: &str = "ndekoui";
+
+#[derive(Parser)]
+#[command(name = "cargo ndekoui", bin_name = "cargo ndekoui", version, about)]
+struct Cli {
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Copy items into the project
+    Add(add::AddArgs),
+}
+
+#[derive(Args)]
+pub struct RegistryOptions {
+    /// Registry folder, with one folder per flavour (`dist/r/rs` in ndekoui-rs)
+    #[arg(long, value_name = "PATH")]
+    pub registry: PathBuf,
+}
+
+#[derive(Args)]
+pub struct ProjectOptions {
+    /// Cargo.toml of the project [default: the nearest one, from the current folder up]
+    #[arg(long, value_name = "PATH")]
+    pub manifest_path: Option<PathBuf>,
+
+    /// Flavour of the items [default: the framework the project's Cargo.toml depends on]
+    #[arg(long, value_enum)]
+    pub flavour: Option<Flavour>,
+}
+
+fn main() -> ExitCode {
+    let arguments = command_line();
+    let cli = Cli::parse_from(arguments);
+    let outcome = match cli.command {
+        Command::Add(options) => add::run(&options),
+    };
+    let Err(message) = outcome else {
+        return ExitCode::SUCCESS;
+    };
+    eprintln!("error: {message}");
+    ExitCode::FAILURE
+}
+
+/// The arguments without the word Cargo adds, so the binary also runs on its own.
+fn command_line() -> Vec<OsString> {
+    let mut arguments: Vec<OsString> = env::args_os().collect();
+    let called_by_cargo = arguments
+        .get(1)
+        .is_some_and(|argument| argument == SUBCOMMAND);
+    if called_by_cargo {
+        arguments.remove(1);
+    }
+    arguments
+}
+
+/// `1 file`, `2 files`.
+pub fn counted(count: usize, one: &str, many: &str) -> String {
+    let is_one = count == 1;
+    let mut noun = many;
+    if is_one {
+        noun = one;
+    }
+    format!("{count} {noun}")
+}
