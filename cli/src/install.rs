@@ -101,28 +101,51 @@ pub fn apply(steps: &[Step]) -> Result<(), String> {
     Ok(())
 }
 
+/// Why a target cannot be written.
+#[derive(Clone, Copy)]
+pub enum TargetProblem {
+    /// It starts from a root, or has a `..` or a `.` in it.
+    NotInside,
+    /// One of its names starts with a dot, as `.git` does.
+    Hidden,
+    /// It names nothing.
+    Empty,
+}
+
 /// A target is a relative path of plain names, none of them hidden, so that
-/// `add` writes inside the project and never into a folder such as `.git`.
-fn check_target(item: &str, target: &str) -> Result<(), String> {
+/// nothing is written outside the project or into a folder such as `.git`.
+pub fn target_problem(target: &str) -> Option<TargetProblem> {
     let mut has_names = false;
     for component in Path::new(target).components() {
         let Component::Normal(name) = component else {
-            return Err(format!(
-                "`{item}` would write `{target}`, which is not a path inside the project"
-            ));
+            return Some(TargetProblem::NotInside);
         };
         let is_hidden = name.as_encoded_bytes().starts_with(b".");
         if is_hidden {
-            return Err(format!(
-                "`{item}` would write `{target}`, in a hidden file or folder"
-            ));
+            return Some(TargetProblem::Hidden);
         }
         has_names = true;
     }
     if !has_names {
-        return Err(format!("`{item}` has a file without a target"));
+        return Some(TargetProblem::Empty);
     }
-    Ok(())
+    None
+}
+
+fn check_target(item: &str, target: &str) -> Result<(), String> {
+    let Some(problem) = target_problem(target) else {
+        return Ok(());
+    };
+    let message = match problem {
+        TargetProblem::NotInside => {
+            format!("`{item}` would write `{target}`, which is not a path inside the project")
+        }
+        TargetProblem::Hidden => {
+            format!("`{item}` would write `{target}`, in a hidden file or folder")
+        }
+        TargetProblem::Empty => format!("`{item}` has a file without a target"),
+    };
+    Err(message)
 }
 
 /// The registry gives each file's SHA-256: content that does not match it was
