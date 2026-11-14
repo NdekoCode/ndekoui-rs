@@ -155,6 +155,7 @@ Micro-interactions are the identity of ndekoui: a port is finished only when it 
 | --- | --- |
 | press, hover and focus written as classes (`active:scale-[0.97]`) | the same classes |
 | `motion` element with `initial`, `animate` and `exit` inside `AnimatePresence` | the `Presence` part, `use_presence(is_shown, motion)`, which keeps the element until its exit transition ends |
+| keyed `motion` rows mapped inside `AnimatePresence initial={false}` | the list part, `use_presence_list(items, key_of)`, with `use_row_presence(presence, motion)` in each row's component |
 | `AnimatePresence mode='popLayout'` around a keyed child | the `Swap` part |
 | `layout` on a box whose content changes | `AnimatedSize` |
 | `layoutId` shared by several elements | the travelling indicator |
@@ -170,7 +171,8 @@ Micro-interactions are the identity of ndekoui: a port is finished only when it 
 These parts form the motion module of phase 2.
 
 - CSS first: transitions, `@starting-style`, the theme's keyframes and the `data-*` state attributes carry most motion, cost nothing at rest and retarget when interrupted.
-- `use_presence(is_shown, motion)` gives `is_mounted()`, to draw the element under a `Show` in Leptos or an `if` in Dioxus, and `style()`, its inline style. The element also takes `node_ref=presence.node()` in Leptos and `onmounted: move |event| presence.on_mounted(event)` in Dioxus. Items shown on the first render start at rest, as with `AnimatePresence initial={false}`; ndekoui's other `AnimatePresence` blocks only wrap elements hidden at mount, so the same part serves them. A look with `height: auto` measures `scrollHeight`, which leaves out the border: draw a border on a child of the moving element. Rows that leave a keyed list need a part of their own, not built yet.
+- `use_presence(is_shown, motion)` gives `is_mounted()`, to draw the element under a `Show` in Leptos or an `if` in Dioxus, and `style()`, its inline style. The element also takes `node_ref=presence.node()` in Leptos and `onmounted: move |event| presence.on_mounted(event)` in Dioxus. Items shown on the first render start at rest, as with `AnimatePresence initial={false}`; ndekoui's other `AnimatePresence` blocks only wrap elements hidden at mount, so the same part serves them. A look with `height: auto` measures `scrollHeight`, which leaves out the border: draw a border on a child of the moving element.
+- For a keyed list, `use_presence_list(items, key_of)` gives `rows()`: each row has its `key`, its `item` and a `presence` for the row's component. Draw them with a `For` keyed by `row.key` in Leptos, or a `for` with `key: "{row.key}"` in Dioxus. The row's component calls `use_row_presence(presence, motion)` and draws its element without a `Show` or an `if`: the list keeps a leaving row until it has left. A Leptos `For` draws a key's row once, so an item that changes under the same key needs a signal of its own.
 - With reduced motion, movement drops and fades stay. Read the preference with `use_prefers_reduced_motion()`, never during the first render.
 - A transition plays in CSS through `css_timing()`: its duration, and its timing function, `cubic-bezier()` for a tween or the spring's own `linear()` curve. `css_timing().transition("opacity")` writes one entry of the `transition` property.
 - Once the item settles, nothing runs: no animation frame loop and no timer, unless the React item runs one too.
