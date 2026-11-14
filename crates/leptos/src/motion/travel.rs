@@ -142,7 +142,7 @@ fn reduced_motion_now() -> bool {
 
 /// Where the page draws `element`, from the top left corner of the
 /// document.
-fn page_box_of(element: &Element) -> PageBox {
+pub(super) fn page_box_of(element: &Element) -> PageBox {
     let rect = element.get_bounding_client_rect();
     let window = window();
     let scroll_left = window.scroll_x().unwrap_or_default();
@@ -174,7 +174,7 @@ fn play(element: &Element, start: &TravelStart) {
 
 /// From the start transform to the element's own place, both around the
 /// top left corner.
-fn keyframes_of(transform: &str) -> Array {
+pub(super) fn keyframes_of(transform: &str) -> Array {
     let first = keyframe(transform);
     let last = keyframe(TRAVEL_END);
     Array::of2(&first, &last)
@@ -205,13 +205,13 @@ fn animate(element: &Element, keyframes: &Array, milliseconds: f64, easing: &str
     played.is_ok()
 }
 
-fn set_text(object: &Object, name: &str, value: &str) {
+pub(super) fn set_text(object: &Object, name: &str, value: &str) {
     let key = JsValue::from_str(name);
     let text = JsValue::from_str(value);
     let _ = Reflect::set(object, &key, &text);
 }
 
-fn set_number(object: &Object, name: &str, value: f64) {
+pub(super) fn set_number(object: &Object, name: &str, value: f64) {
     let key = JsValue::from_str(name);
     let number = JsValue::from_f64(value);
     let _ = Reflect::set(object, &key, &number);

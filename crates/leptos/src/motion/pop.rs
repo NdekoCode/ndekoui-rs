@@ -165,7 +165,7 @@ fn offset_size_of(parent: Option<&Element>) -> (f64, f64) {
     (width, height)
 }
 
-fn position_of(element: &Element) -> String {
+pub(super) fn position_of(element: &Element) -> String {
     let style = computed_style_of(element);
     let Some(style) = style else {
         return String::new();
