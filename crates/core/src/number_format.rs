@@ -1,6 +1,6 @@
 //! Numbers written as `Intl.NumberFormat` writes them, part by part, for the
-//! locales and options ndekoui's catalogue uses: plain numbers and
-//! currencies, the five ways of showing a sign, digit groups and the
+//! locales and options ndekoui's catalogue uses: plain numbers, currencies
+//! and percentages, the five ways of showing a sign, digit groups and the
 //! accounting form of a negative amount.
 //! ndekoui's `MotionNumber` keys its digit slots by these parts, and an item
 //! that prints a number writes the same text with them.
@@ -17,7 +17,7 @@ use std::fmt;
 use self::decimal::Decimal;
 use self::locale::{
     ACCOUNTING_CLOSE, ACCOUNTING_OPEN, DECIMAL_SEPARATOR, GROUP_SEPARATOR, INFINITY, MINUS_SIGN,
-    NOT_A_NUMBER, PLUS_SIGN,
+    NOT_A_NUMBER, PERCENT_SIGN, PLUS_SIGN,
 };
 pub use self::locale::{Currency, NumberLocale};
 
@@ -29,6 +29,8 @@ const MOST_INTEGER_DIGITS: u8 = 21;
 const MOST_FRACTION_DIGITS: u8 = 100;
 /// The fraction digits a plain number shows at most by default.
 const DECIMAL_MAXIMUM_FRACTION_DIGITS: u8 = 3;
+/// How many places a percentage moves the point.
+const PERCENT_SHIFT: i32 = 2;
 /// How many integer digits make a group.
 const GROUP_SIZE: usize = 3;
 /// How many integer digits a number needs before they group, under `auto`
@@ -44,6 +46,8 @@ pub enum NumberStyle {
     /// `decimal`: a plain number.
     #[default]
     Decimal,
+    /// `percent`: the number times a hundred, with `%`.
+    Percent,
     /// `currency`: an amount, with the currency's symbol.
     Currency(Currency),
 }
@@ -164,6 +168,7 @@ pub enum NumberPartKind {
     Fraction,
     Currency,
     Literal,
+    PercentSign,
     PlusSign,
     MinusSign,
     Nan,
@@ -180,6 +185,7 @@ impl NumberPartKind {
             NumberPartKind::Fraction => "fraction",
             NumberPartKind::Currency => "currency",
             NumberPartKind::Literal => "literal",
+            NumberPartKind::PercentSign => "percentSign",
             NumberPartKind::PlusSign => "plusSign",
             NumberPartKind::MinusSign => "minusSign",
             NumberPartKind::Nan => "nan",
@@ -302,6 +308,7 @@ impl NumberFormat {
         push_opening(&mut parts, sign, is_bracketed);
         self.push_currency(&mut parts);
         push_body(&mut parts, &body, self.grouping);
+        self.push_percent(&mut parts);
         push_closing(&mut parts, is_bracketed);
         parts
     }
@@ -314,7 +321,8 @@ impl NumberFormat {
             return Body::Infinite;
         }
         let magnitude = Decimal::of_magnitude(value);
-        let rounded = self.rounded(&magnitude);
+        let scaled = self.scaled_for_style(&magnitude);
+        let rounded = self.rounded(&scaled);
         let integer_digits = rounded.decimal.integer_text();
         let integer = padded_integer(integer_digits, self.minimum_integer_digits);
         let fraction_digits = rounded.decimal.fraction_text();
@@ -326,6 +334,15 @@ impl NumberFormat {
             is_zero,
         };
         Body::Finite(finite)
+    }
+
+    /// The number a percentage writes: a hundred times the value.
+    fn scaled_for_style(&self, magnitude: &Decimal) -> Decimal {
+        let is_percent = self.style == NumberStyle::Percent;
+        if is_percent {
+            return magnitude.shifted(PERCENT_SHIFT);
+        }
+        magnitude.clone()
     }
 
     fn rounded(&self, number: &Decimal) -> Rounded {
@@ -382,6 +399,15 @@ impl NumberFormat {
         };
         let symbol = currency.symbol_in(self.locale);
         let part = NumberPart::new(NumberPartKind::Currency, symbol);
+        parts.push(part);
+    }
+
+    fn push_percent(&self, parts: &mut Vec<NumberPart>) {
+        let is_percent = self.style == NumberStyle::Percent;
+        if !is_percent {
+            return;
+        }
+        let part = NumberPart::new(NumberPartKind::PercentSign, PERCENT_SIGN);
         parts.push(part);
     }
 }
@@ -474,13 +500,15 @@ fn check_fraction_digits(digits: Option<u8>) -> Result<(), NumberFormatError> {
 }
 
 /// The fraction digits shown at least and at most by default: the
-/// currency's own for an amount, and up to three otherwise.
+/// currency's own for an amount, none for a percentage, and up to three
+/// otherwise.
 fn default_fraction_digits_of(options: &NumberFormatOptions) -> (u8, u8) {
     match options.style {
         NumberStyle::Currency(currency) => {
             let digits = currency.digits();
             (digits, digits)
         }
+        NumberStyle::Percent => (0, 0),
         NumberStyle::Decimal => (0, DECIMAL_MAXIMUM_FRACTION_DIGITS),
     }
 }

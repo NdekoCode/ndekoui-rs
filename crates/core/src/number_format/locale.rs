@@ -100,6 +100,7 @@ pub(super) const DECIMAL_SEPARATOR: &str = ".";
 pub(super) const GROUP_SEPARATOR: &str = ",";
 pub(super) const MINUS_SIGN: &str = "-";
 pub(super) const PLUS_SIGN: &str = "+";
+pub(super) const PERCENT_SIGN: &str = "%";
 pub(super) const NOT_A_NUMBER: &str = "NaN";
 pub(super) const INFINITY: &str = "∞";
 /// What opens and closes a negative amount in the accounting form.

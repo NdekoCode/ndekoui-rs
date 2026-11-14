@@ -106,6 +106,18 @@ impl Decimal {
         self.digits.is_empty()
     }
 
+    /// The decimal times `10^places`.
+    pub(super) fn shifted(&self, places: i32) -> Self {
+        if self.is_zero() {
+            return Self::zero();
+        }
+        let point = self.point + places;
+        Self {
+            digits: self.digits.clone(),
+            point,
+        }
+    }
+
     /// The decimal rounded to its digit of `10^magnitude`, half away from
     /// zero: `rounded_at(-2)` keeps two fraction digits.
     pub(super) fn rounded_at(&self, magnitude: i32) -> Self {
