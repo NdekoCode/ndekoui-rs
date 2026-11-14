@@ -1,7 +1,8 @@
 //! Motion math without a DOM, as ndekoui's motion 14.9.1 does it: springs,
 //! transitions with what CSS needs to play them, presences as data, for one
 //! element or the rows of a keyed list, with the pins that pop leaving rows
-//! out of the flow, and the style of a box whose sides follow its content.
+//! out of the flow, the style of a box whose sides follow its content, and
+//! the start of an indicator that travels between the choices of a group.
 //! The flavour crates re-export it next to their motion parts.
 
 mod pop;
@@ -10,6 +11,7 @@ mod presence_list;
 mod size;
 mod spring;
 mod transition;
+mod travel;
 
 pub use pop::{Point, PopBox, PopMeasure, with_pin};
 pub use presence::{
@@ -19,3 +21,4 @@ pub use presence_list::{PresenceListEntry, PresenceListState, PresenceMode};
 pub use size::{MeasuredSize, SizeAxis, size_style};
 pub use spring::{Spring, SpringOptions, SpringSample};
 pub use transition::{CssTiming, CubicBezier, Transition};
+pub use travel::{PageBox, TRAVEL_END, TRAVEL_ORIGIN, TravelStart, travel_start};
