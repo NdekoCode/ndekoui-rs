@@ -1,8 +1,10 @@
 //! The Dioxus gallery of ndekoui-rs. The catalogue at `/` and `/kit` lists
 //! the primitives of the registry in their groups, and each has a page of its
-//! own at `/view/kit/<name>`, as on ndekoui's site.
+//! own at `/view/kit/<name>`, as on ndekoui's site. So does each example of a
+//! docs page whose motion item is ported, at `/view/docs/<slug>/<example>`.
 
 mod components;
+mod docs;
 mod item_presentation;
 mod kit;
 mod registry;
@@ -12,9 +14,10 @@ use dioxus::prelude::*;
 // Completes the browser APIs dioxus-web asks for (see `Cargo.toml`).
 use web_sys as _;
 
+use crate::docs::{DocsExample, docs_anchor_path_of, docs_example_at, motion_item_name_of};
 use crate::item_presentation::ItemPresentation;
 use crate::kit::page::KitPage;
-use crate::kit::{KIT_VIEW_PREFIX, KitUnit, kit_anchor_path_of, kit_unit_of};
+use crate::kit::{KIT_VIEW_PREFIX, KitUnit, PreviewWidth, kit_anchor_path_of, kit_unit_of};
 use crate::registry::{RegistryItem, registry_item_of};
 use crate::site::not_found::NotFound;
 use crate::site::site_shell::SiteShell;
@@ -52,25 +55,37 @@ fn kit_item_at(path: &str) -> Option<(&'static RegistryItem, &'static KitUnit)> 
     Some((item, unit))
 }
 
+/// The docs example that `path` names and the registry item of the motion
+/// item it shows, when both exist.
+fn docs_item_at(path: &str) -> Option<(&'static RegistryItem, &'static DocsExample)> {
+    let entry = docs_example_at(path)?;
+    let item_name = motion_item_name_of(entry.slug);
+    let item = registry_item_of(&item_name)?;
+    Some((item, entry))
+}
+
 fn is_catalogue_path(path: &str) -> bool {
     CATALOGUE_PATHS.contains(&path)
 }
 
 /// The page `path` asks for: the catalogue in the site's frame, as
-/// `app/kit/layout.tsx` frames it, a primitive's own page, or the page that
-/// says it does not exist.
+/// `app/kit/layout.tsx` frames it, a primitive's own page, the page of a docs
+/// example, or the page that says it does not exist.
 fn page_at(path: &str) -> Element {
     if is_catalogue_path(path) {
         return rsx! {
             SiteShell { KitPage {} }
         };
     }
-    let Some((item, unit)) = kit_item_at(path) else {
-        return rsx! {
-            NotFound {}
-        };
-    };
-    kit_view_page(item, unit)
+    if let Some((item, unit)) = kit_item_at(path) {
+        return kit_view_page(item, unit);
+    }
+    if let Some((item, entry)) = docs_item_at(path) {
+        return docs_view_page(item, entry);
+    }
+    rsx! {
+        NotFound {}
+    }
 }
 
 /// The page the address asks for, in the frame every page shares. The
@@ -103,6 +118,25 @@ fn kit_view_page(item: &'static RegistryItem, unit: &'static KitUnit) -> Element
             back_label: KIT_BACK_LABEL,
             back_href,
             width: unit.width,
+            {demo()}
+        }
+    }
+}
+
+/// One example of a docs page alone on its page, as
+/// `app/view/docs/[slug]/[example]/page.tsx` shows it.
+fn docs_view_page(item: &'static RegistryItem, entry: &'static DocsExample) -> Element {
+    let page_title = format!("{} - {} - ndekoui", entry.title, entry.page_title);
+    let back_href = docs_anchor_path_of(entry.slug, entry.anchor);
+    let demo = entry.demo;
+    rsx! {
+        document::Title { "{page_title}" }
+        ItemPresentation {
+            title: entry.title,
+            item_name: item.name,
+            back_label: entry.page_title,
+            back_href,
+            width: PreviewWidth::Full,
             {demo()}
         }
     }
