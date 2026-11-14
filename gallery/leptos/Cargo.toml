@@ -13,6 +13,22 @@ publish.workspace = true
 console_error_panic_hook = "0.1"
 leptos = { workspace = true, features = ["csr"] }
 ndekoui-leptos.workspace = true
+wasm-bindgen = "0.2"
+web-sys = { workspace = true, features = [
+  "CssStyleDeclaration",
+  "Document",
+  "DomTokenList",
+  "Element",
+  "Event",
+  "EventTarget",
+  "HtmlElement",
+  "HtmlHeadElement",
+  "MediaQueryList",
+  "Node",
+  "Storage",
+  "StorageEvent",
+  "Window",
+] }
 
 [lints]
 workspace = true
