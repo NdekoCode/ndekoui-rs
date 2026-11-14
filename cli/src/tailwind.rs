@@ -24,6 +24,9 @@ const TRUNK_PAGE: &str = "index.html";
 const TAILWIND_IMPORT: &str = "@import \"tailwindcss\";";
 /// Makes `dark:` follow the `dark` class, as the theme's dark colours do.
 const DARK_VARIANT: &str = "@custom-variant dark (&:is(.dark *));";
+/// The registry names the file of each colour preset `theme-<name>.css`.
+const PRESET_PREFIX: &str = "theme-";
+const STYLESHEET_EXTENSION: &str = ".css";
 
 pub struct Input {
     /// The input's path from the project folder, with `/` between names.
@@ -330,7 +333,9 @@ fn check_input(input: &Input, theme_files: &[String]) -> Result<(), String> {
 
 /// The text with the lines it lacks, and those lines. A new or empty input
 /// gets Tailwind's import first. Each theme import goes after Tailwind's, in
-/// the theme's order, and the `dark` variant after the last import.
+/// the theme's order. A preset goes after every theme file the input already
+/// imports, presets included, so that its colours win. The `dark` variant
+/// goes after the last import.
 fn with_theme_lines(
     text: &str,
     theme_files: &[String],
@@ -357,6 +362,15 @@ fn with_theme_lines(
         if let Some(index) = found {
             after = after.max(index);
             continue;
+        }
+        let is_preset = is_preset_file(file);
+        if is_preset {
+            let last_theme_import = lines
+                .iter()
+                .rposition(|line| imports_theme_file(line, theme_files));
+            if let Some(index) = last_theme_import {
+                after = after.max(index);
+            }
         }
         let line = format!("@import \"./{file}\";");
         after += 1;
@@ -425,6 +439,37 @@ fn imports(line: &str, file: &str) -> bool {
         }
     }
     false
+}
+
+/// An import of one of the theme files, or of any colour preset: a preset
+/// the input imported earlier counts too.
+fn imports_theme_file(line: &str, theme_files: &[String]) -> bool {
+    let imports_listed_file = theme_files.iter().any(|file| imports(line, file));
+    let name = imported_name(line);
+    let imports_preset = name.is_some_and(is_preset_file);
+    imports_listed_file || imports_preset
+}
+
+/// The name of the file an `@import` names in quotes, without its folder:
+/// `theme-sand.css` for `@import "./styles/theme-sand.css";`.
+fn imported_name(line: &str) -> Option<&str> {
+    let is_an_import = is_import(line);
+    if !is_an_import {
+        return None;
+    }
+    let start = line.find(['"', '\''])?;
+    let quoted = &line[start..];
+    let quote = quoted.chars().next()?;
+    let rest = &quoted[1..];
+    let length = rest.find(quote)?;
+    let path = &rest[..length];
+    path.rsplit('/').next()
+}
+
+fn is_preset_file(name: &str) -> bool {
+    let has_prefix = name.starts_with(PRESET_PREFIX);
+    let is_stylesheet = name.ends_with(STYLESHEET_EXTENSION);
+    has_prefix && is_stylesheet
 }
 
 /// A `@custom-variant dark ...` line, whatever its selector: the project's
