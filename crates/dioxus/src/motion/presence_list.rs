@@ -315,19 +315,19 @@ fn mark_of(popping: Option<u64>, row: u64) -> Option<PopMark> {
 }
 
 /// Tells the list that the key's row has left, and draws the list again
-/// when rows go.
+/// when the rows it draws change.
 fn leave<K, T>(state: CopyValue<PresenceListState<K, T>>, departures: Signal<u64>, key: &K)
 where
     K: Clone + PartialEq + 'static,
     T: Clone + 'static,
 {
-    let have_rows_gone = drop_left_row(state, key);
-    if have_rows_gone {
+    let have_rows_changed = drop_left_row(state, key);
+    if have_rows_changed {
         count_departure(departures);
     }
 }
 
-/// Whether rows went once the key's row has left.
+/// Whether the rows the list draws changed once the key's row has left.
 fn drop_left_row<K, T>(mut state: CopyValue<PresenceListState<K, T>>, key: &K) -> bool
 where
     K: Clone + PartialEq + 'static,
@@ -337,10 +337,23 @@ where
         // The list went with its component.
         return false;
     };
-    let count_before = list.entries().len();
+    let rows_before = row_numbers(&list);
     list.left(key);
-    let count_after = list.entries().len();
-    count_after != count_before
+    let rows_after = row_numbers(&list);
+    rows_after != rows_before
+}
+
+/// The numbers of the rows the list draws, in order.
+fn row_numbers<K, T>(list: &PresenceListState<K, T>) -> Vec<u64>
+where
+    K: Clone + PartialEq,
+    T: Clone,
+{
+    let mut numbers = Vec::new();
+    for entry in list.entries() {
+        numbers.push(entry.id);
+    }
+    numbers
 }
 
 fn count_departure(mut departures: Signal<u64>) {
