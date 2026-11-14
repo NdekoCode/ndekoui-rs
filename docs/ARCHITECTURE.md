@@ -52,6 +52,8 @@ registry/leptos/   ui, components, blocks, templates, hooks, lib: the files copi
 registry/dioxus/   the same tree for Dioxus
 registry/theme/    generated from ndekoui's theme
 dist/r/rs/         the registry built from these folders, one folder per flavour
+dist/dx/           the Dioxus items in the layout of dx components
+component.json     where dx starts reading this repository: it points at dist/dx
 gallery/leptos     every item on its catalogue tile and on its own full page
 gallery/dioxus     the same, built for the web
 cli/               cargo-ndekoui
@@ -60,7 +62,7 @@ xtask/             sync-theme, sync-icons, sync-merge, build-registry, parity ch
 parity.json        one row per item
 ```
 
-A folder joins the workspace with its first real content. Today `crates/core`, `crates/leptos`, `crates/dioxus`, `cli`, `xtask`, `registry/theme`, `dist/r/rs`, `gallery/leptos`, `gallery/dioxus` and the four starters exist. `cargo xtask <task>` runs a task of `xtask`.
+A folder joins the workspace with its first real content. Today `crates/core`, `crates/leptos`, `crates/dioxus`, `cli`, `xtask`, `registry/theme`, `dist/r/rs`, `dist/dx`, `gallery/leptos`, `gallery/dioxus` and the four starters exist. `cargo xtask <task>` runs a task of `xtask`.
 
 The crates are dependencies of the projects that install items, the way Base UI is a dependency of ndekoui's React files. The registry files are copied into those projects, the way shadcn copies a component. Every crate inherits `publish = false`: nothing goes to crates.io until the maintainer asks for it. Until then, an installed item reaches the crates through git, pinned to a tag of this repository.
 
@@ -191,7 +193,13 @@ Today `cli/` holds `init`, `add`, `list` and `mcp` (see "MCP"). They read the pu
 - A theme file lands beside the Tailwind input of the flavour's build tool, as in the starters: `style/ndeko.css` in a Leptos project, `ndeko.css` at the root of a Dioxus project, and each preset beside it.
 - An item name becomes a file name, so it keeps to lowercase letters, digits and dashes, and `index` is left to the index.
 - Today the registry holds the theme, its nine colour presets, `utils` and `button`.
-- `dx components add` accepts a third-party registry: `--git <url>` with an optional `--rev`, or `--path <dir>`. It reads a root `component.json` whose members are folders with their own `component.json`. The Dioxus tree is also published in that format, so Dioxus users can stay in their own tool (phase 0). That format needs one folder per item and a name that is a valid Rust module, so `accordion-01` is `accordion_01` there.
+- The Dioxus items are also written in the layout of `dx components`, so Dioxus users can stay in their own tool (phase 0). `dx components add` takes a registry with `--git <url>` and an optional `--rev`, or with `--path <dir>`. It reads the `component.json` there, follows its `members` to folders with their own `component.json`, and installs the folders that have no members. The same task writes that tree into `dist/dx/`, committed as well, and `--check` covers it, down to a file the tree should not hold.
+  - The `component.json` at the repository root points at `dist/dx`, since dx starts reading a git registry at its root. `dist/dx/component.json` lists one folder per item.
+  - dx copies an item's folder whole into a project's `src/components/<name>/`, then adds `pub mod <name>;` to `src/components/mod.rs`. So the name is a Rust module in snake_case (`accordion-01` is `accordion_01`), the item's code file is the folder's `mod.rs`, and each `component.json` keeps itself out of the copy with `exclude`. The path to another item is the one dx installs, `crate::components::<name>`. An item of several files waits for its layout, and the task refuses it until then.
+  - A theme item's folder holds its stylesheet and a `mod.rs` without code, which shows the lines that import it in `tailwind.css`: `@import "./src/components/theme/ndeko.css";` after Tailwind, with the dark variant, and a preset after it. The stylesheets stay out of `globalAssets`: dx copies those into `assets/` only from the copy of the registry the command names, so a theme that another item pulls in from another `--rev` would be refused.
+  - An item without files is no component there: `utils` has no folder, and the items that need it list its crate.
+  - `componentDependencies` name this repository at the release's tag, such as `{ "name": "theme", "git": "https://github.com/NdekoCode/ndekoui-rs", "rev": "v0.1.0" }`, since dx looks for a bare name in its own default registry. `cargoDependencies` take the crates from the same place, with `default_features: true`, without which dx adds `--no-default-features`.
+  - dx adds a needed component only when its folder is missing, so later items leave an edited theme alone. Adding an item that is already there fails, unless `--force` replaces its folder. For setup, dx prints only the `mod components;` line that `main.rs` needs; the theme's `mod.rs` gives the rest.
 
 ## MCP
 
