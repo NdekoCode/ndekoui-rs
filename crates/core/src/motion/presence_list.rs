@@ -67,8 +67,18 @@ where
     T: Clone,
 {
     /// The rows on the first render of a list in `mode`: every item, at
-    /// rest. Each key appears once.
+    /// rest, as with `initial={false}`. Each key appears once.
     pub fn first(items: Vec<(K, T)>, mode: PresenceMode) -> Self {
+        Self::first_with(items, mode, true)
+    }
+
+    /// The rows on the first render of a list whose first rows enter from
+    /// their `initial` look, as `AnimatePresence` with `initial` left true.
+    pub fn first_entering(items: Vec<(K, T)>, mode: PresenceMode) -> Self {
+        Self::first_with(items, mode, false)
+    }
+
+    fn first_with(items: Vec<(K, T)>, mode: PresenceMode, starts_at_rest: bool) -> Self {
         let mut entries = Vec::new();
         let mut next_id = 0;
         for (key, item) in items {
@@ -77,7 +87,7 @@ where
                 id: next_id,
                 item,
                 is_present: true,
-                starts_at_rest: true,
+                starts_at_rest,
                 has_left: false,
                 pin: None,
             };
