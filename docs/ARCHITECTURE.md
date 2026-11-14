@@ -59,7 +59,7 @@ xtask/             sync-theme, sync-icons, build-registry, parity checks
 parity.json        one row per item
 ```
 
-A folder joins the workspace with its first real content. Today `crates/core`, `crates/leptos`, `crates/dioxus`, `xtask`, `registry/theme`, `starters/leptos-csr` and `starters/leptos-ssr` exist. `cargo xtask <task>` runs a task of `xtask`.
+A folder joins the workspace with its first real content. Today `crates/core`, `crates/leptos`, `crates/dioxus`, `xtask`, `registry/theme` and the four starters exist. `cargo xtask <task>` runs a task of `xtask`.
 
 The crates are dependencies of the projects that install items, the way Base UI is a dependency of ndekoui's React files. The registry files are copied into those projects, the way shadcn copies a component. Every crate inherits `publish = false`: nothing goes to crates.io until the maintainer asks for it. Until then, an installed item reaches the crates through git, pinned to a tag of this repository.
 
@@ -72,7 +72,7 @@ The crates are dependencies of the projects that install items, the way Base UI 
 - Each build tool downloads its own Tailwind CLI, so the version is set for each one:
   - cargo-leptos: `LEPTOS_TAILWIND_VERSION=v4.3.4`, since its default is v4.2.1. It reads the variable from the shell only, never from a `.env` file or the `[env]` table of `.cargo/config.toml`, and it runs a `tailwindcss` found on `PATH` first, whatever its version;
   - Trunk: `tailwindcss = "4.3.4"` under `[tools]` in `Trunk.toml`, since its default is 4.3.3;
-  - `dx` 0.7 downloads a CLI pinned at v4.1.5 and has no version setting, so the Dioxus builds run with `NO_DOWNLOADS=1` and a 4.3.4 `tailwindcss` on `PATH`.
+  - `dx` 0.7 downloads a CLI pinned at v4.1.5 and has no version setting, so the Dioxus builds run with `NO_DOWNLOADS=1` and a 4.3.4 `tailwindcss` on `PATH`. With `NO_DOWNLOADS=1`, dx 0.7.10 also needs `wasm-bindgen` and `esbuild` 0.27.3 on `PATH`: it stops when esbuild is missing.
 
 ## Theme
 
@@ -169,10 +169,12 @@ The command is `cargo ndekoui` (crate `cargo-ndekoui`), so it never clashes with
 
 - Each starter is a project of its own, with its own `Cargo.lock`: the workspace excludes `starters/`.
 - A starter shows one page, with a heading and the command that adds an item. It has no router: an app adds one when it needs pages.
-- `style/main.css` is the same in every starter: Tailwind, `./ndeko.css`, `@custom-variant dark (&:is(.dark *))`, the system UI font stack of ndekoui's site, and its base styles (`border-border outline-ring/50` on every element, `bg-background text-foreground` on the body).
-- `style/ndeko.css` is a copy of `registry/theme/ndeko.css` that `cargo xtask sync-theme` writes. Its `--check` reports a copy that differs.
-- A script in the head follows the system's light or dark setting, as ndekoui's site does. It sets the `dark` class and `color-scheme` on `<html>` before the page shows, and again when the setting changes.
+- Every starter has the same Tailwind input: Tailwind, `./ndeko.css`, `@custom-variant dark (&:is(.dark *))`, the system UI font stack of ndekoui's site, and its base styles (`border-border outline-ring/50` on every element, `bg-background text-foreground` on the body). It sits where the build tool looks: `style/main.css` for the Leptos starters, `tailwind.css` at the root for Dioxus.
+- `ndeko.css` beside it is a copy of `registry/theme/ndeko.css` that `cargo xtask sync-theme` writes. Its `--check` reports a copy that differs.
+- A script follows the system's light or dark setting, as ndekoui's site does. It sets the `dark` class and `color-scheme` on `<html>`, and again when the setting changes. The Leptos starters run it in the head, before the page shows. The Dioxus starter adds it with `document::Script`, the same way on every platform.
 - `leptos-csr` is built by Trunk, with Tailwind pinned in `Trunk.toml`. Trunk picks its wasm-bindgen CLI from the lockfile.
+- `leptos-tauri` is a Trunk page like `leptos-csr` inside a Tauri 2.12 app (`src-tauri`, from Tauri's own `cargo tauri init`, cut down to the window). The page and the app share one workspace and lockfile, and need Rust 1.90. Trunk serves the page on port 1420, which `devUrl` names. `beforeBuildCommand` runs `trunk build --release`, so a release app ships an optimised page. The app icons come from the ndekoui mark through `cargo tauri icon`. `security.csp` is unset, as in Tauri's own template, until the window can be checked.
+- `dioxus` follows dx's own layout: a feature per platform (`web`, `desktop`, `mobile`), `tailwind.css` at the root, and an empty `assets/tailwind.css` that dx fills on each build, so the app compiles before the first one.
 - `leptos-ssr` is built by cargo-leptos 0.3.12, which carries wasm-bindgen 0.2.130 inside, so the starter pins `wasm-bindgen = "=0.2.130"`. Leptos's Axum layer serves the app at `/` when there is no router.
 - cargo-leptos passes Tailwind's output through a second CSS step for the browsers `browserquery` names. `leptos-ssr` names the ones Tailwind 4 supports (Chrome and Edge 111, Firefox 128, Safari 16.4), so the step adds no fallback for older browsers. Its stylesheet then holds the same variables, classes and layer order as Trunk's.
 
@@ -197,7 +199,7 @@ An item is finished only when every check passes, and `parity.json` records each
 - `upstream`: the ndekoui repository and the commit the port follows;
 - `theme`: the ndekoui commit `registry/theme/` was generated from, and two checks: `same as ndekoui` (each file compared with ndekoui's, with other tools than the task that wrote it) and `tailwind compiles it` (Tailwind 4.3.4 builds the theme with every preset and a Rust file that uses its classes);
 - `icons`: the ndekoui commit and the Hugeicons version the icons were generated from, and one check: `same as ndekoui` (each icon of each flavour compared with ndekoui's React icon as React renders it, with another tool than the task that wrote it);
-- `starters`: for each starter, the ndekoui commit its theme copy comes from, and its checks: `lint` (format, and clippy for the host and the browser), `debug build` (its build tool, in debug) and, for a starter with a server, `server sends the page` (the server's HTML, stylesheet and browser code fetched without a browser);
+- `starters`: for each starter, the ndekoui commit its theme copy comes from, and its checks: `lint` (format, and clippy for each target and feature it builds), `debug build` (its build tool in debug; Cargo's own builds for Dioxus), and where they apply `server sends the page` (the server's HTML, stylesheet and browser code fetched without a browser), `app bundle` (`cargo tauri build --debug`) and `dx build` (dx's web and desktop builds);
 - `items`: one row per registry name, with the ndekoui commit the port read (`commit`), the state of each flavour (`leptos` and `dioxus`: `done`, `gap` or `todo`), and `checks`, which gives each check above `passed`, `failed`, `not run` or `n/a`, with the date of the run.
 
 ## Free, under MIT
