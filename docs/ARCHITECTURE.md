@@ -59,7 +59,7 @@ xtask/             sync-theme, build-registry, parity checks
 parity.json        one row per item
 ```
 
-A folder joins the workspace with its first real content. Today `crates/core` and `xtask` exist. `cargo xtask <task>` runs a task of `xtask`.
+A folder joins the workspace with its first real content. Today `crates/core`, `xtask` and `registry/theme` exist. `cargo xtask <task>` runs a task of `xtask`.
 
 The crates are dependencies of the projects that install items, the way Base UI is a dependency of ndekoui's React files. The registry files are copied into those projects, the way shadcn copies a component. Every crate inherits `publish = false`: nothing goes to crates.io until the maintainer asks for it. Until then, an installed item reaches the crates through git, pinned to a tag of this repository.
 
@@ -73,6 +73,25 @@ The crates are dependencies of the projects that install items, the way Base UI 
   - cargo-leptos: `LEPTOS_TAILWIND_VERSION=v4.3.4`, since its default is v4.2.1;
   - Trunk: `tailwindcss = "4.3.4"` under `[tools]` in `Trunk.toml`, since its default is 4.3.3;
   - `dx` 0.7 downloads a CLI pinned at v4.1.5 and has no version setting, so the Dioxus builds run with `NO_DOWNLOADS=1` and a 4.3.4 `tailwindcss` on `PATH`.
+
+## Theme
+
+`registry/theme/` is written by `cargo xtask sync-theme` from ndekoui, at the commit in `parity.json`, and never edited by hand.
+
+- `ndeko.css` is ndekoui's `registry/ndeko/styles/ndeko.css`, byte for byte: the light and dark tokens, the easings and keyframes, the hairlines, the materials and the reduced-motion switch. ndekoui builds its own `theme` registry item from that file.
+- Each colour preset (`theme-indigo` and the eight others) becomes `<name>.css`, with the light and dark variables of ndekoui's `registry.json`, in the same order.
+- `cargo xtask sync-theme --check` writes nothing, and fails when a file differs from ndekoui or ndekoui no longer has it.
+
+A project imports the theme after Tailwind, then one preset at most, and makes `dark:` follow the `.dark` class, as ndekoui's site does:
+
+```css
+@import "tailwindcss";
+@import "./ndeko.css";
+@import "./theme-ocean.css";
+@custom-variant dark (&:is(.dark *));
+```
+
+The theme sets no font: ndekoui's site sets `--font-sans` and `--font-mono` in its own stylesheet.
 
 ## Class merging (phase 0)
 
