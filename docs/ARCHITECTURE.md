@@ -45,7 +45,7 @@ Leptos 0.8.23 (no default features) and Dioxus 0.7.10 (the `lib` feature) were c
 ## Layout
 
 ```text
-crates/core        behaviour without a DOM: state machines, keyboard maps, positioning, spring and size math, class merge
+crates/core        behaviour without a DOM: state machines, keyboard maps, positioning, spring and size math, class merge, number format
 crates/leptos      icons and headless parts for Leptos, on top of core
 crates/dioxus      icons and headless parts for Dioxus, on top of core
 registry/leptos/   ui, components, blocks, templates, hooks, lib: the files copied into projects
@@ -110,6 +110,21 @@ ndekoui-rs has a `cn` of its own in `crates/core`, which `ndekoui_leptos::cn` an
 - `THIRD_PARTY_NOTICES.md` holds tailwind-merge's notice, and the top of the generated file names the package, its version and its copyright.
 
 Why our own: the merge must agree with ndekoui's `cn` on every class of the catalogue, hairlines included, at the tailwind-merge version ndekoui locks. A dependency would also land in every project that installs an item.
+
+## Numbers
+
+ndekoui writes numbers with `Intl.NumberFormat`. `MotionNumber` keys its digit slots by the parts of `formatToParts`, and items print counts, prices and percentages with formats of their own.
+
+ndekoui-rs has `NumberFormat`, in `crates/core/src/number_format.rs`, which `ndekoui_leptos::number_format` and `ndekoui_dioxus::number_format` re-export. `NumberFormat::new(locale, &options)` resolves the options once, and `format(value)` and `format_to_parts(value)` give the text and the parts Intl gives, for the locales and options the catalogue uses.
+
+- The locales are `en`, `en-US` and `en-IE`, the three the catalogue names. They write numbers alike and differ only in the dollar's symbol, `US$` in en-IE, as CLDR 48 gives it.
+- The options are `style` (decimal, percent, and currency in USD or EUR, shown by its symbol), `currencySign`, `notation` (standard, or the short compact form), `signDisplay`, `useGrouping`, `minimumIntegerDigits`, `minimumFractionDigits` and `maximumFractionDigits`, with their names in snake_case. They resolve as ECMA-402's `SetNumberFormatDigitOptions` resolves them, and the ones Intl refuses with a `RangeError` give a `NumberFormatError`. No item uses significant digits, other rounding modes, increments, units, the long compact form, the scientific and engineering notations, or a currency shown by its code or its name, so the port has none of them.
+- A number rounds half away from zero, as ICU rounds it, on the shortest digits that read back as the double, as JavaScript writes it. On a tie between two such digit strings the even one wins, where Rust's own text takes the upper one.
+- A percentage moves the point of those digits instead of multiplying the double, as ICU does: 0.035 becomes 3.5, where 0.035 × 100 gives 3.5000000000000004.
+- Without digit options, the compact notation keeps the more precise of two significant digits and no fraction digit. A number that rounding carries to the next thousand takes the next suffix: 999,950 reads `1M`. Under the default grouping, a compact number groups from ten thousand.
+- Two details of ICU's are kept: a compact percentage types its sign `unit`, and an amount the compact notation shortened keeps its minus sign in the accounting form (`-$1.2K`).
+
+Why our own: a component writes its numbers while it renders, on the server as in the page, and Rust has no `Intl`. A crate with ICU's data would add its weight to every project, for three locales.
 
 ## Behaviour: Base UI's, in our own headless layer
 

@@ -154,6 +154,13 @@ Base UI parts take `render` to draw another element. The catalogue uses it 364 t
 - Keep the `data-*` state attributes Base UI sets (`data-open`, `data-popup-open`, `data-disabled`, `data-checked`): the class strings select on them (`data-popup-open:bg-foreground/[0.04]`).
 - Put anything that touches the page in an effect. In both frameworks, effects run after mount and never on the server, so the server render and the hydration agree.
 
+## Numbers
+
+- `new Intl.NumberFormat(locale, options)` becomes `NumberFormat::new(locale, &options)`, from `ndekoui_leptos::number_format` or `ndekoui_dioxus::number_format`. Its `format` and `formatToParts` become `format(value)` and `format_to_parts(value)`, and `value.toLocaleString(locale, options)` is `format(value)` on the same format.
+- The locale is a `NumberLocale`: `EnUs`, the default of ndekoui's components, `En` or `EnIe`. The options keep Intl's names in snake_case, and a `const` holds the ones React keeps in a module constant: `NumberFormatOptions { style: NumberStyle::Currency(Currency::Usd), maximum_fraction_digits: Some(0), ..NumberFormatOptions::new() }`.
+- Options Intl refuses with a `RangeError` give a `NumberFormatError` instead of a format.
+- A locale or an option no item uses yet goes into `ndekoui-core` first, with CLDR's data, and is compared with Node's `Intl` as the others were.
+
 ## Motion
 
 Micro-interactions are the identity of ndekoui: a port is finished only when it carries every one of the React item, with the timings, easings and springs of section 7 of ndekoui's `docs/DESIGN-SYSTEM.md`.
