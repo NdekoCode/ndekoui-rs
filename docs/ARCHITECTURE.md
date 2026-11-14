@@ -59,7 +59,7 @@ xtask/             sync-theme, build-registry, parity checks
 parity.json        one row per item
 ```
 
-A folder joins the workspace with its first real content. Today only `crates/core` exists.
+A folder joins the workspace with its first real content. Today `crates/core` and `xtask` exist. `cargo xtask <task>` runs a task of `xtask`.
 
 The crates are dependencies of the projects that install items, the way Base UI is a dependency of ndekoui's React files. The registry files are copied into those projects, the way shadcn copies a component. Every crate inherits `publish = false`: nothing goes to crates.io until the maintainer asks for it. Until then, an installed item reaches the crates through git, pinned to a tag of this repository.
 
@@ -145,7 +145,7 @@ The command is `cargo ndekoui` (crate `cargo-ndekoui`), so it never clashes with
 
 An item is finished only when every check passes, and `parity.json` records each one:
 
-- **lint**: `cargo fmt --check`, and `cargo clippy --workspace --all-targets -- -D warnings` for the host and for `wasm32-unknown-unknown`;
+- **lint**: `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings` for the host, and `cargo clippy --workspace --exclude xtask --target wasm32-unknown-unknown -- -D warnings`, since `xtask` only runs on the developer's machine;
 - **unit tests**: `crates/core` has a test for every state machine and keyboard map;
 - **builds**: both galleries; each Dioxus item also for desktop with `dx build`; the Leptos Tauri starter once per phase;
 - **side by side**: the React full page on ui.ndekocode.dev and the Rust full page of each flavour, at 1440px and 375px, light and dark, at rest and with every layer open; any visible difference is a defect, except font rendering by another engine;
