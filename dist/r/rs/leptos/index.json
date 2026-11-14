@@ -247,7 +247,7 @@
           "path": "registry/leptos/lib/motion_presets.rs",
           "type": "registry:lib",
           "target": "src/components/lib/motion_presets.rs",
-          "sha256": "834aec8316fe1fa537fef77de5c2f931c03d009a121b96b2b5fe5ddfa16154fa"
+          "sha256": "601925f77c92a7e0a2551f92c1e38fc0589f4f780c2ef6783c26ef98d10916c1"
         }
       ],
       "categories": [

@@ -50,7 +50,9 @@ const ROW_PRESENCE: PresenceMotion = PresenceMotion {
         ..Target::NONE
     },
     transition: ENTER,
+    delay: 0.0,
     exit_transition: EXIT,
+    exit_delay: 0.0,
 };
 
 const RISE_PRESENCE: PresenceMotion = PresenceMotion {
@@ -70,7 +72,9 @@ const RISE_PRESENCE: PresenceMotion = PresenceMotion {
         ..Target::NONE
     },
     transition: SPRING,
+    delay: 0.0,
     exit_transition: EXIT,
+    exit_delay: 0.0,
 };
 
 const FADE_PRESENCE: PresenceMotion = PresenceMotion {
@@ -87,7 +91,9 @@ const FADE_PRESENCE: PresenceMotion = PresenceMotion {
         ..Target::NONE
     },
     transition: ENTER,
+    delay: 0.0,
     exit_transition: EXIT,
+    exit_delay: 0.0,
 };
 
 /// A row added to or removed from a list: its height and opacity change, its

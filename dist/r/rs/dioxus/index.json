@@ -247,7 +247,7 @@
           "path": "registry/dioxus/lib/motion_presets.rs",
           "type": "registry:lib",
           "target": "src/components/lib/motion_presets.rs",
-          "sha256": "b83c1e7e9f5f6794bfe1eebc6620a3bee3ace1315321898940f1f32c97efcb35"
+          "sha256": "48688cc6333a6e7e53cf80bffc046b09b0fea54d42a73dcbfd804c35ad9e3502"
         }
       ],
       "categories": [
