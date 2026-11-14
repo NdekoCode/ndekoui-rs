@@ -22,7 +22,12 @@
 //! The element waits for each transition with a timer of its length. A look
 //! that sets `height: auto` measures `scrollHeight`, which leaves out the
 //! border: draw a border on a child of the moving element.
+//!
+//! In a keyed list, `use_presence_list` hands each row a `PresenceRow`, and
+//! the row's component plays it with `use_row_presence`, drawing its element
+//! without a `Show`: the list keeps the row until it has left.
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use leptos::prelude::*;
@@ -40,6 +45,9 @@ const STYLE: &str = "style";
 /// was started in.
 type RunningTimer = Option<(PresenceState, TimeoutHandle)>;
 
+/// What a row calls once it has left, so its list can drop it.
+pub(super) type OnLeft = Arc<dyn Fn() + Send + Sync>;
+
 /// The element a presence moves, whatever its tag: give it to the
 /// element's `node_ref`.
 #[derive(Clone, Copy)]
@@ -52,6 +60,15 @@ impl<E: ElementType> NodeRefContainer<E> for PresenceNode {
     }
 }
 
+/// What a row of a keyed list gives its presence: hand it to
+/// `use_row_presence` in the row's component. `use_presence_list` makes it.
+#[derive(Clone)]
+pub struct PresenceRow {
+    pub(super) is_present: ArcSignal<bool>,
+    pub(super) starts_at_rest: bool,
+    pub(super) on_left: OnLeft,
+}
+
 /// A presence played on one element.
 #[derive(Clone, Copy)]
 pub struct Presence {
@@ -59,6 +76,8 @@ pub struct Presence {
     motion: Signal<PresenceMotion>,
     node: PresenceNode,
     timer: StoredValue<RunningTimer>,
+    /// Set for a row of a keyed list.
+    row: StoredValue<Option<OnLeft>>,
 }
 
 impl Presence {
@@ -87,21 +106,43 @@ impl Presence {
         let shown = is_shown.get();
         let current = self.state.get_untracked();
         let motion = self.motion.get_untracked();
-        let next = current.toggled(shown, &motion);
+        let toggled = current.toggled(shown, &motion);
+        let next = self.kept(toggled);
         let has_changed = next != current;
         if has_changed {
             self.change_state(next);
         }
     }
 
-    /// Moves the element to `next`. An element that has left the page is
-    /// forgotten at once, so a reading for the next one waits until it
-    /// loads.
+    /// A row of a list stays in the page once it has left, until the list
+    /// drops it.
+    fn kept(self, next: PresenceState) -> PresenceState {
+        let is_row = self.row.with_value(Option::is_some);
+        if is_row {
+            return next.in_list();
+        }
+        next
+    }
+
+    /// Moves the element to `next`. An element that has gone out of the
+    /// page is forgotten at once, so a reading for the next one waits until
+    /// it loads. A row that has left tells its list.
     fn change_state(self, next: PresenceState) {
         self.state.set(next);
-        let has_left = next.phase == PresencePhase::Absent;
-        if has_left {
+        let has_gone = next.phase == PresencePhase::Absent;
+        if has_gone {
             self.node.0.set(None);
+        }
+        let has_left = next.phase == PresencePhase::Left;
+        if has_left {
+            self.tell_left();
+        }
+    }
+
+    fn tell_left(self) {
+        let on_left = self.row.get_value();
+        if let Some(on_left) = on_left {
+            on_left();
         }
     }
 
@@ -164,7 +205,8 @@ impl Presence {
     fn settle(self) {
         self.timer.set_value(None);
         let current = self.state.get_untracked();
-        let next = current.settled();
+        let settled = current.settled();
+        let next = self.kept(settled);
         self.change_state(next);
     }
 
@@ -190,20 +232,44 @@ pub fn use_presence(
     let motion = motion.into();
     let first_shown = is_shown.get_untracked();
     let first = PresenceState::first(first_shown);
-    start(is_shown, motion, first)
+    start(is_shown, motion, first, None)
+}
+
+/// Plays `motion` on the element of a row of a keyed list, from the
+/// `PresenceRow` the list gave the row. A row of the list's first render
+/// starts at rest; a row added later enters from its `initial` look. When
+/// its key goes, it leaves to its `exit` look and stays there until the
+/// list drops every row that has left.
+pub fn use_row_presence(row: PresenceRow, motion: impl Into<Signal<PresenceMotion>>) -> Presence {
+    let PresenceRow {
+        is_present,
+        starts_at_rest,
+        on_left,
+    } = row;
+    let is_shown = Signal::from(is_present);
+    let motion = motion.into();
+    let first = PresenceState::first_in_list(starts_at_rest);
+    start(is_shown, motion, first, Some(on_left))
 }
 
 /// Starts a presence at `first`, following `is_shown`.
-fn start(is_shown: Signal<bool>, motion: Signal<PresenceMotion>, first: PresenceState) -> Presence {
+fn start(
+    is_shown: Signal<bool>,
+    motion: Signal<PresenceMotion>,
+    first: PresenceState,
+    row: Option<OnLeft>,
+) -> Presence {
     let state = RwSignal::new(first);
     let element = RwSignal::new_local(None);
     let node = PresenceNode(element);
     let timer = StoredValue::new(None);
+    let row = StoredValue::new(row);
     let presence = Presence {
         state,
         motion,
         node,
         timer,
+        row,
     };
 
     // Effects run after mount, and never on the server.
