@@ -207,6 +207,19 @@ impl PresenceState {
         }
     }
 
+    /// The state when the page cannot give the reading, as on a renderer
+    /// that does not measure: the element moves on without a height, so a
+    /// look with `height: auto` lands at once while the rest still moves.
+    pub fn unmeasured(self) -> Self {
+        match self.phase {
+            PresencePhase::Appearing | PresencePhase::Returning => {
+                Self::at(PresencePhase::Entering)
+            }
+            PresencePhase::Holding => Self::at(PresencePhase::Leaving),
+            _ => self,
+        }
+    }
+
     /// The state once the running transition has ended.
     pub fn settled(self) -> Self {
         match self.phase {
