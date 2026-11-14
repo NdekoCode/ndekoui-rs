@@ -4,10 +4,12 @@
 //! `app/docs/docs-paths.ts`. An example joins the list once the motion item
 //! it shows is ported.
 
+mod motion_number;
 mod word_roll;
 
 use leptos::prelude::*;
 
+use self::motion_number::motion_number_counter::MotionNumberCounter;
 use self::word_roll::word_roll_clock::WordRollClock;
 use self::word_roll::word_roll_status::WordRollStatus;
 
@@ -40,6 +42,14 @@ pub struct DocsExample {
 /// The examples whose motion item is ported, in ndekoui's order.
 const DOCS_EXAMPLES: &[DocsExample] = &[
     DocsExample {
+        slug: "motion-number",
+        example: "motion-number-counter",
+        title: "Counter",
+        page_title: "Motion Number",
+        anchor: "counter",
+        demo: motion_number_counter,
+    },
+    DocsExample {
         slug: "word-roll",
         example: "word-roll-clock",
         title: "City clock",
@@ -56,6 +66,10 @@ const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: word_roll_status,
     },
 ];
+
+fn motion_number_counter() -> AnyView {
+    view! { <MotionNumberCounter /> }.into_any()
+}
 
 fn word_roll_clock() -> AnyView {
     view! { <WordRollClock /> }.into_any()
