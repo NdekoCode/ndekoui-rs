@@ -12,3 +12,6 @@
 [utils]
 crates = ["ndekoui-leptos"]
 files = []
+
+[button]
+crates = ["ndekoui-leptos"]
