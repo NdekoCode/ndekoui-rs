@@ -1,0 +1,16 @@
+[package]
+name = "ndekoui-dioxus"
+description = "The Dioxus side of ndekoui-rs: what the items copied into a project import."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[dependencies]
+dioxus.workspace = true
+
+[lints]
+workspace = true
