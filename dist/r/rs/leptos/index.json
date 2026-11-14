@@ -250,7 +250,7 @@
           "path": "registry/leptos/ui/button.rs",
           "type": "registry:ui",
           "target": "src/components/ui/button.rs",
-          "sha256": "36359ee0e52577449da067903766aa46d6ca4cd89deb8c8fbe43967046a8b77c"
+          "sha256": "68bbbfe22e1dc584ba9326b87e8558864b0048a2c240e3e3008b71100147e4a8"
         }
       ],
       "categories": [
