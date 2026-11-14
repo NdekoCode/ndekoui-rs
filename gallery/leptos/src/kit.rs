@@ -73,6 +73,11 @@ pub fn kit_unit_of(name: &str) -> Option<&'static KitUnit> {
     None
 }
 
+/// The address of a primitive's own page, as `kitFullPagePathOf` gives it.
+pub fn kit_full_page_path_of(name: &str) -> String {
+    format!("{KIT_VIEW_PREFIX}{name}")
+}
+
 /// Where the link back from a primitive's page points: its tile in the
 /// catalogue, as `kitAnchorPathOf` gives it.
 pub fn kit_anchor_path_of(name: &str) -> String {
