@@ -20,6 +20,7 @@ dioxus = { version = "0.7.10", default-features = false, features = ["lib"] }
 flate2 = "1"
 leptos = { version = "0.8.23", default-features = false }
 ndekoui-core = { path = "crates/core" }
+ndekoui-dioxus = { path = "crates/dioxus" }
 ndekoui-leptos = { path = "crates/leptos" }
 rmcp = { version = "3.11", default-features = false, features = ["macros", "server", "transport-io"] }
 serde = { version = "1", features = ["derive"] }

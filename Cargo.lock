@@ -1599,6 +1599,7 @@ name = "gallery-dioxus"
 version = "0.1.0"
 dependencies = [
  "dioxus",
+ "ndekoui-dioxus",
  "web-sys",
 ]
 
