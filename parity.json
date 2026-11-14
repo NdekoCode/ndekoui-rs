@@ -51,5 +51,11 @@
       }
     }
   },
+  "registry": {
+    "checks": {
+      "lint": { "result": "passed", "date": "2026-11-19" },
+      "matches the architecture": { "result": "passed", "date": "2026-11-19" }
+    }
+  },
   "items": {}
 }
