@@ -3,6 +3,7 @@
 //! project's own code.
 
 mod add;
+mod crates;
 mod flavour;
 mod init;
 mod install;

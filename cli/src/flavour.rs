@@ -31,4 +31,12 @@ impl Flavour {
             Flavour::Dioxus => "Dioxus",
         }
     }
+
+    /// The crate of ndekoui-rs that the flavour's items use.
+    pub fn crate_name(self) -> &'static str {
+        match self {
+            Flavour::Leptos => "ndekoui-leptos",
+            Flavour::Dioxus => "ndekoui-dioxus",
+        }
+    }
 }

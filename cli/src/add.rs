@@ -1,9 +1,11 @@
 //! `cargo ndekoui add <items>`: copies items, and the items they need, into
 //! the project. The project's Tailwind input gains an import of each theme
-//! file it lacks, as `init` writes them.
+//! file it lacks, as `init` writes them, and its `Cargo.toml` each crate the
+//! items need.
 
 use clap::Args;
 
+use crate::crates;
 use crate::install;
 use crate::project::Project;
 use crate::registry::{Item, Registry};
@@ -49,6 +51,7 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
     }
     let theme_files = tailwind::file_names(&items);
     let wiring = tailwind::wire(&project.root, &input, &theme_files)?;
+    let manifest = crates::plan(&project, &items)?;
     let steps = install::plan(&project.root, items, arguments.overwrite)?;
 
     let flavour = project.flavour.title();
@@ -67,14 +70,18 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
     if includes_preset {
         report::print_presets_note(&input, &wiring);
     }
+    report::print_crates(&manifest);
+    report::print_crates_note(&manifest);
     if arguments.dry_run {
         return Ok(());
     }
 
     install::apply(&steps)?;
     tailwind::apply(&wiring)?;
+    crates::apply(&manifest)?;
     report::print_summary(&steps);
     report::print_wiring_summary(&input, &wiring);
+    report::print_crates_summary(&manifest);
     Ok(())
 }
 

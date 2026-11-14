@@ -2,6 +2,7 @@
 //! input, then what was written.
 
 use crate::counted;
+use crate::crates::{CrateAction, ManifestPlan};
 use crate::install::{Action, Step};
 use crate::tailwind::{Input, Wiring};
 
@@ -80,6 +81,44 @@ fn in_order(names: &[String]) -> String {
     };
     let listed = earlier.join(", ");
     format!("{listed}, then {last}")
+}
+
+/// The crates the manifest gains or already has, in the column of the files'
+/// actions.
+pub fn print_crates(manifest: &ManifestPlan) {
+    let has_steps = !manifest.steps.is_empty();
+    if !has_steps {
+        return;
+    }
+    println!("{}:", manifest.name);
+    for step in &manifest.steps {
+        let label = step.action.label();
+        println!("  {label:<7}  {}", step.entry);
+    }
+}
+
+/// A crate the manifest names otherwise stays as it is: the entry may point
+/// at a copy of the crate on purpose.
+pub fn print_crates_note(manifest: &ManifestPlan) {
+    for step in &manifest.steps {
+        let is_kept = step.action == CrateAction::Keep;
+        if !is_kept {
+            continue;
+        }
+        println!(
+            "keep: {} already names {}, and stays as it is. The items were written for {}.",
+            manifest.name, step.name, step.wanted
+        );
+    }
+}
+
+pub fn print_crates_summary(manifest: &ManifestPlan) {
+    let added = manifest.added();
+    if added == 0 {
+        return;
+    }
+    let crates = counted(added, "crate", "crates");
+    println!("{crates} added to {}.", manifest.name);
 }
 
 pub fn print_wiring_summary(input: &Input, wiring: &Wiring) {
