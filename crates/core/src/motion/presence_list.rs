@@ -127,23 +127,8 @@ where
     /// after the row it followed, leaving. A key that comes back while its
     /// row leaves keeps that row, which returns.
     pub fn sync(&mut self, items: Vec<(K, T)>) {
-        let mut next = Vec::new();
-        let mut present_keys = Vec::new();
-        for (key, item) in items {
-            let starts_at_rest = self.started_at_rest(&key);
-            let id = self.id_for(&key);
-            present_keys.push(key.clone());
-            let entry = PresenceListEntry {
-                key,
-                id,
-                item,
-                is_present: true,
-                starts_at_rest,
-                has_left: false,
-                pin: None,
-            };
-            next.push(entry);
-        }
+        let present_keys = keys_of(&items);
+        let mut next = self.present_entries(items);
         let mut insertion_index = 0;
         let mut leaving_count = 0;
         for entry in &self.entries {
@@ -174,6 +159,27 @@ where
         }
         entry.has_left = true;
         self.drop_left();
+    }
+
+    /// A row for each item: a drawn row keeps its number and how it
+    /// started, and a new row takes the next number and appears.
+    fn present_entries(&mut self, items: Vec<(K, T)>) -> Vec<PresenceListEntry<K, T>> {
+        let mut entries = Vec::new();
+        for (key, item) in items {
+            let starts_at_rest = self.started_at_rest(&key);
+            let id = self.id_for(&key);
+            let entry = PresenceListEntry {
+                key,
+                id,
+                item,
+                is_present: true,
+                starts_at_rest,
+                has_left: false,
+                pin: None,
+            };
+            entries.push(entry);
+        }
+        entries
     }
 
     fn entry(&self, key: &K) -> Option<&PresenceListEntry<K, T>> {
@@ -220,6 +226,14 @@ fn is_leaving<K, T>(entry: &PresenceListEntry<K, T>) -> bool {
     let has_gone = !entry.is_present;
     let is_moving = !entry.has_left;
     has_gone && is_moving
+}
+
+fn keys_of<K: Clone, T>(items: &[(K, T)]) -> Vec<K> {
+    let mut keys = Vec::new();
+    for (key, _) in items {
+        keys.push(key.clone());
+    }
+    keys
 }
 
 fn index_of<K: PartialEq>(keys: &[K], key: &K) -> Option<usize> {
