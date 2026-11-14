@@ -46,6 +46,16 @@ impl Upstream {
         })
     }
 
+    /// ndekoui read at `commit`, for a task that follows another entry of
+    /// `parity.json` than `upstream.commit`.
+    pub fn at(repository: PathBuf, commit: &str) -> Result<Self, String> {
+        check_repository(&repository)?;
+        Ok(Self {
+            repository,
+            commit: commit.to_string(),
+        })
+    }
+
     pub fn commit(&self) -> &str {
         &self.commit
     }
