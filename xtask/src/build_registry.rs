@@ -213,12 +213,12 @@ pub fn run(options: &[String]) -> Result<(), String> {
         flavours.push((flavour, items));
     }
     let outputs = build(&flavours)?;
-    let target = settings.workspace.join(OUTPUT);
+    let workspace = &settings.workspace;
 
     if settings.check {
-        return check(&target, &outputs);
+        return check(workspace, &outputs);
     }
-    let changed = write(&target, &outputs)?;
+    let changed = write(workspace, &outputs)?;
     let count = outputs.len();
     let counts = item_counts(&flavours);
     let commits = ndekoui.commits();
@@ -464,7 +464,7 @@ fn build(flavours: &[FlavourItems]) -> Result<Outputs, String> {
         for item in items {
             let name = &item.info.name;
             let item_json = item_json(item, *flavour);
-            let item_path = format!("{flavour_name}/{name}.json");
+            let item_path = format!("{OUTPUT}/{flavour_name}/{name}.json");
             let item_bytes = pretty_json(&item_json)?;
             outputs.insert(item_path, item_bytes);
             let entry = index_entry(item, *flavour);
@@ -476,7 +476,7 @@ fn build(flavours: &[FlavourItems]) -> Result<Outputs, String> {
             "flavour": flavour_name,
             "items": entries,
         });
-        let index_path = format!("{flavour_name}/{INDEX}");
+        let index_path = format!("{OUTPUT}/{flavour_name}/{INDEX}");
         let index_bytes = pretty_json(&index)?;
         outputs.insert(index_path, index_bytes);
     }
@@ -576,12 +576,14 @@ fn pretty_json(value: &Value) -> Result<Vec<u8>, String> {
     Ok(text.into_bytes())
 }
 
-/// The `.json` files of the flavour folders that the registry no longer has.
-fn stale_files(target: &Path, outputs: &Outputs) -> Result<Vec<String>, String> {
+/// The `.json` files of the flavour folders that the registry no longer has,
+/// from the workspace root.
+fn stale_files(workspace: &Path, outputs: &Outputs) -> Result<Vec<String>, String> {
     let mut stale = Vec::new();
     for flavour in FLAVOURS {
         let flavour_name = flavour.name();
-        let folder = target.join(flavour_name);
+        let relative_folder = format!("{OUTPUT}/{flavour_name}");
+        let folder = workspace.join(&relative_folder);
         let Ok(entries) = fs::read_dir(&folder) else {
             continue;
         };
@@ -590,7 +592,7 @@ fn stale_files(target: &Path, outputs: &Outputs) -> Result<Vec<String>, String> 
             let entry = entry.map_err(|error| format!("Cannot list {shown}: {error}"))?;
             let file_name = entry.file_name();
             let name = file_name.to_string_lossy();
-            let relative = format!("{flavour_name}/{name}");
+            let relative = format!("{relative_folder}/{name}");
             let is_json = name.ends_with(".json");
             let is_known = outputs.contains_key(&relative);
             if is_json && !is_known {
@@ -601,10 +603,11 @@ fn stale_files(target: &Path, outputs: &Outputs) -> Result<Vec<String>, String> 
     Ok(stale)
 }
 
-fn write(target: &Path, outputs: &Outputs) -> Result<usize, String> {
+/// Writes the registry's files, each named from the workspace root.
+fn write(workspace: &Path, outputs: &Outputs) -> Result<usize, String> {
     let mut changed = 0;
     for (relative, content) in outputs {
-        let path = target.join(relative);
+        let path = workspace.join(relative);
         if is_unchanged(&path, content) {
             continue;
         }
@@ -617,8 +620,8 @@ fn write(target: &Path, outputs: &Outputs) -> Result<usize, String> {
         changed += 1;
     }
 
-    for relative in stale_files(target, outputs)? {
-        let path = target.join(&relative);
+    for relative in stale_files(workspace, outputs)? {
+        let path = workspace.join(&relative);
         let shown = path.display();
         fs::remove_file(&path).map_err(|error| format!("Cannot remove {shown}: {error}"))?;
         changed += 1;
@@ -626,21 +629,21 @@ fn write(target: &Path, outputs: &Outputs) -> Result<usize, String> {
     Ok(changed)
 }
 
-fn check(target: &Path, outputs: &Outputs) -> Result<(), String> {
+fn check(workspace: &Path, outputs: &Outputs) -> Result<(), String> {
     let mut problems = Vec::new();
 
     for (relative, content) in outputs {
-        let path = target.join(relative);
+        let path = workspace.join(relative);
         if is_unchanged(&path, content) {
             continue;
         }
         problems.push(format!(
-            "{OUTPUT}/{relative} is missing or differs from the registry"
+            "{relative} is missing or differs from the registry"
         ));
     }
 
-    for relative in stale_files(target, outputs)? {
-        problems.push(format!("{OUTPUT}/{relative} is not part of the registry"));
+    for relative in stale_files(workspace, outputs)? {
+        problems.push(format!("{relative} is not part of the registry"));
     }
 
     if problems.is_empty() {
