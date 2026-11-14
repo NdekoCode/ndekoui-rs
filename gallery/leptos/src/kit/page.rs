@@ -39,6 +39,22 @@ fn shown_primitive_count() -> usize {
     counts.sum()
 }
 
+/// Brings the tile or the section that the address names, as in
+/// `/kit#button`, into view. The browser makes that jump itself when the
+/// page loads, before the gallery draws its tiles, so the page makes it once
+/// they exist, as the site gets it from the browser.
+fn scroll_to_named_target() {
+    let location = window().location();
+    let hash = location.hash().unwrap_or_default();
+    let Some(id) = hash.strip_prefix('#') else {
+        return;
+    };
+    let Some(target) = document().get_element_by_id(id) else {
+        return;
+    };
+    target.scroll_into_view();
+}
+
 fn section_of(group: &'static KitGroup) -> impl IntoView {
     view! { <KitGroupSection group /> }
 }
@@ -50,6 +66,7 @@ pub fn KitPage() -> impl IntoView {
     let count = count_label_of(shown_count, "primitive", "primitives");
     let sections = KIT_GROUPS.iter().map(section_of);
     let sections = sections.collect_view();
+    Effect::new(move |_| scroll_to_named_target());
     view! {
         <div class="flex flex-col gap-14">
             <header class="flex flex-wrap items-end justify-between gap-4">
