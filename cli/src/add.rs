@@ -1,15 +1,14 @@
 //! `cargo ndekoui add <items>`: copies items, and the items they need, into
-//! the project.
-
-use std::path::Path;
+//! the project. The project's Tailwind input gains an import of each theme
+//! file it lacks, as `init` writes them.
 
 use clap::Args;
 
-use crate::install::{self, Action, Step};
+use crate::install;
 use crate::project::Project;
 use crate::registry::{Item, Registry};
 use crate::report;
-use crate::tailwind::{self, Input};
+use crate::tailwind;
 use crate::{ProjectOptions, RegistryOptions, StyleOptions};
 
 const THEME_TYPE: &str = "registry:theme";
@@ -48,6 +47,8 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
         check_supported(item)?;
         tailwind::place_beside(&input, item);
     }
+    let theme_files = tailwind::file_names(&items);
+    let wiring = tailwind::wire(&project.root, &input, &theme_files)?;
     let steps = install::plan(&project.root, items, arguments.overwrite)?;
 
     let flavour = project.flavour.title();
@@ -59,13 +60,15 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
     }
     report::print_steps(&steps);
     report::print_kept_note(&steps);
+    report::print_wiring(&input, &wiring);
     if arguments.dry_run {
         return Ok(());
     }
 
     install::apply(&steps)?;
+    tailwind::apply(&wiring)?;
     report::print_summary(&steps);
-    print_imports(&steps, &input);
+    report::print_wiring_summary(&input, &wiring);
     Ok(())
 }
 
@@ -80,38 +83,4 @@ pub fn check_supported(item: &Item) -> Result<(), String> {
         "`{}` is a {} item, and this version of cargo ndekoui adds theme items only",
         item.name, item.item_type
     ))
-}
-
-/// A theme file lands beside the project's Tailwind input, which imports it.
-fn print_imports(steps: &[Step], input: &Input) {
-    let mut imports = Vec::new();
-    for step in steps {
-        let is_new = step.action == Action::Create;
-        if !is_new {
-            continue;
-        }
-        let file_name = Path::new(&step.target).file_name();
-        let Some(file_name) = file_name else {
-            continue;
-        };
-        let import = format!("  @import \"./{}\";", file_name.display());
-        imports.push(import);
-    }
-    if imports.is_empty() {
-        return;
-    }
-    let target = &input.target;
-    let is_one = imports.len() == 1;
-    if is_one {
-        println!(
-            "Import the new theme file in {target}, after Tailwind's import and the theme files it imports already:"
-        );
-    } else {
-        println!(
-            "Import the new theme files in {target}, in this order, after Tailwind's import and the theme files it imports already:"
-        );
-    }
-    for import in imports {
-        println!("{import}");
-    }
 }

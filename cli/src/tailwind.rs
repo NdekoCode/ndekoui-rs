@@ -35,7 +35,7 @@ pub struct Input {
     pub named_by: String,
 }
 
-/// The input as `init` leaves it.
+/// The input as `init` or `add` leaves it.
 pub struct Wiring {
     pub path: PathBuf,
     pub content: String,
@@ -311,10 +311,10 @@ fn check_input(input: &Input, theme_files: &[String]) -> Result<(), String> {
     if let Some(problem) = install::target_problem(target) {
         let message = match problem {
             TargetProblem::NotInside => format!(
-                "The Tailwind input `{target}`, named by {named_by}, is not a path inside the project, and init writes inside the project only"
+                "The Tailwind input `{target}`, named by {named_by}, is not a path inside the project, and cargo ndekoui writes inside the project only"
             ),
             TargetProblem::Hidden => format!(
-                "The Tailwind input `{target}`, named by {named_by}, is in a hidden file or folder, and init writes in none"
+                "The Tailwind input `{target}`, named by {named_by}, is in a hidden file or folder, and cargo ndekoui writes in none"
             ),
             TargetProblem::Empty => format!("{named_by} names no Tailwind input"),
         };
@@ -354,7 +354,7 @@ fn with_theme_lines(
     let tailwind_line = lines.iter().position(|line| is_tailwind_import(line));
     let Some(mut after) = tailwind_line else {
         return Err(format!(
-            "{target} does not import Tailwind 4 with `{TAILWIND_IMPORT}`, so init leaves it as it is. Add that line at its top, or pass --tailwind-input with the right file."
+            "{target} does not import Tailwind 4 with `{TAILWIND_IMPORT}`, so cargo ndekoui leaves it as it is. Add that line at its top, or pass --tailwind-input with the right file."
         ));
     };
     for file in theme_files {
