@@ -1,12 +1,18 @@
-//! The shared part of the motion module that the items import. For now, the
-//! reduced motion preference, as ndekoui's `usePrefersReducedMotion` gives
-//! it.
+//! The shared part of the motion module that the items import: the motion
+//! math of `ndekoui-core`, which gives springs, transitions and presences,
+//! and the reduced motion preference, as ndekoui's `usePrefersReducedMotion`
+//! gives it.
 
 use std::cell::OnceCell;
 
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
+
+pub use ndekoui_core::motion::{
+    CssTiming, CubicBezier, Length, PresenceMotion, Spring, SpringOptions, SpringSample, Target,
+    Transition,
+};
 
 /// The system's reduced motion setting, as a media query.
 const REDUCED_MOTION_QUERY: &str = "(prefers-reduced-motion: reduce)";

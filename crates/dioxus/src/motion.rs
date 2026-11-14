@@ -1,9 +1,15 @@
-//! The shared part of the motion module that the items import. For now, the
-//! reduced motion preference, as ndekoui's `usePrefersReducedMotion` gives
-//! it.
+//! The shared part of the motion module that the items import: the motion
+//! math of `ndekoui-core`, which gives springs, transitions and presences,
+//! and the reduced motion preference, as ndekoui's `usePrefersReducedMotion`
+//! gives it.
 
 use dioxus::core::spawn_forever;
 use dioxus::prelude::*;
+
+pub use ndekoui_core::motion::{
+    CssTiming, CubicBezier, Length, PresenceMotion, Spring, SpringOptions, SpringSample, Target,
+    Transition,
+};
 
 /// Sends the system's reduced motion setting, then sends it again each time
 /// it changes. It runs for as long as the app does. A script reads it, since
