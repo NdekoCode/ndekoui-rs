@@ -1,9 +1,10 @@
 //! The parts of ndekoui's site that frame the gallery's pages.
 
-mod logo;
+pub mod logo;
 pub mod not_found;
 mod page_events;
+pub mod preview_stage;
 mod site_header;
 mod site_shell;
 pub mod theme;
-mod theme_toggle;
+pub mod theme_toggle;

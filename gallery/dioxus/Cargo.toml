@@ -18,5 +18,8 @@ serde.workspace = true
 # leaves off: they would keep reconnecting to dx's server.
 web-sys = { workspace = true, features = ["Location"] }
 
+[build-dependencies]
+serde_json.workspace = true
+
 [lints]
 workspace = true

@@ -1601,6 +1601,7 @@ dependencies = [
  "dioxus",
  "ndekoui-dioxus",
  "serde",
+ "serde_json",
  "web-sys",
 ]
 
