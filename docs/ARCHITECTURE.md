@@ -46,8 +46,8 @@ Leptos 0.8.23 (no default features) and Dioxus 0.7.10 (the `lib` feature) were c
 
 ```text
 crates/core        behaviour without a DOM: state machines, keyboard maps, positioning, spring and size math, class merge
-crates/leptos      headless parts for Leptos, on top of core
-crates/dioxus      headless parts for Dioxus, on top of core
+crates/leptos      icons and headless parts for Leptos, on top of core
+crates/dioxus      icons and headless parts for Dioxus, on top of core
 registry/leptos/   ui, components, blocks, templates, hooks, lib: the files copied into projects
 registry/dioxus/   the same tree for Dioxus
 registry/theme/    generated from ndekoui's theme
@@ -55,11 +55,11 @@ gallery/leptos     every item on its catalogue tile and on its own full page
 gallery/dioxus     the same, built for the web
 cli/               cargo-ndekoui
 starters/          leptos-csr, leptos-ssr, leptos-tauri, dioxus
-xtask/             sync-theme, build-registry, parity checks
+xtask/             sync-theme, sync-icons, build-registry, parity checks
 parity.json        one row per item
 ```
 
-A folder joins the workspace with its first real content. Today `crates/core`, `xtask` and `registry/theme` exist. `cargo xtask <task>` runs a task of `xtask`.
+A folder joins the workspace with its first real content. Today `crates/core`, `crates/leptos`, `crates/dioxus`, `xtask` and `registry/theme` exist. `cargo xtask <task>` runs a task of `xtask`.
 
 The crates are dependencies of the projects that install items, the way Base UI is a dependency of ndekoui's React files. The registry files are copied into those projects, the way shadcn copies a component. Every crate inherits `publish = false`: nothing goes to crates.io until the maintainer asks for it. Until then, an installed item reaches the crates through git, pinned to a tag of this repository.
 
@@ -124,7 +124,14 @@ ndekoui exists for its micro-interactions, so the port carries every one of them
 
 ## Icons
 
-ndekoui draws its icons from the free set of Hugeicons, behind Lucide-style names (`CheckIcon`, `XIcon`), stroke 1.75. ndekoui-rs generates inline SVG components from the same icon data (`@hugeicons/core-free-icons`, MIT), and only for the icons the catalogue uses. The Hugeicons notice joins `THIRD_PARTY_NOTICES.md` with the first generated icon.
+ndekoui draws its icons from the free set of Hugeicons, behind Lucide-style names (`CheckIcon`, `XIcon`), stroke 1.75. ndekoui-rs keeps the 257 names of ndekoui's `registry/ndeko/lib/icons.tsx`, in `ndekoui_leptos::icons` and `ndekoui_dioxus::icons`. The icons live in the flavour crates, so an installed item gets them as a dependency, the way ndekoui's items depend on `@hugeicons/react`.
+
+- `crates/<flavour>/src/icons/generated.rs` is written by `cargo xtask sync-icons --hugeicons <tarball>` and never edited by hand. The task reads `icons.tsx` at the commit in `parity.json`, and the `@hugeicons/core-free-icons` tarball that ndekoui's `pnpm-lock.yaml` locks. It refuses a tarball whose SHA-512 differs from the lock, and a package whose licence is no longer MIT. Without `--hugeicons`, it prints the npm address of the locked tarball.
+- Each icon is an inline `<svg>` drawn as Hugeicons' React component draws it, with the same attributes in the same order: 24 pixels, `fill="none"` and `aria-hidden="true"` on the `<svg>`, `stroke="currentColor"` and the stroke width on every shape.
+- Every icon takes the same props: `class`, `stroke_width` (1.75 when unset), `size` (24) and `fill` (`none`). Other attributes reach the `<svg>` through `attr:` in Leptos (`attr:style`), and as they are in Dioxus (`style`).
+- `Icon` is the type of an icon component, to keep icons in a list, as ndekoui's `Icon` type does.
+- `cargo xtask sync-icons --check` writes nothing, and fails when a file differs.
+- `THIRD_PARTY_NOTICES.md` holds the Hugeicons notice, and the top of each generated file names the package, its version and its copyright.
 
 ## Installing: `cargo ndekoui`
 
@@ -180,6 +187,7 @@ An item is finished only when every check passes, and `parity.json` records each
 
 - `upstream`: the ndekoui repository and the commit the port follows;
 - `theme`: the ndekoui commit `registry/theme/` was generated from, and two checks: `same as ndekoui` (each file compared with ndekoui's, with other tools than the task that wrote it) and `tailwind compiles it` (Tailwind 4.3.4 builds the theme with every preset and a Rust file that uses its classes);
+- `icons`: the ndekoui commit and the Hugeicons version the icons were generated from, and one check: `same as ndekoui` (each icon of each flavour compared with ndekoui's React icon as React renders it, with another tool than the task that wrote it);
 - `items`: one row per registry name, with the ndekoui commit the port read (`commit`), the state of each flavour (`leptos` and `dioxus`: `done`, `gap` or `todo`), and `checks`, which gives each check above `passed`, `failed`, `not run` or `n/a`, with the date of the run.
 
 ## Free, under MIT
