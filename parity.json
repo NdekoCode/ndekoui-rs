@@ -18,6 +18,16 @@
       "same as ndekoui": { "result": "passed", "date": "2026-11-19" }
     }
   },
+  "merge": {
+    "commit": "02233b0837bbd6100a310493509a83baa682134b",
+    "tailwind-merge": "tailwind-merge@3.7.0",
+    "groups": 379,
+    "checks": {
+      "lint": { "result": "passed", "date": "2026-11-19" },
+      "same as ndekoui's cn": { "result": "passed", "date": "2026-11-19" },
+      "unit tests": { "result": "not run", "date": "2026-11-19" }
+    }
+  },
   "starters": {
     "leptos-csr": {
       "commit": "02233b0837bbd6100a310493509a83baa682134b",
