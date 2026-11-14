@@ -14,6 +14,7 @@
     "theme_sand",
     "motion_presets",
     "button",
-    "animated_size"
+    "animated_size",
+    "motion_word_roll"
   ]
 }

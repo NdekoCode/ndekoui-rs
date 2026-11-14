@@ -312,6 +312,36 @@
       ]
     },
     {
+      "name": "motion-word-roll",
+      "type": "registry:component",
+      "title": "Word roll",
+      "description": "A short label whose changed words roll out and the new ones rise in, in the direction of the change.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/core/word_roll.rs",
+          "type": "registry:component",
+          "target": "src/components/core/word_roll.rs",
+          "sha256": "3c6983ffb1f82918fe4d3da2491ea8b30a09d0d8e02e64b2bb7bb71a70d58760"
+        }
+      ],
+      "categories": [
+        "motion"
+      ]
+    },
+    {
       "name": "use-prefers-reduced-motion",
       "type": "registry:hook",
       "title": "Use prefers reduced motion",
