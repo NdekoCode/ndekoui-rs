@@ -69,7 +69,8 @@ Over the catalogue at 02233b0, the patterns to map most often are `useState` (2,
 | a window listener in an effect | `window_event_listener(...)`, removed in `on_cleanup` |
 | `setTimeout`, `useTimeouts` | `use_timeouts` (port of the hook, phase 3), on `set_timeout_with_handle` |
 | `requestAnimationFrame` | the motion module (phase 2), on `request_animation_frame_with_handle` |
-| `ResizeObserver`, `navigator.clipboard` | helpers in `ndekoui_leptos` on web-sys, written with the first item that needs them |
+| `ResizeObserver` reading an element's border box | `use_measured_size()` from `ndekoui_leptos::motion`: `node_ref=content.node()` on the element, then `content.size()` |
+| `navigator.clipboard` | a helper in `ndekoui_leptos` on web-sys, written with the first item that needs it |
 | `useId` | `use_id()` from `ndekoui_leptos` (phase 2), with the same ids on the server and in the browser |
 | `usePrefersReducedMotion` | `use_prefers_reduced_motion()` from `ndekoui_leptos`, a `Signal<bool>`: `false` while the page is first drawn, then the system's setting |
 | Base UI parts | the headless parts of `ndekoui_leptos` |
@@ -104,7 +105,7 @@ Over the catalogue at 02233b0, the patterns to map most often are `useState` (2,
 | a window listener in an effect | a helper in `ndekoui_dioxus` on `document::eval`, written with the first item that needs it: desktop and mobile have no `window` on the Rust side |
 | `setTimeout`, `useTimeouts` | `use_timeouts` (port of the hook, phase 3), on a sleep that works on web, desktop and mobile |
 | `requestAnimationFrame` | the motion module (phase 2) |
-| `ResizeObserver` | `onresize` on the element |
+| `ResizeObserver` reading an element's border box | `use_measured_size()` from `ndekoui_dioxus::motion`: `onresize: move \|event\| content.measure(event)` on the element, then `content.size()` |
 | `navigator.clipboard` | a helper in `ndekoui_dioxus` on `document::eval`, written with the first item that needs it |
 | `useId` | `use_id()` from `ndekoui_dioxus` (phase 2), with the same ids on the server and in the browser |
 | `usePrefersReducedMotion` | `use_prefers_reduced_motion()` from `ndekoui_dioxus`, a `ReadSignal<bool>`: `false` while the app is first drawn, then the system's setting, read with `document::eval` |
@@ -164,6 +165,7 @@ Micro-interactions are the identity of ndekoui: a port is finished only when it 
 | `AnimatePresence mode='popLayout'` around a keyed child | the `Swap` part, `use_swap(value, key_of)`, a list of one row |
 | keyed rows mapped inside `AnimatePresence mode='popLayout'` | the list part with `PresenceMode::PopLayout` |
 | `layout` on a box whose content changes | `AnimatedSize` |
+| a `motion` box with `initial={false}` that moves its `height` or `width` to its content's measured size | `use_measured_size()` on the content and `size_style(axis, size, &transition)` on the box |
 | `layoutId` shared by several elements | the travelling indicator |
 | `MotionNumber`, a word roll | `MotionNumber`, `WordRoll` |
 | `drag` with momentum | the drag part |
@@ -181,6 +183,7 @@ These parts form the motion module of phase 2.
 - For a keyed list, `use_presence_list(items, key_of, mode)` gives `rows()`: each row has its `key`, its `item` and a `presence` for the row's component. Draw them with a `For` keyed by `row.key` in Leptos, or a `for` with `key: "{row.key}"` in Dioxus. The row's component calls `use_row_presence(presence, motion)` and draws its element without a `Show` or an `if`: the list keeps a leaving row until it has left. A Leptos `For` draws a key's row once, so an item that changes under the same key needs a signal of its own. `mode` is `PresenceMode::Sync`, motion's default, or `PresenceMode::PopLayout` for `mode='popLayout'`.
 - With `PresenceMode::PopLayout`, a leaving row leaves the flow at once, pinned where it stood with `position: absolute`, so the rows after it take its place while it leaves. `use_swap(value, key_of)` is that list for one keyed value, as most `popLayout` blocks swap one icon for another; draw its `rows()` as a list's. The row's element takes `node_ref=presence.node()` in Leptos; in Dioxus it also writes `"data-ndekoui-pop": presence.pop_id()`, so the list finds it in the page. An inline element has no size to pin and stays in the flow, as with motion, which is why ndekoui's swapped spans carry `flex`.
 - motion's `custom`, which hands a leaving row the latest value for its exit look, needs no part of its own: derive the row's `PresenceMotion` from that value, as a signal in Leptos, and in Dioxus pass it to every row, the leaving ones included.
+- `AnimatedSize` measures its content and moves its own size there, and its parts serve any box that follows its content. `use_measured_size()` reads an element's border box each time it changes. `size_style(axis, content.size(), &transition)` writes the box's inline style: `height:auto;width:auto` until the content is measured, as motion's server render writes it, then the content's size on each side the `SizeAxis` moves, with its transition, and `auto` on the other side, as motion keeps it.
 - With reduced motion, movement drops and fades stay. Read the preference with `use_prefers_reduced_motion()`, never during the first render.
 - A transition plays in CSS through `css_timing()`: its duration, and its timing function, `cubic-bezier()` for a tween or the spring's own `linear()` curve. `css_timing().transition("opacity")` writes one entry of the `transition` property.
 - Once the item settles, nothing runs: no animation frame loop and no timer, unless the React item runs one too.
