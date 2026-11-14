@@ -1,0 +1,215 @@
+{
+  "name": "ndekoui",
+  "homepage": "https://ui.ndekocode.dev",
+  "flavour": "dioxus",
+  "items": [
+    {
+      "name": "theme",
+      "type": "registry:theme",
+      "title": "ndekoui theme",
+      "description": "Tokens for light and dark, ink colours that pass AA, hairlines and the 3D materials.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/theme/ndeko.css",
+          "type": "registry:theme",
+          "target": "ndeko.css",
+          "sha256": "d281f6f57b8c38ea9921cd00cff98e501f268895605f4048574fdbb3ad15ad8c"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
+      "name": "theme-indigo",
+      "type": "registry:theme",
+      "title": "Indigo theme",
+      "description": "The default theme: indigo on cool grey surfaces. Sets the primary fill, brand text, the focus ring, the sidebar primary and the chart colours for light and dark.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/theme/theme-indigo.css",
+          "type": "registry:theme",
+          "target": "theme-indigo.css",
+          "sha256": "bc1e75b46558e5c26270185f54d067ddbc5e5d224b13deb9db067f88dd6f01d4"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
+      "name": "theme-ocean",
+      "type": "registry:theme",
+      "title": "Ocean theme",
+      "description": "Azure blue on the default surfaces. Sets the primary fill, brand text, the focus ring, the sidebar primary and the chart colours for light and dark. Every pair passes WCAG AA.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/theme/theme-ocean.css",
+          "type": "registry:theme",
+          "target": "theme-ocean.css",
+          "sha256": "44e6a22794b50fc6b0fa55e22fa91e6430cbbc571f9cdfa69e5c56c8444dd783"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
+      "name": "theme-lagoon",
+      "type": "registry:theme",
+      "title": "Lagoon theme",
+      "description": "Deep teal on the default surfaces. Sets the primary fill, brand text, the focus ring, the sidebar primary and the chart colours for light and dark. Every pair passes WCAG AA.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/theme/theme-lagoon.css",
+          "type": "registry:theme",
+          "target": "theme-lagoon.css",
+          "sha256": "04a6fcdf5ebdba4c90bbd1a73c8f1ee60b7c5f2d112d193bed8a6458d3a82076"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
+      "name": "theme-forest",
+      "type": "registry:theme",
+      "title": "Forest theme",
+      "description": "Deep green on the default surfaces. Sets the primary fill, brand text, the focus ring, the sidebar primary and the chart colours for light and dark. Every pair passes WCAG AA.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/theme/theme-forest.css",
+          "type": "registry:theme",
+          "target": "theme-forest.css",
+          "sha256": "ee7d6255be48696323d5295c14fac99014f733b12730e70976faeffa8db2269a"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
+      "name": "theme-ember",
+      "type": "registry:theme",
+      "title": "Ember theme",
+      "description": "Burnt orange on the default surfaces. Sets the primary fill, brand text, the focus ring, the sidebar primary and the chart colours for light and dark. Every pair passes WCAG AA.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/theme/theme-ember.css",
+          "type": "registry:theme",
+          "target": "theme-ember.css",
+          "sha256": "01f669d8829b5284fb466a6122f728eb9517b167c1042bdb2d90c7d9ba8de5e1"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
+      "name": "theme-rose",
+      "type": "registry:theme",
+      "title": "Rose theme",
+      "description": "Crimson rose on the default surfaces. Sets the primary fill, brand text, the focus ring, the sidebar primary and the chart colours for light and dark. Every pair passes WCAG AA.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/theme/theme-rose.css",
+          "type": "registry:theme",
+          "target": "theme-rose.css",
+          "sha256": "47261765bf7112b11c70a94b0bf0976f221f483e5e89acf8c6b4024868952817"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
+      "name": "theme-plum",
+      "type": "registry:theme",
+      "title": "Plum theme",
+      "description": "Orchid purple on the default surfaces. Sets the primary fill, brand text, the focus ring, the sidebar primary and the chart colours for light and dark. Every pair passes WCAG AA.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/theme/theme-plum.css",
+          "type": "registry:theme",
+          "target": "theme-plum.css",
+          "sha256": "6ce182e16a4fcc470caaecba6ec4650c97364e5b697133d68ca42522896de5bb"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
+      "name": "theme-graphite",
+      "type": "registry:theme",
+      "title": "Graphite theme",
+      "description": "Monochrome: black and white on pure grey surfaces. Sets the primary fill, brand text, the focus ring, the sidebar primary and the chart colours for light and dark. Every pair passes WCAG AA.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/theme/theme-graphite.css",
+          "type": "registry:theme",
+          "target": "theme-graphite.css",
+          "sha256": "c465f0f48cfe6e93c4fac1f7d3c1f7945cf729dc308f632b5054df5bc262c860"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
+      "name": "theme-sand",
+      "type": "registry:theme",
+      "title": "Sand theme",
+      "description": "Umber on warm cream surfaces. Sets the primary fill, brand text, the focus ring, the sidebar primary and the chart colours for light and dark. Every pair passes WCAG AA.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/theme/theme-sand.css",
+          "type": "registry:theme",
+          "target": "theme-sand.css",
+          "sha256": "38b25d33db15d8de4c9ae5918f741ee96b5daa7102bfa7787fc2c519084cebbe"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    }
+  ]
+}
