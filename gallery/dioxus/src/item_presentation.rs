@@ -1,7 +1,7 @@
 //! One item alone on a page, as `app/view/_present/item-presentation.tsx`
 //! sets it: centred in the window between the mark and the name of the
-//! library above it and its name below, so a recording of the tab carries
-//! the brand.
+//! library above it and its install command below, so a recording of the tab
+//! carries the brand.
 
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
@@ -9,6 +9,7 @@ use ndekoui_dioxus::icons::ArrowLeftIcon;
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::kit::PreviewWidth;
+use crate::site::install_command::InstallCommand;
 use crate::site::logo::NdekoUiLogo;
 use crate::site::preview_stage::PreviewStage;
 use crate::site::theme_toggle::ThemeToggle;
@@ -85,6 +86,7 @@ pub fn ItemPresentation(
                 p { class: "text-muted-foreground min-w-0 truncate font-mono text-[11px]",
                     "{item_name}"
                 }
+                InstallCommand { item_name, class: "ms-auto hidden md:flex" }
             }
         }
     }
