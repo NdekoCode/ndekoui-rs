@@ -15,6 +15,7 @@
     "motion_presets",
     "button",
     "animated_size",
-    "motion_word_roll"
+    "motion_word_roll",
+    "motion_number"
   ]
 }

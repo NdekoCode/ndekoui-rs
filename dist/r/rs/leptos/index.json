@@ -342,6 +342,35 @@
       ]
     },
     {
+      "name": "motion-number",
+      "type": "registry:component",
+      "title": "Motion number",
+      "description": "A formatted number whose digits roll to their new value in the direction of the change.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/core/motion_number.rs",
+          "type": "registry:component",
+          "target": "src/components/core/motion_number.rs",
+          "sha256": "8eb7074d42b2c10a287ec7c0ed58b9b46a85d292c495a8c389731980b18d4c24"
+        }
+      ],
+      "categories": [
+        "motion"
+      ]
+    },
+    {
       "name": "use-prefers-reduced-motion",
       "type": "registry:hook",
       "title": "Use prefers reduced motion",
