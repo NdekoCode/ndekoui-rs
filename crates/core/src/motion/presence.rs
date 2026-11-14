@@ -11,11 +11,24 @@ use super::transition::{CssTiming, Transition, js_number};
 /// The properties a look sets, as CSS names them.
 const HEIGHT: &str = "height";
 const OPACITY: &str = "opacity";
+const FILTER: &str = "filter";
 const TRANSFORM: &str = "transform";
 /// The height the content gives an element.
 const AUTO: &str = "auto";
-/// A look without an offset, as motion writes `y: 0`.
+/// A look whose offsets and scale are all at rest, as motion writes it.
 const NO_TRANSFORM: &str = "none";
+/// The functions of a transform, in the order motion writes them.
+const TRANSLATE_X: &str = "translateX";
+const TRANSLATE_Y: &str = "translateY";
+const SCALE: &str = "scale";
+/// What separates the functions of a transform.
+const FUNCTION_SEPARATOR: &str = " ";
+/// The unit of offsets and blurs; a scale has none.
+const PIXELS: &str = "px";
+const NO_UNIT: &str = "";
+/// An offset that moves nothing, and a scale that keeps the size.
+const NO_OFFSET: f64 = 0.0;
+const NO_SCALING: f64 = 1.0;
 /// What separates the declarations of an inline style.
 const DECLARATION_SEPARATOR: &str = ";";
 /// What separates the entries of one `transition`.
@@ -34,8 +47,14 @@ pub enum Length {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Target {
     pub opacity: Option<f64>,
+    /// A horizontal offset in pixels, as motion's `x`.
+    pub x: Option<f64>,
     /// A vertical offset in pixels, as motion's `y`.
     pub y: Option<f64>,
+    /// A size factor, as motion's `scale`.
+    pub scale: Option<f64>,
+    /// A blur radius in pixels, as motion's `filter: 'blur(2px)'`.
+    pub blur: Option<f64>,
     pub height: Option<Length>,
 }
 
@@ -43,7 +62,10 @@ impl Target {
     /// No property: a look starts from it with `..Target::NONE`.
     pub const NONE: Self = Self {
         opacity: None,
+        x: None,
         y: None,
+        scale: None,
+        blur: None,
         height: None,
     };
 }
@@ -319,6 +341,15 @@ struct Declaration {
     value: String,
 }
 
+/// One function of a transform, such as `translateX(4px)`.
+struct TransformPart {
+    name: &'static str,
+    value: f64,
+    /// The value at which motion leaves the function out.
+    resting: f64,
+    unit: &'static str,
+}
+
 /// A look as an inline style.
 fn still_style(target: &Target, content_height: Option<f64>) -> String {
     let declarations = declarations_of(target, content_height);
@@ -348,7 +379,8 @@ fn moving_style(target: &Target, content_height: Option<f64>, transition: &Trans
 }
 
 /// The properties a look sets, in the order motion writes them: the others
-/// first, the transform last.
+/// first, the transform last. motion keeps the order of a look's object for
+/// the others; ndekoui's looks all give height, opacity, then the filter.
 fn declarations_of(target: &Target, content_height: Option<f64>) -> Vec<Declaration> {
     let mut declarations = Vec::new();
     if let Some(height) = target.height {
@@ -367,8 +399,16 @@ fn declarations_of(target: &Target, content_height: Option<f64>) -> Vec<Declarat
         };
         declarations.push(declaration);
     }
-    if let Some(y) = target.y {
-        let value = transform_value(y);
+    if let Some(blur) = target.blur {
+        let value = blur_value(blur);
+        let declaration = Declaration {
+            property: FILTER,
+            value,
+        };
+        declarations.push(declaration);
+    }
+    let transform = transform_value(target);
+    if let Some(value) = transform {
         let declaration = Declaration {
             property: TRANSFORM,
             value,
@@ -427,12 +467,74 @@ fn pixels_value(pixels: f64) -> String {
     format!("{number}px")
 }
 
-/// A vertical offset as motion writes it: `translateY(10px)`, or `none`.
-fn transform_value(y: f64) -> String {
-    let is_still = y == 0.0;
-    if is_still {
-        return NO_TRANSFORM.to_string();
+/// A blur as motion writes the filter: `blur(2px)`.
+fn blur_value(blur: f64) -> String {
+    let number = js_number(blur);
+    format!("blur({number}{PIXELS})")
+}
+
+/// The transform a look sets, as motion writes it: its offsets, then its
+/// scale, each left out at rest, or `none` when all are. `None` when the
+/// look sets neither offset nor scale.
+fn transform_value(target: &Target) -> Option<String> {
+    let parts = transform_parts(target);
+    let sets_transform = !parts.is_empty();
+    if !sets_transform {
+        return None;
     }
-    let number = js_number(y);
-    format!("translateY({number}px)")
+    let mut functions = Vec::new();
+    for part in &parts {
+        let is_resting = part.value == part.resting;
+        if is_resting {
+            continue;
+        }
+        let function = transform_function(part);
+        functions.push(function);
+    }
+    let is_still = functions.is_empty();
+    if is_still {
+        let still = NO_TRANSFORM.to_string();
+        return Some(still);
+    }
+    let joined = functions.join(FUNCTION_SEPARATOR);
+    Some(joined)
+}
+
+fn transform_parts(target: &Target) -> Vec<TransformPart> {
+    let mut parts = Vec::new();
+    if let Some(x) = target.x {
+        let part = TransformPart {
+            name: TRANSLATE_X,
+            value: x,
+            resting: NO_OFFSET,
+            unit: PIXELS,
+        };
+        parts.push(part);
+    }
+    if let Some(y) = target.y {
+        let part = TransformPart {
+            name: TRANSLATE_Y,
+            value: y,
+            resting: NO_OFFSET,
+            unit: PIXELS,
+        };
+        parts.push(part);
+    }
+    if let Some(scale) = target.scale {
+        let part = TransformPart {
+            name: SCALE,
+            value: scale,
+            resting: NO_SCALING,
+            unit: NO_UNIT,
+        };
+        parts.push(part);
+    }
+    parts
+}
+
+fn transform_function(part: &TransformPart) -> String {
+    let name = part.name;
+    let number = js_number(part.value);
+    let unit = part.unit;
+    format!("{name}({number}{unit})")
 }
