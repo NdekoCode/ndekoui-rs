@@ -1,5 +1,5 @@
 //! The Leptos side of ndekoui-rs: what the items copied into a project
-//! import, such as the icons, `cn` and the motion module.
+//! import, such as the icons, `cn`, the motion module and the number format.
 
 pub mod button;
 pub mod icons;
@@ -7,3 +7,4 @@ pub mod motion;
 
 pub use motion::use_prefers_reduced_motion;
 pub use ndekoui_core::cn;
+pub use ndekoui_core::number_format;
