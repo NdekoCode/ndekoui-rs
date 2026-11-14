@@ -8,6 +8,7 @@ mod word_roll;
 
 use leptos::prelude::*;
 
+use self::word_roll::word_roll_clock::WordRollClock;
 use self::word_roll::word_roll_status::WordRollStatus;
 
 /// Where the page of a docs example lives, as `docsFullPagePathOf` gives it.
@@ -37,14 +38,28 @@ pub struct DocsExample {
 }
 
 /// The examples whose motion item is ported, in ndekoui's order.
-const DOCS_EXAMPLES: &[DocsExample] = &[DocsExample {
-    slug: "word-roll",
-    example: "word-roll-status",
-    title: "Status label",
-    page_title: "Word Roll",
-    anchor: "status-label",
-    demo: word_roll_status,
-}];
+const DOCS_EXAMPLES: &[DocsExample] = &[
+    DocsExample {
+        slug: "word-roll",
+        example: "word-roll-clock",
+        title: "City clock",
+        page_title: "Word Roll",
+        anchor: "city-clock",
+        demo: word_roll_clock,
+    },
+    DocsExample {
+        slug: "word-roll",
+        example: "word-roll-status",
+        title: "Status label",
+        page_title: "Word Roll",
+        anchor: "status-label",
+        demo: word_roll_status,
+    },
+];
+
+fn word_roll_clock() -> AnyView {
+    view! { <WordRollClock /> }.into_any()
+}
 
 fn word_roll_status() -> AnyView {
     view! { <WordRollStatus /> }.into_any()
