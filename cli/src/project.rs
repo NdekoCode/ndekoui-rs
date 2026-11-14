@@ -28,6 +28,17 @@ impl Project {
     }
 }
 
+/// The flavour to show: the one asked for, or else the project's.
+pub fn chosen_flavour(options: &ProjectOptions) -> Result<Flavour, String> {
+    if let Some(flavour) = options.flavour {
+        return Ok(flavour);
+    }
+    let project = Project::open(options).map_err(|error| {
+        format!("{error}\nOutside a project, pass --flavour leptos or --flavour dioxus.")
+    })?;
+    Ok(project.flavour)
+}
+
 fn manifest_path(options: &ProjectOptions) -> Result<PathBuf, String> {
     if let Some(path) = &options.manifest_path {
         return Ok(path.clone());

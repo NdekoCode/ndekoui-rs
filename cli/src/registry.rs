@@ -15,10 +15,24 @@ use crate::flavour::Flavour;
 /// serves them from its own flavour folder.
 const ITEM_ADDRESS: &str = "https://ui.ndekocode.dev/r/rs/";
 const RESERVED_NAME: &str = "index";
+const INDEX: &str = "index.json";
 
 /// A registry read from a folder on this machine.
 pub struct Registry {
     root: PathBuf,
+}
+
+/// The items of one flavour, in the registry's order.
+#[derive(Deserialize)]
+pub struct Index {
+    pub flavour: String,
+    pub items: Vec<IndexEntry>,
+}
+
+#[derive(Deserialize)]
+pub struct IndexEntry {
+    pub name: String,
+    pub title: String,
 }
 
 #[derive(Deserialize)]
@@ -47,6 +61,18 @@ impl Registry {
         }
         let root = root.to_path_buf();
         Ok(Self { root })
+    }
+
+    pub fn root(&self) -> &Path {
+        &self.root
+    }
+
+    pub fn index(&self, flavour: Flavour) -> Result<Index, String> {
+        let folder = self.root.join(flavour.name());
+        let path = folder.join(INDEX);
+        let index: Index = read_json(&path)?;
+        check_flavour(&path, &index.flavour, flavour)?;
+        Ok(index)
     }
 
     /// The named items, each after the items it needs, each once.
@@ -91,7 +117,7 @@ impl Registry {
         let is_listed = path.is_file();
         if !is_listed {
             return Err(format!(
-                "The {} registry has no item named `{name}`: {} is missing",
+                "The {} registry has no item named `{name}`: {} is missing. `cargo ndekoui list` shows the names.",
                 flavour.title(),
                 path.display()
             ));

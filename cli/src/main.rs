@@ -5,6 +5,7 @@
 mod add;
 mod flavour;
 mod install;
+mod list;
 mod project;
 mod registry;
 
@@ -31,6 +32,8 @@ struct Cli {
 enum Command {
     /// Copy items, and the items they need, into the project
     Add(add::AddArgs),
+    /// List the items of the registry, with their titles
+    List(list::ListArgs),
 }
 
 #[derive(Args)]
@@ -56,6 +59,7 @@ fn main() -> ExitCode {
     let cli = Cli::parse_from(arguments);
     let outcome = match cli.command {
         Command::Add(options) => add::run(&options),
+        Command::List(options) => list::run(&options),
     };
     let Err(message) = outcome else {
         return ExitCode::SUCCESS;
