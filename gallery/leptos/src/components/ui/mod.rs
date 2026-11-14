@@ -1,5 +1,7 @@
 //! Each item is read from the registry itself, so the gallery shows the very
 //! code that `cargo ndekoui add` copies into a project.
 
+#[path = "../../../../../registry/leptos/ui/animated_size.rs"]
+pub mod animated_size;
 #[path = "../../../../../registry/leptos/ui/button.rs"]
 pub mod button;

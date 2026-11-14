@@ -7,17 +7,19 @@
 mod actions_demos;
 mod kit_group;
 mod kit_item;
+mod layout_live;
 pub mod page;
 
 use dioxus::prelude::*;
 
 use self::actions_demos::ButtonDemo;
+use self::layout_live::AnimatedSizeDemo;
 
 /// Where a primitive's own page lives, as `kitFullPagePathOf` gives it.
 pub const KIT_VIEW_PREFIX: &str = "/view/kit/";
 
 /// How much room a primitive's preview takes.
-#[allow(dead_code, reason = "the primitives ported so far take the full width")]
+#[allow(dead_code, reason = "no primitive ported so far takes the wide room")]
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum PreviewWidth {
     Compact,
@@ -62,20 +64,38 @@ impl PartialEq for KitGroup {
 }
 
 /// The groups that have a ported primitive, in catalogue order.
-const KIT_GROUPS: &[KitGroup] = &[KitGroup {
-    id: "actions",
-    title: "Actions",
-    description: "Buttons, toggles and the menus they open.",
-    units: &[KitUnit {
-        name: "button",
-        width: PreviewWidth::Full,
-        demo: button_demo,
-    }],
-}];
+const KIT_GROUPS: &[KitGroup] = &[
+    KitGroup {
+        id: "actions",
+        title: "Actions",
+        description: "Buttons, toggles and the menus they open.",
+        units: &[KitUnit {
+            name: "button",
+            width: PreviewWidth::Full,
+            demo: button_demo,
+        }],
+    },
+    KitGroup {
+        id: "layout",
+        title: "Layout",
+        description: "Surfaces, lines and panels that hold the rest.",
+        units: &[KitUnit {
+            name: "animated-size",
+            width: PreviewWidth::Compact,
+            demo: animated_size_demo,
+        }],
+    },
+];
 
 fn button_demo() -> Element {
     rsx! {
         ButtonDemo {}
+    }
+}
+
+fn animated_size_demo() -> Element {
+    rsx! {
+        AnimatedSizeDemo {}
     }
 }
 

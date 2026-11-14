@@ -26,3 +26,6 @@ crates = ["ndekoui-dioxus"]
 
 [button]
 crates = ["ndekoui-dioxus"]
+
+[animated-size]
+crates = ["ndekoui-dioxus"]
