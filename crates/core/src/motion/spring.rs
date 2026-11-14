@@ -5,6 +5,10 @@
 //! then, and is done at that time. A spring given its physics is done once it
 //! moves slowly near its target. Times are in milliseconds, as motion counts
 //! them inside a spring.
+//!
+//! Ported from `motion-dom` 14.9.1 and `motion-utils` 14.7.0, MIT License,
+//! Copyright (c) 2024 Motion B.V. THIRD_PARTY_NOTICES.md holds the full
+//! notice.
 
 /// The physics a spring takes for what its options leave out.
 const DEFAULT_STIFFNESS: f64 = 100.0;

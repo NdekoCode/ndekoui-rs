@@ -313,5 +313,5 @@ An item is finished only when every check passes, and `parity.json` records each
 ## Free, under MIT
 
 - There is no paid tier and no locked item.
-- `LICENSE` keeps ndekoui's copyright lines. `THIRD_PARTY_NOTICES.md` carries the notices of the ndekoui parts this repository ports, and of the packages its icons and class merge come from.
+- `LICENSE` keeps ndekoui's copyright lines. `THIRD_PARTY_NOTICES.md` carries the notices of the ndekoui parts this repository ports, and of the packages its icons, its class merge and its motion math come from.
 - No code is copied from another Rust UI library.

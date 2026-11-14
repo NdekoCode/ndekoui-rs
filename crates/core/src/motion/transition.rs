@@ -2,6 +2,9 @@
 //! or a spring. CSS plays each with a duration and a timing function. A
 //! spring's timing function is the `linear()` curve motion hands the browser
 //! for it, sampled the same way, so CSS and motion draw the same movement.
+//!
+//! Ported from `motion-dom` 14.9.1, MIT License, Copyright (c) 2024 Motion
+//! B.V. THIRD_PARTY_NOTICES.md holds the full notice.
 
 use super::spring::{MAX_SETTLE_TIME, Spring, SpringOptions};
 
