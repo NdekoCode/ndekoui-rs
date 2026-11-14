@@ -109,7 +109,7 @@ pub fn print_summary(steps: &[Step]) {
 }
 
 /// A theme file lands beside the project's Tailwind input, which imports it.
-pub fn print_imports(steps: &[Step]) {
+fn print_imports(steps: &[Step]) {
     let mut imports = Vec::new();
     for step in steps {
         let is_new = step.action == Action::Create;

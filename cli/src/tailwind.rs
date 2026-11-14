@@ -3,11 +3,12 @@
 
 use std::fs;
 use std::io::ErrorKind;
-use std::path::{Component, Path};
+use std::path::{Component, Path, PathBuf};
 
 use toml_edit::DocumentMut;
 
 use crate::flavour::Flavour;
+use crate::install::{self, TargetProblem};
 use crate::project::Project;
 use crate::registry::Item;
 
@@ -15,12 +16,31 @@ use crate::registry::Item;
 const DX_SETTINGS: &str = "Dioxus.toml";
 /// The input dx reads when its settings name none.
 const DX_INPUT: &str = "tailwind.css";
+/// Tailwind 4's own import, which a Tailwind input starts with.
+const TAILWIND_IMPORT: &str = "@import \"tailwindcss\";";
+/// Makes `dark:` follow the `dark` class, as the theme's dark colours do.
+const DARK_VARIANT: &str = "@custom-variant dark (&:is(.dark *));";
 
 pub struct Input {
     /// The input's path from the project folder, with `/` between names.
     pub target: String,
     /// What names it, for the messages.
     pub named_by: String,
+}
+
+/// The input as `init` leaves it.
+pub struct Wiring {
+    pub path: PathBuf,
+    pub content: String,
+    /// The lines added, in the order the input holds them.
+    pub added: Vec<String>,
+    pub is_new: bool,
+}
+
+impl Wiring {
+    pub fn adds_dark_variant(&self) -> bool {
+        self.added.iter().any(|line| line == DARK_VARIANT)
+    }
 }
 
 impl Input {
@@ -65,6 +85,58 @@ pub fn place_beside(input: &Input, item: &mut Item) {
     }
 }
 
+/// The file names of the items, in the order the input imports them.
+pub fn file_names(items: &[Item]) -> Vec<String> {
+    let mut names = Vec::new();
+    for item in items {
+        for file in &item.files {
+            let target = Path::new(&file.target);
+            let Some(name) = target.file_name() else {
+                continue;
+            };
+            let name = name.to_string_lossy();
+            names.push(name.into_owned());
+        }
+    }
+    names
+}
+
+/// The input with the lines it lacks: Tailwind's import when the input is
+/// new or empty, an import of each theme file, and the `dark` variant. The
+/// input passes the same checks as a file of an item.
+pub fn wire(root: &Path, input: &Input, theme_files: &[String]) -> Result<Wiring, String> {
+    check_input(input, theme_files)?;
+    install::check_inside(root, &input.target)?;
+    let path = root.join(&input.target);
+    let (text, is_new) = match fs::read_to_string(&path) {
+        Ok(text) => (text, false),
+        Err(error) if error.kind() == ErrorKind::NotFound => (String::new(), true),
+        Err(error) => return Err(format!("Cannot read {}: {error}", input.target)),
+    };
+    let (content, added) = with_theme_lines(&text, theme_files, &input.target)?;
+    Ok(Wiring {
+        path,
+        content,
+        added,
+        is_new,
+    })
+}
+
+/// Writes the input when it gains lines.
+pub fn apply(wiring: &Wiring) -> Result<(), String> {
+    let has_lines = !wiring.added.is_empty();
+    if !has_lines {
+        return Ok(());
+    }
+    let shown = wiring.path.display();
+    if let Some(folder) = wiring.path.parent() {
+        fs::create_dir_all(folder)
+            .map_err(|error| format!("Cannot create the folder of {shown}: {error}"))?;
+    }
+    fs::write(&wiring.path, &wiring.content)
+        .map_err(|error| format!("Cannot write {shown}: {error}"))
+}
+
 /// dx reads the input that `tailwind_input` names under `[application]` in
 /// `Dioxus.toml`, and `tailwind.css` beside `Cargo.toml` otherwise.
 fn dioxus_input(project: &Project) -> Result<Input, String> {
@@ -104,6 +176,150 @@ fn setting(file: &Path, keys: &[&str]) -> Result<Option<String>, String> {
         return Err(format!("`{path}` in {shown} is not a string"));
     };
     Ok(Some(value.to_string()))
+}
+
+/// The input is written like a file of an item, and is none of the theme's
+/// own files.
+fn check_input(input: &Input, theme_files: &[String]) -> Result<(), String> {
+    let target = &input.target;
+    let named_by = &input.named_by;
+    if let Some(problem) = install::target_problem(target) {
+        let message = match problem {
+            TargetProblem::NotInside => format!(
+                "The Tailwind input `{target}`, named by {named_by}, is not a path inside the project, and init writes inside the project only"
+            ),
+            TargetProblem::Hidden => format!(
+                "The Tailwind input `{target}`, named by {named_by}, is in a hidden file or folder, and init writes in none"
+            ),
+            TargetProblem::Empty => format!("{named_by} names no Tailwind input"),
+        };
+        return Err(message);
+    }
+    let path = Path::new(target);
+    let name = path.file_name();
+    let is_theme_file = theme_files.iter().any(|file| name == Some(file.as_ref()));
+    if is_theme_file {
+        return Err(format!(
+            "The Tailwind input `{target}`, named by {named_by}, is a file of the theme itself"
+        ));
+    }
+    Ok(())
+}
+
+/// The text with the lines it lacks, and those lines. A new or empty input
+/// gets Tailwind's import first. Each theme import goes after Tailwind's, in
+/// the theme's order, and the `dark` variant after the last import.
+fn with_theme_lines(
+    text: &str,
+    theme_files: &[String],
+    target: &str,
+) -> Result<(String, Vec<String>), String> {
+    let newline = newline_of(text);
+    let is_blank = text.trim().is_empty();
+    let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
+    let mut added = Vec::new();
+    if is_blank {
+        lines.clear();
+        lines.push(TAILWIND_IMPORT.to_string());
+        added.push(TAILWIND_IMPORT.to_string());
+    }
+
+    let tailwind_line = lines.iter().position(|line| is_tailwind_import(line));
+    let Some(mut after) = tailwind_line else {
+        return Err(format!(
+            "{target} does not import Tailwind 4 with `{TAILWIND_IMPORT}`, so init leaves it as it is. Add that line at its top, or pass --tailwind-input with the right file."
+        ));
+    };
+    for file in theme_files {
+        let found = lines.iter().position(|line| imports(line, file));
+        if let Some(index) = found {
+            after = after.max(index);
+            continue;
+        }
+        let line = format!("@import \"./{file}\";");
+        after += 1;
+        lines.insert(after, line.clone());
+        added.push(line);
+    }
+
+    let has_dark_variant = lines.iter().any(|line| is_dark_variant(line));
+    if !has_dark_variant {
+        let last_import = lines.iter().rposition(|line| is_import(line));
+        let below = last_import.unwrap_or(after);
+        let mut at = below + 1;
+        lines.insert(at, String::new());
+        at += 1;
+        lines.insert(at, DARK_VARIANT.to_string());
+        at += 1;
+        let next_line = lines.get(at);
+        let is_followed_by_text = next_line.is_some_and(|line| !line.trim().is_empty());
+        if is_followed_by_text {
+            lines.insert(at, String::new());
+        }
+        added.push(DARK_VARIANT.to_string());
+    }
+
+    let mut content = lines.join(newline);
+    let had_last_newline = text.ends_with('\n');
+    let ends_with_newline = had_last_newline || is_blank;
+    if ends_with_newline {
+        content.push_str(newline);
+    }
+    Ok((content, added))
+}
+
+/// `\r\n` when the text already uses it, `\n` otherwise.
+fn newline_of(text: &str) -> &'static str {
+    let uses_crlf = text.contains("\r\n");
+    if uses_crlf {
+        return "\r\n";
+    }
+    "\n"
+}
+
+/// Tailwind 4's import, with or without options such as `source(none)`.
+fn is_tailwind_import(line: &str) -> bool {
+    let trimmed = line.trim_start();
+    let is_double_quoted = trimmed.starts_with("@import \"tailwindcss\"");
+    let is_single_quoted = trimmed.starts_with("@import 'tailwindcss'");
+    is_double_quoted || is_single_quoted
+}
+
+fn is_import(line: &str) -> bool {
+    let trimmed = line.trim_start();
+    trimmed.starts_with("@import")
+}
+
+/// An import of `file`, by its name alone or with a folder before it.
+fn imports(line: &str, file: &str) -> bool {
+    if !is_import(line) {
+        return false;
+    }
+    for before in ['/', '"', '\''] {
+        let pattern = format!("{before}{file}");
+        let names_file = line.contains(&pattern);
+        if names_file {
+            return true;
+        }
+    }
+    false
+}
+
+/// A `@custom-variant dark ...` line, whatever its selector: the project's
+/// own choice stays.
+fn is_dark_variant(line: &str) -> bool {
+    let mut words = line.split_whitespace();
+    let first = words.next();
+    let second = words.next();
+    let is_custom_variant = first == Some("@custom-variant");
+    let names_dark = second.is_some_and(is_dark_name);
+    is_custom_variant && names_dark
+}
+
+fn is_dark_name(word: &str) -> bool {
+    let is_alone = word == "dark";
+    let opens_selector = word.starts_with("dark(");
+    is_alone || opens_selector
 }
 
 /// A path from the project folder without its `./` parts, with `/` between

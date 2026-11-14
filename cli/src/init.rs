@@ -1,5 +1,5 @@
-//! `cargo ndekoui init`: sets a project up for ndekoui, with the theme beside
-//! the project's Tailwind input.
+//! `cargo ndekoui init`: sets a project up for ndekoui. The theme lands beside
+//! the project's Tailwind input, and the input gains the lines that import it.
 
 use clap::Args;
 
@@ -7,8 +7,8 @@ use crate::add;
 use crate::install;
 use crate::project::Project;
 use crate::registry::Registry;
-use crate::tailwind;
-use crate::{ProjectOptions, RegistryOptions, StyleOptions};
+use crate::tailwind::{self, Input, Wiring};
+use crate::{ProjectOptions, RegistryOptions, StyleOptions, counted};
 
 /// The registry item that holds the theme.
 const THEME: &str = "theme";
@@ -44,6 +44,8 @@ pub fn run(arguments: &InitArgs) -> Result<(), String> {
         add::check_supported(item)?;
         tailwind::place_beside(&input, item);
     }
+    let theme_files = tailwind::file_names(&items);
+    let wiring = tailwind::wire(&project.root, &input, &theme_files)?;
     let steps = install::plan(&project.root, items, arguments.overwrite)?;
 
     let flavour = project.flavour.title();
@@ -53,18 +55,54 @@ pub fn run(arguments: &InitArgs) -> Result<(), String> {
     } else {
         println!("Setting up the {flavour} project in {place}:");
     }
-    println!(
-        "  Tailwind input: {}, named by {}",
-        input.target, input.named_by
-    );
     add::print_steps(&steps);
     add::print_kept_note(&steps);
+    print_wiring(&input, &wiring);
     if arguments.dry_run {
         return Ok(());
     }
 
     install::apply(&steps)?;
+    tailwind::apply(&wiring)?;
     add::print_summary(&steps);
-    add::print_imports(&steps);
+    print_wiring_summary(&input, &wiring);
     Ok(())
+}
+
+/// The lines the input gains, in the column of the files' actions.
+fn print_wiring(input: &Input, wiring: &Wiring) {
+    let target = &input.target;
+    let named_by = &input.named_by;
+    let has_lines = !wiring.added.is_empty();
+    if !has_lines {
+        println!("Tailwind input {target}, named by {named_by}: nothing to add.");
+        return;
+    }
+    if wiring.is_new {
+        println!("Tailwind input {target}, named by {named_by}, a new file:");
+    } else {
+        println!("Tailwind input {target}, named by {named_by}:");
+    }
+    for line in &wiring.added {
+        println!("  {:<7}  {line}", "add");
+    }
+}
+
+fn print_wiring_summary(input: &Input, wiring: &Wiring) {
+    let count = wiring.added.len();
+    if count == 0 {
+        return;
+    }
+    let lines = counted(count, "line", "lines");
+    let target = &input.target;
+    if wiring.is_new {
+        println!("{target} created, with {lines}.");
+    } else {
+        println!("{lines} added to {target}.");
+    }
+    if wiring.adds_dark_variant() {
+        println!(
+            "`dark:` classes now follow the `dark` class on <html>, as the theme's dark colours do. The starters set it from the system's light or dark setting."
+        );
+    }
 }

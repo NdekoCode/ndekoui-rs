@@ -165,7 +165,7 @@ fn check_sha256(item: &str, file: &ItemFile) -> Result<(), String> {
 /// Each part of the target that already exists and is a link must lead to a
 /// place inside the project: a folder linked to another place would take the
 /// file out of it. `root` has no link left in it.
-fn check_inside(root: &Path, target: &str) -> Result<(), String> {
+pub fn check_inside(root: &Path, target: &str) -> Result<(), String> {
     let mut walked = root.to_path_buf();
     let mut part = PathBuf::new();
     for component in Path::new(target).components() {
