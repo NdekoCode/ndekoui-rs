@@ -36,6 +36,7 @@ const BUTTON_BASE: &str = concat!(
 
 const LINK_ROLE: &str = "link";
 
+#[allow(dead_code, reason = "an app uses only some of the variants")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ButtonVariant {
     #[default]
@@ -60,6 +61,7 @@ impl ButtonVariant {
     }
 }
 
+#[allow(dead_code, reason = "an app uses only some of the sizes")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ButtonSize {
     Sm,
