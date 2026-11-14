@@ -23,11 +23,11 @@ use crate::upstream::Upstream;
 use crate::workspace::{self, is_unchanged};
 
 const STYLESHEET: &str = "registry/ndeko/styles/ndeko.css";
-const REGISTRY: &str = "registry.json";
-const THEME_TYPE: &str = "registry:theme";
+pub const REGISTRY: &str = "registry.json";
+pub const THEME_TYPE: &str = "registry:theme";
 const BASE_THEME: &str = "theme";
 const PRESET_MODES: [(&str, &str); 2] = [("light", ":root"), ("dark", ".dark")];
-const TARGET: &str = "registry/theme";
+pub const TARGET: &str = "registry/theme";
 const BASE_STYLESHEET: &str = "ndeko.css";
 /// Each starter, and where its copy of `ndeko.css` sits inside it.
 const STARTERS: [(&str, &str); 4] = [
@@ -108,10 +108,21 @@ fn copy_count_text(count: usize) -> String {
     format!("{count} copies")
 }
 
+/// The file of `registry/theme/` that holds a theme item: `ndeko.css` for
+/// `theme`, `<name>.css` for a colour preset.
+pub fn stylesheet_name(item_name: &str) -> String {
+    let is_base = item_name == BASE_THEME;
+    if is_base {
+        return BASE_STYLESHEET.to_string();
+    }
+    format!("{item_name}.css")
+}
+
 fn theme_files(upstream: &Upstream) -> Result<Files, String> {
     let mut files = Files::new();
     let stylesheet = upstream.read(STYLESHEET)?;
-    files.insert(BASE_STYLESHEET.to_string(), stylesheet);
+    let base_name = stylesheet_name(BASE_THEME);
+    files.insert(base_name, stylesheet);
 
     let registry_bytes = upstream.read(REGISTRY)?;
     let registry: Value = serde_json::from_slice(&registry_bytes)
@@ -130,7 +141,8 @@ fn theme_files(upstream: &Upstream) -> Result<Files, String> {
         }
         let name = text_field(item, "name")?;
         let css = render_preset(name, item)?;
-        files.insert(format!("{name}.css"), css.into_bytes());
+        let file_name = stylesheet_name(name);
+        files.insert(file_name, css.into_bytes());
     }
     Ok(files)
 }
