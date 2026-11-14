@@ -1,6 +1,8 @@
 //! `cargo ndekoui mcp init`: writes the setting an editor reads to start
 //! `cargo ndekoui mcp` in the project, beside the project's other servers.
 
+mod codex;
+
 use std::fs;
 use std::io::ErrorKind;
 use std::path::Path;
@@ -59,6 +61,8 @@ enum Client {
     Cursor,
     /// VS Code, through the project's .mcp.json, which its Copilot agent reads
     Vscode,
+    /// Codex, through the project's .codex/config.toml
+    Codex,
 }
 
 /// What `mcp init` does with the server's entry.
@@ -92,7 +96,13 @@ pub fn run(arguments: &SetupArgs) -> Result<(), String> {
     install::check_inside(&project.root, target)?;
     let path = project.root.join(target);
     let current = read_setting(&path, target)?;
-    let setting = json_setting(current.as_deref(), &words, arguments.overwrite, target)?;
+    let overwrite = arguments.overwrite;
+    let setting = match client {
+        Client::Claude | Client::Cursor | Client::Vscode => {
+            json_setting(current.as_deref(), &words, overwrite, target)?
+        }
+        Client::Codex => codex::toml_setting(current.as_deref(), &words, overwrite, target)?,
+    };
     let command_line = command_line(&words);
 
     let title = client.title();
@@ -319,6 +329,7 @@ impl Client {
             Self::Claude => "Claude Code",
             Self::Cursor => "Cursor",
             Self::Vscode => "VS Code",
+            Self::Codex => "Codex",
         }
     }
 
@@ -327,6 +338,7 @@ impl Client {
         match self {
             Self::Claude | Self::Vscode => ".mcp.json",
             Self::Cursor => ".cursor/mcp.json",
+            Self::Codex => ".codex/config.toml",
         }
     }
 
@@ -341,6 +353,9 @@ impl Client {
             }
             Self::Vscode => {
                 "VS Code starts the servers of .mcp.json once you trust this workspace."
+            }
+            Self::Codex => {
+                "Codex reads the servers of .codex/config.toml once you trust this project."
             }
         }
     }
