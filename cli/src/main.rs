@@ -29,7 +29,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Copy items into the project
+    /// Copy items, and the items they need, into the project
     Add(add::AddArgs),
 }
 

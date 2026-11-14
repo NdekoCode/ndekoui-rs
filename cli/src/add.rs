@@ -1,4 +1,5 @@
-//! `cargo ndekoui add <items>`: copies items into the project.
+//! `cargo ndekoui add <items>`: copies items, and the items they need, into
+//! the project.
 
 use clap::Args;
 
@@ -25,7 +26,7 @@ pub struct AddArgs {
 pub fn run(arguments: &AddArgs) -> Result<(), String> {
     let project = Project::open(&arguments.project)?;
     let registry = Registry::local(&arguments.registry.registry)?;
-    let items = registry.items(project.flavour, &arguments.items)?;
+    let items = registry.items_with_needs(project.flavour, &arguments.items)?;
     for item in &items {
         check_supported(item)?;
     }

@@ -10,6 +10,10 @@ use serde::de::DeserializeOwned;
 
 use crate::flavour::Flavour;
 
+/// Where the public registry serves the items of each flavour. An item names
+/// the items it needs by this address, and a registry folder on this machine
+/// serves them from its own flavour folder.
+const ITEM_ADDRESS: &str = "https://ui.ndekocode.dev/r/rs/";
 const RESERVED_NAME: &str = "index";
 
 /// A registry read from a folder on this machine.
@@ -18,11 +22,13 @@ pub struct Registry {
 }
 
 #[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Item {
     pub name: String,
     #[serde(rename = "type")]
     pub item_type: String,
     pub flavour: String,
+    pub registry_dependencies: Vec<String>,
     pub files: Vec<ItemFile>,
 }
 
@@ -43,20 +49,39 @@ impl Registry {
         Ok(Self { root })
     }
 
-    /// The named items, each once.
-    pub fn items(&self, flavour: Flavour, names: &[String]) -> Result<Vec<Item>, String> {
+    /// The named items, each after the items it needs, each once.
+    pub fn items_with_needs(
+        &self,
+        flavour: Flavour,
+        names: &[String],
+    ) -> Result<Vec<Item>, String> {
         let mut seen = BTreeSet::new();
         let mut items = Vec::new();
         for name in names {
             check_name(name)?;
-            let is_new = seen.insert(name.to_string());
-            if !is_new {
-                continue;
-            }
-            let item = self.item(flavour, name)?;
-            items.push(item);
+            self.gather(flavour, name, &mut seen, &mut items)?;
         }
         Ok(items)
+    }
+
+    fn gather(
+        &self,
+        flavour: Flavour,
+        name: &str,
+        seen: &mut BTreeSet<String>,
+        items: &mut Vec<Item>,
+    ) -> Result<(), String> {
+        let is_new = seen.insert(name.to_string());
+        if !is_new {
+            return Ok(());
+        }
+        let item = self.item(flavour, name)?;
+        for address in &item.registry_dependencies {
+            let needed = needed_name(flavour, &item.name, address)?;
+            self.gather(flavour, &needed, seen, items)?;
+        }
+        items.push(item);
+        Ok(())
     }
 
     fn item(&self, flavour: Flavour, name: &str) -> Result<Item, String> {
@@ -110,6 +135,22 @@ fn is_name_character(character: char) -> bool {
     let is_digit = character.is_ascii_digit();
     let is_dash = character == '-';
     is_letter || is_digit || is_dash
+}
+
+/// The item that an address of the same flavour points to:
+/// `https://ui.ndekocode.dev/r/rs/leptos/theme.json` is `theme` for Leptos.
+fn needed_name(flavour: Flavour, owner: &str, address: &str) -> Result<String, String> {
+    let prefix = format!("{ITEM_ADDRESS}{}/", flavour.name());
+    let file = address.strip_prefix(prefix.as_str());
+    let name = file.and_then(|file| file.strip_suffix(".json"));
+    let Some(name) = name else {
+        return Err(format!(
+            "`{owner}` needs {address}, which is not an item of the {} registry",
+            flavour.title()
+        ));
+    };
+    check_name(name)?;
+    Ok(name.to_string())
 }
 
 fn read_json<T: DeserializeOwned>(path: &Path) -> Result<T, String> {
