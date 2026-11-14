@@ -610,6 +610,7 @@ pub fn DisclosurePanel(children: Element) -> Element {
 
 ## Before you commit
 
-- Both flavours, their gallery entries and the item's `parity.json` row go in one commit.
+- Both flavours, their gallery entries, the item's `parity.json` row and its entry in each `registry/<flavour>/items.toml` go in one commit. The entry gives the crates the item's files name, such as `crates = ["ndekoui-leptos"]`.
+- Then run `cargo xtask build-registry`, and commit `dist/r` on its own (`chore(registry): rebuild`).
 - Run every check of [ARCHITECTURE.md](ARCHITECTURE.md#checks), and write each result in the item's `parity.json` row, `not run` included.
 - Write each deliberate difference from the React item, and each gap, in the progress record with its reason.
