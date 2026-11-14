@@ -4,8 +4,9 @@
 //! `Presence` part, which plays a presence on an element or on the rows of a
 //! keyed list, popped out of the flow or not, the measure of an element's
 //! size as it changes, the indicator that travels between the choices of a
-//! group, the slide of children to their new places, and the reduced motion
-//! preference, as ndekoui's `usePrefersReducedMotion` gives it.
+//! group, the slide of children to their new places and the digit wheel of
+//! a motion number, and the reduced motion preference, as ndekoui's
+//! `usePrefersReducedMotion` gives it.
 
 mod pop;
 mod presence;
@@ -13,14 +14,16 @@ mod presence_list;
 mod size;
 mod slide;
 mod travel;
+mod wheel;
 
 use dioxus::core::spawn_forever;
 use dioxus::prelude::*;
 
 pub use ndekoui_core::motion::{
-    CssTiming, CubicBezier, Length, MeasuredSize, PresenceMode, PresenceMotion, RollTiming,
-    SizeAxis, SlotPlan, Spring, SpringOptions, SpringSample, Target, Transition, WordRollDirection,
-    WordRollState, node_key, size_style, word_key, words_of_text,
+    CssTiming, CubicBezier, Length, MeasuredSize, NumberSlot, NumberSlotContent, NumberTrend,
+    NumberTrendState, PresenceMode, PresenceMotion, RollTiming, SizeAxis, SlotPlan, Spring,
+    SpringOptions, SpringSample, Target, Transition, WordRollDirection, WordRollState, is_drawn,
+    node_key, number_slots, number_structure, size_style, strip_text, word_key, words_of_text,
 };
 pub use presence::{Presence, PresenceRow, use_presence, use_row_presence};
 pub use presence_list::{
@@ -29,6 +32,7 @@ pub use presence_list::{
 pub use size::{MeasuredElement, use_measured_size};
 pub use slide::{LayoutSlide, use_layout_slide};
 pub use travel::{Travel, TravelGroup, use_travel, use_travel_group};
+pub use wheel::{DigitStrip, use_digit_wheel};
 
 /// Sends the system's reduced motion setting, then sends it again each time
 /// it changes. It runs for as long as the app does. A script reads it, since
