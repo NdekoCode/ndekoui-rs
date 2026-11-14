@@ -6,7 +6,7 @@
 //! at each step. `use_presence`, in each flavour, plays them on the page. In
 //! a keyed list, each row plays its own presence.
 
-use super::transition::{CssTiming, Transition, js_number};
+use super::transition::{Transition, js_number, transition_declarations};
 
 /// The properties a look sets, as CSS names them.
 const HEIGHT: &str = "height";
@@ -31,8 +31,6 @@ const NO_OFFSET: f64 = 0.0;
 const NO_SCALING: f64 = 1.0;
 /// What separates the declarations of an inline style.
 const DECLARATION_SEPARATOR: &str = ";";
-/// What separates the entries of one `transition`.
-const ENTRY_SEPARATOR: &str = ", ";
 
 /// A length motion animates: pixels, or the size the content gives.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -425,31 +423,6 @@ fn properties_of(target: &Target) -> Vec<&'static str> {
         properties.push(declaration.property);
     }
     properties
-}
-
-/// `transition` for `properties`. A spring first gives its fallback, which
-/// an engine that reads `linear()` replaces with the next declaration.
-fn transition_declarations(properties: &[&str], transition: &Transition) -> Vec<String> {
-    let mut declarations = Vec::new();
-    let fallback = transition.css_fallback_timing();
-    if let Some(timing) = fallback {
-        let declaration = transition_declaration(properties, &timing);
-        declarations.push(declaration);
-    }
-    let timing = transition.css_timing();
-    let declaration = transition_declaration(properties, &timing);
-    declarations.push(declaration);
-    declarations
-}
-
-fn transition_declaration(properties: &[&str], timing: &CssTiming) -> String {
-    let mut entries = Vec::new();
-    for property in properties {
-        let entry = timing.transition(property);
-        entries.push(entry);
-    }
-    let joined = entries.join(ENTRY_SEPARATOR);
-    format!("transition:{joined}")
 }
 
 /// A height: its pixels, or the content's measured height for `auto` while

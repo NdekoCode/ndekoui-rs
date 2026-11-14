@@ -23,6 +23,8 @@ const MILLISECONDS_PER_SECOND: f64 = 1000.0;
 const LINEAR: &str = "linear";
 /// What motion hands the browser for a spring where `linear()` is missing.
 const EASE_OUT: &str = "ease-out";
+/// What separates the entries of one `transition`.
+const ENTRY_SEPARATOR: &str = ", ";
 
 /// A cubic Bézier easing, as motion's four-number `ease` and CSS's
 /// `cubic-bezier()` give it.
@@ -121,6 +123,31 @@ impl CssTiming {
         let easing = &self.easing;
         format!("{property} {duration} {easing}")
     }
+}
+
+/// `transition` for `properties`. A spring first gives its fallback, which
+/// an engine that reads `linear()` replaces with the next declaration.
+pub(super) fn transition_declarations(properties: &[&str], transition: &Transition) -> Vec<String> {
+    let mut declarations = Vec::new();
+    let fallback = transition.css_fallback_timing();
+    if let Some(timing) = fallback {
+        let declaration = transition_declaration(properties, &timing);
+        declarations.push(declaration);
+    }
+    let timing = transition.css_timing();
+    let declaration = transition_declaration(properties, &timing);
+    declarations.push(declaration);
+    declarations
+}
+
+fn transition_declaration(properties: &[&str], timing: &CssTiming) -> String {
+    let mut entries = Vec::new();
+    for property in properties {
+        let entry = timing.transition(property);
+        entries.push(entry);
+    }
+    let joined = entries.join(ENTRY_SEPARATOR);
+    format!("transition:{joined}")
 }
 
 fn instant_timing() -> CssTiming {
