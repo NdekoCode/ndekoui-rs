@@ -12,8 +12,12 @@ homepage = "https://ui.ndekocode.dev"
 publish = false
 
 [workspace.dependencies]
+base64 = "0.23"
+flate2 = "1"
 # preserve_order keeps ndekoui's token order in the generated theme presets.
 serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.11"
+tar = "0.4"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
