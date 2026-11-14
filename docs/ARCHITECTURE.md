@@ -51,6 +51,7 @@ crates/dioxus      icons and headless parts for Dioxus, on top of core
 registry/leptos/   ui, components, blocks, templates, hooks, lib: the files copied into projects
 registry/dioxus/   the same tree for Dioxus
 registry/theme/    generated from ndekoui's theme
+dist/r/rs/         the registry built from these folders, one folder per flavour
 gallery/leptos     every item on its catalogue tile and on its own full page
 gallery/dioxus     the same, built for the web
 cli/               cargo-ndekoui
@@ -59,7 +60,7 @@ xtask/             sync-theme, sync-icons, build-registry, parity checks
 parity.json        one row per item
 ```
 
-A folder joins the workspace with its first real content. Today `crates/core`, `crates/leptos`, `crates/dioxus`, `xtask`, `registry/theme` and the four starters exist. `cargo xtask <task>` runs a task of `xtask`.
+A folder joins the workspace with its first real content. Today `crates/core`, `crates/leptos`, `crates/dioxus`, `xtask`, `registry/theme`, `dist/r/rs` and the four starters exist. `cargo xtask <task>` runs a task of `xtask`.
 
 The crates are dependencies of the projects that install items, the way Base UI is a dependency of ndekoui's React files. The registry files are copied into those projects, the way shadcn copies a component. Every crate inherits `publish = false`: nothing goes to crates.io until the maintainer asks for it. Until then, an installed item reaches the crates through git, pinned to a tag of this repository.
 
@@ -146,9 +147,19 @@ The command is `cargo ndekoui` (crate `cargo-ndekoui`), so it never clashes with
 
 ## Registry
 
-- Each item has one JSON file per flavour, shaped like shadcn's `registry-item.json`: name, type, title, description, files (path, target, content), crate dependencies (version and features) and item dependencies.
-- Each flavour also has an `index.json`.
-- ui.ndekocode.dev serves them at `/r/rs/leptos/<name>.json` and `/r/rs/dioxus/<name>.json`.
+- `cargo xtask build-registry` writes the registry into `dist/r/rs/<flavour>/`, for `leptos` and `dioxus`: one `<name>.json` per item and an `index.json`. The files are committed, in a commit of their own (`chore(registry): rebuild`). With `--check`, the task writes nothing and fails when a file differs or no longer belongs.
+- ui.ndekocode.dev serves them at `/r/rs/leptos/<name>.json` and `/r/rs/dioxus/<name>.json` (phase 4).
+- An item file is shaped like shadcn's `registry-item.json`, with ndekoui's field order:
+  - `name`, `type`, `title` and `description`, from ndekoui's `registry.json` at the commit `parity.json` gives the item (`theme.commit` for the theme), never retyped;
+  - `flavour`, `leptos` or `dioxus`, so the command line tool can refuse an item of the other flavour;
+  - `dependencies`: the crates the item needs, with their version and features. The theme needs none, and the first item that needs one settles the shape of an entry;
+  - `registryDependencies`: the full addresses of the items it needs, in the same flavour (`https://ui.ndekocode.dev/r/rs/leptos/theme.json`), from ndekoui's own;
+  - `files`: for each file, its `path` in this repository, `type`, `target` in a project, `sha256` (of the content) and `content`;
+  - `categories`, from ndekoui's `registry.json`.
+- `index.json` holds `name` (`ndekoui`), `homepage`, `flavour` and `items`: each item with the same fields, in ndekoui's order, without `flavour` and without the files' content.
+- A theme file lands beside the Tailwind input of the flavour's build tool, as in the starters: `style/ndeko.css` in a Leptos project, `ndeko.css` at the root of a Dioxus project, and each preset beside it.
+- An item name becomes a file name, so it keeps to lowercase letters, digits and dashes, and `index` is left to the index.
+- Today the registry holds the theme and its nine colour presets.
 - `dx components add` accepts a third-party registry: `--git <url>` with an optional `--rev`, or `--path <dir>`. It reads a root `component.json` whose members are folders with their own `component.json`. The Dioxus tree is also published in that format, so Dioxus users can stay in their own tool (phase 0). That format needs one folder per item and a name that is a valid Rust module, so `accordion-01` is `accordion_01` there.
 
 ## MCP
@@ -200,6 +211,7 @@ An item is finished only when every check passes, and `parity.json` records each
 - `theme`: the ndekoui commit `registry/theme/` was generated from, and two checks: `same as ndekoui` (each file compared with ndekoui's, with other tools than the task that wrote it) and `tailwind compiles it` (Tailwind 4.3.4 builds the theme with every preset and a Rust file that uses its classes);
 - `icons`: the ndekoui commit and the Hugeicons version the icons were generated from, and one check: `same as ndekoui` (each icon of each flavour compared with ndekoui's React icon as React renders it, with another tool than the task that wrote it);
 - `starters`: for each starter, the ndekoui commit its theme copy comes from, and its checks: `lint` (format, and clippy for each target and feature it builds), `debug build` (its build tool in debug; Cargo's own builds for Dioxus), and where they apply `server sends the page` (the server's HTML, stylesheet and browser code fetched without a browser), `app bundle` (`cargo tauri build --debug`) and `dx build` (dx's web and desktop builds);
+- `registry`: the checks of the registry build: `lint`, and `matches the architecture` (every file of `dist/r/rs` read with other tools than the task: the fields and their order, ndekoui's values, each file's content, SHA-256 and target, each index entry against its item, and no extra file);
 - `items`: one row per registry name, with the ndekoui commit the port read (`commit`), the state of each flavour (`leptos` and `dioxus`: `done`, `gap` or `todo`), and `checks`, which gives each check above `passed`, `failed`, `not run` or `n/a`, with the date of the run.
 
 ## Free, under MIT
