@@ -54,6 +54,13 @@ pub struct Target {
     /// A blur radius in pixels, as motion's `filter: 'blur(2px)'`.
     pub blur: Option<f64>,
     pub height: Option<Length>,
+    /// Properties given as CSS text, such as `&[("transform",
+    /// "translateY(110%)"), ("filter", "blur(4px)")]`: written as they are,
+    /// in this order and ahead of the ones above, as motion writes a look's
+    /// values in the order its object gives them and a text value as it
+    /// is. A transform given here replaces the one the offsets and the
+    /// scale would write. Give each property once.
+    pub css: &'static [(&'static str, &'static str)],
 }
 
 impl Target {
@@ -65,6 +72,7 @@ impl Target {
         scale: None,
         blur: None,
         height: None,
+        css: &[],
     };
 }
 
@@ -393,11 +401,20 @@ fn moving_style(
     parts.join(DECLARATION_SEPARATOR)
 }
 
-/// The properties a look sets, in the order motion writes them: the others
-/// first, the transform last. motion keeps the order of a look's object for
-/// the others; ndekoui's looks all give height, opacity, then the filter.
+/// The properties a look sets, in the order motion writes them: the ones
+/// given as text, then the others, the transform its offsets and scale make
+/// last. motion keeps the order of a look's object for all but that
+/// transform; ndekoui's looks without text all give height, opacity, then
+/// the filter.
 fn declarations_of(target: &Target, content_height: Option<f64>) -> Vec<Declaration> {
     let mut declarations = Vec::new();
+    for (property, value) in target.css {
+        let declaration = Declaration {
+            property,
+            value: value.to_string(),
+        };
+        declarations.push(declaration);
+    }
     if let Some(height) = target.height {
         let value = height_value(height, content_height);
         let declaration = Declaration {
@@ -422,8 +439,10 @@ fn declarations_of(target: &Target, content_height: Option<f64>) -> Vec<Declarat
         };
         declarations.push(declaration);
     }
+    let has_text_transform = sets_text_transform(target);
     let transform = transform_value(target);
-    if let Some(value) = transform {
+    let made_transform = transform.filter(|_| !has_text_transform);
+    if let Some(value) = made_transform {
         let declaration = Declaration {
             property: TRANSFORM,
             value,
@@ -431,6 +450,13 @@ fn declarations_of(target: &Target, content_height: Option<f64>) -> Vec<Declarat
         declarations.push(declaration);
     }
     declarations
+}
+
+/// Whether the look gives its transform as text.
+fn sets_text_transform(target: &Target) -> bool {
+    let properties = target.css.iter();
+    let mut names = properties.map(|(property, _)| *property);
+    names.any(|property| property == TRANSFORM)
 }
 
 fn properties_of(target: &Target) -> Vec<&'static str> {
