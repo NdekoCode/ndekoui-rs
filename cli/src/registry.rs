@@ -11,6 +11,7 @@ use std::time::Duration;
 
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
+use serde_json::Value;
 use ureq::Agent;
 use ureq::http::Uri;
 
@@ -41,6 +42,8 @@ enum Source {
 /// The items of one flavour, in the registry's order.
 #[derive(Deserialize)]
 pub struct Index {
+    /// The site that shows the items, such as `https://ui.ndekocode.dev`.
+    pub homepage: String,
     pub flavour: String,
     pub items: Vec<IndexEntry>,
 }
@@ -63,12 +66,17 @@ pub struct Item {
     #[serde(rename = "type")]
     pub item_type: String,
     pub flavour: String,
+    /// The crates the item's code uses, as the registry writes them.
+    #[serde(default)]
+    pub dependencies: Vec<Value>,
     pub registry_dependencies: Vec<String>,
     pub files: Vec<ItemFile>,
 }
 
 #[derive(Deserialize)]
 pub struct ItemFile {
+    /// The file's place in the repository that built the registry.
+    pub path: String,
     pub target: String,
     pub sha256: String,
     pub content: String,
@@ -216,6 +224,13 @@ impl Registry {
         }
         items.push(item);
         Ok(())
+    }
+
+    /// One item, read on its own. Its name becomes part of a path, so it is
+    /// checked first.
+    pub fn named_item(&self, flavour: Flavour, name: &str) -> Result<Item, String> {
+        check_name(name)?;
+        self.item(flavour, name)
     }
 
     fn item(&self, flavour: Flavour, name: &str) -> Result<Item, String> {

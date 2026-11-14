@@ -36,6 +36,11 @@ pub struct Entry {
     /// The slug of the item's category or group, such as `accordion`.
     pub category: String,
     pub description: String,
+    /// The item's place on the site's page of its kind.
+    pub preview_url: Option<String>,
+    /// The page that shows a block or a template alone, which is what an
+    /// agent should open to see one.
+    pub full_page_url: Option<String>,
 }
 
 /// An item as the listing tools show it.
@@ -50,9 +55,10 @@ pub struct Summary<'a> {
 
 impl Catalogue {
     pub fn of(flavour: Flavour, index: Index) -> Self {
+        let site = index.homepage.trim_end_matches('/');
         let mut entries = Vec::new();
         for item in index.items {
-            let entry = Entry::of(item);
+            let entry = Entry::of(item, site);
             entries.push(entry);
         }
         Self { flavour, entries }
@@ -84,15 +90,19 @@ impl ItemKind {
 }
 
 impl Entry {
-    fn of(item: IndexEntry) -> Self {
+    fn of(item: IndexEntry, site: &str) -> Self {
         let kind = ItemKind::of(&item.categories);
         let category = category_of(&item.categories, kind);
+        let preview_url = preview_url_of(site, &item.name, kind, &category);
+        let full_page_url = full_page_url_of(site, &item.name, kind, &category);
         Self {
             name: item.name,
             title: item.title,
             kind,
             category,
             description: item.description,
+            preview_url,
+            full_page_url,
         }
     }
 
@@ -131,6 +141,26 @@ fn category_of(categories: &[String], kind: ItemKind) -> String {
         return FALLBACK_CATEGORY.to_string();
     };
     category.clone()
+}
+
+/// On the site, a motion item's place is its docs page, which the registry
+/// does not name, and a lib item has no place.
+fn preview_url_of(site: &str, name: &str, kind: ItemKind, category: &str) -> Option<String> {
+    match kind {
+        ItemKind::Primitive => Some(format!("{site}/kit#{name}")),
+        ItemKind::Component => Some(format!("{site}/components/{category}#{name}")),
+        ItemKind::Block => Some(format!("{site}/blocks/{category}#{name}")),
+        ItemKind::Template => Some(format!("{site}/templates/{category}#{name}")),
+        ItemKind::Motion | ItemKind::Lib => None,
+    }
+}
+
+fn full_page_url_of(site: &str, name: &str, kind: ItemKind, category: &str) -> Option<String> {
+    match kind {
+        ItemKind::Block => Some(format!("{site}/view/blocks/{category}/{name}")),
+        ItemKind::Template => Some(format!("{site}/view/templates/{category}/{name}")),
+        _ => None,
+    }
 }
 
 /// The runs of letters and digits of a lowercase text, joined by `separator`,

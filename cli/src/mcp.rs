@@ -4,6 +4,7 @@
 
 mod catalogue;
 mod install;
+mod item;
 mod list;
 mod search;
 mod server;
@@ -165,10 +166,14 @@ fn is_safe_character(character: char) -> bool {
     is_alphanumeric || is_mark
 }
 
-/// A tool's answer as one block of compact JSON, as the hosted server writes it.
+/// Compact JSON, as the hosted server writes its answers.
+fn json_text<T: Serialize>(value: &T) -> Result<String, String> {
+    serde_json::to_string(value).map_err(|error| format!("Cannot write the answer: {error}"))
+}
+
+/// A tool's answer as one block of JSON.
 fn json_answer<T: Serialize>(value: &T) -> Result<CallToolResult, String> {
-    let text = serde_json::to_string(value)
-        .map_err(|error| format!("Cannot write the answer: {error}"))?;
+    let text = json_text(value)?;
     let block = ContentBlock::text(text);
     Ok(CallToolResult::success(vec![block]))
 }

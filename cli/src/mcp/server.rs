@@ -11,6 +11,7 @@ use tokio::task;
 
 use super::Sources;
 use super::install::{self, InstallArguments};
+use super::item::{self, ItemArguments};
 use super::list::{self, ListArguments};
 use super::search::{self, SearchArguments};
 
@@ -19,7 +20,7 @@ const NAME: &str = "ndeko-ui-rs";
 const TITLE: &str = "ndekoui for Rust";
 const INSTRUCTIONS: &str = concat!(
     "ndekoui for Rust brings ndekoui, an open-source component library on Tailwind CSS 4, to Leptos and Dioxus. Its pieces share one theme and install with cargo ndekoui.\n",
-    "Find pieces with search_items, or browse with list_items, then install them with the command from get_install_command. Each tool reads the framework of the project the server runs in, unless the call names one.\n",
+    "Find pieces with search_items, or browse with list_items. Read one with get_item, then install with the command from get_install_command. Each tool reads the framework of the project the server runs in, unless the call names one.\n",
     "The server is read-only: it returns data and commands, and never changes a project.",
 );
 
@@ -72,6 +73,26 @@ impl Server {
     ) -> Result<CallToolResult, ErrorData> {
         let sources = Arc::clone(&self.sources);
         let work = move || list::answer(&sources, &arguments);
+        answer_off_thread(work).await
+    }
+
+    #[tool(
+        title = "Get item",
+        description = "Get one ndekoui item by name: the full source of its files, its crate dependencies, the registry items it pulls in, the cargo ndekoui command that installs it and its page on ui.ndekocode.dev. Large templates return the source of their first files and list the rest; pass file with a path from that list to read one file.",
+        annotations(
+            title = "Get item",
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
+    )]
+    async fn get_item(
+        &self,
+        Parameters(arguments): Parameters<ItemArguments>,
+    ) -> Result<CallToolResult, ErrorData> {
+        let sources = Arc::clone(&self.sources);
+        let work = move || item::answer(&sources, &arguments);
         answer_off_thread(work).await
     }
 
