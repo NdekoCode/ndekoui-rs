@@ -36,6 +36,7 @@ const RESERVED_NAME: &str = "index";
 type Outputs = BTreeMap<String, Vec<u8>>;
 type Sources = BTreeMap<String, SourceFile>;
 type Entry = Map<String, Value>;
+type FlavourItems = (Flavour, Vec<Item>);
 
 #[derive(Clone, Copy)]
 enum Flavour {
@@ -64,6 +65,7 @@ impl Flavour {
 }
 
 /// What an item takes from ndekoui's `registry.json`.
+#[derive(Clone)]
 struct ItemInfo {
     name: String,
     item_type: String,
@@ -79,6 +81,22 @@ struct SourceFile {
     file_name: String,
     sha256: String,
     content: String,
+}
+
+/// A file of an item: where this repository keeps it, and where a project
+/// gets it.
+struct ItemFile {
+    path: String,
+    file_type: String,
+    target: String,
+    sha256: String,
+    content: String,
+}
+
+/// An item of one flavour, as the registry writes it.
+struct Item {
+    info: ItemInfo,
+    files: Vec<ItemFile>,
 }
 
 struct Settings {
@@ -120,10 +138,15 @@ pub fn run(options: &[String]) -> Result<(), String> {
         .as_str()
         .ok_or("parity.json has no theme.commit")?;
     let upstream = Upstream::at(settings.ndekoui, theme_commit)?;
-    let items = theme_items(&upstream)?;
-    check_needs(&items)?;
-    let sources = theme_sources(&settings.workspace, &items)?;
-    let outputs = build(&items, &sources)?;
+    let infos = theme_infos(&upstream)?;
+    let sources = theme_sources(&settings.workspace, &infos)?;
+    let mut flavours = Vec::new();
+    for flavour in FLAVOURS {
+        let items = theme_items(&infos, &sources, flavour)?;
+        check_needs(&items)?;
+        flavours.push((flavour, items));
+    }
+    let outputs = build(&flavours)?;
     let target = settings.workspace.join(OUTPUT);
 
     if settings.check {
@@ -131,7 +154,7 @@ pub fn run(options: &[String]) -> Result<(), String> {
     }
     let changed = write(&target, &outputs)?;
     let count = outputs.len();
-    let item_count = items.len();
+    let item_count = infos.len();
     println!(
         "{OUTPUT}: {count} files, {item_count} items in each flavour from ndekoui {theme_commit}, {changed} changed"
     );
@@ -139,7 +162,7 @@ pub fn run(options: &[String]) -> Result<(), String> {
 }
 
 /// The theme items of ndekoui's `registry.json`, in its order.
-fn theme_items(upstream: &Upstream) -> Result<Vec<ItemInfo>, String> {
+fn theme_infos(upstream: &Upstream) -> Result<Vec<ItemInfo>, String> {
     let registry_bytes = upstream.read(REGISTRY)?;
     let registry: Value = serde_json::from_slice(&registry_bytes)
         .map_err(|error| format!("ndekoui's {REGISTRY} is not valid JSON: {error}"))?;
@@ -247,18 +270,18 @@ fn needed_name(owner: &str, address: &str) -> Result<String, String> {
 }
 
 /// Every item that an item needs must be in the registry too.
-fn check_needs(items: &[ItemInfo]) -> Result<(), String> {
+fn check_needs(items: &[Item]) -> Result<(), String> {
     let mut names = BTreeSet::new();
     for item in items {
-        names.insert(item.name.as_str());
+        names.insert(item.info.name.as_str());
     }
     for item in items {
-        for need in &item.needs {
+        for need in &item.info.needs {
             let is_known = names.contains(need.as_str());
             if is_known {
                 continue;
             }
-            let name = &item.name;
+            let name = &item.info.name;
             return Err(format!(
                 "{name} needs {need}, which the Rust registry does not hold yet"
             ));
@@ -294,6 +317,42 @@ fn theme_source(workspace: &Path, item_name: &str) -> Result<SourceFile, String>
     })
 }
 
+/// The theme items of one flavour: the same stylesheets, beside the
+/// flavour's Tailwind input.
+fn theme_items(
+    infos: &[ItemInfo],
+    sources: &Sources,
+    flavour: Flavour,
+) -> Result<Vec<Item>, String> {
+    let mut items = Vec::new();
+    for info in infos {
+        let name = &info.name;
+        let source = sources
+            .get(name)
+            .ok_or_else(|| format!("{name} has no file"))?;
+        let file = theme_file(info, source, flavour);
+        let item = Item {
+            info: info.clone(),
+            files: vec![file],
+        };
+        items.push(item);
+    }
+    Ok(items)
+}
+
+fn theme_file(info: &ItemInfo, source: &SourceFile, flavour: Flavour) -> ItemFile {
+    let folder = flavour.stylesheet_folder();
+    let file_name = &source.file_name;
+    let target = format!("{folder}{file_name}");
+    ItemFile {
+        path: source.path.clone(),
+        file_type: info.item_type.clone(),
+        target,
+        sha256: source.sha256.clone(),
+        content: source.content.clone(),
+    }
+}
+
 fn sha256_hex(bytes: &[u8]) -> String {
     let digest = Sha256::digest(bytes);
     let mut pairs = Vec::new();
@@ -304,21 +363,18 @@ fn sha256_hex(bytes: &[u8]) -> String {
     pairs.concat()
 }
 
-fn build(items: &[ItemInfo], sources: &Sources) -> Result<Outputs, String> {
+fn build(flavours: &[FlavourItems]) -> Result<Outputs, String> {
     let mut outputs = Outputs::new();
-    for flavour in FLAVOURS {
+    for (flavour, items) in flavours {
         let flavour_name = flavour.name();
         let mut entries = Vec::new();
         for item in items {
-            let name = &item.name;
-            let source = sources
-                .get(name)
-                .ok_or_else(|| format!("{name} has no file"))?;
-            let item_json = item_json(item, source, flavour);
+            let name = &item.info.name;
+            let item_json = item_json(item, *flavour);
             let item_path = format!("{flavour_name}/{name}.json");
             let item_bytes = pretty_json(&item_json)?;
             outputs.insert(item_path, item_bytes);
-            let entry = index_entry(item, source, flavour);
+            let entry = index_entry(item, *flavour);
             entries.push(entry);
         }
         let index = json!({
@@ -335,23 +391,20 @@ fn build(items: &[ItemInfo], sources: &Sources) -> Result<Outputs, String> {
 }
 
 /// An item's file without its content, as the index lists it.
-fn file_entry(item: &ItemInfo, source: &SourceFile, flavour: Flavour) -> Entry {
-    let folder = flavour.stylesheet_folder();
-    let file_name = &source.file_name;
-    let target = format!("{folder}{file_name}");
-    let mut file = Entry::new();
-    file.insert("path".to_string(), json!(source.path));
-    file.insert("type".to_string(), json!(item.item_type));
-    file.insert("target".to_string(), json!(target));
-    file.insert("sha256".to_string(), json!(source.sha256));
-    file
+fn file_entry(file: &ItemFile) -> Entry {
+    let mut entry = Entry::new();
+    entry.insert("path".to_string(), json!(file.path));
+    entry.insert("type".to_string(), json!(file.file_type));
+    entry.insert("target".to_string(), json!(file.target));
+    entry.insert("sha256".to_string(), json!(file.sha256));
+    entry
 }
 
 /// The addresses of the items an item needs, in the same flavour.
-fn need_addresses(item: &ItemInfo, flavour: Flavour) -> Vec<String> {
+fn need_addresses(info: &ItemInfo, flavour: Flavour) -> Vec<String> {
     let flavour_name = flavour.name();
     let mut addresses = Vec::new();
-    for need in &item.needs {
+    for need in &info.needs {
         let address = format!("{RUST_ITEM_URL}{flavour_name}/{need}.json");
         addresses.push(address);
     }
@@ -359,38 +412,48 @@ fn need_addresses(item: &ItemInfo, flavour: Flavour) -> Vec<String> {
 }
 
 /// The item file a project installs from: its files carry their content.
-fn item_json(item: &ItemInfo, source: &SourceFile, flavour: Flavour) -> Value {
+fn item_json(item: &Item, flavour: Flavour) -> Value {
+    let info = &item.info;
     let flavour_name = flavour.name();
-    let needs = need_addresses(item, flavour);
-    let mut file = file_entry(item, source, flavour);
-    file.insert("content".to_string(), json!(source.content));
+    let needs = need_addresses(info, flavour);
+    let mut files = Vec::new();
+    for file in &item.files {
+        let mut entry = file_entry(file);
+        entry.insert("content".to_string(), json!(file.content));
+        files.push(entry);
+    }
     json!({
-        "name": item.name,
-        "type": item.item_type,
-        "title": item.title,
-        "description": item.description,
+        "name": info.name,
+        "type": info.item_type,
+        "title": info.title,
+        "description": info.description,
         "flavour": flavour_name,
         "dependencies": [],
         "registryDependencies": needs,
-        "files": [file],
-        "categories": item.categories,
+        "files": files,
+        "categories": info.categories,
     })
 }
 
 /// An item as the index lists it: the same fields, without the flavour,
 /// which the index gives once, and without the files' content.
-fn index_entry(item: &ItemInfo, source: &SourceFile, flavour: Flavour) -> Value {
-    let needs = need_addresses(item, flavour);
-    let file = file_entry(item, source, flavour);
+fn index_entry(item: &Item, flavour: Flavour) -> Value {
+    let info = &item.info;
+    let needs = need_addresses(info, flavour);
+    let mut files = Vec::new();
+    for file in &item.files {
+        let entry = file_entry(file);
+        files.push(entry);
+    }
     json!({
-        "name": item.name,
-        "type": item.item_type,
-        "title": item.title,
-        "description": item.description,
+        "name": info.name,
+        "type": info.item_type,
+        "title": info.title,
+        "description": info.description,
         "dependencies": [],
         "registryDependencies": needs,
-        "files": [file],
-        "categories": item.categories,
+        "files": files,
+        "categories": info.categories,
     })
 }
 
