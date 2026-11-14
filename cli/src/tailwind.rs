@@ -10,7 +10,7 @@ use toml_edit::DocumentMut;
 use crate::flavour::Flavour;
 use crate::install::{self, TargetProblem};
 use crate::project::Project;
-use crate::registry::Item;
+use crate::registry::{Item, ItemFile};
 
 /// dx's settings, beside `Cargo.toml`.
 const DX_SETTINGS: &str = "Dioxus.toml";
@@ -24,6 +24,8 @@ const TRUNK_PAGE: &str = "index.html";
 const TAILWIND_IMPORT: &str = "@import \"tailwindcss\";";
 /// Makes `dark:` follow the `dark` class, as the theme's dark colours do.
 const DARK_VARIANT: &str = "@custom-variant dark (&:is(.dark *));";
+/// The type the registry gives the theme's files, presets included.
+const THEME_FILE_TYPE: &str = "registry:theme";
 /// The registry names the file of each colour preset `theme-<name>.css`.
 const PRESET_PREFIX: &str = "theme-";
 const STYLESHEET_EXTENSION: &str = ".css";
@@ -78,13 +80,17 @@ pub fn find(project: &Project, given: Option<&str>) -> Result<Input, String> {
     }
 }
 
-/// Moves the files of a theme item beside the input. The registry places
+/// Moves the theme's files of an item beside the input. The registry places
 /// them beside the input each build tool reads by default. A target the
 /// registry gives wrong stays as it is, for the plan to refuse it: keeping
 /// only its file name would hide what the registry tried.
 pub fn place_beside(input: &Input, item: &mut Item) {
     let folder = input.folder();
     for file in &mut item.files {
+        let is_theme = is_theme_file(file);
+        if !is_theme {
+            continue;
+        }
         let problem = install::target_problem(&file.target);
         if problem.is_some() {
             continue;
@@ -99,11 +105,16 @@ pub fn place_beside(input: &Input, item: &mut Item) {
     }
 }
 
-/// The file names of the items, in the order the input imports them.
+/// The file names of the theme's files of the items, in the order the input
+/// imports them.
 pub fn file_names(items: &[Item]) -> Vec<String> {
     let mut names = Vec::new();
     for item in items {
         for file in &item.files {
+            let is_theme = is_theme_file(file);
+            if !is_theme {
+                continue;
+            }
             let target = Path::new(&file.target);
             let Some(name) = target.file_name() else {
                 continue;
@@ -487,6 +498,12 @@ fn imported_presets(text: &str) -> Vec<String> {
         }
     }
     presets
+}
+
+/// A stylesheet of the theme, which lands beside the input and is imported
+/// by it.
+pub fn is_theme_file(file: &ItemFile) -> bool {
+    file.file_type == THEME_FILE_TYPE
 }
 
 pub fn is_preset_file(name: &str) -> bool {

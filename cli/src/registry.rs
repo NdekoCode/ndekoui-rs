@@ -79,6 +79,9 @@ pub struct Item {
 pub struct ItemFile {
     /// The file's place in the repository that built the registry.
     pub path: String,
+    /// What the file is, such as `registry:theme` or `registry:ui`.
+    #[serde(rename = "type")]
+    pub file_type: String,
     pub target: String,
     pub sha256: String,
     pub content: String,
