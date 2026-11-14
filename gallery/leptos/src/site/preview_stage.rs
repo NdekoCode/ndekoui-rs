@@ -4,8 +4,10 @@
 //! nothing above the change moves. The anchor is only recomputed when the
 //! stage changes width, because the layout of the whole row changes with it.
 //!
-//! ndekoui's stage also pauses its animations once it scrolls off screen. An
-//! item's own page fills the window, so this stage never leaves it.
+//! Off screen, the stage holds the loops of its item
+//! (`site/offscreen_pause.rs`). ndekoui's stage also stops the live clocks of
+//! its item there, through the `ClockGate` of its live duration primitive,
+//! which comes with that primitive.
 
 use std::time::Duration;
 
@@ -15,6 +17,8 @@ use ndekoui_leptos::cn;
 use wasm_bindgen::JsCast;
 use wasm_bindgen::closure::Closure;
 use web_sys::{Element, HtmlElement, ResizeObserver};
+
+use super::offscreen_pause::{offscreen_attribute_of, use_offscreen_pause};
 
 const STAGE: &str = "relative flex min-w-0 flex-col overflow-x-auto";
 
@@ -122,6 +126,7 @@ pub fn PreviewStage(
     let stage_ref = NodeRef::<Div>::new();
     let content_ref = NodeRef::<Div>::new();
     let top_offset = RwSignal::new(None::<f64>);
+    let is_in_view = use_offscreen_pause(stage_ref);
 
     Effect::new(move |_| {
         let is_anchored = top_offset.get().is_some();
@@ -187,8 +192,9 @@ pub fn PreviewStage(
         cn(&[STAGE, alignment, &class])
     };
     let margin_top = move || margin_top_of(top_offset.get());
+    let offscreen = move || offscreen_attribute_of(is_in_view.get());
     view! {
-        <div node_ref=stage_ref class=stage_class>
+        <div node_ref=stage_ref data-offscreen=offscreen class=stage_class>
             <div node_ref=content_ref style:margin-top=margin_top class=CONTENT>
                 {children()}
             </div>
