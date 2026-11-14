@@ -4,6 +4,7 @@
 //! positioning, motion math and class merging kept here, so both flavours
 //! behave the same.
 
+pub mod button;
 mod merge;
 
 pub use merge::cn;
