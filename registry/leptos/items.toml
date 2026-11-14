@@ -13,5 +13,10 @@
 crates = ["ndekoui-leptos"]
 files = []
 
+# `use_prefers_reduced_motion`, which ndekoui-leptos exports.
+[use-prefers-reduced-motion]
+crates = ["ndekoui-leptos"]
+files = []
+
 [button]
 crates = ["ndekoui-leptos"]

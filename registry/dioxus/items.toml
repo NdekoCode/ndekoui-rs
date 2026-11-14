@@ -13,5 +13,10 @@
 crates = ["ndekoui-dioxus"]
 files = []
 
+# `use_prefers_reduced_motion`, which ndekoui-dioxus exports.
+[use-prefers-reduced-motion]
+crates = ["ndekoui-dioxus"]
+files = []
+
 [button]
 crates = ["ndekoui-dioxus"]

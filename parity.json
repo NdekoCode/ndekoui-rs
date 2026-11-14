@@ -126,6 +126,23 @@
         "worst case": { "result": "n/a", "date": "2026-11-19" }
       }
     },
+    "use-prefers-reduced-motion": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "todo",
+      "dioxus": "todo",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-19" },
+        "same as ndekoui": { "result": "not run", "date": "2026-11-19" },
+        "unit tests": { "result": "n/a", "date": "2026-11-19" },
+        "builds": { "result": "n/a", "date": "2026-11-19" },
+        "side by side": { "result": "n/a", "date": "2026-11-19" },
+        "motion": { "result": "n/a", "date": "2026-11-19" },
+        "engines": { "result": "not run", "date": "2026-11-19" },
+        "keyboard": { "result": "n/a", "date": "2026-11-19" },
+        "at rest": { "result": "n/a", "date": "2026-11-19" },
+        "worst case": { "result": "n/a", "date": "2026-11-19" }
+      }
+    },
     "button": {
       "commit": "02233b0837bbd6100a310493509a83baa682134b",
       "leptos": "todo",
