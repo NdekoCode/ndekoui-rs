@@ -248,7 +248,7 @@ Today `cargo ndekoui mcp` serves the five tools, and `mcp init` writes the setti
 - The theme behaves as next-themes does on ndekoui's site. A script in the head puts the stored choice, or else the system's setting, on `<html>` before the page shows. The page then follows the system's setting while no choice is stored, and a choice made in another tab. Transitions stop while the class changes.
 - The theme switch opens light in a circle from the button and closes dark back into it. It reaches the view transition API through `js_sys::Reflect`, since web-sys keeps that API behind its unstable APIs.
 - The install command is `cargo ndekoui add <name>`. Cargo is the only package manager of a Rust project, so ndekoui's menu that picks one has no counterpart.
-- ndekoui's stage pauses its animations once it scrolls off screen. An item's own page fills the window, so the gallery's stage leaves that out. The replay button of animated items comes with the first animated item.
+- ndekoui's stage pauses its animations once it scrolls off screen. An item's own page fills the window, so the gallery's stage leaves that out. ndekoui shows its replay button only on the page of a docs example, never on a primitive's page, so the gallery's pages have none.
 
 ## Checks
 
