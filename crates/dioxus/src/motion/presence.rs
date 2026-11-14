@@ -42,6 +42,9 @@ pub struct Presence {
     state: Signal<PresenceState>,
     motion: PresenceMotion,
     element: Signal<MountedElement>,
+    /// The motion of the last render, for the effects and tasks.
+    latest_motion: CopyValue<PresenceMotion>,
+    running: CopyValue<RunningStep>,
 }
 
 impl Presence {
@@ -65,6 +68,103 @@ impl Presence {
         let mut element = self.element;
         element.set(Some(data));
     }
+
+    /// Moves the state when the element is shown or hidden.
+    fn follow_shown(self, is_shown: bool) {
+        let current = *self.state.peek();
+        let motion = *self.latest_motion.peek();
+        let next = current.toggled(is_shown, &motion);
+        let has_changed = next != current;
+        if has_changed {
+            self.change_state(next);
+        }
+    }
+
+    /// Moves the element to `next`. An element that has left the page is
+    /// forgotten at once, so a reading for the next one waits until it
+    /// mounts.
+    fn change_state(self, next: PresenceState) {
+        let mut state = self.state;
+        state.set(next);
+        let has_left = next.phase == PresencePhase::Absent;
+        if has_left {
+            let mut element = self.element;
+            element.set(None);
+        }
+    }
+
+    /// Starts the step the state asks for: a reading of the element, or a
+    /// wait for its transition to end. Effects run once the page has the
+    /// render, so each reading sees the look of the state that asked for
+    /// it.
+    fn drive(self) {
+        let current = (self.state)();
+        let mounted = (self.element)();
+        let is_running = is_running_in(&self.running.peek(), current);
+        if is_running {
+            return;
+        }
+        self.stop();
+        let motion = *self.latest_motion.peek();
+        let step = current.step(&motion);
+        let task = match step {
+            PresenceStep::Rest => return,
+            PresenceStep::Read(reading) => {
+                let Some(mounted) = mounted else {
+                    // Not mounted yet: the mounting runs the step again.
+                    return;
+                };
+                spawn(self.take_reading(current, reading, mounted))
+            }
+            PresenceStep::Wait(milliseconds) => spawn(self.wait(current, milliseconds)),
+        };
+        let mut running = self.running;
+        running.set(Some((current, task)));
+    }
+
+    fn stop(self) {
+        let mut running = self.running;
+        let started = *running.peek();
+        running.set(None);
+        if let Some((_, task)) = started {
+            task.cancel();
+        }
+    }
+
+    /// Reads the element, then moves the state on, unless it has changed
+    /// in the meantime.
+    async fn take_reading(
+        self,
+        current: PresenceState,
+        reading: PresenceReading,
+        mounted: Rc<MountedData>,
+    ) {
+        let value = measure(&mounted, reading).await;
+        let is_stale = *self.state.peek() != current;
+        if is_stale {
+            return;
+        }
+        let next = moved_on(current, value);
+        let mut state = self.state;
+        state.set(next);
+    }
+
+    /// Settles the state once the transition has played. A script keeps
+    /// the time, since Dioxus desktop and mobile run Rust outside the
+    /// webview; a renderer without scripts settles at once.
+    async fn wait(self, current: PresenceState, milliseconds: f64) {
+        let script = format!(
+            "await new Promise((resolve) => setTimeout(resolve, {milliseconds})); return true;"
+        );
+        let timer = document::eval(&script);
+        let _ = timer.join::<bool>().await;
+        let is_stale = *self.state.peek() != current;
+        if is_stale {
+            return;
+        }
+        let next = current.settled();
+        self.change_state(next);
+    }
 }
 
 /// Plays `motion` on the element `is_shown` shows. Shown, it enters from its
@@ -73,86 +173,33 @@ impl Presence {
 /// rest, as with `initial={false}`, so the server render and the hydration
 /// agree.
 pub fn use_presence(is_shown: bool, motion: PresenceMotion) -> Presence {
-    let state = use_signal(|| PresenceState::first(is_shown));
+    let first = PresenceState::first(is_shown);
+    use_started(is_shown, motion, first)
+}
+
+/// Starts a presence at `first`, following `is_shown`. Its hooks run in the
+/// same order on every render.
+fn use_started(is_shown: bool, motion: PresenceMotion, first: PresenceState) -> Presence {
+    let state = use_signal(|| first);
     let element = use_signal(|| None);
     let mut latest_motion = use_hook(|| CopyValue::new(motion));
     latest_motion.set(motion);
     let running = use_hook(|| CopyValue::new(None));
-
-    // Effects run once the page has the render, and never on the server.
-    let follow = use_reactive((&is_shown,), move |(is_shown,)| {
-        follow_shown(is_shown, latest_motion, state, element);
-    });
-    use_effect(follow);
-    use_effect(move || drive(state, latest_motion, element, running));
-
-    Presence {
+    let presence = Presence {
         state,
         motion,
         element,
-    }
-}
-
-/// Moves the state when the element is shown or hidden.
-fn follow_shown(
-    is_shown: bool,
-    motion: CopyValue<PresenceMotion>,
-    state: Signal<PresenceState>,
-    element: Signal<MountedElement>,
-) {
-    let current = *state.peek();
-    let motion = *motion.peek();
-    let next = current.toggled(is_shown, &motion);
-    let has_changed = next != current;
-    if has_changed {
-        change_state(state, element, next);
-    }
-}
-
-/// Moves the element to `next`. An element that has left the page is
-/// forgotten at once, so a reading for the next one waits until it mounts.
-fn change_state(
-    mut state: Signal<PresenceState>,
-    mut element: Signal<MountedElement>,
-    next: PresenceState,
-) {
-    state.set(next);
-    let has_left = next.phase == PresencePhase::Absent;
-    if has_left {
-        element.set(None);
-    }
-}
-
-/// Starts the step the state asks for: a reading of the element, or a wait
-/// for its transition to end. Effects run once the page has the render, so
-/// each reading sees the look of the state that asked for it.
-fn drive(
-    state: Signal<PresenceState>,
-    motion: CopyValue<PresenceMotion>,
-    element: Signal<MountedElement>,
-    mut running: CopyValue<RunningStep>,
-) {
-    let current = state();
-    let mounted = element();
-    let is_running = is_running_in(&running.peek(), current);
-    if is_running {
-        return;
-    }
-    stop(running);
-    let motion = *motion.peek();
-    let step = current.step(&motion);
-    let task = match step {
-        PresenceStep::Rest => return,
-        PresenceStep::Read(reading) => {
-            let Some(mounted) = mounted else {
-                // Not mounted yet: the mounting runs the step again.
-                return;
-            };
-            spawn(take_reading(current, reading, mounted, state))
-        }
-        PresenceStep::Wait(milliseconds) => spawn(wait(current, milliseconds, state, element)),
+        latest_motion,
+        running,
     };
-    running.set(Some((current, task)));
+
+    // Effects run once the page has the render, and never on the server.
+    let follow = use_reactive((&is_shown,), move |(is_shown,)| {
+        presence.follow_shown(is_shown);
+    });
+    use_effect(follow);
+    use_effect(move || presence.drive());
+    presence
 }
 
 fn is_running_in(running: &RunningStep, current: PresenceState) -> bool {
@@ -160,31 +207,6 @@ fn is_running_in(running: &RunningStep, current: PresenceState) -> bool {
         return false;
     };
     *started_in == current
-}
-
-fn stop(mut running: CopyValue<RunningStep>) {
-    let started = *running.peek();
-    running.set(None);
-    if let Some((_, task)) = started {
-        task.cancel();
-    }
-}
-
-/// Reads the element, then moves the state on, unless it has changed in
-/// the meantime.
-async fn take_reading(
-    current: PresenceState,
-    reading: PresenceReading,
-    mounted: Rc<MountedData>,
-    mut state: Signal<PresenceState>,
-) {
-    let value = measure(&mounted, reading).await;
-    let is_stale = *state.peek() != current;
-    if is_stale {
-        return;
-    }
-    let next = moved_on(current, value);
-    state.set(next);
 }
 
 /// The reading, in pixels, when the renderer can give it.
@@ -208,26 +230,4 @@ fn moved_on(current: PresenceState, value: Option<f64>) -> PresenceState {
         return current.unmeasured();
     };
     current.measured(value)
-}
-
-/// Settles the state once the transition has played. A script keeps the
-/// time, since Dioxus desktop and mobile run Rust outside the webview; a
-/// renderer without scripts settles at once.
-async fn wait(
-    current: PresenceState,
-    milliseconds: f64,
-    state: Signal<PresenceState>,
-    element: Signal<MountedElement>,
-) {
-    let script = format!(
-        "await new Promise((resolve) => setTimeout(resolve, {milliseconds})); return true;"
-    );
-    let timer = document::eval(&script);
-    let _ = timer.join::<bool>().await;
-    let is_stale = *state.peek() != current;
-    if is_stale {
-        return;
-    }
-    let next = current.settled();
-    change_state(state, element, next);
 }
