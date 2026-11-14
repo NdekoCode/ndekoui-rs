@@ -1,6 +1,6 @@
 //! What the catalogue's locales write. en, en-US and en-IE share their
-//! digits, separators and signs; they differ only in the dollar's symbol,
-//! which en-IE writes `US$`, as CLDR's world English does.
+//! digits, separators, signs and compact suffixes; they differ only in the
+//! dollar's symbol, which en-IE writes `US$`, as CLDR's world English does.
 
 /// A locale a number is written for, as `Intl.NumberFormat`'s first
 /// argument names it. Each writes Latin digits.
@@ -106,3 +106,35 @@ pub(super) const INFINITY: &str = "∞";
 /// What opens and closes a negative amount in the accounting form.
 pub(super) const ACCOUNTING_OPEN: &str = "(";
 pub(super) const ACCOUNTING_CLOSE: &str = ")";
+
+/// The smallest magnitude the compact notation shortens: a thousand.
+const FIRST_COMPACT_MAGNITUDE: i32 = 3;
+/// The largest power of ten the compact notation takes out: a trillion.
+const LAST_COMPACT_EXPONENT: i32 = 12;
+/// How many magnitudes share one compact suffix: 1K, 10K and 100K.
+const MAGNITUDES_PER_SUFFIX: i32 = 3;
+
+/// The power of ten the compact notation takes out of a number whose first
+/// digit stands for `10^magnitude`, as the short patterns of CLDR's English
+/// give it: none below a thousand, then `K`, `M`, `B` and `T`, which also
+/// takes every larger number.
+pub(super) fn compact_exponent_of(magnitude: i32) -> i32 {
+    let is_below_first = magnitude < FIRST_COMPACT_MAGNITUDE;
+    if is_below_first {
+        return 0;
+    }
+    let suffix_index = magnitude / MAGNITUDES_PER_SUFFIX;
+    let exponent = suffix_index * MAGNITUDES_PER_SUFFIX;
+    exponent.min(LAST_COMPACT_EXPONENT)
+}
+
+/// The suffix of the power of ten the compact notation took out.
+pub(super) fn compact_suffix_of(exponent: i32) -> Option<&'static str> {
+    match exponent {
+        3 => Some("K"),
+        6 => Some("M"),
+        9 => Some("B"),
+        12 => Some("T"),
+        _ => None,
+    }
+}

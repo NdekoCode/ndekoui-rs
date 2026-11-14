@@ -106,6 +106,15 @@ impl Decimal {
         self.digits.is_empty()
     }
 
+    /// The power of ten of the first digit, `floor(log10(x))`, and 0 for
+    /// zero, as `ToRawPrecision` takes it.
+    pub(super) fn magnitude(&self) -> i32 {
+        if self.is_zero() {
+            return 0;
+        }
+        self.point - 1
+    }
+
     /// The decimal times `10^places`.
     pub(super) fn shifted(&self, places: i32) -> Self {
         if self.is_zero() {
