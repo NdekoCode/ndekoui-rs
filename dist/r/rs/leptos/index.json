@@ -210,6 +210,52 @@
       "categories": [
         "foundations"
       ]
+    },
+    {
+      "name": "utils",
+      "type": "registry:lib",
+      "title": "cn",
+      "description": "Class merging that knows the hairline utilities of the ndekoui theme.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [],
+      "files": [],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Pill buttons in six variants and six sizes.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/button.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/button.rs",
+          "sha256": "36359ee0e52577449da067903766aa46d6ca4cd89deb8c8fbe43967046a8b77c"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
     }
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "name": "utils",
+  "type": "registry:lib",
+  "title": "cn",
+  "description": "Class merging that knows the hairline utilities of the ndekoui theme.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [],
+  "categories": [
+    "foundations"
+  ]
+}
