@@ -1,0 +1,256 @@
+//! The state machine of a presence: an element that enters when it is
+//! shown and leaves when it is hidden, as motion's `AnimatePresence` plays
+//! it, including the height a look with `height: auto` measures.
+
+use ndekoui_core::motion::{
+    CubicBezier, Length, PresenceMotion, PresencePhase, PresenceReading, PresenceState,
+    PresenceStep, Target, Transition,
+};
+
+const EASE: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);
+
+const FADED: Target = Target {
+    opacity: Some(0.0),
+    ..Target::NONE
+};
+
+const OPAQUE: Target = Target {
+    opacity: Some(1.0),
+    ..Target::NONE
+};
+
+/// Fades in for 250 ms and out for 125 ms.
+const FADE: PresenceMotion = PresenceMotion {
+    initial: FADED,
+    animate: OPAQUE,
+    exit: FADED,
+    transition: Transition::tween(0.25, EASE),
+    delay: 0.0,
+    exit_transition: Transition::tween(0.125, EASE),
+    exit_delay: 0.0,
+};
+
+const FOLDED: Target = Target {
+    height: Some(Length::Px(0.0)),
+    ..Target::NONE
+};
+
+const UNFOLDED: Target = Target {
+    height: Some(Length::Auto),
+    ..Target::NONE
+};
+
+/// Unfolds to the height of its content, and folds back.
+const FOLD: PresenceMotion = PresenceMotion {
+    initial: FOLDED,
+    animate: UNFOLDED,
+    exit: FOLDED,
+    ..FADE
+};
+
+#[test]
+fn an_element_shown_on_mount_rests() {
+    let state = PresenceState::first(true);
+
+    assert_eq!(state.phase, PresencePhase::Present);
+    assert!(state.is_mounted());
+    assert_eq!(state.step(&FADE), PresenceStep::Rest);
+}
+
+#[test]
+fn an_element_hidden_on_mount_is_out_of_the_page() {
+    let state = PresenceState::first(false);
+
+    assert_eq!(state.phase, PresencePhase::Absent);
+    assert!(!state.is_mounted());
+    assert_eq!(state.step(&FADE), PresenceStep::Rest);
+}
+
+#[test]
+fn a_shown_element_reads_its_content_then_enters() {
+    let appearing = PresenceState::first(false).shown();
+    assert_eq!(appearing.phase, PresencePhase::Appearing);
+    assert!(appearing.is_mounted());
+    let reading = PresenceStep::Read(PresenceReading::ContentHeight);
+    assert_eq!(appearing.step(&FADE), reading);
+
+    let entering = appearing.measured(48.0);
+    assert_eq!(entering.phase, PresencePhase::Entering);
+    assert_eq!(entering.content_height, Some(48.0));
+    assert_eq!(entering.step(&FADE), PresenceStep::Wait(250.0));
+
+    let present = entering.settled();
+    assert_eq!(present.phase, PresencePhase::Present);
+    assert_eq!(present.content_height, None);
+}
+
+#[test]
+fn a_hidden_element_leaves_then_goes() {
+    let leaving = PresenceState::first(true).hidden(&FADE);
+    assert_eq!(leaving.phase, PresencePhase::Leaving);
+    assert_eq!(leaving.step(&FADE), PresenceStep::Wait(125.0));
+
+    let absent = leaving.settled();
+
+    assert_eq!(absent.phase, PresencePhase::Absent);
+    assert!(!absent.is_mounted());
+}
+
+#[test]
+fn an_element_whose_look_sets_the_height_holds_it_before_it_leaves() {
+    let holding = PresenceState::first(true).hidden(&FOLD);
+    assert_eq!(holding.phase, PresencePhase::Holding);
+    let reading = PresenceStep::Read(PresenceReading::Height);
+    assert_eq!(holding.step(&FOLD), reading);
+
+    let held = holding.measured(48.0);
+    assert_eq!(held.phase, PresencePhase::Holding);
+    assert_eq!(held.content_height, Some(48.0));
+    assert_eq!(held.step(&FOLD), reading);
+
+    let leaving = held.measured(48.0);
+    assert_eq!(leaving.phase, PresencePhase::Leaving);
+    assert_eq!(leaving.content_height, Some(48.0));
+    assert_eq!(leaving.step(&FOLD), PresenceStep::Wait(125.0));
+}
+
+#[test]
+fn an_element_shown_while_it_holds_rests_again() {
+    let holding = PresenceState::first(true).hidden(&FOLD);
+
+    let shown = holding.shown();
+
+    assert_eq!(shown.phase, PresencePhase::Present);
+    assert_eq!(shown.content_height, None);
+}
+
+#[test]
+fn an_element_shown_while_it_leaves_returns_from_where_it_stands() {
+    let entering = PresenceState::first(false).shown().measured(48.0);
+    let leaving = entering.hidden(&FOLD);
+    assert_eq!(leaving.phase, PresencePhase::Leaving);
+    assert_eq!(leaving.content_height, Some(48.0));
+
+    let returning = leaving.shown();
+    assert_eq!(returning.phase, PresencePhase::Returning);
+    assert_eq!(returning.content_height, Some(48.0));
+    let reading = PresenceStep::Read(PresenceReading::ContentHeight);
+    assert_eq!(returning.step(&FOLD), reading);
+
+    let entering_again = returning.measured(60.0);
+    assert_eq!(entering_again.phase, PresencePhase::Entering);
+    assert_eq!(entering_again.content_height, Some(60.0));
+}
+
+#[test]
+fn an_element_hidden_before_it_enters_goes_at_once() {
+    let appearing = PresenceState::first(false).shown();
+
+    let hidden = appearing.hidden(&FADE);
+
+    assert_eq!(hidden.phase, PresencePhase::Absent);
+}
+
+#[test]
+fn an_element_moves_on_when_the_page_cannot_measure() {
+    let appearing = PresenceState::first(false).shown();
+    let holding = PresenceState::first(true).hidden(&FOLD);
+
+    let entering = appearing.unmeasured();
+    let leaving = holding.unmeasured();
+
+    assert_eq!(entering.phase, PresencePhase::Entering);
+    assert_eq!(entering.content_height, None);
+    assert_eq!(leaving.phase, PresencePhase::Leaving);
+    assert_eq!(leaving.content_height, None);
+}
+
+#[test]
+fn toggling_shows_or_hides() {
+    let shown = PresenceState::first(false).toggled(true, &FADE);
+    let hidden = PresenceState::first(true).toggled(false, &FADE);
+
+    assert_eq!(shown.phase, PresencePhase::Appearing);
+    assert_eq!(hidden.phase, PresencePhase::Leaving);
+}
+
+#[test]
+fn a_change_without_a_move_does_nothing() {
+    let present = PresenceState::first(true);
+    let absent = PresenceState::first(false);
+
+    assert_eq!(present.shown(), present);
+    assert_eq!(present.settled(), present);
+    assert_eq!(present.measured(10.0), present);
+    assert_eq!(absent.hidden(&FADE), absent);
+    assert_eq!(absent.settled(), absent);
+}
+
+#[test]
+fn a_delay_adds_to_the_wait() {
+    let delayed = PresenceMotion {
+        delay: 0.5,
+        exit_delay: 0.25,
+        ..FADE
+    };
+    let entering = PresenceState::first(false).shown().measured(0.0);
+    let leaving = PresenceState::first(true).hidden(&delayed);
+
+    assert_eq!(entering.step(&delayed), PresenceStep::Wait(750.0));
+    assert_eq!(leaving.step(&delayed), PresenceStep::Wait(375.0));
+}
+
+#[test]
+fn a_negative_delay_shortens_the_wait_down_to_none() {
+    let early = PresenceMotion {
+        exit_delay: -1.0,
+        ..FADE
+    };
+    let leaving = PresenceState::first(true).hidden(&early);
+
+    assert_eq!(leaving.step(&early), PresenceStep::Wait(0.0));
+}
+
+#[test]
+fn an_instant_move_waits_for_nothing() {
+    let instant = PresenceMotion {
+        transition: Transition::Instant,
+        exit_transition: Transition::Instant,
+        ..FADE
+    };
+    let entering = PresenceState::first(false).shown().measured(0.0);
+
+    assert_eq!(entering.step(&instant), PresenceStep::Wait(0.0));
+}
+
+#[test]
+fn a_row_of_a_list_starts_as_its_list_says() {
+    let at_rest = PresenceState::first_in_list(true);
+    let joining = PresenceState::first_in_list(false);
+
+    assert_eq!(at_rest.phase, PresencePhase::Present);
+    assert_eq!(joining.phase, PresencePhase::Appearing);
+}
+
+#[test]
+fn a_row_that_has_left_stays_in_the_page_until_its_list_drops_it() {
+    let leaving = PresenceState::first(true).hidden(&FADE);
+    let absent = leaving.settled();
+
+    let left = absent.in_list();
+    let still_leaving = leaving.in_list();
+
+    assert_eq!(left.phase, PresencePhase::Left);
+    assert!(left.is_mounted());
+    assert_eq!(left.step(&FADE), PresenceStep::Rest);
+    assert_eq!(still_leaving, leaving);
+}
+
+#[test]
+fn a_row_that_has_left_returns_when_its_key_comes_back() {
+    let left = PresenceState::first(false).in_list();
+
+    let returning = left.shown();
+
+    assert_eq!(returning.phase, PresencePhase::Returning);
+}
