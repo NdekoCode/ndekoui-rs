@@ -65,7 +65,8 @@
       "puts a new preset last": { "result": "passed", "date": "2026-11-19" },
       "sets each starter up": { "result": "passed", "date": "2026-11-19" },
       "reads a registry address": { "result": "passed", "date": "2026-11-19" },
-      "refuses each planted mistake": { "result": "passed", "date": "2026-11-19" }
+      "refuses each planted mistake": { "result": "passed", "date": "2026-11-19" },
+      "serves the registry over MCP": { "result": "passed", "date": "2026-11-19" }
     }
   },
   "items": {}
