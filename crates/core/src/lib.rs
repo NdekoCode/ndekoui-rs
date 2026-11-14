@@ -6,5 +6,6 @@
 
 pub mod button;
 mod merge;
+pub mod motion;
 
 pub use merge::cn;
