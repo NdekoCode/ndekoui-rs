@@ -60,7 +60,7 @@ xtask/             sync-theme, sync-icons, sync-merge, build-registry, parity ch
 parity.json        one row per item
 ```
 
-A folder joins the workspace with its first real content. Today `crates/core`, `crates/leptos`, `crates/dioxus`, `cli`, `xtask`, `registry/theme`, `dist/r/rs` and the four starters exist. `cargo xtask <task>` runs a task of `xtask`.
+A folder joins the workspace with its first real content. Today `crates/core`, `crates/leptos`, `crates/dioxus`, `cli`, `xtask`, `registry/theme`, `dist/r/rs`, `gallery/leptos` and the four starters exist. `cargo xtask <task>` runs a task of `xtask`.
 
 The crates are dependencies of the projects that install items, the way Base UI is a dependency of ndekoui's React files. The registry files are copied into those projects, the way shadcn copies a component. Every crate inherits `publish = false`: nothing goes to crates.io until the maintainer asks for it. Until then, an installed item reaches the crates through git, pinned to a tag of this repository.
 
@@ -235,6 +235,20 @@ Today `cargo ndekoui mcp` serves the five tools, and `mcp init` writes the setti
 - cargo-leptos passes Tailwind's output through a second CSS step for the browsers `browserquery` names. `leptos-ssr` names the ones Tailwind 4 supports (Chrome and Edge 111, Firefox 128, Safari 16.4), so the step adds no fallback for older browsers. Its stylesheet then holds the same variables, classes and layer order as Trunk's.
 - `leptos-tauri` is a Trunk page like `leptos-csr` inside a Tauri 2.12 app (`src-tauri`, from Tauri's own `cargo tauri init`, cut down to the window). The page and the app share one workspace and lockfile, and need Rust 1.90. Trunk serves the page on port 1420, which `devUrl` names. `beforeBuildCommand` is `trunk build --release` (Tauri's scaffold writes `trunk build`), so an app build ships an optimised page. Tauri runs it for `cargo tauri build --debug` too: the `app bundle` check of `parity.json` passes `--config` to run `trunk build` instead. The app icons come from the ndekoui mark through `cargo tauri icon`. `security.csp` is unset, as in Tauri's own template, until the window can be checked.
 - `dioxus` follows dx's own layout: a feature per platform (`web`, `desktop`, `mobile`), `tailwind.css` at the root, and an empty `assets/tailwind.css` that dx fills on each build, so the app compiles before the first one.
+
+## Galleries
+
+`gallery/leptos` is a Trunk app of the workspace, built for the web like `leptos-csr`. It shows each item as ndekoui's site does, so the side-by-side check compares like with like.
+
+- `/view/kit/<name>` is a primitive's own page, the port of ndekoui's item presentation: the mark and the library's name, the item's title, a link back to its catalogue tile and the theme switch above; the item centred on its stage; its name and its install command below.
+- The catalogue (`/` and `/kit`) comes next. Until then, every other address shows ndekoui's not-found page, and the links to the catalogue lead there.
+- The items are the registry's own files, included at the paths where `cargo ndekoui add` writes them (`src/components/ui/button.rs`), so the gallery runs the code a project gets.
+- `build.rs` reads each item's name and title from `dist/r/rs/leptos/index.json`, so the gallery never retypes them. `src/kit.rs` lists each primitive's demo and the room its preview takes. A demo is ndekoui's, row for row.
+- The stylesheet is the starters' input, with `@source "../../../registry/leptos"`, the keyframes of the theme switch's icon, and ndekoui's view transition rules.
+- The theme behaves as next-themes does on ndekoui's site. A script in the head puts the stored choice, or else the system's setting, on `<html>` before the page shows. The page then follows the system's setting while no choice is stored, and a choice made in another tab. Transitions stop while the class changes.
+- The theme switch opens light in a circle from the button and closes dark back into it. It reaches the view transition API through `js_sys::Reflect`, since web-sys keeps that API behind its unstable APIs.
+- The install command is `cargo ndekoui add <name>`. Cargo is the only package manager of a Rust project, so ndekoui's menu that picks one has no counterpart.
+- ndekoui's stage pauses its animations once it scrolls off screen. An item's own page fills the window, so the gallery's stage leaves that out. The replay button of animated items comes with the first animated item.
 
 ## Checks
 
