@@ -1,0 +1,7 @@
+{
+  "upstream": {
+    "repository": "https://github.com/NdekoCode/ndekoui",
+    "commit": "02233b0837bbd6100a310493509a83baa682134b"
+  },
+  "items": {}
+}
