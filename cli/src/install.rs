@@ -18,6 +18,8 @@ pub enum Action {
     Create,
     /// The project's file already holds the registry's content.
     Same,
+    /// The project's file differs, and `--overwrite` replaces it.
+    Replace,
     /// The project's file differs, and stays: it may hold the user's changes.
     Keep,
 }
@@ -27,12 +29,13 @@ impl Action {
         match self {
             Action::Create => "create",
             Action::Same => "same",
+            Action::Replace => "replace",
             Action::Keep => "keep",
         }
     }
 
     pub fn writes(self) -> bool {
-        matches!(self, Action::Create)
+        matches!(self, Action::Create | Action::Replace)
     }
 }
 
@@ -46,7 +49,7 @@ pub struct Step {
 
 /// One step per file, in the order of the items. `root` is the project folder
 /// with its links resolved.
-pub fn plan(root: &Path, items: Vec<Item>) -> Result<Vec<Step>, String> {
+pub fn plan(root: &Path, items: Vec<Item>, overwrite: bool) -> Result<Vec<Step>, String> {
     let mut steps = Vec::new();
     let mut planned: BTreeMap<String, (String, String)> = BTreeMap::new();
     for item in items {
@@ -68,7 +71,7 @@ pub fn plan(root: &Path, items: Vec<Item>) -> Result<Vec<Step>, String> {
 
             check_inside(root, &file.target)?;
             let path = root.join(&file.target);
-            let action = action_for(&path, &file)?;
+            let action = action_for(&path, &file, overwrite)?;
             let step = Step {
                 item: item.name.clone(),
                 target: file.target,
@@ -82,7 +85,7 @@ pub fn plan(root: &Path, items: Vec<Item>) -> Result<Vec<Step>, String> {
     Ok(steps)
 }
 
-/// Writes the files that the plan creates.
+/// Writes the files that the plan creates or replaces.
 pub fn apply(steps: &[Step]) -> Result<(), String> {
     for step in steps {
         if !step.action.writes() {
@@ -169,7 +172,7 @@ fn check_inside(root: &Path, target: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn action_for(path: &Path, file: &ItemFile) -> Result<Action, String> {
+fn action_for(path: &Path, file: &ItemFile, overwrite: bool) -> Result<Action, String> {
     let current = match fs::read(path) {
         Ok(bytes) => bytes,
         Err(error) if error.kind() == ErrorKind::NotFound => return Ok(Action::Create),
@@ -178,6 +181,9 @@ fn action_for(path: &Path, file: &ItemFile) -> Result<Action, String> {
     let is_same = current == file.content.as_bytes();
     if is_same {
         return Ok(Action::Same);
+    }
+    if overwrite {
+        return Ok(Action::Replace);
     }
     Ok(Action::Keep)
 }

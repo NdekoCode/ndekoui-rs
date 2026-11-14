@@ -16,6 +16,10 @@ pub struct AddArgs {
     #[arg(required = true, value_name = "ITEM")]
     items: Vec<String>,
 
+    /// Replace the files that differ from the registry, even the ones you changed
+    #[arg(long)]
+    overwrite: bool,
+
     /// Show what would be written, and write nothing
     #[arg(long)]
     dry_run: bool,
@@ -34,7 +38,7 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
     for item in &items {
         check_supported(item)?;
     }
-    let steps = install::plan(&project.root, items)?;
+    let steps = install::plan(&project.root, items, arguments.overwrite)?;
 
     let flavour = project.flavour.title();
     let place = project.root.display();
@@ -81,7 +85,9 @@ fn print_steps(steps: &[Step]) {
 fn print_kept_note(steps: &[Step]) {
     let keeps_one = steps.iter().any(|step| step.action == Action::Keep);
     if keeps_one {
-        println!("keep: the project's file differs from the registry and may hold your changes.");
+        println!(
+            "keep: the project's file differs from the registry and may hold your changes. Pass --overwrite to replace it."
+        );
     }
 }
 
