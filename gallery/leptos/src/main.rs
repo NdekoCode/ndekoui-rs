@@ -10,13 +10,10 @@ mod site;
 use leptos::prelude::*;
 
 use crate::item_presentation::ItemPresentation;
-use crate::kit::{KitUnit, kit_unit_of};
+use crate::kit::{KIT_VIEW_PREFIX, KitUnit, kit_anchor_path_of, kit_unit_of};
 use crate::registry::{RegistryItem, registry_item_of};
 use crate::site::not_found::NotFound;
 use crate::site::theme::provide_theme;
-
-/// Where a primitive's own page lives, as `kitFullPagePathOf` gives it.
-const KIT_VIEW_PREFIX: &str = "/view/kit/";
 
 /// What the link back from a primitive's page is called.
 const KIT_BACK_LABEL: &str = "Primitives";
@@ -27,12 +24,6 @@ const BARE_SHELL: &str = "font-[system-ui,-apple-system,'Segoe_UI',Roboto,'Helve
 fn main() {
     console_error_panic_hook::set_once();
     mount_to_body(App);
-}
-
-/// Where the link back from a primitive's page points: its tile in the
-/// catalogue, as `kitAnchorPathOf` gives it.
-fn kit_anchor_path_of(name: &str) -> String {
-    format!("/kit#{name}")
 }
 
 /// The registry item that `path` names and the demo that shows it, when
