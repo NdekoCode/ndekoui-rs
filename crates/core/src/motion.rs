@@ -14,6 +14,6 @@ pub use pop::{Point, PopBox, PopMeasure, with_pin};
 pub use presence::{
     Length, PresenceMotion, PresencePhase, PresenceReading, PresenceState, PresenceStep, Target,
 };
-pub use presence_list::{PresenceListEntry, PresenceListState};
+pub use presence_list::{PresenceListEntry, PresenceListState, PresenceMode};
 pub use spring::{Spring, SpringOptions, SpringSample};
 pub use transition::{CssTiming, CubicBezier, Transition};

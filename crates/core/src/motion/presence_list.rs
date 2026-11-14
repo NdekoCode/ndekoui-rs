@@ -3,7 +3,23 @@
 //! elements. `PresenceListState` keeps the rows to draw: the items in their
 //! order, and the rows whose key has gone, each right after the row it
 //! followed, until every one of them has left. Each row plays its own
-//! presence, from `PresenceState::first_in_list`.
+//! presence, from `PresenceState::first_in_list`. In a list that pops its
+//! leaving rows out of the flow, as `mode='popLayout'` does, each leaving
+//! row also keeps the `PopBox` it is pinned to.
+
+use super::pop::PopBox;
+
+/// How a list's leaving rows share the page with the others, as motion's
+/// `AnimatePresence` `mode` sets it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PresenceMode {
+    /// A leaving row keeps its place in the flow until it has left, as
+    /// motion's default `sync` mode.
+    Sync,
+    /// A leaving row leaves the flow at once, pinned where it stood, so the
+    /// rows after it take its place, as motion's `popLayout` mode.
+    PopLayout,
+}
 
 /// One row of a list.
 #[derive(Clone, Debug, PartialEq)]
@@ -20,6 +36,9 @@ pub struct PresenceListEntry<K, T> {
     /// Whether its row has left. It stays at its exit look until every
     /// leaving row has left.
     pub has_left: bool,
+    /// Where the row is pinned while it leaves, in a list that pops its
+    /// leaving rows out of the flow.
+    pub pin: Option<PopBox>,
 }
 
 /// The rows a keyed list draws.
@@ -44,6 +63,7 @@ where
                 is_present: true,
                 starts_at_rest: true,
                 has_left: false,
+                pin: None,
             };
             entries.push(entry);
         }
@@ -59,6 +79,39 @@ where
     pub fn is_present(&self, key: &K) -> bool {
         let entry = self.entry(key);
         entry.is_some_and(|entry| entry.is_present)
+    }
+
+    /// Where the row of `key` is pinned while it leaves.
+    pub fn pin_of(&self, key: &K) -> Option<PopBox> {
+        let entry = self.entry(key)?;
+        entry.pin
+    }
+
+    /// The keys whose rows would start leaving if the list took `items`:
+    /// the ones a list that pops its rows measures before the page changes.
+    pub fn leaving_after(&self, items: &[(K, T)]) -> Vec<K> {
+        let mut leaving = Vec::new();
+        for entry in &self.entries {
+            let is_kept = items.iter().any(|(key, _)| *key == entry.key);
+            let starts_leaving = entry.is_present && !is_kept;
+            if starts_leaving {
+                leaving.push(entry.key.clone());
+            }
+        }
+        leaving
+    }
+
+    /// Pins the leaving row of `key` to `pin`. A row whose key is in the
+    /// list stays in the flow.
+    pub fn pin(&mut self, key: &K, pin: PopBox) {
+        let entry = self.entries.iter_mut().find(|entry| entry.key == *key);
+        let Some(entry) = entry else {
+            return;
+        };
+        if entry.is_present {
+            return;
+        }
+        entry.pin = Some(pin);
     }
 
     /// The rows once the items change, as motion 14.9.1 orders them: the
@@ -77,6 +130,7 @@ where
                 is_present: true,
                 starts_at_rest,
                 has_left: false,
+                pin: None,
             };
             next.push(entry);
         }
