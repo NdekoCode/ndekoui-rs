@@ -90,6 +90,34 @@ SOFTWARE.
 
 ndekoui's `hooks/usePreventScroll.tsx`, shipped with the `motion-dialog` item, is adapted from `usePreventScroll` in React Aria, part of React Spectrum (<https://github.com/adobe/react-spectrum>), Copyright 2020 Adobe. It is licensed under the Apache License, Version 2.0, whose full text is in `LICENSES/Apache-2.0.txt`. Its Rust port carries this notice and that licence.
 
+## Hugeicons
+
+The icons of `ndekoui-leptos` and `ndekoui-dioxus` (`crates/<flavour>/src/icons/generated.rs`) hold SVG data generated from `@hugeicons/core-free-icons` 4.4.0 (<https://github.com/hugeicons/hugeicons>), the free set of Hugeicons that ndekoui draws its icons from. Each of those files names the package, its version and its copyright, and points to this notice.
+
+```text
+MIT License
+
+Copyright (c) 2025 Hugeicons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## Simple Icons
 
 The brand marks of ndekoui's `registry/ndeko/lib/brand-logos.tsx` are SVG paths and colours taken from Simple Icons 16.33.0 (<https://github.com/simple-icons/simple-icons>), released under CC0 1.0 Universal. Every mark is a trademark of its owner. It is shown only to name the tool a block connects to, and its use stays subject to that brand's own guidelines. No brand endorses ndekoui or ndekoui-rs.
