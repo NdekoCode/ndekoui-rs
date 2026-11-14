@@ -118,14 +118,25 @@ fn tween_timing(duration: f64, ease: &CubicBezier) -> CssTiming {
 /// A spring as motion hands it to the browser: sampled from 0 to 100 for as
 /// long as it moves, at most 20 s, then written as a `linear()` curve.
 fn spring_timing(options: &SpringOptions) -> CssTiming {
-    let spring = Spring::new(options, 0.0, EASING_SCALE, 0.0);
-    let settle_time = spring.settle_time();
-    let duration = settle_time.unwrap_or(MAX_SETTLE_TIME);
+    let spring = easing_spring(options);
+    let duration = css_duration(&spring);
     let easing = linear_easing(&spring, duration);
     CssTiming {
         duration: css_milliseconds(duration),
         easing,
     }
+}
+
+/// The spring motion samples for the browser: from 0 to 100, from rest.
+fn easing_spring(options: &SpringOptions) -> Spring {
+    Spring::new(options, 0.0, EASING_SCALE, 0.0)
+}
+
+/// How long CSS plays a spring, in milliseconds: until it settles, at most
+/// 20 s.
+fn css_duration(spring: &Spring) -> f64 {
+    let settle_time = spring.settle_time();
+    settle_time.unwrap_or(MAX_SETTLE_TIME)
 }
 
 /// CSS's `linear()` through the spring's progress, one point every 10 ms of
