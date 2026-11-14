@@ -1,7 +1,8 @@
 //! The bar at the top of the site's pages, as `app/_site/site-header.tsx`
 //! draws it: the mark and the library's name at one end, the theme switch at
-//! the other. The bar stays at the top, and once the page scrolls it takes a tint, a blur and a hairline
-//! under it. A short script follows the scroll (`site/page_events.rs`).
+//! the other. The bar stays at the top, and once the page scrolls it takes a
+//! tint, a blur and a hairline under it. A short script follows the scroll
+//! (`site/page_events.rs`).
 //!
 //! ndekoui's bar also holds the site's sections, its search, the menu that
 //! lists the sections on a phone and a link to star the repository. The
