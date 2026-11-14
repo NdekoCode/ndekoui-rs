@@ -28,6 +28,16 @@
       "unit tests": { "result": "not run", "date": "2026-11-19" }
     }
   },
+  "number-format": {
+    "commit": "02233b0837bbd6100a310493509a83baa682134b",
+    "intl": "node@24.12.0, ICU 78.1, CLDR 48.0",
+    "locales": ["en", "en-US", "en-IE"],
+    "checks": {
+      "lint": { "result": "passed", "date": "2026-11-20" },
+      "same as Intl": { "result": "passed", "date": "2026-11-20" },
+      "unit tests": { "result": "not run", "date": "2026-11-20" }
+    }
+  },
   "starters": {
     "leptos-csr": {
       "commit": "02233b0837bbd6100a310493509a83baa682134b",
