@@ -12,6 +12,7 @@ publish.workspace = true
 [dependencies]
 dioxus = { workspace = true, features = ["launch", "web"] }
 ndekoui-dioxus.workspace = true
+serde.workspace = true
 # dioxus-web 0.7.10 reads `window.location` for its history, but asks web-sys
 # for `Location` only along with its development tools, which the gallery
 # leaves off: they would keep reconnecting to dx's server.
