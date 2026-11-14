@@ -9,6 +9,7 @@ mod install;
 mod list;
 mod project;
 mod registry;
+mod report;
 mod tailwind;
 
 use std::env;

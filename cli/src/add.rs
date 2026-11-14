@@ -8,8 +8,9 @@ use clap::Args;
 use crate::install::{self, Action, Step};
 use crate::project::Project;
 use crate::registry::{Item, Registry};
+use crate::report;
 use crate::tailwind::{self, Input};
-use crate::{ProjectOptions, RegistryOptions, StyleOptions, counted};
+use crate::{ProjectOptions, RegistryOptions, StyleOptions};
 
 const THEME_TYPE: &str = "registry:theme";
 
@@ -56,14 +57,14 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
     } else {
         println!("Adding to the {flavour} project in {place}:");
     }
-    print_steps(&steps);
-    print_kept_note(&steps);
+    report::print_steps(&steps);
+    report::print_kept_note(&steps);
     if arguments.dry_run {
         return Ok(());
     }
 
     install::apply(&steps)?;
-    print_summary(&steps);
+    report::print_summary(&steps);
     print_imports(&steps, &input);
     Ok(())
 }
@@ -79,40 +80,6 @@ pub fn check_supported(item: &Item) -> Result<(), String> {
         "`{}` is a {} item, and this version of cargo ndekoui adds theme items only",
         item.name, item.item_type
     ))
-}
-
-pub fn print_steps(steps: &[Step]) {
-    let mut widest = 0;
-    for step in steps {
-        widest = widest.max(step.target.len());
-    }
-    for step in steps {
-        let label = step.action.label();
-        println!("  {label:<7}  {:<widest$}  {}", step.target, step.item);
-    }
-}
-
-pub fn print_kept_note(steps: &[Step]) {
-    let keeps_one = steps.iter().any(|step| step.action == Action::Keep);
-    if keeps_one {
-        println!(
-            "keep: the project's file differs from the registry and may hold your changes. Pass --overwrite to replace it."
-        );
-    }
-}
-
-pub fn print_summary(steps: &[Step]) {
-    let written = steps.iter().filter(|step| step.action.writes()).count();
-    let same = steps
-        .iter()
-        .filter(|step| step.action == Action::Same)
-        .count();
-    let files = counted(written, "file", "files");
-    if same == 0 {
-        println!("{files} written.");
-    } else {
-        println!("{files} written, {same} already up to date.");
-    }
 }
 
 /// A theme file lands beside the project's Tailwind input, which imports it.

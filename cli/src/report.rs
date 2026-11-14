@@ -1,0 +1,78 @@
+//! What `add` and `init` print: the plan of each file and of the Tailwind
+//! input, then what was written.
+
+use crate::counted;
+use crate::install::{Action, Step};
+use crate::tailwind::{Input, Wiring};
+
+pub fn print_steps(steps: &[Step]) {
+    let mut widest = 0;
+    for step in steps {
+        widest = widest.max(step.target.len());
+    }
+    for step in steps {
+        let label = step.action.label();
+        println!("  {label:<7}  {:<widest$}  {}", step.target, step.item);
+    }
+}
+
+pub fn print_kept_note(steps: &[Step]) {
+    let keeps_one = steps.iter().any(|step| step.action == Action::Keep);
+    if keeps_one {
+        println!(
+            "keep: the project's file differs from the registry and may hold your changes. Pass --overwrite to replace it."
+        );
+    }
+}
+
+pub fn print_summary(steps: &[Step]) {
+    let written = steps.iter().filter(|step| step.action.writes()).count();
+    let same = steps
+        .iter()
+        .filter(|step| step.action == Action::Same)
+        .count();
+    let files = counted(written, "file", "files");
+    if same == 0 {
+        println!("{files} written.");
+    } else {
+        println!("{files} written, {same} already up to date.");
+    }
+}
+
+/// The lines the input gains, in the column of the files' actions.
+pub fn print_wiring(input: &Input, wiring: &Wiring) {
+    let target = &input.target;
+    let named_by = &input.named_by;
+    let has_lines = !wiring.added.is_empty();
+    if !has_lines {
+        println!("Tailwind input {target}, named by {named_by}: nothing to add.");
+        return;
+    }
+    if wiring.is_new {
+        println!("Tailwind input {target}, named by {named_by}, a new file:");
+    } else {
+        println!("Tailwind input {target}, named by {named_by}:");
+    }
+    for line in &wiring.added {
+        println!("  {:<7}  {line}", "add");
+    }
+}
+
+pub fn print_wiring_summary(input: &Input, wiring: &Wiring) {
+    let count = wiring.added.len();
+    if count == 0 {
+        return;
+    }
+    let lines = counted(count, "line", "lines");
+    let target = &input.target;
+    if wiring.is_new {
+        println!("{target} created, with {lines}.");
+    } else {
+        println!("{lines} added to {target}.");
+    }
+    if wiring.adds_dark_variant() {
+        println!(
+            "`dark:` classes now follow the `dark` class on <html>, as the theme's dark colours do. The starters set it from the system's light or dark setting."
+        );
+    }
+}
