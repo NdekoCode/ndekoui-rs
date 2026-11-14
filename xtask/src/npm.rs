@@ -36,15 +36,13 @@ pub struct Tarball {
 
 /// Finds a package in ndekoui's lockfile.
 pub fn locked(lock: &str, package: &'static str) -> Result<Locked, String> {
-    let key_prefix = format!("  '{package}@");
+    let quoted_prefix = format!("  '{package}@");
+    let plain_prefix = format!("  {package}@");
     let mut found: Option<Locked> = None;
     let mut lines = lock.lines();
 
     while let Some(line) = lines.next() {
-        let Some(key) = line.strip_prefix(&key_prefix) else {
-            continue;
-        };
-        let Some(version) = key.strip_suffix("':") else {
+        let Some(version) = version_in_key(line, &quoted_prefix, &plain_prefix) else {
             continue;
         };
         let next = lines.next().unwrap_or_default();
@@ -61,6 +59,16 @@ pub fn locked(lock: &str, package: &'static str) -> Result<Locked, String> {
         });
     }
     found.ok_or_else(|| format!("ndekoui's lockfile has no resolution for {package}"))
+}
+
+/// The version in the key of a package: `  '@scope/name@1.0.0':` when the
+/// name needs quotes, `  name@1.0.0:` otherwise.
+fn version_in_key<'a>(line: &'a str, quoted_prefix: &str, plain_prefix: &str) -> Option<&'a str> {
+    if let Some(key) = line.strip_prefix(quoted_prefix) {
+        return key.strip_suffix("':");
+    }
+    let key = line.strip_prefix(plain_prefix)?;
+    key.strip_suffix(':')
 }
 
 fn integrity_of(line: &str) -> Option<&str> {
