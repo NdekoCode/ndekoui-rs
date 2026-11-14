@@ -81,7 +81,10 @@ pub fn AnimatedSize(
             let span_class = span_class_of(&outer_class);
             let span_content_class = span_content_class_of(&inner_class);
             rsx! {
-                span { "data-slot": "animated-size", class: span_class, style,
+                span {
+                    "data-slot": "animated-size",
+                    class: span_class,
+                    style,
                     span {
                         class: span_content_class,
                         onresize: move |event| content.measure(event),

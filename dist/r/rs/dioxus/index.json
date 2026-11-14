@@ -304,7 +304,7 @@
           "path": "registry/dioxus/ui/animated_size.rs",
           "type": "registry:ui",
           "target": "src/components/ui/animated_size.rs",
-          "sha256": "93d001cc7a1fc936d67f8edd8f5ad0ca75487921b3d64c6f068ec567622968d5"
+          "sha256": "c8b90a95bb40e38f31683e36ce86b2f8cc9cf5d6a0676776782f258e19faa8c9"
         }
       ],
       "categories": [
