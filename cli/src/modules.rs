@@ -21,7 +21,12 @@ const RUST_EXTENSION: &str = "rs";
 const PUBLIC: &str = "pub ";
 const PRIVATE: &str = "";
 const MODULE_KEYWORD: &str = "mod ";
+const USE_KEYWORD: &str = "use ";
 const RESTRICTED_PUBLIC: &str = "pub(";
+const INNER_DOC: &str = "//!";
+const INNER_ATTRIBUTE: &str = "#![";
+const OUTER_ATTRIBUTE: &str = "#[";
+const LINE_COMMENT: &str = "//";
 const LINE_FEED: &str = "\n";
 
 /// Rust's keywords, strict and reserved, which no module can be named.
@@ -352,9 +357,10 @@ fn module_file(root: &Path, parent: &Parent, visibility: &str) -> Result<ModuleF
             ));
         }
         let line = format!("{visibility}{MODULE_KEYWORD}{name};");
-        insert_declaration(&mut lines, &line);
+        insert_declaration(&mut lines, &line, name);
         added.push(line);
     }
+    let added = in_file_order(&lines, &added);
     let mut content = lines.join(newline);
     let has_text = !lines.is_empty();
     let had_last_newline = text.ends_with(LINE_FEED);
@@ -371,6 +377,18 @@ fn module_file(root: &Path, parent: &Parent, visibility: &str) -> Result<ModuleF
         added,
         is_new,
     })
+}
+
+/// The added lines, in the order the file holds them.
+fn in_file_order(lines: &[String], added: &[String]) -> Vec<String> {
+    let mut ordered = Vec::new();
+    for line in lines {
+        let is_added = added.contains(line);
+        if is_added {
+            ordered.push(line.clone());
+        }
+    }
+    ordered
 }
 
 /// How the file declares the module, when it does, at its top level.
@@ -440,20 +458,145 @@ fn without_visibility(line: &str) -> &str {
     rest.trim_start()
 }
 
-/// Puts the line at the end of the file, after a blank line when the file
-/// ends with something else than a `mod` line.
-fn insert_declaration(lines: &mut Vec<String>, line: &str) {
-    let last = lines.last();
-    let follows_module = last.is_some_and(|text| is_file_module_line(text));
-    let follows_text = last.is_some_and(|text| !text.trim().is_empty());
-    let needs_gap = follows_text && !follows_module;
-    if needs_gap {
-        lines.push(String::new());
+/// Puts the line among the file's first `mod` lines, in alphabetical order
+/// when they keep it, or before its first `use` line, or after its opening
+/// comments and attributes.
+fn insert_declaration(lines: &mut Vec<String>, line: &str, name: &str) {
+    let group = first_module_group(lines);
+    if let Some((start, end)) = group {
+        let mut at = place_in_group(lines, start, end, name);
+        let opens_group = at == start;
+        if opens_group {
+            at = above_attributes(lines, start);
+        }
+        lines.insert(at, line.to_string());
+        return;
     }
-    lines.push(line.to_string());
+    let first_use = lines.iter().position(|line| is_use_line(line));
+    if let Some(index) = first_use {
+        let at = above_attributes(lines, index);
+        lines.insert(at, String::new());
+        lines.insert(at, line.to_string());
+        return;
+    }
+    let at = after_header(lines);
+    let is_at_end = at == lines.len();
+    if is_at_end {
+        let last = lines.last();
+        let follows_text = last.is_some_and(|text| !text.trim().is_empty());
+        if follows_text {
+            lines.push(String::new());
+        }
+        lines.push(line.to_string());
+        return;
+    }
+    lines.insert(at, String::new());
+    lines.insert(at, line.to_string());
+}
+
+/// The first and last index of the first run of `mod name;` lines that no
+/// attribute sits on: a run under `#[cfg(test)]` is no place for a module
+/// of the app.
+fn first_module_group(lines: &[String]) -> Option<(usize, usize)> {
+    let mut index = 0;
+    while index < lines.len() {
+        let opens_run = is_file_module_line(&lines[index]);
+        if !opens_run {
+            index += 1;
+            continue;
+        }
+        let start = index;
+        while index + 1 < lines.len() {
+            let next = &lines[index + 1];
+            let continues_run = is_file_module_line(next);
+            if !continues_run {
+                break;
+            }
+            index += 1;
+        }
+        let end = index;
+        let is_gated = has_attribute_above(lines, start);
+        if !is_gated {
+            return Some((start, end));
+        }
+        index += 1;
+    }
+    None
+}
+
+fn has_attribute_above(lines: &[String], index: usize) -> bool {
+    let is_first_line = index == 0;
+    if is_first_line {
+        return false;
+    }
+    let before = &lines[index - 1];
+    before.starts_with(OUTER_ATTRIBUTE)
 }
 
 fn is_file_module_line(line: &str) -> bool {
     let declared = declared_module(line);
     declared.is_some_and(|(_, kind)| kind == Declaration::File)
+}
+
+/// Before the first line of the group whose module comes later in the
+/// alphabet, when the group is in order, and after the group otherwise.
+fn place_in_group(lines: &[String], start: usize, end: usize, name: &str) -> usize {
+    let mut names = Vec::new();
+    for line in &lines[start..=end] {
+        let declared = declared_module(line);
+        let module = declared.map(|(module, _)| module);
+        names.push(module.unwrap_or_default());
+    }
+    let is_sorted = names.is_sorted();
+    if !is_sorted {
+        return end + 1;
+    }
+    let later = names.iter().position(|module| *module > name);
+    let Some(offset) = later else {
+        return end + 1;
+    };
+    start + offset
+}
+
+/// A `use` line at the top level, with or without `pub`.
+fn is_use_line(line: &str) -> bool {
+    let after_visibility = without_visibility(line);
+    after_visibility.starts_with(USE_KEYWORD)
+}
+
+/// The index above the attributes, doc comments and comments that sit right
+/// on top of a line, so that they stay with it.
+fn above_attributes(lines: &[String], index: usize) -> usize {
+    let mut at = index;
+    while at > 0 {
+        let before = &lines[at - 1];
+        let is_attribute = before.starts_with(OUTER_ATTRIBUTE);
+        let is_comment = before.starts_with(LINE_COMMENT);
+        let is_inner_doc = before.starts_with(INNER_DOC);
+        let belongs_above = is_attribute || is_comment;
+        let stays_with_line = belongs_above && !is_inner_doc;
+        if !stays_with_line {
+            break;
+        }
+        at -= 1;
+    }
+    at
+}
+
+/// The index after the file's inner doc comments and attributes, and the
+/// blank lines that follow them.
+fn after_header(lines: &[String]) -> usize {
+    let mut at = 0;
+    while at < lines.len() {
+        let line = &lines[at];
+        let is_inner_doc = line.starts_with(INNER_DOC);
+        let is_inner_attribute = line.starts_with(INNER_ATTRIBUTE);
+        let is_blank = line.trim().is_empty();
+        let is_header = is_inner_doc || is_inner_attribute || is_blank;
+        if !is_header {
+            break;
+        }
+        at += 1;
+    }
+    at
 }
