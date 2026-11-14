@@ -1,12 +1,15 @@
 //! The shared part of the motion module that the items import: the motion
-//! math of `ndekoui-core`, which gives springs, transitions and presences,
-//! the `Presence` part, which plays a presence on an element or on the rows
-//! of a keyed list, popped out of the flow or not, and the reduced motion
-//! preference, as ndekoui's `usePrefersReducedMotion` gives it.
+//! math of `ndekoui-core`, which gives springs, transitions, presences and
+//! the style of a box that follows its content, the `Presence` part, which
+//! plays a presence on an element or on the rows of a keyed list, popped
+//! out of the flow or not, the measure of an element's size as it changes,
+//! and the reduced motion preference, as ndekoui's
+//! `usePrefersReducedMotion` gives it.
 
 mod pop;
 mod presence;
 mod presence_list;
+mod size;
 
 use std::cell::OnceCell;
 
@@ -15,11 +18,12 @@ use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
 
 pub use ndekoui_core::motion::{
-    CssTiming, CubicBezier, Length, PresenceMode, PresenceMotion, Spring, SpringOptions,
-    SpringSample, Target, Transition,
+    CssTiming, CubicBezier, Length, MeasuredSize, PresenceMode, PresenceMotion, SizeAxis, Spring,
+    SpringOptions, SpringSample, Target, Transition, size_style,
 };
 pub use presence::{Presence, PresenceNode, PresenceRow, use_presence, use_row_presence};
 pub use presence_list::{PresenceItem, PresenceList, use_presence_list, use_swap};
+pub use size::{MeasuredElement, MeasuredNode, use_measured_size};
 
 /// The system's reduced motion setting, as a media query.
 const REDUCED_MOTION_QUERY: &str = "(prefers-reduced-motion: reduce)";
