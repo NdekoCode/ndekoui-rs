@@ -33,6 +33,22 @@
         "debug build": { "result": "passed", "date": "2026-11-19" },
         "server sends the page": { "result": "passed", "date": "2026-11-19" }
       }
+    },
+    "leptos-tauri": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-19" },
+        "debug build": { "result": "passed", "date": "2026-11-19" },
+        "app bundle": { "result": "passed", "date": "2026-11-19" }
+      }
+    },
+    "dioxus": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-19" },
+        "debug build": { "result": "passed", "date": "2026-11-19" },
+        "dx build": { "result": "not run", "date": "2026-11-19" }
+      }
     }
   },
   "items": {}
