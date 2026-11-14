@@ -1,8 +1,9 @@
 //! Reads the small part of TypeScript that tailwind-merge's default config
-//! is written in: imports, `const` bindings, arrow functions without
-//! parameters, calls, spreads, `as const`, `satisfies`, and literals of
-//! strings, numbers, arrays and objects. Anything else stops the task, so a
-//! new construct in a later version is reported instead of misread.
+//! and ndekoui's `cn` are written in: imports, `const` bindings, arrow
+//! functions without parameters, calls, spreads, `as const`, `satisfies`,
+//! and literals of strings, numbers, arrays and objects. Anything else stops
+//! the task, so a new construct in a later version is reported instead of
+//! misread.
 
 /// An expression of that subset.
 pub enum Expr {
@@ -90,6 +91,31 @@ pub fn parse_function_module(text: &str) -> Result<FunctionModule, String> {
         bindings,
         returned,
     })
+}
+
+/// The only argument of the first call to `callee` in `text`.
+pub fn only_argument(text: &str, callee: &str) -> Result<Expr, String> {
+    let opening = format!("{callee}(");
+    let mut search_from = 0;
+    loop {
+        let found = text[search_from..].find(&opening);
+        let Some(offset) = found else {
+            return Err(format!("No call to {callee} was found"));
+        };
+        let start = search_from + offset;
+        let before = text[..start].chars().next_back();
+        let is_inside_name = before.is_some_and(is_name_character);
+        if is_inside_name {
+            search_from = start + opening.len();
+            continue;
+        }
+        let after_opening = start + opening.len();
+        let mut parser = Parser::new(text, after_opening);
+        let argument = parser.expression()?;
+        parser.eat_symbol(",")?;
+        parser.expect_symbol(")")?;
+        return Ok(argument);
+    }
 }
 
 fn is_name_start(character: char) -> bool {
