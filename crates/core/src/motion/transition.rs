@@ -77,6 +77,15 @@ impl Transition {
             Self::Spring(options) => spring_timing(options),
         }
     }
+
+    /// How long CSS plays the transition, in milliseconds.
+    pub fn milliseconds(&self) -> f64 {
+        match self {
+            Self::Instant => 0.0,
+            Self::Tween { duration, .. } => duration * MILLISECONDS_PER_SECOND,
+            Self::Spring(options) => spring_milliseconds(options),
+        }
+    }
 }
 
 /// What CSS needs to play a transition, as `transition-duration` and
@@ -137,6 +146,11 @@ fn easing_spring(options: &SpringOptions) -> Spring {
 fn css_duration(spring: &Spring) -> f64 {
     let settle_time = spring.settle_time();
     settle_time.unwrap_or(MAX_SETTLE_TIME)
+}
+
+fn spring_milliseconds(options: &SpringOptions) -> f64 {
+    let spring = easing_spring(options);
+    css_duration(&spring)
 }
 
 /// CSS's `linear()` through the spring's progress, one point every 10 ms of
