@@ -36,6 +36,12 @@ Stable Rust only: no nightly toolchain and no nightly-only syntax. Each upgrade 
 
 Leptos 0.8.23 (no default features) and Dioxus 0.7.10 (the `lib` feature) were compiled together with one component each, for the host and for `wasm32-unknown-unknown`, on Rust 1.100.0.
 
+## Build tools
+
+- `dx`, `trunk`, `cargo-leptos` and `cargo-tauri` are installed once per machine, at the versions above. `dx`, `trunk` and `cargo-tauri` have prebuilt releases on GitHub. `cargo-leptos` 0.3.12 has none, so it installs with `cargo install --locked cargo-leptos --version 0.3.12`.
+- `tailwindcss` 4.3.4 and `wasm-bindgen` 0.2.130 must match the project: Tailwind matches ndekoui's lock, and the `wasm-bindgen` command matches the `wasm-bindgen` crate in `Cargo.lock`. Both sit in one folder that the builds put first on `PATH`. When `Cargo.lock` moves to another wasm-bindgen, the command moves with it.
+- `dx` runs with `NO_DOWNLOADS=1`, so it uses the tools on `PATH` instead of downloading its own.
+
 ## Layout
 
 ```text
