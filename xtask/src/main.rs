@@ -2,6 +2,7 @@
 
 mod sync_theme;
 mod upstream;
+mod workspace;
 
 use std::env;
 use std::process::ExitCode;

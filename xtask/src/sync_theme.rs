@@ -16,6 +16,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Map, Value};
 
 use crate::upstream::Upstream;
+use crate::workspace::{self, is_unchanged};
 
 const STYLESHEET: &str = "registry/ndeko/styles/ndeko.css";
 const REGISTRY: &str = "registry.json";
@@ -35,14 +36,8 @@ struct Settings {
 
 impl Settings {
     fn parse(options: &[String]) -> Result<Self, String> {
-        let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let workspace = manifest_dir
-            .parent()
-            .ok_or("The xtask folder has no parent")?;
-        let business = workspace
-            .parent()
-            .ok_or("The workspace folder has no parent")?;
-        let mut ndekoui = business.join("ndekoui");
+        let workspace = workspace::root()?;
+        let mut ndekoui = workspace::default_ndekoui(&workspace)?;
         let mut check = false;
 
         let mut remaining = options.iter();
@@ -58,7 +53,7 @@ impl Settings {
         }
 
         Ok(Self {
-            workspace: workspace.to_path_buf(),
+            workspace,
             ndekoui,
             check,
         })
@@ -218,11 +213,6 @@ fn is_token_name(name: &str) -> bool {
     let has_characters = !name.is_empty();
     let is_clean = name.chars().all(is_token_character);
     has_characters && is_clean
-}
-
-fn is_unchanged(path: &Path, content: &[u8]) -> bool {
-    let current = fs::read(path).ok();
-    current.as_deref() == Some(content)
 }
 
 /// The names of the `.css` files in the target that ndekoui's theme no longer has.
