@@ -108,7 +108,7 @@ fn anchor(stage_ref: NodeRef<Div>, content_ref: NodeRef<Div>, top_offset: RwSign
 
 #[component]
 pub fn PreviewStage(
-    #[prop(optional)] class: &'static str,
+    #[prop(optional, into)] class: String,
     /// A stage whose height follows the window centres again when the window
     /// changes its height.
     #[prop(optional)]
@@ -184,7 +184,7 @@ pub fn PreviewStage(
     let stage_class = move || {
         let is_anchored = top_offset.get().is_some();
         let alignment = stage_alignment_of(is_anchored);
-        cn(&[STAGE, alignment, class])
+        cn(&[STAGE, alignment, &class])
     };
     let margin_top = move || margin_top_of(top_offset.get());
     view! {

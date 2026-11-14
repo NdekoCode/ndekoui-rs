@@ -1,8 +1,13 @@
-//! The primitives of the catalogue, each with the demo that shows it and the
-//! room its preview takes, as `app/kit/kit-catalog.ts` lists them in ndekoui,
-//! and the addresses of their pages, as `app/kit/kit-paths.ts` gives them.
+//! The primitives of the catalogue in their groups, each with the demo that
+//! shows it and the room its preview takes, as `app/kit/kit-groups.ts` and
+//! `app/kit/kit-catalog.ts` list them in ndekoui, and the addresses of their
+//! pages, as `app/kit/kit-paths.ts` gives them. A group joins the list with
+//! its first ported primitive.
 
 mod actions_demos;
+mod kit_group;
+mod kit_item;
+pub mod page;
 
 use leptos::prelude::*;
 
@@ -29,11 +34,28 @@ pub struct KitUnit {
     pub demo: fn() -> AnyView,
 }
 
-/// The primitives that have a demo, in catalogue order.
-const KIT_UNITS: &[KitUnit] = &[KitUnit {
-    name: "button",
-    width: PreviewWidth::Full,
-    demo: button_demo,
+/// A group of primitives, with a section of its own on the catalogue page.
+pub struct KitGroup {
+    /// Names the section, such as `actions`.
+    pub id: &'static str,
+    /// The section's heading.
+    pub title: &'static str,
+    /// The line under the heading.
+    pub description: &'static str,
+    /// Its primitives, in catalogue order.
+    pub units: &'static [KitUnit],
+}
+
+/// The groups that have a ported primitive, in catalogue order.
+const KIT_GROUPS: &[KitGroup] = &[KitGroup {
+    id: "actions",
+    title: "Actions",
+    description: "Buttons, toggles and the menus they open.",
+    units: &[KitUnit {
+        name: "button",
+        width: PreviewWidth::Full,
+        demo: button_demo,
+    }],
 }];
 
 fn button_demo() -> AnyView {
@@ -42,7 +64,13 @@ fn button_demo() -> AnyView {
 
 /// The primitive called `name`, when the catalogue has a demo for it.
 pub fn kit_unit_of(name: &str) -> Option<&'static KitUnit> {
-    KIT_UNITS.iter().find(|unit| unit.name == name)
+    for group in KIT_GROUPS {
+        let unit = group.units.iter().find(|unit| unit.name == name);
+        if unit.is_some() {
+            return unit;
+        }
+    }
+    None
 }
 
 /// Where the link back from a primitive's page points: its tile in the

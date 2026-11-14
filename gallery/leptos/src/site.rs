@@ -10,3 +10,4 @@ pub mod site_shell;
 pub mod theme;
 pub mod theme_toggle;
 mod theme_transition;
+pub mod tile_header;
