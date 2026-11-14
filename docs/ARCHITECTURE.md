@@ -60,7 +60,7 @@ xtask/             sync-theme, sync-icons, build-registry, parity checks
 parity.json        one row per item
 ```
 
-A folder joins the workspace with its first real content. Today `crates/core`, `crates/leptos`, `crates/dioxus`, `xtask`, `registry/theme`, `dist/r/rs` and the four starters exist. `cargo xtask <task>` runs a task of `xtask`.
+A folder joins the workspace with its first real content. Today `crates/core`, `crates/leptos`, `crates/dioxus`, `cli`, `xtask`, `registry/theme`, `dist/r/rs` and the four starters exist. `cargo xtask <task>` runs a task of `xtask`.
 
 The crates are dependencies of the projects that install items, the way Base UI is a dependency of ndekoui's React files. The registry files are copied into those projects, the way shadcn copies a component. Every crate inherits `publish = false`: nothing goes to crates.io until the maintainer asks for it. Until then, an installed item reaches the crates through git, pinned to a tag of this repository.
 
@@ -145,6 +145,16 @@ The command is `cargo ndekoui` (crate `cargo-ndekoui`), so it never clashes with
 - `add` refuses any target path that leaves the project, and checks each file against the SHA-256 the registry gives.
 - Registry files use `crate::` paths that match the layout `init` creates. When a project keeps its components elsewhere, `add` rewrites those paths: the Rust form of shadcn's aliases.
 
+Today `cli/` holds `add` and `list`, which read a registry folder given with `--registry` (`dist/r/rs` in this repository). The public address, `init`, the other subcommands and the `Cargo.toml` merge are not written yet.
+
+- The project is the nearest `Cargo.toml` from the current folder up, or the one `--manifest-path` names. Its flavour is the framework its `[dependencies]` name, `leptos` or `dioxus`, under its own name or renamed with `package`. `--flavour` settles a manifest that names neither framework or both, and is refused when the manifest names the other one. Outside a project, `list` takes `--flavour`.
+- `add` takes each item, then the items it needs, each once and after the items it needs. An item names the items it needs by their public address (`https://ui.ndekocode.dev/r/rs/<flavour>/<name>.json`), which must be of the same flavour, and a registry folder serves them from its own flavour folder.
+- Before it writes anything, `add` checks every file. The target is a relative path of plain names, none of them hidden, so no `..`, no root and no `.git`. Each link on the way leads to a place inside the project. The content matches its SHA-256. No two items write different content to one target. When a check fails, the command stops and writes nothing.
+- Each file then gets one action: `create` when the project has no file there, `same` when the file already holds the registry's content, `keep` when it differs, since it may hold the user's changes, and `replace` instead of `keep` with `--overwrite`. `--dry-run` prints the plan and writes nothing.
+- A theme file lands beside the Tailwind input, so `add` prints the `@import` line of each new theme file, in the order the input needs.
+- This version adds theme items only: code items also need their `mod` lines and crate dependencies.
+- From this repository: `cargo run -p cargo-ndekoui -- add theme-ocean --registry dist/r/rs --manifest-path <project>/Cargo.toml`. With its binary on `PATH`, for example after `cargo install --path cli`, Cargo runs it as `cargo ndekoui`.
+
 ## Registry
 
 - `cargo xtask build-registry` writes the registry into `dist/r/rs/<flavour>/`, for `leptos` and `dioxus`: one `<name>.json` per item and an `index.json`. The files are committed, in a commit of their own (`chore(registry): rebuild`). With `--check`, the task writes nothing and fails when a file differs or no longer belongs.
@@ -193,7 +203,7 @@ The command is `cargo ndekoui` (crate `cargo-ndekoui`), so it never clashes with
 
 An item is finished only when every check passes, and `parity.json` records each one:
 
-- **lint**: `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings` for the host, and `cargo clippy --workspace --exclude xtask --target wasm32-unknown-unknown -- -D warnings`, since `xtask` only runs on the developer's machine;
+- **lint**: `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings` for the host, and `cargo clippy --workspace --exclude xtask --exclude cargo-ndekoui --target wasm32-unknown-unknown -- -D warnings`, since `xtask` and `cargo-ndekoui` only run on the developer's machine;
 - **unit tests**: `crates/core` has a test for every state machine and keyboard map;
 - **builds**: both galleries; each Dioxus item also for desktop with `dx build`; the Leptos Tauri starter once per phase;
 - **side by side**: the React full page on ui.ndekocode.dev and the Rust full page of each flavour, at 1440px and 375px, light and dark, at rest and with every layer open; any visible difference is a defect, except font rendering by another engine;
@@ -212,6 +222,7 @@ An item is finished only when every check passes, and `parity.json` records each
 - `icons`: the ndekoui commit and the Hugeicons version the icons were generated from, and one check: `same as ndekoui` (each icon of each flavour compared with ndekoui's React icon as React renders it, with another tool than the task that wrote it);
 - `starters`: for each starter, the ndekoui commit its theme copy comes from, and its checks: `lint` (format, and clippy for each target and feature it builds), `debug build` (its build tool in debug; Cargo's own builds for Dioxus), and where they apply `server sends the page` (the server's HTML, stylesheet and browser code fetched without a browser), `app bundle` (`cargo tauri build --debug`) and `dx build` (dx's web and desktop builds);
 - `registry`: the checks of the registry build: `lint`, and `matches the architecture` (every file of `dist/r/rs` read with other tools than the task: the fields and their order, ndekoui's values, each file's content, SHA-256 and target, each index entry against its item, and no extra file);
+- `cli`: the checks of `cargo ndekoui`: `lint`, `debug build`, `adds the theme to each starter` (in a copy of each starter, the theme is found up to date; in a copy of each flavour, a preset is created, and Tailwind 4.3.4 compiles the Leptos input that imports it; a changed file is kept, `--overwrite` replaces it, and `--dry-run` writes nothing) and `refuses each planted mistake` (each in its own copy, with nothing written: a target outside the project, absolute or hidden, a link out of the project or to nowhere, a wrong SHA-256, an item or a needed item of another flavour or another registry, two items writing one target, a renamed item, a code item);
 - `items`: one row per registry name, with the ndekoui commit the port read (`commit`), the state of each flavour (`leptos` and `dioxus`: `done`, `gap` or `todo`), and `checks`, which gives each check above `passed`, `failed`, `not run` or `n/a`, with the date of the run.
 
 ## Free, under MIT
