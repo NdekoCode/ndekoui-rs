@@ -23,12 +23,16 @@ web-sys = { workspace = true, features = [
   "EventTarget",
   "HtmlElement",
   "HtmlHeadElement",
+  "Location",
   "MediaQueryList",
   "Node",
   "Storage",
   "StorageEvent",
   "Window",
 ] }
+
+[build-dependencies]
+serde_json.workspace = true
 
 [lints]
 workspace = true
