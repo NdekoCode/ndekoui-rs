@@ -22,10 +22,22 @@ use super::{
 const MANIFEST: &str = "items.toml";
 const CRATES_KEY: &str = "crates";
 const FILES_KEY: &str = "files";
-const UPSTREAM_UI_FOLDER: &str = "registry/ndeko/ui/";
-const UI_TYPE: &str = "registry:ui";
-const UI_FOLDER: &str = "ui";
-const UI_TARGET_FOLDER: &str = "src/components/ui";
+/// The places of the kinds of files the items have so far. The other kinds
+/// get theirs with their first items.
+static PLACES: [Place; 2] = [
+    Place {
+        file_type: "registry:ui",
+        upstream_folder: "registry/ndeko/ui/",
+        folder: "ui",
+        target_folder: "src/components/ui",
+    },
+    Place {
+        file_type: "registry:lib",
+        upstream_folder: "registry/ndeko/lib/",
+        folder: "lib",
+        target_folder: "src/components/lib",
+    },
+];
 const GAP: &str = "gap";
 const STATES: [&str; 3] = ["todo", "done", GAP];
 
@@ -39,6 +51,16 @@ pub(super) struct Inputs<'a> {
     pub(super) workspace: &'a Path,
     pub(super) parity: &'a Value,
     pub(super) crates: &'a WorkspaceCrates,
+}
+
+/// Where the files of one kind sit: in ndekoui, in this repository under
+/// `registry/<flavour>/`, and in a project.
+struct Place {
+    /// The kind, as ndekoui's `registry.json` names it.
+    file_type: &'static str,
+    upstream_folder: &'static str,
+    folder: &'static str,
+    target_folder: &'static str,
 }
 
 /// An entry of a flavour's `items.toml`.
@@ -342,7 +364,9 @@ fn files(
 
 /// The Rust file of one of ndekoui's files: `registry/ndeko/ui/alert-dialog.tsx`
 /// is `registry/<flavour>/ui/alert_dialog.rs`, installed at
-/// `src/components/ui/alert_dialog.rs`.
+/// `src/components/ui/alert_dialog.rs`, and `registry/ndeko/lib/recipes.ts`
+/// is `registry/<flavour>/lib/recipes.rs`, installed at
+/// `src/components/lib/recipes.rs`.
 fn mirrored_file(
     workspace: &Path,
     flavour: Flavour,
@@ -357,10 +381,12 @@ fn mirrored_file(
         .get("type")
         .and_then(Value::as_str)
         .ok_or_else(|| format!("{upstream_path} has no type in ndekoui's registry.json"))?;
-    let module = ui_module(upstream_path, file_type)?;
+    let (place, module) = place_of(upstream_path, file_type)?;
     let flavour_name = flavour.name();
-    let path = format!("registry/{flavour_name}/{UI_FOLDER}/{module}.rs");
-    let target = format!("{UI_TARGET_FOLDER}/{module}.rs");
+    let folder = place.folder;
+    let target_folder = place.target_folder;
+    let path = format!("registry/{flavour_name}/{folder}/{module}.rs");
+    let target = format!("{target_folder}/{module}.rs");
     let full_path = workspace.join(&path);
     let bytes = fs::read(&full_path).map_err(|error| format!("`{owner}` needs {path}: {error}"))?;
     let sha256 = sha256_hex(&bytes);
@@ -375,20 +401,35 @@ fn mirrored_file(
     })
 }
 
-/// The module name of one of ndekoui's `registry:ui` files: its name in
-/// snake_case. The other kinds of files get their places with their first
-/// items.
-fn ui_module(upstream_path: &str, file_type: &str) -> Result<String, String> {
-    let is_ui = file_type == UI_TYPE;
-    let file_name = upstream_path.strip_prefix(UPSTREAM_UI_FOLDER);
+/// The place of one of ndekoui's files, by its kind, and its module name:
+/// its file name in snake_case.
+fn place_of(upstream_path: &str, file_type: &str) -> Result<(&'static Place, String), String> {
+    let place = PLACES.iter().find(|place| place.file_type == file_type);
+    let file_name = place.and_then(|place| upstream_path.strip_prefix(place.upstream_folder));
     let stem = file_name.and_then(script_stem);
     let module = stem.and_then(module_name);
-    match module {
-        Some(module) if is_ui => Ok(module),
-        _ => Err(format!(
-            "{upstream_path} ({file_type}) has no place in the Rust registry yet: build-registry places the {UI_TYPE} files of {UPSTREAM_UI_FOLDER} so far"
-        )),
+    match (place, module) {
+        (Some(place), Some(module)) => Ok((place, module)),
+        _ => {
+            let placed = placed_kinds();
+            Err(format!(
+                "{upstream_path} ({file_type}) has no place in the Rust registry yet: build-registry places {placed} so far"
+            ))
+        }
     }
+}
+
+/// The kinds of files build-registry places, in words: "the registry:ui
+/// files of registry/ndeko/ui/ and ...".
+fn placed_kinds() -> String {
+    let mut kinds = Vec::new();
+    for place in &PLACES {
+        let file_type = place.file_type;
+        let upstream_folder = place.upstream_folder;
+        let kind = format!("the {file_type} files of {upstream_folder}");
+        kinds.push(kind);
+    }
+    kinds.join(" and ")
 }
 
 /// `button` for `button.tsx` or `button.ts`.

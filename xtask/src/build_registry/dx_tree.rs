@@ -32,9 +32,9 @@ const MANIFEST: &str = "component.json";
 const MODULE_FILE: &str = "mod.rs";
 /// Where dx puts the components of a project, unless told otherwise.
 const COMPONENTS_FOLDER: &str = "src/components";
-/// How an item reaches another where `cargo ndekoui add` installs it, and
-/// where dx does.
-const REGISTRY_ITEM_PATH: &str = "crate::components::ui::";
+/// How an item reaches another where `cargo ndekoui add` installs it, by
+/// the kind of its file, and where dx does, whatever the kind.
+const REGISTRY_ITEM_PATHS: [&str; 2] = ["crate::components::ui::", "crate::components::lib::"];
 const DX_ITEM_PATH: &str = "crate::components::";
 /// The repository of the crates and of this tree.
 const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
@@ -259,7 +259,7 @@ fn folder_files(item: &Item, module: &str) -> Result<Vec<(String, String)>, Stri
     };
     let is_theme = item.info.item_type == THEME_TYPE;
     if !is_theme {
-        let code = file.content.replace(REGISTRY_ITEM_PATH, DX_ITEM_PATH);
+        let code = dx_paths(&file.content);
         return Ok(vec![(MODULE_FILE.to_string(), code)]);
     }
     let path = Path::new(&file.path);
@@ -271,6 +271,15 @@ fn folder_files(item: &Item, module: &str) -> Result<Vec<(String, String)>, Stri
         (MODULE_FILE.to_string(), module_doc),
         (stylesheet.to_string(), file.content.clone()),
     ])
+}
+
+/// The code with its paths to other items as dx installs them.
+fn dx_paths(content: &str) -> String {
+    let mut code = content.to_string();
+    for registry_path in REGISTRY_ITEM_PATHS {
+        code = code.replace(registry_path, DX_ITEM_PATH);
+    }
+    code
 }
 
 /// `@import "./src/components/theme/ndeko.css";`
