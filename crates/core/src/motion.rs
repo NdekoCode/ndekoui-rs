@@ -6,6 +6,8 @@ mod presence;
 mod spring;
 mod transition;
 
-pub use presence::{Length, PresenceMotion, Target};
+pub use presence::{
+    Length, PresenceMotion, PresencePhase, PresenceReading, PresenceState, PresenceStep, Target,
+};
 pub use spring::{Spring, SpringOptions, SpringSample};
 pub use transition::{CssTiming, CubicBezier, Transition};

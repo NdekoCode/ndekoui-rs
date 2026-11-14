@@ -1,9 +1,24 @@
 //! Presences as data: how an element looks as it appears, once it is in and
 //! as it leaves, with how it moves between those looks, as motion's
 //! `initial`, `animate`, `exit` and `transition` props give them inside
-//! `AnimatePresence`. The `Presence` part of each flavour plays them.
+//! `AnimatePresence initial={false}`. `PresenceState` walks an element
+//! through its presence, and `PresenceMotion::style` gives its inline style
+//! at each step. `use_presence`, in each flavour, plays them on the page.
 
-use super::transition::Transition;
+use super::transition::{CssTiming, Transition, js_number};
+
+/// The properties a look sets, as CSS names them.
+const HEIGHT: &str = "height";
+const OPACITY: &str = "opacity";
+const TRANSFORM: &str = "transform";
+/// The height the content gives an element.
+const AUTO: &str = "auto";
+/// A look without an offset, as motion writes `y: 0`.
+const NO_TRANSFORM: &str = "none";
+/// What separates the declarations of an inline style.
+const DECLARATION_SEPARATOR: &str = ";";
+/// What separates the entries of one `transition`.
+const ENTRY_SEPARATOR: &str = ", ";
 
 /// A length motion animates: pixels, or the size the content gives.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -45,4 +60,337 @@ pub struct PresenceMotion {
     pub transition: Transition,
     /// How it moves out: the transition its exit look carries.
     pub exit_transition: Transition,
+}
+
+impl PresenceMotion {
+    /// Whether one of its looks sets the height. The element then measures
+    /// it, since CSS cannot move a height to or from `auto`.
+    pub fn moves_height(&self) -> bool {
+        let enters_with_height = self.initial.height.is_some();
+        let rests_with_height = self.animate.height.is_some();
+        let leaves_with_height = self.exit.height.is_some();
+        enters_with_height || rests_with_height || leaves_with_height
+    }
+
+    /// The element's inline style in `state`: its look, then the transition
+    /// that moves it there. A look reads as motion's server render writes
+    /// it, such as `height:auto;opacity:1`.
+    pub fn style(&self, state: &PresenceState) -> String {
+        let content_height = state.content_height;
+        match state.phase {
+            PresencePhase::Absent => String::new(),
+            PresencePhase::Appearing => still_style(&self.initial, None),
+            PresencePhase::Entering => {
+                moving_style(&self.animate, content_height, &self.transition)
+            }
+            PresencePhase::Present => still_style(&self.animate, None),
+            PresencePhase::Holding => still_style(&self.animate, content_height),
+            PresencePhase::Returning | PresencePhase::Leaving => {
+                moving_style(&self.exit, content_height, &self.exit_transition)
+            }
+        }
+    }
+}
+
+/// Where an element stands in its presence.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PresencePhase {
+    /// Out of the page.
+    Absent,
+    /// In the page at its `initial` look, until the browser has computed
+    /// that look, so the move to `animate` starts from it.
+    Appearing,
+    /// Moving to its `animate` look.
+    Entering,
+    /// At its `animate` look, at rest.
+    Present,
+    /// At its `animate` look with its height in pixels, just before it
+    /// leaves: a height moves away from `auto` only from a length.
+    Holding,
+    /// Shown again while it was leaving: it measures its content, then
+    /// enters from where it stands.
+    Returning,
+    /// Moving to its `exit` look, still in the page until the move ends.
+    Leaving,
+}
+
+/// What a flavour does next for an element.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum PresenceStep {
+    /// Nothing until the element is shown or hidden.
+    Rest,
+    /// Read the element as the page draws it now, then give the reading to
+    /// `PresenceState::measured`. Reading makes the browser compute the look
+    /// the element has, so its next look moves from it.
+    Read(PresenceReading),
+    /// Wait this many milliseconds for the transition to end, then call
+    /// `PresenceState::settled`.
+    Wait(f64),
+}
+
+/// What a flavour reads on the element, in pixels.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PresenceReading {
+    /// The height of its content, `scrollHeight`: the height `auto` gives
+    /// an element that draws no border.
+    ContentHeight,
+    /// The height it takes on the page, from `getBoundingClientRect()`.
+    Height,
+}
+
+/// Where an element stands in its presence, with the height it measured
+/// for a look that sets `height: auto`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PresenceState {
+    pub phase: PresencePhase,
+    /// In pixels: the height of its content while it enters, or the height
+    /// it holds before it leaves.
+    pub content_height: Option<f64>,
+}
+
+impl PresenceState {
+    /// The state on the first render: in, at its `animate` look, when it is
+    /// shown, since items present on mount do not animate, and out
+    /// otherwise.
+    pub const fn first(is_shown: bool) -> Self {
+        if is_shown {
+            return Self::at(PresencePhase::Present);
+        }
+        Self::at(PresencePhase::Absent)
+    }
+
+    /// Whether the element is in the page: from the moment it is shown
+    /// until it has left.
+    pub fn is_mounted(&self) -> bool {
+        self.phase != PresencePhase::Absent
+    }
+
+    /// The state once the element is shown or hidden.
+    pub fn toggled(self, is_shown: bool, motion: &PresenceMotion) -> Self {
+        if is_shown {
+            return self.shown();
+        }
+        self.hidden(motion)
+    }
+
+    /// The state once the element is shown.
+    pub fn shown(self) -> Self {
+        match self.phase {
+            PresencePhase::Absent => Self::at(PresencePhase::Appearing),
+            PresencePhase::Holding => Self::at(PresencePhase::Present),
+            PresencePhase::Leaving => self.with_phase(PresencePhase::Returning),
+            _ => self,
+        }
+    }
+
+    /// The state once the element is hidden. An element at rest whose look
+    /// sets the height first holds the height it takes.
+    pub fn hidden(self, motion: &PresenceMotion) -> Self {
+        match self.phase {
+            PresencePhase::Appearing => Self::at(PresencePhase::Absent),
+            PresencePhase::Entering | PresencePhase::Returning => {
+                self.with_phase(PresencePhase::Leaving)
+            }
+            PresencePhase::Present => leaving_from_rest(motion),
+            _ => self,
+        }
+    }
+
+    /// The state once the reading the step asked for is taken, in pixels.
+    pub fn measured(self, reading: f64) -> Self {
+        match self.phase {
+            PresencePhase::Appearing | PresencePhase::Returning => {
+                Self::measured_at(PresencePhase::Entering, reading)
+            }
+            PresencePhase::Holding => self.held(reading),
+            _ => self,
+        }
+    }
+
+    /// The state once the running transition has ended.
+    pub fn settled(self) -> Self {
+        match self.phase {
+            PresencePhase::Entering => Self::at(PresencePhase::Present),
+            PresencePhase::Leaving => Self::at(PresencePhase::Absent),
+            _ => self,
+        }
+    }
+
+    /// What the flavour does next.
+    pub fn step(&self, motion: &PresenceMotion) -> PresenceStep {
+        match self.phase {
+            PresencePhase::Appearing | PresencePhase::Returning => {
+                PresenceStep::Read(PresenceReading::ContentHeight)
+            }
+            PresencePhase::Holding => PresenceStep::Read(PresenceReading::Height),
+            PresencePhase::Entering => wait_for(&motion.transition),
+            PresencePhase::Leaving => wait_for(&motion.exit_transition),
+            PresencePhase::Absent | PresencePhase::Present => PresenceStep::Rest,
+        }
+    }
+
+    const fn at(phase: PresencePhase) -> Self {
+        Self {
+            phase,
+            content_height: None,
+        }
+    }
+
+    const fn measured_at(phase: PresencePhase, height: f64) -> Self {
+        Self {
+            phase,
+            content_height: Some(height),
+        }
+    }
+
+    const fn with_phase(self, phase: PresencePhase) -> Self {
+        Self { phase, ..self }
+    }
+
+    /// A holding element first takes the height it reads, then leaves once
+    /// the page draws that height.
+    fn held(self, height: f64) -> Self {
+        let holds_a_height = self.content_height.is_some();
+        if holds_a_height {
+            return self.with_phase(PresencePhase::Leaving);
+        }
+        Self::measured_at(PresencePhase::Holding, height)
+    }
+}
+
+fn leaving_from_rest(motion: &PresenceMotion) -> PresenceState {
+    let moves_height = motion.moves_height();
+    if moves_height {
+        return PresenceState::at(PresencePhase::Holding);
+    }
+    PresenceState::at(PresencePhase::Leaving)
+}
+
+fn wait_for(transition: &Transition) -> PresenceStep {
+    let milliseconds = transition.milliseconds();
+    PresenceStep::Wait(milliseconds)
+}
+
+/// One property of a look, as CSS writes it.
+struct Declaration {
+    property: &'static str,
+    value: String,
+}
+
+/// A look as an inline style.
+fn still_style(target: &Target, content_height: Option<f64>) -> String {
+    let declarations = declarations_of(target, content_height);
+    let mut parts = Vec::new();
+    for declaration in &declarations {
+        let property = declaration.property;
+        let value = &declaration.value;
+        let part = format!("{property}:{value}");
+        parts.push(part);
+    }
+    parts.join(DECLARATION_SEPARATOR)
+}
+
+/// A look as an inline style, with the transition that moves each property
+/// it sets.
+fn moving_style(target: &Target, content_height: Option<f64>, transition: &Transition) -> String {
+    let look = still_style(target, content_height);
+    let properties = properties_of(target);
+    let is_empty = properties.is_empty();
+    if is_empty {
+        return look;
+    }
+    let transitions = transition_declarations(&properties, transition);
+    let mut parts = vec![look];
+    parts.extend(transitions);
+    parts.join(DECLARATION_SEPARATOR)
+}
+
+/// The properties a look sets, in the order motion writes them: the others
+/// first, the transform last.
+fn declarations_of(target: &Target, content_height: Option<f64>) -> Vec<Declaration> {
+    let mut declarations = Vec::new();
+    if let Some(height) = target.height {
+        let value = height_value(height, content_height);
+        let declaration = Declaration {
+            property: HEIGHT,
+            value,
+        };
+        declarations.push(declaration);
+    }
+    if let Some(opacity) = target.opacity {
+        let value = js_number(opacity);
+        let declaration = Declaration {
+            property: OPACITY,
+            value,
+        };
+        declarations.push(declaration);
+    }
+    if let Some(y) = target.y {
+        let value = transform_value(y);
+        let declaration = Declaration {
+            property: TRANSFORM,
+            value,
+        };
+        declarations.push(declaration);
+    }
+    declarations
+}
+
+fn properties_of(target: &Target) -> Vec<&'static str> {
+    let declarations = declarations_of(target, None);
+    let mut properties = Vec::new();
+    for declaration in &declarations {
+        properties.push(declaration.property);
+    }
+    properties
+}
+
+/// `transition` for `properties`. A spring first gives its fallback, which
+/// an engine that reads `linear()` replaces with the next declaration.
+fn transition_declarations(properties: &[&str], transition: &Transition) -> Vec<String> {
+    let mut declarations = Vec::new();
+    let fallback = transition.css_fallback_timing();
+    if let Some(timing) = fallback {
+        let declaration = transition_declaration(properties, &timing);
+        declarations.push(declaration);
+    }
+    let timing = transition.css_timing();
+    let declaration = transition_declaration(properties, &timing);
+    declarations.push(declaration);
+    declarations
+}
+
+fn transition_declaration(properties: &[&str], timing: &CssTiming) -> String {
+    let mut entries = Vec::new();
+    for property in properties {
+        let entry = timing.transition(property);
+        entries.push(entry);
+    }
+    let joined = entries.join(ENTRY_SEPARATOR);
+    format!("transition:{joined}")
+}
+
+/// A height: its pixels, or the content's measured height for `auto` while
+/// it moves or holds.
+fn height_value(height: Length, content_height: Option<f64>) -> String {
+    match (height, content_height) {
+        (Length::Px(pixels), _) => pixels_value(pixels),
+        (Length::Auto, Some(pixels)) => pixels_value(pixels),
+        (Length::Auto, None) => AUTO.to_string(),
+    }
+}
+
+fn pixels_value(pixels: f64) -> String {
+    let number = js_number(pixels);
+    format!("{number}px")
+}
+
+/// A vertical offset as motion writes it: `translateY(10px)`, or `none`.
+fn transform_value(y: f64) -> String {
+    let is_still = y == 0.0;
+    if is_still {
+        return NO_TRANSFORM.to_string();
+    }
+    let number = js_number(y);
+    format!("translateY({number}px)")
 }
