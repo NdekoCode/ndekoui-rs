@@ -14,6 +14,7 @@ use super::install::{self, InstallArguments};
 use super::item::{self, ItemArguments};
 use super::list::{self, ListArguments};
 use super::search::{self, SearchArguments};
+use super::theme::{self, ThemeArguments};
 
 /// The hosted server is `ndeko-ui`; this one serves the Rust registry.
 const NAME: &str = "ndeko-ui-rs";
@@ -113,6 +114,26 @@ impl Server {
     ) -> Result<CallToolResult, ErrorData> {
         let sources = Arc::clone(&self.sources);
         let work = move || install::answer(&sources, &arguments);
+        answer_off_thread(work).await
+    }
+
+    #[tool(
+        title = "Get theme",
+        description = "Summarise the theme item every ndekoui piece depends on: the colour tokens with their light and dark values, the radius and easing tokens, and the utilities it adds (hairlines, chip-3d, keycap-3d, gem-plate, surface-raised, surface-brand). Read it before changing colours or writing new styles.",
+        annotations(
+            title = "Get theme",
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
+    )]
+    async fn get_theme(
+        &self,
+        Parameters(arguments): Parameters<ThemeArguments>,
+    ) -> Result<CallToolResult, ErrorData> {
+        let sources = Arc::clone(&self.sources);
+        let work = move || theme::answer(&sources, &arguments);
         answer_off_thread(work).await
     }
 }

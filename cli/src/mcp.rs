@@ -8,6 +8,7 @@ mod item;
 mod list;
 mod search;
 mod server;
+mod theme;
 
 use clap::Args;
 use rmcp::ServiceExt;
@@ -77,9 +78,13 @@ async fn serve(server: Server) -> Result<(), String> {
 }
 
 impl Sources {
+    fn framework(&self, named: Option<Flavour>) -> Result<Flavour, String> {
+        self.frameworks.of_call(named)
+    }
+
     /// The catalogue of the call's framework.
     fn catalogue(&self, named: Option<Flavour>) -> Result<Catalogue, String> {
-        let flavour = self.frameworks.of_call(named)?;
+        let flavour = self.framework(named)?;
         let index = self.registry.index(flavour)?;
         Ok(Catalogue::of(flavour, index))
     }

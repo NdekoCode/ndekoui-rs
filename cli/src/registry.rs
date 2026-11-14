@@ -65,6 +65,8 @@ pub struct Item {
     pub name: String,
     #[serde(rename = "type")]
     pub item_type: String,
+    #[serde(default)]
+    pub description: String,
     pub flavour: String,
     /// The crates the item's code uses, as the registry writes them.
     #[serde(default)]
