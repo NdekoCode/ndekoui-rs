@@ -4,7 +4,7 @@ This guide is the brief for anyone, person or agent, who ports an ndekoui item t
 
 An item lands in both flavours in the same commit, with the same name, the same props, the same classes and the same motion as the React item.
 
-The Rust blocks of this guide pass `cargo fmt --check` and `cargo clippy -D warnings`, for the host and for `wasm32-unknown-unknown`, with Leptos 0.8.23 and Dioxus 0.7.10. Each block names its file in its fence (` ```rust leptos src/components/ui/badge.rs `), so a script can rebuild the two crates and check them again. Until `cn` lands at phase 1, the check uses a stand-in that only joins the classes.
+The Rust blocks of this guide pass `cargo fmt --check` and `cargo clippy -D warnings`, for the host and for `wasm32-unknown-unknown`, with Leptos 0.8.23 and Dioxus 0.7.10. Each block names its file in its fence (` ```rust leptos src/components/ui/badge.rs `), so a script can rebuild the two crates and check them again. They build against this repository's flavour crates, `cn` included.
 
 ## Before you start
 
@@ -115,7 +115,7 @@ Over the catalogue at 02233b0, the patterns to map most often are `useState` (2,
   - a `const` for the base classes;
   - one enum per variant prop, whose `match` returns a whole class string, with `#[default]` on the value of `defaultVariants`;
   - a `<name>_variants` function that joins the base and the variants with a space, as `cva` does, without merging.
-- `cn(&[...])` merges like ndekoui's `cn`: a later class replaces an earlier one of the same group, hairline groups included. It comes from the flavour crate (phase 1).
+- `cn(&[...])` merges like ndekoui's `cn`: a later class replaces an earlier one of the same group, hairline groups included. It comes from the flavour crate: `ndekoui_leptos::cn` or `ndekoui_dioxus::cn`.
 - A conditional class gets a named condition and a named function that returns the whole string, or `""` when nothing applies.
 - No one-line `if ... else` expression: it is the ternary operator ndekoui forbids, and rustfmt keeps the short ones on one line. Write a named function, a `match`, or an `if` with an early `return`.
 - One operation per line, with a named variable for each step of a dense expression and a name for each part of a compound condition.
