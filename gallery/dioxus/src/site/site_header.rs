@@ -1,5 +1,6 @@
 //! The bar at the top of the site's pages, as `app/_site/site-header.tsx`
-//! draws it: the library's name at one end. The bar stays at the top.
+//! draws it: the mark and the library's name at one end. The bar stays at
+//! the top.
 //!
 //! ndekoui's bar also holds the site's sections, its search, the menu that
 //! lists the sections on a phone and a link to star the repository. The
@@ -10,6 +11,8 @@
 //! three columns, which leaves each where it was.
 
 use dioxus::prelude::*;
+
+use super::logo::NdekoUiLogo;
 
 const BAR: &str =
     "sticky top-0 z-40 transition-[background-color,box-shadow,backdrop-filter] duration-200";
@@ -22,6 +25,7 @@ pub fn SiteHeader() -> Element {
                 a {
                     href: "/",
                     class: "focus-visible:ring-ring/25 flex w-fit items-center gap-2.5 rounded-lg text-[15px] font-semibold outline-none focus-visible:ring-[3px]",
+                    NdekoUiLogo { class: "size-7" }
                     "ndekoui"
                 }
             }
