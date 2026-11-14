@@ -6,7 +6,7 @@ Items install the shadcn way. A command copies the source of an item into your p
 
 ## Status
 
-Nothing is ready to install yet. The repository holds the groundwork: the theme and the 257 icons, generated from ndekoui, and the four starters: Leptos in the browser, on a server and in a Tauri app, and Dioxus. The registry holds the theme so far. `cargo ndekoui init` sets a Leptos or Dioxus project up with it, `add` brings a colour preset in with its import line, and `list` shows the items. `cargo ndekoui mcp` lets AI editors search the items, read one and get the command that installs it. Each reads the registry from a folder on disk or from an address. The public address serves nothing until the site publishes the registry. The first item, the button, arrives in this phase. `parity.json` tracks each item against its React original.
+Nothing is ready to install yet. The repository holds the groundwork: the theme and the 257 icons, generated from ndekoui, and the four starters: Leptos in the browser, on a server and in a Tauri app, and Dioxus. The registry holds the theme so far. `cargo ndekoui init` sets a Leptos or Dioxus project up with it, `add` brings a colour preset in with its import line, and `list` shows the items. `cargo ndekoui mcp` lets AI editors search the items, read one and get the command that installs it, and `cargo ndekoui mcp init` sets Claude Code, Cursor, VS Code or Codex up to start it. Each reads the registry from a folder on disk or from an address. The public address serves nothing until the site publishes the registry. The first item, the button, arrives in this phase. `parity.json` tracks each item against its React original.
 
 ## Flavours
 
