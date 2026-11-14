@@ -1,0 +1,151 @@
+//! Keyed presences: the rows of a list that enter and leave, as motion's
+//! `AnimatePresence initial={false}` plays a list of keyed `motion`
+//! elements. `PresenceListState` keeps the rows to draw: the items in their
+//! order, and the rows whose key has gone, each right after the row it
+//! followed, until every one of them has left. Each row plays its own
+//! presence, from `PresenceState::first_in_list`.
+
+/// One row of a list.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PresenceListEntry<K, T> {
+    pub key: K,
+    /// The item the row draws: the latest while its key is in the list, the
+    /// last one while it leaves.
+    pub item: T,
+    /// Whether its key is in the list's items.
+    pub is_present: bool,
+    /// Whether the row was in the list's first render: it then starts at
+    /// rest, as with `initial={false}`.
+    pub starts_at_rest: bool,
+    /// Whether its row has left. It stays at its exit look until every
+    /// leaving row has left.
+    pub has_left: bool,
+}
+
+/// The rows a keyed list draws.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PresenceListState<K, T> {
+    entries: Vec<PresenceListEntry<K, T>>,
+}
+
+impl<K, T> PresenceListState<K, T>
+where
+    K: Clone + PartialEq,
+    T: Clone,
+{
+    /// The rows on the first render: every item, at rest. Each key appears
+    /// once.
+    pub fn first(items: Vec<(K, T)>) -> Self {
+        let mut entries = Vec::new();
+        for (key, item) in items {
+            let entry = PresenceListEntry {
+                key,
+                item,
+                is_present: true,
+                starts_at_rest: true,
+                has_left: false,
+            };
+            entries.push(entry);
+        }
+        Self { entries }
+    }
+
+    /// The rows to draw, in order.
+    pub fn entries(&self) -> &[PresenceListEntry<K, T>] {
+        &self.entries
+    }
+
+    /// Whether `key` is in the list's items.
+    pub fn is_present(&self, key: &K) -> bool {
+        let entry = self.entry(key);
+        entry.is_some_and(|entry| entry.is_present)
+    }
+
+    /// The rows once the items change, as motion 14.9.1 orders them: the
+    /// items in their new order, and each row whose key has gone right
+    /// after the row it followed, leaving. A key that comes back while its
+    /// row leaves keeps that row, which returns.
+    pub fn sync(&mut self, items: Vec<(K, T)>) {
+        let mut next = Vec::new();
+        let mut present_keys = Vec::new();
+        for (key, item) in items {
+            let starts_at_rest = self.started_at_rest(&key);
+            present_keys.push(key.clone());
+            let entry = PresenceListEntry {
+                key,
+                item,
+                is_present: true,
+                starts_at_rest,
+                has_left: false,
+            };
+            next.push(entry);
+        }
+        let mut insertion_index = 0;
+        let mut leaving_count = 0;
+        for entry in &self.entries {
+            let present_index = index_of(&present_keys, &entry.key);
+            let Some(present_index) = present_index else {
+                let leaving = gone(entry);
+                next.insert(insertion_index, leaving);
+                insertion_index += 1;
+                leaving_count += 1;
+                continue;
+            };
+            insertion_index = present_index + leaving_count + 1;
+        }
+        self.entries = next;
+        self.drop_left();
+    }
+
+    /// The rows once the row of `key` has left. When no row is leaving any
+    /// more, the rows that have left all go at once. A row whose key came
+    /// back meanwhile stays.
+    pub fn left(&mut self, key: &K) {
+        let entry = self.entries.iter_mut().find(|entry| entry.key == *key);
+        let Some(entry) = entry else {
+            return;
+        };
+        if entry.is_present {
+            return;
+        }
+        entry.has_left = true;
+        self.drop_left();
+    }
+
+    fn entry(&self, key: &K) -> Option<&PresenceListEntry<K, T>> {
+        self.entries.iter().find(|entry| entry.key == *key)
+    }
+
+    /// A row kept from the last render keeps how it started; a new row
+    /// appears.
+    fn started_at_rest(&self, key: &K) -> bool {
+        let entry = self.entry(key);
+        entry.is_some_and(|entry| entry.starts_at_rest)
+    }
+
+    fn drop_left(&mut self) {
+        let is_still_leaving = self.entries.iter().any(is_leaving);
+        if is_still_leaving {
+            return;
+        }
+        self.entries.retain(|entry| entry.is_present);
+    }
+}
+
+/// A row whose key has gone from the items.
+fn gone<K: Clone, T: Clone>(entry: &PresenceListEntry<K, T>) -> PresenceListEntry<K, T> {
+    PresenceListEntry {
+        is_present: false,
+        ..entry.clone()
+    }
+}
+
+fn is_leaving<K, T>(entry: &PresenceListEntry<K, T>) -> bool {
+    let has_gone = !entry.is_present;
+    let is_moving = !entry.has_left;
+    has_gone && is_moving
+}
+
+fn index_of<K: PartialEq>(keys: &[K], key: &K) -> Option<usize> {
+    keys.iter().position(|candidate| candidate == key)
+}
