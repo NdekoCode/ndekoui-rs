@@ -77,7 +77,11 @@
       "reads a registry address": { "result": "passed", "date": "2026-11-19" },
       "refuses each planted mistake": { "result": "passed", "date": "2026-11-19" },
       "serves the registry over MCP": { "result": "passed", "date": "2026-11-19" },
-      "writes each editor's MCP setting": { "result": "passed", "date": "2026-11-19" }
+      "writes each editor's MCP setting": { "result": "passed", "date": "2026-11-19" },
+      "merges the crates an item needs": { "result": "passed", "date": "2026-11-19" },
+      "declares each Rust file as a module": { "result": "passed", "date": "2026-11-19" },
+      "adds the button to each starter": { "result": "passed", "date": "2026-11-19" },
+      "builds each starter with the button": { "result": "passed", "date": "2026-11-19" }
     }
   },
   "items": {
