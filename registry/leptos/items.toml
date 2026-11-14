@@ -6,7 +6,8 @@
 # files = []: the item has no file of its own, since its code lives in those
 # crates. Without it, the item's files are ndekoui's, each at the same place
 # under registry/leptos/, in snake_case: registry/ndeko/ui/alert-dialog.tsx
-# is registry/leptos/ui/alert_dialog.rs.
+# is registry/leptos/ui/alert_dialog.rs, and components/core/word-roll.tsx
+# is registry/leptos/core/word_roll.rs.
 
 # `cn`, which ndekoui-leptos exports.
 [utils]
@@ -28,4 +29,7 @@ crates = ["ndekoui-leptos"]
 crates = ["ndekoui-leptos"]
 
 [animated-size]
+crates = ["ndekoui-leptos"]
+
+[motion-word-roll]
 crates = ["ndekoui-leptos"]

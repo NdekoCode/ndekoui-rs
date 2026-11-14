@@ -6,7 +6,8 @@
 # files = []: the item has no file of its own, since its code lives in those
 # crates. Without it, the item's files are ndekoui's, each at the same place
 # under registry/dioxus/, in snake_case: registry/ndeko/ui/alert-dialog.tsx
-# is registry/dioxus/ui/alert_dialog.rs.
+# is registry/dioxus/ui/alert_dialog.rs, and components/core/word-roll.tsx
+# is registry/dioxus/core/word_roll.rs.
 
 # `cn`, which ndekoui-dioxus exports.
 [utils]
@@ -28,4 +29,7 @@ crates = ["ndekoui-dioxus"]
 crates = ["ndekoui-dioxus"]
 
 [animated-size]
+crates = ["ndekoui-dioxus"]
+
+[motion-word-roll]
 crates = ["ndekoui-dioxus"]
