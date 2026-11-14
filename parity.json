@@ -57,5 +57,13 @@
       "matches the architecture": { "result": "passed", "date": "2026-11-19" }
     }
   },
+  "cli": {
+    "checks": {
+      "lint": { "result": "passed", "date": "2026-11-19" },
+      "debug build": { "result": "passed", "date": "2026-11-19" },
+      "adds the theme to each starter": { "result": "passed", "date": "2026-11-19" },
+      "refuses each planted mistake": { "result": "passed", "date": "2026-11-19" }
+    }
+  },
   "items": {}
 }
