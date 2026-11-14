@@ -65,8 +65,8 @@
     "leptos": {
       "commit": "02233b0837bbd6100a310493509a83baa682134b",
       "checks": {
-        "lint": { "result": "passed", "date": "2026-11-19" },
-        "debug build": { "result": "passed", "date": "2026-11-19" },
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "debug build": { "result": "passed", "date": "2026-11-20" },
         "side by side": { "result": "not run", "date": "2026-11-19" },
         "motion": { "result": "not run", "date": "2026-11-19" }
       }
@@ -74,8 +74,8 @@
     "dioxus": {
       "commit": "02233b0837bbd6100a310493509a83baa682134b",
       "checks": {
-        "lint": { "result": "passed", "date": "2026-11-19" },
-        "debug build": { "result": "passed", "date": "2026-11-19" },
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "debug build": { "result": "passed", "date": "2026-11-20" },
         "dx build": { "result": "not run", "date": "2026-11-19" },
         "side by side": { "result": "not run", "date": "2026-11-19" },
         "motion": { "result": "not run", "date": "2026-11-19" }
@@ -84,8 +84,8 @@
   },
   "registry": {
     "checks": {
-      "lint": { "result": "passed", "date": "2026-11-19" },
-      "matches the architecture": { "result": "passed", "date": "2026-11-19" },
+      "lint": { "result": "passed", "date": "2026-11-20" },
+      "matches the architecture": { "result": "passed", "date": "2026-11-20" },
       "dx adds the theme": { "result": "passed", "date": "2026-11-19" },
       "dx adds an item with its needs": { "result": "not run", "date": "2026-11-19" }
     }
@@ -182,7 +182,7 @@
       "leptos": "todo",
       "dioxus": "todo",
       "checks": {
-        "lint": { "result": "passed", "date": "2026-11-19" },
+        "lint": { "result": "passed", "date": "2026-11-20" },
         "same as ndekoui": { "result": "passed", "date": "2026-11-19" },
         "unit tests": { "result": "not run", "date": "2026-11-19" },
         "builds": { "result": "not run", "date": "2026-11-19" },
