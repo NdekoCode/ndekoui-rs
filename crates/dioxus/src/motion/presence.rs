@@ -23,7 +23,9 @@
 //!
 //! In a keyed list, `use_presence_list` hands each row a `PresenceRow`, and
 //! the row's component plays it with `use_row_presence`, drawing its element
-//! without an `if`: the list keeps the row until it has left.
+//! without an `if`: the list keeps the row until it has left. A row of a list
+//! that pops its leaving rows writes `"data-ndekoui-pop": presence.pop_id()`
+//! on its element, so the list finds it in the page.
 
 use std::rc::Rc;
 
@@ -32,6 +34,8 @@ use dioxus::prelude::*;
 use ndekoui_core::motion::{
     PresenceMotion, PresencePhase, PresenceReading, PresenceState, PresenceStep,
 };
+
+use super::pop::PopMark;
 
 /// The task that takes the element's next step, with the state it was
 /// started in.
@@ -51,6 +55,8 @@ pub struct PresenceRow {
     pub(super) is_present: bool,
     pub(super) starts_at_rest: bool,
     pub(super) on_left: OnLeft,
+    /// Set for a row of a list that pops its leaving rows.
+    pub(super) mark: Option<PopMark>,
 }
 
 /// Two rows match when their presences do: a key keeps the same list, so
@@ -59,7 +65,8 @@ impl PartialEq for PresenceRow {
     fn eq(&self, other: &Self) -> bool {
         let same_presence = self.is_present == other.is_present;
         let same_start = self.starts_at_rest == other.starts_at_rest;
-        same_presence && same_start
+        let same_mark = self.mark == other.mark;
+        same_presence && same_start && same_mark
     }
 }
 
@@ -74,6 +81,8 @@ pub struct Presence {
     running: CopyValue<RunningStep>,
     /// Set for a row of a keyed list.
     row: CopyValue<Option<OnLeft>>,
+    /// Set for a row of a list that pops its leaving rows.
+    mark: Option<PopMark>,
 }
 
 impl Presence {
@@ -89,6 +98,20 @@ impl Presence {
     pub fn style(&self) -> String {
         let state = *self.state.read();
         self.motion.style(&state)
+    }
+
+    /// The value of the element's `data-ndekoui-pop` attribute, for a row of
+    /// a list that pops its leaving rows: write
+    /// `"data-ndekoui-pop": presence.pop_id()`. It comes once the element
+    /// has mounted, so the server render matches React's.
+    pub fn pop_id(&self) -> Option<String> {
+        let mark = self.mark?;
+        let is_mounted = self.element.read().is_some();
+        if !is_mounted {
+            return None;
+        }
+        let value = mark.value();
+        Some(value)
     }
 
     /// Give it the element's `onmounted` event.
@@ -226,7 +249,7 @@ impl Presence {
 /// agree.
 pub fn use_presence(is_shown: bool, motion: PresenceMotion) -> Presence {
     let first = PresenceState::first(is_shown);
-    use_started(is_shown, motion, first, None)
+    use_started(is_shown, motion, first, None, None)
 }
 
 /// Plays `motion` on the element of a row of a keyed list, from the
@@ -239,9 +262,10 @@ pub fn use_row_presence(row: PresenceRow, motion: PresenceMotion) -> Presence {
         is_present,
         starts_at_rest,
         on_left,
+        mark,
     } = row;
     let first = PresenceState::first_in_list(starts_at_rest);
-    use_started(is_present, motion, first, Some(on_left))
+    use_started(is_present, motion, first, Some(on_left), mark)
 }
 
 /// Starts a presence at `first`, following `is_shown`. Its hooks run in the
@@ -251,6 +275,7 @@ fn use_started(
     motion: PresenceMotion,
     first: PresenceState,
     on_left: Option<OnLeft>,
+    mark: Option<PopMark>,
 ) -> Presence {
     let state = use_signal(|| first);
     let element = use_signal(|| None);
@@ -266,6 +291,7 @@ fn use_started(
         latest_motion,
         running,
         row,
+        mark,
     };
 
     // Effects run once the page has the render, and never on the server.
