@@ -21,6 +21,8 @@ const DURATION_PRECISION: f64 = 1000.0;
 const MILLISECONDS_PER_SECOND: f64 = 1000.0;
 /// The timing function of a change that lands at once.
 const LINEAR: &str = "linear";
+/// What motion hands the browser for a spring where `linear()` is missing.
+const EASE_OUT: &str = "ease-out";
 
 /// A cubic Bézier easing, as motion's four-number `ease` and CSS's
 /// `cubic-bezier()` give it.
@@ -76,6 +78,18 @@ impl Transition {
             Self::Tween { duration, ease } => tween_timing(*duration, ease),
             Self::Spring(options) => spring_timing(options),
         }
+    }
+
+    /// What CSS plays where `linear()` is missing, before Chrome 113,
+    /// Firefox 112 and Safari 17.2: a spring eases out for as long as it
+    /// moves, as motion falls back for the browser. The other transitions
+    /// need none.
+    pub fn css_fallback_timing(&self) -> Option<CssTiming> {
+        let Self::Spring(options) = self else {
+            return None;
+        };
+        let timing = spring_fallback_timing(options);
+        Some(timing)
     }
 
     /// How long CSS plays the transition, in milliseconds.
@@ -153,6 +167,15 @@ fn spring_milliseconds(options: &SpringOptions) -> f64 {
     css_duration(&spring)
 }
 
+/// A spring's duration with `ease-out`.
+fn spring_fallback_timing(options: &SpringOptions) -> CssTiming {
+    let milliseconds = spring_milliseconds(options);
+    CssTiming {
+        duration: css_milliseconds(milliseconds),
+        easing: EASE_OUT.to_string(),
+    }
+}
+
 /// CSS's `linear()` through the spring's progress, one point every 10 ms of
 /// `duration`, as motion's `generateLinearEasing` writes it.
 fn linear_easing(spring: &Spring, duration: f64) -> String {
@@ -200,7 +223,7 @@ fn js_round(value: f64) -> f64 {
 
 /// A number as JavaScript prints the values a curve point takes: the
 /// shortest form that reads back the same, and 0 for -0.
-fn js_number(value: f64) -> String {
+pub(super) fn js_number(value: f64) -> String {
     let is_zero = value == 0.0;
     if is_zero {
         return "0".to_string();
