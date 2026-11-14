@@ -28,7 +28,11 @@ const BASE_THEME: &str = "theme";
 const PRESET_MODES: [(&str, &str); 2] = [("light", ":root"), ("dark", ".dark")];
 const TARGET: &str = "registry/theme";
 const BASE_STYLESHEET: &str = "ndeko.css";
-const STARTERS: [&str; 2] = ["starters/leptos-csr", "starters/leptos-ssr"];
+const STARTERS: [&str; 3] = [
+    "starters/leptos-csr",
+    "starters/leptos-ssr",
+    "starters/leptos-tauri",
+];
 const STARTER_STYLESHEET: &str = "style/ndeko.css";
 
 type Files = BTreeMap<String, Vec<u8>>;

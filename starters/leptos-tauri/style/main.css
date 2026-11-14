@@ -1,0 +1,24 @@
+@import "tailwindcss";
+@import "./ndeko.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* The fonts and base styles of ndekoui's site. */
+@theme {
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, "Cascadia Mono",
+    "Liberation Mono", monospace;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
