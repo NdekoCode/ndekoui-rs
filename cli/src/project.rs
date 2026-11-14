@@ -16,6 +16,8 @@ pub struct Project {
     /// The folder of the project's `Cargo.toml`, with every link resolved.
     pub root: PathBuf,
     pub flavour: Flavour,
+    /// The project's `Cargo.toml`, as found or given.
+    pub manifest: PathBuf,
 }
 
 impl Project {
@@ -24,7 +26,11 @@ impl Project {
         let frameworks = frameworks(&manifest)?;
         let flavour = settle_flavour(options.flavour, &frameworks, &manifest)?;
         let root = project_root(&manifest)?;
-        Ok(Self { root, flavour })
+        Ok(Self {
+            root,
+            flavour,
+            manifest,
+        })
     }
 }
 

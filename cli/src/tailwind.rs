@@ -63,9 +63,7 @@ pub fn find(project: &Project, given: Option<&str>) -> Result<Input, String> {
         return Ok(Input { target, named_by });
     }
     match project.flavour {
-        Flavour::Leptos => Err(
-            "Pass --tailwind-input with the path of the project's Tailwind input, from the project folder.".to_string(),
-        ),
+        Flavour::Leptos => leptos_input(project),
         Flavour::Dioxus => dioxus_input(project),
     }
 }
@@ -135,6 +133,19 @@ pub fn apply(wiring: &Wiring) -> Result<(), String> {
     }
     fs::write(&wiring.path, &wiring.content)
         .map_err(|error| format!("Cannot write {shown}: {error}"))
+}
+
+/// cargo-leptos reads the input that `tailwind-input-file` names under
+/// `[package.metadata.leptos]` in `Cargo.toml`.
+fn leptos_input(project: &Project) -> Result<Input, String> {
+    let keys = ["package", "metadata", "leptos", "tailwind-input-file"];
+    let named = setting(&project.manifest, &keys)?;
+    if let Some(path) = named {
+        let target = plain_target(&path);
+        let named_by = "`tailwind-input-file` in Cargo.toml".to_string();
+        return Ok(Input { target, named_by });
+    }
+    Err("cargo-leptos names no Tailwind input: Cargo.toml has no `tailwind-input-file` under `[package.metadata.leptos]`. Name one there, or pass --tailwind-input with its path from the project folder.".to_string())
 }
 
 /// dx reads the input that `tailwind_input` names under `[application]` in
