@@ -9,6 +9,7 @@ use ndekoui_leptos::icons::ArrowLeftIcon;
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::kit::PreviewWidth;
+use crate::site::logo::NdekoUiLogo;
 
 const BAR: &str = "flex h-14 shrink-0 items-center gap-3 px-3 sm:px-6";
 
@@ -47,6 +48,7 @@ pub fn ItemPresentation(
                     href="/"
                     class="focus-visible:ring-ring/25 flex w-fit shrink-0 items-center gap-2.5 rounded-lg text-[15px] font-semibold outline-none focus-visible:ring-[3px]"
                 >
+                    <NdekoUiLogo class="size-7" />
                     "ndekoui"
                 </a>
                 <span aria-hidden="true" class="text-muted-foreground/50">
