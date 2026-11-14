@@ -127,12 +127,13 @@ Over the catalogue at 02233b0, the patterns to map most often are `useState` (2,
 - In Dioxus, props are plain values: Dioxus runs the component again when they change, as React does.
 - Attributes the caller adds land on the root element, as with `...props` in React: Leptos does it on its own, Dioxus through `extends = GlobalAttributes`.
 - A part that React gives a callback (`onOpenChange`, `onValueChange`) takes the same callback, with the same argument.
+- A `Button`'s `onClick`, `onMouseDown`, `onPointerDown`, `onKeyDown` and `onKeyUp` become `on_click`, `on_mouse_down`, `on_pointer_down`, `on_key_down` and `on_key_up` in Leptos, and `onclick`, `onmousedown`, `onpointerdown`, `onkeydown` and `onkeyup` in Dioxus. The part runs them, so it skips them while the button is disabled, as Base UI does. A Leptos `on:click` on the button would still run.
 
 ## The `render` prop
 
 Base UI parts take `render` to draw another element. The catalogue uses it 364 times in 248 files:
 
-- `Button render={<a href />}` (108 uses): a link drawn as a button. Its Rust form is settled with `button` at phase 1.
+- `Button render={<a href />}` (108 uses): a link drawn as a button. In Rust the button takes `href` and draws the `<a>` itself, with Base UI's behaviour for an element that is not a `<button>` and ndekoui's `role="link"`: `<Button variant=ButtonVariant::Outline href="/docs">` in Leptos, `Button { variant: ButtonVariant::Outline, href: "/docs" }` in Dioxus. `nativeButton={false}` has no Rust form, since `href` sets the element. The other props of the React `<a>` go on the button: `aria-label`, `aria-current` and `download` as attributes (`attr:` in Leptos), a click handler as the button's own.
 - A trigger or a close part drawn as a `Button` (`DropdownMenuTrigger`, `PopoverTrigger`, `TooltipTrigger`, `DialogTrigger`, `DialogClose` and others, 178 uses) or as a plain `<button>` (39 uses). Its Rust form is settled with the first overlay at phase 2. The result must match the React DOM: one `<button>` that carries the trigger's ARIA and state attributes and the button's classes.
 - A trigger drawn as another part, such as a tooltip on a tab or on a menu trigger (14 uses): settled with the tooltip.
 - A description drawn as a `<div>` (8 uses), a part drawn as a `motion` element (7 uses) and a computed `render` (9 uses): settled with their parts.
