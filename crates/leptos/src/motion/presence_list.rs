@@ -5,7 +5,11 @@
 //! `use_row_presence`.
 //!
 //! ```ignore
-//! let list = use_presence_list(entries, |entry: &Entry| entry.id);
+//! let list = use_presence_list(
+//!     entries,
+//!     |entry: &Entry| entry.id,
+//!     PresenceMode::Sync,
+//! );
 //! view! {
 //!     <ul>
 //!         <For each=move || list.rows() key=|row| row.key let:row>
@@ -30,12 +34,20 @@
 //!     }
 //! }
 //! ```
+//!
+//! With `PresenceMode::PopLayout`, as with `mode='popLayout'`, a leaving
+//! row leaves the flow at once: the list measures its element before the
+//! page changes and pins it where it stood, so the rows after it take its
+//! place while it leaves. The row's element must take `presence.node()`,
+//! which marks it so the list finds it; a row the list cannot measure, or
+//! an inline one, stays in the flow, as with motion.
 
 use std::sync::Arc;
 
 use leptos::prelude::*;
-use ndekoui_core::motion::{PresenceListEntry, PresenceListState};
+use ndekoui_core::motion::{PopBox, PresenceListEntry, PresenceListState, PresenceMode};
 
+use super::pop::{PopMark, measure, next_list_number, point_of};
 use super::presence::{OnLeft, PresenceRow};
 
 /// A row to draw: its key, its item and what its presence needs.
@@ -56,6 +68,8 @@ where
     T: Send + Sync + 'static,
 {
     state: RwSignal<PresenceListState<K, T>>,
+    /// The list's number when it pops its leaving rows.
+    popping: Option<u64>,
 }
 
 impl<K, T> Clone for PresenceList<K, T>
@@ -84,18 +98,28 @@ where
     /// a `For` keyed by `key`.
     pub fn rows(&self) -> Vec<PresenceItem<K, T>> {
         let state = self.state;
-        state.with(|list| items_of(state, list))
+        let popping = self.popping;
+        state.with(|list| items_of(state, popping, list))
     }
 }
 
+/// A leaving row pinned where it stood, with the mark that finds it.
+struct PinnedRow<K> {
+    key: K,
+    mark: PopMark,
+    pin: PopBox,
+}
+
 /// Keeps the rows of a list of `items`, each known by the key `key_of`
-/// gives it. Rows of the first render start at rest, as with
-/// `initial={false}`, so the server render and the hydration agree. A row
-/// whose key goes stays, right after the row it followed, until it has
-/// left; the rows that have left go together once none is leaving.
+/// gives it, its leaving rows sharing the page as `mode` says. Rows of the
+/// first render start at rest, as with `initial={false}`, so the server
+/// render and the hydration agree. A row whose key goes stays, right after
+/// the row it followed, until it has left; the rows that have left go
+/// together once none is leaving.
 pub fn use_presence_list<T, K>(
     items: impl Into<Signal<Vec<T>>>,
     key_of: impl Fn(&T) -> K + 'static,
+    mode: PresenceMode,
 ) -> PresenceList<K, T>
 where
     K: Clone + PartialEq + Send + Sync + 'static,
@@ -106,29 +130,131 @@ where
     let first_keyed = keyed(first_items, &key_of);
     let first = PresenceListState::first(first_keyed);
     let state = RwSignal::new(first);
+    let popping = popping_of(mode);
 
     // Effects run after mount, and never on the server.
-    Effect::new(move |_| follow_items(items, &key_of, state));
-    PresenceList { state }
+    Effect::new(move |_| follow_items(items, &key_of, state, popping));
+    PresenceList { state, popping }
 }
 
-/// Moves the rows on when the items change.
+/// The list's number when it pops its leaving rows, so the marks of two
+/// lists stay apart in the page.
+fn popping_of(mode: PresenceMode) -> Option<u64> {
+    let pops = mode == PresenceMode::PopLayout;
+    if !pops {
+        return None;
+    }
+    let number = next_list_number();
+    Some(number)
+}
+
+/// Moves the rows on when the items change. A list that pops its rows
+/// measures the ones that start leaving first, while the page still shows
+/// them in the flow, then corrects their pins once the page has changed.
 fn follow_items<T, K>(
     items: Signal<Vec<T>>,
     key_of: &impl Fn(&T) -> K,
     state: RwSignal<PresenceListState<K, T>>,
+    popping: Option<u64>,
 ) where
     K: Clone + PartialEq + Send + Sync + 'static,
     T: Clone + PartialEq + Send + Sync + 'static,
 {
     let items = items.get();
     let keyed = keyed(items, key_of);
-    let mut next = state.get_untracked();
+    let current = state.get_untracked();
+    let pins = measured_pins(&current, &keyed, popping);
+    let mut next = current;
     next.sync(keyed);
-    let has_changed = state.with_untracked(|current| *current != next);
-    if has_changed {
-        state.set(next);
+    for pinned in &pins {
+        next.pin(&pinned.key, pinned.pin);
     }
+    let has_changed = state.with_untracked(|current| *current != next);
+    if !has_changed {
+        return;
+    }
+    state.set(next);
+    let has_pins = !pins.is_empty();
+    if has_pins {
+        // Runs once the page shows the pins, before it is painted.
+        request_animation_frame(move || correct_pins(state, pins));
+    }
+}
+
+/// The pins of the rows that start leaving when the list takes `items`.
+fn measured_pins<K, T>(
+    list: &PresenceListState<K, T>,
+    items: &[(K, T)],
+    popping: Option<u64>,
+) -> Vec<PinnedRow<K>>
+where
+    K: Clone + PartialEq,
+    T: Clone,
+{
+    let Some(list_number) = popping else {
+        return Vec::new();
+    };
+    let leaving = list.leaving_after(items);
+    let mut pins = Vec::new();
+    for entry in list.entries() {
+        let is_leaving = leaving.contains(&entry.key);
+        if !is_leaving {
+            continue;
+        }
+        let mark = PopMark {
+            list: list_number,
+            row: entry.id,
+        };
+        let pin = measured_pin(mark);
+        let Some(pin) = pin else {
+            continue;
+        };
+        let pinned = PinnedRow {
+            key: entry.key.clone(),
+            mark,
+            pin,
+        };
+        pins.push(pinned);
+    }
+    pins
+}
+
+fn measured_pin(mark: PopMark) -> Option<PopBox> {
+    let element = mark.element()?;
+    let measure = measure(&element)?;
+    PopBox::of(measure)
+}
+
+/// Moves each pin back by as much as popping its row moved it, so the row
+/// stays where it stood on screen, as motion corrects its pins.
+fn correct_pins<K, T>(state: RwSignal<PresenceListState<K, T>>, pins: Vec<PinnedRow<K>>)
+where
+    K: Clone + PartialEq + Send + Sync + 'static,
+    T: Clone + PartialEq + Send + Sync + 'static,
+{
+    let Some(mut next) = state.try_get_untracked() else {
+        // The list went with its component.
+        return;
+    };
+    for pinned in &pins {
+        let corrected = corrected_pin(pinned);
+        let Some(corrected) = corrected else {
+            continue;
+        };
+        next.pin(&pinned.key, corrected);
+    }
+    let has_changed = state.try_with_untracked(|current| *current != next);
+    let has_changed = has_changed.unwrap_or(false);
+    if has_changed {
+        let _ = state.try_set(next);
+    }
+}
+
+fn corrected_pin<K>(pinned: &PinnedRow<K>) -> Option<PopBox> {
+    let element = pinned.mark.element()?;
+    let point = point_of(&element);
+    let corrected = pinned.pin.moved_back(point);
+    Some(corrected)
 }
 
 fn keyed<T, K>(items: Vec<T>, key_of: &impl Fn(&T) -> K) -> Vec<(K, T)> {
@@ -142,6 +268,7 @@ fn keyed<T, K>(items: Vec<T>, key_of: &impl Fn(&T) -> K) -> Vec<(K, T)> {
 
 fn items_of<K, T>(
     state: RwSignal<PresenceListState<K, T>>,
+    popping: Option<u64>,
     list: &PresenceListState<K, T>,
 ) -> Vec<PresenceItem<K, T>>
 where
@@ -150,7 +277,7 @@ where
 {
     let mut items = Vec::new();
     for entry in list.entries() {
-        let item = item_of(state, entry);
+        let item = item_of(state, popping, entry);
         items.push(item);
     }
     items
@@ -158,6 +285,7 @@ where
 
 fn item_of<K, T>(
     state: RwSignal<PresenceListState<K, T>>,
+    popping: Option<u64>,
     entry: &PresenceListEntry<K, T>,
 ) -> PresenceItem<K, T>
 where
@@ -166,10 +294,14 @@ where
 {
     let is_present = presence_of(state, entry.key.clone());
     let on_left = departure_of(state, entry.key.clone());
+    let pin = pin_of(state, entry.key.clone());
+    let mark = mark_of(popping, entry.id);
     let presence = PresenceRow {
         is_present,
         starts_at_rest: entry.starts_at_rest,
         on_left,
+        pin,
+        mark,
     };
     PresenceItem {
         key: entry.key.clone(),
@@ -189,6 +321,26 @@ where
         let is_present = state.try_with(|list| list.is_present(&key));
         is_present.unwrap_or(false)
     })
+}
+
+/// Where the key's row is pinned while it leaves, followed as the list
+/// changes. Like `presence_of`, it counts on no owner.
+fn pin_of<K, T>(state: RwSignal<PresenceListState<K, T>>, key: K) -> ArcSignal<Option<PopBox>>
+where
+    K: Clone + PartialEq + Send + Sync + 'static,
+    T: Clone + Send + Sync + 'static,
+{
+    ArcSignal::derive(move || {
+        let pin = state.try_with(|list| list.pin_of(&key));
+        pin.flatten()
+    })
+}
+
+/// The mark of a row of a list that pops its leaving rows.
+fn mark_of(popping: Option<u64>, row: u64) -> Option<PopMark> {
+    let list = popping?;
+    let mark = PopMark { list, row };
+    Some(mark)
 }
 
 /// Tells the list that the key's row has left.

@@ -25,7 +25,8 @@
 //!
 //! In a keyed list, `use_presence_list` hands each row a `PresenceRow`, and
 //! the row's component plays it with `use_row_presence`, drawing its element
-//! without a `Show`: the list keeps the row until it has left.
+//! without a `Show`: the list keeps the row until it has left. A list that
+//! pops its leaving rows adds each row's pin to its style.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -34,9 +35,11 @@ use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
 use leptos::tachys::html::node_ref::NodeRefContainer;
 use ndekoui_core::motion::{
-    PresenceMotion, PresencePhase, PresenceReading, PresenceState, PresenceStep,
+    PopBox, PresenceMotion, PresencePhase, PresenceReading, PresenceState, PresenceStep, with_pin,
 };
 use web_sys::Element;
+
+use super::pop::PopMark;
 
 const MILLISECONDS_PER_SECOND: f64 = 1000.0;
 const STYLE: &str = "style";
@@ -51,12 +54,20 @@ pub(super) type OnLeft = Arc<dyn Fn() + Send + Sync>;
 /// The element a presence moves, whatever its tag: give it to the
 /// element's `node_ref`.
 #[derive(Clone, Copy)]
-pub struct PresenceNode(RwSignal<Option<Element>, LocalStorage>);
+pub struct PresenceNode {
+    element: RwSignal<Option<Element>, LocalStorage>,
+    /// Set for a row of a list that pops its leaving rows: the mark that
+    /// lets the list find the element in the page.
+    mark: Option<PopMark>,
+}
 
 impl<E: ElementType> NodeRefContainer<E> for PresenceNode {
     fn load(self, element: &Element) {
+        if let Some(mark) = self.mark {
+            mark.mark(element);
+        }
         let loaded = element.clone();
-        self.0.set(Some(loaded));
+        self.element.set(Some(loaded));
     }
 }
 
@@ -67,6 +78,25 @@ pub struct PresenceRow {
     pub(super) is_present: ArcSignal<bool>,
     pub(super) starts_at_rest: bool,
     pub(super) on_left: OnLeft,
+    /// Where the row is pinned while it leaves a list that pops it.
+    pub(super) pin: ArcSignal<Option<PopBox>>,
+    pub(super) mark: Option<PopMark>,
+}
+
+/// How a list that pops its leaving rows reaches a row: the pin the row
+/// takes while it leaves, and the mark its element carries.
+#[derive(Clone, Copy)]
+struct RowPop {
+    pin: Signal<Option<PopBox>>,
+    mark: Option<PopMark>,
+}
+
+impl RowPop {
+    /// For an element no list pops.
+    fn none() -> Self {
+        let pin = Signal::stored(None);
+        Self { pin, mark: None }
+    }
 }
 
 /// A presence played on one element.
@@ -78,6 +108,8 @@ pub struct Presence {
     timer: StoredValue<RunningTimer>,
     /// Set for a row of a keyed list.
     row: StoredValue<Option<OnLeft>>,
+    /// Where the element is pinned while it leaves, out of the flow.
+    pin: Signal<Option<PopBox>>,
 }
 
 impl Presence {
@@ -89,11 +121,14 @@ impl Presence {
     }
 
     /// The element's inline style: its look, with the transition that moves
-    /// it while it enters or leaves.
+    /// it while it enters or leaves, and its pin while a list pops it out of
+    /// the flow.
     pub fn style(&self) -> String {
         let state = self.state.get();
         let motion = self.motion.get();
-        motion.style(&state)
+        let look = motion.style(&state);
+        let pin = self.pin.get();
+        with_pin(look, pin.as_ref())
     }
 
     /// The element's `node_ref`.
@@ -131,7 +166,7 @@ impl Presence {
         self.state.set(next);
         let has_gone = next.phase == PresencePhase::Absent;
         if has_gone {
-            self.node.0.set(None);
+            self.node.element.set(None);
         }
         let has_left = next.phase == PresencePhase::Left;
         if has_left {
@@ -150,7 +185,7 @@ impl Presence {
     /// waits for its transition to end.
     fn drive(self) {
         let current = self.state.get();
-        let element = self.node.0.get();
+        let element = self.node.element.get();
         let is_waiting = self
             .timer
             .with_value(|running| is_waiting_in(running, current));
@@ -180,11 +215,13 @@ impl Presence {
             // Not loaded yet: the loading runs the step again.
             return;
         };
+        let pin = self.pin.get_untracked();
         let mut next = current;
         while let PresenceStep::Read(reading) = next.step(motion) {
             let value = read(&element, reading);
             next = next.measured(value);
-            let style = motion.style(&next);
+            let look = motion.style(&next);
+            let style = with_pin(look, pin.as_ref());
             let _ = element.set_attribute(STYLE, &style);
         }
         self.state.set(next);
@@ -232,7 +269,8 @@ pub fn use_presence(
     let motion = motion.into();
     let first_shown = is_shown.get_untracked();
     let first = PresenceState::first(first_shown);
-    start(is_shown, motion, first, None)
+    let pop = RowPop::none();
+    start(is_shown, motion, first, None, pop)
 }
 
 /// Plays `motion` on the element of a row of a keyed list, from the
@@ -245,11 +283,15 @@ pub fn use_row_presence(row: PresenceRow, motion: impl Into<Signal<PresenceMotio
         is_present,
         starts_at_rest,
         on_left,
+        pin,
+        mark,
     } = row;
     let is_shown = Signal::from(is_present);
     let motion = motion.into();
     let first = PresenceState::first_in_list(starts_at_rest);
-    start(is_shown, motion, first, Some(on_left))
+    let pin = Signal::from(pin);
+    let pop = RowPop { pin, mark };
+    start(is_shown, motion, first, Some(on_left), pop)
 }
 
 /// Starts a presence at `first`, following `is_shown`.
@@ -258,10 +300,14 @@ fn start(
     motion: Signal<PresenceMotion>,
     first: PresenceState,
     row: Option<OnLeft>,
+    pop: RowPop,
 ) -> Presence {
     let state = RwSignal::new(first);
     let element = RwSignal::new_local(None);
-    let node = PresenceNode(element);
+    let node = PresenceNode {
+        element,
+        mark: pop.mark,
+    };
     let timer = StoredValue::new(None);
     let row = StoredValue::new(row);
     let presence = Presence {
@@ -270,6 +316,7 @@ fn start(
         node,
         timer,
         row,
+        pin: pop.pin,
     };
 
     // Effects run after mount, and never on the server.

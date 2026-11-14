@@ -1,9 +1,10 @@
 //! The shared part of the motion module that the items import: the motion
 //! math of `ndekoui-core`, which gives springs, transitions and presences,
 //! the `Presence` part, which plays a presence on an element or on the rows
-//! of a keyed list, and the reduced motion preference, as ndekoui's
-//! `usePrefersReducedMotion` gives it.
+//! of a keyed list, popped out of the flow or not, and the reduced motion
+//! preference, as ndekoui's `usePrefersReducedMotion` gives it.
 
+mod pop;
 mod presence;
 mod presence_list;
 
@@ -14,8 +15,8 @@ use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
 
 pub use ndekoui_core::motion::{
-    CssTiming, CubicBezier, Length, PresenceMotion, Spring, SpringOptions, SpringSample, Target,
-    Transition,
+    CssTiming, CubicBezier, Length, PresenceMode, PresenceMotion, Spring, SpringOptions,
+    SpringSample, Target, Transition,
 };
 pub use presence::{Presence, PresenceNode, PresenceRow, use_presence, use_row_presence};
 pub use presence_list::{PresenceItem, PresenceList, use_presence_list};
