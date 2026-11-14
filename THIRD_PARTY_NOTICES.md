@@ -148,7 +148,7 @@ SOFTWARE.
 
 ## Motion
 
-The motion math of `ndekoui-core` (`crates/core/src/motion/`) ports how motion 14.9.1 (<https://github.com/motiondivision/motion>), which ndekoui's items animate with, resolves a spring and hands it to the browser as a CSS `linear()` easing: `animation/generators/spring.mjs` and the easing helpers of motion-dom 14.9.1, with the helpers they take from motion-utils 14.7.0. `spring.rs` and `transition.rs` name the packages, their versions and their copyright, and point to this notice.
+The motion math of `ndekoui-core` (`crates/core/src/motion/`) ports how motion 14.9.1 (<https://github.com/motiondivision/motion>), which ndekoui's items animate with, resolves a spring and hands it to the browser as a CSS `linear()` easing: `animation/generators/spring.mjs` and the easing helpers of motion-dom 14.9.1, with the helpers they take from motion-utils 14.7.0. It also ports how motion-dom 14.9.1 measures the move of a shared layout animation, with its precision (`projection/geometry/delta-calc.mjs`), which the travel script of `ndekoui-dioxus` (`crates/dioxus/src/motion/travel.rs`) repeats. `spring.rs`, `transition.rs` and both `travel.rs` files name the packages, their versions and their copyright, and point to this notice.
 
 ```text
 The MIT License (MIT)
