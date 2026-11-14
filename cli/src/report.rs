@@ -28,6 +28,10 @@ pub fn print_kept_note(steps: &[Step]) {
 }
 
 pub fn print_summary(steps: &[Step]) {
+    let has_files = !steps.is_empty();
+    if !has_files {
+        return;
+    }
     let written = steps.iter().filter(|step| step.action.writes()).count();
     let same = steps
         .iter()

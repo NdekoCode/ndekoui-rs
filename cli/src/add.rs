@@ -14,8 +14,6 @@ use crate::report;
 use crate::tailwind;
 use crate::{ProjectOptions, RegistryOptions, StyleOptions};
 
-const THEME_TYPE: &str = "registry:theme";
-
 #[derive(Args)]
 pub struct AddArgs {
     /// Items to add, by name
@@ -42,16 +40,14 @@ pub struct AddArgs {
 
 pub fn run(arguments: &AddArgs) -> Result<(), String> {
     let project = Project::open(&arguments.project)?;
-    let given = arguments.style.tailwind_input.as_deref();
-    let input = tailwind::find(&project, given)?;
     let registry = Registry::open(&arguments.registry.registry)?;
     let mut items = registry.items_with_needs(project.flavour, &arguments.items)?;
-    for item in &mut items {
+    for item in &items {
         check_supported(item)?;
-        tailwind::place_beside(&input, item);
     }
     let theme_files = tailwind::file_names(&items);
-    let wiring = tailwind::wire(&project.root, &input, &theme_files)?;
+    let given = arguments.style.tailwind_input.as_deref();
+    let styling = style(&project, given, &mut items, &theme_files)?;
     let manifest = crates::plan(&project, &items)?;
     let steps = install::plan(&project.root, items, arguments.overwrite)?;
     let modules = modules::plan(&project.root, &steps)?;
@@ -65,12 +61,14 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
     }
     report::print_steps(&steps);
     report::print_kept_note(&steps);
-    report::print_wiring(&input, &wiring);
-    let includes_preset = theme_files
-        .iter()
-        .any(|file| tailwind::is_preset_file(file));
-    if includes_preset {
-        report::print_presets_note(&input, &wiring);
+    if let Some(styling) = &styling {
+        report::print_wiring(&styling.input, &styling.wiring);
+        let includes_preset = theme_files
+            .iter()
+            .any(|file| tailwind::is_preset_file(file));
+        if includes_preset {
+            report::print_presets_note(&styling.input, &styling.wiring);
+        }
     }
     report::print_crates(&manifest);
     report::print_crates_note(&manifest);
@@ -80,25 +78,60 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
     }
 
     install::apply(&steps)?;
-    tailwind::apply(&wiring)?;
+    if let Some(styling) = &styling {
+        tailwind::apply(&styling.wiring)?;
+    }
     crates::apply(&manifest)?;
     modules::apply(&modules)?;
     report::print_summary(&steps);
-    report::print_wiring_summary(&input, &wiring);
+    if let Some(styling) = &styling {
+        report::print_wiring_summary(&styling.input, &styling.wiring);
+    }
     report::print_crates_summary(&manifest);
     report::print_modules_summary(&modules);
     Ok(())
 }
 
-/// Code items also need their `mod` lines and crate dependencies, which this
-/// version does not write yet.
-pub fn check_supported(item: &Item) -> Result<(), String> {
-    let is_theme = item.item_type == THEME_TYPE;
-    if is_theme {
-        return Ok(());
+/// The project's Tailwind input, and the lines it gains.
+struct Styling {
+    input: tailwind::Input,
+    wiring: tailwind::Wiring,
+}
+
+/// Lays the theme's files beside the Tailwind input, which imports them.
+/// Items without such files leave the input alone, so they need none.
+fn style(
+    project: &Project,
+    given: Option<&str>,
+    items: &mut [Item],
+    theme_files: &[String],
+) -> Result<Option<Styling>, String> {
+    let has_theme_files = !theme_files.is_empty();
+    if !has_theme_files {
+        return Ok(None);
     }
-    Err(format!(
-        "`{}` is a {} item, and this version of cargo ndekoui adds theme items only",
-        item.name, item.item_type
-    ))
+    let input = tailwind::find(project, given)?;
+    for item in items.iter_mut() {
+        tailwind::place_beside(&input, item);
+    }
+    let wiring = tailwind::wire(&project.root, &input, theme_files)?;
+    let styling = Styling { input, wiring };
+    Ok(Some(styling))
+}
+
+/// Each file of an item is a stylesheet of the theme, laid beside the
+/// Tailwind input, or a Rust file under `src/`, which gets its `mod` lines.
+pub fn check_supported(item: &Item) -> Result<(), String> {
+    for file in &item.files {
+        let is_theme = tailwind::is_theme_file(file);
+        let is_rust = modules::is_rust_target(&file.target);
+        let is_placed = is_theme || is_rust;
+        if !is_placed {
+            return Err(format!(
+                "`{}` has the {} file `{}`, and this version of cargo ndekoui places theme files, and Rust files under src/, only",
+                item.name, file.file_type, file.target
+            ));
+        }
+    }
+    Ok(())
 }
