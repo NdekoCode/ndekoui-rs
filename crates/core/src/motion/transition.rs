@@ -1,0 +1,188 @@
+//! Transitions as motion takes them: at once, a tween along a cubic Bézier,
+//! or a spring. CSS plays each with a duration and a timing function. A
+//! spring's timing function is the `linear()` curve motion hands the browser
+//! for it, sampled the same way, so CSS and motion draw the same movement.
+
+use super::spring::{MAX_SETTLE_TIME, Spring, SpringOptions};
+
+/// The scale motion samples a spring on to turn it into an easing.
+const EASING_SCALE: f64 = 100.0;
+/// One `linear()` point every this many milliseconds.
+const LINEAR_RESOLUTION: f64 = 10.0;
+/// A `linear()` curve has at least its two ends.
+const MIN_LINEAR_POINTS: f64 = 2.0;
+/// `linear()` points keep four decimal places.
+const POINT_PRECISION: f64 = 10_000.0;
+/// CSS durations keep three decimal places of a millisecond.
+const DURATION_PRECISION: f64 = 1000.0;
+const MILLISECONDS_PER_SECOND: f64 = 1000.0;
+/// The timing function of a change that lands at once.
+const LINEAR: &str = "linear";
+
+/// A cubic Bézier easing, as motion's four-number `ease` and CSS's
+/// `cubic-bezier()` give it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CubicBezier {
+    pub x1: f64,
+    pub y1: f64,
+    pub x2: f64,
+    pub y2: f64,
+}
+
+impl CubicBezier {
+    pub const fn new(x1: f64, y1: f64, x2: f64, y2: f64) -> Self {
+        Self { x1, y1, x2, y2 }
+    }
+
+    /// The easing as motion writes it for the browser:
+    /// `cubic-bezier(0.23, 1, 0.32, 1)`.
+    pub fn css(&self) -> String {
+        let Self { x1, y1, x2, y2 } = *self;
+        format!("cubic-bezier({x1}, {y1}, {x2}, {y2})")
+    }
+}
+
+/// How a value moves to its next look, as motion's `Transition`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Transition {
+    /// The change lands at once, as `{ duration: 0 }`.
+    Instant,
+    /// `duration` seconds along `ease`, as `{ duration, ease }`.
+    Tween { duration: f64, ease: CubicBezier },
+    /// A spring, as `{ type: 'spring', ... }`.
+    Spring(SpringOptions),
+}
+
+impl Transition {
+    /// `duration` seconds along `ease`.
+    pub const fn tween(duration: f64, ease: CubicBezier) -> Self {
+        Self::Tween { duration, ease }
+    }
+
+    /// A spring that moves for `duration` seconds with `bounce`, as
+    /// `{ type: 'spring', duration, bounce }`.
+    pub const fn spring(duration: f64, bounce: f64) -> Self {
+        let options = SpringOptions::timed(duration, bounce);
+        Self::Spring(options)
+    }
+
+    /// What CSS needs to play the transition.
+    pub fn css_timing(&self) -> CssTiming {
+        match self {
+            Self::Instant => instant_timing(),
+            Self::Tween { duration, ease } => tween_timing(*duration, ease),
+            Self::Spring(options) => spring_timing(options),
+        }
+    }
+}
+
+/// What CSS needs to play a transition, as `transition-duration` and
+/// `transition-timing-function` take it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CssTiming {
+    /// Such as `300ms`.
+    pub duration: String,
+    /// `cubic-bezier(…)` for a tween, `linear(…)` for a spring, or `linear`
+    /// for a change that lands at once.
+    pub easing: String,
+}
+
+impl CssTiming {
+    /// The `transition` entry for `property`, such as
+    /// `opacity 200ms cubic-bezier(0.23, 1, 0.32, 1)`.
+    pub fn transition(&self, property: &str) -> String {
+        let duration = &self.duration;
+        let easing = &self.easing;
+        format!("{property} {duration} {easing}")
+    }
+}
+
+fn instant_timing() -> CssTiming {
+    CssTiming {
+        duration: css_milliseconds(0.0),
+        easing: LINEAR.to_string(),
+    }
+}
+
+fn tween_timing(duration: f64, ease: &CubicBezier) -> CssTiming {
+    let milliseconds = duration * MILLISECONDS_PER_SECOND;
+    CssTiming {
+        duration: css_milliseconds(milliseconds),
+        easing: ease.css(),
+    }
+}
+
+/// A spring as motion hands it to the browser: sampled from 0 to 100 for as
+/// long as it moves, at most 20 s, then written as a `linear()` curve.
+fn spring_timing(options: &SpringOptions) -> CssTiming {
+    let spring = Spring::new(options, 0.0, EASING_SCALE, 0.0);
+    let settle_time = spring.settle_time();
+    let duration = settle_time.unwrap_or(MAX_SETTLE_TIME);
+    let easing = linear_easing(&spring, duration);
+    CssTiming {
+        duration: css_milliseconds(duration),
+        easing,
+    }
+}
+
+/// CSS's `linear()` through the spring's progress, one point every 10 ms of
+/// `duration`, as motion's `generateLinearEasing` writes it.
+fn linear_easing(spring: &Spring, duration: f64) -> String {
+    let count = point_count(duration);
+    let last = (count - 1) as f64;
+    let mut points = Vec::with_capacity(count);
+    for index in 0..count {
+        let progress = index as f64 / last;
+        let time = duration * progress;
+        let sample = spring.sample(time);
+        let value = sample.value / EASING_SCALE;
+        let point = linear_point(value);
+        points.push(point);
+    }
+    let joined = points.join(", ");
+    format!("linear({joined})")
+}
+
+/// How many points the curve of `duration` milliseconds takes.
+fn point_count(duration: f64) -> usize {
+    let steps = duration / LINEAR_RESOLUTION;
+    let rounded = js_round(steps);
+    let count = rounded.max(MIN_LINEAR_POINTS);
+    count as usize
+}
+
+/// A point of the curve, rounded to four places and printed as JavaScript
+/// prints it.
+fn linear_point(value: f64) -> String {
+    let scaled = value * POINT_PRECISION;
+    let rounded = js_round(scaled) / POINT_PRECISION;
+    js_number(rounded)
+}
+
+/// `Math.round`: a half goes up, toward positive infinity.
+fn js_round(value: f64) -> f64 {
+    let floor = value.floor();
+    let fraction = value - floor;
+    let goes_up = fraction >= 0.5;
+    if goes_up {
+        return floor + 1.0;
+    }
+    floor
+}
+
+/// A number as JavaScript prints the values a curve point takes: the
+/// shortest form that reads back the same, and 0 for -0.
+fn js_number(value: f64) -> String {
+    let is_zero = value == 0.0;
+    if is_zero {
+        return "0".to_string();
+    }
+    format!("{value}")
+}
+
+/// A duration as CSS takes it, to a thousandth of a millisecond: `300ms`.
+fn css_milliseconds(milliseconds: f64) -> String {
+    let scaled = milliseconds * DURATION_PRECISION;
+    let rounded = scaled.round() / DURATION_PRECISION;
+    format!("{rounded}ms")
+}
