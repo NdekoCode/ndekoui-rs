@@ -6,7 +6,7 @@ Items install the shadcn way. A command copies the source of an item into your p
 
 ## Status
 
-Nothing is ready to install yet. The repository holds the groundwork: the theme and the 257 icons, generated from ndekoui, and the four starters: Leptos in the browser, on a server and in a Tauri app, and Dioxus. The registry that the install command will read holds the theme so far. The first item, the button, arrives with the command line tool in this phase. `parity.json` tracks each item against its React original.
+Nothing is ready to install yet. The repository holds the groundwork: the theme and the 257 icons, generated from ndekoui, and the four starters: Leptos in the browser, on a server and in a Tauri app, and Dioxus. The registry holds the theme so far, and `cargo ndekoui` can list it and add it to a project from a copy of the registry on disk. The first item, the button, arrives in this phase. `parity.json` tracks each item against its React original.
 
 ## Flavours
 
