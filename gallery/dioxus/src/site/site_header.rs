@@ -1,6 +1,6 @@
 //! The bar at the top of the site's pages, as `app/_site/site-header.tsx`
-//! draws it: the mark and the library's name at one end. The bar stays at
-//! the top, and once the page scrolls it takes a tint, a blur and a hairline
+//! draws it: the mark and the library's name at one end, the theme switch at
+//! the other. The bar stays at the top, and once the page scrolls it takes a tint, a blur and a hairline
 //! under it. A short script follows the scroll (`site/page_events.rs`).
 //!
 //! ndekoui's bar also holds the site's sections, its search, the menu that
@@ -16,6 +16,7 @@ use ndekoui_dioxus::cn;
 
 use super::logo::NdekoUiLogo;
 use super::page_events::use_page_events;
+use super::theme_toggle::ThemeToggle;
 
 const BAR: &str =
     "sticky top-0 z-40 transition-[background-color,box-shadow,backdrop-filter] duration-200";
@@ -64,6 +65,7 @@ pub fn SiteHeader() -> Element {
                     NdekoUiLogo { class: "size-7" }
                     "ndekoui"
                 }
+                div { class: "ml-auto flex items-center gap-1", ThemeToggle {} }
             }
         }
     }
