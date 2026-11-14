@@ -254,19 +254,22 @@ Today `cargo ndekoui mcp` serves the five tools, and `mcp init` writes the setti
 - Off screen, a stage holds the loops of its item, as ndekoui's does. Once it is more than 100px beyond the window, it carries `data-offscreen`, and the stylesheet pauses the CSS animations inside it. The endless animations started from script in it are paused, then played again when it comes back. They are reached through the Web Animations API, by `js_sys::Reflect` as well.
 - ndekoui shows its replay button only on the page of a docs example, never on a primitive's page, so the gallery's pages have none.
 
-`gallery/dioxus` is the same gallery for Dioxus, built for the web. It has the primitive's own page and the not-found page in the site's frame, with the classes, the demo and the behaviour of the Leptos gallery. Its catalogue comes next.
+`gallery/dioxus` is the same gallery for Dioxus, built for the web. It has the same pages as the Leptos gallery: the catalogue at `/` and `/kit`, each primitive's own page, and the not-found page in the site's frame. They have the same classes, demos and behaviour, and the four parts of ndekoui's catalogue that wait for their primitives wait here too.
 
 - Decision 7 holds throughout: no Rust code of the gallery reaches the page through web-sys, so the same code runs where Dioxus runs Rust outside the webview.
   - The stage and its content report their sizes through `onresize`. The theme switch reads its centre through `onmounted` and `get_client_rect`.
-  - The rest goes through short scripts run with `document::eval`. `src/site/page_events.rs` runs one for as long as a component lives and hands Rust each value it sends: the bar's scroll and the theme use it.
+  - The rest goes through short scripts run with `document::eval`. `src/site/page_events.rs` runs one for as long as a component lives and hands Rust each value it sends: the bar's scroll, the theme and the stage's watch off screen use it.
   - `src/site/theme.js` reads, stores and changes the theme, follows the system and the other tabs, and plays the circle.
-  - One-off scripts measure the stage's anchor a frame after it centres its item, write to the clipboard, and keep time (`src/site/page_timer.rs`).
+  - One-off scripts measure the stage's anchor a frame after it centres its item, write to the clipboard, keep time (`src/site/page_timer.rs`), and bring the tile the address names into view.
 - Inside the circle's view transition, the theme script waits for the page's next timer, so Dioxus has drawn the new icon before the browser captures the new page, as `flushSync` makes sure on the site.
 - The theme switch's two icons are drawn alike, so each is keyed by its theme. Without the key, Dioxus would keep the old element and the new icon would turn only once.
-- The address comes from Dioxus's history (`history().current_route()`), which leaves out the folder a build serves the gallery from. The gallery cuts the query and the fragment. Each link loads its page, so the gallery needs no router.
+- The address comes from Dioxus's history (`history().current_route()`), which leaves out the folder a build serves the gallery from. The gallery cuts the query and the fragment. Each link loads its page, so the gallery needs no router. The catalogue takes the fragment from the same history, as the name of the tile to bring into view, since that history holds the address wherever the gallery runs.
 - dioxus-web 0.7.10 reads `window.location` for that history, but asks web-sys for `Location` only along with its development tools, which would keep reconnecting to dx's server. The gallery turns that feature on itself.
 - dx 0.7.10 needs esbuild on `PATH` (see Tailwind), which this machine does not have yet. Until then the gallery is built by hand: `cargo build --target wasm32-unknown-unknown`, `wasm-bindgen --target web` at the lockfile's version, and Tailwind 4.3.4 on `tailwind.css`, with a copy of `index.html` that loads the generated module. The page links its stylesheet and its icon itself, since an `asset!` path resolves only in a build that dx makes.
-- `build.rs` reads each item's name and title from `dist/r/rs/dioxus/index.json`. The stylesheet is the Leptos gallery's, with `@source "../../registry/dioxus"`. The stage's pause off screen, and its rule in the stylesheet, come with the catalogue.
+- Off screen, a stage holds its loops as in the Leptos gallery. Dioxus's `onvisible` shares one observer that takes no margin, so each stage has a page script of its own (`src/site/offscreen_pause.rs`). The script watches the stage with ndekoui's 100px margin, sends whether it is on screen, and pauses and plays the stage's scripted loops itself. It finds the stage by an id the stage takes from it.
+- A component's props need `PartialEq`, so a catalogue unit and a group compare by their name, and a registry item derives it. A unit holds its demo as a function.
+- The full-page icon is a link drawn as a button. `target` and `rel` are not global attributes, so they reach the anchor as custom attributes, through the list of attributes the button passes on.
+- `build.rs` reads each item's name and title from `dist/r/rs/dioxus/index.json`. The stylesheet is the Leptos gallery's, rule for rule, with `@source "../../registry/dioxus"`.
 
 ## Checks
 
