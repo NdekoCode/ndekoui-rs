@@ -285,6 +285,7 @@ fn item(
     let info = item_info(entry, position)?;
     let files = files(inputs.workspace, flavour, listing, entry)?;
     let crates = crate_needs(inputs.crates, flavour, listing)?;
+    check_names(inputs.crates, flavour, listing, &files)?;
     Ok(Item {
         info,
         files,
@@ -442,4 +443,88 @@ fn crate_needs(
         needs.push(need);
     }
     Ok(needs)
+}
+
+/// An item's files reach this workspace's crates through the flavour crate
+/// only, and its listing gives each crate they name, and only those.
+fn check_names(
+    crates: &WorkspaceCrates,
+    flavour: Flavour,
+    listing: &Listing,
+    files: &[ItemFile],
+) -> Result<(), String> {
+    let own = flavour.crate_name();
+    let manifest = manifest_path(flavour);
+    let name = &listing.name;
+    for crate_name in crates.keys() {
+        let identifier = crate_identifier(crate_name);
+        for file in files {
+            let names_it = names_crate(&file.content, &identifier);
+            if !names_it {
+                continue;
+            }
+            let path = &file.path;
+            let is_own = crate_name == own;
+            if !is_own {
+                return Err(format!(
+                    "{path} names `{identifier}`, but an item reaches this workspace through {own} only"
+                ));
+            }
+            let is_listed = listing.crates.contains(crate_name);
+            if !is_listed {
+                return Err(format!(
+                    "{path} names `{identifier}`, but {manifest} does not give `{name}` the crate {crate_name}"
+                ));
+            }
+        }
+    }
+
+    if !listing.has_files {
+        return Ok(());
+    }
+    for crate_name in &listing.crates {
+        let identifier = crate_identifier(crate_name);
+        let is_named = files_name_crate(files, &identifier);
+        if !is_named {
+            return Err(format!(
+                "{manifest} gives `{name}` the crate {crate_name}, which none of its files names"
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// `ndekoui_leptos` for `ndekoui-leptos`.
+fn crate_identifier(crate_name: &str) -> String {
+    crate_name.replace('-', "_")
+}
+
+fn files_name_crate(files: &[ItemFile], identifier: &str) -> bool {
+    for file in files {
+        let names_it = names_crate(&file.content, identifier);
+        if names_it {
+            return true;
+        }
+    }
+    false
+}
+
+/// Whether `text` holds a path that starts with the crate `identifier`,
+/// such as `ndekoui_leptos::cn`.
+fn names_crate(text: &str, identifier: &str) -> bool {
+    let needle = format!("{identifier}::");
+    for (start, _) in text.match_indices(&needle) {
+        let before = text[..start].chars().next_back();
+        let continues_a_word = before.is_some_and(is_identifier_character);
+        if !continues_a_word {
+            return true;
+        }
+    }
+    false
+}
+
+fn is_identifier_character(character: char) -> bool {
+    let is_alphanumeric = character.is_alphanumeric();
+    let is_underscore = character == '_';
+    is_alphanumeric || is_underscore
 }
