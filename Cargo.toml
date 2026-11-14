@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["cli", "crates/core", "crates/dioxus", "crates/leptos", "xtask"]
+members = ["cli", "crates/core", "crates/dioxus", "crates/leptos", "gallery/leptos", "xtask"]
 # Each starter is a project of its own, with its own lockfile.
 exclude = ["starters"]
 

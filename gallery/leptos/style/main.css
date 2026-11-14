@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@import "../../../registry/theme/ndeko.css";
+
+/* The items live in the registry, outside the gallery's folder. */
+@source "../../../registry/leptos";
+
+@custom-variant dark (&:is(.dark *));
+
+/* The fonts and base styles of ndekoui's site. */
+@theme {
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, "Cascadia Mono",
+    "Liberation Mono", monospace;
+  }
+}
+
+@layer utilities {
+  :root {
+    --scrollbar-color: rgba(0, 0, 0, 0.3);
+  }
+
+  :root.dark {
+    --scrollbar-color: rgba(255, 255, 255, 0.3);
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-gutter: stable;
+    scrollbar-color: var(--scrollbar-color) transparent;
+    scrollbar-width: thin;
+  }
+
+  code {
+    font-family: var(--font-mono);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}

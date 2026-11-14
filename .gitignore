@@ -3,6 +3,8 @@
 # committed; anything else in dist is not.
 /dist/*
 !/dist/r/
+# What Trunk builds for a gallery.
+/gallery/*/dist/
 node_modules
 .DS_Store
 .env
