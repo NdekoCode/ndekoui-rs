@@ -136,7 +136,7 @@ pub fn run(options: &[String]) -> Result<(), String> {
     let settings = Settings::parse(options)?;
     let upstream = Upstream::from_parity(&settings.workspace, settings.ndekoui)?;
     let lock = read_text(&upstream, LOCK_FILE)?;
-    let locked = hugeicons::locked(&lock)?;
+    let locked = hugeicons::locked(&lock, hugeicons::PACKAGE)?;
     let Some(tarball) = settings.hugeicons else {
         let url = locked.tarball_url();
         return Err(format!(
