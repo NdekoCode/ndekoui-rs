@@ -114,6 +114,7 @@ Over the catalogue at 02233b0, the patterns to map most often are `useState` (2,
 - A `cva` call becomes:
   - a `const` for the base classes;
   - one enum per variant prop, whose `match` returns a whole class string, with `#[default]` on the value of `defaultVariants`;
+  - `#[allow(dead_code, reason = "an app uses only some of the variants")]` on each of these enums (`sizes` for a size prop): an app built as a binary uses some values, and Rust would warn about the others for good;
   - a `<name>_variants` function that joins the base and the variants with a space, as `cva` does, without merging.
 - `cn(&[...])` merges like ndekoui's `cn`: a later class replaces an earlier one of the same group, hairline groups included. It comes from the flavour crate: `ndekoui_leptos::cn` or `ndekoui_dioxus::cn`.
 - A conditional class gets a named condition and a named function that returns the whole string, or `""` when nothing applies.
@@ -240,6 +241,7 @@ use ndekoui_leptos::cn;
 
 const BADGE_BASE: &str = "inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs font-medium [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3";
 
+#[allow(dead_code, reason = "an app uses only some of the variants")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum BadgeVariant {
     #[default]
@@ -359,6 +361,7 @@ use ndekoui_dioxus::cn;
 
 const BADGE_BASE: &str = "inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs font-medium [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3";
 
+#[allow(dead_code, reason = "an app uses only some of the variants")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum BadgeVariant {
     #[default]
