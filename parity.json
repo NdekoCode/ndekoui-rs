@@ -10,5 +10,13 @@
       "tailwind compiles it": { "result": "passed", "date": "2026-11-19" }
     }
   },
+  "icons": {
+    "commit": "02233b0837bbd6100a310493509a83baa682134b",
+    "hugeicons": "@hugeicons/core-free-icons@4.4.0",
+    "count": 257,
+    "checks": {
+      "same as ndekoui": { "result": "passed", "date": "2026-11-19" }
+    }
+  },
   "items": {}
 }
