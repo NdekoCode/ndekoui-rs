@@ -14,7 +14,9 @@ console_error_panic_hook = "0.1"
 leptos = { workspace = true, features = ["csr"] }
 ndekoui-leptos.workspace = true
 wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
 web-sys = { workspace = true, features = [
+  "Clipboard",
   "CssStyleDeclaration",
   "Document",
   "DomTokenList",
@@ -26,6 +28,7 @@ web-sys = { workspace = true, features = [
   "HtmlHeadElement",
   "Location",
   "MediaQueryList",
+  "Navigator",
   "Node",
   "ResizeObserver",
   "Storage",

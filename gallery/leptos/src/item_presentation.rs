@@ -9,6 +9,7 @@ use ndekoui_leptos::icons::ArrowLeftIcon;
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::kit::PreviewWidth;
+use crate::site::install_command::InstallCommand;
 use crate::site::logo::NdekoUiLogo;
 use crate::site::preview_stage::PreviewStage;
 
@@ -84,6 +85,7 @@ pub fn ItemPresentation(
                 <p class="text-muted-foreground min-w-0 truncate font-mono text-[11px]">
                     {item_name}
                 </p>
+                <InstallCommand item_name class="ms-auto hidden md:flex" />
             </footer>
         </div>
     }
