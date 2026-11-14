@@ -14,6 +14,24 @@
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, "Cascadia Mono",
     "Liberation Mono", monospace;
+
+  /* The theme switch's new icon turns in, or only fades in with reduced
+     motion (site/theme_toggle.rs). */
+  --animate-icon-turn: icon-turn 450ms cubic-bezier(0.2, 0, 0, 1) both;
+  --animate-icon-fade: icon-fade 450ms cubic-bezier(0.2, 0, 0, 1) both;
+
+  @keyframes icon-turn {
+    from {
+      opacity: 0;
+      rotate: -90deg;
+      scale: 0.5;
+    }
+  }
+
+  @keyframes icon-fade {
+    from {
+      opacity: 0;
+    }
   }
 }
 
@@ -46,4 +64,31 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* Theme change (site/theme_transition.rs): no crossfade, a circle animated
+   from script. The overlay lets the pointer through, so the page stays
+   clickable while it plays. Towards light the new page starts as a point,
+   set here so no frame of the new theme shows first in Firefox. Towards dark
+   the old light page sits on top and closes. */
+::view-transition {
+  pointer-events: none;
+}
+
+html[data-vt="theme"]::view-transition-old(root),
+html[data-vt="theme"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-vt-theme="light"]::view-transition-new(root) {
+  clip-path: var(--vt-clip-from);
+}
+
+html[data-vt-theme="dark"]::view-transition-old(root) {
+  z-index: 1;
+}
+
+html[data-vt="theme"]::view-transition-group(root) {
+  animation-duration: var(--vt-duration);
 }

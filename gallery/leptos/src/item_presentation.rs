@@ -12,6 +12,7 @@ use crate::kit::PreviewWidth;
 use crate::site::install_command::InstallCommand;
 use crate::site::logo::NdekoUiLogo;
 use crate::site::preview_stage::PreviewStage;
+use crate::site::theme_toggle::ThemeToggle;
 
 const STAGE: &str = "bg-card hairline-ring ring-border min-h-0 flex-1 rounded-2xl p-4 sm:p-10 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
@@ -74,6 +75,7 @@ pub fn ItemPresentation(
                         <ArrowLeftIcon />
                         <span class="hidden sm:inline">{back_label}</span>
                     </Button>
+                    <ThemeToggle />
                 </div>
             </header>
             <main class="flex min-h-0 flex-1 px-3 sm:px-6">

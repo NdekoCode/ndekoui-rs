@@ -33,6 +33,13 @@ impl Theme {
         }
     }
 
+    pub fn opposite(self) -> Self {
+        match self {
+            Self::Light => Self::Dark,
+            Self::Dark => Self::Light,
+        }
+    }
+
     fn from_name(name: &str) -> Option<Self> {
         match name {
             "light" => Some(Self::Light),
@@ -47,6 +54,16 @@ fn stored_theme() -> Option<Theme> {
     let storage = window().local_storage().ok().flatten()?;
     let stored = storage.get_item(STORAGE_KEY).ok().flatten()?;
     Theme::from_name(&stored)
+}
+
+/// Keeps the visitor's choice for their next visits. When the browser
+/// refuses to store it, the choice lasts for this visit only.
+fn store_theme(theme: Theme) {
+    let storage = window().local_storage().ok().flatten();
+    let Some(storage) = storage else {
+        return;
+    };
+    let _ = storage.set_item(STORAGE_KEY, theme.as_str());
 }
 
 fn system_theme() -> Theme {
@@ -116,6 +133,14 @@ pub fn apply_theme(theme: Theme) {
     }
 }
 
+/// Makes `theme` the visitor's choice: stored for their next visits and put
+/// on the page at once.
+pub fn choose_theme(page_theme: RwSignal<Theme>, theme: Theme) {
+    store_theme(theme);
+    apply_theme(theme);
+    page_theme.set(theme);
+}
+
 /// Follows the system's setting while the visitor has not chosen a theme.
 /// The listener lives as long as the page.
 fn follow_system(page_theme: RwSignal<Theme>) {
@@ -162,4 +187,9 @@ pub fn provide_theme() {
     provide_context(page_theme);
     follow_system(page_theme);
     follow_other_tabs(page_theme);
+}
+
+/// The page's theme, as `provide_theme` shares it.
+pub fn use_theme() -> RwSignal<Theme> {
+    expect_context::<RwSignal<Theme>>()
 }
