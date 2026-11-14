@@ -41,6 +41,9 @@ pub struct Wiring {
     pub content: String,
     /// The lines added, in the order the input holds them.
     pub added: Vec<String>,
+    /// The file names of the colour presets the input imports, each once, in
+    /// the order of its last import.
+    pub presets: Vec<String>,
     pub is_new: bool,
 }
 
@@ -125,10 +128,12 @@ pub fn wire(root: &Path, input: &Input, theme_files: &[String]) -> Result<Wiring
         Err(error) => return Err(format!("Cannot read {}: {error}", input.target)),
     };
     let (content, added) = with_theme_lines(&text, theme_files, &input.target)?;
+    let presets = imported_presets(&content);
     Ok(Wiring {
         path,
         content,
         added,
+        presets,
         is_new,
     })
 }
@@ -466,7 +471,25 @@ fn imported_name(line: &str) -> Option<&str> {
     path.rsplit('/').next()
 }
 
-fn is_preset_file(name: &str) -> bool {
+/// The file names of the colour presets the text imports, each once, in the
+/// order of its last import: the last import of a preset decides what it
+/// overrides.
+fn imported_presets(text: &str) -> Vec<String> {
+    let mut presets: Vec<String> = Vec::new();
+    for line in text.lines() {
+        let Some(name) = imported_name(line) else {
+            continue;
+        };
+        let is_preset = is_preset_file(name);
+        if is_preset {
+            presets.retain(|known| known != name);
+            presets.push(name.to_string());
+        }
+    }
+    presets
+}
+
+pub fn is_preset_file(name: &str) -> bool {
     let has_prefix = name.starts_with(PRESET_PREFIX);
     let is_stylesheet = name.ends_with(STYLESHEET_EXTENSION);
     has_prefix && is_stylesheet

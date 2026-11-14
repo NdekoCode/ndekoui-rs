@@ -58,6 +58,30 @@ pub fn print_wiring(input: &Input, wiring: &Wiring) {
     }
 }
 
+/// Presets set many of the same colours, and the last one the input imports
+/// wins, so an earlier preset keeps only the colours the later ones leave.
+pub fn print_presets_note(input: &Input, wiring: &Wiring) {
+    let count = wiring.presets.len();
+    let has_several = count > 1;
+    if !has_several {
+        return;
+    }
+    let order = in_order(&wiring.presets);
+    let target = &input.target;
+    println!(
+        "{target} imports more than one preset: {order}. Where two presets set the same colour, the last one wins. Remove the import of each preset you no longer use."
+    );
+}
+
+/// `a, b, then c`.
+fn in_order(names: &[String]) -> String {
+    let Some((last, earlier)) = names.split_last() else {
+        return String::new();
+    };
+    let listed = earlier.join(", ");
+    format!("{listed}, then {last}")
+}
+
 pub fn print_wiring_summary(input: &Input, wiring: &Wiring) {
     let count = wiring.added.len();
     if count == 0 {

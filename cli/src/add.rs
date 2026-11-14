@@ -61,6 +61,12 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
     report::print_steps(&steps);
     report::print_kept_note(&steps);
     report::print_wiring(&input, &wiring);
+    let includes_preset = theme_files
+        .iter()
+        .any(|file| tailwind::is_preset_file(file));
+    if includes_preset {
+        report::print_presets_note(&input, &wiring);
+    }
     if arguments.dry_run {
         return Ok(());
     }
