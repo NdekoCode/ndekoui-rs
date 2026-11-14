@@ -1,6 +1,7 @@
 //! The parts of ndekoui's site that frame the gallery's pages.
 
 mod copy_button;
+mod full_page_button;
 pub mod install_command;
 pub mod logo;
 pub mod not_found;

@@ -6,7 +6,7 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
-use super::{KitUnit, PreviewWidth};
+use super::{KitUnit, PreviewWidth, kit_full_page_path_of};
 use crate::registry::RegistryItem;
 use crate::site::preview_stage::PreviewStage;
 use crate::site::tile_header::{TileHeader, TitleTag};
@@ -36,6 +36,7 @@ fn stage_padding_of(width: PreviewWidth) -> &'static str {
 
 #[component]
 pub fn KitItem(item: &'static RegistryItem, unit: &'static KitUnit) -> Element {
+    let full_page_path = kit_full_page_path_of(item.name);
     let width_class = width_class_of(unit.width);
     let tray_class = cn(&[TRAY, width_class]);
     let stage_padding = stage_padding_of(unit.width);
@@ -44,7 +45,12 @@ pub fn KitItem(item: &'static RegistryItem, unit: &'static KitUnit) -> Element {
     let demo = unit.demo;
     rsx! {
         article { id: "{item_name}", class: "{tray_class}",
-            TileHeader { title: item.title, title_as: TitleTag::H3, name: item_name }
+            TileHeader {
+                title: item.title,
+                title_as: TitleTag::H3,
+                name: item_name,
+                full_page_href: full_page_path,
+            }
             PreviewStage { class: stage_class, {demo()} }
         }
     }
