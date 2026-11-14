@@ -8,12 +8,13 @@ mod item;
 mod list;
 mod search;
 mod server;
+mod setup;
 mod theme;
 
 use std::env;
 use std::path::PathBuf;
 
-use clap::Args;
+use clap::{Args, Subcommand};
 use rmcp::ServiceExt;
 use rmcp::model::{CallToolResult, ContentBlock};
 use rmcp::transport::stdio;
@@ -31,12 +32,22 @@ use server::Server;
 const EDITOR_PROJECT_VARIABLE: &str = "CLAUDE_PROJECT_DIR";
 
 #[derive(Args)]
+#[command(args_conflicts_with_subcommands = true)]
 pub struct McpArgs {
+    #[command(subcommand)]
+    action: Option<McpAction>,
+
     #[command(flatten)]
     registry: RegistryOptions,
 
     #[command(flatten)]
     project: ProjectOptions,
+}
+
+#[derive(Subcommand)]
+enum McpAction {
+    /// Write the setting an editor reads to start this server in the project
+    Init(setup::SetupArgs),
 }
 
 /// What every tool reads: the registry, and the framework of each call.
@@ -54,6 +65,9 @@ struct Frameworks {
 }
 
 pub fn run(arguments: &McpArgs) -> Result<(), String> {
+    if let Some(McpAction::Init(options)) = &arguments.action {
+        return setup::run(options);
+    }
     let registry = Registry::open(&arguments.registry.registry)?;
     let frameworks = Frameworks::find(&arguments.project);
     let sources = Sources {

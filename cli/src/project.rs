@@ -10,7 +10,7 @@ use toml_edit::DocumentMut;
 use crate::ProjectOptions;
 use crate::flavour::Flavour;
 
-const MANIFEST: &str = "Cargo.toml";
+pub const MANIFEST: &str = "Cargo.toml";
 
 pub struct Project {
     /// The folder of the project's `Cargo.toml`, with every link resolved.

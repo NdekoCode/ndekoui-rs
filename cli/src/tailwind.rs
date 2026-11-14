@@ -410,7 +410,7 @@ fn with_theme_lines(
 }
 
 /// `\r\n` when the text already uses it, `\n` otherwise.
-fn newline_of(text: &str) -> &'static str {
+pub fn newline_of(text: &str) -> &'static str {
     let uses_crlf = text.contains("\r\n");
     if uses_crlf {
         return "\r\n";

@@ -17,7 +17,7 @@ use super::search::{self, SearchArguments};
 use super::theme::{self, ThemeArguments};
 
 /// The hosted server is `ndeko-ui`; this one serves the Rust registry.
-const NAME: &str = "ndeko-ui-rs";
+pub const NAME: &str = "ndeko-ui-rs";
 const TITLE: &str = "ndekoui for Rust";
 const INSTRUCTIONS: &str = concat!(
     "ndekoui for Rust brings ndekoui, an open-source component library on Tailwind CSS 4, to Leptos and Dioxus. Its pieces share one theme and install with cargo ndekoui.\n",
