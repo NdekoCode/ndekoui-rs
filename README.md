@@ -1,0 +1,20 @@
+# ndekoui-rs
+
+The Rust edition of [ndekoui](https://ui.ndekocode.dev): the same components, blocks and templates, with the same look and the same micro-interactions, for Leptos and for Dioxus.
+
+Items install the shadcn way. A command copies the source of an item into your project, and AI editors reach the same catalogue through MCP.
+
+## Status
+
+Nothing is ready to install yet. The repository holds the groundwork, and the first item, the button, arrives with the command line tool in the next phase. `parity.json` tracks each item against its React original.
+
+## Flavours
+
+- **Leptos** for the web, and for desktop and mobile through Tauri 2.
+- **Dioxus** for its own web, desktop and mobile apps.
+
+How the project is built, and why, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Licence
+
+MIT, like ndekoui. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
