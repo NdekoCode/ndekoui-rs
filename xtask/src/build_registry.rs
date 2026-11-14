@@ -11,6 +11,7 @@
 //! With `--check`, nothing is written, and the task fails when a file
 //! differs or is not part of the registry.
 
+use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -73,6 +74,8 @@ struct ItemInfo {
     description: String,
     categories: Vec<String>,
     needs: Vec<String>,
+    /// Its place in ndekoui's `registry.json`, at the commit it follows.
+    position: usize,
 }
 
 /// A file of an item, as this repository holds it.
@@ -97,6 +100,32 @@ struct ItemFile {
 struct Item {
     info: ItemInfo,
     files: Vec<ItemFile>,
+}
+
+/// ndekoui's `registry.json`, read once for each commit an item follows.
+struct UpstreamRegistry {
+    repository: PathBuf,
+    entries: BTreeMap<String, Vec<Value>>,
+}
+
+impl UpstreamRegistry {
+    fn new(repository: PathBuf) -> Self {
+        Self {
+            repository,
+            entries: BTreeMap::new(),
+        }
+    }
+
+    /// The items of ndekoui's `registry.json` at `commit`, in its order.
+    fn entries(&mut self, commit: &str) -> Result<&[Value], String> {
+        let is_read = self.entries.contains_key(commit);
+        if !is_read {
+            let entries = read_entries(&self.repository, commit)?;
+            self.entries.insert(commit.to_string(), entries);
+        }
+        let entries = &self.entries[commit];
+        Ok(entries)
+    }
 }
 
 struct Settings {
@@ -137,12 +166,13 @@ pub fn run(options: &[String]) -> Result<(), String> {
     let theme_commit = parity["theme"]["commit"]
         .as_str()
         .ok_or("parity.json has no theme.commit")?;
-    let upstream = Upstream::at(settings.ndekoui, theme_commit)?;
-    let infos = theme_infos(&upstream)?;
+    let mut ndekoui = UpstreamRegistry::new(settings.ndekoui);
+    let infos = theme_infos(&mut ndekoui, theme_commit)?;
     let sources = theme_sources(&settings.workspace, &infos)?;
     let mut flavours = Vec::new();
     for flavour in FLAVOURS {
-        let items = theme_items(&infos, &sources, flavour)?;
+        let mut items = theme_items(&infos, &sources, flavour)?;
+        items.sort_by(by_place);
         check_needs(&items)?;
         flavours.push((flavour, items));
     }
@@ -161,17 +191,23 @@ pub fn run(options: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-/// The theme items of ndekoui's `registry.json`, in its order.
-fn theme_infos(upstream: &Upstream) -> Result<Vec<ItemInfo>, String> {
+fn read_entries(repository: &Path, commit: &str) -> Result<Vec<Value>, String> {
+    let upstream = Upstream::at(repository.to_path_buf(), commit)?;
     let registry_bytes = upstream.read(REGISTRY)?;
-    let registry: Value = serde_json::from_slice(&registry_bytes)
+    let mut registry: Value = serde_json::from_slice(&registry_bytes)
         .map_err(|error| format!("ndekoui's {REGISTRY} is not valid JSON: {error}"))?;
-    let entries = registry["items"]
-        .as_array()
-        .ok_or("ndekoui's registry.json has no items")?;
+    let items = registry.get_mut("items").map(Value::take);
+    let Some(Value::Array(entries)) = items else {
+        return Err("ndekoui's registry.json has no items".to_string());
+    };
+    Ok(entries)
+}
 
-    let mut items = Vec::new();
-    for entry in entries {
+/// The theme items of ndekoui's `registry.json` at `commit`, in its order.
+fn theme_infos(registry: &mut UpstreamRegistry, commit: &str) -> Result<Vec<ItemInfo>, String> {
+    let entries = registry.entries(commit)?;
+    let mut infos = Vec::new();
+    for (position, entry) in entries.iter().enumerate() {
         let Some(entry) = entry.as_object() else {
             continue;
         };
@@ -180,13 +216,13 @@ fn theme_infos(upstream: &Upstream) -> Result<Vec<ItemInfo>, String> {
         if !is_theme {
             continue;
         }
-        let item = item_info(entry)?;
-        items.push(item);
+        let info = item_info(entry, position)?;
+        infos.push(info);
     }
-    Ok(items)
+    Ok(infos)
 }
 
-fn item_info(entry: &Entry) -> Result<ItemInfo, String> {
+fn item_info(entry: &Entry, position: usize) -> Result<ItemInfo, String> {
     let name = text_field(entry, "name", "An item")?;
     check_item_name(name)?;
     let item_type = text_field(entry, "type", name)?;
@@ -208,6 +244,7 @@ fn item_info(entry: &Entry) -> Result<ItemInfo, String> {
         description: description.to_string(),
         categories,
         needs,
+        position,
     })
 }
 
@@ -315,6 +352,14 @@ fn theme_source(workspace: &Path, item_name: &str) -> Result<SourceFile, String>
         sha256,
         content,
     })
+}
+
+/// Items in the order of ndekoui's `registry.json`, each at the commit it
+/// follows.
+fn by_place(first: &Item, second: &Item) -> Ordering {
+    let first_place = (first.info.position, &first.info.name);
+    let second_place = (second.info.position, &second.info.name);
+    first_place.cmp(&second_place)
 }
 
 /// The theme items of one flavour: the same stylesheets, beside the
