@@ -12,7 +12,7 @@ publish.workspace = true
 [dependencies]
 leptos.workspace = true
 ndekoui-core.workspace = true
-web-sys = { workspace = true, features = ["Event", "EventTarget", "HtmlElement", "KeyboardEvent", "PointerEvent", "PointerEventInit"] }
+web-sys = { workspace = true, features = ["Event", "EventTarget", "HtmlElement", "KeyboardEvent", "MediaQueryList", "PointerEvent", "PointerEventInit", "Window"] }
 
 [lints]
 workspace = true

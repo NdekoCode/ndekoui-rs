@@ -1,0 +1,55 @@
+//! The shared part of the motion module that the items import. For now, the
+//! reduced motion preference, as ndekoui's `usePrefersReducedMotion` gives
+//! it.
+
+use dioxus::core::spawn_forever;
+use dioxus::prelude::*;
+
+/// Sends the system's reduced motion setting, then sends it again each time
+/// it changes. It runs for as long as the app does. A script reads it, since
+/// Dioxus desktop and mobile run Rust outside the webview.
+const FOLLOW_PREFERENCE: &str = r#"
+const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+dioxus.send(query.matches);
+query.addEventListener("change", (event) => {
+  dioxus.send(event.matches);
+});
+await dioxus.recv();
+"#;
+
+/// The setting as the app last saw it.
+static PREFERENCE: GlobalSignal<bool> = Signal::global(|| false);
+/// Whether a component has started following the setting.
+static IS_FOLLOWED: GlobalSignal<bool> = Signal::global(|| false);
+
+/// Whether the system asks for reduced motion. It is `false` while the app
+/// is first drawn, so the server's render and the hydration agree, then the
+/// system's setting, followed as it changes. A component mounted later starts
+/// from the setting the app already knows.
+pub fn use_prefers_reduced_motion() -> ReadSignal<bool> {
+    // Effects run after mount, and never on the server.
+    use_effect(follow_once);
+    let preference = PREFERENCE.signal();
+    ReadSignal::new(preference)
+}
+
+/// Starts following the setting, once for the whole app.
+fn follow_once() {
+    let is_followed = *IS_FOLLOWED.peek();
+    if is_followed {
+        return;
+    }
+    *IS_FOLLOWED.write() = true;
+    spawn_forever(follow_preference());
+}
+
+async fn follow_preference() {
+    let mut script = document::eval(FOLLOW_PREFERENCE);
+    loop {
+        let received = script.recv::<bool>().await;
+        let Ok(reduce) = received else {
+            return;
+        };
+        *PREFERENCE.write() = reduce;
+    }
+}

@@ -1,0 +1,74 @@
+//! The shared part of the motion module that the items import. For now, the
+//! reduced motion preference, as ndekoui's `usePrefersReducedMotion` gives
+//! it.
+
+use std::cell::OnceCell;
+
+use leptos::prelude::*;
+use leptos::wasm_bindgen::JsCast;
+use leptos::wasm_bindgen::closure::Closure;
+
+/// The system's reduced motion setting, as a media query.
+const REDUCED_MOTION_QUERY: &str = "(prefers-reduced-motion: reduce)";
+
+thread_local! {
+    /// The setting as the page last saw it, once a component has mounted.
+    /// One listener follows it for the whole page.
+    static PAGE_PREFERENCE: OnceCell<ArcRwSignal<bool>> = const { OnceCell::new() };
+}
+
+/// Whether the system asks for reduced motion. It is `false` while the page
+/// is first drawn, so the server's render and the hydration agree, then the
+/// system's setting, followed as it changes. A component mounted later starts
+/// from the setting the page already knows.
+pub fn use_prefers_reduced_motion() -> Signal<bool> {
+    let known = known_preference();
+    let (prefers, set_prefers) = signal(known);
+    // Effects run after mount, and never on the server.
+    Effect::new(move |_| {
+        let page_preference = page_preference();
+        let reduce = page_preference.get();
+        set_prefers.set(reduce);
+    });
+    prefers.into()
+}
+
+/// The setting, when a component of the page has already read it.
+fn known_preference() -> bool {
+    PAGE_PREFERENCE.with(|cell| {
+        let preference = cell.get();
+        preference.is_some_and(|preference| preference.get_untracked())
+    })
+}
+
+/// The page's setting, read and followed from the first call on.
+fn page_preference() -> ArcRwSignal<bool> {
+    PAGE_PREFERENCE.with(|cell| {
+        let preference = cell.get_or_init(follow_preference);
+        preference.clone()
+    })
+}
+
+/// Reads the setting, then follows it for as long as the page lives.
+fn follow_preference() -> ArcRwSignal<bool> {
+    let preference = ArcRwSignal::new(false);
+    let window = window();
+    let matched = window.match_media(REDUCED_MOTION_QUERY);
+    let query = matched.ok().flatten();
+    let Some(query) = query else {
+        return preference;
+    };
+    let reduce = query.matches();
+    preference.set(reduce);
+
+    let follower = preference.clone();
+    let watched = query.clone();
+    let on_change = Closure::<dyn Fn()>::new(move || {
+        let reduce = watched.matches();
+        follower.set(reduce);
+    });
+    let listener = on_change.as_ref().unchecked_ref();
+    let _ = query.add_event_listener_with_callback("change", listener);
+    on_change.forget();
+    preference
+}
