@@ -1,11 +1,11 @@
 //! The shared part of the motion module that the items import: the motion
-//! math of `ndekoui-core`, which gives springs, transitions, presences and
-//! the style of a box that follows its content, the `Presence` part, which
-//! plays a presence on an element or on the rows of a keyed list, popped
-//! out of the flow or not, the measure of an element's size as it changes,
-//! the indicator that travels between the choices of a group, and the
-//! reduced motion preference, as ndekoui's `usePrefersReducedMotion` gives
-//! it.
+//! math of `ndekoui-core`, which gives springs, transitions, presences, the
+//! style of a box that follows its content and the plan of a word roll, the
+//! `Presence` part, which plays a presence on an element or on the rows of a
+//! keyed list, popped out of the flow or not, the measure of an element's
+//! size as it changes, the indicator that travels between the choices of a
+//! group, and the reduced motion preference, as ndekoui's
+//! `usePrefersReducedMotion` gives it.
 
 mod pop;
 mod presence;
@@ -20,8 +20,9 @@ use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
 
 pub use ndekoui_core::motion::{
-    CssTiming, CubicBezier, Length, MeasuredSize, PresenceMode, PresenceMotion, SizeAxis, Spring,
-    SpringOptions, SpringSample, Target, Transition, size_style,
+    CssTiming, CubicBezier, Length, MeasuredSize, PresenceMode, PresenceMotion, RollTiming,
+    SizeAxis, SlotPlan, Spring, SpringOptions, SpringSample, Target, Transition, WordRollDirection,
+    WordRollState, node_key, size_style, word_key, words_of_text,
 };
 pub use presence::{Presence, PresenceNode, PresenceRow, use_presence, use_row_presence};
 pub use presence_list::{
