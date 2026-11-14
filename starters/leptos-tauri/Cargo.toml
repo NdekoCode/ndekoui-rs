@@ -8,3 +8,7 @@ publish = false
 [dependencies]
 console_error_panic_hook = "0.1"
 leptos = { version = "0.8.23", features = ["csr"] }
+
+# The Tauri app lives in src-tauri and shares this lockfile.
+[workspace]
+members = ["src-tauri"]
