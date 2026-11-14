@@ -1,12 +1,13 @@
 //! Motion math without a DOM, as ndekoui's motion 14.9.1 does it: springs,
-//! transitions with what CSS needs to play them, and presences as data, for
-//! one element or the rows of a keyed list, with the pins that pop leaving
-//! rows out of the flow. The flavour crates re-export it next to their
-//! motion parts.
+//! transitions with what CSS needs to play them, presences as data, for one
+//! element or the rows of a keyed list, with the pins that pop leaving rows
+//! out of the flow, and the style of a box whose sides follow its content.
+//! The flavour crates re-export it next to their motion parts.
 
 mod pop;
 mod presence;
 mod presence_list;
+mod size;
 mod spring;
 mod transition;
 
@@ -15,5 +16,6 @@ pub use presence::{
     Length, PresenceMotion, PresencePhase, PresenceReading, PresenceState, PresenceStep, Target,
 };
 pub use presence_list::{PresenceListEntry, PresenceListState, PresenceMode};
+pub use size::{MeasuredSize, SizeAxis, size_style};
 pub use spring::{Spring, SpringOptions, SpringSample};
 pub use transition::{CssTiming, CubicBezier, Transition};
