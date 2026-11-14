@@ -73,10 +73,16 @@ pub fn find(project: &Project, given: Option<&str>) -> Result<Input, String> {
 }
 
 /// Moves the files of a theme item beside the input. The registry places
-/// them beside the input each build tool reads by default.
+/// them beside the input each build tool reads by default. A target the
+/// registry gives wrong stays as it is, for the plan to refuse it: keeping
+/// only its file name would hide what the registry tried.
 pub fn place_beside(input: &Input, item: &mut Item) {
     let folder = input.folder();
     for file in &mut item.files {
+        let problem = install::target_problem(&file.target);
+        if problem.is_some() {
+            continue;
+        }
         let target = Path::new(&file.target);
         let Some(name) = target.file_name() else {
             continue;
