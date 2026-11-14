@@ -21,7 +21,9 @@ pub use ndekoui_core::motion::{
     SpringOptions, SpringSample, Target, Transition, size_style,
 };
 pub use presence::{Presence, PresenceRow, use_presence, use_row_presence};
-pub use presence_list::{PresenceItem, PresenceList, use_presence_list, use_swap};
+pub use presence_list::{
+    PresenceItem, PresenceList, use_entering_presence_list, use_presence_list, use_swap,
+};
 pub use size::{MeasuredElement, use_measured_size};
 pub use travel::{Travel, TravelGroup, use_travel, use_travel_group};
 

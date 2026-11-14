@@ -54,6 +54,8 @@
 //! With `PresenceMode::Wait`, as with `mode='wait'`, the leaving rows are
 //! drawn alone until they have all left, then the items enter. It suits one
 //! keyed value at a time, such as a word that rolls into the next.
+//! `use_entering_presence_list` is the same list whose first rows enter
+//! from their `initial` look, as with `initial` left true.
 
 use std::rc::Rc;
 
@@ -62,6 +64,10 @@ use ndekoui_core::motion::{PresenceListEntry, PresenceListState, PresenceMode};
 
 use super::pop::{PopMark, next_list_number};
 use super::presence::{OnLeft, PresenceRow};
+
+/// Makes the rows of a list's first render, at rest or entering:
+/// `PresenceListState::first` or `PresenceListState::first_entering`.
+type FirstRows<K, T> = fn(Vec<(K, T)>, PresenceMode) -> PresenceListState<K, T>;
 
 /// A row to draw: its key, its item and what its presence needs.
 #[derive(Clone, PartialEq)]
@@ -131,10 +137,40 @@ where
     K: Clone + PartialEq + 'static,
     T: Clone + 'static,
 {
+    presence_list_of(items, key_of, mode, PresenceListState::first)
+}
+
+/// Keeps the rows of a list as `use_presence_list` does, except that the
+/// rows of the first render enter from their `initial` look, as
+/// `AnimatePresence` with `initial` left true. The server render draws them
+/// at that look.
+pub fn use_entering_presence_list<T, K>(
+    items: &[T],
+    key_of: impl Fn(&T) -> K,
+    mode: PresenceMode,
+) -> PresenceList<K, T>
+where
+    K: Clone + PartialEq + 'static,
+    T: Clone + 'static,
+{
+    presence_list_of(items, key_of, mode, PresenceListState::first_entering)
+}
+
+/// The list of `items`, whose first state `first_of` gives.
+fn presence_list_of<T, K>(
+    items: &[T],
+    key_of: impl Fn(&T) -> K,
+    mode: PresenceMode,
+    first_of: FirstRows<K, T>,
+) -> PresenceList<K, T>
+where
+    K: Clone + PartialEq + 'static,
+    T: Clone + 'static,
+{
     let keyed_items = keyed(items, &key_of);
     let mut state = use_hook(|| {
         let first_items = keyed_items.clone();
-        let first = PresenceListState::first(first_items, mode);
+        let first = first_of(first_items, mode);
         CopyValue::new(first)
     });
     let departures = use_signal(|| 0);
