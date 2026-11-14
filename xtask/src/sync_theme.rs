@@ -7,6 +7,9 @@
 //!   others) becomes `<name>.css`, with its light and dark variables in
 //!   ndekoui's order.
 //!
+//! Each starter also carries a copy of `ndeko.css` in its `style/` folder, so
+//! it builds on its own and a project made from it has the theme.
+//!
 //! With `--check`, nothing is written, and the task fails when a file differs.
 
 use std::collections::BTreeMap;
@@ -24,9 +27,21 @@ const THEME_TYPE: &str = "registry:theme";
 const BASE_THEME: &str = "theme";
 const PRESET_MODES: [(&str, &str); 2] = [("light", ":root"), ("dark", ".dark")];
 const TARGET: &str = "registry/theme";
+const BASE_STYLESHEET: &str = "ndeko.css";
+const STARTERS: [&str; 1] = ["starters/leptos-csr"];
+const STARTER_STYLESHEET: &str = "style/ndeko.css";
 
 type Files = BTreeMap<String, Vec<u8>>;
 type Item = Map<String, Value>;
+
+/// The copy of `ndeko.css` that a starter carries.
+struct StarterCopy<'a> {
+    starter_name: &'static str,
+    starter: PathBuf,
+    shown: String,
+    path: PathBuf,
+    content: &'a [u8],
+}
 
 struct Settings {
     workspace: PathBuf,
@@ -65,21 +80,32 @@ pub fn run(options: &[String]) -> Result<(), String> {
     let upstream = Upstream::from_parity(&settings.workspace, settings.ndekoui)?;
     let files = theme_files(&upstream)?;
     let target = settings.workspace.join(TARGET);
+    let copies = starter_copies(&settings.workspace, &files)?;
 
     if settings.check {
-        return check(&target, &files);
+        return check(&target, &files, &copies);
     }
     let changed = write(&target, &files)?;
+    let copied = write_copies(&copies)?;
     let count = files.len();
+    let copy_count = copy_count_text(copies.len());
     let commit = upstream.commit();
     println!("{TARGET}: {count} files from ndekoui {commit}, {changed} changed");
+    println!("starters: {copy_count} of {BASE_STYLESHEET}, {copied} changed");
     Ok(())
+}
+
+fn copy_count_text(count: usize) -> String {
+    if count == 1 {
+        return "1 copy".to_string();
+    }
+    format!("{count} copies")
 }
 
 fn theme_files(upstream: &Upstream) -> Result<Files, String> {
     let mut files = Files::new();
     let stylesheet = upstream.read(STYLESHEET)?;
-    files.insert("ndeko.css".to_string(), stylesheet);
+    files.insert(BASE_STYLESHEET.to_string(), stylesheet);
 
     let registry_bytes = upstream.read(REGISTRY)?;
     let registry: Value = serde_json::from_slice(&registry_bytes)
@@ -259,7 +285,53 @@ fn write(target: &Path, files: &Files) -> Result<usize, String> {
     Ok(changed)
 }
 
-fn check(target: &Path, files: &Files) -> Result<(), String> {
+fn starter_copies<'a>(workspace: &Path, files: &'a Files) -> Result<Vec<StarterCopy<'a>>, String> {
+    let content = files
+        .get(BASE_STYLESHEET)
+        .ok_or("ndekoui's theme has no ndeko.css")?;
+    let mut copies = Vec::new();
+    for starter in STARTERS {
+        let shown = format!("{starter}/{STARTER_STYLESHEET}");
+        let path = workspace.join(&shown);
+        copies.push(StarterCopy {
+            starter_name: starter,
+            starter: workspace.join(starter),
+            shown,
+            path,
+            content,
+        });
+    }
+    Ok(copies)
+}
+
+/// Writes the starters' copies. A starter folder must exist already, so a
+/// typo in `STARTERS` never creates a starter of its own.
+fn write_copies(copies: &[StarterCopy]) -> Result<usize, String> {
+    let mut changed = 0;
+    for copy in copies {
+        if is_unchanged(&copy.path, copy.content) {
+            continue;
+        }
+        let has_starter = copy.starter.is_dir();
+        if !has_starter {
+            let name = copy.starter_name;
+            return Err(format!(
+                "{name} does not exist. Add the starter first, or remove it from STARTERS."
+            ));
+        }
+        let folder = copy.path.parent().ok_or("A starter copy has no folder")?;
+        let shown_folder = folder.display();
+        fs::create_dir_all(folder)
+            .map_err(|error| format!("Cannot create {shown_folder}: {error}"))?;
+        let shown = copy.path.display();
+        fs::write(&copy.path, copy.content)
+            .map_err(|error| format!("Cannot write {shown}: {error}"))?;
+        changed += 1;
+    }
+    Ok(changed)
+}
+
+fn check(target: &Path, files: &Files, copies: &[StarterCopy]) -> Result<(), String> {
     let mut problems = Vec::new();
 
     for (name, content) in files {
@@ -276,9 +348,19 @@ fn check(target: &Path, files: &Files) -> Result<(), String> {
         problems.push(format!("{TARGET}/{name} is not part of ndekoui's theme"));
     }
 
+    for copy in copies {
+        if is_unchanged(&copy.path, copy.content) {
+            continue;
+        }
+        let shown = &copy.shown;
+        problems.push(format!("{shown} is missing or differs from ndekoui"));
+    }
+
     if problems.is_empty() {
         let count = files.len();
+        let copy_count = copy_count_text(copies.len());
         println!("{TARGET}: {count} files match ndekoui");
+        println!("starters: {copy_count} of {BASE_STYLESHEET} matching ndekoui");
         return Ok(());
     }
     let report = problems.join("\n");
