@@ -128,6 +128,7 @@ ndekoui exists for its micro-interactions, so the port carries every one of them
 - **One shared module for the rest**: AnimatedSize, WordRoll, MotionNumber, drag with momentum, and an indicator that travels between elements.
 - **No `web-sys` outside the browser.** Dioxus desktop and mobile run the Rust side outside the webview. Anything that reads or measures the page goes through Dioxus's element APIs (`onmounted`, `MountedData`) or a short `document::eval`, and behaves the same on web, desktop and mobile.
 - **Reduced motion after mount.** The preference is read after mount, never during the first render, so the server render and the hydration agree (Leptos SSR, Dioxus fullstack). Movement drops and fades stay.
+- `use_prefers_reduced_motion()`, from each flavour crate, is ndekoui's `usePrefersReducedMotion`. It gives `false` while a page is first drawn, then the system's setting, followed as it changes. One listener follows the setting for the whole page: a media query listener in Leptos, a page script started once in Dioxus. A component mounted later starts from the setting the page already knows, as `useSyncExternalStore` does after hydration. The registry lists it as `use-prefers-reduced-motion`, with no file of its own, as `utils`.
 
 ## Icons
 

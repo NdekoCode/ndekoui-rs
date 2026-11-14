@@ -66,7 +66,7 @@ Over the catalogue at 02233b0, the patterns to map most often are `useState` (2,
 | `requestAnimationFrame` | the motion module (phase 2), on `request_animation_frame_with_handle` |
 | `ResizeObserver`, `navigator.clipboard` | helpers in `ndekoui_leptos` on web-sys, written with the first item that needs them |
 | `useId` | `use_id()` from `ndekoui_leptos` (phase 2), with the same ids on the server and in the browser |
-| `usePrefersReducedMotion` | `use_prefers_reduced_motion()` from `ndekoui_leptos` (phase 2): `false` until mounted, then the media query |
+| `usePrefersReducedMotion` | `use_prefers_reduced_motion()` from `ndekoui_leptos`, a `Signal<bool>`: `false` while the page is first drawn, then the system's setting |
 | Base UI parts | the headless parts of `ndekoui_leptos` |
 | `motion` elements, `AnimatePresence`, `layout` | see "Motion" |
 | icons (`<CheckIcon className='size-3.5' />`) | the same names from `ndekoui_leptos::icons`: `<CheckIcon class="size-3.5" />`; `strokeWidth={2.5}` becomes `stroke_width=2.5` and `size={16}` becomes `size=16.0`; other attributes go through `attr:`, such as `attr:style` |
@@ -102,7 +102,7 @@ Over the catalogue at 02233b0, the patterns to map most often are `useState` (2,
 | `ResizeObserver` | `onresize` on the element |
 | `navigator.clipboard` | a helper in `ndekoui_dioxus` on `document::eval`, written with the first item that needs it |
 | `useId` | `use_id()` from `ndekoui_dioxus` (phase 2), with the same ids on the server and in the browser |
-| `usePrefersReducedMotion` | `use_prefers_reduced_motion()` from `ndekoui_dioxus` (phase 2): `false` until mounted, then read with `document::eval` |
+| `usePrefersReducedMotion` | `use_prefers_reduced_motion()` from `ndekoui_dioxus`, a `ReadSignal<bool>`: `false` while the app is first drawn, then the system's setting, read with `document::eval` |
 | Base UI parts | the headless parts of `ndekoui_dioxus` |
 | `motion` elements, `AnimatePresence`, `layout` | see "Motion" |
 | icons (`<CheckIcon className='size-3.5' />`) | the same names from `ndekoui_dioxus::icons`: `CheckIcon { class: "size-3.5" }`; `strokeWidth={2.5}` becomes `stroke_width: 2.5` and `size={16}` becomes `size: 16.0`; other attributes stay as they are, such as `style` |
