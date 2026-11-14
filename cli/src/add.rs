@@ -16,6 +16,10 @@ pub struct AddArgs {
     #[arg(required = true, value_name = "ITEM")]
     items: Vec<String>,
 
+    /// Show what would be written, and write nothing
+    #[arg(long)]
+    dry_run: bool,
+
     #[command(flatten)]
     registry: RegistryOptions,
 
@@ -34,9 +38,16 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
 
     let flavour = project.flavour.title();
     let place = project.root.display();
-    println!("Adding to the {flavour} project in {place}:");
+    if arguments.dry_run {
+        println!("Plan for the {flavour} project in {place}, nothing written (--dry-run):");
+    } else {
+        println!("Adding to the {flavour} project in {place}:");
+    }
     print_steps(&steps);
     print_kept_note(&steps);
+    if arguments.dry_run {
+        return Ok(());
+    }
 
     install::apply(&steps)?;
     print_summary(&steps);
