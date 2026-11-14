@@ -22,7 +22,14 @@ pub struct Project {
 
 impl Project {
     pub fn open(options: &ProjectOptions) -> Result<Self, String> {
-        let manifest = manifest_path(options)?;
+        Self::open_from(options, None)
+    }
+
+    /// The project, with the search for `Cargo.toml` starting in `start`, or
+    /// in the current folder when `start` is `None`. `--manifest-path` skips
+    /// the search.
+    pub fn open_from(options: &ProjectOptions, start: Option<&Path>) -> Result<Self, String> {
+        let manifest = manifest_path(options, start)?;
         let frameworks = frameworks(&manifest)?;
         let flavour = settle_flavour(options.flavour, &frameworks, &manifest)?;
         let root = project_root(&manifest)?;
@@ -45,21 +52,27 @@ pub fn chosen_flavour(options: &ProjectOptions) -> Result<Flavour, String> {
     Ok(project.flavour)
 }
 
-fn manifest_path(options: &ProjectOptions) -> Result<PathBuf, String> {
+fn manifest_path(options: &ProjectOptions, start: Option<&Path>) -> Result<PathBuf, String> {
     if let Some(path) = &options.manifest_path {
         return Ok(path.clone());
     }
-    let current =
-        env::current_dir().map_err(|error| format!("Cannot read the current folder: {error}"))?;
-    for folder in current.ancestors() {
+    let (first, shown) = match start {
+        Some(folder) => (folder.to_path_buf(), folder.display().to_string()),
+        None => (current_folder()?, String::from("this folder")),
+    };
+    for folder in first.ancestors() {
         let candidate = folder.join(MANIFEST);
         if candidate.is_file() {
             return Ok(candidate);
         }
     }
     Err(format!(
-        "No {MANIFEST} in this folder or above it. Run the command inside a Leptos or Dioxus project, or pass --manifest-path."
+        "No {MANIFEST} in {shown} or above it. Run the command inside a Leptos or Dioxus project, or pass --manifest-path."
     ))
+}
+
+fn current_folder() -> Result<PathBuf, String> {
+    env::current_dir().map_err(|error| format!("Cannot read the current folder: {error}"))
 }
 
 /// The flavours whose framework the manifest's `[dependencies]` name.

@@ -10,6 +10,9 @@ mod search;
 mod server;
 mod theme;
 
+use std::env;
+use std::path::PathBuf;
+
 use clap::Args;
 use rmcp::ServiceExt;
 use rmcp::model::{CallToolResult, ContentBlock};
@@ -23,6 +26,9 @@ use crate::registry::Registry;
 use crate::{ProjectOptions, RegistryOptions};
 use catalogue::Catalogue;
 use server::Server;
+
+/// Set by Claude Code in the environment of each server it starts.
+const EDITOR_PROJECT_VARIABLE: &str = "CLAUDE_PROJECT_DIR";
 
 #[derive(Args)]
 pub struct McpArgs {
@@ -119,7 +125,8 @@ impl Frameworks {
             manifest_path: options.manifest_path.clone(),
             flavour: None,
         };
-        let opened = Project::open(&own);
+        let start = editor_project_folder();
+        let opened = Project::open_from(&own, start.as_deref());
         let project = opened.map(|project| project.flavour);
         Self {
             asked: options.flavour,
@@ -149,6 +156,17 @@ impl Frameworks {
         };
         *found == flavour
     }
+}
+
+/// The project folder the editor names, when it names one. Claude Code does,
+/// since the folder it starts a server in may be another one.
+fn editor_project_folder() -> Option<PathBuf> {
+    let value = env::var_os(EDITOR_PROJECT_VARIABLE)?;
+    let is_named = !value.is_empty();
+    if !is_named {
+        return None;
+    }
+    Some(PathBuf::from(value))
 }
 
 /// A word as a POSIX shell reads it back: as it is when it holds only safe
