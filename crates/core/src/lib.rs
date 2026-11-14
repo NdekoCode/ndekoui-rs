@@ -3,3 +3,7 @@
 //! The Leptos and Dioxus parts wrap the state machines, keyboard maps,
 //! positioning, motion math and class merging kept here, so both flavours
 //! behave the same.
+
+mod merge;
+
+pub use merge::cn;
