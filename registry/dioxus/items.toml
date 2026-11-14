@@ -18,5 +18,11 @@ files = []
 crates = ["ndekoui-dioxus"]
 files = []
 
+# The easings, springs and presences the items share. Its file lands in a
+# project, which may tune them, and the motion math it uses ships in
+# ndekoui-dioxus.
+[motion-presets]
+crates = ["ndekoui-dioxus"]
+
 [button]
 crates = ["ndekoui-dioxus"]
