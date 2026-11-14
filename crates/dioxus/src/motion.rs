@@ -3,13 +3,15 @@
 //! the style of a box that follows its content, the `Presence` part, which
 //! plays a presence on an element or on the rows of a keyed list, popped
 //! out of the flow or not, the measure of an element's size as it changes,
-//! and the reduced motion preference, as ndekoui's
-//! `usePrefersReducedMotion` gives it.
+//! the indicator that travels between the choices of a group, and the
+//! reduced motion preference, as ndekoui's `usePrefersReducedMotion` gives
+//! it.
 
 mod pop;
 mod presence;
 mod presence_list;
 mod size;
+mod travel;
 
 use dioxus::core::spawn_forever;
 use dioxus::prelude::*;
@@ -21,6 +23,7 @@ pub use ndekoui_core::motion::{
 pub use presence::{Presence, PresenceRow, use_presence, use_row_presence};
 pub use presence_list::{PresenceItem, PresenceList, use_presence_list, use_swap};
 pub use size::{MeasuredElement, use_measured_size};
+pub use travel::{Travel, TravelGroup, use_travel, use_travel_group};
 
 /// Sends the system's reduced motion setting, then sends it again each time
 /// it changes. It runs for as long as the app does. A script reads it, since
