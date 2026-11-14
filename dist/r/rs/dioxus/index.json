@@ -230,6 +230,31 @@
       ]
     },
     {
+      "name": "motion-presets",
+      "type": "registry:lib",
+      "title": "Motion presets",
+      "description": "The easings, springs and presence presets the AI pieces share, each with its reduced-motion fallback.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/dioxus/lib/motion_presets.rs",
+          "type": "registry:lib",
+          "target": "src/components/lib/motion_presets.rs",
+          "sha256": "b83c1e7e9f5f6794bfe1eebc6620a3bee3ace1315321898940f1f32c97efcb35"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",

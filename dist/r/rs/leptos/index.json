@@ -230,6 +230,31 @@
       ]
     },
     {
+      "name": "motion-presets",
+      "type": "registry:lib",
+      "title": "Motion presets",
+      "description": "The easings, springs and presence presets the AI pieces share, each with its reduced-motion fallback.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/leptos/lib/motion_presets.rs",
+          "type": "registry:lib",
+          "target": "src/components/lib/motion_presets.rs",
+          "sha256": "834aec8316fe1fa537fef77de5c2f931c03d009a121b96b2b5fe5ddfa16154fa"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
