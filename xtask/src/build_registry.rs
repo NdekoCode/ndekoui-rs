@@ -1,6 +1,8 @@
 //! `cargo xtask build-registry` writes the registry that `cargo ndekoui`
 //! reads into `dist/r/rs/`: for each flavour, one JSON file per item and an
-//! `index.json` that lists the items.
+//! `index.json` that lists the items. It also writes the Dioxus items in the
+//! layout that `dx components` reads, in `dist/dx/`
+//! (`build_registry/dx_tree.rs`).
 //!
 //! An item takes its type, title, description, categories and item
 //! dependencies from ndekoui's `registry.json`, at the commit `parity.json`
@@ -13,6 +15,7 @@
 //! differs or is not part of the registry.
 
 mod code_items;
+mod dx_tree;
 
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
@@ -25,6 +28,7 @@ use sha2::{Digest, Sha256};
 use crate::sync_theme::{self, REGISTRY, TARGET as THEME_FOLDER, THEME_TYPE};
 use crate::upstream::{self, Upstream};
 use crate::workspace::{self, is_unchanged};
+use dx_tree::TREE;
 
 const OUTPUT: &str = "dist/r/rs";
 const INDEX: &str = "index.json";
@@ -212,18 +216,44 @@ pub fn run(options: &[String]) -> Result<(), String> {
         check_needs(&items)?;
         flavours.push((flavour, items));
     }
-    let outputs = build(&flavours)?;
+    let mut outputs = build(&flavours)?;
+    let registry_count = outputs.len();
+    let release = release_of(&crates)?;
+    let dioxus = dioxus_items(&flavours);
+    let tree = dx_tree::outputs(dioxus, release)?;
+    let tree_count = tree.len();
+    outputs.extend(tree);
     let workspace = &settings.workspace;
 
     if settings.check {
         return check(workspace, &outputs);
     }
     let changed = write(workspace, &outputs)?;
-    let count = outputs.len();
     let counts = item_counts(&flavours);
     let commits = ndekoui.commits();
-    println!("{OUTPUT}: {count} files, {counts} from ndekoui {commits}, {changed} changed");
+    println!("{OUTPUT}: {registry_count} files, {counts} from ndekoui {commits}");
+    println!("{TREE}: {tree_count} files for dx components");
+    println!("{changed} files changed");
     Ok(())
+}
+
+/// The version of this release: the Dioxus crate's, which every crate of the
+/// workspace shares.
+fn release_of(crates: &code_items::WorkspaceCrates) -> Result<&str, String> {
+    let crate_name = Flavour::Dioxus.crate_name();
+    let version = crates.get(crate_name);
+    let version = version.ok_or_else(|| format!("The workspace has no crate {crate_name}"))?;
+    Ok(version)
+}
+
+fn dioxus_items(flavours: &[FlavourItems]) -> &[Item] {
+    for (flavour, items) in flavours {
+        let is_dioxus = matches!(flavour, Flavour::Dioxus);
+        if is_dioxus {
+            return items;
+        }
+    }
+    &[]
 }
 
 /// `12 leptos items and 12 dioxus items`.
@@ -576,8 +606,8 @@ fn pretty_json(value: &Value) -> Result<Vec<u8>, String> {
     Ok(text.into_bytes())
 }
 
-/// The `.json` files of the flavour folders that the registry no longer has,
-/// from the workspace root.
+/// The files that the registry no longer has, from the workspace root: the
+/// `.json` files of the flavour folders, and any file of the dx tree.
 fn stale_files(workspace: &Path, outputs: &Outputs) -> Result<Vec<String>, String> {
     let mut stale = Vec::new();
     for flavour in FLAVOURS {
@@ -600,6 +630,8 @@ fn stale_files(workspace: &Path, outputs: &Outputs) -> Result<Vec<String>, Strin
             }
         }
     }
+    let tree_stale = dx_tree::stale_files(workspace, outputs)?;
+    stale.extend(tree_stale);
     Ok(stale)
 }
 
@@ -648,7 +680,7 @@ fn check(workspace: &Path, outputs: &Outputs) -> Result<(), String> {
 
     if problems.is_empty() {
         let count = outputs.len();
-        println!("{OUTPUT}: {count} files match the registry");
+        println!("{OUTPUT} and {TREE}: {count} files match the registry");
         return Ok(());
     }
     let report = problems.join("\n");

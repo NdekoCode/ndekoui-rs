@@ -25,7 +25,7 @@ use crate::workspace::{self, is_unchanged};
 const STYLESHEET: &str = "registry/ndeko/styles/ndeko.css";
 pub const REGISTRY: &str = "registry.json";
 pub const THEME_TYPE: &str = "registry:theme";
-const BASE_THEME: &str = "theme";
+pub const BASE_THEME: &str = "theme";
 const PRESET_MODES: [(&str, &str); 2] = [("light", ":root"), ("dark", ".dark")];
 pub const TARGET: &str = "registry/theme";
 const BASE_STYLESHEET: &str = "ndeko.css";
