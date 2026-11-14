@@ -20,6 +20,10 @@
 //! The element waits for each transition with a timer of its length. A look
 //! that sets `height: auto` measures `scrollHeight`, which leaves out the
 //! border: draw a border on a child of the moving element.
+//!
+//! In a keyed list, `use_presence_list` hands each row a `PresenceRow`, and
+//! the row's component plays it with `use_row_presence`, drawing its element
+//! without an `if`: the list keeps the row until it has left.
 
 use std::rc::Rc;
 
@@ -36,6 +40,29 @@ type RunningStep = Option<(PresenceState, Task)>;
 /// The element a presence moves, once it has mounted.
 type MountedElement = Option<Rc<MountedData>>;
 
+/// What a row calls once it has left, so its list can drop it.
+pub(super) type OnLeft = Rc<dyn Fn()>;
+
+/// What a row of a keyed list gives its presence: pass it to the row's
+/// component, which hands it to `use_row_presence`. `use_presence_list`
+/// makes it.
+#[derive(Clone)]
+pub struct PresenceRow {
+    pub(super) is_present: bool,
+    pub(super) starts_at_rest: bool,
+    pub(super) on_left: OnLeft,
+}
+
+/// Two rows match when their presences do: a key keeps the same list, so
+/// what it calls once it has left does not change.
+impl PartialEq for PresenceRow {
+    fn eq(&self, other: &Self) -> bool {
+        let same_presence = self.is_present == other.is_present;
+        let same_start = self.starts_at_rest == other.starts_at_rest;
+        same_presence && same_start
+    }
+}
+
 /// A presence played on one element.
 #[derive(Clone, Copy)]
 pub struct Presence {
@@ -45,6 +72,8 @@ pub struct Presence {
     /// The motion of the last render, for the effects and tasks.
     latest_motion: CopyValue<PresenceMotion>,
     running: CopyValue<RunningStep>,
+    /// Set for a row of a keyed list.
+    row: CopyValue<Option<OnLeft>>,
 }
 
 impl Presence {
@@ -73,23 +102,45 @@ impl Presence {
     fn follow_shown(self, is_shown: bool) {
         let current = *self.state.peek();
         let motion = *self.latest_motion.peek();
-        let next = current.toggled(is_shown, &motion);
+        let toggled = current.toggled(is_shown, &motion);
+        let next = self.kept(toggled);
         let has_changed = next != current;
         if has_changed {
             self.change_state(next);
         }
     }
 
-    /// Moves the element to `next`. An element that has left the page is
-    /// forgotten at once, so a reading for the next one waits until it
-    /// mounts.
+    /// A row of a list stays in the page once it has left, until the list
+    /// drops it.
+    fn kept(self, next: PresenceState) -> PresenceState {
+        let is_row = self.row.with_peek(Option::is_some);
+        if is_row {
+            return next.in_list();
+        }
+        next
+    }
+
+    /// Moves the element to `next`. An element that has gone out of the
+    /// page is forgotten at once, so a reading for the next one waits until
+    /// it mounts. A row that has left tells its list.
     fn change_state(self, next: PresenceState) {
         let mut state = self.state;
         state.set(next);
-        let has_left = next.phase == PresencePhase::Absent;
-        if has_left {
+        let has_gone = next.phase == PresencePhase::Absent;
+        if has_gone {
             let mut element = self.element;
             element.set(None);
+        }
+        let has_left = next.phase == PresencePhase::Left;
+        if has_left {
+            self.tell_left();
+        }
+    }
+
+    fn tell_left(self) {
+        let on_left = self.row.with_peek(Option::clone);
+        if let Some(on_left) = on_left {
+            on_left();
         }
     }
 
@@ -162,7 +213,8 @@ impl Presence {
         if is_stale {
             return;
         }
-        let next = current.settled();
+        let settled = current.settled();
+        let next = self.kept(settled);
         self.change_state(next);
     }
 }
@@ -174,23 +226,46 @@ impl Presence {
 /// agree.
 pub fn use_presence(is_shown: bool, motion: PresenceMotion) -> Presence {
     let first = PresenceState::first(is_shown);
-    use_started(is_shown, motion, first)
+    use_started(is_shown, motion, first, None)
+}
+
+/// Plays `motion` on the element of a row of a keyed list, from the
+/// `PresenceRow` the list gave the row. A row of the list's first render
+/// starts at rest; a row added later enters from its `initial` look. When
+/// its key goes, it leaves to its `exit` look and stays there until the
+/// list drops every row that has left.
+pub fn use_row_presence(row: PresenceRow, motion: PresenceMotion) -> Presence {
+    let PresenceRow {
+        is_present,
+        starts_at_rest,
+        on_left,
+    } = row;
+    let first = PresenceState::first_in_list(starts_at_rest);
+    use_started(is_present, motion, first, Some(on_left))
 }
 
 /// Starts a presence at `first`, following `is_shown`. Its hooks run in the
 /// same order on every render.
-fn use_started(is_shown: bool, motion: PresenceMotion, first: PresenceState) -> Presence {
+fn use_started(
+    is_shown: bool,
+    motion: PresenceMotion,
+    first: PresenceState,
+    on_left: Option<OnLeft>,
+) -> Presence {
     let state = use_signal(|| first);
     let element = use_signal(|| None);
     let mut latest_motion = use_hook(|| CopyValue::new(motion));
     latest_motion.set(motion);
     let running = use_hook(|| CopyValue::new(None));
+    let mut row = use_hook(|| CopyValue::new(None));
+    row.set(on_left);
     let presence = Presence {
         state,
         motion,
         element,
         latest_motion,
         running,
+        row,
     };
 
     // Effects run once the page has the render, and never on the server.

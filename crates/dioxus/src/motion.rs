@@ -1,9 +1,11 @@
 //! The shared part of the motion module that the items import: the motion
 //! math of `ndekoui-core`, which gives springs, transitions and presences,
-//! the `Presence` part, which plays a presence on an element, and the reduced
-//! motion preference, as ndekoui's `usePrefersReducedMotion` gives it.
+//! the `Presence` part, which plays a presence on an element or on the rows
+//! of a keyed list, and the reduced motion preference, as ndekoui's
+//! `usePrefersReducedMotion` gives it.
 
 mod presence;
+mod presence_list;
 
 use dioxus::core::spawn_forever;
 use dioxus::prelude::*;
@@ -12,7 +14,8 @@ pub use ndekoui_core::motion::{
     CssTiming, CubicBezier, Length, PresenceMotion, Spring, SpringOptions, SpringSample, Target,
     Transition,
 };
-pub use presence::{Presence, use_presence};
+pub use presence::{Presence, PresenceRow, use_presence, use_row_presence};
+pub use presence_list::{PresenceItem, PresenceList, use_presence_list};
 
 /// Sends the system's reduced motion setting, then sends it again each time
 /// it changes. It runs for as long as the app does. A script reads it, since
