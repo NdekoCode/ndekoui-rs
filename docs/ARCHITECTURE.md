@@ -70,6 +70,7 @@ The crates are dependencies of the projects that install items, the way Base UI 
 - Variants become a Rust enum whose `match` returns a whole class string. The enum allows dead code, since an app uses only some of its values and a binary would warn about the others for good.
 - Tailwind 4 reads `.rs` files on its own, since `rs` is one of its template extensions. It skips what `.gitignore` lists, so `target/` stays out, and it skips `.lock` files.
 - A project that keeps items outside the folder Tailwind scans adds an `@source` line for them. The galleries do this for the registry folders.
+- Items that `add` writes under `src/` need no `@source` line: each starter's build finds the classes of `src/components/ui/button.rs` on its own.
 - Each build tool downloads its own Tailwind CLI, so the version is set for each one:
   - cargo-leptos: `LEPTOS_TAILWIND_VERSION=v4.3.4`, since its default is v4.2.1. It reads the variable from the shell only, never from a `.env` file or the `[env]` table of `.cargo/config.toml`, and it runs a `tailwindcss` found on `PATH` first, whatever its version;
   - Trunk: `tailwindcss = "4.3.4"` under `[tools]` in `Trunk.toml`, since its default is 4.3.3;
