@@ -221,14 +221,41 @@ fn js_round(value: f64) -> f64 {
     floor
 }
 
-/// A number as JavaScript prints the values a curve point takes: the
-/// shortest form that reads back the same, and 0 for -0.
+/// Below this magnitude, and from the next one on, JavaScript prints a
+/// number with an exponent.
+const SMALLEST_PLAIN_NUMBER: f64 = 1e-6;
+const LARGEST_PLAIN_NUMBER: f64 = 1e21;
+
+/// A number as JavaScript prints it: the shortest form that reads back the
+/// same, 0 for -0, and an exponent below a millionth and from 1e21 on.
 pub(super) fn js_number(value: f64) -> String {
     let is_zero = value == 0.0;
     if is_zero {
         return "0".to_string();
     }
+    let is_infinite = value.is_infinite();
+    if is_infinite {
+        return infinity_of(value);
+    }
+    let magnitude = value.abs();
+    let is_tiny = magnitude < SMALLEST_PLAIN_NUMBER;
+    if is_tiny {
+        return format!("{value:e}");
+    }
+    let is_huge = magnitude >= LARGEST_PLAIN_NUMBER;
+    if is_huge {
+        let written = format!("{value:e}");
+        return written.replace('e', "e+");
+    }
     format!("{value}")
+}
+
+fn infinity_of(value: f64) -> String {
+    let is_negative = value < 0.0;
+    if is_negative {
+        return "-Infinity".to_string();
+    }
+    "Infinity".to_string()
 }
 
 /// A duration as CSS takes it, to a thousandth of a millisecond: `300ms`.
