@@ -1,6 +1,7 @@
 //! Numbers written as `Intl.NumberFormat` writes them, part by part, for the
-//! options ndekoui's catalogue uses on plain numbers: the five ways of
-//! showing a sign, digit groups and the digits shown.
+//! locales and options ndekoui's catalogue uses: plain numbers and
+//! currencies, the five ways of showing a sign, digit groups and the
+//! accounting form of a negative amount.
 //! ndekoui's `MotionNumber` keys its digit slots by these parts, and an item
 //! that prints a number writes the same text with them.
 //!
@@ -15,8 +16,10 @@ use std::fmt;
 
 use self::decimal::Decimal;
 use self::locale::{
-    DECIMAL_SEPARATOR, GROUP_SEPARATOR, INFINITY, MINUS_SIGN, NOT_A_NUMBER, PLUS_SIGN,
+    ACCOUNTING_CLOSE, ACCOUNTING_OPEN, DECIMAL_SEPARATOR, GROUP_SEPARATOR, INFINITY, MINUS_SIGN,
+    NOT_A_NUMBER, PLUS_SIGN,
 };
+pub use self::locale::{Currency, NumberLocale};
 
 /// The fewest integer digits `minimumIntegerDigits` takes.
 const FEWEST_INTEGER_DIGITS: u8 = 1;
@@ -34,6 +37,26 @@ const DIGITS_TO_GROUP: usize = 4;
 /// How many integer digits a number needs before they group, under `min2`:
 /// from ten thousand.
 const DIGITS_TO_GROUP_FROM_TWO: usize = 5;
+
+/// How a number reads, as `style` and `currency` set it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum NumberStyle {
+    /// `decimal`: a plain number.
+    #[default]
+    Decimal,
+    /// `currency`: an amount, with the currency's symbol.
+    Currency(Currency),
+}
+
+/// How a negative amount reads, as `currencySign` sets it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum CurrencySign {
+    /// `standard`: `-$5.00`.
+    #[default]
+    Standard,
+    /// `accounting`: `($5.00)`.
+    Accounting,
+}
 
 /// When a number shows its sign, as `signDisplay` sets it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -73,6 +96,8 @@ pub enum Grouping {
 /// takes Intl's default.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct NumberFormatOptions {
+    pub style: NumberStyle,
+    pub currency_sign: CurrencySign,
     pub sign_display: SignDisplay,
     pub use_grouping: Grouping,
     pub minimum_integer_digits: Option<u8>,
@@ -86,6 +111,8 @@ impl NumberFormatOptions {
     /// ..NumberFormatOptions::new() }`.
     pub const fn new() -> Self {
         Self {
+            style: NumberStyle::Decimal,
+            currency_sign: CurrencySign::Standard,
             sign_display: SignDisplay::Auto,
             use_grouping: Grouping::Auto,
             minimum_integer_digits: None,
@@ -135,6 +162,8 @@ pub enum NumberPartKind {
     Group,
     Decimal,
     Fraction,
+    Currency,
+    Literal,
     PlusSign,
     MinusSign,
     Nan,
@@ -149,6 +178,8 @@ impl NumberPartKind {
             NumberPartKind::Group => "group",
             NumberPartKind::Decimal => "decimal",
             NumberPartKind::Fraction => "fraction",
+            NumberPartKind::Currency => "currency",
+            NumberPartKind::Literal => "literal",
             NumberPartKind::PlusSign => "plusSign",
             NumberPartKind::MinusSign => "minusSign",
             NumberPartKind::Nan => "nan",
@@ -218,10 +249,13 @@ enum Sign {
     Minus,
 }
 
-/// A number format: its options, resolved and checked once, as
-/// `new Intl.NumberFormat(locale, options)` makes one.
+/// A number format: a locale and its options, resolved and checked once,
+/// as `new Intl.NumberFormat(locale, options)` makes one.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct NumberFormat {
+    locale: NumberLocale,
+    style: NumberStyle,
+    currency_sign: CurrencySign,
     sign_display: SignDisplay,
     grouping: Grouping,
     minimum_integer_digits: u8,
@@ -229,12 +263,18 @@ pub struct NumberFormat {
 }
 
 impl NumberFormat {
-    /// Resolves `options`, or names the option that Intl would refuse with
-    /// a `RangeError`.
-    pub fn new(options: &NumberFormatOptions) -> Result<Self, NumberFormatError> {
+    /// Resolves `options` for `locale`, or names the option that Intl
+    /// would refuse with a `RangeError`.
+    pub fn new(
+        locale: NumberLocale,
+        options: &NumberFormatOptions,
+    ) -> Result<Self, NumberFormatError> {
         let minimum_integer_digits = minimum_integer_digits_of(options)?;
         let rounding = rounding_of(options)?;
         let format = Self {
+            locale,
+            style: options.style,
+            currency_sign: options.currency_sign,
             sign_display: options.sign_display,
             grouping: options.use_grouping,
             minimum_integer_digits,
@@ -257,9 +297,12 @@ impl NumberFormat {
     pub fn format_to_parts(&self, value: f64) -> Vec<NumberPart> {
         let body = self.body_of(value);
         let sign = self.sign_of(value, &body);
+        let is_bracketed = self.is_bracketed(sign);
         let mut parts = Vec::new();
-        push_opening(&mut parts, sign);
+        push_opening(&mut parts, sign, is_bracketed);
+        self.push_currency(&mut parts);
         push_body(&mut parts, &body, self.grouping);
+        push_closing(&mut parts, is_bracketed);
         parts
     }
 
@@ -323,9 +366,32 @@ impl NumberFormat {
             }
         }
     }
+
+    /// Whether a negative amount reads in parentheses, as in the accounting
+    /// form.
+    fn is_bracketed(&self, sign: Sign) -> bool {
+        let is_minus = sign == Sign::Minus;
+        let is_currency = matches!(self.style, NumberStyle::Currency(_));
+        let is_accounting = self.currency_sign == CurrencySign::Accounting;
+        is_minus && is_currency && is_accounting
+    }
+
+    fn push_currency(&self, parts: &mut Vec<NumberPart>) {
+        let NumberStyle::Currency(currency) = self.style else {
+            return;
+        };
+        let symbol = currency.symbol_in(self.locale);
+        let part = NumberPart::new(NumberPartKind::Currency, symbol);
+        parts.push(part);
+    }
 }
 
-fn push_opening(parts: &mut Vec<NumberPart>, sign: Sign) {
+fn push_opening(parts: &mut Vec<NumberPart>, sign: Sign, is_bracketed: bool) {
+    if is_bracketed {
+        let part = NumberPart::new(NumberPartKind::Literal, ACCOUNTING_OPEN);
+        parts.push(part);
+        return;
+    }
     match sign {
         Sign::Unsigned => {}
         Sign::Plus => {
@@ -337,6 +403,14 @@ fn push_opening(parts: &mut Vec<NumberPart>, sign: Sign) {
             parts.push(part);
         }
     }
+}
+
+fn push_closing(parts: &mut Vec<NumberPart>, is_bracketed: bool) {
+    if !is_bracketed {
+        return;
+    }
+    let part = NumberPart::new(NumberPartKind::Literal, ACCOUNTING_CLOSE);
+    parts.push(part);
 }
 
 fn minus_or(is_minus: bool, otherwise: Sign) -> Sign {
@@ -365,8 +439,7 @@ fn rounding_of(options: &NumberFormatOptions) -> Result<Rounding, NumberFormatEr
     let maximum = options.maximum_fraction_digits;
     check_fraction_digits(minimum)?;
     check_fraction_digits(maximum)?;
-    let default_minimum = 0;
-    let default_maximum = DECIMAL_MAXIMUM_FRACTION_DIGITS;
+    let (default_minimum, default_maximum) = default_fraction_digits_of(options);
     let rounding = match (minimum, maximum) {
         (None, None) => Rounding::Fraction {
             minimum: default_minimum,
@@ -398,6 +471,18 @@ fn check_fraction_digits(digits: Option<u8>) -> Result<(), NumberFormatError> {
         return Err(NumberFormatError::FractionDigitsOutOfRange(digits));
     }
     Ok(())
+}
+
+/// The fraction digits shown at least and at most by default: the
+/// currency's own for an amount, and up to three otherwise.
+fn default_fraction_digits_of(options: &NumberFormatOptions) -> (u8, u8) {
+    match options.style {
+        NumberStyle::Currency(currency) => {
+            let digits = currency.digits();
+            (digits, digits)
+        }
+        NumberStyle::Decimal => (0, DECIMAL_MAXIMUM_FRACTION_DIGITS),
+    }
 }
 
 /// The integer digits, with zeros before them up to `minimum`.

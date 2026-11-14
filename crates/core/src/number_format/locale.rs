@@ -1,5 +1,98 @@
-//! What English writes: the separators and signs that en, en-US and en-IE
-//! share.
+//! What the catalogue's locales write. en, en-US and en-IE share their
+//! digits, separators and signs; they differ only in the dollar's symbol,
+//! which en-IE writes `US$`, as CLDR's world English does.
+
+/// A locale a number is written for, as `Intl.NumberFormat`'s first
+/// argument names it. Each writes Latin digits.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum NumberLocale {
+    /// `en`.
+    En,
+    /// `en-US`, the default of ndekoui's components.
+    #[default]
+    EnUs,
+    /// `en-IE`, which ndekoui's euro amounts use.
+    EnIe,
+}
+
+impl NumberLocale {
+    /// Every locale, in the order of its tag.
+    pub const ALL: [NumberLocale; 3] = [NumberLocale::En, NumberLocale::EnUs, NumberLocale::EnIe];
+
+    /// The locale's BCP 47 tag, such as `en-US`.
+    pub const fn tag(self) -> &'static str {
+        match self {
+            NumberLocale::En => "en",
+            NumberLocale::EnUs => "en-US",
+            NumberLocale::EnIe => "en-IE",
+        }
+    }
+
+    /// The locale a BCP 47 tag names, in any case, as `Intl` reads it.
+    pub fn from_tag(tag: &str) -> Option<Self> {
+        for locale in Self::ALL {
+            let locale_tag = locale.tag();
+            let is_named = locale_tag.eq_ignore_ascii_case(tag);
+            if is_named {
+                return Some(locale);
+            }
+        }
+        None
+    }
+}
+
+/// A currency an amount is written in, as `currency` names it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Currency {
+    /// `USD`.
+    Usd,
+    /// `EUR`.
+    Eur,
+}
+
+impl Currency {
+    /// Every currency, in the order of its code.
+    pub const ALL: [Currency; 2] = [Currency::Eur, Currency::Usd];
+
+    /// The ISO 4217 code, such as `USD`.
+    pub const fn code(self) -> &'static str {
+        match self {
+            Currency::Usd => "USD",
+            Currency::Eur => "EUR",
+        }
+    }
+
+    /// The currency an ISO 4217 code names, in any case, as `Intl` reads
+    /// it.
+    pub fn from_code(code: &str) -> Option<Self> {
+        for currency in Self::ALL {
+            let currency_code = currency.code();
+            let is_named = currency_code.eq_ignore_ascii_case(code);
+            if is_named {
+                return Some(currency);
+            }
+        }
+        None
+    }
+
+    /// The fraction digits an amount shows by default: the currency's minor
+    /// unit, two for both.
+    pub const fn digits(self) -> u8 {
+        match self {
+            Currency::Usd => 2,
+            Currency::Eur => 2,
+        }
+    }
+
+    /// The symbol `currencyDisplay: 'symbol'` writes in `locale`.
+    pub(super) const fn symbol_in(self, locale: NumberLocale) -> &'static str {
+        match (self, locale) {
+            (Currency::Usd, NumberLocale::EnIe) => "US$",
+            (Currency::Usd, _) => "$",
+            (Currency::Eur, _) => "€",
+        }
+    }
+}
 
 /// What separates the integer digits from the fraction.
 pub(super) const DECIMAL_SEPARATOR: &str = ".";
@@ -9,3 +102,6 @@ pub(super) const MINUS_SIGN: &str = "-";
 pub(super) const PLUS_SIGN: &str = "+";
 pub(super) const NOT_A_NUMBER: &str = "NaN";
 pub(super) const INFINITY: &str = "∞";
+/// What opens and closes a negative amount in the accounting form.
+pub(super) const ACCOUNTING_OPEN: &str = "(";
+pub(super) const ACCOUNTING_CLOSE: &str = ")";
