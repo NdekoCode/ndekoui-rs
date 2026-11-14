@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/core"]
+members = ["crates/core", "xtask"]
 
 [workspace.package]
 version = "0.1.0"
@@ -10,6 +10,10 @@ license = "MIT"
 repository = "https://github.com/NdekoCode/ndekoui-rs"
 homepage = "https://ui.ndekocode.dev"
 publish = false
+
+[workspace.dependencies]
+# preserve_order keeps ndekoui's token order in the generated theme presets.
+serde_json = { version = "1", features = ["preserve_order"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
