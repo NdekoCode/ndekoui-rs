@@ -69,7 +69,8 @@ Over the catalogue at 02233b0, the patterns to map most often are `useState` (2,
 | `usePrefersReducedMotion` | `use_prefers_reduced_motion()` from `ndekoui_leptos` (phase 2): `false` until mounted, then the media query |
 | Base UI parts | the headless parts of `ndekoui_leptos` |
 | `motion` elements, `AnimatePresence`, `layout` | see "Motion" |
-| icons (`<CheckIcon className='size-3.5' />`) | generated icon components with a `class` prop (phase 1) |
+| icons (`<CheckIcon className='size-3.5' />`) | the same names from `ndekoui_leptos::icons`: `<CheckIcon class="size-3.5" />`; `strokeWidth={2.5}` becomes `stroke_width=2.5` and `size={16}` becomes `size=16.0`; other attributes go through `attr:`, such as `attr:style` |
+| an icon kept in a list (`icon: Icon`) | `icon: Icon`, drawn with `icon(IconProps::builder().class("size-4").build())` |
 
 ## React to Dioxus 0.7
 
@@ -104,7 +105,8 @@ Over the catalogue at 02233b0, the patterns to map most often are `useState` (2,
 | `usePrefersReducedMotion` | `use_prefers_reduced_motion()` from `ndekoui_dioxus` (phase 2): `false` until mounted, then read with `document::eval` |
 | Base UI parts | the headless parts of `ndekoui_dioxus` |
 | `motion` elements, `AnimatePresence`, `layout` | see "Motion" |
-| icons (`<CheckIcon className='size-3.5' />`) | generated icon components with a `class` prop (phase 1) |
+| icons (`<CheckIcon className='size-3.5' />`) | the same names from `ndekoui_dioxus::icons`: `CheckIcon { class: "size-3.5" }`; `strokeWidth={2.5}` becomes `stroke_width: 2.5` and `size={16}` becomes `size: 16.0`; other attributes stay as they are, such as `style` |
+| an icon kept in a list (`icon: Icon`) | `icon: Icon`, drawn with `icon(IconProps { class: Some("size-4".to_string()), ..Default::default() })` |
 
 ## Classes
 
