@@ -11,13 +11,14 @@ use tokio::task;
 
 use super::Sources;
 use super::list::{self, ListArguments};
+use super::search::{self, SearchArguments};
 
 /// The hosted server is `ndeko-ui`; this one serves the Rust registry.
 const NAME: &str = "ndeko-ui-rs";
 const TITLE: &str = "ndekoui for Rust";
 const INSTRUCTIONS: &str = concat!(
     "ndekoui for Rust brings ndekoui, an open-source component library on Tailwind CSS 4, to Leptos and Dioxus. Its pieces share one theme and install with cargo ndekoui.\n",
-    "Browse the pieces with list_items. Each tool reads the framework of the project the server runs in, unless the call names one.\n",
+    "Find pieces with search_items, or browse with list_items. Each tool reads the framework of the project the server runs in, unless the call names one.\n",
     "The server is read-only: it returns data and commands, and never changes a project.",
 );
 
@@ -31,6 +32,26 @@ impl Server {
     pub fn new(sources: Sources) -> Self {
         let sources = Arc::new(sources);
         Self { sources }
+    }
+
+    #[tool(
+        title = "Search items",
+        description = "Search the ndekoui registry by words, ranked like the search on ui.ndekocode.dev: titles first, then names, groups and descriptions. Use it before list_items when you know what you need (\"pricing\", \"date range\", \"kanban\"). Filter by kind: primitive, component, block, template, motion or lib.",
+        annotations(
+            title = "Search items",
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
+    )]
+    async fn search_items(
+        &self,
+        Parameters(arguments): Parameters<SearchArguments>,
+    ) -> Result<CallToolResult, ErrorData> {
+        let sources = Arc::clone(&self.sources);
+        let work = move || search::answer(&sources, &arguments);
+        answer_off_thread(work).await
     }
 
     #[tool(

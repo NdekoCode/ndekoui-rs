@@ -4,6 +4,7 @@
 
 mod catalogue;
 mod list;
+mod search;
 mod server;
 
 use clap::Args;

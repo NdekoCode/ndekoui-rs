@@ -17,6 +17,7 @@ serde_json.workspace = true
 sha2.workspace = true
 tokio.workspace = true
 toml_edit.workspace = true
+unicode-normalization.workspace = true
 ureq.workspace = true
 
 [lints]
