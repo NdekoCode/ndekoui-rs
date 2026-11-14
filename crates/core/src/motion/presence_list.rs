@@ -5,7 +5,8 @@
 //! followed, until every one of them has left. Each row plays its own
 //! presence, from `PresenceState::first_in_list`. In a list that pops its
 //! leaving rows out of the flow, as `mode='popLayout'` does, each leaving
-//! row also keeps the `PopBox` it is pinned to.
+//! row also keeps the `PopBox` it is pinned to. A list that waits, as
+//! `mode='wait'` does, draws its leaving rows alone, then its items.
 
 use super::pop::PopBox;
 
@@ -19,6 +20,10 @@ pub enum PresenceMode {
     /// A leaving row leaves the flow at once, pinned where it stood, so the
     /// rows after it take its place, as motion's `popLayout` mode.
     PopLayout,
+    /// The leaving rows are drawn alone until every one of them has left,
+    /// then the items, which enter, as motion's `wait` mode. It suits one
+    /// keyed value at a time, such as a word that rolls into the next.
+    Wait,
 }
 
 /// One row of a list.
@@ -50,6 +55,10 @@ pub struct PresenceListState<K, T> {
     entries: Vec<PresenceListEntry<K, T>>,
     /// The number the next new row takes.
     next_id: u64,
+    mode: PresenceMode,
+    /// In a list that waits, the items it draws once its leaving rows have
+    /// all left.
+    waiting: Option<Vec<(K, T)>>,
 }
 
 impl<K, T> PresenceListState<K, T>
@@ -57,9 +66,9 @@ where
     K: Clone + PartialEq,
     T: Clone,
 {
-    /// The rows on the first render: every item, at rest. Each key appears
-    /// once.
-    pub fn first(items: Vec<(K, T)>) -> Self {
+    /// The rows on the first render of a list in `mode`: every item, at
+    /// rest. Each key appears once.
+    pub fn first(items: Vec<(K, T)>, mode: PresenceMode) -> Self {
         let mut entries = Vec::new();
         let mut next_id = 0;
         for (key, item) in items {
@@ -75,7 +84,12 @@ where
             entries.push(entry);
             next_id += 1;
         }
-        Self { entries, next_id }
+        Self {
+            entries,
+            next_id,
+            mode,
+            waiting: None,
+        }
     }
 
     /// The rows to draw, in order.
@@ -125,8 +139,14 @@ where
     /// The rows once the items change, as motion 14.9.1 orders them: the
     /// items in their new order, and each row whose key has gone right
     /// after the row it followed, leaving. A key that comes back while its
-    /// row leaves keeps that row, which returns.
+    /// row leaves keeps that row, which returns. A list that waits draws
+    /// its leaving rows alone instead, until they have all left.
     pub fn sync(&mut self, items: Vec<(K, T)>) {
+        let waits = self.mode == PresenceMode::Wait;
+        if waits {
+            self.sync_waiting(items);
+            return;
+        }
         let present_keys = keys_of(&items);
         let mut next = self.present_entries(items);
         let mut insertion_index = 0;
@@ -148,7 +168,7 @@ where
 
     /// The rows once the row of `key` has left. When no row is leaving any
     /// more, the rows that have left all go at once. A row whose key came
-    /// back meanwhile stays.
+    /// back meanwhile stays. A list that waits then draws its items.
     pub fn left(&mut self, key: &K) {
         let entry = self.entries.iter_mut().find(|entry| entry.key == *key);
         let Some(entry) = entry else {
@@ -158,7 +178,58 @@ where
             return;
         }
         entry.has_left = true;
+        let waits = self.mode == PresenceMode::Wait;
+        if waits {
+            self.end_wait();
+            return;
+        }
         self.drop_left();
+    }
+
+    /// The rows of a list that waits once the items change, as motion's
+    /// `wait` mode draws them: the drawn rows whose key has gone leave, and
+    /// while one of them is leaving they are the only rows drawn, the items
+    /// waiting. A drawn row whose key stays is dropped meanwhile and enters
+    /// again with the items, as motion mounts it again. With no row leaving,
+    /// the items are drawn.
+    fn sync_waiting(&mut self, items: Vec<(K, T)>) {
+        let leaving = self.leaving_without(&items);
+        let have_all_left = leaving.iter().all(|entry| entry.has_left);
+        if have_all_left {
+            self.entries = self.present_entries(items);
+            self.waiting = None;
+            return;
+        }
+        self.entries = leaving;
+        self.waiting = Some(items);
+    }
+
+    /// Draws the items a list waits for once its leaving rows have all
+    /// left. They enter, as rows that join the list.
+    fn end_wait(&mut self) {
+        let is_still_leaving = self.entries.iter().any(is_leaving);
+        if is_still_leaving {
+            return;
+        }
+        let waiting = self.waiting.take();
+        let Some(items) = waiting else {
+            return;
+        };
+        self.entries = self.present_entries(items);
+    }
+
+    /// The drawn rows whose key is not among `items`, leaving.
+    fn leaving_without(&self, items: &[(K, T)]) -> Vec<PresenceListEntry<K, T>> {
+        let mut leaving = Vec::new();
+        for entry in &self.entries {
+            let is_kept = items.iter().any(|(key, _)| *key == entry.key);
+            if is_kept {
+                continue;
+            }
+            let gone_entry = gone(entry);
+            leaving.push(gone_entry);
+        }
+        leaving
     }
 
     /// A row for each item: a drawn row keeps its number and how it

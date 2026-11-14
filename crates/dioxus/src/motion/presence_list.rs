@@ -50,6 +50,10 @@
 //! `use_swap` is the list of one keyed value that most `popLayout` blocks
 //! play, such as a copy icon that turns into a check: the old value pops
 //! out while the new one enters in its place. Draw its rows as above.
+//!
+//! With `PresenceMode::Wait`, as with `mode='wait'`, the leaving rows are
+//! drawn alone until they have all left, then the items enter. It suits one
+//! keyed value at a time, such as a word that rolls into the next.
 
 use std::rc::Rc;
 
@@ -130,7 +134,7 @@ where
     let keyed_items = keyed(items, &key_of);
     let mut state = use_hook(|| {
         let first_items = keyed_items.clone();
-        let first = PresenceListState::first(first_items);
+        let first = PresenceListState::first(first_items, mode);
         CopyValue::new(first)
     });
     let departures = use_signal(|| 0);

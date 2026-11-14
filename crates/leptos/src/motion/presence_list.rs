@@ -45,6 +45,10 @@
 //! `use_swap` is the list of one keyed value that most `popLayout` blocks
 //! play, such as a copy icon that turns into a check: the old value pops
 //! out while the new one enters in its place. Draw its rows as above.
+//!
+//! With `PresenceMode::Wait`, as with `mode='wait'`, the leaving rows are
+//! drawn alone until they have all left, then the items enter. It suits one
+//! keyed value at a time, such as a word that rolls into the next.
 
 use std::sync::Arc;
 
@@ -132,7 +136,7 @@ where
     let items = items.into();
     let first_items = items.get_untracked();
     let first_keyed = keyed(first_items, &key_of);
-    let first = PresenceListState::first(first_keyed);
+    let first = PresenceListState::first(first_keyed, mode);
     let state = RwSignal::new(first);
     let popping = popping_of(mode);
 
