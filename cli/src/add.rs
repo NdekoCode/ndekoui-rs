@@ -8,7 +8,8 @@ use clap::Args;
 use crate::install::{self, Action, Step};
 use crate::project::Project;
 use crate::registry::{Item, Registry};
-use crate::{ProjectOptions, RegistryOptions, counted};
+use crate::tailwind::{self, Input};
+use crate::{ProjectOptions, RegistryOptions, StyleOptions, counted};
 
 const THEME_TYPE: &str = "registry:theme";
 
@@ -27,6 +28,9 @@ pub struct AddArgs {
     dry_run: bool,
 
     #[command(flatten)]
+    style: StyleOptions,
+
+    #[command(flatten)]
     registry: RegistryOptions,
 
     #[command(flatten)]
@@ -35,10 +39,13 @@ pub struct AddArgs {
 
 pub fn run(arguments: &AddArgs) -> Result<(), String> {
     let project = Project::open(&arguments.project)?;
+    let given = arguments.style.tailwind_input.as_deref();
+    let input = tailwind::find(&project, given)?;
     let registry = Registry::open(&arguments.registry.registry)?;
-    let items = registry.items_with_needs(project.flavour, &arguments.items)?;
-    for item in &items {
+    let mut items = registry.items_with_needs(project.flavour, &arguments.items)?;
+    for item in &mut items {
         check_supported(item)?;
+        tailwind::place_beside(&input, item);
     }
     let steps = install::plan(&project.root, items, arguments.overwrite)?;
 
@@ -57,7 +64,7 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
 
     install::apply(&steps)?;
     print_summary(&steps);
-    print_imports(&steps);
+    print_imports(&steps, &input);
     Ok(())
 }
 
@@ -109,7 +116,7 @@ pub fn print_summary(steps: &[Step]) {
 }
 
 /// A theme file lands beside the project's Tailwind input, which imports it.
-fn print_imports(steps: &[Step]) {
+fn print_imports(steps: &[Step], input: &Input) {
     let mut imports = Vec::new();
     for step in steps {
         let is_new = step.action == Action::Create;
@@ -126,14 +133,15 @@ fn print_imports(steps: &[Step]) {
     if imports.is_empty() {
         return;
     }
+    let target = &input.target;
     let is_one = imports.len() == 1;
     if is_one {
         println!(
-            "Import the new theme file in the Tailwind input beside it, after `@import \"tailwindcss\";`:"
+            "Import the new theme file in {target}, after Tailwind's import and the theme files it imports already:"
         );
     } else {
         println!(
-            "Import the new theme files in the Tailwind input beside them, in this order, after `@import \"tailwindcss\";`:"
+            "Import the new theme files in {target}, in this order, after Tailwind's import and the theme files it imports already:"
         );
     }
     for import in imports {
