@@ -161,11 +161,17 @@ Micro-interactions are the identity of ndekoui: a port is finished only when it 
 | `MotionNumber`, a word roll | `MotionNumber`, `WordRoll` |
 | `drag` with momentum | the drag part |
 | `useSpring`, `useMotionValue`, `useTransform` | the spring and value math of the motion module |
+| a preset of `lib/motion-presets` (`springOf(shouldReduceMotion)`, `FADE`) | the same preset from `crate::components::lib::motion_presets` (`spring_of(should_reduce_motion)`, `FADE`) |
+| `{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }` | `Transition::tween(0.2, CubicBezier::new(0.23, 1.0, 0.32, 1.0))` |
+| `{ type: 'spring', duration: 0.3, bounce: 0 }` | `Transition::spring(0.3, 0.0)` |
+| `{ duration: 0 }` | `Transition::Instant` |
+| `initial`, `animate`, `exit` and `transition` from one preset (`rowPresenceOf(shouldReduceMotion)`) | a `PresenceMotion` (`row_presence_of(should_reduce_motion)`), which the `Presence` part plays |
 
 These parts form the motion module of phase 2.
 
 - CSS first: transitions, `@starting-style`, the theme's keyframes and the `data-*` state attributes carry most motion, cost nothing at rest and retarget when interrupted.
 - With reduced motion, movement drops and fades stay. Read the preference with `use_prefers_reduced_motion()`, never during the first render.
+- A transition plays in CSS through `css_timing()`: its duration, and its timing function, `cubic-bezier()` for a tween or the spring's own `linear()` curve. `css_timing().transition("opacity")` writes one entry of the `transition` property.
 - Once the item settles, nothing runs: no animation frame loop and no timer, unless the React item runs one too.
 
 ## Worked example: `Badge`
