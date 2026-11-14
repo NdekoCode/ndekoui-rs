@@ -3,6 +3,7 @@
 pub mod logo;
 pub mod not_found;
 mod page_events;
+mod page_timer;
 pub mod preview_stage;
 mod site_header;
 mod site_shell;

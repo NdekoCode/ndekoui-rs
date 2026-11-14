@@ -17,6 +17,10 @@ const STAGE: &str = "bg-card hairline-ring ring-border min-h-0 flex-1 rounded-2x
 
 const BAR: &str = "flex h-14 shrink-0 items-center gap-3 px-3 sm:px-6";
 
+/// Long enough for an item to settle after it appears, short enough that a
+/// demo growing later keeps its top edge.
+const SETTLE_MS: u64 = 1500;
+
 /// The same room as the catalogue tile gives the kind of item, a little
 /// wider for a page of its own.
 fn content_width_of(width: PreviewWidth) -> &'static str {
@@ -70,7 +74,10 @@ pub fn ItemPresentation(
                 }
             }
             main { class: "flex min-h-0 flex-1 px-3 sm:px-6",
-                PreviewStage { class: STAGE,
+                PreviewStage {
+                    class: STAGE,
+                    recentres_on_height: true,
+                    settle_ms: SETTLE_MS,
                     div { class: "{content_class}", {children} }
                 }
             }
