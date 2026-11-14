@@ -1,6 +1,8 @@
 //! `cargo ndekoui add <items>`: copies items, and the items they need, into
 //! the project.
 
+use std::path::Path;
+
 use clap::Args;
 
 use crate::install::{self, Action, Step};
@@ -55,6 +57,7 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
 
     install::apply(&steps)?;
     print_summary(&steps);
+    print_imports(&steps);
     Ok(())
 }
 
@@ -102,5 +105,38 @@ fn print_summary(steps: &[Step]) {
         println!("{files} written.");
     } else {
         println!("{files} written, {same} already up to date.");
+    }
+}
+
+/// A theme file lands beside the project's Tailwind input, which imports it.
+fn print_imports(steps: &[Step]) {
+    let mut imports = Vec::new();
+    for step in steps {
+        let is_new = step.action == Action::Create;
+        if !is_new {
+            continue;
+        }
+        let file_name = Path::new(&step.target).file_name();
+        let Some(file_name) = file_name else {
+            continue;
+        };
+        let import = format!("  @import \"./{}\";", file_name.display());
+        imports.push(import);
+    }
+    if imports.is_empty() {
+        return;
+    }
+    let is_one = imports.len() == 1;
+    if is_one {
+        println!(
+            "Import the new theme file in the Tailwind input beside it, after `@import \"tailwindcss\";`:"
+        );
+    } else {
+        println!(
+            "Import the new theme files in the Tailwind input beside them, in this order, after `@import \"tailwindcss\";`:"
+        );
+    }
+    for import in imports {
+        println!("{import}");
     }
 }
