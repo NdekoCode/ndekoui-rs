@@ -10,8 +10,15 @@ use ndekoui_leptos::icons::ArrowLeftIcon;
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::kit::PreviewWidth;
 use crate::site::logo::NdekoUiLogo;
+use crate::site::preview_stage::PreviewStage;
+
+const STAGE: &str = "bg-card hairline-ring ring-border min-h-0 flex-1 rounded-2xl p-4 sm:p-10 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
 const BAR: &str = "flex h-14 shrink-0 items-center gap-3 px-3 sm:px-6";
+
+/// Long enough for an item to settle after it appears, short enough that a
+/// demo growing later keeps its top edge.
+const SETTLE_MS: u64 = 1500;
 
 /// The same room as the catalogue tile gives the kind of item, a little
 /// wider for a page of its own.
@@ -69,7 +76,9 @@ pub fn ItemPresentation(
                 </div>
             </header>
             <main class="flex min-h-0 flex-1 px-3 sm:px-6">
-                <div class=content_class>{children()}</div>
+                <PreviewStage class=STAGE recentres_on_height=true settle_ms=SETTLE_MS>
+                    <div class=content_class>{children()}</div>
+                </PreviewStage>
             </main>
             <footer class=BAR>
                 <p class="text-muted-foreground min-w-0 truncate font-mono text-[11px]">
