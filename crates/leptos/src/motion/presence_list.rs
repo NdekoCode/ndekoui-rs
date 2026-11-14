@@ -41,6 +41,10 @@
 //! place while it leaves. The row's element must take `presence.node()`,
 //! which marks it so the list finds it; a row the list cannot measure, or
 //! an inline one, stays in the flow, as with motion.
+//!
+//! `use_swap` is the list of one keyed value that most `popLayout` blocks
+//! play, such as a copy icon that turns into a check: the old value pops
+//! out while the new one enters in its place. Draw its rows as above.
 
 use std::sync::Arc;
 
@@ -135,6 +139,26 @@ where
     // Effects run after mount, and never on the server.
     Effect::new(move |_| follow_items(items, &key_of, state, popping));
     PresenceList { state, popping }
+}
+
+/// Swaps one keyed value for the next, as motion's `AnimatePresence
+/// mode='popLayout'` swaps one keyed child: the leaving value is pinned
+/// where it stood while the new one enters in its place. A value of the
+/// first render starts at rest, as with `initial={false}`.
+pub fn use_swap<T, K>(
+    value: impl Into<Signal<T>>,
+    key_of: impl Fn(&T) -> K + 'static,
+) -> PresenceList<K, T>
+where
+    K: Clone + PartialEq + Send + Sync + 'static,
+    T: Clone + PartialEq + Send + Sync + 'static,
+{
+    let value = value.into();
+    let items = Signal::derive(move || {
+        let current = value.get();
+        vec![current]
+    });
+    use_presence_list(items, key_of, PresenceMode::PopLayout)
 }
 
 /// The list's number when it pops its leaving rows, so the marks of two

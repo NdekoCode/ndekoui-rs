@@ -19,7 +19,7 @@ pub use ndekoui_core::motion::{
     SpringSample, Target, Transition,
 };
 pub use presence::{Presence, PresenceNode, PresenceRow, use_presence, use_row_presence};
-pub use presence_list::{PresenceItem, PresenceList, use_presence_list};
+pub use presence_list::{PresenceItem, PresenceList, use_presence_list, use_swap};
 
 /// The system's reduced motion setting, as a media query.
 const REDUCED_MOTION_QUERY: &str = "(prefers-reduced-motion: reduce)";
