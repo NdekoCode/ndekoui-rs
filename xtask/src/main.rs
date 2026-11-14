@@ -2,6 +2,7 @@
 
 mod build_registry;
 mod hugeicons;
+mod npm;
 mod sync_icons;
 mod sync_theme;
 mod upstream;

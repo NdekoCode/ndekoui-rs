@@ -17,6 +17,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::hugeicons::{self, Element, Package};
+use crate::npm;
 use crate::upstream::Upstream;
 use crate::workspace::{self, is_unchanged};
 
@@ -136,7 +137,7 @@ pub fn run(options: &[String]) -> Result<(), String> {
     let settings = Settings::parse(options)?;
     let upstream = Upstream::from_parity(&settings.workspace, settings.ndekoui)?;
     let lock = read_text(&upstream, LOCK_FILE)?;
-    let locked = hugeicons::locked(&lock, hugeicons::PACKAGE)?;
+    let locked = npm::locked(&lock, hugeicons::PACKAGE)?;
     let Some(tarball) = settings.hugeicons else {
         let url = locked.tarball_url();
         return Err(format!(
