@@ -24,7 +24,7 @@ const CRATES_KEY: &str = "crates";
 const FILES_KEY: &str = "files";
 /// The places of the kinds of files the items have so far. The other kinds
 /// get theirs with their first items.
-static PLACES: [Place; 2] = [
+static PLACES: [Place; 3] = [
     Place {
         file_type: "registry:ui",
         upstream_folder: "registry/ndeko/ui/",
@@ -36,6 +36,12 @@ static PLACES: [Place; 2] = [
         upstream_folder: "registry/ndeko/lib/",
         folder: "lib",
         target_folder: "src/components/lib",
+    },
+    Place {
+        file_type: "registry:component",
+        upstream_folder: "components/core/",
+        folder: "core",
+        target_folder: "src/components/core",
     },
 ];
 const GAP: &str = "gap";
@@ -53,8 +59,10 @@ pub(super) struct Inputs<'a> {
     pub(super) crates: &'a WorkspaceCrates,
 }
 
-/// Where the files of one kind sit: in ndekoui, in this repository under
-/// `registry/<flavour>/`, and in a project.
+/// Where the files of one kind and one folder sit: in ndekoui, in this
+/// repository under `registry/<flavour>/`, and in a project. ndekoui keeps
+/// some kinds in more than one folder, such as its `registry:component`
+/// files.
 struct Place {
     /// The kind, as ndekoui's `registry.json` names it.
     file_type: &'static str,
@@ -364,9 +372,11 @@ fn files(
 
 /// The Rust file of one of ndekoui's files: `registry/ndeko/ui/alert-dialog.tsx`
 /// is `registry/<flavour>/ui/alert_dialog.rs`, installed at
-/// `src/components/ui/alert_dialog.rs`, and `registry/ndeko/lib/recipes.ts`
+/// `src/components/ui/alert_dialog.rs`, `registry/ndeko/lib/recipes.ts`
 /// is `registry/<flavour>/lib/recipes.rs`, installed at
-/// `src/components/lib/recipes.rs`.
+/// `src/components/lib/recipes.rs`, and `components/core/word-roll.tsx` is
+/// `registry/<flavour>/core/word_roll.rs`, installed at
+/// `src/components/core/word_roll.rs`.
 fn mirrored_file(
     workspace: &Path,
     flavour: Flavour,
@@ -401,10 +411,12 @@ fn mirrored_file(
     })
 }
 
-/// The place of one of ndekoui's files, by its kind, and its module name:
-/// its file name in snake_case.
+/// The place of one of ndekoui's files, by its kind and its folder, and its
+/// module name: its file name in snake_case.
 fn place_of(upstream_path: &str, file_type: &str) -> Result<(&'static Place, String), String> {
-    let place = PLACES.iter().find(|place| place.file_type == file_type);
+    let place = PLACES
+        .iter()
+        .find(|place| holds(place, upstream_path, file_type));
     let file_name = place.and_then(|place| upstream_path.strip_prefix(place.upstream_folder));
     let stem = file_name.and_then(script_stem);
     let module = stem.and_then(module_name);
@@ -417,6 +429,14 @@ fn place_of(upstream_path: &str, file_type: &str) -> Result<(&'static Place, Str
             ))
         }
     }
+}
+
+/// Whether `place` holds ndekoui's file at `upstream_path`, of the kind
+/// `file_type`.
+fn holds(place: &Place, upstream_path: &str, file_type: &str) -> bool {
+    let is_kind = place.file_type == file_type;
+    let is_in_folder = upstream_path.starts_with(place.upstream_folder);
+    is_kind && is_in_folder
 }
 
 /// The kinds of files build-registry places, in words: "the registry:ui
