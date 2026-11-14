@@ -1,0 +1,17 @@
+{
+  "name": "ndekoui",
+  "description": "The Dioxus items of ndekoui, as dx components adds them.",
+  "members": [
+    "theme",
+    "theme_indigo",
+    "theme_ocean",
+    "theme_lagoon",
+    "theme_forest",
+    "theme_ember",
+    "theme_rose",
+    "theme_plum",
+    "theme_graphite",
+    "theme_sand",
+    "button"
+  ]
+}

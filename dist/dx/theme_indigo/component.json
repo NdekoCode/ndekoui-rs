@@ -1,0 +1,14 @@
+{
+  "name": "theme_indigo",
+  "description": "The default theme: indigo on cool grey surfaces. Sets the primary fill, brand text, the focus ring, the sidebar primary and the chart colours for light and dark.",
+  "componentDependencies": [
+    {
+      "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

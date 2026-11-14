@@ -1,0 +1,7 @@
+{
+  "name": "ndekoui-rs",
+  "description": "ndekoui for Rust. Its Dioxus items for dx are in dist/dx.",
+  "members": [
+    "dist/dx"
+  ]
+}

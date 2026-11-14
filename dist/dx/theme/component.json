@@ -1,0 +1,7 @@
+{
+  "name": "theme",
+  "description": "Tokens for light and dark, ink colours that pass AA, hairlines and the 3D materials.",
+  "exclude": [
+    "component.json"
+  ]
+}
