@@ -10,6 +10,8 @@ const WIDTH: &str = "width";
 const AUTO: &str = "auto";
 /// What separates the declarations of an inline style.
 const DECLARATION_SEPARATOR: &str = ";";
+/// The box starts to follow its content at once.
+const NO_DELAY: f64 = 0.0;
 
 /// Which sides of the box follow its content, as `AnimatedSize`'s `axis`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -62,7 +64,7 @@ pub fn size_style(axis: SizeAxis, size: Option<MeasuredSize>, transition: &Trans
     let height_declaration = format!("{HEIGHT}:{height}");
     let width_declaration = format!("{WIDTH}:{width}");
     let mut declarations = vec![height_declaration, width_declaration];
-    let transitions = transition_declarations(&moving, transition);
+    let transitions = transition_declarations(&moving, transition, NO_DELAY);
     declarations.extend(transitions);
     declarations.join(DECLARATION_SEPARATOR)
 }

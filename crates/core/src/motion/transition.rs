@@ -18,7 +18,7 @@ const MIN_LINEAR_POINTS: f64 = 2.0;
 const POINT_PRECISION: f64 = 10_000.0;
 /// CSS durations keep three decimal places of a millisecond.
 const DURATION_PRECISION: f64 = 1000.0;
-const MILLISECONDS_PER_SECOND: f64 = 1000.0;
+pub(super) const MILLISECONDS_PER_SECOND: f64 = 1000.0;
 /// The timing function of a change that lands at once.
 const LINEAR: &str = "linear";
 /// What motion hands the browser for a spring where `linear()` is missing.
@@ -125,29 +125,48 @@ impl CssTiming {
     }
 }
 
-/// `transition` for `properties`. A spring first gives its fallback, which
-/// an engine that reads `linear()` replaces with the next declaration.
-pub(super) fn transition_declarations(properties: &[&str], transition: &Transition) -> Vec<String> {
+/// `transition` for `properties`, each starting `delay` seconds late, as
+/// motion's `delay`. A spring first gives its fallback, which an engine that
+/// reads `linear()` replaces with the next declaration.
+pub(super) fn transition_declarations(
+    properties: &[&str],
+    transition: &Transition,
+    delay: f64,
+) -> Vec<String> {
     let mut declarations = Vec::new();
     let fallback = transition.css_fallback_timing();
     if let Some(timing) = fallback {
-        let declaration = transition_declaration(properties, &timing);
+        let declaration = transition_declaration(properties, &timing, delay);
         declarations.push(declaration);
     }
     let timing = transition.css_timing();
-    let declaration = transition_declaration(properties, &timing);
+    let declaration = transition_declaration(properties, &timing, delay);
     declarations.push(declaration);
     declarations
 }
 
-fn transition_declaration(properties: &[&str], timing: &CssTiming) -> String {
+fn transition_declaration(properties: &[&str], timing: &CssTiming, delay: f64) -> String {
+    let delay_text = delay_text(delay);
     let mut entries = Vec::new();
     for property in properties {
         let entry = timing.transition(property);
-        entries.push(entry);
+        let delayed = format!("{entry}{delay_text}");
+        entries.push(delayed);
     }
     let joined = entries.join(ENTRY_SEPARATOR);
     format!("transition:{joined}")
+}
+
+/// ` 70ms` for a delay of 0.07 seconds, as the last part of a `transition`
+/// entry. Nothing without a delay, so such an entry reads as before.
+fn delay_text(delay: f64) -> String {
+    let has_delay = delay != 0.0;
+    if !has_delay {
+        return String::new();
+    }
+    let milliseconds = delay * MILLISECONDS_PER_SECOND;
+    let duration = css_milliseconds(milliseconds);
+    format!(" {duration}")
 }
 
 fn instant_timing() -> CssTiming {

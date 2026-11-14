@@ -6,7 +6,7 @@
 //! at each step. `use_presence`, in each flavour, plays them on the page. In
 //! a keyed list, each row plays its own presence.
 
-use super::transition::{Transition, js_number, transition_declarations};
+use super::transition::{MILLISECONDS_PER_SECOND, Transition, js_number, transition_declarations};
 
 /// The properties a look sets, as CSS names them.
 const HEIGHT: &str = "height";
@@ -79,8 +79,13 @@ pub struct PresenceMotion {
     pub exit: Target,
     /// How it moves in, and between looks while it stays.
     pub transition: Transition,
+    /// How long it waits before it moves in, in seconds, as the
+    /// transition's `delay`.
+    pub delay: f64,
     /// How it moves out: the transition its exit look carries.
     pub exit_transition: Transition,
+    /// How long it waits before it moves out, in seconds.
+    pub exit_delay: f64,
 }
 
 impl PresenceMotion {
@@ -102,12 +107,14 @@ impl PresenceMotion {
             PresencePhase::Absent => String::new(),
             PresencePhase::Appearing => still_style(&self.initial, None),
             PresencePhase::Entering => {
-                moving_style(&self.animate, content_height, &self.transition)
+                let delay = self.delay;
+                moving_style(&self.animate, content_height, &self.transition, delay)
             }
             PresencePhase::Present => still_style(&self.animate, None),
             PresencePhase::Holding => still_style(&self.animate, content_height),
             PresencePhase::Returning | PresencePhase::Leaving => {
-                moving_style(&self.exit, content_height, &self.exit_transition)
+                let delay = self.exit_delay;
+                moving_style(&self.exit, content_height, &self.exit_transition, delay)
             }
             PresencePhase::Left => still_style(&self.exit, None),
         }
@@ -149,8 +156,8 @@ pub enum PresenceStep {
     /// `PresenceState::measured`. Reading makes the browser compute the look
     /// the element has, so its next look moves from it.
     Read(PresenceReading),
-    /// Wait this many milliseconds for the transition to end, then call
-    /// `PresenceState::settled`.
+    /// Wait this many milliseconds for the transition to end, its delay
+    /// included, then call `PresenceState::settled`.
     Wait(f64),
 }
 
@@ -283,8 +290,8 @@ impl PresenceState {
                 PresenceStep::Read(PresenceReading::ContentHeight)
             }
             PresencePhase::Holding => PresenceStep::Read(PresenceReading::Height),
-            PresencePhase::Entering => wait_for(&motion.transition),
-            PresencePhase::Leaving => wait_for(&motion.exit_transition),
+            PresencePhase::Entering => wait_for(&motion.transition, motion.delay),
+            PresencePhase::Leaving => wait_for(&motion.exit_transition, motion.exit_delay),
             PresencePhase::Absent | PresencePhase::Present | PresencePhase::Left => {
                 PresenceStep::Rest
             }
@@ -328,8 +335,13 @@ fn leaving_from_rest(motion: &PresenceMotion) -> PresenceState {
     PresenceState::at(PresencePhase::Leaving)
 }
 
-fn wait_for(transition: &Transition) -> PresenceStep {
-    let milliseconds = transition.milliseconds();
+/// How long until a move ends: its delay, then its run. A negative delay
+/// starts the move part way, as CSS does, so it ends sooner.
+fn wait_for(transition: &Transition, delay: f64) -> PresenceStep {
+    let moving = transition.milliseconds();
+    let waiting = delay * MILLISECONDS_PER_SECOND;
+    let total = moving + waiting;
+    let milliseconds = total.max(0.0);
     PresenceStep::Wait(milliseconds)
 }
 
@@ -362,15 +374,20 @@ fn still_style(target: &Target, content_height: Option<f64>) -> String {
 }
 
 /// A look as an inline style, with the transition that moves each property
-/// it sets.
-fn moving_style(target: &Target, content_height: Option<f64>, transition: &Transition) -> String {
+/// it sets, `delay` seconds late.
+fn moving_style(
+    target: &Target,
+    content_height: Option<f64>,
+    transition: &Transition,
+    delay: f64,
+) -> String {
     let look = still_style(target, content_height);
     let properties = properties_of(target);
     let is_empty = properties.is_empty();
     if is_empty {
         return look;
     }
-    let transitions = transition_declarations(&properties, transition);
+    let transitions = transition_declarations(&properties, transition, delay);
     let mut parts = vec![look];
     parts.extend(transitions);
     parts.join(DECLARATION_SEPARATOR)
