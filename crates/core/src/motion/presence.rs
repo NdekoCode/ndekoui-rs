@@ -3,7 +3,8 @@
 //! `initial`, `animate`, `exit` and `transition` props give them inside
 //! `AnimatePresence initial={false}`. `PresenceState` walks an element
 //! through its presence, and `PresenceMotion::style` gives its inline style
-//! at each step. `use_presence`, in each flavour, plays them on the page.
+//! at each step. `use_presence`, in each flavour, plays them on the page. In
+//! a keyed list, each row plays its own presence.
 
 use super::transition::{CssTiming, Transition, js_number};
 
@@ -88,6 +89,7 @@ impl PresenceMotion {
             PresencePhase::Returning | PresencePhase::Leaving => {
                 moving_style(&self.exit, content_height, &self.exit_transition)
             }
+            PresencePhase::Left => still_style(&self.exit, None),
         }
     }
 }
@@ -112,6 +114,10 @@ pub enum PresencePhase {
     Returning,
     /// Moving to its `exit` look, still in the page until the move ends.
     Leaving,
+    /// A row of a list that has left: at its `exit` look, still in the page
+    /// until every leaving row of the list has left, since motion removes
+    /// them all at once.
+    Left,
 }
 
 /// What a flavour does next for an element.
@@ -159,6 +165,25 @@ impl PresenceState {
         Self::at(PresencePhase::Absent)
     }
 
+    /// The state on the first render of a row of a list: at rest when the
+    /// row was in the list's first render, as with `initial={false}`, and
+    /// appearing when it joins the list later.
+    pub const fn first_in_list(starts_at_rest: bool) -> Self {
+        if starts_at_rest {
+            return Self::at(PresencePhase::Present);
+        }
+        Self::at(PresencePhase::Appearing)
+    }
+
+    /// The state of a row of a list: a row that would go out of the page
+    /// stays in it, left, until the list drops it.
+    pub fn in_list(self) -> Self {
+        match self.phase {
+            PresencePhase::Absent => Self::at(PresencePhase::Left),
+            _ => self,
+        }
+    }
+
     /// Whether the element is in the page: from the moment it is shown
     /// until it has left.
     pub fn is_mounted(&self) -> bool {
@@ -178,7 +203,9 @@ impl PresenceState {
         match self.phase {
             PresencePhase::Absent => Self::at(PresencePhase::Appearing),
             PresencePhase::Holding => Self::at(PresencePhase::Present),
-            PresencePhase::Leaving => self.with_phase(PresencePhase::Returning),
+            PresencePhase::Leaving | PresencePhase::Left => {
+                self.with_phase(PresencePhase::Returning)
+            }
             _ => self,
         }
     }
@@ -238,7 +265,9 @@ impl PresenceState {
             PresencePhase::Holding => PresenceStep::Read(PresenceReading::Height),
             PresencePhase::Entering => wait_for(&motion.transition),
             PresencePhase::Leaving => wait_for(&motion.exit_transition),
-            PresencePhase::Absent | PresencePhase::Present => PresenceStep::Rest,
+            PresencePhase::Absent | PresencePhase::Present | PresencePhase::Left => {
+                PresenceStep::Rest
+            }
         }
     }
 
