@@ -22,7 +22,7 @@ const FALSE: &str = "false";
 const PRESENT: &str = "";
 const NO_POINTER: &str = "";
 
-type KeyRule = fn(ButtonElement, ButtonState, KeyEvent) -> KeyResponse;
+pub(crate) type KeyRule = fn(ButtonElement, ButtonState, KeyEvent) -> KeyResponse;
 
 /// Base UI's `Button`: a `<button>`, or an `<a>` when `href` is given, as
 /// Base UI draws `nativeButton={false} render={<a href />}`.
@@ -202,14 +202,14 @@ fn caller_or(caller: Option<String>, base: Option<&'static str>) -> Option<Strin
     base.map(String::from)
 }
 
-fn bool_text(value: bool) -> &'static str {
+pub(crate) fn bool_text(value: bool) -> &'static str {
     if value {
         return TRUE;
     }
     FALSE
 }
 
-fn presence(is_present: bool) -> Option<&'static str> {
+pub(crate) fn presence(is_present: bool) -> Option<&'static str> {
     if is_present {
         return Some(PRESENT);
     }
@@ -224,7 +224,7 @@ fn page_element(button: NodeRef<html::Button>, link: NodeRef<html::A>) -> Option
     Some(native.into())
 }
 
-fn handle_press<E>(response: PressResponse, event: E, handler: Option<Callback<E>>)
+pub(crate) fn handle_press<E>(response: PressResponse, event: E, handler: Option<Callback<E>>)
 where
     E: AsRef<web_sys::Event> + 'static,
 {
@@ -241,15 +241,15 @@ where
 }
 
 /// What the key handlers read besides the event.
-struct KeyReading<'a> {
-    element: ButtonElement,
-    state: ButtonState,
-    page_element: Option<&'a HtmlElement>,
+pub(crate) struct KeyReading<'a> {
+    pub(crate) element: ButtonElement,
+    pub(crate) state: ButtonState,
+    pub(crate) page_element: Option<&'a HtmlElement>,
 }
 
 /// Runs the caller's handler first, as Base UI does, so it can prevent the
 /// default action, then applies the part's response.
-fn handle_key(
+pub(crate) fn handle_key(
     reading: KeyReading,
     event: &KeyboardEvent,
     handler: Option<Callback<ev::KeyboardEvent>>,
