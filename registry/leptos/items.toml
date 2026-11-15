@@ -242,3 +242,6 @@ crates = []
 
 [chat-motion]
 crates = ["ndekoui-leptos"]
+
+[copy-button]
+crates = ["ndekoui-leptos"]

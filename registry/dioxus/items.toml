@@ -242,3 +242,6 @@ crates = ["ndekoui-dioxus"]
 
 [chat-motion]
 crates = ["ndekoui-dioxus"]
+
+[copy-button]
+crates = ["ndekoui-dioxus"]
