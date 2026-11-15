@@ -15,7 +15,7 @@ pub mod page;
 use dioxus::prelude::*;
 
 use self::actions_demos::ButtonDemo;
-use self::data_display_demos::BadgeDemo;
+use self::data_display_demos::{BadgeDemo, ChipDemo};
 use self::forms_demos::{InputDemo, TextareaDemo};
 use self::layout_live::AnimatedSizeDemo;
 
@@ -100,11 +100,18 @@ const KIT_GROUPS: &[KitGroup] = &[
         id: "data-display",
         title: "Data display",
         description: "Labels, people, lists, trees and tables.",
-        units: &[KitUnit {
-            name: "badge",
-            width: PreviewWidth::Compact,
-            demo: badge_demo,
-        }],
+        units: &[
+            KitUnit {
+                name: "badge",
+                width: PreviewWidth::Compact,
+                demo: badge_demo,
+            },
+            KitUnit {
+                name: "chip",
+                width: PreviewWidth::Compact,
+                demo: chip_demo,
+            },
+        ],
     },
     KitGroup {
         id: "layout",
@@ -139,6 +146,12 @@ fn textarea_demo() -> Element {
 fn badge_demo() -> Element {
     rsx! {
         BadgeDemo {}
+    }
+}
+
+fn chip_demo() -> Element {
+    rsx! {
+        ChipDemo {}
     }
 }
 

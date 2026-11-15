@@ -49,3 +49,6 @@ crates = ["ndekoui-leptos"]
 
 [badge]
 crates = ["ndekoui-leptos"]
+
+[chip]
+crates = ["ndekoui-leptos"]

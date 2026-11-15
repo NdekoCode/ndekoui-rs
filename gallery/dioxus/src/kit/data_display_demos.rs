@@ -4,6 +4,7 @@
 use dioxus::prelude::*;
 
 use crate::components::ui::badge::{Badge, BadgeVariant};
+use crate::components::ui::chip::Chip;
 
 struct BadgeSample {
     label: &'static str,
@@ -41,6 +42,34 @@ const BADGES: [BadgeSample; 7] = [
     },
 ];
 
+struct Label {
+    name: &'static str,
+    color: &'static str,
+}
+
+const LABELS: [Label; 5] = [
+    Label {
+        name: "Design",
+        color: "var(--primary)",
+    },
+    Label {
+        name: "Bug",
+        color: "var(--destructive)",
+    },
+    Label {
+        name: "Ready",
+        color: "var(--success)",
+    },
+    Label {
+        name: "Waiting",
+        color: "var(--warning)",
+    },
+    Label {
+        name: "Docs",
+        color: "var(--info)",
+    },
+];
+
 /// Each of the seven variants, on a status it suits.
 #[component]
 pub fn BadgeDemo() -> Element {
@@ -48,6 +77,18 @@ pub fn BadgeDemo() -> Element {
         div { class: "flex max-w-64 flex-wrap items-center justify-center gap-2",
             for badge in BADGES.iter() {
                 Badge { key: "{badge.label}", variant: badge.variant, "{badge.label}" }
+            }
+        }
+    }
+}
+
+/// Five labels, each in the colour of a theme token.
+#[component]
+pub fn ChipDemo() -> Element {
+    rsx! {
+        div { class: "flex flex-wrap items-center justify-center gap-2",
+            for label in LABELS.iter() {
+                Chip { key: "{label.name}", color: label.color, "{label.name}" }
             }
         }
     }

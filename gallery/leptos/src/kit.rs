@@ -15,7 +15,7 @@ pub mod page;
 use leptos::prelude::*;
 
 use self::actions_demos::ButtonDemo;
-use self::data_display_demos::BadgeDemo;
+use self::data_display_demos::{BadgeDemo, ChipDemo};
 use self::forms_demos::{InputDemo, TextareaDemo};
 use self::layout_live::AnimatedSizeDemo;
 
@@ -85,11 +85,18 @@ const KIT_GROUPS: &[KitGroup] = &[
         id: "data-display",
         title: "Data display",
         description: "Labels, people, lists, trees and tables.",
-        units: &[KitUnit {
-            name: "badge",
-            width: PreviewWidth::Compact,
-            demo: badge_demo,
-        }],
+        units: &[
+            KitUnit {
+                name: "badge",
+                width: PreviewWidth::Compact,
+                demo: badge_demo,
+            },
+            KitUnit {
+                name: "chip",
+                width: PreviewWidth::Compact,
+                demo: chip_demo,
+            },
+        ],
     },
     KitGroup {
         id: "layout",
@@ -117,6 +124,10 @@ fn textarea_demo() -> AnyView {
 
 fn badge_demo() -> AnyView {
     view! { <BadgeDemo /> }.into_any()
+}
+
+fn chip_demo() -> AnyView {
+    view! { <ChipDemo /> }.into_any()
 }
 
 fn animated_size_demo() -> AnyView {

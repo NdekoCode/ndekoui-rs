@@ -4,6 +4,7 @@
 use leptos::prelude::*;
 
 use crate::components::ui::badge::{Badge, BadgeVariant};
+use crate::components::ui::chip::Chip;
 
 struct BadgeSample {
     label: &'static str,
@@ -41,10 +42,44 @@ const BADGES: [BadgeSample; 7] = [
     },
 ];
 
+struct Label {
+    name: &'static str,
+    color: &'static str,
+}
+
+const LABELS: [Label; 5] = [
+    Label {
+        name: "Design",
+        color: "var(--primary)",
+    },
+    Label {
+        name: "Bug",
+        color: "var(--destructive)",
+    },
+    Label {
+        name: "Ready",
+        color: "var(--success)",
+    },
+    Label {
+        name: "Waiting",
+        color: "var(--warning)",
+    },
+    Label {
+        name: "Docs",
+        color: "var(--info)",
+    },
+];
+
 fn badge_of(badge: &BadgeSample) -> impl IntoView + use<> {
     let variant = badge.variant;
     let label = badge.label;
     view! { <Badge variant>{label}</Badge> }
+}
+
+fn chip_of(label: &Label) -> impl IntoView + use<> {
+    let color = label.color;
+    let name = label.name;
+    view! { <Chip color>{name}</Chip> }
 }
 
 /// Each of the seven variants, on a status it suits.
@@ -53,4 +88,12 @@ pub fn BadgeDemo() -> impl IntoView {
     let badges = BADGES.iter().map(badge_of);
     let badges = badges.collect_view();
     view! { <div class="flex max-w-64 flex-wrap items-center justify-center gap-2">{badges}</div> }
+}
+
+/// Five labels, each in the colour of a theme token.
+#[component]
+pub fn ChipDemo() -> impl IntoView {
+    let chips = LABELS.iter().map(chip_of);
+    let chips = chips.collect_view();
+    view! { <div class="flex flex-wrap items-center justify-center gap-2">{chips}</div> }
 }
