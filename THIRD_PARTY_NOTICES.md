@@ -240,7 +240,7 @@ SOFTWARE.
 
 ## Floating UI
 
-The positioning of `ndekoui-core` (`crates/core/src/position/`) ports how Floating UI places a popup next to its anchor (<https://github.com/floating-ui/floating-ui>): `computePosition` and its middleware from @floating-ui/core 1.8.0 and @floating-ui/dom 1.8.0, with @floating-ui/utils 0.2.12, the versions Base UI 1.9.0 uses through @floating-ui/react-dom 2.1.9.
+The positioning of `ndekoui-core` (`crates/core/src/position/`) ports how Floating UI places a popup next to its anchor (<https://github.com/floating-ui/floating-ui>): `computePosition` and its middleware from @floating-ui/core 1.8.0 and @floating-ui/dom 1.8.0, with @floating-ui/utils 0.2.12, the versions Base UI 1.9.0 uses through @floating-ui/react-dom 2.1.9. The page script of `ndekoui-dioxus` (`crates/dioxus/src/position.js`) ports how @floating-ui/dom 1.8.0 measures the page and how its `autoUpdate` watches what can move a popup.
 
 ```text
 MIT License
