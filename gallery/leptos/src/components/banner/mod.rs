@@ -10,3 +10,5 @@ pub mod banner_02;
 pub mod banner_03;
 #[path = "../../../../../registry/leptos/components/banner/banner_04.rs"]
 pub mod banner_04;
+#[path = "../../../../../registry/leptos/components/banner/banner_11.rs"]
+pub mod banner_11;
