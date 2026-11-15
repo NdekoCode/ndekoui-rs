@@ -7,8 +7,8 @@ use dioxus::core::Task;
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::{CheckIcon, CopyIcon};
+use ndekoui_dioxus::time::wait_ms;
 
-use super::page_timer::wait_ms;
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
 const COPIED_MS: u64 = 1600;

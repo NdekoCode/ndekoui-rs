@@ -19,9 +19,9 @@ use dioxus::core::Task;
 use dioxus::html::geometry::PixelsSize;
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
+use ndekoui_dioxus::time::wait_ms;
 
 use super::offscreen_pause::{offscreen_attribute_of, use_offscreen_pause};
-use super::page_timer::wait_ms;
 
 const STAGE: &str = "relative flex min-w-0 flex-col overflow-x-auto";
 

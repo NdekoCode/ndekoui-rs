@@ -7,6 +7,7 @@ mod id;
 pub mod input;
 pub mod motion;
 pub mod separator;
+pub mod time;
 
 pub use id::use_id;
 pub use motion::use_prefers_reduced_motion;
