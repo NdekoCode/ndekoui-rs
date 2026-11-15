@@ -78,6 +78,9 @@ crates = ["ndekoui-leptos"]
 [streamed-text]
 crates = []
 
+[tree]
+crates = ["ndekoui-leptos"]
+
 [badge-01]
 crates = []
 

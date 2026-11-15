@@ -25,3 +25,5 @@ pub mod skeleton;
 pub mod streamed_text;
 #[path = "../../../../../registry/leptos/ui/textarea.rs"]
 pub mod textarea;
+#[path = "../../../../../registry/leptos/ui/tree.rs"]
+pub mod tree;
