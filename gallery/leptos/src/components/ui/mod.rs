@@ -13,6 +13,8 @@ pub mod button;
 pub mod card;
 #[path = "../../../../../registry/leptos/ui/chat_motion.rs"]
 pub mod chat_motion;
+#[path = "../../../../../registry/leptos/ui/chat_prompt_suggestion.rs"]
+pub mod chat_prompt_suggestion;
 #[path = "../../../../../registry/leptos/ui/chat_response_stream.rs"]
 pub mod chat_response_stream;
 #[path = "../../../../../registry/leptos/ui/chip.rs"]
