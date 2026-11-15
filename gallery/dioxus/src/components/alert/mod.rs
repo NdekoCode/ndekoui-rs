@@ -20,3 +20,5 @@ pub mod alert_07;
 pub mod alert_08;
 #[path = "../../../../../registry/dioxus/components/alert/alert_09.rs"]
 pub mod alert_09;
+#[path = "../../../../../registry/dioxus/components/alert/alert_10.rs"]
+pub mod alert_10;
