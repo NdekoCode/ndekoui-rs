@@ -1,0 +1,6 @@
+//! The components of the `banner` category, read from the registry itself, so
+//! the gallery shows the very code that `cargo ndekoui add` copies into a
+//! project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/dioxus/components/banner/banner_01.rs"]
+pub mod banner_01;

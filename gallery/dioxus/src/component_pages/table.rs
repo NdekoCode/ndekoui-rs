@@ -1,0 +1,841 @@
+//! The page of each component the translator ported, in the order of
+//! ndekoui's catalogue, with the title and the category name that
+//! `app/components/_generated/catalog.ts` gives it, and the room that
+//! `app/components/_catalog/preview-widths.ts` gives its preview. The
+//! translator's `pages.mjs` writes this file: never edit it by hand.
+
+use dioxus::prelude::*;
+
+use super::ComponentPage;
+use crate::components::badge::badge_01::Badge01;
+use crate::components::badge::badge_02::Badge02;
+use crate::components::badge::badge_03::Badge03;
+use crate::components::badge::badge_04::Badge04;
+use crate::components::badge::badge_05::Badge05;
+use crate::components::badge::badge_06::Badge06;
+use crate::components::badge::badge_07::Badge07;
+use crate::components::badge::badge_08::Badge08;
+use crate::components::badge::badge_09::Badge09;
+use crate::components::badge::badge_10::Badge10;
+use crate::components::banner::banner_01::Banner01;
+use crate::components::button::button_01::Button01;
+use crate::components::button::button_02::Button02;
+use crate::components::button::button_03::Button03;
+use crate::components::button::button_04::Button04;
+use crate::components::button::button_05::Button05;
+use crate::components::button::button_06::Button06;
+use crate::components::button::button_07::Button07;
+use crate::components::button::button_08::Button08;
+use crate::components::button::button_09::Button09;
+use crate::components::button::button_10::Button10;
+use crate::components::button::button_11::Button11;
+use crate::components::button::button_12::Button12;
+use crate::components::button::button_13::Button13;
+use crate::components::button::button_15::Button15;
+use crate::components::button::button_16::Button16;
+use crate::components::button::button_19::Button19;
+use crate::components::button::button_20::Button20;
+use crate::components::button::button_21::Button21;
+use crate::components::button::button_23::Button23;
+use crate::components::button::button_27::Button27;
+use crate::components::button::button_28::Button28;
+use crate::components::button::button_31::Button31;
+use crate::components::button::button_33::Button33;
+use crate::components::button::button_36::Button36;
+use crate::components::button::button_37::Button37;
+use crate::components::button::button_38::Button38;
+use crate::components::button::button_39::Button39;
+use crate::components::button::button_41::Button41;
+use crate::components::button::button_42::Button42;
+use crate::components::button::button_43::Button43;
+use crate::components::button::button_44::Button44;
+use crate::components::button::button_45::Button45;
+use crate::components::button::button_46::Button46;
+use crate::components::button::button_47::Button47;
+use crate::components::button::button_48::Button48;
+use crate::components::button::button_50::Button50;
+use crate::components::button::button_53::Button53;
+use crate::components::button::button_54::Button54;
+use crate::components::button::button_55::Button55;
+use crate::components::button::button_56::Button56;
+use crate::components::button::button_57::Button57;
+use crate::components::button::button_62::Button62;
+use crate::components::textarea::textarea_14::Textarea14;
+use crate::components::textarea::textarea_15::Textarea15;
+use crate::kit::PreviewWidth;
+
+/// Every ported component's page, in catalogue order. Each field keeps a
+/// line of its own.
+#[rustfmt::skip]
+pub const COMPONENT_PAGES: &[ComponentPage] = &[
+    ComponentPage {
+        category: "badge",
+        category_name: "Badge",
+        name: "badge-01",
+        title: "Badge",
+        width: PreviewWidth::Compact,
+        demo: badge_01,
+    },
+    ComponentPage {
+        category: "badge",
+        category_name: "Badge",
+        name: "badge-02",
+        title: "Pill badge",
+        width: PreviewWidth::Compact,
+        demo: badge_02,
+    },
+    ComponentPage {
+        category: "badge",
+        category_name: "Badge",
+        name: "badge-03",
+        title: "Badge with icon",
+        width: PreviewWidth::Compact,
+        demo: badge_03,
+    },
+    ComponentPage {
+        category: "badge",
+        category_name: "Badge",
+        name: "badge-04",
+        title: "Count badge",
+        width: PreviewWidth::Compact,
+        demo: badge_04,
+    },
+    ComponentPage {
+        category: "badge",
+        category_name: "Badge",
+        name: "badge-05",
+        title: "Link badge",
+        width: PreviewWidth::Compact,
+        demo: badge_05,
+    },
+    ComponentPage {
+        category: "badge",
+        category_name: "Badge",
+        name: "badge-06",
+        title: "Badge with count",
+        width: PreviewWidth::Compact,
+        demo: badge_06,
+    },
+    ComponentPage {
+        category: "badge",
+        category_name: "Badge",
+        name: "badge-07",
+        title: "Verified badge",
+        width: PreviewWidth::Compact,
+        demo: badge_07,
+    },
+    ComponentPage {
+        category: "badge",
+        category_name: "Badge",
+        name: "badge-08",
+        title: "Active status badge",
+        width: PreviewWidth::Compact,
+        demo: badge_08,
+    },
+    ComponentPage {
+        category: "badge",
+        category_name: "Badge",
+        name: "badge-09",
+        title: "Pending status badge",
+        width: PreviewWidth::Compact,
+        demo: badge_09,
+    },
+    ComponentPage {
+        category: "badge",
+        category_name: "Badge",
+        name: "badge-10",
+        title: "Failed status badge",
+        width: PreviewWidth::Compact,
+        demo: badge_10,
+    },
+    ComponentPage {
+        category: "banner",
+        category_name: "Banner",
+        name: "banner-01",
+        title: "Cookie consent",
+        width: PreviewWidth::Full,
+        demo: banner_01,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-01",
+        title: "Primary button",
+        width: PreviewWidth::Compact,
+        demo: button_01,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-02",
+        title: "Disabled button",
+        width: PreviewWidth::Compact,
+        demo: button_02,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-03",
+        title: "Large button",
+        width: PreviewWidth::Compact,
+        demo: button_03,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-04",
+        title: "Button with icon",
+        width: PreviewWidth::Compact,
+        demo: button_04,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-05",
+        title: "Destructive button",
+        width: PreviewWidth::Compact,
+        demo: button_05,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-06",
+        title: "Secondary button",
+        width: PreviewWidth::Compact,
+        demo: button_06,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-07",
+        title: "Outline button with trailing icon",
+        width: PreviewWidth::Compact,
+        demo: button_07,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-08",
+        title: "Back button",
+        width: PreviewWidth::Compact,
+        demo: button_08,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-09",
+        title: "Continue button",
+        width: PreviewWidth::Compact,
+        demo: button_09,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-10",
+        title: "Email button",
+        width: PreviewWidth::Compact,
+        demo: button_10,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-11",
+        title: "Button with chevron",
+        width: PreviewWidth::Compact,
+        demo: button_11,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-12",
+        title: "Cancel and save",
+        width: PreviewWidth::Compact,
+        demo: button_12,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-13",
+        title: "Saving button",
+        width: PreviewWidth::Compact,
+        demo: button_13,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-15",
+        title: "Button with count",
+        width: PreviewWidth::Compact,
+        demo: button_15,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-16",
+        title: "Button with shortcut",
+        width: PreviewWidth::Compact,
+        demo: button_16,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-19",
+        title: "Responsive add button",
+        width: PreviewWidth::Compact,
+        demo: button_19,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-20",
+        title: "Icon button",
+        width: PreviewWidth::Compact,
+        demo: button_20,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-21",
+        title: "Expand button",
+        width: PreviewWidth::Compact,
+        demo: button_21,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-23",
+        title: "Menu button",
+        width: PreviewWidth::Compact,
+        demo: button_23,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-27",
+        title: "Vote buttons",
+        width: PreviewWidth::Compact,
+        demo: button_27,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-28",
+        title: "Primary vote buttons",
+        width: PreviewWidth::Compact,
+        demo: button_28,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-31",
+        title: "Flip buttons",
+        width: PreviewWidth::Compact,
+        demo: button_31,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-33",
+        title: "Button group",
+        width: PreviewWidth::Compact,
+        demo: button_33,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-36",
+        title: "Sign in with QR code",
+        width: PreviewWidth::Compact,
+        demo: button_36,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-37",
+        title: "Preview with link",
+        width: PreviewWidth::Compact,
+        demo: button_37,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-38",
+        title: "Pinned with options",
+        width: PreviewWidth::Compact,
+        demo: button_38,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-39",
+        title: "Fork button",
+        width: PreviewWidth::Compact,
+        demo: button_39,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-41",
+        title: "Previous button",
+        width: PreviewWidth::Compact,
+        demo: button_41,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-42",
+        title: "Next button",
+        width: PreviewWidth::Compact,
+        demo: button_42,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-43",
+        title: "Like button",
+        width: PreviewWidth::Compact,
+        demo: button_43,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-44",
+        title: "Star button",
+        width: PreviewWidth::Compact,
+        demo: button_44,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-45",
+        title: "Social sign in icons",
+        width: PreviewWidth::Compact,
+        demo: button_45,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-46",
+        title: "Full-width social icons",
+        width: PreviewWidth::Compact,
+        demo: button_46,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-47",
+        title: "Social sign in buttons",
+        width: PreviewWidth::Compact,
+        demo: button_47,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-48",
+        title: "Social sign in with aligned icons",
+        width: PreviewWidth::Compact,
+        demo: button_48,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-50",
+        title: "Back link",
+        width: PreviewWidth::Compact,
+        demo: button_50,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-53",
+        title: "Directional pad",
+        width: PreviewWidth::Compact,
+        demo: button_53,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-54",
+        title: "Card button",
+        width: PreviewWidth::Compact,
+        demo: button_54,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-55",
+        title: "Label to icon on hover",
+        width: PreviewWidth::Compact,
+        demo: button_55,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-56",
+        title: "Travelling arrow",
+        width: PreviewWidth::Compact,
+        demo: button_56,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-57",
+        title: "Rolling label",
+        width: PreviewWidth::Compact,
+        demo: button_57,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-62",
+        title: "Watch with rolling digits",
+        width: PreviewWidth::Compact,
+        demo: button_62,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
+        name: "textarea-14",
+        title: "Textarea with floating label",
+        width: PreviewWidth::Compact,
+        demo: textarea_14,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
+        name: "textarea-15",
+        title: "Textarea with inset label",
+        width: PreviewWidth::Compact,
+        demo: textarea_15,
+    },
+];
+
+fn badge_01() -> Element {
+    rsx! {
+        Badge01 {}
+    }
+}
+
+fn badge_02() -> Element {
+    rsx! {
+        Badge02 {}
+    }
+}
+
+fn badge_03() -> Element {
+    rsx! {
+        Badge03 {}
+    }
+}
+
+fn badge_04() -> Element {
+    rsx! {
+        Badge04 {}
+    }
+}
+
+fn badge_05() -> Element {
+    rsx! {
+        Badge05 {}
+    }
+}
+
+fn badge_06() -> Element {
+    rsx! {
+        Badge06 {}
+    }
+}
+
+fn badge_07() -> Element {
+    rsx! {
+        Badge07 {}
+    }
+}
+
+fn badge_08() -> Element {
+    rsx! {
+        Badge08 {}
+    }
+}
+
+fn badge_09() -> Element {
+    rsx! {
+        Badge09 {}
+    }
+}
+
+fn badge_10() -> Element {
+    rsx! {
+        Badge10 {}
+    }
+}
+
+fn banner_01() -> Element {
+    rsx! {
+        Banner01 {}
+    }
+}
+
+fn button_01() -> Element {
+    rsx! {
+        Button01 {}
+    }
+}
+
+fn button_02() -> Element {
+    rsx! {
+        Button02 {}
+    }
+}
+
+fn button_03() -> Element {
+    rsx! {
+        Button03 {}
+    }
+}
+
+fn button_04() -> Element {
+    rsx! {
+        Button04 {}
+    }
+}
+
+fn button_05() -> Element {
+    rsx! {
+        Button05 {}
+    }
+}
+
+fn button_06() -> Element {
+    rsx! {
+        Button06 {}
+    }
+}
+
+fn button_07() -> Element {
+    rsx! {
+        Button07 {}
+    }
+}
+
+fn button_08() -> Element {
+    rsx! {
+        Button08 {}
+    }
+}
+
+fn button_09() -> Element {
+    rsx! {
+        Button09 {}
+    }
+}
+
+fn button_10() -> Element {
+    rsx! {
+        Button10 {}
+    }
+}
+
+fn button_11() -> Element {
+    rsx! {
+        Button11 {}
+    }
+}
+
+fn button_12() -> Element {
+    rsx! {
+        Button12 {}
+    }
+}
+
+fn button_13() -> Element {
+    rsx! {
+        Button13 {}
+    }
+}
+
+fn button_15() -> Element {
+    rsx! {
+        Button15 {}
+    }
+}
+
+fn button_16() -> Element {
+    rsx! {
+        Button16 {}
+    }
+}
+
+fn button_19() -> Element {
+    rsx! {
+        Button19 {}
+    }
+}
+
+fn button_20() -> Element {
+    rsx! {
+        Button20 {}
+    }
+}
+
+fn button_21() -> Element {
+    rsx! {
+        Button21 {}
+    }
+}
+
+fn button_23() -> Element {
+    rsx! {
+        Button23 {}
+    }
+}
+
+fn button_27() -> Element {
+    rsx! {
+        Button27 {}
+    }
+}
+
+fn button_28() -> Element {
+    rsx! {
+        Button28 {}
+    }
+}
+
+fn button_31() -> Element {
+    rsx! {
+        Button31 {}
+    }
+}
+
+fn button_33() -> Element {
+    rsx! {
+        Button33 {}
+    }
+}
+
+fn button_36() -> Element {
+    rsx! {
+        Button36 {}
+    }
+}
+
+fn button_37() -> Element {
+    rsx! {
+        Button37 {}
+    }
+}
+
+fn button_38() -> Element {
+    rsx! {
+        Button38 {}
+    }
+}
+
+fn button_39() -> Element {
+    rsx! {
+        Button39 {}
+    }
+}
+
+fn button_41() -> Element {
+    rsx! {
+        Button41 {}
+    }
+}
+
+fn button_42() -> Element {
+    rsx! {
+        Button42 {}
+    }
+}
+
+fn button_43() -> Element {
+    rsx! {
+        Button43 {}
+    }
+}
+
+fn button_44() -> Element {
+    rsx! {
+        Button44 {}
+    }
+}
+
+fn button_45() -> Element {
+    rsx! {
+        Button45 {}
+    }
+}
+
+fn button_46() -> Element {
+    rsx! {
+        Button46 {}
+    }
+}
+
+fn button_47() -> Element {
+    rsx! {
+        Button47 {}
+    }
+}
+
+fn button_48() -> Element {
+    rsx! {
+        Button48 {}
+    }
+}
+
+fn button_50() -> Element {
+    rsx! {
+        Button50 {}
+    }
+}
+
+fn button_53() -> Element {
+    rsx! {
+        Button53 {}
+    }
+}
+
+fn button_54() -> Element {
+    rsx! {
+        Button54 {}
+    }
+}
+
+fn button_55() -> Element {
+    rsx! {
+        Button55 {}
+    }
+}
+
+fn button_56() -> Element {
+    rsx! {
+        Button56 {}
+    }
+}
+
+fn button_57() -> Element {
+    rsx! {
+        Button57 {}
+    }
+}
+
+fn button_62() -> Element {
+    rsx! {
+        Button62 {}
+    }
+}
+
+fn textarea_14() -> Element {
+    rsx! {
+        Textarea14 {}
+    }
+}
+
+fn textarea_15() -> Element {
+    rsx! {
+        Textarea15 {}
+    }
+}
