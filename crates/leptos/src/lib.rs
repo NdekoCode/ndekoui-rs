@@ -3,8 +3,10 @@
 
 pub mod button;
 pub mod icons;
+mod id;
 pub mod motion;
 
+pub use id::use_id;
 pub use motion::use_prefers_reduced_motion;
 pub use ndekoui_core::cn;
 pub use ndekoui_core::number_format;
