@@ -276,3 +276,6 @@ crates = []
 
 [avatar-02]
 crates = []
+
+[avatar-03]
+crates = ["ndekoui-dioxus"]
