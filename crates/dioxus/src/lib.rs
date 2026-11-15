@@ -1,5 +1,6 @@
 //! The Dioxus side of ndekoui-rs: what the items copied into a project
-//! import, such as the icons, `cn`, the motion module and the number format.
+//! import, such as the icons, `cn`, the motion module, the number format
+//! and the text stream.
 
 pub mod avatar;
 pub mod button;
@@ -19,3 +20,4 @@ pub use ndekoui_core::cn;
 pub use ndekoui_core::mesh;
 pub use ndekoui_core::number_format;
 pub use ndekoui_core::seeded;
+pub use ndekoui_core::text_stream;

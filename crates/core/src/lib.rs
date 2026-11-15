@@ -1,8 +1,8 @@
 //! Behaviour without a DOM for ndekoui-rs.
 //!
 //! The Leptos and Dioxus parts wrap the state machines, keyboard maps,
-//! positioning, motion math, number formatting and class merging kept here,
-//! so both flavours behave the same.
+//! positioning, motion math, number formatting, text streams and class
+//! merging kept here, so both flavours behave the same.
 
 pub mod avatar;
 pub mod button;
@@ -21,6 +21,7 @@ pub mod position;
 pub mod scroll_lock;
 pub mod seeded;
 pub mod tabbable;
+pub mod text_stream;
 pub mod toggle;
 pub mod transition_status;
 
