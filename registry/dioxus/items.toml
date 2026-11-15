@@ -203,3 +203,6 @@ crates = ["ndekoui-dioxus"]
 
 [button-45]
 crates = ["ndekoui-dioxus"]
+
+[button-46]
+crates = ["ndekoui-dioxus"]
