@@ -19,6 +19,7 @@ pub mod scroll_lock;
 pub mod tabbable;
 pub mod toggle;
 pub mod transition_status;
+pub mod tree;
 
 pub use merge::cn;
 pub use orientation::Orientation;
