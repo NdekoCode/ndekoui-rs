@@ -13,6 +13,7 @@ mod merge;
 pub mod motion;
 pub mod number_format;
 mod orientation;
+pub mod popup;
 pub mod toggle;
 pub mod transition_status;
 
