@@ -12,6 +12,7 @@ pub mod motion;
 pub mod separator;
 pub mod time;
 pub mod toggle;
+pub mod tree;
 
 pub use id::use_id;
 pub use motion::use_prefers_reduced_motion;

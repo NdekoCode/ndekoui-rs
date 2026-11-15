@@ -24,6 +24,7 @@ pub mod tabbable;
 pub mod text_stream;
 pub mod toggle;
 pub mod transition_status;
+pub mod tree;
 
 pub use merge::cn;
 pub use orientation::Orientation;

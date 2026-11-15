@@ -16,6 +16,7 @@ mod kit_item;
 mod layout_demos;
 mod layout_live;
 pub mod page;
+mod tree_demo;
 
 use dioxus::prelude::*;
 
@@ -315,7 +316,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "tree",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: tree_demo::render,
             },
             KitUnit {
                 name: "accordion",

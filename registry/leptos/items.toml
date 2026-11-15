@@ -262,3 +262,6 @@ crates = ["ndekoui-leptos"]
 
 [badge-05]
 crates = ["ndekoui-leptos"]
+
+[tree]
+crates = ["ndekoui-leptos"]

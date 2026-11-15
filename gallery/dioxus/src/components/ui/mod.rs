@@ -29,3 +29,5 @@ pub mod skeleton;
 pub mod streamed_text;
 #[path = "../../../../../registry/dioxus/ui/textarea.rs"]
 pub mod textarea;
+#[path = "../../../../../registry/dioxus/ui/tree.rs"]
+pub mod tree;
