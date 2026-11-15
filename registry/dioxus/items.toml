@@ -235,4 +235,5 @@ crates = ["ndekoui-dioxus"]
 crates = ["ndekoui-dioxus"]
 
 [textarea-15]
+[use-timeouts]
 crates = ["ndekoui-dioxus"]

@@ -236,3 +236,5 @@ crates = ["ndekoui-leptos"]
 
 [textarea-15]
 crates = ["ndekoui-leptos"]
+[use-timeouts]
+crates = []

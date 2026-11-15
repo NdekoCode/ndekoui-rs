@@ -11,6 +11,8 @@ pub mod button;
 pub mod card;
 #[path = "../../../../../registry/leptos/ui/chip.rs"]
 pub mod chip;
+#[path = "../../../../../registry/leptos/ui/copy_button.rs"]
+pub mod copy_button;
 #[path = "../../../../../registry/leptos/ui/input.rs"]
 pub mod input;
 #[path = "../../../../../registry/leptos/ui/kbd.rs"]

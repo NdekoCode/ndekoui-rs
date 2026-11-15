@@ -5,6 +5,7 @@
 //! catalogue page once the registry has one of its primitives.
 
 mod actions_demos;
+mod copy_button_demo;
 mod data_display_demos;
 mod feedback_demos;
 mod forms_demos;
@@ -515,7 +516,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "copy-button",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: copy_button_demo::render,
             },
             KitUnit {
                 name: "morph-button",
