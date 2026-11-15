@@ -32,3 +32,5 @@ pub mod avatar_13;
 pub mod avatar_14;
 #[path = "../../../../../registry/dioxus/components/avatar/avatar_15.rs"]
 pub mod avatar_15;
+#[path = "../../../../../registry/dioxus/components/avatar/avatar_16.rs"]
+pub mod avatar_16;
