@@ -267,6 +267,59 @@
       ]
     },
     {
+      "name": "seeded",
+      "type": "registry:lib",
+      "title": "Seeded",
+      "description": "A number drawn from a text, the same on the server and in the browser, and a pick from a list by its bits.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/dioxus/lib/seeded.rs",
+          "type": "registry:lib",
+          "target": "src/components/lib/seeded.rs",
+          "sha256": "1bf445636d4a01ea5ffb9757256c473d564494cb0c0990b11c1de5665a47a53a"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
+      "name": "mesh",
+      "type": "registry:lib",
+      "title": "Mesh",
+      "description": "The gradient that stands for a name with no picture: a hue and a light drawn from the name, or a colour that already means something.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/seeded.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/lib/mesh.rs",
+          "type": "registry:lib",
+          "target": "src/components/lib/mesh.rs",
+          "sha256": "53d6c27dd0268a9437b33d6457f3874396bf186a93e1b202e5ec0042567a8a25"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
       "name": "motion-presets",
       "type": "registry:lib",
       "title": "Motion presets",
@@ -558,6 +611,35 @@
           "type": "registry:ui",
           "target": "src/components/ui/kbd.rs",
           "sha256": "ecefcb4ba22db8c4c32bc62d467d873fcbb30b761d6625e3eba00a8e73218687"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "A picture, or a gradient drawn from a name for someone without one, opaque in stacks.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/mesh.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/avatar.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/avatar.rs",
+          "sha256": "2324f466e8f42ec50228b77dc03880af720ecd41bac365ae0e16dea958d8fff6"
         }
       ],
       "categories": [
@@ -875,6 +957,37 @@
           "type": "registry:component",
           "target": "src/components/badge/badge_04.rs",
           "sha256": "5946e0611dae7e1d14128e367a4066665df073b3bae2f32d767d3fcedc47fbec"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "badge-05",
+      "type": "registry:component",
+      "title": "Link badge",
+      "description": "A badge that is a link and deepens its tint on hover.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/badge/badge_05.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_05.rs",
+          "sha256": "3e9f0c54c3643273383f407d777a5281eef92e0b7913ff70def9c2caecc33c3d"
         }
       ],
       "categories": [
@@ -2153,7 +2266,7 @@
           "path": "registry/dioxus/components/button/button_55.rs",
           "type": "registry:component",
           "target": "src/components/button/button_55.rs",
-          "sha256": "a7546658b35afe8bb3931f1cfb2cd9bc3777ed4cfb8ef9c1aed5cc7490590c3a"
+          "sha256": "8071aa259fea932774e10e93b1fb78a684a9022061cc50b2acec5145aaf8273f"
         }
       ],
       "categories": [
@@ -2184,7 +2297,7 @@
           "path": "registry/dioxus/components/button/button_56.rs",
           "type": "registry:component",
           "target": "src/components/button/button_56.rs",
-          "sha256": "e4677c3ebdda01d719bddfac99382fc0b180c17c15066f79f1597bf208be85c0"
+          "sha256": "7f581a18fe8aaf0828a9ca9f8138d193974ae5580cf9cdb37ee49f17f155c8c8"
         }
       ],
       "categories": [
@@ -2214,7 +2327,38 @@
           "path": "registry/dioxus/components/button/button_57.rs",
           "type": "registry:component",
           "target": "src/components/button/button_57.rs",
-          "sha256": "7785859f6cce496a1558c2234ca1557e5d9ff213c9287fc8fed196cdee021f12"
+          "sha256": "1a99530b0e18169431c17f38aa5d58670c7e423eb28046482d88f4b1267dc2cc"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-62",
+      "type": "registry:component",
+      "title": "Watch with rolling digits",
+      "description": "Only the digits that change roll, in the direction of the change, when the watch count goes up or down.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-number.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_62.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_62.rs",
+          "sha256": "20dcb46ebf1b3a17099b2faaa9c63a1b2708f740e3c0b8737c3beb01f632843d"
         }
       ],
       "categories": [

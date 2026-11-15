@@ -1,0 +1,33 @@
+{
+  "name": "button-62",
+  "type": "registry:component",
+  "title": "Watch with rolling digits",
+  "description": "Only the digits that change roll, in the direction of the change, when the watch count goes up or down.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/motion-number.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/button/button_62.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_62.rs",
+      "sha256": "b95c5b6398ceefbd8bd0cf28bf7aab1b6be6f2651a91c07c4ba547d583dd0f7e",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::EyeIcon;\nuse ndekoui_leptos::number_format::{NumberFormat, NumberFormatOptions, NumberLocale};\n\nuse crate::components::core::motion_number::MotionNumber;\nuse crate::components::ui::button::{Button, ButtonVariant};\n\nconst BASE_WATCHERS: i32 = 1099;\n\nfn watchers_label_of(count: i32) -> String {\n    let formatted = locale_text(f64::from(count), NumberLocale::EnUs);\n    if count == 1 {\n        return \"1 person watching\".to_string();\n    }\n    format!(\"{formatted} people watching\")\n}\n\nfn locale_text(value: f64, locale: NumberLocale) -> String {\n    let options = NumberFormatOptions::new();\n    let format = NumberFormat::new(locale, &options);\n    let Ok(format) = format else {\n        return value.to_string();\n    };\n    format.format(value)\n}\n\n/// Only the digits that change roll, in the direction of the change, when the\n/// watch count goes up or down.\n#[component]\npub fn Button62() -> impl IntoView {\n    let is_watching = RwSignal::new(false);\n    let own_watch = move || i32::from(is_watching.get());\n    let watcher_count = move || BASE_WATCHERS + own_watch();\n    let watcher_count_value = Signal::derive(move || f64::from(watcher_count()));\n    let toggle_watch = move |_| is_watching.update(|current| *current = !*current);\n    view! {\n        <Button\n            variant=ButtonVariant::Outline\n            class=\"py-0 pe-0\"\n            attr:aria-pressed=move || is_watching.get().to_string()\n            on_click=toggle_watch\n        >\n            <EyeIcon\n                class=\"group-aria-pressed/button:text-primary-ink opacity-60 transition-[opacity,color] duration-150 group-aria-pressed/button:opacity-100\"\n            />\n            \"Watch\"\n            <span\n                class=\"hairline-l border-foreground/12 text-muted-foreground dark:border-foreground/15 ms-1 inline-flex h-full items-center px-3 text-xs font-medium tabular-nums\"\n            >\n                <span class=\"flex\" aria-hidden=\"true\">\n                    <MotionNumber value=watcher_count_value locale=NumberLocale::EnUs />\n                </span>\n                <span class=\"sr-only\">{move || watchers_label_of(watcher_count())}</span>\n            </span>\n        </Button>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

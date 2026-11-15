@@ -1,0 +1,33 @@
+{
+  "name": "badge-05",
+  "type": "registry:component",
+  "title": "Link badge",
+  "description": "A badge that is a link and deepens its tint on hover.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/badge/badge_05.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_05.rs",
+      "sha256": "3e9f0c54c3643273383f407d777a5281eef92e0b7913ff70def9c2caecc33c3d",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nuse crate::components::lib::recipes::FOCUS_RING;\nuse crate::components::ui::badge::{BadgeVariant, badge_variants};\n\n/// A badge that is a link and deepens its tint on hover.\n#[component]\npub fn Badge05() -> Element {\n    let class = cn(&[\n        &badge_variants(BadgeVariant::Default),\n        &cn(&[\"hover:bg-primary/15 transition-colors\", FOCUS_RING]),\n    ]);\n    rsx! {\n        a { href: \"#\", \"data-slot\": \"badge\", class, \"Changelog\" }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

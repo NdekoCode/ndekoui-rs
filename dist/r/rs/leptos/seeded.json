@@ -1,0 +1,27 @@
+{
+  "name": "seeded",
+  "type": "registry:lib",
+  "title": "Seeded",
+  "description": "A number drawn from a text, the same on the server and in the browser, and a pick from a list by its bits.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/leptos/lib/seeded.rs",
+      "type": "registry:lib",
+      "target": "src/components/lib/seeded.rs",
+      "sha256": "9a2463865994296b7f7f017922c7d85ddab3b2b457311a74d514a1dca155275a",
+      "content": "//! A number drawn from a text, the same on the server and in the browser,\n//! so a picture generated from a name never changes between two renders,\n//! and a pick from a list by its bits. The math ships in `ndekoui-leptos`.\n//!\n//! ```ignore\n//! use crate::components::lib::seeded::{hash_of, picked_from};\n//!\n//! let hash = hash_of(\"Brightmoor Supply\");\n//! let color = picked_from(&COLORS, hash, 1);\n//! ```\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_leptos::seeded::{hash_of, picked_from};\n"
+    }
+  ],
+  "categories": [
+    "foundations"
+  ]
+}

@@ -13,6 +13,8 @@
     "theme_graphite",
     "theme_sand",
     "recipes",
+    "seeded",
+    "mesh",
     "motion_presets",
     "words",
     "button",
@@ -24,6 +26,7 @@
     "separator",
     "skeleton",
     "kbd",
+    "avatar",
     "animated_size",
     "chat_motion",
     "copy_button",
@@ -35,6 +38,7 @@
     "badge_02",
     "badge_03",
     "badge_04",
+    "badge_05",
     "badge_06",
     "badge_07",
     "badge_08",
@@ -82,6 +86,7 @@
     "button_55",
     "button_56",
     "button_57",
+    "button_62",
     "textarea_14",
     "textarea_15"
   ]

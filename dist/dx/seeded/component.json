@@ -1,0 +1,15 @@
+{
+  "name": "seeded",
+  "description": "A number drawn from a text, the same on the server and in the browser, and a pick from a list by its bits.",
+  "cargoDependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "default_features": true,
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

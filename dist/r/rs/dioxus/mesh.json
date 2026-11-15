@@ -1,0 +1,30 @@
+{
+  "name": "mesh",
+  "type": "registry:lib",
+  "title": "Mesh",
+  "description": "The gradient that stands for a name with no picture: a hue and a light drawn from the name, or a colour that already means something.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/seeded.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/lib/mesh.rs",
+      "type": "registry:lib",
+      "target": "src/components/lib/mesh.rs",
+      "sha256": "53d6c27dd0268a9437b33d6457f3874396bf186a93e1b202e5ec0042567a8a25",
+      "content": "//! The gradient that stands for a name with no picture: a hue and a light\n//! drawn from the name, or a colour that already means something. The\n//! `mesh-fill` utility of the theme reads the style it gives, and its math\n//! ships in `ndekoui-dioxus`.\n//!\n//! ```ignore\n//! use crate::components::lib::mesh::{mesh_in, mesh_of};\n//!\n//! let person = mesh_of(\"Lena Fischer\").css();\n//! let agent = mesh_in(\"var(--series-1)\", \"Planner\").css();\n//! ```\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_dioxus::mesh::{MeshStyle, mesh_in, mesh_of};\n"
+    }
+  ],
+  "categories": [
+    "foundations"
+  ]
+}

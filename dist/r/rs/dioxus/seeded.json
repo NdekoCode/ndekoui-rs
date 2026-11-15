@@ -1,0 +1,27 @@
+{
+  "name": "seeded",
+  "type": "registry:lib",
+  "title": "Seeded",
+  "description": "A number drawn from a text, the same on the server and in the browser, and a pick from a list by its bits.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/dioxus/lib/seeded.rs",
+      "type": "registry:lib",
+      "target": "src/components/lib/seeded.rs",
+      "sha256": "1bf445636d4a01ea5ffb9757256c473d564494cb0c0990b11c1de5665a47a53a",
+      "content": "//! A number drawn from a text, the same on the server and in the browser,\n//! so a picture generated from a name never changes between two renders,\n//! and a pick from a list by its bits. The math ships in `ndekoui-dioxus`.\n//!\n//! ```ignore\n//! use crate::components::lib::seeded::{hash_of, picked_from};\n//!\n//! let hash = hash_of(\"Brightmoor Supply\");\n//! let color = picked_from(&COLORS, hash, 1);\n//! ```\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_dioxus::seeded::{hash_of, picked_from};\n"
+    }
+  ],
+  "categories": [
+    "foundations"
+  ]
+}
