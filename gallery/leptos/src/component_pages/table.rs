@@ -13,6 +13,7 @@ use crate::components::avatar::avatar_03::Avatar03;
 use crate::components::avatar::avatar_04::Avatar04;
 use crate::components::avatar::avatar_05::Avatar05;
 use crate::components::avatar::avatar_06::Avatar06;
+use crate::components::avatar::avatar_07::Avatar07;
 use crate::components::badge::badge_01::Badge01;
 use crate::components::badge::badge_02::Badge02;
 use crate::components::badge::badge_03::Badge03;
@@ -121,6 +122,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Offline avatar",
         width: PreviewWidth::Compact,
         demo: avatar_06,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-07",
+        title: "Square avatar with status",
+        width: PreviewWidth::Compact,
+        demo: avatar_07,
     },
     ComponentPage {
         category: "badge",
@@ -586,6 +595,10 @@ fn avatar_05() -> AnyView {
 
 fn avatar_06() -> AnyView {
     view! { <Avatar06 /> }.into_any()
+}
+
+fn avatar_07() -> AnyView {
+    view! { <Avatar07 /> }.into_any()
 }
 
 fn badge_01() -> AnyView {
