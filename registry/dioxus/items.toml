@@ -46,3 +46,6 @@ crates = ["ndekoui-dioxus"]
 
 [textarea]
 crates = ["ndekoui-dioxus"]
+
+[badge]
+crates = ["ndekoui-dioxus"]

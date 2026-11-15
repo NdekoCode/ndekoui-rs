@@ -5,6 +5,7 @@
 //! its first ported primitive.
 
 mod actions_demos;
+mod data_display_demos;
 mod forms_demos;
 mod kit_group;
 mod kit_item;
@@ -14,6 +15,7 @@ pub mod page;
 use dioxus::prelude::*;
 
 use self::actions_demos::ButtonDemo;
+use self::data_display_demos::BadgeDemo;
 use self::forms_demos::{InputDemo, TextareaDemo};
 use self::layout_live::AnimatedSizeDemo;
 
@@ -95,6 +97,16 @@ const KIT_GROUPS: &[KitGroup] = &[
         ],
     },
     KitGroup {
+        id: "data-display",
+        title: "Data display",
+        description: "Labels, people, lists, trees and tables.",
+        units: &[KitUnit {
+            name: "badge",
+            width: PreviewWidth::Compact,
+            demo: badge_demo,
+        }],
+    },
+    KitGroup {
         id: "layout",
         title: "Layout",
         description: "Surfaces, lines and panels that hold the rest.",
@@ -121,6 +133,12 @@ fn input_demo() -> Element {
 fn textarea_demo() -> Element {
     rsx! {
         TextareaDemo {}
+    }
+}
+
+fn badge_demo() -> Element {
+    rsx! {
+        BadgeDemo {}
     }
 }
 

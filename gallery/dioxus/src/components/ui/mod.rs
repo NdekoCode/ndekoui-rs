@@ -3,6 +3,8 @@
 
 #[path = "../../../../../registry/dioxus/ui/animated_size.rs"]
 pub mod animated_size;
+#[path = "../../../../../registry/dioxus/ui/badge.rs"]
+pub mod badge;
 #[path = "../../../../../registry/dioxus/ui/button.rs"]
 pub mod button;
 #[path = "../../../../../registry/dioxus/ui/input.rs"]
