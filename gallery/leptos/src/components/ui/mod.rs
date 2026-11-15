@@ -7,3 +7,5 @@ pub mod animated_size;
 pub mod button;
 #[path = "../../../../../registry/leptos/ui/input.rs"]
 pub mod input;
+#[path = "../../../../../registry/leptos/ui/textarea.rs"]
+pub mod textarea;

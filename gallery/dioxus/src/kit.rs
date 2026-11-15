@@ -14,7 +14,7 @@ pub mod page;
 use dioxus::prelude::*;
 
 use self::actions_demos::ButtonDemo;
-use self::forms_demos::InputDemo;
+use self::forms_demos::{InputDemo, TextareaDemo};
 use self::layout_live::AnimatedSizeDemo;
 
 /// Where a primitive's own page lives, as `kitFullPagePathOf` gives it.
@@ -81,11 +81,18 @@ const KIT_GROUPS: &[KitGroup] = &[
         id: "forms",
         title: "Forms",
         description: "Every way to type, pick and toggle a value, down to a date.",
-        units: &[KitUnit {
-            name: "input",
-            width: PreviewWidth::Compact,
-            demo: input_demo,
-        }],
+        units: &[
+            KitUnit {
+                name: "input",
+                width: PreviewWidth::Compact,
+                demo: input_demo,
+            },
+            KitUnit {
+                name: "textarea",
+                width: PreviewWidth::Compact,
+                demo: textarea_demo,
+            },
+        ],
     },
     KitGroup {
         id: "layout",
@@ -108,6 +115,12 @@ fn button_demo() -> Element {
 fn input_demo() -> Element {
     rsx! {
         InputDemo {}
+    }
+}
+
+fn textarea_demo() -> Element {
+    rsx! {
+        TextareaDemo {}
     }
 }
 

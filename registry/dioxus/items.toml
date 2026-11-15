@@ -43,3 +43,6 @@ crates = []
 
 [input]
 crates = ["ndekoui-dioxus"]
+
+[textarea]
+crates = ["ndekoui-dioxus"]

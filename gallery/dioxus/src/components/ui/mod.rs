@@ -7,3 +7,5 @@ pub mod animated_size;
 pub mod button;
 #[path = "../../../../../registry/dioxus/ui/input.rs"]
 pub mod input;
+#[path = "../../../../../registry/dioxus/ui/textarea.rs"]
+pub mod textarea;
