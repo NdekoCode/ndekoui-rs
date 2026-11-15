@@ -1,10 +1,13 @@
 //! The Dioxus gallery of ndekoui-rs. The catalogue at `/` and `/kit` lists
 //! the primitives of the registry in their groups, and each has a page of its
 //! own at `/view/kit/<name>`, as on ndekoui's site. So does each example of a
-//! docs page whose motion item is ported, at `/view/docs/<slug>/<example>`.
+//! docs page whose motion item is ported, at `/view/docs/<slug>/<example>`,
+//! and each component the translator ported, at
+//! `/view/components/<category>/<name>`.
 //! With the `worst-case` feature, the motion items also show worst-case data
 //! at `/view/worst-case/<item>`.
 
+mod component_pages;
 mod components;
 mod docs;
 mod item_presentation;
@@ -18,6 +21,7 @@ use dioxus::prelude::*;
 // Completes the browser APIs dioxus-web asks for (see `Cargo.toml`).
 use web_sys as _;
 
+use crate::component_pages::{component_page_at, component_view_page};
 use crate::docs::{DocsExample, docs_anchor_path_of, docs_example_at, motion_item_name_of};
 use crate::item_presentation::ItemPresentation;
 use crate::kit::page::KitPage;
@@ -74,7 +78,8 @@ fn is_catalogue_path(path: &str) -> bool {
 
 /// The page `path` asks for: the catalogue in the site's frame, as
 /// `app/kit/layout.tsx` frames it, a primitive's own page, the page of a docs
-/// example, or the page that says it does not exist.
+/// example, a component's own page, or the page that says it does not
+/// exist.
 fn page_at(path: &str) -> Element {
     if is_catalogue_path(path) {
         return rsx! {
@@ -86,6 +91,9 @@ fn page_at(path: &str) -> Element {
     }
     if let Some((item, entry)) = docs_item_at(path) {
         return docs_view_page(item, entry);
+    }
+    if let Some(page) = component_page_at(path) {
+        return component_view_page(page);
     }
     #[cfg(feature = "worst-case")]
     if let Some(page) = worst_case::worst_case_page_at(path) {
