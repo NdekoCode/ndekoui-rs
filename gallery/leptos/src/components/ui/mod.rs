@@ -9,6 +9,8 @@ pub mod badge;
 pub mod button;
 #[path = "../../../../../registry/leptos/ui/card.rs"]
 pub mod card;
+#[path = "../../../../../registry/leptos/ui/chat_motion.rs"]
+pub mod chat_motion;
 #[path = "../../../../../registry/leptos/ui/chip.rs"]
 pub mod chip;
 #[path = "../../../../../registry/leptos/ui/copy_button.rs"]

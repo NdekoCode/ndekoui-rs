@@ -239,3 +239,6 @@ crates = ["ndekoui-leptos"]
 
 [use-timeouts]
 crates = []
+
+[chat-motion]
+crates = ["ndekoui-leptos"]
