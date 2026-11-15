@@ -348,3 +348,6 @@ crates = ["ndekoui-dioxus"]
 
 [navbar-19]
 crates = ["ndekoui-dioxus"]
+
+[status-orb]
+crates = ["ndekoui-dioxus"]
