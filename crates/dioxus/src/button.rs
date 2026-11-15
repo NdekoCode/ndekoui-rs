@@ -28,7 +28,7 @@ if (target) {
 }
 "#;
 
-type KeyRule = fn(ButtonElement, ButtonState, KeyEvent) -> KeyResponse;
+pub(crate) type KeyRule = fn(ButtonElement, ButtonState, KeyEvent) -> KeyResponse;
 
 /// Base UI's `Button`: a `<button>`, or an `<a>` when `href` is given, as
 /// Base UI draws `nativeButton={false} render={<a href />}`.
@@ -188,28 +188,28 @@ fn caller_or(caller: Option<String>, base: Option<&'static str>) -> Option<Strin
     base.map(String::from)
 }
 
-fn bool_text(value: bool) -> &'static str {
+pub(crate) fn bool_text(value: bool) -> &'static str {
     if value {
         return TRUE;
     }
     FALSE
 }
 
-fn presence(is_present: bool) -> Option<&'static str> {
+pub(crate) fn presence(is_present: bool) -> Option<&'static str> {
     if is_present {
         return Some(PRESENT);
     }
     None
 }
 
-fn forward<T: 'static>(event: Event<T>, handler: Option<EventHandler<Event<T>>>) {
+pub(crate) fn forward<T: 'static>(event: Event<T>, handler: Option<EventHandler<Event<T>>>) {
     let Some(handler) = handler else {
         return;
     };
     handler.call(event);
 }
 
-fn handle_press<T: 'static>(
+pub(crate) fn handle_press<T: 'static>(
     response: PressResponse,
     event: Event<T>,
     handler: Option<EventHandler<Event<T>>>,
@@ -229,7 +229,7 @@ fn handle_press<T: 'static>(
 /// Dioxus does not say whether a key event started on the element or inside
 /// it, so the part reads it as starting on the element, and a click goes to
 /// the focused element, which is the one the key event reached.
-fn handle_key(
+pub(crate) fn handle_key(
     element: ButtonElement,
     state: ButtonState,
     event: KeyboardEvent,
