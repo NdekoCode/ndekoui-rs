@@ -4,6 +4,7 @@
 //! positioning, motion math, number formatting and class merging kept here,
 //! so both flavours behave the same.
 
+pub mod avatar;
 pub mod button;
 pub mod checkable;
 pub mod composite;
