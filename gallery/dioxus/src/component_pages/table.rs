@@ -7,6 +7,7 @@
 use dioxus::prelude::*;
 
 use super::ComponentPage;
+use crate::components::alert::alert_01::Alert01;
 use crate::components::avatar::avatar_01::Avatar01;
 use crate::components::avatar::avatar_02::Avatar02;
 use crate::components::avatar::avatar_03::Avatar03;
@@ -94,6 +95,14 @@ use crate::kit::PreviewWidth;
 /// line of its own.
 #[rustfmt::skip]
 pub const COMPONENT_PAGES: &[ComponentPage] = &[
+    ComponentPage {
+        category: "alert",
+        category_name: "Alert",
+        name: "alert-01",
+        title: "Warning alert",
+        width: PreviewWidth::Wide,
+        demo: alert_01,
+    },
     ComponentPage {
         category: "avatar",
         category_name: "Avatar",
@@ -743,6 +752,12 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: textarea_15,
     },
 ];
+
+fn alert_01() -> Element {
+    rsx! {
+        Alert01 {}
+    }
+}
 
 fn avatar_01() -> Element {
     rsx! {

@@ -351,3 +351,6 @@ crates = ["ndekoui-dioxus"]
 
 [status-orb]
 crates = ["ndekoui-dioxus"]
+
+[alert-01]
+crates = []

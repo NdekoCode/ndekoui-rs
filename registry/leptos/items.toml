@@ -352,3 +352,6 @@ crates = ["ndekoui-leptos"]
 
 [status-orb]
 crates = ["ndekoui-leptos"]
+
+[alert-01]
+crates = []

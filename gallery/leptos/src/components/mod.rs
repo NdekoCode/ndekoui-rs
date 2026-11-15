@@ -1,6 +1,7 @@
 //! The registry items this gallery shows, at the paths where
 //! `cargo ndekoui add` writes them in a project.
 
+pub mod alert;
 pub mod avatar;
 pub mod badge;
 pub mod banner;

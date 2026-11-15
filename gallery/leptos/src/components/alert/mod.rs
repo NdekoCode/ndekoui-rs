@@ -1,0 +1,6 @@
+//! The components of the `alert` category, read from the registry itself, so
+//! the gallery shows the very code that `cargo ndekoui add` copies into a
+//! project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/leptos/components/alert/alert_01.rs"]
+pub mod alert_01;
