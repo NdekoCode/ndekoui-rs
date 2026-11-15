@@ -13,5 +13,7 @@ pub mod card;
 pub mod chip;
 #[path = "../../../../../registry/dioxus/ui/input.rs"]
 pub mod input;
+#[path = "../../../../../registry/dioxus/ui/separator.rs"]
+pub mod separator;
 #[path = "../../../../../registry/dioxus/ui/textarea.rs"]
 pub mod textarea;

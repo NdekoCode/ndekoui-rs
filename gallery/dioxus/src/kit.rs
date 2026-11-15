@@ -18,7 +18,7 @@ use dioxus::prelude::*;
 use self::actions_demos::ButtonDemo;
 use self::data_display_demos::{BadgeDemo, ChipDemo};
 use self::forms_demos::{InputDemo, TextareaDemo};
-use self::layout_demos::CardDemo;
+use self::layout_demos::{CardDemo, SeparatorDemo};
 use self::layout_live::AnimatedSizeDemo;
 
 /// Where a primitive's own page lives, as `kitFullPagePathOf` gives it.
@@ -126,6 +126,11 @@ const KIT_GROUPS: &[KitGroup] = &[
                 demo: card_demo,
             },
             KitUnit {
+                name: "separator",
+                width: PreviewWidth::Compact,
+                demo: separator_demo,
+            },
+            KitUnit {
                 name: "animated-size",
                 width: PreviewWidth::Compact,
                 demo: animated_size_demo,
@@ -167,6 +172,12 @@ fn chip_demo() -> Element {
 fn card_demo() -> Element {
     rsx! {
         CardDemo {}
+    }
+}
+
+fn separator_demo() -> Element {
+    rsx! {
+        SeparatorDemo {}
     }
 }
 

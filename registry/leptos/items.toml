@@ -55,3 +55,6 @@ crates = ["ndekoui-leptos"]
 
 [card]
 crates = ["ndekoui-leptos"]
+
+[separator]
+crates = ["ndekoui-leptos"]
