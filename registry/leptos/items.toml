@@ -376,3 +376,6 @@ crates = []
 
 [alert-08]
 crates = []
+
+[alert-09]
+crates = ["ndekoui-leptos"]
