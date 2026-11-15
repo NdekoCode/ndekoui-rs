@@ -245,3 +245,6 @@ crates = ["ndekoui-leptos"]
 
 [copy-button]
 crates = ["ndekoui-leptos"]
+
+[chat-response-stream]
+crates = ["ndekoui-leptos"]

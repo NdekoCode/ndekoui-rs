@@ -6,6 +6,7 @@
 
 mod actions_demos;
 mod chat_motion_demo;
+mod chat_response_stream_demo;
 mod copy_button_demo;
 mod data_display_demos;
 mod feedback_demos;
@@ -425,7 +426,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "chat-response-stream",
                 width: PreviewWidth::Wide,
-                demo: not_ported,
+                demo: chat_response_stream_demo::render,
             },
             KitUnit {
                 name: "chat-markdown",
