@@ -1,15 +1,18 @@
 //! Pages that show the motion items with worst-case data, at
 //! `/view/worst-case/<item>`: labels too long for their box, nothing to
-//! show, many entries. They are built only with the `worst-case` feature, to
-//! be compared with the same pages drawn by ndekoui's components.
+//! show, many entries, and drag under hard gestures. They are built only
+//! with the `worst-case` feature, to be compared with the same pages drawn
+//! by ndekoui's components and motion.
 
 mod animated_size_cases;
+mod drag_cases;
 mod motion_number_cases;
 mod word_roll_cases;
 
 use leptos::prelude::*;
 
 use self::animated_size_cases::AnimatedSizeCases;
+use self::drag_cases::DragCases;
 use self::motion_number_cases::MotionNumberCases;
 use self::word_roll_cases::WordRollCases;
 
@@ -23,6 +26,7 @@ pub fn worst_case_page_at(path: &str) -> Option<AnyView> {
         "animated-size" => view! { <AnimatedSizeCases /> }.into_any(),
         "motion-word-roll" => view! { <WordRollCases /> }.into_any(),
         "motion-number" => view! { <MotionNumberCases /> }.into_any(),
+        "drag" => view! { <DragCases /> }.into_any(),
         _ => return None,
     };
     Some(page)
