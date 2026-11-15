@@ -1,0 +1,25 @@
+{
+  "name": "avatar-11",
+  "type": "registry:component",
+  "title": "20px avatar stack",
+  "description": "Four overlapping avatars at 20px.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/avatar/avatar_11.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_11.rs",
+      "sha256": "e721d9f47ab6008024daa0a46db274a116e9f6095702c43ecaf9ae9cdfdf9540",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\nstruct Member {\n    name: &'static str,\n}\n\nconst MEMBERS: [Member; 4] = [\n    Member {\n        name: \"Jordan Hayes\",\n    },\n    Member { name: \"Anna Novak\" },\n    Member {\n        name: \"Lina Haddad\",\n    },\n    Member { name: \"Ama Mensah\" },\n];\n\nfn member_of(member: &Member) -> impl IntoView + use<> {\n    let seed = member.name;\n    let aria_label = member.name;\n    view! {\n        <Avatar\n            class=\"ring-card size-5 ring-1\"\n            seed=seed\n            attr:role=\"img\"\n            attr:aria-label=aria_label\n        />\n    }\n}\n\n/// Four overlapping avatars at 20px.\n#[component]\npub fn Avatar11() -> impl IntoView {\n    let members = MEMBERS.iter().map(member_of);\n    let members = members.collect_view();\n    view! { <div class=\"flex -space-x-1.5\">{members}</div> }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

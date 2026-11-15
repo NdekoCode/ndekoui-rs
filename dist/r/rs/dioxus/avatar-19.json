@@ -1,0 +1,25 @@
+{
+  "name": "avatar-19",
+  "type": "registry:component",
+  "title": "80px avatar stack",
+  "description": "Four overlapping avatars at 80px.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/avatar/avatar_19.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_19.rs",
+      "sha256": "45fdc1ca625c37b215bb0b66613dec3dd2b88d95213b143a133b4eaa3c3293b1",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\nstruct Member {\n    name: &'static str,\n}\n\nconst MEMBERS: [Member; 4] = [\n    Member {\n        name: \"Jordan Hayes\",\n    },\n    Member { name: \"Anna Novak\" },\n    Member {\n        name: \"Lina Haddad\",\n    },\n    Member { name: \"Ama Mensah\" },\n];\n\n/// Four overlapping avatars at 80px.\n#[component]\npub fn Avatar19() -> Element {\n    rsx! {\n        div { class: \"flex -space-x-6\",\n            for member in MEMBERS.iter() {\n                Avatar {\n                    key: \"{member.name}\",\n                    class: \"ring-card size-20 text-xl ring-2\",\n                    seed: \"{member.name}\",\n                    role: \"img\",\n                    aria_label: \"{member.name}\",\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

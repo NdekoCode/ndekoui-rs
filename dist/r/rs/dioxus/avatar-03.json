@@ -1,0 +1,32 @@
+{
+  "name": "avatar-03",
+  "type": "registry:component",
+  "title": "Placeholder avatar",
+  "description": "A user icon for an account with no photo and no name yet.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/avatar/avatar_03.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_03.rs",
+      "sha256": "7850be7cec0363fbacf3bce13eaada1714971945999c3aa1416fab670ea5de4b",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::UserRoundIcon;\n\nuse crate::components::ui::avatar::{Avatar, AvatarFallback};\n\n/// A user icon for an account with no photo and no name yet.\n#[component]\npub fn Avatar03() -> Element {\n    rsx! {\n        Avatar {\n            AvatarFallback {\n                UserRoundIcon { class: \"size-4 opacity-60\" }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

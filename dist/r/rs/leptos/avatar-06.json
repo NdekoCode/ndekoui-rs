@@ -1,0 +1,25 @@
+{
+  "name": "avatar-06",
+  "type": "registry:component",
+  "title": "Offline avatar",
+  "description": "An avatar with a grey dot for someone offline.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/avatar/avatar_06.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_06.rs",
+      "sha256": "94ce2fd9b487ac19cd3ac5b7179b525057789406682ce9647789a5e7cb1fc090",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n/// An avatar with a grey dot for someone offline.\n#[component]\npub fn Avatar06() -> impl IntoView {\n    view! {\n        <div class=\"relative inline-flex\">\n            <Avatar seed=\"Kelly King\" attr:role=\"img\" attr:aria-label=\"Kelly King\" />\n            <span\n                class=\"border-card bg-muted-foreground absolute -end-0.5 -bottom-0.5 size-3 rounded-full border-2\"\n            >\n                <span class=\"sr-only\">\"Offline\"</span>\n            </span>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

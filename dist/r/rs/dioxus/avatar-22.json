@@ -1,0 +1,26 @@
+{
+  "name": "avatar-22",
+  "type": "registry:component",
+  "title": "Avatar group on a card pill",
+  "description": "Overlapping avatars and a more button on a card pill.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/avatar/avatar_22.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_22.rs",
+      "sha256": "99f8e2eb4dad3a7cb297ea6a339806fae862ecb8013e667743f9c55fc6254189",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::button::{Button, ButtonVariant};\n\nstruct Member {\n    name: &'static str,\n}\n\nconst MEMBERS: [Member; 4] = [\n    Member {\n        name: \"Jordan Hayes\",\n    },\n    Member { name: \"Anna Novak\" },\n    Member {\n        name: \"Lina Haddad\",\n    },\n    Member { name: \"Ama Mensah\" },\n];\n\n/// Overlapping avatars and a more button on a card pill.\n#[component]\npub fn Avatar22() -> Element {\n    rsx! {\n        div { class: \"bg-card hairline-ring ring-border flex items-center rounded-full p-1 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\",\n            div { class: \"flex -space-x-3\",\n                for member in MEMBERS.iter() {\n                    Avatar {\n                        key: \"{member.name}\",\n                        class: \"ring-card size-10 ring-2\",\n                        seed: \"{member.name}\",\n                        role: \"img\",\n                        aria_label: \"{member.name}\",\n                    }\n                }\n            }\n            Button {\n                variant: ButtonVariant::Ghost,\n                class: \"text-muted-foreground hover:text-foreground rounded-full px-3 text-xs hover:bg-transparent\",\n                aria_label: \"Show 3 more members\",\n                \"+3\"\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "avatar-01",
+  "type": "registry:component",
+  "title": "Avatar",
+  "description": "A round avatar: a gradient drawn from the name, covered by the photo when there is one.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/avatar/avatar_01.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_01.rs",
+      "sha256": "79371d3564391ff8d1cf3318b2ae5dbc82f4f79dff84077d558309aff685c67f",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n/// A round avatar: a gradient drawn from the name, covered by the photo when\n/// there is one.\n#[component]\npub fn Avatar01() -> Element {\n    rsx! {\n        Avatar { seed: \"Kelly King\", role: \"img\", aria_label: \"Kelly King\" }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

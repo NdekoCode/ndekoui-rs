@@ -1,0 +1,26 @@
+{
+  "name": "avatar-09",
+  "type": "registry:component",
+  "title": "Avatar with count",
+  "description": "An avatar with an unread count.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/avatar/avatar_09.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_09.rs",
+      "sha256": "897337033eee91cdd126e7a29d39ace4a98a0009644b1f7c41729c661694effa",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::badge::Badge;\n\n/// An avatar with an unread count.\n#[component]\npub fn Avatar09() -> Element {\n    rsx! {\n        div { class: \"relative inline-flex\",\n            Avatar { seed: \"Kelly King\", role: \"img\", aria_label: \"Kelly King\" }\n            Badge { class: \"bg-primary text-primary-foreground ring-card absolute -top-1.5 left-full min-w-5 -translate-x-3.5 px-1 tabular-nums ring-2\",\n                \"6\"\n                span { class: \"sr-only\", \" unread messages\" }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

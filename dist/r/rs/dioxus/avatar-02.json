@@ -1,0 +1,25 @@
+{
+  "name": "avatar-02",
+  "type": "registry:component",
+  "title": "Initials avatar",
+  "description": "Initials on the muted fill, for a product that prefers letters to the gradient.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/avatar/avatar_02.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_02.rs",
+      "sha256": "49a948f20b314169bb954769491d667c8388142aea44229543ad62d514eaff2a",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::{Avatar, AvatarFallback};\n\n/// Initials on the muted fill, for a product that prefers letters to the\n/// gradient.\n#[component]\npub fn Avatar02() -> Element {\n    rsx! {\n        Avatar {\n            AvatarFallback { \"KK\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

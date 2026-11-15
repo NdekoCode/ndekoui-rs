@@ -1,0 +1,25 @@
+{
+  "name": "avatar-23",
+  "type": "registry:component",
+  "title": "Avatar group with caption",
+  "description": "Small overlapping avatars with a line that says who joined.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/avatar/avatar_23.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_23.rs",
+      "sha256": "4b2bb1f1b410cc0682f8421e9c5ef6dfc8f46da88f792bad4b2ac1c40d9fd8a0",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\nstruct Member {\n    name: &'static str,\n}\n\nconst MEMBERS: [Member; 4] = [\n    Member {\n        name: \"Jordan Hayes\",\n    },\n    Member { name: \"Anna Novak\" },\n    Member {\n        name: \"Lina Haddad\",\n    },\n    Member { name: \"Ama Mensah\" },\n];\n\nfn member_of(member: &Member) -> impl IntoView + use<> {\n    let seed = member.name;\n    let aria_label = member.name;\n    view! {\n        <Avatar\n            class=\"ring-card size-5 ring-1\"\n            seed=seed\n            attr:role=\"img\"\n            attr:aria-label=aria_label\n        />\n    }\n}\n\n/// Small overlapping avatars with a line that says who joined.\n#[component]\npub fn Avatar23() -> impl IntoView {\n    let members = MEMBERS.iter().map(member_of);\n    let members = members.collect_view();\n    view! {\n        <div\n            class=\"bg-card hairline-ring ring-border flex items-center rounded-full p-1 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\"\n        >\n            <div class=\"flex -space-x-1.5\">{members}</div>\n            <p class=\"text-muted-foreground px-2 text-xs\">\n                <span class=\"text-foreground font-medium\">\"Jordan, Anna\"</span>\n                \" and 2 others joined this week\"\n            </p>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "name": "navbar-19",
+  "type": "registry:component",
+  "title": "Document navbar",
+  "description": "A back link and title, document tools and the collaborators with their presence.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/navbar/navbar_19.rs",
+      "type": "registry:component",
+      "target": "src/components/navbar/navbar_19.rs",
+      "sha256": "7a9fad0bca29a7758585a87f04b60432526ab3a9509f56f33bf5a09b1db96db3",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::{\n    ChevronLeftIcon, HistoryIcon, MessageSquareTextIcon, UserRoundPlusIcon,\n};\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nstruct Collaborator {\n    name: &'static str,\n    is_online: bool,\n}\n\nconst COLLABORATORS: [Collaborator; 3] = [\n    Collaborator {\n        name: \"Kelly King\",\n        is_online: true,\n    },\n    Collaborator {\n        name: \"Martha Johnson\",\n        is_online: false,\n    },\n    Collaborator {\n        name: \"Linda Green\",\n        is_online: false,\n    },\n];\n\nconst HIDDEN_COLLABORATORS: i32 = 3;\n\nfn presence_label_of(is_online: bool) -> &'static str {\n    if is_online {\n        return \"Online\";\n    }\n    \"Offline\"\n}\n\nfn presence_color_of(is_online: bool) -> &'static str {\n    if is_online {\n        return \"bg-success\";\n    }\n    \"bg-muted-foreground\"\n}\n\n/// A back link and title, document tools and the collaborators with their\n/// presence.\n#[component]\npub fn Navbar19() -> Element {\n    let aria_label = format!(\"Show {} more collaborators\", HIDDEN_COLLABORATORS);\n    rsx! {\n        header { class: \"hairline-b border-border px-4 md:px-6\",\n            div { class: \"flex h-16 items-center justify-between gap-4\",\n                div { class: \"flex items-center gap-2\",\n                    Button {\n                        variant: ButtonVariant::Ghost,\n                        size: ButtonSize::Icon,\n                        aria_label: \"Go back\",\n                        href: \"#\",\n                        ChevronLeftIcon {\n                        }\n                    }\n                    h1 { class: \"text-sm font-medium\", \"Basic UI\" }\n                }\n                div { class: \"flex items-center gap-1\",\n                    Button {\n                        variant: ButtonVariant::Ghost,\n                        size: ButtonSize::Icon,\n                        aria_label: \"Show history\",\n                        class: \"text-muted-foreground\",\n                        HistoryIcon {\n                        }\n                    }\n                    Button {\n                        variant: ButtonVariant::Ghost,\n                        size: ButtonSize::Icon,\n                        aria_label: \"Open comments\",\n                        class: \"text-muted-foreground\",\n                        MessageSquareTextIcon {\n                        }\n                    }\n                    Button {\n                        variant: ButtonVariant::Ghost,\n                        size: ButtonSize::Icon,\n                        aria_label: \"Invite people\",\n                        class: \"text-muted-foreground\",\n                        UserRoundPlusIcon {\n                        }\n                    }\n                    ul { class: \"ml-2 flex items-center gap-2 max-sm:hidden\",\n                        for collaborator in COLLABORATORS.iter() {\n                            li {\n                                key: \"{collaborator.name}\",\n                                class: \"relative flex\",\n                                Avatar {\n                                    seed: \"{collaborator.name}\",\n                                    role: \"img\",\n                                    aria_label: \"{collaborator.name}\",\n                                }\n                                span {\n                                    class: cn(\n                                        &[\n                                            \"ring-background absolute -end-0.5 -bottom-0.5 size-2.5 rounded-full ring-2\",\n                                            presence_color_of(collaborator.is_online),\n                                        ],\n                                    ),\n                                    span { class: \"sr-only\",\n                                        {presence_label_of(collaborator.is_online)}\n                                    }\n                                }\n                            }\n                        }\n                        li { class: \"flex\",\n                            Button {\n                                variant: ButtonVariant::Secondary,\n                                size: ButtonSize::Icon,\n                                aria_label,\n                                class: \"text-muted-foreground hover:text-foreground text-xs tabular-nums\",\n                                \"+{HIDDEN_COLLABORATORS}\"\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "navbar"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "name": "navbar-19",
+  "type": "registry:component",
+  "title": "Document navbar",
+  "description": "A back link and title, document tools and the collaborators with their presence.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/navbar/navbar_19.rs",
+      "type": "registry:component",
+      "target": "src/components/navbar/navbar_19.rs",
+      "sha256": "a8f4988596a5f49670be5444ffcadf0096d903feef36734d80e89544dc81764f",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::{\n    ChevronLeftIcon, HistoryIcon, MessageSquareTextIcon, UserRoundPlusIcon,\n};\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nstruct Collaborator {\n    name: &'static str,\n    is_online: bool,\n}\n\nconst COLLABORATORS: [Collaborator; 3] = [\n    Collaborator {\n        name: \"Kelly King\",\n        is_online: true,\n    },\n    Collaborator {\n        name: \"Martha Johnson\",\n        is_online: false,\n    },\n    Collaborator {\n        name: \"Linda Green\",\n        is_online: false,\n    },\n];\n\nconst HIDDEN_COLLABORATORS: i32 = 3;\n\nfn presence_label_of(is_online: bool) -> &'static str {\n    if is_online {\n        return \"Online\";\n    }\n    \"Offline\"\n}\n\nfn presence_color_of(is_online: bool) -> &'static str {\n    if is_online {\n        return \"bg-success\";\n    }\n    \"bg-muted-foreground\"\n}\n\nfn collaborator_of(collaborator: &Collaborator) -> impl IntoView + use<> {\n    let seed = collaborator.name;\n    let aria_label = collaborator.name;\n    let class = cn(&[\n        \"ring-background absolute -end-0.5 -bottom-0.5 size-2.5 rounded-full ring-2\",\n        presence_color_of(collaborator.is_online),\n    ]);\n    let text = presence_label_of(collaborator.is_online);\n    view! {\n        <li class=\"relative flex\">\n            <Avatar seed=seed attr:role=\"img\" attr:aria-label=aria_label />\n            <span class=class>\n                <span class=\"sr-only\">{text}</span>\n            </span>\n        </li>\n    }\n}\n\n/// A back link and title, document tools and the collaborators with their\n/// presence.\n#[component]\npub fn Navbar19() -> impl IntoView {\n    let collaborators = COLLABORATORS.iter().map(collaborator_of);\n    let collaborators = collaborators.collect_view();\n    let aria_label = format!(\"Show {} more collaborators\", HIDDEN_COLLABORATORS);\n    view! {\n        <header class=\"hairline-b border-border px-4 md:px-6\">\n            <div class=\"flex h-16 items-center justify-between gap-4\">\n                <div class=\"flex items-center gap-2\">\n                    <Button\n                        variant=ButtonVariant::Ghost\n                        size=ButtonSize::Icon\n                        attr:aria-label=\"Go back\"\n                        href=\"#\"\n                    >\n                        <ChevronLeftIcon />\n                    </Button>\n                    <h1 class=\"text-sm font-medium\">\"Basic UI\"</h1>\n                </div>\n                <div class=\"flex items-center gap-1\">\n                    <Button\n                        variant=ButtonVariant::Ghost\n                        size=ButtonSize::Icon\n                        attr:aria-label=\"Show history\"\n                        class=\"text-muted-foreground\"\n                    >\n                        <HistoryIcon />\n                    </Button>\n                    <Button\n                        variant=ButtonVariant::Ghost\n                        size=ButtonSize::Icon\n                        attr:aria-label=\"Open comments\"\n                        class=\"text-muted-foreground\"\n                    >\n                        <MessageSquareTextIcon />\n                    </Button>\n                    <Button\n                        variant=ButtonVariant::Ghost\n                        size=ButtonSize::Icon\n                        attr:aria-label=\"Invite people\"\n                        class=\"text-muted-foreground\"\n                    >\n                        <UserRoundPlusIcon />\n                    </Button>\n                    <ul class=\"ml-2 flex items-center gap-2 max-sm:hidden\">\n                        {collaborators}\n                        <li class=\"flex\">\n                            <Button\n                                variant=ButtonVariant::Secondary\n                                size=ButtonSize::Icon\n                                attr:aria-label=aria_label\n                                class=\"text-muted-foreground hover:text-foreground text-xs tabular-nums\"\n                            >\n                                \"+\"\n                                {HIDDEN_COLLABORATORS}\n                            </Button>\n                        </li>\n                    </ul>\n                </div>\n            </div>\n        </header>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "navbar"
+  ]
+}

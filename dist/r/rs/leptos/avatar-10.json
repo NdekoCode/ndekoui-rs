@@ -1,0 +1,26 @@
+{
+  "name": "avatar-10",
+  "type": "registry:component",
+  "title": "Square avatar with count",
+  "description": "A rounded-corner avatar with an unread count.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/avatar/avatar_10.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_10.rs",
+      "sha256": "3c5e9f482527db5b94c5a89ec4b2779b57aa20f3d437d0e092cf8ed3beb2810c",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::badge::Badge;\n\n/// A rounded-corner avatar with an unread count.\n#[component]\npub fn Avatar10() -> impl IntoView {\n    view! {\n        <div class=\"relative inline-flex\">\n            <Avatar\n                class=\"rounded-md\"\n                seed=\"Kelly King\"\n                attr:role=\"img\"\n                attr:aria-label=\"Kelly King\"\n            />\n            <Badge\n                class=\"bg-primary text-primary-foreground ring-card absolute -top-2 left-full min-w-5 -translate-x-3 px-1 tabular-nums ring-2\"\n            >\n                \"6\"\n                <span class=\"sr-only\">\" unread messages\"</span>\n            </Badge>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

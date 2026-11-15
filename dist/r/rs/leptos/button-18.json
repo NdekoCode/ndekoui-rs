@@ -1,0 +1,33 @@
+{
+  "name": "button-18",
+  "type": "registry:component",
+  "title": "Avatar button",
+  "description": "An avatar with a chevron, ready to open an account menu.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/button/button_18.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_18.rs",
+      "sha256": "64405432b0b69a9ef1de12c7f578cd9f0e5a58aa03f2cb9535ca7faf97f1c460",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::ChevronDownIcon;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n/// An avatar with a chevron, ready to open an account menu.\n#[component]\npub fn Button18() -> impl IntoView {\n    view! {\n        <Button\n            variant=ButtonVariant::Ghost\n            class=\"h-auto p-0 hover:bg-transparent\"\n            attr:aria-label=\"Open account menu\"\n        >\n            <Avatar seed=\"Keith Kennedy\" />\n            <ChevronDownIcon class=\"opacity-60\" />\n        </Button>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

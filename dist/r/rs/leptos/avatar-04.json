@@ -1,0 +1,25 @@
+{
+  "name": "avatar-04",
+  "type": "registry:component",
+  "title": "Square avatar",
+  "description": "An avatar with rounded corners.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/avatar/avatar_04.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_04.rs",
+      "sha256": "2f3fee6e2e73c26a45c482f5941cea34c3df3acf4e096fa475a98800b862950a",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n/// An avatar with rounded corners.\n#[component]\npub fn Avatar04() -> impl IntoView {\n    view! {\n        <Avatar class=\"rounded-md\" seed=\"Kelly King\" attr:role=\"img\" attr:aria-label=\"Kelly King\" />\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "avatar-07",
+  "type": "registry:component",
+  "title": "Square avatar with status",
+  "description": "A rounded-corner avatar with an online dot on its top corner.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/avatar/avatar_07.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_07.rs",
+      "sha256": "65ec372c37dc51c3ba2167ad3f312154963d2700627488346f29303334f602b5",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n/// A rounded-corner avatar with an online dot on its top corner.\n#[component]\npub fn Avatar07() -> impl IntoView {\n    view! {\n        <div class=\"relative inline-flex\">\n            <Avatar\n                class=\"rounded-md\"\n                seed=\"Kelly King\"\n                attr:role=\"img\"\n                attr:aria-label=\"Kelly King\"\n            />\n            <span\n                class=\"border-card bg-success absolute -end-1 -top-1 size-3 rounded-full border-2\"\n            >\n                <span class=\"sr-only\">\"Online\"</span>\n            </span>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

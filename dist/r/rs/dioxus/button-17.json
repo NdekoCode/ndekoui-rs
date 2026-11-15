@@ -1,0 +1,26 @@
+{
+  "name": "button-17",
+  "type": "registry:component",
+  "title": "Profile button",
+  "description": "A primary pill that starts with an avatar and shows a handle.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_17.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_17.rs",
+      "sha256": "75f09acecf375ed6ec47f8415f481ddd354cc917348d18e08247874e85a44110",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::button::Button;\n\n/// A primary pill that starts with an avatar and shows a handle.\n#[component]\npub fn Button17() -> Element {\n    rsx! {\n        Button { class: \"ps-1\",\n            Avatar { class: \"size-6\", seed: \"Lena Moss\" }\n            \"@lena.moss\"\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

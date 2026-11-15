@@ -1,0 +1,32 @@
+{
+  "name": "avatar-03",
+  "type": "registry:component",
+  "title": "Placeholder avatar",
+  "description": "A user icon for an account with no photo and no name yet.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/avatar/avatar_03.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_03.rs",
+      "sha256": "33f4be064a6e4e3acc68767461b7d20b3a04d4511d7abd75e6c47df64f4003e2",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::UserRoundIcon;\n\nuse crate::components::ui::avatar::{Avatar, AvatarFallback};\n\n/// A user icon for an account with no photo and no name yet.\n#[component]\npub fn Avatar03() -> impl IntoView {\n    view! {\n        <Avatar>\n            <AvatarFallback>\n                <UserRoundIcon class=\"size-4 opacity-60\" />\n            </AvatarFallback>\n        </Avatar>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

@@ -959,6 +959,547 @@
       ]
     },
     {
+      "name": "avatar-01",
+      "type": "registry:component",
+      "title": "Avatar",
+      "description": "A round avatar: a gradient drawn from the name, covered by the photo when there is one.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_01.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_01.rs",
+          "sha256": "79371d3564391ff8d1cf3318b2ae5dbc82f4f79dff84077d558309aff685c67f"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-02",
+      "type": "registry:component",
+      "title": "Initials avatar",
+      "description": "Initials on the muted fill, for a product that prefers letters to the gradient.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_02.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_02.rs",
+          "sha256": "49a948f20b314169bb954769491d667c8388142aea44229543ad62d514eaff2a"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-03",
+      "type": "registry:component",
+      "title": "Placeholder avatar",
+      "description": "A user icon for an account with no photo and no name yet.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_03.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_03.rs",
+          "sha256": "7850be7cec0363fbacf3bce13eaada1714971945999c3aa1416fab670ea5de4b"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-04",
+      "type": "registry:component",
+      "title": "Square avatar",
+      "description": "An avatar with rounded corners.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_04.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_04.rs",
+          "sha256": "53ce9a3632c270e5f4ff89a12246f84daec1974c79f5e4d013608b26a51ff5f6"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-05",
+      "type": "registry:component",
+      "title": "Online avatar",
+      "description": "An avatar with a success dot for someone online.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_05.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_05.rs",
+          "sha256": "f3f5154df93d621cf76fe103a851cc840dfc88841a1267be897b26dc66db5538"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-06",
+      "type": "registry:component",
+      "title": "Offline avatar",
+      "description": "An avatar with a grey dot for someone offline.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_06.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_06.rs",
+          "sha256": "70c3fd1e840a107ecf28918e7bfdb4d7f0d450486b6cb7e6ff50cb5e0b1b2f44"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-07",
+      "type": "registry:component",
+      "title": "Square avatar with status",
+      "description": "A rounded-corner avatar with an online dot on its top corner.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_07.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_07.rs",
+          "sha256": "b918f91e570ca906dace9b45a6f9126a009f042037aecc3963da81becf55e02a"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-08",
+      "type": "registry:component",
+      "title": "Verified avatar",
+      "description": "An avatar with a verified seal on its top corner.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_08.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_08.rs",
+          "sha256": "d72d59b645a42ff7b7c3720607af0af8946dda236b206953bfaac6b7aa3f3b87"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-09",
+      "type": "registry:component",
+      "title": "Avatar with count",
+      "description": "An avatar with an unread count.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_09.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_09.rs",
+          "sha256": "897337033eee91cdd126e7a29d39ace4a98a0009644b1f7c41729c661694effa"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-10",
+      "type": "registry:component",
+      "title": "Square avatar with count",
+      "description": "A rounded-corner avatar with an unread count.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_10.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_10.rs",
+          "sha256": "e800751dcc085fffd07ceb5ebb3b4781e74957e1824f07e8b0762cfe2b218a35"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-11",
+      "type": "registry:component",
+      "title": "20px avatar stack",
+      "description": "Four overlapping avatars at 20px.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_11.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_11.rs",
+          "sha256": "e90830be81fc6b523930521628572bc572e04c9ec08c844e2d56523e233c0eca"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-12",
+      "type": "registry:component",
+      "title": "24px avatar stack",
+      "description": "Four overlapping avatars at 24px.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_12.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_12.rs",
+          "sha256": "ddff466cafa4fb50b7981694cf933045c1a5036c7aca154cdbc8a90d51dfc008"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-13",
+      "type": "registry:component",
+      "title": "28px avatar stack",
+      "description": "Four overlapping avatars at 28px.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_13.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_13.rs",
+          "sha256": "83f7ab3dc14516418c15ba1da11c56d41c4460e7259f2e27021b08d3dfab7858"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-14",
+      "type": "registry:component",
+      "title": "32px avatar stack",
+      "description": "Four overlapping avatars at 32px.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_14.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_14.rs",
+          "sha256": "df414a67448c6d0086651cfa51f027da7b50043c6c86b201054d94650a3a9903"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-15",
+      "type": "registry:component",
+      "title": "36px avatar stack",
+      "description": "Four overlapping avatars at 36px.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_15.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_15.rs",
+          "sha256": "d9a709f5d8bef7bd3e21d2b6c5cca6833547f8abcc15b5a7722e450a2d2fbd60"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-16",
+      "type": "registry:component",
+      "title": "40px avatar stack",
+      "description": "Four overlapping avatars at 40px.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_16.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_16.rs",
+          "sha256": "d25e12749e7f7d20ea0e6057961da508f107598edb45f028f4ca3459895a554e"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-17",
+      "type": "registry:component",
+      "title": "48px avatar stack",
+      "description": "Four overlapping avatars at 48px.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_17.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_17.rs",
+          "sha256": "06348fb1d57a88a5b14c6336b099022aeab3df457c7e9b7b6afadfcbdba28c17"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-18",
+      "type": "registry:component",
+      "title": "64px avatar stack",
+      "description": "Four overlapping avatars at 64px.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_18.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_18.rs",
+          "sha256": "a3951c72f0cdaafa4514ad1f21481f6d21f5170e3aaae4301db857a07609b124"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-19",
+      "type": "registry:component",
+      "title": "80px avatar stack",
+      "description": "Four overlapping avatars at 80px.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_19.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_19.rs",
+          "sha256": "45fdc1ca625c37b215bb0b66613dec3dd2b88d95213b143a133b4eaa3c3293b1"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-20",
+      "type": "registry:component",
+      "title": "Avatar stack with more",
+      "description": "Four overlapping avatars and a button for the three others.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_20.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_20.rs",
+          "sha256": "35ea17ecf9a975312fc6d86983050a32a98d5b3941a8b734e019306f8ba4f5d9"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-21",
+      "type": "registry:component",
+      "title": "Avatar group on a muted pill",
+      "description": "Overlapping avatars and a more button on a muted pill.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_21.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_21.rs",
+          "sha256": "ba717bbcbe441aad8ea1dae171ab394be8ada90b2e386762b6d3b062e17c7fcd"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-22",
+      "type": "registry:component",
+      "title": "Avatar group on a card pill",
+      "description": "Overlapping avatars and a more button on a card pill.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_22.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_22.rs",
+          "sha256": "99f8e2eb4dad3a7cb297ea6a339806fae862ecb8013e667743f9c55fc6254189"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-23",
+      "type": "registry:component",
+      "title": "Avatar group with caption",
+      "description": "Small overlapping avatars with a line that says who joined.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/avatar/avatar_23.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_23.rs",
+          "sha256": "1a167cf81740929585db8ffb76c566839d4b38d74b821cec605051f895c78b7e"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
       "name": "badge-01",
       "type": "registry:component",
       "title": "Badge",
@@ -1642,6 +2183,61 @@
           "type": "registry:component",
           "target": "src/components/button/button_16.rs",
           "sha256": "afe3a32c15daa970d3066e662d5bdcdf4202eba0163adb3480a1bdb66d347e56"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-17",
+      "type": "registry:component",
+      "title": "Profile button",
+      "description": "A primary pill that starts with an avatar and shows a handle.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_17.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_17.rs",
+          "sha256": "75f09acecf375ed6ec47f8415f481ddd354cc917348d18e08247874e85a44110"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-18",
+      "type": "registry:component",
+      "title": "Avatar button",
+      "description": "An avatar with a chevron, ready to open an account menu.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_18.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_18.rs",
+          "sha256": "afa7c5406e35d0d5c7337f2d1f2d39917a35062ab42f14a1c7db72598e357b94"
         }
       ],
       "categories": [
@@ -2457,6 +3053,38 @@
       "categories": [
         "components",
         "button"
+      ]
+    },
+    {
+      "name": "navbar-19",
+      "type": "registry:component",
+      "title": "Document navbar",
+      "description": "A back link and title, document tools and the collaborators with their presence.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/navbar/navbar_19.rs",
+          "type": "registry:component",
+          "target": "src/components/navbar/navbar_19.rs",
+          "sha256": "7a9fad0bca29a7758585a87f04b60432526ab3a9509f56f33bf5a09b1db96db3"
+        }
+      ],
+      "categories": [
+        "components",
+        "navbar"
       ]
     },
     {

@@ -1,0 +1,25 @@
+{
+  "name": "avatar-05",
+  "type": "registry:component",
+  "title": "Online avatar",
+  "description": "An avatar with a success dot for someone online.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/avatar/avatar_05.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_05.rs",
+      "sha256": "f3f5154df93d621cf76fe103a851cc840dfc88841a1267be897b26dc66db5538",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n/// An avatar with a success dot for someone online.\n#[component]\npub fn Avatar05() -> Element {\n    rsx! {\n        div { class: \"relative inline-flex\",\n            Avatar { seed: \"Kelly King\", role: \"img\", aria_label: \"Kelly King\" }\n            span { class: \"border-card bg-success absolute -end-0.5 -bottom-0.5 size-3 rounded-full border-2\",\n                span { class: \"sr-only\", \"Online\" }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

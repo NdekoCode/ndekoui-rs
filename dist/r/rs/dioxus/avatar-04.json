@@ -1,0 +1,25 @@
+{
+  "name": "avatar-04",
+  "type": "registry:component",
+  "title": "Square avatar",
+  "description": "An avatar with rounded corners.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/avatar/avatar_04.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_04.rs",
+      "sha256": "53ce9a3632c270e5f4ff89a12246f84daec1974c79f5e4d013608b26a51ff5f6",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n/// An avatar with rounded corners.\n#[component]\npub fn Avatar04() -> Element {\n    rsx! {\n        Avatar {\n            class: \"rounded-md\",\n            seed: \"Kelly King\",\n            role: \"img\",\n            aria_label: \"Kelly King\",\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

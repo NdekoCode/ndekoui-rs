@@ -1,0 +1,25 @@
+{
+  "name": "avatar-02",
+  "type": "registry:component",
+  "title": "Initials avatar",
+  "description": "Initials on the muted fill, for a product that prefers letters to the gradient.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/avatar/avatar_02.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_02.rs",
+      "sha256": "ae1a0bb1a750420a14c352c960775784f891464ee4a1750db67b2ba56678311e",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::{Avatar, AvatarFallback};\n\n/// Initials on the muted fill, for a product that prefers letters to the\n/// gradient.\n#[component]\npub fn Avatar02() -> impl IntoView {\n    view! {\n        <Avatar>\n            <AvatarFallback>\"KK\"</AvatarFallback>\n        </Avatar>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

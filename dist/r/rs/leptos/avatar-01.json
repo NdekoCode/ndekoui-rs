@@ -1,0 +1,25 @@
+{
+  "name": "avatar-01",
+  "type": "registry:component",
+  "title": "Avatar",
+  "description": "A round avatar: a gradient drawn from the name, covered by the photo when there is one.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/avatar/avatar_01.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_01.rs",
+      "sha256": "161d847f4d2f7397d3b34d7cef158aa8806421684615c823592e1ba2bec5d4a8",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n/// A round avatar: a gradient drawn from the name, covered by the photo when\n/// there is one.\n#[component]\npub fn Avatar01() -> impl IntoView {\n    view! { <Avatar seed=\"Kelly King\" attr:role=\"img\" attr:aria-label=\"Kelly King\" /> }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

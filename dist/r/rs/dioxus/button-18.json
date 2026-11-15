@@ -1,0 +1,33 @@
+{
+  "name": "button-18",
+  "type": "registry:component",
+  "title": "Avatar button",
+  "description": "An avatar with a chevron, ready to open an account menu.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_18.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_18.rs",
+      "sha256": "afa7c5406e35d0d5c7337f2d1f2d39917a35062ab42f14a1c7db72598e357b94",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ChevronDownIcon;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n/// An avatar with a chevron, ready to open an account menu.\n#[component]\npub fn Button18() -> Element {\n    rsx! {\n        Button {\n            variant: ButtonVariant::Ghost,\n            class: \"h-auto p-0 hover:bg-transparent\",\n            aria_label: \"Open account menu\",\n            Avatar { seed: \"Keith Kennedy\" }\n            ChevronDownIcon { class: \"opacity-60\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

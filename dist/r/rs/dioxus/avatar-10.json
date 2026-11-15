@@ -1,0 +1,26 @@
+{
+  "name": "avatar-10",
+  "type": "registry:component",
+  "title": "Square avatar with count",
+  "description": "A rounded-corner avatar with an unread count.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/avatar/avatar_10.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_10.rs",
+      "sha256": "e800751dcc085fffd07ceb5ebb3b4781e74957e1824f07e8b0762cfe2b218a35",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::badge::Badge;\n\n/// A rounded-corner avatar with an unread count.\n#[component]\npub fn Avatar10() -> Element {\n    rsx! {\n        div { class: \"relative inline-flex\",\n            Avatar {\n                class: \"rounded-md\",\n                seed: \"Kelly King\",\n                role: \"img\",\n                aria_label: \"Kelly King\",\n            }\n            Badge { class: \"bg-primary text-primary-foreground ring-card absolute -top-2 left-full min-w-5 -translate-x-3 px-1 tabular-nums ring-2\",\n                \"6\"\n                span { class: \"sr-only\", \" unread messages\" }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

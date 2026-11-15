@@ -1,0 +1,25 @@
+{
+  "name": "avatar-06",
+  "type": "registry:component",
+  "title": "Offline avatar",
+  "description": "An avatar with a grey dot for someone offline.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/avatar/avatar_06.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_06.rs",
+      "sha256": "70c3fd1e840a107ecf28918e7bfdb4d7f0d450486b6cb7e6ff50cb5e0b1b2f44",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n/// An avatar with a grey dot for someone offline.\n#[component]\npub fn Avatar06() -> Element {\n    rsx! {\n        div { class: \"relative inline-flex\",\n            Avatar { seed: \"Kelly King\", role: \"img\", aria_label: \"Kelly King\" }\n            span { class: \"border-card bg-muted-foreground absolute -end-0.5 -bottom-0.5 size-3 rounded-full border-2\",\n                span { class: \"sr-only\", \"Offline\" }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

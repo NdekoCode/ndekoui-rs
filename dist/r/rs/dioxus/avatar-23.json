@@ -1,0 +1,25 @@
+{
+  "name": "avatar-23",
+  "type": "registry:component",
+  "title": "Avatar group with caption",
+  "description": "Small overlapping avatars with a line that says who joined.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/avatar/avatar_23.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_23.rs",
+      "sha256": "1a167cf81740929585db8ffb76c566839d4b38d74b821cec605051f895c78b7e",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\nstruct Member {\n    name: &'static str,\n}\n\nconst MEMBERS: [Member; 4] = [\n    Member {\n        name: \"Jordan Hayes\",\n    },\n    Member { name: \"Anna Novak\" },\n    Member {\n        name: \"Lina Haddad\",\n    },\n    Member { name: \"Ama Mensah\" },\n];\n\n/// Small overlapping avatars with a line that says who joined.\n#[component]\npub fn Avatar23() -> Element {\n    rsx! {\n        div { class: \"bg-card hairline-ring ring-border flex items-center rounded-full p-1 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\",\n            div { class: \"flex -space-x-1.5\",\n                for member in MEMBERS.iter() {\n                    Avatar {\n                        key: \"{member.name}\",\n                        class: \"ring-card size-5 ring-1\",\n                        seed: \"{member.name}\",\n                        role: \"img\",\n                        aria_label: \"{member.name}\",\n                    }\n                }\n            }\n            p { class: \"text-muted-foreground px-2 text-xs\",\n                span { class: \"text-foreground font-medium\", \"Jordan, Anna\" }\n                \" and 2 others joined this week\"\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

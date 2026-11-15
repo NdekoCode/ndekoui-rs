@@ -1,0 +1,25 @@
+{
+  "name": "avatar-07",
+  "type": "registry:component",
+  "title": "Square avatar with status",
+  "description": "A rounded-corner avatar with an online dot on its top corner.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/avatar/avatar_07.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar/avatar_07.rs",
+      "sha256": "b918f91e570ca906dace9b45a6f9126a009f042037aecc3963da81becf55e02a",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n/// A rounded-corner avatar with an online dot on its top corner.\n#[component]\npub fn Avatar07() -> Element {\n    rsx! {\n        div { class: \"relative inline-flex\",\n            Avatar {\n                class: \"rounded-md\",\n                seed: \"Kelly King\",\n                role: \"img\",\n                aria_label: \"Kelly King\",\n            }\n            span { class: \"border-card bg-success absolute -end-1 -top-1 size-3 rounded-full border-2\",\n                span { class: \"sr-only\", \"Online\" }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar"
+  ]
+}

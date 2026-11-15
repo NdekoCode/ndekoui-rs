@@ -1,0 +1,26 @@
+{
+  "name": "button-17",
+  "type": "registry:component",
+  "title": "Profile button",
+  "description": "A primary pill that starts with an avatar and shows a handle.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/button/button_17.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_17.rs",
+      "sha256": "00029514ac6f057705fea85aa61eb2f08230512bfb4ae7eeee9033afab2ea7da",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::button::Button;\n\n/// A primary pill that starts with an avatar and shows a handle.\n#[component]\npub fn Button17() -> impl IntoView {\n    view! {\n        <Button class=\"ps-1\">\n            <Avatar class=\"size-6\" seed=\"Lena Moss\" />\n            \"@lena.moss\"\n        </Button>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

@@ -947,6 +947,547 @@
       ]
     },
     {
+      "name": "avatar-01",
+      "type": "registry:component",
+      "title": "Avatar",
+      "description": "A round avatar: a gradient drawn from the name, covered by the photo when there is one.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_01.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_01.rs",
+          "sha256": "161d847f4d2f7397d3b34d7cef158aa8806421684615c823592e1ba2bec5d4a8"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-02",
+      "type": "registry:component",
+      "title": "Initials avatar",
+      "description": "Initials on the muted fill, for a product that prefers letters to the gradient.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_02.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_02.rs",
+          "sha256": "ae1a0bb1a750420a14c352c960775784f891464ee4a1750db67b2ba56678311e"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-03",
+      "type": "registry:component",
+      "title": "Placeholder avatar",
+      "description": "A user icon for an account with no photo and no name yet.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_03.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_03.rs",
+          "sha256": "33f4be064a6e4e3acc68767461b7d20b3a04d4511d7abd75e6c47df64f4003e2"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-04",
+      "type": "registry:component",
+      "title": "Square avatar",
+      "description": "An avatar with rounded corners.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_04.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_04.rs",
+          "sha256": "2f3fee6e2e73c26a45c482f5941cea34c3df3acf4e096fa475a98800b862950a"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-05",
+      "type": "registry:component",
+      "title": "Online avatar",
+      "description": "An avatar with a success dot for someone online.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_05.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_05.rs",
+          "sha256": "9e981b0a5cda4a0febf4056ac1102bbabc470b35ab1e9b2a4b5a6d3677853c2b"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-06",
+      "type": "registry:component",
+      "title": "Offline avatar",
+      "description": "An avatar with a grey dot for someone offline.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_06.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_06.rs",
+          "sha256": "94ce2fd9b487ac19cd3ac5b7179b525057789406682ce9647789a5e7cb1fc090"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-07",
+      "type": "registry:component",
+      "title": "Square avatar with status",
+      "description": "A rounded-corner avatar with an online dot on its top corner.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_07.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_07.rs",
+          "sha256": "65ec372c37dc51c3ba2167ad3f312154963d2700627488346f29303334f602b5"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-08",
+      "type": "registry:component",
+      "title": "Verified avatar",
+      "description": "An avatar with a verified seal on its top corner.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_08.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_08.rs",
+          "sha256": "383fcea5bd544e2549a42e34d2fab3cf06a7b821cccacd6590e510f1086e15d0"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-09",
+      "type": "registry:component",
+      "title": "Avatar with count",
+      "description": "An avatar with an unread count.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_09.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_09.rs",
+          "sha256": "9728164ae827a829431527eb225373f35010623fb7af970b8ba72c27b7345c57"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-10",
+      "type": "registry:component",
+      "title": "Square avatar with count",
+      "description": "A rounded-corner avatar with an unread count.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_10.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_10.rs",
+          "sha256": "3c5e9f482527db5b94c5a89ec4b2779b57aa20f3d437d0e092cf8ed3beb2810c"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-11",
+      "type": "registry:component",
+      "title": "20px avatar stack",
+      "description": "Four overlapping avatars at 20px.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_11.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_11.rs",
+          "sha256": "e721d9f47ab6008024daa0a46db274a116e9f6095702c43ecaf9ae9cdfdf9540"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-12",
+      "type": "registry:component",
+      "title": "24px avatar stack",
+      "description": "Four overlapping avatars at 24px.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_12.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_12.rs",
+          "sha256": "0b803f7250b15c94c0125442d40aa7b409f0d4409ccc19a93d7e3930a7de4c95"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-13",
+      "type": "registry:component",
+      "title": "28px avatar stack",
+      "description": "Four overlapping avatars at 28px.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_13.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_13.rs",
+          "sha256": "313f90589b96d136feccf6080399afd3365f07a87b514d27f6a9ef9b0c816781"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-14",
+      "type": "registry:component",
+      "title": "32px avatar stack",
+      "description": "Four overlapping avatars at 32px.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_14.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_14.rs",
+          "sha256": "e012bdafd8723abca52e083c9cf8fc05c62dfd3370eb3c5ab7d0944aa274bf86"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-15",
+      "type": "registry:component",
+      "title": "36px avatar stack",
+      "description": "Four overlapping avatars at 36px.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_15.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_15.rs",
+          "sha256": "1fa396e85f691f6e552ee0ef6849d798ccc09cab670dc99a34f69dc64e8bc8ad"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-16",
+      "type": "registry:component",
+      "title": "40px avatar stack",
+      "description": "Four overlapping avatars at 40px.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_16.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_16.rs",
+          "sha256": "de0fa865ecc54114ab48a45b92c9fadd81166734399853e8bbfe4f2557b7914a"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-17",
+      "type": "registry:component",
+      "title": "48px avatar stack",
+      "description": "Four overlapping avatars at 48px.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_17.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_17.rs",
+          "sha256": "5b8623567f34fbc74e944ce7b23536f29566e9ad875f900ebb271b58e5c99eff"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-18",
+      "type": "registry:component",
+      "title": "64px avatar stack",
+      "description": "Four overlapping avatars at 64px.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_18.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_18.rs",
+          "sha256": "c3b42b9b040e42940c5a3b060a54967ab9a3e4c3996515517195be869f8e3f9c"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-19",
+      "type": "registry:component",
+      "title": "80px avatar stack",
+      "description": "Four overlapping avatars at 80px.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_19.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_19.rs",
+          "sha256": "4a0e540d25d0ab1a80d33089f0452f968abce7a9f3f1ad7d621a62d5886fbaeb"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-20",
+      "type": "registry:component",
+      "title": "Avatar stack with more",
+      "description": "Four overlapping avatars and a button for the three others.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_20.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_20.rs",
+          "sha256": "ea0faa75459b86a721d2ff46bbd0132713e962ffc9d6e4498c04490bd6c96ca4"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-21",
+      "type": "registry:component",
+      "title": "Avatar group on a muted pill",
+      "description": "Overlapping avatars and a more button on a muted pill.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_21.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_21.rs",
+          "sha256": "85387bc665e3f396aa85ea0f6172973cd972a8dea4176be776076df4a977f293"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-22",
+      "type": "registry:component",
+      "title": "Avatar group on a card pill",
+      "description": "Overlapping avatars and a more button on a card pill.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_22.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_22.rs",
+          "sha256": "ca38cde6977126da040c52d92451d15ac0583fa803943ff9c6aa1eded4760001"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
+      "name": "avatar-23",
+      "type": "registry:component",
+      "title": "Avatar group with caption",
+      "description": "Small overlapping avatars with a line that says who joined.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/avatar/avatar_23.rs",
+          "type": "registry:component",
+          "target": "src/components/avatar/avatar_23.rs",
+          "sha256": "4b2bb1f1b410cc0682f8421e9c5ef6dfc8f46da88f792bad4b2ac1c40d9fd8a0"
+        }
+      ],
+      "categories": [
+        "components",
+        "avatar"
+      ]
+    },
+    {
       "name": "badge-01",
       "type": "registry:component",
       "title": "Badge",
@@ -1630,6 +2171,61 @@
           "type": "registry:component",
           "target": "src/components/button/button_16.rs",
           "sha256": "b113d1fa0d5972b2c826c95c916b35e5a82cd64067fd07cb1a122d5ba21ce51a"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-17",
+      "type": "registry:component",
+      "title": "Profile button",
+      "description": "A primary pill that starts with an avatar and shows a handle.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_17.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_17.rs",
+          "sha256": "00029514ac6f057705fea85aa61eb2f08230512bfb4ae7eeee9033afab2ea7da"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-18",
+      "type": "registry:component",
+      "title": "Avatar button",
+      "description": "An avatar with a chevron, ready to open an account menu.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_18.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_18.rs",
+          "sha256": "64405432b0b69a9ef1de12c7f578cd9f0e5a58aa03f2cb9535ca7faf97f1c460"
         }
       ],
       "categories": [
@@ -2445,6 +3041,38 @@
       "categories": [
         "components",
         "button"
+      ]
+    },
+    {
+      "name": "navbar-19",
+      "type": "registry:component",
+      "title": "Document navbar",
+      "description": "A back link and title, document tools and the collaborators with their presence.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/navbar/navbar_19.rs",
+          "type": "registry:component",
+          "target": "src/components/navbar/navbar_19.rs",
+          "sha256": "a8f4988596a5f49670be5444ffcadf0096d903feef36734d80e89544dc81764f"
+        }
+      ],
+      "categories": [
+        "components",
+        "navbar"
       ]
     },
     {

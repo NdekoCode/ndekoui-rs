@@ -1,0 +1,36 @@
+use dioxus::prelude::*;
+
+use crate::components::avatar::Avatar;
+
+struct Member {
+    name: &'static str,
+}
+
+const MEMBERS: [Member; 4] = [
+    Member {
+        name: "Jordan Hayes",
+    },
+    Member { name: "Anna Novak" },
+    Member {
+        name: "Lina Haddad",
+    },
+    Member { name: "Ama Mensah" },
+];
+
+/// Four overlapping avatars at 24px.
+#[component]
+pub fn Avatar12() -> Element {
+    rsx! {
+        div { class: "flex -space-x-[0.45rem]",
+            for member in MEMBERS.iter() {
+                Avatar {
+                    key: "{member.name}",
+                    class: "ring-card size-6 ring-1",
+                    seed: "{member.name}",
+                    role: "img",
+                    aria_label: "{member.name}",
+                }
+            }
+        }
+    }
+}
