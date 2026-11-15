@@ -33,29 +33,37 @@ pub(super) fn now() -> Option<f64> {
     time.as_f64()
 }
 
-/// The CSS transitions the element runs on `properties`, each dated from
-/// `start`. Listing them makes the browser apply the element's style first,
-/// so the transitions its last change asks for are among them.
-pub(super) fn date_transitions(element: &Element, properties: &[&str], start: f64) -> Vec<JsValue> {
-    let mut dated = Vec::new();
+/// The CSS transitions the element runs on `properties`. Listing them makes
+/// the browser apply the element's style first, so the transitions its last
+/// change asks for are among them.
+pub(super) fn transitions_on(element: &Element, properties: &[&str]) -> Vec<JsValue> {
+    let mut transitions = Vec::new();
     let Some(method) = method_of(element, GET_ANIMATIONS) else {
-        return dated;
+        return transitions;
     };
     let Ok(found) = method.call0(element) else {
-        return dated;
+        return transitions;
     };
     let animations = Array::from(&found);
-    let key = JsValue::from_str(START_TIME);
-    let start_time = JsValue::from_f64(start);
     for animation in animations.iter() {
         let moves_one = moves_one_of(&animation, properties);
-        if !moves_one {
-            continue;
+        if moves_one {
+            transitions.push(animation);
         }
-        let _ = Reflect::set(&animation, &key, &start_time);
-        dated.push(animation);
     }
-    dated
+    transitions
+}
+
+/// The CSS transitions the element runs on `properties`, each dated from
+/// `start`.
+pub(super) fn date_transitions(element: &Element, properties: &[&str], start: f64) -> Vec<JsValue> {
+    let transitions = transitions_on(element, properties);
+    let key = JsValue::from_str(START_TIME);
+    let start_time = JsValue::from_f64(start);
+    for transition in &transitions {
+        let _ = Reflect::set(transition, &key, &start_time);
+    }
+    transitions
 }
 
 /// A promise kept once every animation has finished or been cancelled.
