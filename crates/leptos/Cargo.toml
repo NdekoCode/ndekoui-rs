@@ -14,7 +14,7 @@ js-sys.workspace = true
 leptos.workspace = true
 ndekoui-core.workspace = true
 wasm-bindgen-futures.workspace = true
-web-sys = { workspace = true, features = ["CssStyleDeclaration", "Document", "DomMatrixReadOnly", "DomRect", "Element", "Event", "EventTarget", "HtmlElement", "KeyboardEvent", "MediaQueryList", "MessageChannel", "MessagePort", "Node", "PointerEvent", "PointerEventInit", "ResizeObserver", "ResizeObserverEntry", "ResizeObserverSize", "ShadowRoot", "Window"] }
+web-sys = { workspace = true, features = ["AddEventListenerOptions", "CssStyleDeclaration", "Document", "DomMatrixReadOnly", "DomRect", "Element", "Event", "EventTarget", "HtmlElement", "KeyboardEvent", "MediaQueryList", "MessageChannel", "MessagePort", "MouseEvent", "Node", "PointerEvent", "PointerEventInit", "ResizeObserver", "ResizeObserverEntry", "ResizeObserverSize", "ShadowRoot", "Window"] }
 
 [lints]
 workspace = true
