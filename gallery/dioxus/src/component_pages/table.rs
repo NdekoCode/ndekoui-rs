@@ -57,6 +57,7 @@ use crate::components::button::button_13::Button13;
 use crate::components::button::button_15::Button15;
 use crate::components::button::button_16::Button16;
 use crate::components::button::button_17::Button17;
+use crate::components::button::button_18::Button18;
 use crate::components::button::button_19::Button19;
 use crate::components::button::button_20::Button20;
 use crate::components::button::button_21::Button21;
@@ -491,6 +492,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Profile button",
         width: PreviewWidth::Compact,
         demo: button_17,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-18",
+        title: "Avatar button",
+        width: PreviewWidth::Compact,
+        demo: button_18,
     },
     ComponentPage {
         category: "button",
@@ -1023,6 +1032,12 @@ fn button_16() -> Element {
 fn button_17() -> Element {
     rsx! {
         Button17 {}
+    }
+}
+
+fn button_18() -> Element {
+    rsx! {
+        Button18 {}
     }
 }
 
