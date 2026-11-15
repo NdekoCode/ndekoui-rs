@@ -12,6 +12,7 @@ pub mod input;
 pub mod motion;
 pub mod position;
 pub mod separator;
+pub mod tabs;
 pub mod toggle;
 pub mod tree;
 
