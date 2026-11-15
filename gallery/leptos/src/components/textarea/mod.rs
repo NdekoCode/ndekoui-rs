@@ -1,0 +1,8 @@
+//! The components of the `textarea` category, read from the registry itself, so
+//! the gallery shows the very code that `cargo ndekoui add` copies into a
+//! project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/leptos/components/textarea/textarea_14.rs"]
+pub mod textarea_14;
+#[path = "../../../../../registry/leptos/components/textarea/textarea_15.rs"]
+pub mod textarea_15;

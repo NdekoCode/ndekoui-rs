@@ -1,0 +1,24 @@
+//! The components of the `badge` category, read from the registry itself, so
+//! the gallery shows the very code that `cargo ndekoui add` copies into a
+//! project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/leptos/components/badge/badge_01.rs"]
+pub mod badge_01;
+#[path = "../../../../../registry/leptos/components/badge/badge_02.rs"]
+pub mod badge_02;
+#[path = "../../../../../registry/leptos/components/badge/badge_03.rs"]
+pub mod badge_03;
+#[path = "../../../../../registry/leptos/components/badge/badge_04.rs"]
+pub mod badge_04;
+#[path = "../../../../../registry/leptos/components/badge/badge_05.rs"]
+pub mod badge_05;
+#[path = "../../../../../registry/leptos/components/badge/badge_06.rs"]
+pub mod badge_06;
+#[path = "../../../../../registry/leptos/components/badge/badge_07.rs"]
+pub mod badge_07;
+#[path = "../../../../../registry/leptos/components/badge/badge_08.rs"]
+pub mod badge_08;
+#[path = "../../../../../registry/leptos/components/badge/badge_09.rs"]
+pub mod badge_09;
+#[path = "../../../../../registry/leptos/components/badge/badge_10.rs"]
+pub mod badge_10;
