@@ -40,6 +40,10 @@ const REGISTRY_ITEM_PATHS: [&str; 3] = [
     "crate::components::hooks::",
 ];
 const DX_ITEM_PATH: &str = "crate::components::";
+/// Where `cargo ndekoui add` installs ndekoui's core components, whose
+/// modules take their file's name, which may not be their item's.
+const CORE_TARGET_FOLDER: &str = "src/components/core/";
+const CORE_ITEM_PATH: &str = "crate::components::core::";
 /// The repository of the crates and of this tree.
 const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
 /// A release is tagged `v` and its version.
@@ -59,6 +63,13 @@ struct CrateAsk<'a> {
 /// The crates an item needs in a project, by name.
 type Crates<'a> = BTreeMap<&'a str, CrateAsk<'a>>;
 
+/// A path to another item as `cargo ndekoui add` installs it, and as dx
+/// does.
+struct PathRewrite {
+    installed: String,
+    dx: String,
+}
+
 /// What an item needs in the tree: the components dx adds with it, and the
 /// crates, its own and those of the items without files that it needs.
 struct Needs<'a> {
@@ -73,6 +84,7 @@ pub(super) fn outputs(items: &[Item], release: &str) -> Result<Outputs, String> 
     let tag = format!("{TAG_PREFIX}{release}");
     let mut outputs = Outputs::new();
     let mut members = Vec::new();
+    let core_paths = core_rewrites(items)?;
     for item in items {
         let has_files = !item.files.is_empty();
         if !has_files {
@@ -84,7 +96,7 @@ pub(super) fn outputs(items: &[Item], release: &str) -> Result<Outputs, String> 
         let manifest_path = format!("{TREE}/{module}/{MANIFEST}");
         let manifest_bytes = pretty_json(&manifest)?;
         outputs.insert(manifest_path, manifest_bytes);
-        let files = folder_files(item, &module)?;
+        let files = folder_files(item, &module, &core_paths)?;
         for (file_name, content) in files {
             let path = format!("{TREE}/{module}/{file_name}");
             outputs.insert(path, content.into_bytes());
@@ -253,8 +265,35 @@ fn item_manifest(item: &Item, module: &str, needs: &Needs, tag: &str) -> Value {
     Value::Object(manifest)
 }
 
+/// The paths to the core components, which dx names after their items:
+/// `crate::components::core::word_roll::` is
+/// `crate::components::motion_word_roll::`.
+fn core_rewrites(items: &[Item]) -> Result<Vec<PathRewrite>, String> {
+    let mut rewrites = Vec::new();
+    for item in items {
+        for file in &item.files {
+            let file_name = file.target.strip_prefix(CORE_TARGET_FOLDER);
+            let file_module = file_name.and_then(|file_name| file_name.strip_suffix(".rs"));
+            let Some(file_module) = file_module else {
+                continue;
+            };
+            let module = module_name(&item.info.name)?;
+            let rewrite = PathRewrite {
+                installed: format!("{CORE_ITEM_PATH}{file_module}::"),
+                dx: format!("{DX_ITEM_PATH}{module}::"),
+            };
+            rewrites.push(rewrite);
+        }
+    }
+    Ok(rewrites)
+}
+
 /// The files of an item's folder besides its `component.json`, by name.
-fn folder_files(item: &Item, module: &str) -> Result<Vec<(String, String)>, String> {
+fn folder_files(
+    item: &Item,
+    module: &str,
+    core_paths: &[PathRewrite],
+) -> Result<Vec<(String, String)>, String> {
     let name = &item.info.name;
     let [file] = item.files.as_slice() else {
         return Err(format!(
@@ -263,7 +302,7 @@ fn folder_files(item: &Item, module: &str) -> Result<Vec<(String, String)>, Stri
     };
     let is_theme = item.info.item_type == THEME_TYPE;
     if !is_theme {
-        let code = dx_paths(&file.content);
+        let code = dx_paths(&file.content, core_paths, name)?;
         return Ok(vec![(MODULE_FILE.to_string(), code)]);
     }
     let path = Path::new(&file.path);
@@ -277,13 +316,24 @@ fn folder_files(item: &Item, module: &str) -> Result<Vec<(String, String)>, Stri
     ])
 }
 
-/// The code with its paths to other items as dx installs them.
-fn dx_paths(content: &str) -> String {
+/// The code with its paths to other items as dx installs them. A core
+/// component reached by another path than its whole one is refused: dx
+/// would not find it.
+fn dx_paths(content: &str, core_paths: &[PathRewrite], name: &str) -> Result<String, String> {
     let mut code = content.to_string();
+    for rewrite in core_paths {
+        code = code.replace(&rewrite.installed, &rewrite.dx);
+    }
+    let reaches_core = code.contains(CORE_ITEM_PATH);
+    if reaches_core {
+        return Err(format!(
+            "{name} reaches a core component by a path the dx tree cannot rewrite"
+        ));
+    }
     for registry_path in REGISTRY_ITEM_PATHS {
         code = code.replace(registry_path, DX_ITEM_PATH);
     }
-    code
+    Ok(code)
 }
 
 /// `@import "./src/components/theme/ndeko.css";`
