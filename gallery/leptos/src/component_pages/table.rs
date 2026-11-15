@@ -9,6 +9,7 @@ use leptos::prelude::*;
 use super::ComponentPage;
 use crate::components::alert::alert_01::Alert01;
 use crate::components::alert::alert_02::Alert02;
+use crate::components::alert::alert_03::Alert03;
 use crate::components::avatar::avatar_01::Avatar01;
 use crate::components::avatar::avatar_02::Avatar02;
 use crate::components::avatar::avatar_03::Avatar03;
@@ -111,6 +112,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Tinted warning alert",
         width: PreviewWidth::Wide,
         demo: alert_02,
+    },
+    ComponentPage {
+        category: "alert",
+        category_name: "Alert",
+        name: "alert-03",
+        title: "Error alert",
+        width: PreviewWidth::Wide,
+        demo: alert_03,
     },
     ComponentPage {
         category: "avatar",
@@ -768,6 +777,10 @@ fn alert_01() -> AnyView {
 
 fn alert_02() -> AnyView {
     view! { <Alert02 /> }.into_any()
+}
+
+fn alert_03() -> AnyView {
+    view! { <Alert03 /> }.into_any()
 }
 
 fn avatar_01() -> AnyView {
