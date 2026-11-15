@@ -10,6 +10,7 @@ pub mod checkable;
 pub mod composite;
 pub mod dismiss;
 mod js;
+pub mod json;
 pub mod list_index;
 mod merge;
 pub mod mesh;
