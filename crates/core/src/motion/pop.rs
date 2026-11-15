@@ -5,7 +5,7 @@
 //! while it leaves. The pin keeps motion's default anchors: the left side
 //! (the right one in a right-to-left page) and the top.
 
-use super::transition::js_number;
+use crate::js::js_number;
 
 /// What separates the declarations of an inline style.
 const DECLARATION_SEPARATOR: &str = ";";

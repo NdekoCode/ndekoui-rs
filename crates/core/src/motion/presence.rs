@@ -6,7 +6,8 @@
 //! at each step. `use_presence`, in each flavour, plays them on the page. In
 //! a keyed list, each row plays its own presence.
 
-use super::transition::{MILLISECONDS_PER_SECOND, Transition, js_number, transition_declarations};
+use super::transition::{MILLISECONDS_PER_SECOND, Transition, transition_declarations};
+use crate::js::js_number;
 
 /// The properties a look sets, as CSS names them.
 const HEIGHT: &str = "height";

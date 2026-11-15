@@ -6,9 +6,9 @@
 //! where the strip goes for each new digit, and where it jumps back once it
 //! has stopped.
 
+use crate::js::js_number;
 use crate::number_format::{NumberPart, NumberPartKind};
 
-use super::transition::js_number;
 use super::word_roll::is_same_number;
 
 /// How many digits a wheel holds.
