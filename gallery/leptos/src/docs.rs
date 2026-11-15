@@ -11,6 +11,7 @@ use leptos::prelude::*;
 
 use self::motion_number::motion_number_counter::MotionNumberCounter;
 use self::word_roll::word_roll_clock::WordRollClock;
+use self::word_roll::word_roll_seats::WordRollSeats;
 use self::word_roll::word_roll_status::WordRollStatus;
 
 /// Where the page of a docs example lives, as `docsFullPagePathOf` gives it.
@@ -51,6 +52,14 @@ const DOCS_EXAMPLES: &[DocsExample] = &[
     },
     DocsExample {
         slug: "word-roll",
+        example: "word-roll-seats",
+        title: "Seat stepper",
+        page_title: "Word Roll",
+        anchor: "seat-stepper",
+        demo: word_roll_seats,
+    },
+    DocsExample {
+        slug: "word-roll",
         example: "word-roll-clock",
         title: "City clock",
         page_title: "Word Roll",
@@ -69,6 +78,10 @@ const DOCS_EXAMPLES: &[DocsExample] = &[
 
 fn motion_number_counter() -> AnyView {
     view! { <MotionNumberCounter /> }.into_any()
+}
+
+fn word_roll_seats() -> AnyView {
+    view! { <WordRollSeats /> }.into_any()
 }
 
 fn word_roll_clock() -> AnyView {
