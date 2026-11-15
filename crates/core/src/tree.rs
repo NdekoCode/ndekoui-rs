@@ -1,9 +1,43 @@
 //! The tree of headless-tree 1.8.0, without a DOM, as ndekoui's `Tree`
-//! uses it with the synchronous data loader: the rows a tree draws and the
-//! folders that are open. The `tree` part of each flavour applies these
-//! answers to its elements.
+//! uses it with the synchronous data loader and the core hotkeys: the rows a
+//! tree draws, the folders that are open, and the keys that name a hotkey.
+//! The `tree` part of each flavour applies these answers to its elements.
 
 use std::collections::HashMap;
+
+/// The hotkeys of the tree, in the order headless-tree lists them.
+const HOTKEYS: [TreeHotkey; 6] = [
+    TreeHotkey::FocusNextItem,
+    TreeHotkey::FocusPreviousItem,
+    TreeHotkey::ExpandOrDown,
+    TreeHotkey::CollapseOrUp,
+    TreeHotkey::FocusFirstItem,
+    TreeHotkey::FocusLastItem,
+];
+
+/// What a phone keyboard or a composing input sends as `code`.
+const UNIDENTIFIED: &str = "Unidentified";
+
+/// The prefix headless-tree also accepts before a letter in a hotkey.
+const KEY_PREFIX: &str = "key";
+
+/// The `code`s of the modifier keys. Releasing one of them forgets every
+/// other key held, since macOS sends no `keyup` for a key released while
+/// Meta is down.
+const MODIFIER_CODES: [&str; 12] = [
+    "MetaLeft",
+    "MetaRight",
+    "Meta",
+    "ControlLeft",
+    "ControlRight",
+    "Control",
+    "AltLeft",
+    "AltRight",
+    "Alt",
+    "ShiftLeft",
+    "ShiftRight",
+    "Shift",
+];
 
 /// What a tree reads from its data: headless-tree's `dataLoader` and
 /// `isItemFolder`.
@@ -165,6 +199,169 @@ pub fn is_folder(source: &dyn TreeSource, root_item_id: &str, item_id: &str) -> 
         return true;
     }
     source.is_item_folder(item_id)
+}
+
+/// The hotkeys of headless-tree's tree feature, by their names there.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TreeHotkey {
+    /// ArrowDown: the focus moves to the next row.
+    FocusNextItem,
+    /// ArrowUp: the focus moves to the row before.
+    FocusPreviousItem,
+    /// ArrowRight: a closed folder opens, any other row passes the focus
+    /// on to the next row.
+    ExpandOrDown,
+    /// ArrowLeft: an open folder, or a row of the first level, closes,
+    /// any other row passes the focus up to its parent.
+    CollapseOrUp,
+    /// Home: the focus moves to the first row.
+    FocusFirstItem,
+    /// End: the focus moves to the last row.
+    FocusLastItem,
+}
+
+impl TreeHotkey {
+    /// The key it answers, as headless-tree writes it.
+    pub fn hotkey(self) -> &'static str {
+        match self {
+            Self::FocusNextItem => "ArrowDown",
+            Self::FocusPreviousItem => "ArrowUp",
+            Self::ExpandOrDown => "ArrowRight",
+            Self::CollapseOrUp => "ArrowLeft",
+            Self::FocusFirstItem => "Home",
+            Self::FocusLastItem => "End",
+        }
+    }
+
+    /// Whether it runs again while its key is held: the arrows do, Home and
+    /// End do not.
+    pub fn can_repeat(self) -> bool {
+        match self {
+            Self::FocusNextItem => true,
+            Self::FocusPreviousItem => true,
+            Self::ExpandOrDown => true,
+            Self::CollapseOrUp => true,
+            Self::FocusFirstItem => false,
+            Self::FocusLastItem => false,
+        }
+    }
+
+    /// Whether it stops the key's default action, the page's scroll: only
+    /// ArrowDown and ArrowUp do.
+    pub fn prevents_default(self) -> bool {
+        match self {
+            Self::FocusNextItem => true,
+            Self::FocusPreviousItem => true,
+            Self::ExpandOrDown => false,
+            Self::CollapseOrUp => false,
+            Self::FocusFirstItem => false,
+            Self::FocusLastItem => false,
+        }
+    }
+
+    /// Whether `pressed`, the keys held now, is this hotkey: its key alone.
+    fn matches(self, pressed: &[String]) -> bool {
+        let is_alone = pressed.len() == 1;
+        if !is_alone {
+            return false;
+        }
+        let name = self.hotkey().to_lowercase();
+        let letter_code = format!("{KEY_PREFIX}{name}");
+        let held = pressed[0].to_lowercase();
+        let is_key = held == name;
+        let is_letter_code = held == letter_code;
+        is_key || is_letter_code
+    }
+}
+
+/// A `keydown` as the tree reads it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct KeyInput<'a> {
+    /// The event's `code`, such as `ArrowDown`.
+    pub code: &'a str,
+    /// The event's `key`, read when `code` is empty or unidentified.
+    pub key: &'a str,
+    /// Whether the event comes from an `<input>`, where the tree's hotkeys
+    /// stay silent.
+    pub is_input_focused: bool,
+}
+
+/// The keys held down, as headless-tree's core hotkeys follow them: a
+/// hotkey runs only when its key is the one key held.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct PressedKeys {
+    keys: Vec<String>,
+}
+
+impl PressedKeys {
+    /// Notes a `keydown` on the tree, and gives the hotkey to run, if any.
+    /// When the hotkey `prevents_default`, the caller stops the event's
+    /// default action before running it.
+    pub fn key_down(&mut self, input: KeyInput) -> Option<TreeHotkey> {
+        let resolved = resolve_key_code(input.code, input.key);
+        let is_held = self.keys.iter().any(|held| held == resolved);
+        let is_new_key = !is_held;
+        let has_code = !resolved.is_empty();
+        let adds_key = has_code && is_new_key;
+        if adds_key {
+            self.keys.push(resolved.to_string());
+        }
+        let found = HOTKEYS
+            .into_iter()
+            .find(|hotkey| hotkey.matches(&self.keys));
+        let releases_now = input.is_input_focused && has_code;
+        if releases_now {
+            self.keys.retain(|held| held != resolved);
+        }
+        let hotkey = found?;
+        if input.is_input_focused {
+            return None;
+        }
+        let is_blocked_repeat = !hotkey.can_repeat() && !is_new_key;
+        if is_blocked_repeat {
+            return None;
+        }
+        Some(hotkey)
+    }
+
+    /// Notes a `keyup` anywhere on the page.
+    pub fn key_up(&mut self, code: &str, key: &str) {
+        let resolved = resolve_key_code(code, key);
+        if resolved.is_empty() {
+            return;
+        }
+        let is_modifier = is_modifier_code(resolved);
+        if is_modifier {
+            self.keys.retain(|held| is_modifier_code(held));
+        }
+        self.keys.retain(|held| held != resolved);
+    }
+
+    /// Forgets every key, as when the window gets the focus back.
+    pub fn clear(&mut self) {
+        self.keys.clear();
+    }
+
+    /// The keys held, in the order they were pressed.
+    pub fn keys(&self) -> &[String] {
+        &self.keys
+    }
+}
+
+/// The `code` of a key, or its `key` when a phone keyboard or a composing
+/// input sends no code.
+fn resolve_key_code<'a>(code: &'a str, key: &'a str) -> &'a str {
+    let is_missing = code.is_empty();
+    let is_unidentified = code == UNIDENTIFIED;
+    let uses_key = is_missing || is_unidentified;
+    if uses_key {
+        return key;
+    }
+    code
+}
+
+fn is_modifier_code(code: &str) -> bool {
+    MODIFIER_CODES.contains(&code)
 }
 
 /// What headless-tree keeps of a tree: the open folders.
