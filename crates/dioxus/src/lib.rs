@@ -15,4 +15,5 @@ pub use id::use_id;
 pub use motion::use_prefers_reduced_motion;
 pub use ndekoui_core::Orientation;
 pub use ndekoui_core::cn;
+pub use ndekoui_core::json;
 pub use ndekoui_core::number_format;
