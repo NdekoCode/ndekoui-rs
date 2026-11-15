@@ -15,6 +15,7 @@ pub mod position;
 pub mod separator;
 pub mod time;
 pub mod toggle;
+pub mod toggle_group;
 pub mod tree;
 
 pub use id::use_id;
