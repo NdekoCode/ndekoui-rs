@@ -1,6 +1,7 @@
 //! The Dioxus side of ndekoui-rs: what the items copied into a project
 //! import, such as the icons, `cn`, the motion module and the number format.
 
+pub mod avatar;
 pub mod button;
 pub mod clipboard;
 pub mod icons;
