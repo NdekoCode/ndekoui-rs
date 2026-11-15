@@ -2,6 +2,7 @@
 //! import, such as the icons, `cn`, the motion module and the number format.
 
 pub mod button;
+mod click;
 pub mod clipboard;
 pub mod icons;
 mod id;

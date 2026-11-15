@@ -12,21 +12,11 @@ use ndekoui_core::button::{
     button_attributes, calls_key_handlers, key_down, key_up, press,
 };
 
+use crate::click::click_focused;
+
 const TRUE: &str = "true";
 const FALSE: &str = "false";
 const PRESENT: &str = "";
-
-/// Dispatches a click on the focused element, with the modifier keys of the
-/// key event, as Base UI does: a click a keyboard makes has no pointer type
-/// and a `detail` of 0. The four values arrive in order.
-const CLICK_FOCUSED: &str = r#"
-const [shiftKey, ctrlKey, altKey, metaKey] = await dioxus.recv();
-const target = document.activeElement;
-if (target) {
-  const init = { bubbles: true, cancelable: true, composed: true, detail: 0, pointerType: "", shiftKey, ctrlKey, altKey, metaKey };
-  target.dispatchEvent(new PointerEvent("click", init));
-}
-"#;
 
 pub(crate) type KeyRule = fn(ButtonElement, ButtonState, KeyEvent) -> KeyResponse;
 
@@ -264,16 +254,4 @@ fn run_key_handler(
         return;
     }
     forward(event.clone(), handler);
-}
-
-fn click_focused(event: &KeyboardEvent) {
-    let modifiers = event.modifiers();
-    let pressed = [
-        modifiers.shift(),
-        modifiers.ctrl(),
-        modifiers.alt(),
-        modifiers.meta(),
-    ];
-    let script = document::eval(CLICK_FOCUSED);
-    let _ = script.send(pressed);
 }
