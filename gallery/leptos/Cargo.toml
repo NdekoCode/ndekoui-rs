@@ -42,6 +42,13 @@ web-sys = { workspace = true, features = [
   "Window",
 ] }
 
+[features]
+# Pages that show each motion item with worst-case data, at
+# /view/worst-case/<item>, to compare them with the same pages drawn by
+# ndekoui's components. Off by default: the gallery shows what ndekoui's
+# site shows.
+worst-case = []
+
 [build-dependencies]
 serde_json.workspace = true
 
