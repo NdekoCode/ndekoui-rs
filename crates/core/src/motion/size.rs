@@ -3,7 +3,8 @@
 //! of its content. `size_style` gives the box's inline style, and each
 //! flavour measures the content.
 
-use super::transition::{Transition, js_number, transition_declarations};
+use super::transition::{Transition, transition_declarations};
+use crate::js::js_number;
 
 const HEIGHT: &str = "height";
 const WIDTH: &str = "width";

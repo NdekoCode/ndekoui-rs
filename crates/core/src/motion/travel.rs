@@ -16,7 +16,8 @@
 //! Ported from `motion-dom` 14.9.1, MIT License, Copyright (c) 2024 Motion
 //! B.V. THIRD_PARTY_NOTICES.md holds the full notice.
 
-use super::transition::{Transition, js_number};
+use super::transition::Transition;
+use crate::js::js_number;
 
 /// Motion leaves out a move of 0.01px or less.
 const TRANSLATE_PRECISION: f64 = 0.01;

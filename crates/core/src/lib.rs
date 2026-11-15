@@ -5,6 +5,7 @@
 //! so both flavours behave the same.
 
 pub mod button;
+mod js;
 mod merge;
 pub mod motion;
 pub mod number_format;
