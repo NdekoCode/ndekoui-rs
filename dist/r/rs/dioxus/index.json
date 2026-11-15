@@ -676,6 +676,35 @@
       ]
     },
     {
+      "name": "tree",
+      "type": "registry:ui",
+      "title": "Tree",
+      "description": "Nested items you can expand, select and drag.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/tree.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/tree.rs",
+          "sha256": "1cc9947a95b3784bc56d2c39a9ed30f0a820f94979161145fb1b5520bb40c318"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "chat-motion",
       "type": "registry:ui",
       "title": "Chat Motion",
