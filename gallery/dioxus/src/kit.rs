@@ -1,8 +1,8 @@
 //! The primitives of the catalogue in their groups, each with the demo that
 //! shows it and the room its preview takes, as `app/kit/kit-groups.ts` and
 //! `app/kit/kit-catalog.ts` list them in ndekoui, and the addresses of their
-//! pages, as `app/kit/kit-paths.ts` gives them. A group joins the list with
-//! its first ported primitive.
+//! pages, as `app/kit/kit-paths.ts` gives them. A group shows on the
+//! catalogue page once the registry has one of its primitives.
 
 mod actions_demos;
 mod data_display_demos;
@@ -27,7 +27,6 @@ use self::layout_live::AnimatedSizeDemo;
 pub const KIT_VIEW_PREFIX: &str = "/view/kit/";
 
 /// How much room a primitive's preview takes.
-#[allow(dead_code, reason = "no primitive ported so far takes the wide room")]
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum PreviewWidth {
     Compact,
@@ -71,23 +70,49 @@ impl PartialEq for KitGroup {
     }
 }
 
-/// The groups that have a ported primitive, in catalogue order.
+/// Every primitive of ndekoui's catalogue, in catalogue order. A unit drawn
+/// by `not_ported` has no Rust version yet, and the page shows no tile for
+/// it, since the registry has no item of that name. Each field keeps a line
+/// of its own, so units ported on separate branches merge cleanly.
+#[rustfmt::skip]
 const KIT_GROUPS: &[KitGroup] = &[
     KitGroup {
         id: "actions",
         title: "Actions",
         description: "Buttons, toggles and the menus they open.",
-        units: &[KitUnit {
-            name: "button",
-            width: PreviewWidth::Full,
-            demo: button_demo,
-        }],
+        units: &[
+            KitUnit {
+                name: "button",
+                width: PreviewWidth::Full,
+                demo: button_demo,
+            },
+            KitUnit {
+                name: "toggle",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "toggle-group",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "dropdown-menu",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+        ],
     },
     KitGroup {
         id: "forms",
         title: "Forms",
         description: "Every way to type, pick and toggle a value, down to a date.",
         units: &[
+            KitUnit {
+                name: "label",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
             KitUnit {
                 name: "input",
                 width: PreviewWidth::Compact,
@@ -98,6 +123,150 @@ const KIT_GROUPS: &[KitGroup] = &[
                 width: PreviewWidth::Compact,
                 demo: textarea_demo,
             },
+            KitUnit {
+                name: "field",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "select",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "select-native",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "combobox",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "checkbox",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "checkbox-tree",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "radio-group",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "switch",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "slider",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "otp-field",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "datefield-rac",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "cropper",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "calendar",
+                width: PreviewWidth::Full,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "calendar-rac",
+                width: PreviewWidth::Full,
+                demo: not_ported,
+            },
+        ],
+    },
+    KitGroup {
+        id: "overlays",
+        title: "Overlays",
+        description: "Layers that open above the page.",
+        units: &[
+            KitUnit {
+                name: "tooltip",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "popover",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "hover-card",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "dialog",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "alert-dialog",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "sheet",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "command",
+                width: PreviewWidth::Wide,
+                demo: not_ported,
+            },
+        ],
+    },
+    KitGroup {
+        id: "navigation",
+        title: "Navigation",
+        description: "Moving between pages, sections and steps.",
+        units: &[
+            KitUnit {
+                name: "navigation-menu",
+                width: PreviewWidth::Full,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "stepper",
+                width: PreviewWidth::Full,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "tabs",
+                width: PreviewWidth::Wide,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "pagination",
+                width: PreviewWidth::Wide,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "breadcrumb",
+                width: PreviewWidth::Wide,
+                demo: not_ported,
+            },
         ],
     },
     KitGroup {
@@ -105,6 +274,21 @@ const KIT_GROUPS: &[KitGroup] = &[
         title: "Data display",
         description: "Labels, people, lists, trees and tables.",
         units: &[
+            KitUnit {
+                name: "avatar",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "mesh-tile",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "company-mark",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
             KitUnit {
                 name: "badge",
                 width: PreviewWidth::Compact,
@@ -120,17 +304,64 @@ const KIT_GROUPS: &[KitGroup] = &[
                 width: PreviewWidth::Compact,
                 demo: kbd_demo,
             },
+            KitUnit {
+                name: "selected-mark",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "tree",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "accordion",
+                width: PreviewWidth::Wide,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "timeline",
+                width: PreviewWidth::Wide,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "table",
+                width: PreviewWidth::Full,
+                demo: not_ported,
+            },
         ],
     },
     KitGroup {
         id: "feedback",
         title: "Feedback",
         description: "What is loading, and what just happened.",
-        units: &[KitUnit {
-            name: "skeleton",
-            width: PreviewWidth::Compact,
-            demo: skeleton_demo,
-        }],
+        units: &[
+            KitUnit {
+                name: "status-orb",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "spinner",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "progress",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "skeleton",
+                width: PreviewWidth::Compact,
+                demo: skeleton_demo,
+            },
+            KitUnit {
+                name: "sonner",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+        ],
     },
     KitGroup {
         id: "layout",
@@ -143,9 +374,24 @@ const KIT_GROUPS: &[KitGroup] = &[
                 demo: card_demo,
             },
             KitUnit {
+                name: "wash",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
                 name: "separator",
                 width: PreviewWidth::Compact,
                 demo: separator_demo,
+            },
+            KitUnit {
+                name: "scroll-area",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "collapsible",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
             },
             KitUnit {
                 name: "animated-size",
@@ -154,7 +400,186 @@ const KIT_GROUPS: &[KitGroup] = &[
             },
         ],
     },
+    KitGroup {
+        id: "chat",
+        title: "Chat",
+        description: "The pieces of an assistant conversation: messages, composer, reasoning and tools.",
+        units: &[
+            KitUnit {
+                name: "chat-message",
+                width: PreviewWidth::Wide,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "chat-container",
+                width: PreviewWidth::Wide,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "chat-prompt-input",
+                width: PreviewWidth::Wide,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "chat-response-stream",
+                width: PreviewWidth::Wide,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "chat-markdown",
+                width: PreviewWidth::Wide,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "chat-code-block",
+                width: PreviewWidth::Wide,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "chat-tool",
+                width: PreviewWidth::Wide,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "chat-system-message",
+                width: PreviewWidth::Wide,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "chat-motion",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "chat-loader",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "chat-thinking-bar",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "chat-reasoning",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "chat-chain-of-thought",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "chat-steps",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "chat-source",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "chat-image",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "chat-file-upload",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "chat-prompt-suggestion",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "chat-feedback-bar",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "chat-scroll-button",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+        ],
+    },
+    KitGroup {
+        id: "ai",
+        title: "AI",
+        description: "The small pieces the AI views share: copying, a label that becomes its result, live time, segmented choices, JSON, the states of a call and the level of a voice.",
+        units: &[
+            KitUnit {
+                name: "copy-button",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "morph-button",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "live-duration",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "segments",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "json-view",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "call-status",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "replay-button",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "level-bars",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "brand-tile",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "letter-tile",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "settle",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+            KitUnit {
+                name: "live-region",
+                width: PreviewWidth::Compact,
+                demo: not_ported,
+            },
+        ],
+    },
 ];
+
+/// The demo of a primitive with no Rust version yet: nothing.
+fn not_ported() -> Element {
+    rsx! {}
+}
 
 fn button_demo() -> Element {
     rsx! {

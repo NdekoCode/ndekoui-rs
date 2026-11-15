@@ -33,6 +33,18 @@ fn shown_count_of(group: &KitGroup) -> usize {
     shown.count()
 }
 
+/// Whether the registry has one of the group's primitives.
+fn has_shown_units(group: &&'static KitGroup) -> bool {
+    let count = shown_count_of(group);
+    count > 0
+}
+
+/// The groups with a primitive the registry has, in catalogue order.
+fn shown_groups() -> impl Iterator<Item = &'static KitGroup> {
+    let groups = KIT_GROUPS.iter();
+    groups.filter(has_shown_units)
+}
+
 /// How many primitives the page shows: those the registry has.
 fn shown_primitive_count() -> usize {
     let counts = KIT_GROUPS.iter().map(shown_count_of);
@@ -64,7 +76,7 @@ pub fn KitPage() -> impl IntoView {
     document().set_title(PAGE_TITLE);
     let shown_count = shown_primitive_count();
     let count = count_label_of(shown_count, "primitive", "primitives");
-    let sections = KIT_GROUPS.iter().map(section_of);
+    let sections = shown_groups().map(section_of);
     let sections = sections.collect_view();
     Effect::new(move |_| scroll_to_named_target());
     view! {
