@@ -4,11 +4,11 @@
 
 use dioxus::core::Task;
 use dioxus::prelude::*;
+use ndekoui_dioxus::time::wait_ms;
 use ndekoui_dioxus::use_prefers_reduced_motion;
 
 use crate::components::core::word_roll::WordRoll;
 use crate::site::page_events::use_page_events;
-use crate::site::page_timer::wait_ms;
 
 /// An office of the team, with its offset from UTC.
 struct Office {

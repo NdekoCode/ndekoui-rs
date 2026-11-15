@@ -2,12 +2,14 @@
 //! import, such as the icons, `cn`, the motion module and the number format.
 
 pub mod button;
+pub mod clipboard;
 pub mod icons;
 mod id;
 pub mod input;
 pub mod motion;
 pub mod separator;
 pub mod toggle;
+pub mod time;
 
 pub use id::use_id;
 pub use motion::use_prefers_reduced_motion;

@@ -7,7 +7,6 @@ pub mod logo;
 pub mod not_found;
 mod offscreen_pause;
 pub mod page_events;
-pub mod page_timer;
 pub mod preview_stage;
 mod site_header;
 pub mod site_shell;

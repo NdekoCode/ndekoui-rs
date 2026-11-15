@@ -1,7 +1,6 @@
-//! Waits through the page's own timer, run with `document::eval`. On the web
-//! the gallery has no timer of its own, and where Dioxus runs Rust outside
-//! the webview the browser's timer is out of reach, so the page keeps time
-//! for both.
+//! The page's timer, run with `document::eval`. Where Dioxus runs Rust
+//! outside the webview, the browser's timer is out of reach from Rust, so
+//! the page keeps time on the web, on the desktop and on mobile alike.
 
 use dioxus::prelude::*;
 
@@ -11,7 +10,7 @@ const delay = await dioxus.recv();
 await new Promise((resolve) => setTimeout(resolve, delay));
 "#;
 
-/// Waits `delay_ms` milliseconds.
+/// Waits `delay_ms` milliseconds on the page's timer.
 pub async fn wait_ms(delay_ms: u64) {
     let timer = document::eval(WAIT);
     let _ = timer.send(delay_ms);

@@ -34,7 +34,11 @@ const MODULE_FILE: &str = "mod.rs";
 const COMPONENTS_FOLDER: &str = "src/components";
 /// How an item reaches another where `cargo ndekoui add` installs it, by
 /// the kind of its file, and where dx does, whatever the kind.
-const REGISTRY_ITEM_PATHS: [&str; 2] = ["crate::components::ui::", "crate::components::lib::"];
+const REGISTRY_ITEM_PATHS: [&str; 3] = [
+    "crate::components::ui::",
+    "crate::components::lib::",
+    "crate::components::hooks::",
+];
 const DX_ITEM_PATH: &str = "crate::components::";
 /// The repository of the crates and of this tree.
 const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");

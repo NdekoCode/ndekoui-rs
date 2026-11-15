@@ -16,6 +16,7 @@ ndekoui-core.workspace = true
 wasm-bindgen-futures.workspace = true
 web-sys = { workspace = true, features = [
     "AddEventListenerOptions",
+    "Clipboard",
     "CssStyleDeclaration",
     "Document",
     "DomMatrixReadOnly",
@@ -30,6 +31,7 @@ web-sys = { workspace = true, features = [
     "MessageChannel",
     "MessagePort",
     "MouseEvent",
+    "Navigator",
     "Node",
     "PointerEvent",
     "PointerEventInit",
