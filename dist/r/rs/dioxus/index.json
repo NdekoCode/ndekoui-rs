@@ -274,6 +274,25 @@
       ]
     },
     {
+      "name": "words",
+      "type": "registry:lib",
+      "title": "Words",
+      "description": "Counted nouns such as 1 file and 3 files, the words of a phrase, the space before a word, and a word added to a text typed so far.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/dioxus/lib/words.rs",
+          "type": "registry:lib",
+          "target": "src/components/lib/words.rs",
+          "sha256": "b70cdecc8156e6819de5c809597103ea7aad8bbd1bb4a1680ea4b050ad1a01dd"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
@@ -554,6 +573,30 @@
       ],
       "categories": [
         "primitives"
+      ]
+    },
+    {
+      "name": "streamed-text",
+      "type": "registry:ui",
+      "title": "Streamed Text",
+      "description": "Text that arrives word by word with a soft fade: a word that waits keeps its place without ink, so nothing under the paragraph moves, and only the text re-renders.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/words.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/streamed_text.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/streamed_text.rs",
+          "sha256": "a8809134620fff792e7edf29c17d8c24fff9839ced52406003ba8ef999ccbf71"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
       ]
     },
     {

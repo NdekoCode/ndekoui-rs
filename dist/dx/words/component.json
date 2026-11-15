@@ -1,0 +1,7 @@
+{
+  "name": "words",
+  "description": "Counted nouns such as 1 file and 3 files, the words of a phrase, the space before a word, and a word added to a text typed so far.",
+  "exclude": [
+    "component.json"
+  ]
+}
