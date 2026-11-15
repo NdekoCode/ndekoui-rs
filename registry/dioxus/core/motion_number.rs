@@ -177,11 +177,13 @@ fn Slot(
     let presence = use_row_presence(presence, motion);
     let style = presence.style();
     let pop_id = presence.pop_id();
+    let mark = presence.mark();
     match slot.content {
         NumberSlotContent::Symbol(text) => rsx! {
             span {
                 style,
                 "data-ndekoui-pop": pop_id,
+                "data-ndekoui-presence": mark,
                 onmounted: move |event| presence.on_mounted(event),
                 "{text}"
             }
@@ -191,6 +193,7 @@ fn Slot(
                 class: DIGIT_CLASS,
                 style,
                 "data-ndekoui-pop": pop_id,
+                "data-ndekoui-presence": mark,
                 onmounted: move |event| presence.on_mounted(event),
                 DigitWheel {
                     digit,
