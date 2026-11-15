@@ -6,6 +6,7 @@
 
 mod actions_demos;
 mod data_display_demos;
+mod feedback_demos;
 mod forms_demos;
 mod kit_group;
 mod kit_item;
@@ -17,6 +18,7 @@ use dioxus::prelude::*;
 
 use self::actions_demos::ButtonDemo;
 use self::data_display_demos::{BadgeDemo, ChipDemo};
+use self::feedback_demos::SkeletonDemo;
 use self::forms_demos::{InputDemo, TextareaDemo};
 use self::layout_demos::{CardDemo, SeparatorDemo};
 use self::layout_live::AnimatedSizeDemo;
@@ -116,6 +118,16 @@ const KIT_GROUPS: &[KitGroup] = &[
         ],
     },
     KitGroup {
+        id: "feedback",
+        title: "Feedback",
+        description: "What is loading, and what just happened.",
+        units: &[KitUnit {
+            name: "skeleton",
+            width: PreviewWidth::Compact,
+            demo: skeleton_demo,
+        }],
+    },
+    KitGroup {
         id: "layout",
         title: "Layout",
         description: "Surfaces, lines and panels that hold the rest.",
@@ -166,6 +178,12 @@ fn badge_demo() -> Element {
 fn chip_demo() -> Element {
     rsx! {
         ChipDemo {}
+    }
+}
+
+fn skeleton_demo() -> Element {
+    rsx! {
+        SkeletonDemo {}
     }
 }
 

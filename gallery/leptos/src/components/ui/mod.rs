@@ -15,5 +15,7 @@ pub mod chip;
 pub mod input;
 #[path = "../../../../../registry/leptos/ui/separator.rs"]
 pub mod separator;
+#[path = "../../../../../registry/leptos/ui/skeleton.rs"]
+pub mod skeleton;
 #[path = "../../../../../registry/leptos/ui/textarea.rs"]
 pub mod textarea;

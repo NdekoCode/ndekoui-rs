@@ -58,3 +58,6 @@ crates = ["ndekoui-dioxus"]
 
 [separator]
 crates = ["ndekoui-dioxus"]
+
+[skeleton]
+crates = ["ndekoui-dioxus"]
