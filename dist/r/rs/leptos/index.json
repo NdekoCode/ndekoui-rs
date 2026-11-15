@@ -625,6 +625,39 @@
       ]
     },
     {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "Copy Button",
+      "description": "Copies a text and turns into a check for a moment.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/chat-motion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/copy_button.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/copy_button.rs",
+          "sha256": "db483e98db258691e2333aede28249d368463e3805ee1a0b19a5d936947db5f7"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
       "name": "streamed-text",
       "type": "registry:ui",
       "title": "Streamed Text",
