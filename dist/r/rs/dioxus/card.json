@@ -1,0 +1,30 @@
+{
+  "name": "card",
+  "type": "registry:ui",
+  "title": "Card",
+  "description": "A surface on one hairline with a soft shadow.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/card.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/card.rs",
+      "sha256": "d6b084131666958e177003e3c9fcb130fa96a3c029cea50b605bb7bad38d73b2",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nconst CARD: &str = \"bg-card text-card-foreground hairline-ring ring-border flex flex-col gap-5 rounded-xl py-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\nconst CARD_HEADER: &str = \"grid auto-rows-min grid-rows-[auto_auto] items-start gap-1 px-5 has-data-[slot=card-action]:grid-cols-[1fr_auto]\";\n\nconst CARD_TITLE: &str = \"text-sm leading-snug font-medium\";\n\nconst CARD_DESCRIPTION: &str = \"text-muted-foreground text-[13px]\";\n\nconst CARD_ACTION: &str = \"col-start-2 row-span-2 row-start-1 self-start justify-self-end\";\n\nconst CARD_CONTENT: &str = \"px-5\";\n\nconst CARD_FOOTER: &str = \"flex items-center gap-2 px-5\";\n\n/// The classes of a part: its own, then the caller's.\nfn classes_of(own: &str, class: Option<String>) -> String {\n    let caller_classes = class.unwrap_or_default();\n    cn(&[own, &caller_classes])\n}\n\n/// A surface on one hairline with a soft shadow. Each part takes its other\n/// attributes through `attributes`.\n#[component]\npub fn Card(\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let classes = classes_of(CARD, class);\n    rsx! {\n        div { \"data-slot\": \"card\", class: classes, ..attributes, {children} }\n    }\n}\n\n#[component]\npub fn CardHeader(\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let classes = classes_of(CARD_HEADER, class);\n    rsx! {\n        div { \"data-slot\": \"card-header\", class: classes, ..attributes, {children} }\n    }\n}\n\n#[component]\npub fn CardTitle(\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let classes = classes_of(CARD_TITLE, class);\n    rsx! {\n        div { \"data-slot\": \"card-title\", class: classes, ..attributes, {children} }\n    }\n}\n\n#[component]\npub fn CardDescription(\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let classes = classes_of(CARD_DESCRIPTION, class);\n    rsx! {\n        div { \"data-slot\": \"card-description\", class: classes, ..attributes, {children} }\n    }\n}\n\n#[component]\npub fn CardAction(\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let classes = classes_of(CARD_ACTION, class);\n    rsx! {\n        div { \"data-slot\": \"card-action\", class: classes, ..attributes, {children} }\n    }\n}\n\n#[component]\npub fn CardContent(\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let classes = classes_of(CARD_CONTENT, class);\n    rsx! {\n        div { \"data-slot\": \"card-content\", class: classes, ..attributes, {children} }\n    }\n}\n\n#[component]\npub fn CardFooter(\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let classes = classes_of(CARD_FOOTER, class);\n    rsx! {\n        div { \"data-slot\": \"card-footer\", class: classes, ..attributes, {children} }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

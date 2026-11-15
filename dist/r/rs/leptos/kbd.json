@@ -1,0 +1,30 @@
+{
+  "name": "kbd",
+  "type": "registry:ui",
+  "title": "Kbd",
+  "description": "A key cap for shortcuts.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/ui/kbd.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/kbd.rs",
+      "sha256": "88c3cc8bbeb3f916ff7ae1d8be46cd8a2bd94ea45429e636e18f4f89f85eb9d6",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\n\nconst KBD: &str = \"keycap-3d text-muted-foreground pointer-events-none inline-flex h-5 min-w-5 items-center justify-center gap-1 rounded-[5px] px-1 font-sans text-[11px] font-medium tabular-nums select-none [&_svg:not([class*='size-'])]:size-3\";\n\nconst KBD_GROUP: &str = \"inline-flex items-center gap-1\";\n\n/// A key cap for shortcuts. Its other attributes reach the `<kbd>` through\n/// `attr:`.\n#[component]\npub fn Kbd(#[prop(into, optional)] class: MaybeProp<String>, children: Children) -> impl IntoView {\n    let classes = move || {\n        let caller_class = class.get();\n        let caller_classes = caller_class.unwrap_or_default();\n        cn(&[KBD, &caller_classes])\n    };\n\n    view! {\n        <kbd data-slot=\"kbd\" class=classes>\n            {children()}\n        </kbd>\n    }\n}\n\n/// Key caps side by side, such as ⌘ and K.\n#[component]\npub fn KbdGroup(\n    #[prop(into, optional)] class: MaybeProp<String>,\n    children: Children,\n) -> impl IntoView {\n    let classes = move || {\n        let caller_class = class.get();\n        let caller_classes = caller_class.unwrap_or_default();\n        cn(&[KBD_GROUP, &caller_classes])\n    };\n\n    view! {\n        <span data-slot=\"kbd-group\" class=classes>\n            {children()}\n        </span>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

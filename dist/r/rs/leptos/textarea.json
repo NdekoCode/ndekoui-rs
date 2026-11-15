@@ -1,0 +1,31 @@
+{
+  "name": "textarea",
+  "type": "registry:ui",
+  "title": "Textarea",
+  "description": "A field that grows with its content.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/recipes.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/ui/textarea.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/textarea.rs",
+      "sha256": "e7335b502c0a1d5198f2fe4e5ac7f60ed95ff9d8708a0f92566e9488e7c361ba",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\n\nuse crate::components::lib::recipes::CONTROL_RECIPE;\n\nconst TEXTAREA: &str =\n    \"field-sizing-content max-h-[12lh] min-h-16 resize-none px-2.5 py-2 leading-normal\";\n\n/// A field that grows with its content, up to twelve lines. Its other\n/// attributes reach the `<textarea>` through `attr:`, and its events\n/// through `on:`.\n#[component]\npub fn Textarea(\n    #[prop(into, optional)] class: MaybeProp<String>,\n    /// The text the field starts with.\n    #[prop(into, optional)]\n    default_value: Option<String>,\n) -> impl IntoView {\n    let classes = move || {\n        let caller_class = class.get();\n        let caller_classes = caller_class.unwrap_or_default();\n        cn(&[CONTROL_RECIPE, TEXTAREA, &caller_classes])\n    };\n\n    view! { <textarea data-slot=\"textarea\" class=classes>{default_value}</textarea> }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

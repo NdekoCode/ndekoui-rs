@@ -1,0 +1,30 @@
+{
+  "name": "badge",
+  "type": "registry:ui",
+  "title": "Badge",
+  "description": "Soft status pairs, readable in both themes.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/badge.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/badge.rs",
+      "sha256": "3acf7d431732da1af6189ec43bc77d9c271d34c0fa3c075dc35b73ccd68c6ea3",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nconst BADGE_BASE: &str = \"inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs font-medium [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3\";\n\n#[allow(dead_code, reason = \"an app uses only some of the variants\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum BadgeVariant {\n    #[default]\n    Default,\n    Secondary,\n    Outline,\n    Success,\n    Warning,\n    Info,\n    Destructive,\n}\n\nimpl BadgeVariant {\n    pub fn class(self) -> &'static str {\n        match self {\n            Self::Default => \"bg-primary/10 text-primary-ink\",\n            Self::Secondary => \"bg-foreground/[0.06] text-foreground\",\n            Self::Outline => \"bg-card text-foreground hairline-ring ring-border\",\n            Self::Success => \"bg-success/10 text-success-foreground\",\n            Self::Warning => \"bg-warning/10 text-warning-foreground\",\n            Self::Info => \"bg-info/10 text-info-foreground\",\n            Self::Destructive => \"bg-destructive/10 text-destructive-ink\",\n        }\n    }\n}\n\n/// The classes of a badge, as `badgeVariants` gives them, also for a badge\n/// drawn on another element, such as a link.\npub fn badge_variants(variant: BadgeVariant) -> String {\n    let parts = [BADGE_BASE, variant.class()];\n    parts.join(\" \")\n}\n\n/// A soft status pair, readable in both themes. Its other attributes reach\n/// the `<span>` through `attributes`.\n#[component]\npub fn Badge(\n    #[props(default)] variant: BadgeVariant,\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let variant_classes = badge_variants(variant);\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[&variant_classes, &caller_classes]);\n\n    rsx! {\n        span { \"data-slot\": \"badge\", class: classes, ..attributes, {children} }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

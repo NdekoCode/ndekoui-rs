@@ -230,6 +230,25 @@
       ]
     },
     {
+      "name": "recipes",
+      "type": "registry:lib",
+      "title": "Recipes",
+      "description": "Shared class recipes: the field control, floating surfaces, menu rows.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/dioxus/lib/recipes.rs",
+          "type": "registry:lib",
+          "target": "src/components/lib/recipes.rs",
+          "sha256": "5c23f41990b8ae485bda2a23748a3a8cd94e25fd3d053b413b3e8015392c94da"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
       "name": "motion-presets",
       "type": "registry:lib",
       "title": "Motion presets",
@@ -276,6 +295,232 @@
           "type": "registry:ui",
           "target": "src/components/ui/button.rs",
           "sha256": "502a3b9183c9e5e6ef78987dba192fbf1f9c0b595306fda3d412c5ee6e1c2d1f"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "A text field on the shared control recipe.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/input.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/input.rs",
+          "sha256": "0222add2ffd6d908ceaad6a112408dc21ce610ec14434bde6397819412056860"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "A field that grows with its content.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/textarea.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/textarea.rs",
+          "sha256": "4b8e29c4d4989b5eed7d7f9d3997d56735c17d48e5e97ff25faf7de7d5c242c2"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "Soft status pairs, readable in both themes.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/badge.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/badge.rs",
+          "sha256": "3acf7d431732da1af6189ec43bc77d9c271d34c0fa3c075dc35b73ccd68c6ea3"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "chip",
+      "type": "registry:ui",
+      "title": "Chip",
+      "description": "A 3D label in any colour, for assigned values.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chip.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chip.rs",
+          "sha256": "889791f8f163f5dc16ba4fabcfdd25a654357e04aa62e7ac5a5a2dd21efa6a70"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A surface on one hairline with a soft shadow.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/card.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/card.rs",
+          "sha256": "d6b084131666958e177003e3c9fcb130fa96a3c029cea50b605bb7bad38d73b2"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "A one device pixel line.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/separator.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/separator.rs",
+          "sha256": "1e6bd61508a2fd4856735fbc06e44e848dae6518154662ede2660321948ed700"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "A light placeholder while content loads.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/skeleton.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/skeleton.rs",
+          "sha256": "02f1d41803b2a2660c79e2110a528820d42a351e506868d8faef6eb1bc8cedda"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "A key cap for shortcuts.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/kbd.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/kbd.rs",
+          "sha256": "ecefcb4ba22db8c4c32bc62d467d873fcbb30b761d6625e3eba00a8e73218687"
         }
       ],
       "categories": [

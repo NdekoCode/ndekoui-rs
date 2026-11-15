@@ -1,0 +1,30 @@
+{
+  "name": "chip",
+  "type": "registry:ui",
+  "title": "Chip",
+  "description": "A 3D label in any colour, for assigned values.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/chip.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/chip.rs",
+      "sha256": "889791f8f163f5dc16ba4fabcfdd25a654357e04aa62e7ac5a5a2dd21efa6a70",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nconst DEFAULT_CHIP_COLOR: &str = \"var(--primary)\";\n\nconst CHIP: &str = \"chip-3d inline-flex h-5 w-fit shrink-0 items-center gap-1 rounded-md px-1.5 text-xs font-medium whitespace-nowrap [&_svg:not([class*='size-'])]:size-3\";\n\n/// A 3D label in any colour, for assigned values. Its other attributes\n/// reach the `<span>` through `attributes`.\n#[component]\npub fn Chip(\n    /// Any CSS colour: a token such as `var(--success)` or a colour coming\n    /// from your data.\n    #[props(into)]\n    color: Option<String>,\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let chip_color = color.unwrap_or_else(|| DEFAULT_CHIP_COLOR.to_string());\n    let chip_style = format!(\"--chip:{chip_color}\");\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[CHIP, &caller_classes]);\n\n    rsx! {\n        span {\n            \"data-slot\": \"chip\",\n            style: chip_style,\n            class: classes,\n            ..attributes,\n            {children}\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

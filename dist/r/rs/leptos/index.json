@@ -230,6 +230,25 @@
       ]
     },
     {
+      "name": "recipes",
+      "type": "registry:lib",
+      "title": "Recipes",
+      "description": "Shared class recipes: the field control, floating surfaces, menu rows.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/leptos/lib/recipes.rs",
+          "type": "registry:lib",
+          "target": "src/components/lib/recipes.rs",
+          "sha256": "5c23f41990b8ae485bda2a23748a3a8cd94e25fd3d053b413b3e8015392c94da"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
       "name": "motion-presets",
       "type": "registry:lib",
       "title": "Motion presets",
@@ -276,6 +295,232 @@
           "type": "registry:ui",
           "target": "src/components/ui/button.rs",
           "sha256": "68bbbfe22e1dc584ba9326b87e8558864b0048a2c240e3e3008b71100147e4a8"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "A text field on the shared control recipe.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/input.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/input.rs",
+          "sha256": "eb7c46dd9c9a45e3c033c7a33e603cf0fd9b247691df50e92b03225fba47608c"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "A field that grows with its content.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/textarea.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/textarea.rs",
+          "sha256": "e7335b502c0a1d5198f2fe4e5ac7f60ed95ff9d8708a0f92566e9488e7c361ba"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "Soft status pairs, readable in both themes.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/badge.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/badge.rs",
+          "sha256": "3aec0c8e258ae31616136f7127ee7a89e1379f5bc637bd4e70ae11dc49478917"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "chip",
+      "type": "registry:ui",
+      "title": "Chip",
+      "description": "A 3D label in any colour, for assigned values.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chip.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chip.rs",
+          "sha256": "ddbb3f376a72675d242d5f02a247432ef16aba4734165094e6552db0b2206409"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A surface on one hairline with a soft shadow.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/card.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/card.rs",
+          "sha256": "a5623533d188c8b20f52132461d29e5230a4805b457a261e16242f78ea5b99af"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "A one device pixel line.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/separator.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/separator.rs",
+          "sha256": "a3592c42c1dc6b56c3ad309650f45f51d0aefe3391dff4855045cb8f356f18d5"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "A light placeholder while content loads.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/skeleton.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/skeleton.rs",
+          "sha256": "7a7fb82545651a29c2c72e3b87264b63baaadf445cb09677ec52b26471a3d6bd"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "A key cap for shortcuts.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/kbd.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/kbd.rs",
+          "sha256": "88c3cc8bbeb3f916ff7ae1d8be46cd8a2bd94ea45429e636e18f4f89f85eb9d6"
         }
       ],
       "categories": [

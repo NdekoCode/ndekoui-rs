@@ -1,0 +1,31 @@
+{
+  "name": "textarea",
+  "type": "registry:ui",
+  "title": "Textarea",
+  "description": "A field that grows with its content.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/textarea.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/textarea.rs",
+      "sha256": "4b8e29c4d4989b5eed7d7f9d3997d56735c17d48e5e97ff25faf7de7d5c242c2",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nuse crate::components::lib::recipes::CONTROL_RECIPE;\n\nconst TEXTAREA: &str =\n    \"field-sizing-content max-h-[12lh] min-h-16 resize-none px-2.5 py-2 leading-normal\";\n\nfn forward<T: 'static>(event: Event<T>, handler: Option<EventHandler<Event<T>>>) {\n    let Some(handler) = handler else {\n        return;\n    };\n    handler.call(event);\n}\n\n/// A field that grows with its content, up to twelve lines. Its other\n/// attributes reach the `<textarea>` through `attributes`.\n#[component]\npub fn Textarea(\n    #[props(into)] class: Option<String>,\n    /// The text the field starts with.\n    #[props(into)]\n    default_value: Option<String>,\n    oninput: Option<EventHandler<FormEvent>>,\n    onchange: Option<EventHandler<FormEvent>>,\n    onfocus: Option<EventHandler<FocusEvent>>,\n    onblur: Option<EventHandler<FocusEvent>>,\n    onkeydown: Option<EventHandler<KeyboardEvent>>,\n    onkeyup: Option<EventHandler<KeyboardEvent>>,\n    onmounted: Option<EventHandler<MountedEvent>>,\n    #[props(extends = GlobalAttributes, extends = textarea)] attributes: Vec<Attribute>,\n) -> Element {\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[CONTROL_RECIPE, TEXTAREA, &caller_classes]);\n\n    rsx! {\n        textarea {\n            \"data-slot\": \"textarea\",\n            class: classes,\n            oninput: move |event| forward(event, oninput),\n            onchange: move |event| forward(event, onchange),\n            onfocus: move |event| forward(event, onfocus),\n            onblur: move |event| forward(event, onblur),\n            onkeydown: move |event| forward(event, onkeydown),\n            onkeyup: move |event| forward(event, onkeyup),\n            onmounted: move |event| forward(event, onmounted),\n            ..attributes,\n            {default_value}\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

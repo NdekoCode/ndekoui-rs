@@ -1,0 +1,30 @@
+{
+  "name": "skeleton",
+  "type": "registry:ui",
+  "title": "Skeleton",
+  "description": "A light placeholder while content loads.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/ui/skeleton.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/skeleton.rs",
+      "sha256": "7a7fb82545651a29c2c72e3b87264b63baaadf445cb09677ec52b26471a3d6bd",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\n\nconst SKELETON: &str = \"bg-foreground/[0.06] animate-pulse rounded-md\";\n\n/// A light placeholder while content loads, hidden from screen readers.\n/// Its other attributes reach the `<div>` through `attr:`.\n#[component]\npub fn Skeleton(\n    #[prop(into, optional)] class: MaybeProp<String>,\n    #[prop(optional)] children: Option<Children>,\n) -> impl IntoView {\n    let classes = move || {\n        let caller_class = class.get();\n        let caller_classes = caller_class.unwrap_or_default();\n        cn(&[SKELETON, &caller_classes])\n    };\n    let content = children.map(|children| children());\n\n    view! {\n        <div data-slot=\"skeleton\" aria-hidden=\"true\" class=classes>\n            {content}\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}
