@@ -254,3 +254,25 @@ fn a_row_that_has_left_returns_when_its_key_comes_back() {
 
     assert_eq!(returning.phase, PresencePhase::Returning);
 }
+
+#[test]
+fn a_moving_element_names_the_properties_its_transition_moves() {
+    let rolled = PresenceMotion {
+        exit: Target {
+            css: &[("transform", "translateY(-110%)"), ("filter", "blur(4px)")],
+            ..Target::NONE
+        },
+        ..FADE
+    };
+    let entering = PresenceState::first(false).shown().measured(40.0);
+    let leaving = PresenceState::first(true).hidden(&FADE);
+    let resting = PresenceState::first(true);
+
+    let rolled_leaving = rolled.moving_properties(&leaving);
+
+    assert_eq!(FADE.moving_properties(&entering), vec!["opacity"]);
+    assert_eq!(FADE.moving_properties(&leaving), vec!["opacity"]);
+    assert_eq!(FOLD.moving_properties(&entering), vec!["height"]);
+    assert_eq!(rolled_leaving, vec!["transform", "filter"]);
+    assert!(FADE.moving_properties(&resting).is_empty());
+}

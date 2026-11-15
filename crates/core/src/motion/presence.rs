@@ -127,6 +127,18 @@ impl PresenceMotion {
             PresencePhase::Left => still_style(&self.exit, None),
         }
     }
+
+    /// The properties its transition moves in `state`, as CSS names them:
+    /// the ones its `animate` look sets while it enters, the ones its
+    /// `exit` look sets while it leaves, and none otherwise. A flavour finds
+    /// the element's running transitions by them.
+    pub fn moving_properties(&self, state: &PresenceState) -> Vec<&'static str> {
+        match state.phase {
+            PresencePhase::Entering => properties_of(&self.animate),
+            PresencePhase::Leaving => properties_of(&self.exit),
+            _ => Vec::new(),
+        }
+    }
 }
 
 /// Where an element stands in its presence.
