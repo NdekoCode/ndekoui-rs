@@ -83,3 +83,6 @@ crates = []
 
 [badge-02]
 crates = []
+
+[badge-03]
+crates = ["ndekoui-dioxus"]
