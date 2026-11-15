@@ -2,8 +2,10 @@
 //! carries, and what happens to each press and each key. The `Button` part
 //! of each flavour applies these answers to its element.
 //!
-//! This covers a button on its own. A button inside a composite widget, such
-//! as a toolbar, follows other rules, which come with that widget.
+//! A button on its own follows `button_attributes`, `key_down` and `key_up`.
+//! A button inside a composite widget, such as a toggle in a toggle group or
+//! a tab in a tab list, follows the `composite_` rules: the composite gives
+//! its tab stop, and Space clicks it as soon as it is pressed.
 
 const BUTTON: &str = "button";
 const ENTER: &str = "Enter";
@@ -236,5 +238,150 @@ pub fn key_up(element: ButtonElement, state: ButtonState, event: KeyEvent) -> Ke
     KeyResponse {
         prevent_default: false,
         click: clicks,
+    }
+}
+
+/// The props of a button inside a composite, such as a toggle in a toggle
+/// group or a tab in a tab list, that change how it behaves.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct CompositeButtonState {
+    /// Whether the button ignores the user.
+    pub disabled: bool,
+    /// Base UI's `focusableWhenDisabled`: left out, as a toggle leaves it,
+    /// or given, as a tab gives it `true`. Left out, a disabled item is
+    /// announced as disabled and the `<button>` is disabled too.
+    pub focusable_when_disabled: Option<bool>,
+}
+
+impl CompositeButtonState {
+    /// The state the rules of a button on its own read for presses and for
+    /// the caller's key handlers, which only look at `disabled`.
+    pub fn button_state(self) -> ButtonState {
+        let focusable = self.focusable_when_disabled.unwrap_or(false);
+        ButtonState {
+            disabled: self.disabled,
+            focusable_when_disabled: focusable,
+        }
+    }
+}
+
+/// The attributes Base UI gives a button inside a composite, before the
+/// caller's own. The composite gives its `tabindex`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct CompositeButtonAttributes {
+    /// `type`: `button`, on a `<button>` only.
+    pub button_type: Option<&'static str>,
+    /// `role`: `button`, on any other element.
+    pub role: Option<&'static str>,
+    /// The `disabled` attribute of a `<button>`.
+    pub disabled: bool,
+    /// `aria-disabled`: always on a `<button>` that may keep the focus, and
+    /// on any other element while disabled.
+    pub aria_disabled: Option<bool>,
+    /// `data-disabled`, present while disabled.
+    pub data_disabled: bool,
+}
+
+/// The attributes of a button inside a composite, drawn as `element`.
+pub fn composite_button_attributes(
+    element: ButtonElement,
+    state: CompositeButtonState,
+) -> CompositeButtonAttributes {
+    let is_native = element == ButtonElement::Native;
+    let keeps_focus = state.focusable_when_disabled != Some(false);
+    let is_always_focusable = state.focusable_when_disabled == Some(true);
+
+    CompositeButtonAttributes {
+        button_type: type_of(is_native),
+        role: role_of(is_native),
+        disabled: composite_disabled_attribute_of(is_native, is_always_focusable, state),
+        aria_disabled: composite_aria_disabled_of(is_native, keeps_focus, state),
+        data_disabled: state.disabled,
+    }
+}
+
+/// A `<button>` that does not stay focusable when disabled takes the
+/// `disabled` attribute.
+fn composite_disabled_attribute_of(
+    is_native: bool,
+    is_always_focusable: bool,
+    state: CompositeButtonState,
+) -> bool {
+    let uses_attribute = is_native && !is_always_focusable;
+    uses_attribute && state.disabled
+}
+
+fn composite_aria_disabled_of(
+    is_native: bool,
+    keeps_focus: bool,
+    state: CompositeButtonState,
+) -> Option<bool> {
+    let is_announced_button = is_native && keeps_focus;
+    let is_disabled_other = !is_native && state.disabled;
+    let announces = is_announced_button || is_disabled_other;
+    if announces {
+        return Some(state.disabled);
+    }
+    None
+}
+
+/// What a button inside a composite does with a `keydown`. Space clicks it
+/// at once, as Base UI's composite items do, unless the item's role reads
+/// text as it is typed (`navigates_text`, a menu item or an option) and a
+/// handler prevented the key, as typeahead does. Enter clicks an element
+/// other than a `<button>` or a link; a `<button>` and a link leave Enter to
+/// the browser.
+pub fn composite_key_down(
+    element: ButtonElement,
+    state: CompositeButtonState,
+    event: KeyEvent,
+    navigates_text: bool,
+) -> KeyResponse {
+    if state.disabled {
+        let button_state = state.button_state();
+        return disabled_key_down(button_state, event);
+    }
+    let is_space = event.key == SPACE;
+    let is_own_space = event.on_element && is_space;
+    if is_own_space {
+        return composite_space_down(event, navigates_text);
+    }
+    match element {
+        ButtonElement::Native => KeyResponse::default(),
+        ButtonElement::Link => KeyResponse::default(),
+        ButtonElement::Other => other_key_down(event),
+    }
+}
+
+/// Space on a composite item clicks it, unless typeahead took the key.
+fn composite_space_down(event: KeyEvent, navigates_text: bool) -> KeyResponse {
+    let typeahead_took_key = event.default_prevented && navigates_text;
+    if typeahead_took_key {
+        return KeyResponse::default();
+    }
+    KeyResponse {
+        prevent_default: true,
+        click: true,
+    }
+}
+
+/// What a button inside a composite does with a `keyup`: a `<button>` stops
+/// the click the browser makes when Space is released, since the press
+/// already clicked it.
+pub fn composite_key_up(
+    element: ButtonElement,
+    state: CompositeButtonState,
+    event: KeyEvent,
+) -> KeyResponse {
+    if state.disabled {
+        return KeyResponse::default();
+    }
+    let is_space = event.key == SPACE;
+    let is_native = element == ButtonElement::Native;
+    let is_own_space = event.on_element && is_space;
+    let stops_click = is_own_space && is_native;
+    KeyResponse {
+        prevent_default: stops_click,
+        click: false,
     }
 }

@@ -7,11 +7,14 @@
 pub mod button;
 mod js;
 pub mod checkable;
+pub mod composite;
+pub mod list_index;
 mod merge;
 pub mod motion;
 pub mod number_format;
 mod orientation;
 pub mod transition_status;
+pub mod toggle;
 
 pub use merge::cn;
 pub use orientation::Orientation;
