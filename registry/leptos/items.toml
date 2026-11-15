@@ -274,3 +274,6 @@ crates = ["ndekoui-leptos"]
 
 [avatar-01]
 crates = []
+
+[avatar-02]
+crates = []

@@ -8,6 +8,7 @@ use dioxus::prelude::*;
 
 use super::ComponentPage;
 use crate::components::avatar::avatar_01::Avatar01;
+use crate::components::avatar::avatar_02::Avatar02;
 use crate::components::badge::badge_01::Badge01;
 use crate::components::badge::badge_02::Badge02;
 use crate::components::badge::badge_03::Badge03;
@@ -76,6 +77,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Avatar",
         width: PreviewWidth::Compact,
         demo: avatar_01,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-02",
+        title: "Initials avatar",
+        width: PreviewWidth::Compact,
+        demo: avatar_02,
     },
     ComponentPage {
         category: "badge",
@@ -522,6 +531,12 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
 fn avatar_01() -> Element {
     rsx! {
         Avatar01 {}
+    }
+}
+
+fn avatar_02() -> Element {
+    rsx! {
+        Avatar02 {}
     }
 }
 

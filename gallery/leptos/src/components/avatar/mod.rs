@@ -4,3 +4,5 @@
 
 #[path = "../../../../../registry/leptos/components/avatar/avatar_01.rs"]
 pub mod avatar_01;
+#[path = "../../../../../registry/leptos/components/avatar/avatar_02.rs"]
+pub mod avatar_02;
