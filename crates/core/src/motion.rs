@@ -3,9 +3,11 @@
 //! element or the rows of a keyed list, with the pins that pop leaving rows
 //! out of the flow, the style of a box whose sides follow its content, the
 //! start of an indicator that travels between the choices of a group, the
-//! plan of a word roll, and the slots and digit wheels of a motion number.
+//! plan of a word roll, the slots and digit wheels of a motion number, and
+//! a drag with momentum.
 //! The flavour crates re-export it next to their motion parts.
 
+mod drag;
 mod motion_number;
 mod pop;
 mod presence;
@@ -16,6 +18,11 @@ mod transition;
 mod travel;
 mod word_roll;
 
+pub use drag::{
+    AxisBounds, AxisElastic, BoxSides, DEFAULT_ELASTIC, DRAG_AXES, DRAG_THRESHOLD, DragAxis,
+    DragBounds, DragDirection, DragElastic, DragRelease, Inertia, InertiaOptions, PanHistory,
+    PanInfo, PanSample, RELEASE_FRAME, Release, along, constrain, is_drag, release_path,
+};
 pub use motion_number::{
     CELL_COUNT, DigitWheel, NumberSlot, NumberSlotContent, NumberTrend, NumberTrendState,
     WheelMove, is_drawn, number_slots, number_structure, strip_text, translate_of_cell,
