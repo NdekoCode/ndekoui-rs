@@ -2,6 +2,8 @@
 //! the primitives of the registry in their groups, and each has a page of its
 //! own at `/view/kit/<name>`, as on ndekoui's site. So does each example of a
 //! docs page whose motion item is ported, at `/view/docs/<slug>/<example>`.
+//! With the `worst-case` feature, the motion items also show worst-case data
+//! at `/view/worst-case/<item>`.
 
 mod components;
 mod docs;
@@ -9,6 +11,8 @@ mod item_presentation;
 mod kit;
 mod registry;
 mod site;
+#[cfg(feature = "worst-case")]
+mod worst_case;
 
 use dioxus::prelude::*;
 // Completes the browser APIs dioxus-web asks for (see `Cargo.toml`).
@@ -82,6 +86,10 @@ fn page_at(path: &str) -> Element {
     }
     if let Some((item, entry)) = docs_item_at(path) {
         return docs_view_page(item, entry);
+    }
+    #[cfg(feature = "worst-case")]
+    if let Some(page) = worst_case::worst_case_page_at(path) {
+        return page;
     }
     rsx! {
         NotFound {}
