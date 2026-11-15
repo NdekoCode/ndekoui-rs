@@ -245,3 +245,14 @@ crates = ["ndekoui-dioxus"]
 
 [copy-button]
 crates = ["ndekoui-dioxus"]
+
+# The seeded hash, whose math ships in ndekoui-dioxus.
+[seeded]
+crates = ["ndekoui-dioxus"]
+
+# The mesh picture, whose math ships in ndekoui-dioxus.
+[mesh]
+crates = ["ndekoui-dioxus"]
+
+[avatar]
+crates = ["ndekoui-dioxus"]

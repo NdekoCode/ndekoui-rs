@@ -25,6 +25,7 @@ web-sys = { workspace = true, features = [
     "Event",
     "EventTarget",
     "HtmlElement",
+    "HtmlImageElement",
     "HtmlInputElement",
     "IntersectionObserver",
     "IntersectionObserverEntry",

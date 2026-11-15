@@ -3,6 +3,8 @@
 
 #[path = "../../../../../registry/leptos/ui/animated_size.rs"]
 pub mod animated_size;
+#[path = "../../../../../registry/leptos/ui/avatar.rs"]
+pub mod avatar;
 #[path = "../../../../../registry/leptos/ui/badge.rs"]
 pub mod badge;
 #[path = "../../../../../registry/leptos/ui/button.rs"]

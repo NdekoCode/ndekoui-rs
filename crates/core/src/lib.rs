@@ -4,6 +4,7 @@
 //! positioning, motion math, number formatting and class merging kept here,
 //! so both flavours behave the same.
 
+pub mod avatar;
 pub mod button;
 pub mod checkable;
 pub mod composite;
@@ -11,12 +12,14 @@ pub mod dismiss;
 mod js;
 pub mod list_index;
 mod merge;
+pub mod mesh;
 pub mod motion;
 pub mod number_format;
 mod orientation;
 pub mod popup;
 pub mod position;
 pub mod scroll_lock;
+pub mod seeded;
 pub mod tabbable;
 pub mod toggle;
 pub mod transition_status;

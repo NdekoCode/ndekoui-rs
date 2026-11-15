@@ -5,6 +5,7 @@
 //! catalogue page once the registry has one of its primitives.
 
 mod actions_demos;
+mod avatar_demo;
 mod chat_motion_demo;
 mod copy_button_demo;
 mod data_display_demos;
@@ -265,7 +266,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "avatar",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: avatar_demo::render,
             },
             KitUnit {
                 name: "mesh-tile",

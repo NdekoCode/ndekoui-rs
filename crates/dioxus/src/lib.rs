@@ -1,6 +1,7 @@
 //! The Dioxus side of ndekoui-rs: what the items copied into a project
 //! import, such as the icons, `cn`, the motion module and the number format.
 
+pub mod avatar;
 pub mod button;
 pub mod clipboard;
 pub mod icons;
@@ -15,4 +16,6 @@ pub use id::use_id;
 pub use motion::use_prefers_reduced_motion;
 pub use ndekoui_core::Orientation;
 pub use ndekoui_core::cn;
+pub use ndekoui_core::mesh;
 pub use ndekoui_core::number_format;
+pub use ndekoui_core::seeded;
