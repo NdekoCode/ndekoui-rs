@@ -11,6 +11,7 @@
 //! }
 //! ```
 
+use leptos::context::Provider;
 use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
@@ -209,10 +210,10 @@ pub fn Toggle(
         take_tab_stop(item);
     };
 
-    provide_context(ToggleState {
+    let toggle_state = ToggleState {
         pressed: is_pressed,
         disabled: is_disabled,
-    });
+    };
 
     view! {
         <button
@@ -232,7 +233,8 @@ pub fn Toggle(
             on:keyup=key_up_handler
             on:focus=focus_handler
         >
-            {children()}
+            // The toggle's children read it, and nothing beside the toggle.
+            <Provider value=toggle_state>{children()}</Provider>
         </button>
     }
 }
