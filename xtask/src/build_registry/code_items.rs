@@ -24,30 +24,41 @@ const CRATES_KEY: &str = "crates";
 const FILES_KEY: &str = "files";
 /// The places of the kinds of files the items have so far. The other kinds
 /// get theirs with their first items.
-static PLACES: [Place; 4] = [
+static PLACES: [Place; 5] = [
     Place {
         file_type: "registry:ui",
         upstream_folder: "registry/ndeko/ui/",
         folder: "ui",
         target_folder: "src/components/ui",
+        by_category: false,
     },
     Place {
         file_type: "registry:lib",
         upstream_folder: "registry/ndeko/lib/",
         folder: "lib",
         target_folder: "src/components/lib",
+        by_category: false,
     },
     Place {
         file_type: "registry:hook",
         upstream_folder: "registry/ndeko/hooks/",
         folder: "hooks",
         target_folder: "src/components/hooks",
+        by_category: false,
     },
     Place {
         file_type: "registry:component",
         upstream_folder: "components/core/",
         folder: "core",
         target_folder: "src/components/core",
+        by_category: false,
+    },
+    Place {
+        file_type: "registry:component",
+        upstream_folder: "registry/ndeko/components/",
+        folder: "components",
+        target_folder: "src/components",
+        by_category: true,
     },
 ];
 const GAP: &str = "gap";
@@ -75,6 +86,9 @@ struct Place {
     upstream_folder: &'static str,
     folder: &'static str,
     target_folder: &'static str,
+    /// True when ndekoui keeps each file in a folder of its category, which
+    /// the file keeps here and in a project: `button/button-01.tsx`.
+    by_category: bool,
 }
 
 /// An entry of a flavour's `items.toml`.
@@ -382,9 +396,12 @@ fn files(
 /// is `registry/<flavour>/lib/recipes.rs`, installed at
 /// `src/components/lib/recipes.rs`, `registry/ndeko/hooks/use-timeouts.ts`
 /// is `registry/<flavour>/hooks/use_timeouts.rs`, installed at
-/// `src/components/hooks/use_timeouts.rs`, and `components/core/word-roll.tsx` is
+/// `src/components/hooks/use_timeouts.rs`, `components/core/word-roll.tsx` is
 /// `registry/<flavour>/core/word_roll.rs`, installed at
-/// `src/components/core/word_roll.rs`.
+/// `src/components/core/word_roll.rs`, and
+/// `registry/ndeko/components/button/button-01.tsx` is
+/// `registry/<flavour>/components/button/button_01.rs`, installed at
+/// `src/components/button/button_01.rs`.
 fn mirrored_file(
     workspace: &Path,
     flavour: Flavour,
@@ -420,14 +437,15 @@ fn mirrored_file(
 }
 
 /// The place of one of ndekoui's files, by its kind and its folder, and its
-/// module name: its file name in snake_case.
+/// module name: its file name in snake_case, after its category's in a
+/// place kept by category.
 fn place_of(upstream_path: &str, file_type: &str) -> Result<(&'static Place, String), String> {
     let place = PLACES
         .iter()
         .find(|place| holds(place, upstream_path, file_type));
     let file_name = place.and_then(|place| upstream_path.strip_prefix(place.upstream_folder));
-    let stem = file_name.and_then(script_stem);
-    let module = stem.and_then(module_name);
+    let placed_file = place.zip(file_name);
+    let module = placed_file.and_then(|(place, file_name)| module_path(place, file_name));
     match (place, module) {
         (Some(place), Some(module)) => Ok((place, module)),
         _ => {
@@ -458,6 +476,21 @@ fn placed_kinds() -> String {
         kinds.push(kind);
     }
     kinds.join(" and ")
+}
+
+/// The module of a file under its place: `alert_dialog` for
+/// `alert-dialog.tsx`, or `button/button_01` for `button/button-01.tsx` in
+/// a place kept by category.
+fn module_path(place: &Place, file_name: &str) -> Option<String> {
+    if !place.by_category {
+        let stem = script_stem(file_name)?;
+        return module_name(stem);
+    }
+    let (category, file_name) = file_name.split_once('/')?;
+    let category_module = module_name(category)?;
+    let stem = script_stem(file_name)?;
+    let file_module = module_name(stem)?;
+    Some(format!("{category_module}/{file_module}"))
 }
 
 /// `button` for `button.tsx` or `button.ts`.
