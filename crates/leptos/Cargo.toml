@@ -26,6 +26,9 @@ web-sys = { workspace = true, features = [
     "EventTarget",
     "HtmlElement",
     "HtmlInputElement",
+    "IntersectionObserver",
+    "IntersectionObserverEntry",
+    "IntersectionObserverInit",
     "KeyboardEvent",
     "MediaQueryList",
     "MessageChannel",
@@ -39,6 +42,7 @@ web-sys = { workspace = true, features = [
     "ResizeObserverEntry",
     "ResizeObserverSize",
     "ShadowRoot",
+    "VisualViewport",
     "Window",
 ] }
 
