@@ -1,6 +1,8 @@
 //! The libs the items share, read from the registry itself, at the place
 //! where `cargo ndekoui add` writes them in a project.
 
+#[path = "../../../../../registry/leptos/lib/mesh.rs"]
+pub mod mesh;
 #[path = "../../../../../registry/leptos/lib/recipes.rs"]
 pub mod recipes;
 #[path = "../../../../../registry/leptos/lib/words.rs"]
