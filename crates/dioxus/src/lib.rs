@@ -7,6 +7,7 @@ pub mod icons;
 mod id;
 pub mod input;
 pub mod motion;
+pub mod position;
 pub mod separator;
 pub mod time;
 pub mod toggle;
