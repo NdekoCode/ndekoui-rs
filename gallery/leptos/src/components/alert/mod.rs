@@ -12,3 +12,5 @@ pub mod alert_03;
 pub mod alert_04;
 #[path = "../../../../../registry/leptos/components/alert/alert_05.rs"]
 pub mod alert_05;
+#[path = "../../../../../registry/leptos/components/alert/alert_06.rs"]
+pub mod alert_06;
