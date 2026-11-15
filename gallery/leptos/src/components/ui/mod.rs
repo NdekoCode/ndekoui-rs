@@ -21,6 +21,8 @@ pub mod copy_button;
 pub mod input;
 #[path = "../../../../../registry/leptos/ui/kbd.rs"]
 pub mod kbd;
+#[path = "../../../../../registry/leptos/ui/mesh_tile.rs"]
+pub mod mesh_tile;
 #[path = "../../../../../registry/leptos/ui/separator.rs"]
 pub mod separator;
 #[path = "../../../../../registry/leptos/ui/skeleton.rs"]

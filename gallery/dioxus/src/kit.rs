@@ -15,6 +15,7 @@ mod kit_group;
 mod kit_item;
 mod layout_demos;
 mod layout_live;
+mod mesh_tile_demo;
 pub mod page;
 mod tree_demo;
 
@@ -286,7 +287,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "mesh-tile",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: mesh_tile_demo::render,
             },
             KitUnit {
                 name: "company-mark",

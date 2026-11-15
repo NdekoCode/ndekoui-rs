@@ -265,3 +265,6 @@ crates = ["ndekoui-leptos"]
 
 [tree]
 crates = ["ndekoui-leptos"]
+
+[mesh-tile]
+crates = ["ndekoui-leptos"]
