@@ -40,3 +40,6 @@ crates = ["ndekoui-dioxus"]
 # The class recipes the parts share, with no crate of its own.
 [recipes]
 crates = []
+
+[input]
+crates = ["ndekoui-dioxus"]

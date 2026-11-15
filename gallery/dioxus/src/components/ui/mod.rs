@@ -5,3 +5,5 @@
 pub mod animated_size;
 #[path = "../../../../../registry/dioxus/ui/button.rs"]
 pub mod button;
+#[path = "../../../../../registry/dioxus/ui/input.rs"]
+pub mod input;

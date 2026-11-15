@@ -5,3 +5,5 @@
 pub mod animated_size;
 #[path = "../../../../../registry/leptos/ui/button.rs"]
 pub mod button;
+#[path = "../../../../../registry/leptos/ui/input.rs"]
+pub mod input;

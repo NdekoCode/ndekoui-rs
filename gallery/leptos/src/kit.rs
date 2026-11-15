@@ -5,6 +5,7 @@
 //! its first ported primitive.
 
 mod actions_demos;
+mod forms_demos;
 mod kit_group;
 mod kit_item;
 mod layout_live;
@@ -13,6 +14,7 @@ pub mod page;
 use leptos::prelude::*;
 
 use self::actions_demos::ButtonDemo;
+use self::forms_demos::InputDemo;
 use self::layout_live::AnimatedSizeDemo;
 
 /// Where a primitive's own page lives, as `kitFullPagePathOf` gives it.
@@ -61,6 +63,16 @@ const KIT_GROUPS: &[KitGroup] = &[
         }],
     },
     KitGroup {
+        id: "forms",
+        title: "Forms",
+        description: "Every way to type, pick and toggle a value, down to a date.",
+        units: &[KitUnit {
+            name: "input",
+            width: PreviewWidth::Compact,
+            demo: input_demo,
+        }],
+    },
+    KitGroup {
         id: "layout",
         title: "Layout",
         description: "Surfaces, lines and panels that hold the rest.",
@@ -74,6 +86,10 @@ const KIT_GROUPS: &[KitGroup] = &[
 
 fn button_demo() -> AnyView {
     view! { <ButtonDemo /> }.into_any()
+}
+
+fn input_demo() -> AnyView {
+    view! { <InputDemo /> }.into_any()
 }
 
 fn animated_size_demo() -> AnyView {
