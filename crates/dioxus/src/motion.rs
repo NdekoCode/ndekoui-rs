@@ -4,10 +4,11 @@
 //! `Presence` part, which plays a presence on an element or on the rows of a
 //! keyed list, popped out of the flow or not, the measure of an element's
 //! size as it changes, the indicator that travels between the choices of a
-//! group, the slide of children to their new places and the digit wheel of
-//! a motion number, and the reduced motion preference, as ndekoui's
-//! `usePrefersReducedMotion` gives it.
+//! group, the slide of children to their new places, the digit wheel of a
+//! motion number, drag with momentum, and the reduced motion preference, as
+//! ndekoui's `usePrefersReducedMotion` gives it.
 
+mod drag;
 mod pop;
 mod presence;
 mod presence_list;
@@ -19,11 +20,13 @@ mod wheel;
 use dioxus::core::spawn_forever;
 use dioxus::prelude::*;
 
+pub use drag::{Drag, DragArea, DragLimits, DragOptions, use_drag, use_drag_area};
 pub use ndekoui_core::motion::{
-    CssTiming, CubicBezier, Length, MeasuredSize, NumberSlot, NumberSlotContent, NumberTrend,
-    NumberTrendState, PresenceMode, PresenceMotion, RollTiming, SizeAxis, SlotPlan, Spring,
-    SpringOptions, SpringSample, Target, Transition, WordRollDirection, WordRollState, is_drawn,
-    node_key, number_slots, number_structure, size_style, strip_text, word_key, words_of_text,
+    BoxSides, CssTiming, CubicBezier, DragDirection, DragElastic, Length, MeasuredSize, NumberSlot,
+    NumberSlotContent, NumberTrend, NumberTrendState, PanInfo, Point, PresenceMode, PresenceMotion,
+    RollTiming, SizeAxis, SlotPlan, Spring, SpringOptions, SpringSample, Target, Transition,
+    WordRollDirection, WordRollState, is_drawn, node_key, number_slots, number_structure,
+    size_style, strip_text, word_key, words_of_text,
 };
 pub use presence::{Presence, PresenceRow, use_presence, use_row_presence};
 pub use presence_list::{

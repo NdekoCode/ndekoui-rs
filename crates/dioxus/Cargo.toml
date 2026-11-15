@@ -12,6 +12,7 @@ publish.workspace = true
 [dependencies]
 dioxus.workspace = true
 ndekoui-core.workspace = true
+serde.workspace = true
 
 [lints]
 workspace = true
