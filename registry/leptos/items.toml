@@ -245,3 +245,7 @@ crates = ["ndekoui-leptos"]
 
 [copy-button]
 crates = ["ndekoui-leptos"]
+
+# The seeded hash, whose math ships in ndekoui-leptos.
+[seeded]
+crates = ["ndekoui-leptos"]
