@@ -14,13 +14,13 @@ use ndekoui_core::button::{
     ButtonElement, ButtonState, KeyEvent, KeyResponse, PressEvent, PressResponse,
     button_attributes, calls_key_handlers, key_down, key_up, press,
 };
-use web_sys::{EventTarget, HtmlElement, KeyboardEvent, PointerEvent, PointerEventInit};
+use web_sys::{EventTarget, HtmlElement, KeyboardEvent};
 
-const CLICK: &str = "click";
+use crate::click::{Modifiers, click_with_modifiers};
+
 const TRUE: &str = "true";
 const FALSE: &str = "false";
 const PRESENT: &str = "";
-const NO_POINTER: &str = "";
 
 type KeyRule = fn(ButtonElement, ButtonState, KeyEvent) -> KeyResponse;
 
@@ -273,7 +273,8 @@ fn handle_key(
     let Some(page_element) = reading.page_element else {
         return;
     };
-    click_with_modifiers(page_element, event);
+    let modifiers = Modifiers::of_key(event);
+    click_with_modifiers(page_element, modifiers);
 }
 
 fn run_key_handler(
@@ -302,23 +303,4 @@ fn starts_on(event: &KeyboardEvent, page_element: Option<&HtmlElement>) -> bool 
     };
     let element_target: &EventTarget = page_element.as_ref();
     target == *element_target
-}
-
-/// Clicks the element with the modifier keys of the key event, as Base UI
-/// does: a click a keyboard makes has no pointer type and a `detail` of 0.
-fn click_with_modifiers(page_element: &HtmlElement, source: &KeyboardEvent) {
-    let init = PointerEventInit::new();
-    init.set_bubbles(true);
-    init.set_cancelable(true);
-    init.set_composed(true);
-    init.set_detail(0);
-    init.set_pointer_type(NO_POINTER);
-    init.set_shift_key(source.shift_key());
-    init.set_ctrl_key(source.ctrl_key());
-    init.set_alt_key(source.alt_key());
-    init.set_meta_key(source.meta_key());
-    let Ok(click) = PointerEvent::new_with_event_init_dict(CLICK, &init) else {
-        return;
-    };
-    let _ = page_element.dispatch_event(&click);
 }
