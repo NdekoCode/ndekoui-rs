@@ -1,10 +1,9 @@
 //! A button that copies a text and says so, as `app/_site/copy-button.tsx`
-//! draws it: for a moment, the copy icon gives way to a check. The page's
-//! clipboard is reached with `document::eval`, so the button works the same
-//! where Dioxus runs Rust outside the webview.
+//! draws it: for a moment, the copy icon gives way to a check.
 
 use dioxus::core::Task;
 use dioxus::prelude::*;
+use ndekoui_dioxus::clipboard::write_text;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::{CheckIcon, CopyIcon};
 use ndekoui_dioxus::time::wait_ms;
@@ -21,20 +20,6 @@ const ICON_HIDDEN: &str = "opacity-0 motion-safe:scale-60 motion-safe:blur-[2px]
 
 const ICON_SHOWN: &str = "opacity-100";
 
-/// Writes the text it receives to the clipboard, and sends whether the
-/// browser accepted.
-const WRITE_TO_CLIPBOARD: &str = r#"
-const text = await dioxus.recv();
-let hasWritten = false;
-try {
-  await navigator.clipboard.writeText(text);
-  hasWritten = true;
-} catch {
-  hasWritten = false;
-}
-dioxus.send(hasWritten);
-"#;
-
 fn icon_class_of(is_shown: bool) -> String {
     let mut state = ICON_HIDDEN;
     if is_shown {
@@ -50,17 +35,6 @@ fn announcement_of(has_copied: bool) -> &'static str {
     ""
 }
 
-/// Writes `text` to the clipboard, and says whether the browser accepted.
-async fn write_to_clipboard(text: String) -> bool {
-    let mut clipboard = document::eval(WRITE_TO_CLIPBOARD);
-    let sent = clipboard.send(text);
-    if sent.is_err() {
-        return false;
-    }
-    let written = clipboard.recv::<bool>().await;
-    written.unwrap_or(false)
-}
-
 #[component]
 pub fn CopyButton(
     /// The text the button copies.
@@ -73,7 +47,7 @@ pub fn CopyButton(
     let copy = move |_| {
         let text = value.clone();
         spawn(async move {
-            let has_written = write_to_clipboard(text).await;
+            let has_written = write_text(text).await;
             if !has_written {
                 return;
             }
