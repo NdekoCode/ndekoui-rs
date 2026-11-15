@@ -68,3 +68,7 @@ crates = ["ndekoui-leptos"]
 
 [kbd]
 crates = ["ndekoui-leptos"]
+
+# Words that arrive one after the other, with no crate of their own.
+[streamed-text]
+crates = []

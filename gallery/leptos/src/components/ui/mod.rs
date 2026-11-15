@@ -19,5 +19,7 @@ pub mod kbd;
 pub mod separator;
 #[path = "../../../../../registry/leptos/ui/skeleton.rs"]
 pub mod skeleton;
+#[path = "../../../../../registry/leptos/ui/streamed_text.rs"]
+pub mod streamed_text;
 #[path = "../../../../../registry/leptos/ui/textarea.rs"]
 pub mod textarea;
