@@ -3,3 +3,5 @@
 
 #[path = "../../../../../registry/dioxus/lib/recipes.rs"]
 pub mod recipes;
+#[path = "../../../../../registry/dioxus/lib/words.rs"]
+pub mod words;

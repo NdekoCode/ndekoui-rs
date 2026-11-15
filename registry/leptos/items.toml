@@ -41,6 +41,10 @@ crates = ["ndekoui-leptos"]
 [recipes]
 crates = []
 
+# Counted nouns and the words of a phrase, with no crate of its own.
+[words]
+crates = []
+
 [input]
 crates = ["ndekoui-leptos"]
 
@@ -64,3 +68,7 @@ crates = ["ndekoui-leptos"]
 
 [kbd]
 crates = ["ndekoui-leptos"]
+
+# Words that arrive one after the other, with no crate of their own.
+[streamed-text]
+crates = []

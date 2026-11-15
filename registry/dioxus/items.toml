@@ -41,6 +41,10 @@ crates = ["ndekoui-dioxus"]
 [recipes]
 crates = []
 
+# Counted nouns and the words of a phrase, with no crate of its own.
+[words]
+crates = []
+
 [input]
 crates = ["ndekoui-dioxus"]
 
@@ -64,3 +68,7 @@ crates = ["ndekoui-dioxus"]
 
 [kbd]
 crates = ["ndekoui-dioxus"]
+
+# Words that arrive one after the other, with no crate of their own.
+[streamed-text]
+crates = []

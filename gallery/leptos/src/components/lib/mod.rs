@@ -3,3 +3,5 @@
 
 #[path = "../../../../../registry/leptos/lib/recipes.rs"]
 pub mod recipes;
+#[path = "../../../../../registry/leptos/lib/words.rs"]
+pub mod words;
