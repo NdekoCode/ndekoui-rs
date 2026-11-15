@@ -35,5 +35,7 @@ pub mod status_orb;
 pub mod streamed_text;
 #[path = "../../../../../registry/leptos/ui/textarea.rs"]
 pub mod textarea;
+#[path = "../../../../../registry/leptos/ui/toggle.rs"]
+pub mod toggle;
 #[path = "../../../../../registry/leptos/ui/tree.rs"]
 pub mod tree;

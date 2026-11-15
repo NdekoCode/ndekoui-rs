@@ -77,6 +77,9 @@ crates = ["ndekoui-dioxus"]
 [streamed-text]
 crates = ["ndekoui-dioxus"]
 
+[toggle]
+crates = ["ndekoui-dioxus"]
+
 [badge-01]
 crates = []
 
