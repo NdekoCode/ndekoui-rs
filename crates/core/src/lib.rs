@@ -11,6 +11,7 @@ pub mod dismiss;
 mod js;
 pub mod list_index;
 mod merge;
+pub mod mesh;
 pub mod motion;
 pub mod number_format;
 mod orientation;
