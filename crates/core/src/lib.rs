@@ -12,6 +12,7 @@ pub mod dismiss;
 mod js;
 pub mod json;
 pub mod list_index;
+pub mod list_navigation;
 mod merge;
 pub mod mesh;
 pub mod motion;
@@ -26,6 +27,7 @@ pub mod text_stream;
 pub mod toggle;
 pub mod transition_status;
 pub mod tree;
+pub mod typeahead;
 
 pub use merge::cn;
 pub use orientation::Orientation;

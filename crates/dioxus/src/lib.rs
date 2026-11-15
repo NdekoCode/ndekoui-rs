@@ -6,6 +6,7 @@ pub mod avatar;
 pub mod button;
 mod click;
 pub mod clipboard;
+pub mod composite;
 pub mod icons;
 mod id;
 pub mod input;
@@ -14,6 +15,7 @@ pub mod position;
 pub mod separator;
 pub mod time;
 pub mod toggle;
+pub mod toggle_group;
 pub mod tree;
 
 pub use id::use_id;
