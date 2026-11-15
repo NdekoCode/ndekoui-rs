@@ -5,8 +5,9 @@
 //! keyed list, popped out of the flow or not, the measure of an element's
 //! size as it changes, the indicator that travels between the choices of a
 //! group, the slide of children to their new places, the digit wheel of a
-//! motion number, drag with momentum, and the reduced motion preference, as
-//! ndekoui's `usePrefersReducedMotion` gives it.
+//! motion number, drag with momentum, Base UI's transition status, and the
+//! reduced motion preference, as ndekoui's `usePrefersReducedMotion` gives
+//! it.
 
 mod drag;
 mod pop;
@@ -14,6 +15,7 @@ mod presence;
 mod presence_list;
 mod size;
 mod slide;
+mod transition_status;
 mod travel;
 mod wheel;
 
@@ -28,12 +30,14 @@ pub use ndekoui_core::motion::{
     WordRollDirection, WordRollState, is_drawn, node_key, number_slots, number_structure,
     size_style, strip_text, word_key, words_of_text,
 };
+pub use ndekoui_core::transition_status::{TransitionState, TransitionStatus};
 pub use presence::{Presence, PresenceRow, use_presence, use_row_presence};
 pub use presence_list::{
     PresenceItem, PresenceList, use_entering_presence_list, use_presence_list, use_swap,
 };
 pub use size::{MeasuredElement, use_measured_size};
 pub use slide::{LayoutSlide, use_layout_slide};
+pub use transition_status::{TransitionPresence, use_transition_status};
 pub use travel::{Travel, TravelGroup, use_travel, use_travel_group};
 pub use wheel::{DigitStrip, use_digit_wheel};
 
