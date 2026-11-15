@@ -31,6 +31,7 @@
     "animated_size",
     "tree",
     "chat_motion",
+    "chat_response_stream",
     "copy_button",
     "streamed_text",
     "motion_word_roll",

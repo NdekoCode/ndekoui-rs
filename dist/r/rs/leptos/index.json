@@ -765,6 +765,35 @@
       ]
     },
     {
+      "name": "chat-response-stream",
+      "type": "registry:ui",
+      "title": "Chat Response Stream",
+      "description": "A reply revealed word by word or character by character, from a fixed text or an async stream.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chat_response_stream.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_response_stream.rs",
+          "sha256": "e4af47df609d79c586af2ddcf7eab057f742a232fa686b58990f13fe2b193529"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
       "name": "copy-button",
       "type": "registry:ui",
       "title": "Copy Button",

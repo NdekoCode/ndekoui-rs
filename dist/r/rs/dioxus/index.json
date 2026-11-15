@@ -765,6 +765,35 @@
       ]
     },
     {
+      "name": "chat-response-stream",
+      "type": "registry:ui",
+      "title": "Chat Response Stream",
+      "description": "A reply revealed word by word or character by character, from a fixed text or an async stream.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chat_response_stream.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_response_stream.rs",
+          "sha256": "993d5a0fc3cf25ee224d6887838a70e9d72a7433111cc1347ef280f4200241e0"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
       "name": "copy-button",
       "type": "registry:ui",
       "title": "Copy Button",
@@ -802,7 +831,13 @@
       "type": "registry:ui",
       "title": "Streamed Text",
       "description": "Text that arrives word by word with a soft fade: a word that waits keeps its place without ink, so nothing under the paragraph moves, and only the text re-renders.",
-      "dependencies": [],
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
       "registryDependencies": [
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
@@ -813,7 +848,7 @@
           "path": "registry/dioxus/ui/streamed_text.rs",
           "type": "registry:ui",
           "target": "src/components/ui/streamed_text.rs",
-          "sha256": "a8809134620fff792e7edf29c17d8c24fff9839ced52406003ba8ef999ccbf71"
+          "sha256": "a5bed889ea330d063d45b003b441d7bcb9b8addb7ec407c7b226daa8a0610b46"
         }
       ],
       "categories": [
