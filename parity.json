@@ -189,8 +189,8 @@
     },
     "animated-size": {
       "commit": "02233b0837bbd6100a310493509a83baa682134b",
-      "leptos": "todo",
-      "dioxus": "todo",
+      "leptos": "done",
+      "dioxus": "done",
       "checks": {
         "lint": { "result": "passed", "date": "2026-11-20" },
         "same as ndekoui": { "result": "passed", "date": "2026-11-19" },
@@ -201,13 +201,13 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "n/a", "date": "2026-11-19" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-19" }
+        "worst case": { "result": "passed", "date": "2026-11-20" }
       }
     },
     "motion-number": {
       "commit": "02233b0837bbd6100a310493509a83baa682134b",
-      "leptos": "todo",
-      "dioxus": "todo",
+      "leptos": "done",
+      "dioxus": "done",
       "checks": {
         "lint": { "result": "passed", "date": "2026-11-20" },
         "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
@@ -218,13 +218,13 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "n/a", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "passed", "date": "2026-11-20" }
       }
     },
     "motion-word-roll": {
       "commit": "02233b0837bbd6100a310493509a83baa682134b",
-      "leptos": "todo",
-      "dioxus": "todo",
+      "leptos": "done",
+      "dioxus": "done",
       "checks": {
         "lint": { "result": "passed", "date": "2026-11-20" },
         "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
@@ -235,7 +235,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "n/a", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "passed", "date": "2026-11-20" }
       }
     }
   }
