@@ -7,6 +7,7 @@
 use leptos::prelude::*;
 
 use super::ComponentPage;
+use crate::components::avatar::avatar_01::Avatar01;
 use crate::components::badge::badge_01::Badge01;
 use crate::components::badge::badge_02::Badge02;
 use crate::components::badge::badge_03::Badge03;
@@ -68,6 +69,14 @@ use crate::kit::PreviewWidth;
 /// line of its own.
 #[rustfmt::skip]
 pub const COMPONENT_PAGES: &[ComponentPage] = &[
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-01",
+        title: "Avatar",
+        width: PreviewWidth::Compact,
+        demo: avatar_01,
+    },
     ComponentPage {
         category: "badge",
         category_name: "Badge",
@@ -509,6 +518,10 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: textarea_15,
     },
 ];
+
+fn avatar_01() -> AnyView {
+    view! { <Avatar01 /> }.into_any()
+}
 
 fn badge_01() -> AnyView {
     view! { <Badge01 /> }.into_any()
