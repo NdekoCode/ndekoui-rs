@@ -85,6 +85,7 @@ use crate::components::button::button_55::Button55;
 use crate::components::button::button_56::Button56;
 use crate::components::button::button_57::Button57;
 use crate::components::button::button_62::Button62;
+use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::textarea::textarea_14::Textarea14;
 use crate::components::textarea::textarea_15::Textarea15;
 use crate::kit::PreviewWidth;
@@ -718,6 +719,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: button_62,
     },
     ComponentPage {
+        category: "navbar",
+        category_name: "Navbar",
+        name: "navbar-19",
+        title: "Document navbar",
+        width: PreviewWidth::Full,
+        demo: navbar_19,
+    },
+    ComponentPage {
         category: "textarea",
         category_name: "Textarea",
         name: "textarea-14",
@@ -1045,6 +1054,10 @@ fn button_57() -> AnyView {
 
 fn button_62() -> AnyView {
     view! { <Button62 /> }.into_any()
+}
+
+fn navbar_19() -> AnyView {
+    view! { <Navbar19 /> }.into_any()
 }
 
 fn textarea_14() -> AnyView {

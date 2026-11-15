@@ -8,5 +8,6 @@ pub mod button;
 pub mod core;
 pub mod hooks;
 pub mod lib;
+pub mod navbar;
 pub mod textarea;
 pub mod ui;

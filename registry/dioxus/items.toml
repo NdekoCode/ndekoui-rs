@@ -345,3 +345,6 @@ crates = []
 
 [button-18]
 crates = ["ndekoui-dioxus"]
+
+[navbar-19]
+crates = ["ndekoui-dioxus"]
