@@ -23,6 +23,7 @@ use crate::components::avatar::avatar_13::Avatar13;
 use crate::components::avatar::avatar_14::Avatar14;
 use crate::components::avatar::avatar_15::Avatar15;
 use crate::components::avatar::avatar_16::Avatar16;
+use crate::components::avatar::avatar_17::Avatar17;
 use crate::components::badge::badge_01::Badge01;
 use crate::components::badge::badge_02::Badge02;
 use crate::components::badge::badge_03::Badge03;
@@ -211,6 +212,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "40px avatar stack",
         width: PreviewWidth::Compact,
         demo: avatar_16,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-17",
+        title: "48px avatar stack",
+        width: PreviewWidth::Compact,
+        demo: avatar_17,
     },
     ComponentPage {
         category: "badge",
@@ -716,6 +725,10 @@ fn avatar_15() -> AnyView {
 
 fn avatar_16() -> AnyView {
     view! { <Avatar16 /> }.into_any()
+}
+
+fn avatar_17() -> AnyView {
+    view! { <Avatar17 /> }.into_any()
 }
 
 fn badge_01() -> AnyView {
