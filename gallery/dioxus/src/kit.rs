@@ -18,8 +18,8 @@ mod layout_demos;
 mod layout_live;
 mod mesh_tile_demo;
 pub mod page;
-mod tree_demo;
 mod status_orb_demo;
+mod tree_demo;
 
 use dioxus::prelude::*;
 
