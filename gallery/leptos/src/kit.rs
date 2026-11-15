@@ -17,7 +17,7 @@ pub mod page;
 use leptos::prelude::*;
 
 use self::actions_demos::ButtonDemo;
-use self::data_display_demos::{BadgeDemo, ChipDemo};
+use self::data_display_demos::{BadgeDemo, ChipDemo, KbdDemo};
 use self::feedback_demos::SkeletonDemo;
 use self::forms_demos::{InputDemo, TextareaDemo};
 use self::layout_demos::{CardDemo, SeparatorDemo};
@@ -100,6 +100,11 @@ const KIT_GROUPS: &[KitGroup] = &[
                 width: PreviewWidth::Compact,
                 demo: chip_demo,
             },
+            KitUnit {
+                name: "kbd",
+                width: PreviewWidth::Compact,
+                demo: kbd_demo,
+            },
         ],
     },
     KitGroup {
@@ -154,6 +159,10 @@ fn badge_demo() -> AnyView {
 
 fn chip_demo() -> AnyView {
     view! { <ChipDemo /> }.into_any()
+}
+
+fn kbd_demo() -> AnyView {
+    view! { <KbdDemo /> }.into_any()
 }
 
 fn skeleton_demo() -> AnyView {

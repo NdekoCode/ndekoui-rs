@@ -13,6 +13,8 @@ pub mod card;
 pub mod chip;
 #[path = "../../../../../registry/leptos/ui/input.rs"]
 pub mod input;
+#[path = "../../../../../registry/leptos/ui/kbd.rs"]
+pub mod kbd;
 #[path = "../../../../../registry/leptos/ui/separator.rs"]
 pub mod separator;
 #[path = "../../../../../registry/leptos/ui/skeleton.rs"]

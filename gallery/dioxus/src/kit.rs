@@ -17,7 +17,7 @@ pub mod page;
 use dioxus::prelude::*;
 
 use self::actions_demos::ButtonDemo;
-use self::data_display_demos::{BadgeDemo, ChipDemo};
+use self::data_display_demos::{BadgeDemo, ChipDemo, KbdDemo};
 use self::feedback_demos::SkeletonDemo;
 use self::forms_demos::{InputDemo, TextareaDemo};
 use self::layout_demos::{CardDemo, SeparatorDemo};
@@ -115,6 +115,11 @@ const KIT_GROUPS: &[KitGroup] = &[
                 width: PreviewWidth::Compact,
                 demo: chip_demo,
             },
+            KitUnit {
+                name: "kbd",
+                width: PreviewWidth::Compact,
+                demo: kbd_demo,
+            },
         ],
     },
     KitGroup {
@@ -178,6 +183,12 @@ fn badge_demo() -> Element {
 fn chip_demo() -> Element {
     rsx! {
         ChipDemo {}
+    }
+}
+
+fn kbd_demo() -> Element {
+    rsx! {
+        KbdDemo {}
     }
 }
 

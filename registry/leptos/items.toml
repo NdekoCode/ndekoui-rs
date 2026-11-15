@@ -61,3 +61,6 @@ crates = ["ndekoui-leptos"]
 
 [skeleton]
 crates = ["ndekoui-leptos"]
+
+[kbd]
+crates = ["ndekoui-leptos"]

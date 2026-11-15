@@ -13,6 +13,8 @@ pub mod card;
 pub mod chip;
 #[path = "../../../../../registry/dioxus/ui/input.rs"]
 pub mod input;
+#[path = "../../../../../registry/dioxus/ui/kbd.rs"]
+pub mod kbd;
 #[path = "../../../../../registry/dioxus/ui/separator.rs"]
 pub mod separator;
 #[path = "../../../../../registry/dioxus/ui/skeleton.rs"]
