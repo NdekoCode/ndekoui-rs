@@ -7,12 +7,16 @@
 pub mod button;
 pub mod checkable;
 pub mod composite;
+pub mod dismiss;
 mod js;
 pub mod list_index;
 mod merge;
 pub mod motion;
 pub mod number_format;
 mod orientation;
+pub mod popup;
+pub mod scroll_lock;
+pub mod tabbable;
 pub mod toggle;
 pub mod transition_status;
 
