@@ -30,6 +30,7 @@
 //!         li {
 //!             class: "overflow-hidden",
 //!             style: presence.style(),
+//!             "data-ndekoui-presence": presence.mark(),
 //!             onmounted: move |event| presence.on_mounted(event),
 //!             "{entry.label}"
 //!         }

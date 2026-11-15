@@ -10,6 +10,7 @@
 //!         li {
 //!             class: "overflow-hidden",
 //!             style: presence.style(),
+//!             "data-ndekoui-presence": presence.mark(),
 //!             onmounted: move |event| presence.on_mounted(event),
 //!             "Row"
 //!         }
@@ -17,9 +18,13 @@
 //! }
 //! ```
 //!
-//! The element waits for each transition with a timer of its length. A look
-//! that sets `height: auto` measures `scrollHeight`, which leaves out the
-//! border: draw a border on a child of the moving element.
+//! Each move runs as a CSS transition. A script finds the element by its
+//! mark and dates its transitions from the change, as motion dates its
+//! animations, so the first frame the page draws shows them under way, then
+//! answers once they end and the page has drawn the frame they end on. An
+//! element without its mark waits for a timer of the move's length. A look that sets `height: auto` measures
+//! `scrollHeight`, which leaves out the border: draw a border on a child of
+//! the moving element.
 //!
 //! In a keyed list, `use_presence_list` hands each row a `PresenceRow`, and
 //! the row's component plays it with `use_row_presence`, drawing its element
@@ -28,6 +33,7 @@
 //! on its element, so the list finds it in the page.
 
 use std::rc::Rc;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::core::Task;
 use dioxus::prelude::*;
@@ -36,6 +42,54 @@ use ndekoui_core::motion::{
 };
 
 use super::pop::PopMark;
+
+/// Where the script takes the mark of the moving element.
+const MARK_SLOT: &str = "__MARK__";
+/// Where the script takes the properties the move runs on, as a list.
+const PROPERTIES_SLOT: &str = "__PROPERTIES__";
+/// Where the script takes the length of the move, in milliseconds.
+const MILLISECONDS_SLOT: &str = "__MILLISECONDS__";
+
+/// Dates the CSS transitions that the element marked `__MARK__` runs on
+/// `__PROPERTIES__` from now, as motion dates its animations, then answers
+/// once they have all ended, finished or cancelled, in a task posted after
+/// the end, so the page draws the frame they end on first, as motion's page
+/// drops a finished element. Without such a transition, it answers once the
+/// move's length has passed.
+const WAIT_FOR_MOVE: &str = r#"
+const start = performance.now();
+const selector = `[data-ndekoui-presence="__MARK__"]`;
+const element = document.querySelector(selector);
+const properties = __PROPERTIES__;
+const moving = [];
+const canList = Boolean(element?.getAnimations);
+if (canList) {
+  for (const animation of element.getAnimations()) {
+    const isMoving = properties.includes(animation.transitionProperty);
+    if (!isMoving) {
+      continue;
+    }
+    animation.startTime = start;
+    moving.push(animation);
+  }
+}
+const hasMoves = moving.length > 0;
+if (!hasMoves) {
+  await new Promise((resolve) => setTimeout(resolve, __MILLISECONDS__));
+  return true;
+}
+const finishing = moving.map((animation) => animation.finished);
+await Promise.allSettled(finishing);
+await new Promise((resolve) => {
+  const channel = new MessageChannel();
+  channel.port1.onmessage = resolve;
+  channel.port2.postMessage(null);
+});
+return true;
+"#;
+
+/// The number of the next presence, for its mark.
+static NEXT_PRESENCE: AtomicU64 = AtomicU64::new(0);
 
 /// The task that takes the element's next step, with the state it was
 /// started in.
@@ -83,6 +137,8 @@ pub struct Presence {
     row: CopyValue<Option<OnLeft>>,
     /// Set for a row of a list that pops its leaving rows.
     mark: Option<PopMark>,
+    /// The number its element's `data-ndekoui-presence` mark carries.
+    number: u64,
 }
 
 impl Presence {
@@ -111,6 +167,20 @@ impl Presence {
             return None;
         }
         let value = mark.value();
+        Some(value)
+    }
+
+    /// The value of the element's `data-ndekoui-presence` attribute: write
+    /// `"data-ndekoui-presence": presence.mark()` on the element, so the
+    /// presence finds its transitions in the page. It comes once the
+    /// element has mounted, so the server render matches React's.
+    pub fn mark(&self) -> Option<String> {
+        let is_mounted = self.element.read().is_some();
+        if !is_mounted {
+            return None;
+        }
+        let number = self.number;
+        let value = number.to_string();
         Some(value)
     }
 
@@ -223,15 +293,19 @@ impl Presence {
         state.set(next);
     }
 
-    /// Settles the state once the transition has played. A script keeps
-    /// the time, since Dioxus desktop and mobile run Rust outside the
-    /// webview; a renderer without scripts settles at once.
+    /// Settles the state once the move has played. A script dates the
+    /// element's transitions from now, the moment of the change, then
+    /// answers once they end: a script keeps the time, since Dioxus desktop
+    /// and mobile run Rust outside the webview. A new state cancels this
+    /// task; a transition cancelled while it runs, as when an ancestor stops
+    /// being drawn, lands the element at its look at once. A renderer
+    /// without scripts settles at once.
     async fn wait(self, current: PresenceState, milliseconds: f64) {
-        let script = format!(
-            "await new Promise((resolve) => setTimeout(resolve, {milliseconds})); return true;"
-        );
-        let timer = document::eval(&script);
-        let _ = timer.join::<bool>().await;
+        let motion = *self.latest_motion.peek();
+        let properties = motion.moving_properties(&current);
+        let script = wait_script(self.number, &properties, milliseconds);
+        let waiting = document::eval(&script);
+        let _ = waiting.join::<bool>().await;
         let is_stale = *self.state.peek() != current;
         if is_stale {
             return;
@@ -277,6 +351,7 @@ fn use_started(
     on_left: Option<OnLeft>,
     mark: Option<PopMark>,
 ) -> Presence {
+    let number = use_hook(next_presence_number);
     let state = use_signal(|| first);
     let element = use_signal(|| None);
     let mut latest_motion = use_hook(|| CopyValue::new(motion));
@@ -292,6 +367,7 @@ fn use_started(
         running,
         row,
         mark,
+        number,
     };
 
     // Effects run once the page has the render, and never on the server.
@@ -301,6 +377,32 @@ fn use_started(
     use_effect(follow);
     use_effect(move || presence.drive());
     presence
+}
+
+fn next_presence_number() -> u64 {
+    NEXT_PRESENCE.fetch_add(1, Ordering::Relaxed)
+}
+
+/// The script that waits for the move of the element marked `number`.
+fn wait_script(number: u64, properties: &[&str], milliseconds: f64) -> String {
+    let mark = number.to_string();
+    let list = js_list(properties);
+    let length = milliseconds.to_string();
+    let script = WAIT_FOR_MOVE.replace(MARK_SLOT, &mark);
+    let script = script.replace(PROPERTIES_SLOT, &list);
+    script.replace(MILLISECONDS_SLOT, &length)
+}
+
+/// CSS property names as a JavaScript list, such as
+/// `["transform","filter"]`.
+fn js_list(properties: &[&str]) -> String {
+    let mut quoted = Vec::new();
+    for property in properties {
+        let item = format!("\"{property}\"");
+        quoted.push(item);
+    }
+    let joined = quoted.join(",");
+    format!("[{joined}]")
 }
 
 fn is_running_in(running: &RunningStep, current: PresenceState) -> bool {
