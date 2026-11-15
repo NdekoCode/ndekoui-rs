@@ -19,6 +19,11 @@ files = []
 crates = ["ndekoui-dioxus"]
 files = []
 
+# The icons, which ndekoui-dioxus exports as `icons`.
+[icons]
+crates = ["ndekoui-dioxus"]
+files = []
+
 # The easings, springs and presences the items share. Its file lands in a
 # project, which may tune them, and the motion math it uses ships in
 # ndekoui-dioxus.
@@ -72,3 +77,162 @@ crates = ["ndekoui-dioxus"]
 # Words that arrive one after the other, with no crate of their own.
 [streamed-text]
 crates = []
+
+[badge-01]
+crates = []
+
+[badge-02]
+crates = []
+
+[badge-03]
+crates = ["ndekoui-dioxus"]
+
+[badge-04]
+crates = []
+
+[badge-06]
+crates = []
+
+[badge-07]
+crates = ["ndekoui-dioxus"]
+
+[badge-08]
+crates = []
+
+[badge-09]
+crates = []
+
+[badge-10]
+crates = []
+
+[banner-01]
+crates = []
+
+[button-01]
+crates = []
+
+[button-02]
+crates = []
+
+[button-03]
+crates = []
+
+[button-04]
+crates = ["ndekoui-dioxus"]
+
+[button-05]
+crates = ["ndekoui-dioxus"]
+
+[button-06]
+crates = ["ndekoui-dioxus"]
+
+[button-07]
+crates = ["ndekoui-dioxus"]
+
+[button-08]
+crates = ["ndekoui-dioxus"]
+
+[button-09]
+crates = ["ndekoui-dioxus"]
+
+[button-10]
+crates = ["ndekoui-dioxus"]
+
+[button-11]
+crates = ["ndekoui-dioxus"]
+
+[button-12]
+crates = []
+
+[button-13]
+crates = ["ndekoui-dioxus"]
+
+[button-15]
+crates = []
+
+[button-16]
+crates = ["ndekoui-dioxus"]
+
+[button-19]
+crates = ["ndekoui-dioxus"]
+
+[button-20]
+crates = ["ndekoui-dioxus"]
+
+[button-21]
+crates = ["ndekoui-dioxus"]
+
+[button-23]
+crates = []
+
+[button-27]
+crates = ["ndekoui-dioxus"]
+
+[button-28]
+crates = ["ndekoui-dioxus"]
+
+[button-31]
+crates = ["ndekoui-dioxus"]
+
+[button-33]
+crates = ["ndekoui-dioxus"]
+
+[button-36]
+crates = ["ndekoui-dioxus"]
+
+[button-37]
+crates = ["ndekoui-dioxus"]
+
+[button-38]
+crates = ["ndekoui-dioxus"]
+
+[button-39]
+crates = ["ndekoui-dioxus"]
+
+[button-41]
+crates = ["ndekoui-dioxus"]
+
+[button-42]
+crates = ["ndekoui-dioxus"]
+
+[button-43]
+crates = ["ndekoui-dioxus"]
+
+[button-44]
+crates = ["ndekoui-dioxus"]
+
+[button-45]
+crates = ["ndekoui-dioxus"]
+
+[button-46]
+crates = ["ndekoui-dioxus"]
+
+[button-47]
+crates = ["ndekoui-dioxus"]
+
+[button-48]
+crates = ["ndekoui-dioxus"]
+
+[button-50]
+crates = ["ndekoui-dioxus"]
+
+[button-53]
+crates = ["ndekoui-dioxus"]
+
+[button-54]
+crates = ["ndekoui-dioxus"]
+
+[button-55]
+crates = ["ndekoui-dioxus"]
+
+[button-56]
+crates = ["ndekoui-dioxus"]
+
+[button-57]
+crates = ["ndekoui-dioxus"]
+
+[textarea-14]
+crates = ["ndekoui-dioxus"]
+
+[textarea-15]
+crates = ["ndekoui-dioxus"]

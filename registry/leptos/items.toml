@@ -19,6 +19,11 @@ files = []
 crates = ["ndekoui-leptos"]
 files = []
 
+# The icons, which ndekoui-leptos exports as `icons`.
+[icons]
+crates = ["ndekoui-leptos"]
+files = []
+
 # The easings, springs and presences the items share. Its file lands in a
 # project, which may tune them, and the motion math it uses ships in
 # ndekoui-leptos.
@@ -72,3 +77,162 @@ crates = ["ndekoui-leptos"]
 # Words that arrive one after the other, with no crate of their own.
 [streamed-text]
 crates = []
+
+[badge-01]
+crates = []
+
+[badge-02]
+crates = []
+
+[badge-03]
+crates = ["ndekoui-leptos"]
+
+[badge-04]
+crates = []
+
+[badge-06]
+crates = []
+
+[badge-07]
+crates = ["ndekoui-leptos"]
+
+[badge-08]
+crates = []
+
+[badge-09]
+crates = []
+
+[badge-10]
+crates = []
+
+[banner-01]
+crates = []
+
+[button-01]
+crates = []
+
+[button-02]
+crates = []
+
+[button-03]
+crates = []
+
+[button-04]
+crates = ["ndekoui-leptos"]
+
+[button-05]
+crates = ["ndekoui-leptos"]
+
+[button-06]
+crates = ["ndekoui-leptos"]
+
+[button-07]
+crates = ["ndekoui-leptos"]
+
+[button-08]
+crates = ["ndekoui-leptos"]
+
+[button-09]
+crates = ["ndekoui-leptos"]
+
+[button-10]
+crates = ["ndekoui-leptos"]
+
+[button-11]
+crates = ["ndekoui-leptos"]
+
+[button-12]
+crates = []
+
+[button-13]
+crates = ["ndekoui-leptos"]
+
+[button-15]
+crates = []
+
+[button-16]
+crates = ["ndekoui-leptos"]
+
+[button-19]
+crates = ["ndekoui-leptos"]
+
+[button-20]
+crates = ["ndekoui-leptos"]
+
+[button-21]
+crates = ["ndekoui-leptos"]
+
+[button-23]
+crates = []
+
+[button-27]
+crates = ["ndekoui-leptos"]
+
+[button-28]
+crates = ["ndekoui-leptos"]
+
+[button-31]
+crates = ["ndekoui-leptos"]
+
+[button-33]
+crates = ["ndekoui-leptos"]
+
+[button-36]
+crates = ["ndekoui-leptos"]
+
+[button-37]
+crates = ["ndekoui-leptos"]
+
+[button-38]
+crates = ["ndekoui-leptos"]
+
+[button-39]
+crates = ["ndekoui-leptos"]
+
+[button-41]
+crates = ["ndekoui-leptos"]
+
+[button-42]
+crates = ["ndekoui-leptos"]
+
+[button-43]
+crates = ["ndekoui-leptos"]
+
+[button-44]
+crates = ["ndekoui-leptos"]
+
+[button-45]
+crates = ["ndekoui-leptos"]
+
+[button-46]
+crates = ["ndekoui-leptos"]
+
+[button-47]
+crates = ["ndekoui-leptos"]
+
+[button-48]
+crates = ["ndekoui-leptos"]
+
+[button-50]
+crates = ["ndekoui-leptos"]
+
+[button-53]
+crates = ["ndekoui-leptos"]
+
+[button-54]
+crates = ["ndekoui-leptos"]
+
+[button-55]
+crates = ["ndekoui-leptos"]
+
+[button-56]
+crates = ["ndekoui-leptos"]
+
+[button-57]
+crates = ["ndekoui-leptos"]
+
+[textarea-14]
+crates = ["ndekoui-leptos"]
+
+[textarea-15]
+crates = ["ndekoui-leptos"]
