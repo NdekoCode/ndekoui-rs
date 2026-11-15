@@ -256,3 +256,6 @@ crates = ["ndekoui-leptos"]
 
 [avatar]
 crates = ["ndekoui-leptos"]
+
+[mesh-tile]
+crates = ["ndekoui-leptos"]
