@@ -18,6 +18,7 @@ pub mod number_format;
 mod orientation;
 pub mod popup;
 pub mod position;
+pub mod scroll_area;
 pub mod scroll_lock;
 pub mod seeded;
 pub mod tabbable;
