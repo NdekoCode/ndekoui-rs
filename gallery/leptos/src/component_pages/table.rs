@@ -53,6 +53,7 @@ use crate::components::badge::badge_08::Badge08;
 use crate::components::badge::badge_09::Badge09;
 use crate::components::badge::badge_10::Badge10;
 use crate::components::banner::banner_01::Banner01;
+use crate::components::banner::banner_02::Banner02;
 use crate::components::button::button_01::Button01;
 use crate::components::button::button_02::Button02;
 use crate::components::button::button_03::Button03;
@@ -473,6 +474,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Cookie consent",
         width: PreviewWidth::Full,
         demo: banner_01,
+    },
+    ComponentPage {
+        category: "banner",
+        category_name: "Banner",
+        name: "banner-02",
+        title: "Announcement link",
+        width: PreviewWidth::Full,
+        demo: banner_02,
     },
     ComponentPage {
         category: "button",
@@ -1034,6 +1043,10 @@ fn badge_10() -> AnyView {
 
 fn banner_01() -> AnyView {
     view! { <Banner01 /> }.into_any()
+}
+
+fn banner_02() -> AnyView {
+    view! { <Banner02 /> }.into_any()
 }
 
 fn button_01() -> AnyView {

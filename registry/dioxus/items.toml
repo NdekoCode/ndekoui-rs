@@ -387,3 +387,6 @@ crates = []
 
 [alert-12]
 crates = []
+
+[banner-02]
+crates = ["ndekoui-dioxus"]
