@@ -30,14 +30,16 @@ pub use ndekoui_core::motion::{
     WordRollDirection, WordRollState, is_drawn, node_key, number_slots, number_structure,
     size_style, strip_text, word_key, words_of_text,
 };
-pub use ndekoui_core::transition_status::{TransitionState, TransitionStatus};
+pub use ndekoui_core::transition_status::{TransitionOptions, TransitionState, TransitionStatus};
 pub use presence::{Presence, PresenceRow, use_presence, use_row_presence};
 pub use presence_list::{
     PresenceItem, PresenceList, use_entering_presence_list, use_presence_list, use_swap,
 };
 pub use size::{MeasuredElement, use_measured_size};
 pub use slide::{LayoutSlide, use_layout_slide};
-pub use transition_status::{TransitionPresence, use_transition_status};
+pub use transition_status::{
+    TransitionPresence, use_open_change_complete, use_transition_status, use_transition_status_with,
+};
 pub use travel::{Travel, TravelGroup, use_travel, use_travel_group};
 pub use wheel::{DigitStrip, use_digit_wheel};
 

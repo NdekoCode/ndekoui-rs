@@ -35,6 +35,8 @@ web-sys = { workspace = true, features = [
     "MessageChannel",
     "MessagePort",
     "MouseEvent",
+    "MutationObserver",
+    "MutationObserverInit",
     "Navigator",
     "Node",
     "PointerEvent",

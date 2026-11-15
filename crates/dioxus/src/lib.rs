@@ -4,6 +4,7 @@
 
 pub mod avatar;
 pub mod button;
+mod click;
 pub mod clipboard;
 pub mod icons;
 mod id;
