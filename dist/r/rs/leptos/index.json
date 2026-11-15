@@ -594,6 +594,37 @@
       ]
     },
     {
+      "name": "chat-motion",
+      "type": "registry:ui",
+      "title": "Chat Motion",
+      "description": "The swap and the fold the chat pieces share: an icon that becomes another, a panel that folds into its trigger.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chat_motion.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_motion.rs",
+          "sha256": "b0519914c7f30414add359491aa384d05d5aad216ec380b81bc99265539ca9d7"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
       "name": "streamed-text",
       "type": "registry:ui",
       "title": "Streamed Text",

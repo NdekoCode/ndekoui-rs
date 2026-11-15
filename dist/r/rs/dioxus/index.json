@@ -594,6 +594,37 @@
       ]
     },
     {
+      "name": "chat-motion",
+      "type": "registry:ui",
+      "title": "Chat Motion",
+      "description": "The swap and the fold the chat pieces share: an icon that becomes another, a panel that folds into its trigger.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chat_motion.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_motion.rs",
+          "sha256": "9ade156b75359748bbb0370b7029de28bcbe330211d16a9671807dc2a4c8d160"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
       "name": "streamed-text",
       "type": "registry:ui",
       "title": "Streamed Text",

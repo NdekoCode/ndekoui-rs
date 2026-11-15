@@ -1,0 +1,33 @@
+{
+  "name": "chat-motion",
+  "type": "registry:ui",
+  "title": "Chat Motion",
+  "description": "The swap and the fold the chat pieces share: an icon that becomes another, a panel that folds into its trigger.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/chat_motion.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/chat_motion.rs",
+      "sha256": "9ade156b75359748bbb0370b7029de28bcbe330211d16a9671807dc2a4c8d160",
+      "content": "// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).\nuse dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::motion::{\n    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,\n};\nuse ndekoui_dioxus::use_prefers_reduced_motion;\n\nuse crate::components::ui::animated_size::AnimatedSize;\n\nconst SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst SWAP_HIDDEN: Target = Target {\n    opacity: Some(0.0),\n    scale: Some(0.6),\n    blur: Some(2.0),\n    ..Target::NONE\n};\n\nconst SWAP_SHOWN: Target = Target {\n    opacity: Some(1.0),\n    scale: Some(1.0),\n    blur: Some(0.0),\n    ..Target::NONE\n};\n\nconst FADE_HIDDEN: Target = Target {\n    opacity: Some(0.0),\n    ..Target::NONE\n};\n\nconst FADE_SHOWN: Target = Target {\n    opacity: Some(1.0),\n    ..Target::NONE\n};\n\nconst SWAP_PRESENCE: PresenceMotion = PresenceMotion {\n    initial: SWAP_HIDDEN,\n    animate: SWAP_SHOWN,\n    exit: SWAP_HIDDEN,\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_PRESENCE: PresenceMotion = PresenceMotion {\n    initial: FADE_HIDDEN,\n    animate: FADE_SHOWN,\n    exit: FADE_HIDDEN,\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst SWAP: &str = \"relative inline-flex items-center\";\n\nconst SWAP_CONTENT: &str = \"inline-flex items-center\";\n\nconst FOLD: &str = \"transition-opacity ease-(--ease-out-strong)\";\n\nconst FOLD_OPEN: &str = \"opacity-100 duration-200\";\n\nconst FOLD_CLOSED: &str = \"h-0 opacity-0 duration-100\";\n\n/// What one key shows: the swap keeps the last content of a key that\n/// leaves, as the React item keeps the last element of a key.\n#[derive(Clone, PartialEq)]\nstruct SwapContent {\n    key: String,\n    element: Element,\n}\n\nfn key_of_content(content: &SwapContent) -> String {\n    content.key.clone()\n}\n\nfn swap_presence_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_PRESENCE;\n    }\n    SWAP_PRESENCE\n}\n\nfn fold_state_of(open: bool) -> &'static str {\n    if open {\n        return FOLD_OPEN;\n    }\n    FOLD_CLOSED\n}\n\n/// A closed fold is inert. Dioxus writes `inert=\"false\"` for `false`, which\n/// the browser reads as inert too, so an open fold has no attribute at all.\nfn inert_of(open: bool) -> Option<bool> {\n    if open {\n        return None;\n    }\n    Some(true)\n}\n\n/// Swaps its content for the new one each time `swap_key` changes: the old\n/// content shrinks, blurs and fades out of the flow while the new one grows\n/// in at its place, or both only fade with reduced motion. The leaving\n/// content keeps what it showed.\n#[component]\npub fn Swap(\n    /// Changing the key swaps the old content for the new one.\n    #[props(into)]\n    swap_key: String,\n    #[props(into)] class: Option<String>,\n    children: Element,\n) -> Element {\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let motion = swap_presence_of(should_reduce_motion());\n    let content = SwapContent {\n        key: swap_key,\n        element: children,\n    };\n    let list = use_swap(&content, key_of_content);\n    let rows = list.rows();\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[SWAP, &caller_classes]);\n\n    rsx! {\n        span { \"data-slot\": \"swap\", class: classes,\n            for row in rows {\n                SwapRow {\n                    key: \"{row.key}\",\n                    content: row.item,\n                    presence: row.presence,\n                    motion,\n                }\n            }\n        }\n    }\n}\n\n/// One key's content, entering, at rest or leaving.\n#[component]\nfn SwapRow(content: SwapContent, presence: PresenceRow, motion: PresenceMotion) -> Element {\n    let presence = use_row_presence(presence, motion);\n\n    rsx! {\n        span {\n            class: SWAP_CONTENT,\n            style: presence.style(),\n            \"data-ndekoui-pop\": presence.pop_id(),\n            \"data-ndekoui-presence\": presence.mark(),\n            onmounted: move |event| presence.on_mounted(event),\n            {content.element}\n        }\n    }\n}\n\n/// Grows open and folds closed, its box following the content's height.\n/// Closed, the content keeps its place at zero height and the resizing box\n/// clips it, so it folds instead of vanishing.\n#[component]\npub fn Fold(\n    open: bool,\n    #[props(into)] id: Option<String>,\n    #[props(into)] class: Option<String>,\n    /// Classes of the folding content.\n    #[props(into)]\n    content_class: Option<String>,\n    children: Element,\n) -> Element {\n    let state = fold_state_of(open);\n    let caller_classes = content_class.unwrap_or_default();\n    let fold_class = cn(&[FOLD, state, &caller_classes]);\n    let inert = inert_of(open);\n\n    rsx! {\n        AnimatedSize { class,\n            div {\n                id,\n                \"data-slot\": \"fold\",\n                \"data-open\": \"{open}\",\n                inert,\n                class: fold_class,\n                {children}\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "chat"
+  ]
+}
