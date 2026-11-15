@@ -334,7 +334,7 @@
           "path": "registry/dioxus/core/word_roll.rs",
           "type": "registry:component",
           "target": "src/components/core/word_roll.rs",
-          "sha256": "36aba5d6867d686d17fa43eb4db381c0192614f0545eea1677fcf7132b68fa84"
+          "sha256": "18de79c222b7e3237e52417737b5d8641f42aba975d85786613419d53e99f6a8"
         }
       ],
       "categories": [
@@ -363,7 +363,7 @@
           "path": "registry/dioxus/core/motion_number.rs",
           "type": "registry:component",
           "target": "src/components/core/motion_number.rs",
-          "sha256": "655cd149ae98c9769a14adfdafb49c854ef74b8bfd1f2aed5c820e03d4454b12"
+          "sha256": "6175e0203a875e1385eedd2c28171de53341a032710c0ba8118e73eba8878e6b"
         }
       ],
       "categories": [

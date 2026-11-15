@@ -478,6 +478,7 @@ fn WordRow(
         span {
             class: "block whitespace-pre",
             style: presence.style(),
+            "data-ndekoui-presence": presence.mark(),
             onmounted: move |event| presence.on_mounted(event),
             {leading_space}
             {content}
