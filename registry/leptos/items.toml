@@ -271,3 +271,81 @@ crates = ["ndekoui-leptos"]
 
 [chat-response-stream]
 crates = ["ndekoui-leptos"]
+
+[avatar-01]
+crates = []
+
+[avatar-02]
+crates = []
+
+[avatar-03]
+crates = ["ndekoui-leptos"]
+
+[avatar-04]
+crates = []
+
+[avatar-05]
+crates = []
+
+[avatar-06]
+crates = []
+
+[avatar-07]
+crates = []
+
+[avatar-08]
+crates = []
+
+[avatar-09]
+crates = []
+
+[avatar-10]
+crates = []
+
+[avatar-11]
+crates = []
+
+[avatar-12]
+crates = []
+
+[avatar-13]
+crates = []
+
+[avatar-14]
+crates = []
+
+[avatar-15]
+crates = []
+
+[avatar-16]
+crates = []
+
+[avatar-17]
+crates = []
+
+[avatar-18]
+crates = []
+
+[avatar-19]
+crates = []
+
+[avatar-20]
+crates = []
+
+[avatar-21]
+crates = []
+
+[avatar-22]
+crates = []
+
+[avatar-23]
+crates = []
+
+[button-17]
+crates = []
+
+[button-18]
+crates = ["ndekoui-leptos"]
+
+[navbar-19]
+crates = ["ndekoui-leptos"]

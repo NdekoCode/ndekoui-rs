@@ -7,6 +7,29 @@
 use leptos::prelude::*;
 
 use super::ComponentPage;
+use crate::components::avatar::avatar_01::Avatar01;
+use crate::components::avatar::avatar_02::Avatar02;
+use crate::components::avatar::avatar_03::Avatar03;
+use crate::components::avatar::avatar_04::Avatar04;
+use crate::components::avatar::avatar_05::Avatar05;
+use crate::components::avatar::avatar_06::Avatar06;
+use crate::components::avatar::avatar_07::Avatar07;
+use crate::components::avatar::avatar_08::Avatar08;
+use crate::components::avatar::avatar_09::Avatar09;
+use crate::components::avatar::avatar_10::Avatar10;
+use crate::components::avatar::avatar_11::Avatar11;
+use crate::components::avatar::avatar_12::Avatar12;
+use crate::components::avatar::avatar_13::Avatar13;
+use crate::components::avatar::avatar_14::Avatar14;
+use crate::components::avatar::avatar_15::Avatar15;
+use crate::components::avatar::avatar_16::Avatar16;
+use crate::components::avatar::avatar_17::Avatar17;
+use crate::components::avatar::avatar_18::Avatar18;
+use crate::components::avatar::avatar_19::Avatar19;
+use crate::components::avatar::avatar_20::Avatar20;
+use crate::components::avatar::avatar_21::Avatar21;
+use crate::components::avatar::avatar_22::Avatar22;
+use crate::components::avatar::avatar_23::Avatar23;
 use crate::components::badge::badge_01::Badge01;
 use crate::components::badge::badge_02::Badge02;
 use crate::components::badge::badge_03::Badge03;
@@ -33,6 +56,8 @@ use crate::components::button::button_12::Button12;
 use crate::components::button::button_13::Button13;
 use crate::components::button::button_15::Button15;
 use crate::components::button::button_16::Button16;
+use crate::components::button::button_17::Button17;
+use crate::components::button::button_18::Button18;
 use crate::components::button::button_19::Button19;
 use crate::components::button::button_20::Button20;
 use crate::components::button::button_21::Button21;
@@ -60,6 +85,7 @@ use crate::components::button::button_55::Button55;
 use crate::components::button::button_56::Button56;
 use crate::components::button::button_57::Button57;
 use crate::components::button::button_62::Button62;
+use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::textarea::textarea_14::Textarea14;
 use crate::components::textarea::textarea_15::Textarea15;
 use crate::kit::PreviewWidth;
@@ -68,6 +94,190 @@ use crate::kit::PreviewWidth;
 /// line of its own.
 #[rustfmt::skip]
 pub const COMPONENT_PAGES: &[ComponentPage] = &[
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-01",
+        title: "Avatar",
+        width: PreviewWidth::Compact,
+        demo: avatar_01,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-02",
+        title: "Initials avatar",
+        width: PreviewWidth::Compact,
+        demo: avatar_02,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-03",
+        title: "Placeholder avatar",
+        width: PreviewWidth::Compact,
+        demo: avatar_03,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-04",
+        title: "Square avatar",
+        width: PreviewWidth::Compact,
+        demo: avatar_04,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-05",
+        title: "Online avatar",
+        width: PreviewWidth::Compact,
+        demo: avatar_05,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-06",
+        title: "Offline avatar",
+        width: PreviewWidth::Compact,
+        demo: avatar_06,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-07",
+        title: "Square avatar with status",
+        width: PreviewWidth::Compact,
+        demo: avatar_07,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-08",
+        title: "Verified avatar",
+        width: PreviewWidth::Compact,
+        demo: avatar_08,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-09",
+        title: "Avatar with count",
+        width: PreviewWidth::Compact,
+        demo: avatar_09,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-10",
+        title: "Square avatar with count",
+        width: PreviewWidth::Compact,
+        demo: avatar_10,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-11",
+        title: "20px avatar stack",
+        width: PreviewWidth::Compact,
+        demo: avatar_11,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-12",
+        title: "24px avatar stack",
+        width: PreviewWidth::Compact,
+        demo: avatar_12,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-13",
+        title: "28px avatar stack",
+        width: PreviewWidth::Compact,
+        demo: avatar_13,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-14",
+        title: "32px avatar stack",
+        width: PreviewWidth::Compact,
+        demo: avatar_14,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-15",
+        title: "36px avatar stack",
+        width: PreviewWidth::Compact,
+        demo: avatar_15,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-16",
+        title: "40px avatar stack",
+        width: PreviewWidth::Compact,
+        demo: avatar_16,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-17",
+        title: "48px avatar stack",
+        width: PreviewWidth::Compact,
+        demo: avatar_17,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-18",
+        title: "64px avatar stack",
+        width: PreviewWidth::Compact,
+        demo: avatar_18,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-19",
+        title: "80px avatar stack",
+        width: PreviewWidth::Compact,
+        demo: avatar_19,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-20",
+        title: "Avatar stack with more",
+        width: PreviewWidth::Compact,
+        demo: avatar_20,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-21",
+        title: "Avatar group on a muted pill",
+        width: PreviewWidth::Compact,
+        demo: avatar_21,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-22",
+        title: "Avatar group on a card pill",
+        width: PreviewWidth::Compact,
+        demo: avatar_22,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-23",
+        title: "Avatar group with caption",
+        width: PreviewWidth::Compact,
+        demo: avatar_23,
+    },
     ComponentPage {
         category: "badge",
         category_name: "Badge",
@@ -275,6 +485,22 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Button with shortcut",
         width: PreviewWidth::Compact,
         demo: button_16,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-17",
+        title: "Profile button",
+        width: PreviewWidth::Compact,
+        demo: button_17,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-18",
+        title: "Avatar button",
+        width: PreviewWidth::Compact,
+        demo: button_18,
     },
     ComponentPage {
         category: "button",
@@ -493,6 +719,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: button_62,
     },
     ComponentPage {
+        category: "navbar",
+        category_name: "Navbar",
+        name: "navbar-19",
+        title: "Document navbar",
+        width: PreviewWidth::Full,
+        demo: navbar_19,
+    },
+    ComponentPage {
         category: "textarea",
         category_name: "Textarea",
         name: "textarea-14",
@@ -509,6 +743,98 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: textarea_15,
     },
 ];
+
+fn avatar_01() -> AnyView {
+    view! { <Avatar01 /> }.into_any()
+}
+
+fn avatar_02() -> AnyView {
+    view! { <Avatar02 /> }.into_any()
+}
+
+fn avatar_03() -> AnyView {
+    view! { <Avatar03 /> }.into_any()
+}
+
+fn avatar_04() -> AnyView {
+    view! { <Avatar04 /> }.into_any()
+}
+
+fn avatar_05() -> AnyView {
+    view! { <Avatar05 /> }.into_any()
+}
+
+fn avatar_06() -> AnyView {
+    view! { <Avatar06 /> }.into_any()
+}
+
+fn avatar_07() -> AnyView {
+    view! { <Avatar07 /> }.into_any()
+}
+
+fn avatar_08() -> AnyView {
+    view! { <Avatar08 /> }.into_any()
+}
+
+fn avatar_09() -> AnyView {
+    view! { <Avatar09 /> }.into_any()
+}
+
+fn avatar_10() -> AnyView {
+    view! { <Avatar10 /> }.into_any()
+}
+
+fn avatar_11() -> AnyView {
+    view! { <Avatar11 /> }.into_any()
+}
+
+fn avatar_12() -> AnyView {
+    view! { <Avatar12 /> }.into_any()
+}
+
+fn avatar_13() -> AnyView {
+    view! { <Avatar13 /> }.into_any()
+}
+
+fn avatar_14() -> AnyView {
+    view! { <Avatar14 /> }.into_any()
+}
+
+fn avatar_15() -> AnyView {
+    view! { <Avatar15 /> }.into_any()
+}
+
+fn avatar_16() -> AnyView {
+    view! { <Avatar16 /> }.into_any()
+}
+
+fn avatar_17() -> AnyView {
+    view! { <Avatar17 /> }.into_any()
+}
+
+fn avatar_18() -> AnyView {
+    view! { <Avatar18 /> }.into_any()
+}
+
+fn avatar_19() -> AnyView {
+    view! { <Avatar19 /> }.into_any()
+}
+
+fn avatar_20() -> AnyView {
+    view! { <Avatar20 /> }.into_any()
+}
+
+fn avatar_21() -> AnyView {
+    view! { <Avatar21 /> }.into_any()
+}
+
+fn avatar_22() -> AnyView {
+    view! { <Avatar22 /> }.into_any()
+}
+
+fn avatar_23() -> AnyView {
+    view! { <Avatar23 /> }.into_any()
+}
 
 fn badge_01() -> AnyView {
     view! { <Badge01 /> }.into_any()
@@ -612,6 +938,14 @@ fn button_15() -> AnyView {
 
 fn button_16() -> AnyView {
     view! { <Button16 /> }.into_any()
+}
+
+fn button_17() -> AnyView {
+    view! { <Button17 /> }.into_any()
+}
+
+fn button_18() -> AnyView {
+    view! { <Button18 /> }.into_any()
 }
 
 fn button_19() -> AnyView {
@@ -720,6 +1054,10 @@ fn button_57() -> AnyView {
 
 fn button_62() -> AnyView {
     view! { <Button62 /> }.into_any()
+}
+
+fn navbar_19() -> AnyView {
+    view! { <Navbar19 /> }.into_any()
 }
 
 fn textarea_14() -> AnyView {
