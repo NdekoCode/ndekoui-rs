@@ -40,3 +40,5 @@ pub mod avatar_17;
 pub mod avatar_18;
 #[path = "../../../../../registry/dioxus/components/avatar/avatar_19.rs"]
 pub mod avatar_19;
+#[path = "../../../../../registry/dioxus/components/avatar/avatar_20.rs"]
+pub mod avatar_20;
