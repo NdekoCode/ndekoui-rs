@@ -182,3 +182,6 @@ crates = ["ndekoui-leptos"]
 
 [button-37]
 crates = ["ndekoui-leptos"]
+
+[button-38]
+crates = ["ndekoui-leptos"]
