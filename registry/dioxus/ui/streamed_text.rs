@@ -6,6 +6,7 @@
 
 use dioxus::core::Task;
 use dioxus::prelude::*;
+use ndekoui_dioxus::time::wait_ms;
 
 use crate::components::lib::words::{leading_space_of, words_of};
 
@@ -16,25 +17,12 @@ const WAITING_WORD: &str = "invisible opacity-0";
 const ARRIVING_WORD: &str =
     "transition-opacity duration-300 ease-(--ease-out-strong) starting:opacity-0";
 
-/// Waits the number of milliseconds it receives. The page keeps the time,
-/// since Dioxus desktop and mobile run Rust outside the webview.
-const WAIT: &str = r#"
-const delay = await dioxus.recv();
-await new Promise((resolve) => setTimeout(resolve, delay));
-"#;
-
-/// Waits `delay_ms` milliseconds on the page's timer.
-async fn wait_ms(delay_ms: u32) {
-    let timer = document::eval(WAIT);
-    let _ = timer.send(delay_ms);
-    let _ = timer.await;
-}
-
 /// Adds `per_step` to the count every `step_ms`, up to `total`, until the
 /// task is cancelled.
 async fn tick(mut count: Signal<usize>, total: usize, step_ms: u32, per_step: usize) {
+    let delay_ms = u64::from(step_ms);
     loop {
-        wait_ms(step_ms).await;
+        wait_ms(delay_ms).await;
         let next = *count.peek() + per_step;
         count.set(next.min(total));
     }
