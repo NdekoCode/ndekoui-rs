@@ -25,6 +25,13 @@ const LINEAR: &str = "linear";
 const EASE_OUT: &str = "ease-out";
 /// What separates the entries of one `transition`.
 const ENTRY_SEPARATOR: &str = ", ";
+/// How close the curve's x must come to the progress, squared, as motion
+/// asks.
+const BEZIER_PRECISION: f64 = 1e-28;
+/// How many Newton steps motion takes at most.
+const BEZIER_MAX_STEPS: u32 = 40;
+/// The step motion measures the curve's slope over.
+const BEZIER_SLOPE_STEP: f64 = 1e-7;
 
 /// A cubic Bézier easing, as motion's four-number `ease` and CSS's
 /// `cubic-bezier()` give it.
@@ -47,6 +54,55 @@ impl CubicBezier {
         let Self { x1, y1, x2, y2 } = *self;
         format!("cubic-bezier({x1}, {y1}, {x2}, {y2})")
     }
+
+    /// The eased progress at `progress`, as motion's `cubicBezier` finds
+    /// it: Newton steps on the curve's x, kept inside a bracket that halves
+    /// where a step would leave it.
+    pub fn ease(&self, progress: f64) -> f64 {
+        let is_linear = self.x1 == self.y1 && self.x2 == self.y2;
+        if is_linear {
+            return progress;
+        }
+        let mut lower = 0.0;
+        let mut upper = 1.0;
+        let mut time = progress;
+        let mut iteration = 0;
+        loop {
+            let is_inside = time >= lower && time <= upper;
+            if !is_inside {
+                time = (lower + upper) / 2.0;
+            }
+            let gap = bezier_at(time, self.x1, self.x2) - progress;
+            let squared = gap * gap;
+            let is_close = squared < BEZIER_PRECISION;
+            let is_last = iteration == BEZIER_MAX_STEPS;
+            if is_close || is_last {
+                break;
+            }
+            if gap > 0.0 {
+                upper = time;
+            } else {
+                lower = time;
+            }
+            let ahead = time + BEZIER_SLOPE_STEP;
+            let gap_ahead = bezier_at(ahead, self.x1, self.x2) - progress - gap;
+            let shift = gap * BEZIER_SLOPE_STEP;
+            time -= shift / gap_ahead;
+            iteration += 1;
+        }
+        bezier_at(time, self.y1, self.y2)
+    }
+}
+
+/// One coordinate of the curve at `time`, from the control points' same
+/// coordinates, in the Bernstein form motion writes: exactly 0 at 0 and 1
+/// at 1.
+fn bezier_at(time: f64, first: f64, second: f64) -> f64 {
+    let rest = 1.0 - time;
+    let weighted = rest * first + time * second;
+    let tripled = 3.0 * rest;
+    let inner = tripled * weighted + time * time;
+    time * inner
 }
 
 /// How a value moves to its next look, as motion's `Transition`.
