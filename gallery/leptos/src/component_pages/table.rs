@@ -29,6 +29,7 @@ use crate::components::avatar::avatar_19::Avatar19;
 use crate::components::avatar::avatar_20::Avatar20;
 use crate::components::avatar::avatar_21::Avatar21;
 use crate::components::avatar::avatar_22::Avatar22;
+use crate::components::avatar::avatar_23::Avatar23;
 use crate::components::badge::badge_01::Badge01;
 use crate::components::badge::badge_02::Badge02;
 use crate::components::badge::badge_03::Badge03;
@@ -265,6 +266,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Avatar group on a card pill",
         width: PreviewWidth::Compact,
         demo: avatar_22,
+    },
+    ComponentPage {
+        category: "avatar",
+        category_name: "Avatar",
+        name: "avatar-23",
+        title: "Avatar group with caption",
+        width: PreviewWidth::Compact,
+        demo: avatar_23,
     },
     ComponentPage {
         category: "badge",
@@ -794,6 +803,10 @@ fn avatar_21() -> AnyView {
 
 fn avatar_22() -> AnyView {
     view! { <Avatar22 /> }.into_any()
+}
+
+fn avatar_23() -> AnyView {
+    view! { <Avatar23 /> }.into_any()
 }
 
 fn badge_01() -> AnyView {
