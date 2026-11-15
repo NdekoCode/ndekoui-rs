@@ -239,3 +239,6 @@ crates = ["ndekoui-dioxus"]
 
 [use-timeouts]
 crates = ["ndekoui-dioxus"]
+
+[chat-motion]
+crates = ["ndekoui-dioxus"]

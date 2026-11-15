@@ -5,6 +5,7 @@
 //! catalogue page once the registry has one of its primitives.
 
 mod actions_demos;
+mod chat_motion_demo;
 mod copy_button_demo;
 mod data_display_demos;
 mod feedback_demos;
@@ -435,7 +436,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "chat-motion",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: chat_motion_demo::render,
             },
             KitUnit {
                 name: "chat-loader",

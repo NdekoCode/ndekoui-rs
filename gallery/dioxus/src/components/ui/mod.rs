@@ -9,6 +9,8 @@ pub mod badge;
 pub mod button;
 #[path = "../../../../../registry/dioxus/ui/card.rs"]
 pub mod card;
+#[path = "../../../../../registry/dioxus/ui/chat_motion.rs"]
+pub mod chat_motion;
 #[path = "../../../../../registry/dioxus/ui/chip.rs"]
 pub mod chip;
 #[path = "../../../../../registry/dioxus/ui/copy_button.rs"]
