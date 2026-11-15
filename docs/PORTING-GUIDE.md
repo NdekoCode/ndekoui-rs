@@ -24,6 +24,7 @@ The Rust blocks of this guide pass `cargo fmt --check` and `cargo clippy -D warn
 | registry name `button-01` | the same name, `button-01`; the `dx` format spells it `button_01` |
 | installed at `components/ui/badge.tsx` | installed at `src/components/ui/badge.rs` |
 | `registry/ndeko/lib/motion-presets.ts`, installed at `lib/motion-presets.ts` | `registry/<flavour>/lib/motion_presets.rs`, installed at `src/components/lib/motion_presets.rs` |
+| `registry/ndeko/hooks/use-timeouts.ts`, installed at `hooks/use-timeouts.ts` | `registry/<flavour>/hooks/use_timeouts.rs`, installed at `src/components/hooks/use_timeouts.rs` |
 | `components/core/word-roll.tsx`, installed at `components/core/word-roll.tsx` | `registry/<flavour>/core/word_roll.rs`, installed at `src/components/core/word_roll.rs` |
 | component `Badge` | `Badge` |
 | prop `swapKey` | `swap_key` |

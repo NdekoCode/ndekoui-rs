@@ -24,7 +24,7 @@ const CRATES_KEY: &str = "crates";
 const FILES_KEY: &str = "files";
 /// The places of the kinds of files the items have so far. The other kinds
 /// get theirs with their first items.
-static PLACES: [Place; 3] = [
+static PLACES: [Place; 4] = [
     Place {
         file_type: "registry:ui",
         upstream_folder: "registry/ndeko/ui/",
@@ -36,6 +36,12 @@ static PLACES: [Place; 3] = [
         upstream_folder: "registry/ndeko/lib/",
         folder: "lib",
         target_folder: "src/components/lib",
+    },
+    Place {
+        file_type: "registry:hook",
+        upstream_folder: "registry/ndeko/hooks/",
+        folder: "hooks",
+        target_folder: "src/components/hooks",
     },
     Place {
         file_type: "registry:component",
@@ -374,7 +380,9 @@ fn files(
 /// is `registry/<flavour>/ui/alert_dialog.rs`, installed at
 /// `src/components/ui/alert_dialog.rs`, `registry/ndeko/lib/recipes.ts`
 /// is `registry/<flavour>/lib/recipes.rs`, installed at
-/// `src/components/lib/recipes.rs`, and `components/core/word-roll.tsx` is
+/// `src/components/lib/recipes.rs`, `registry/ndeko/hooks/use-timeouts.ts`
+/// is `registry/<flavour>/hooks/use_timeouts.rs`, installed at
+/// `src/components/hooks/use_timeouts.rs`, and `components/core/word-roll.tsx` is
 /// `registry/<flavour>/core/word_roll.rs`, installed at
 /// `src/components/core/word_roll.rs`.
 fn mirrored_file(
