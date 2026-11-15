@@ -4,6 +4,7 @@
 pub mod button;
 pub mod icons;
 mod id;
+pub mod input;
 pub mod motion;
 
 pub use id::use_id;
