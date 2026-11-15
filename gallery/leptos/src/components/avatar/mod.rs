@@ -28,3 +28,5 @@ pub mod avatar_11;
 pub mod avatar_12;
 #[path = "../../../../../registry/leptos/components/avatar/avatar_13.rs"]
 pub mod avatar_13;
+#[path = "../../../../../registry/leptos/components/avatar/avatar_14.rs"]
+pub mod avatar_14;
