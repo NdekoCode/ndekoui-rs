@@ -1,0 +1,31 @@
+{
+  "name": "mesh-tile",
+  "type": "registry:ui",
+  "title": "Mesh Tile",
+  "description": "The picture of an agent, a team or a project with no logo: a gradient drawn from its name, in its own colour when it has one.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/mesh.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/mesh_tile.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/mesh_tile.rs",
+      "sha256": "87fb8b47976128384465cc11fd2eb48956425627458c604dbd3853af5f0e2da5",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nuse crate::components::lib::mesh::{MeshStyle, mesh_in, mesh_of};\n\nconst MESH_TILE: &str = \"mesh-fill hairline-ring inline-block shrink-0 ring-black/10 ring-inset\";\n\n/// The size of a mesh tile, from the height of a line of small text to a\n/// list's leading picture.\n#[allow(dead_code, reason = \"an app uses only some of the sizes\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum MeshTileSize {\n    Sm,\n    #[default]\n    Md,\n    Lg,\n}\n\nimpl MeshTileSize {\n    /// The classes of the size: its square and its corners.\n    pub fn class(self) -> &'static str {\n        match self {\n            Self::Sm => \"size-4 rounded-[4px]\",\n            Self::Md => \"size-5 rounded-[5px]\",\n            Self::Lg => \"size-7 rounded-md\",\n        }\n    }\n}\n\n/// The gradient of a tile: in `color` when one is given, in a hue drawn\n/// from the seed otherwise.\nfn style_of(seed: &str, color: Option<&str>) -> MeshStyle {\n    let Some(color) = color else {\n        return mesh_of(seed);\n    };\n    mesh_in(color, seed)\n}\n\n/// The picture of an agent, a team or a project that has no logo. Its name\n/// always sits beside it, so screen readers skip the tile.\n#[component]\npub fn MeshTile(\n    /// The name the picture is drawn from. The same name gives the same\n    /// picture everywhere.\n    #[props(into)]\n    seed: String,\n    /// A colour that already means something, such as the series colour of\n    /// an agent. Without it the hue comes from the seed.\n    #[props(into)]\n    color: Option<String>,\n    #[props(default)] size: MeshTileSize,\n    #[props(into)] class: Option<String>,\n) -> Element {\n    let mesh = style_of(&seed, color.as_deref());\n    let style = mesh.css();\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[MESH_TILE, size.class(), &caller_classes]);\n\n    rsx! {\n        span { \"aria-hidden\": \"true\", style, class: classes }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

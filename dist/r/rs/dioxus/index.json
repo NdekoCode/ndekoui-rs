@@ -647,6 +647,35 @@
       ]
     },
     {
+      "name": "mesh-tile",
+      "type": "registry:ui",
+      "title": "Mesh Tile",
+      "description": "The picture of an agent, a team or a project with no logo: a gradient drawn from its name, in its own colour when it has one.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/mesh.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/mesh_tile.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/mesh_tile.rs",
+          "sha256": "87fb8b47976128384465cc11fd2eb48956425627458c604dbd3853af5f0e2da5"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "animated-size",
       "type": "registry:ui",
       "title": "Animated Size",
