@@ -15,6 +15,7 @@ pub mod motion;
 pub mod number_format;
 mod orientation;
 pub mod popup;
+pub mod position;
 pub mod scroll_lock;
 pub mod tabbable;
 pub mod toggle;
