@@ -280,3 +280,6 @@ crates = []
 
 [avatar-03]
 crates = ["ndekoui-leptos"]
+
+[avatar-04]
+crates = []
