@@ -54,6 +54,7 @@ use crate::components::badge::badge_09::Badge09;
 use crate::components::badge::badge_10::Badge10;
 use crate::components::banner::banner_01::Banner01;
 use crate::components::banner::banner_02::Banner02;
+use crate::components::banner::banner_03::Banner03;
 use crate::components::button::button_01::Button01;
 use crate::components::button::button_02::Button02;
 use crate::components::button::button_03::Button03;
@@ -482,6 +483,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Announcement link",
         width: PreviewWidth::Full,
         demo: banner_02,
+    },
+    ComponentPage {
+        category: "banner",
+        category_name: "Banner",
+        name: "banner-03",
+        title: "Upgrade banner",
+        width: PreviewWidth::Full,
+        demo: banner_03,
     },
     ComponentPage {
         category: "button",
@@ -1140,6 +1149,12 @@ fn banner_01() -> Element {
 fn banner_02() -> Element {
     rsx! {
         Banner02 {}
+    }
+}
+
+fn banner_03() -> Element {
+    rsx! {
+        Banner03 {}
     }
 }
 
