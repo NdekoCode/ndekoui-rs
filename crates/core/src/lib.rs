@@ -22,6 +22,7 @@ pub mod position;
 pub mod scroll_lock;
 pub mod seeded;
 pub mod tabbable;
+pub mod tabs;
 pub mod text_stream;
 pub mod toggle;
 pub mod transition_status;
