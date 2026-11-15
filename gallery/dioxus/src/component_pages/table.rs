@@ -14,6 +14,7 @@ use crate::components::alert::alert_04::Alert04;
 use crate::components::alert::alert_05::Alert05;
 use crate::components::alert::alert_06::Alert06;
 use crate::components::alert::alert_07::Alert07;
+use crate::components::alert::alert_08::Alert08;
 use crate::components::avatar::avatar_01::Avatar01;
 use crate::components::avatar::avatar_02::Avatar02;
 use crate::components::avatar::avatar_03::Avatar03;
@@ -156,6 +157,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Info alert",
         width: PreviewWidth::Wide,
         demo: alert_07,
+    },
+    ComponentPage {
+        category: "alert",
+        category_name: "Alert",
+        name: "alert-08",
+        title: "Tinted info alert",
+        width: PreviewWidth::Wide,
+        demo: alert_08,
     },
     ComponentPage {
         category: "avatar",
@@ -846,6 +855,12 @@ fn alert_06() -> Element {
 fn alert_07() -> Element {
     rsx! {
         Alert07 {}
+    }
+}
+
+fn alert_08() -> Element {
+    rsx! {
+        Alert08 {}
     }
 }
 
