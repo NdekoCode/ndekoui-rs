@@ -72,7 +72,7 @@ Over the catalogue at 02233b0, the patterns to map most often are `useState` (2,
 | `requestAnimationFrame` | the motion module (phase 2), on `request_animation_frame_with_handle` |
 | `ResizeObserver` reading an element's border box | `use_measured_size()` from `ndekoui_leptos::motion`: `node_ref=content.node()` on the element, then `content.size()` |
 | `navigator.clipboard` | a helper in `ndekoui_leptos` on web-sys, written with the first item that needs it |
-| `useId` | `use_id()` from `ndekoui_leptos` (phase 2), with the same ids on the server and in the browser |
+| `useId` | `use_id()` from `ndekoui_leptos`, with the same ids on the server and in the browser; a part that takes an `id` prop uses the caller's first |
 | `usePrefersReducedMotion` | `use_prefers_reduced_motion()` from `ndekoui_leptos`, a `Signal<bool>`: `false` while the page is first drawn, then the system's setting |
 | Base UI parts | the headless parts of `ndekoui_leptos` |
 | `motion` elements, `AnimatePresence`, `layout`, `layoutId` | see "Motion" |
@@ -108,7 +108,7 @@ Over the catalogue at 02233b0, the patterns to map most often are `useState` (2,
 | `requestAnimationFrame` | the motion module (phase 2) |
 | `ResizeObserver` reading an element's border box | `use_measured_size()` from `ndekoui_dioxus::motion`: `onresize: move \|event\| content.measure(event)` on the element, then `content.size()` |
 | `navigator.clipboard` | a helper in `ndekoui_dioxus` on `document::eval`, written with the first item that needs it |
-| `useId` | `use_id()` from `ndekoui_dioxus` (phase 2), with the same ids on the server and in the browser |
+| `useId` | `use_id()` from `ndekoui_dioxus`, with the same ids on the server and in the browser; a part that takes an `id` prop uses the caller's first |
 | `usePrefersReducedMotion` | `use_prefers_reduced_motion()` from `ndekoui_dioxus`, a `ReadSignal<bool>`: `false` while the app is first drawn, then the system's setting, read with `document::eval` |
 | Base UI parts | the headless parts of `ndekoui_dioxus` |
 | `motion` elements, `AnimatePresence`, `layout`, `layoutId` | see "Motion" |
@@ -136,6 +136,11 @@ Over the catalogue at 02233b0, the patterns to map most often are `useState` (2,
 - Attributes the caller adds land on the root element, as with `...props` in React: Leptos does it on its own, Dioxus through `extends = GlobalAttributes`.
 - When React spreads them on an inner element, Dioxus spreads them there too, and Leptos keeps them on the root. The item's doc comment says where they land.
 - A part that React gives a callback (`onOpenChange`, `onValueChange`) takes the same callback, with the same argument.
+- A field's value follows Base UI's `Input`: `value` when the caller holds it, `default_value` for the value it starts with, and `on_value_change` with each new value.
+- In Leptos, an attribute named after a Rust keyword goes through `attr:` with a raw name: `<Input attr:r#type="email" />`.
+- In Dioxus, a starting value goes through `value`, read once with `use_hook`, or through a `<textarea>`'s text. Never use `initial_value`: `dioxus-ssr` prints it as an attribute React's server markup does not have.
+- A prop React types as `'horizontal' | 'vertical'` takes `Orientation` from the flavour crate; `as_str()` gives the attribute value.
+- A colour prop that feeds a CSS variable, as `Chip`'s `color` sets `--chip`, takes any CSS colour as a `String` and falls back to React's token.
 - A `Button`'s `onClick`, `onMouseDown`, `onPointerDown`, `onKeyDown` and `onKeyUp` become `on_click`, `on_mouse_down`, `on_pointer_down`, `on_key_down` and `on_key_up` in Leptos, and `onclick`, `onmousedown`, `onpointerdown`, `onkeydown` and `onkeyup` in Dioxus. The part runs them, so it skips them while the button is disabled, as Base UI does. A Leptos `on:click` on the button would still run.
 
 ## The `render` prop
@@ -652,6 +657,14 @@ pub fn DisclosurePanel(children: Element) -> Element {
     }
 }
 ```
+
+## The gallery's catalogue
+
+`KIT_GROUPS` in `gallery/<flavour>/src/kit.rs` lists every unit of ndekoui's catalogue, in its order, from the start. A unit with no Rust version draws `not_ported`, and a group shows once the registry has one of its units. Porting a unit touches three places, so several ports can land side by side without conflicts:
+
+- the demo in its own file, `gallery/<flavour>/src/kit/<unit>_demo.rs`, with the React demo's name as the component and a `render` function that draws it;
+- a `mod <unit>_demo;` line in `kit.rs`;
+- the unit's `demo:` line, from `not_ported` to `<unit>_demo::render`.
 
 ## Before you commit
 
