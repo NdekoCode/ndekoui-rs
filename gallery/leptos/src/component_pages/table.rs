@@ -56,6 +56,7 @@ use crate::components::button::button_12::Button12;
 use crate::components::button::button_13::Button13;
 use crate::components::button::button_15::Button15;
 use crate::components::button::button_16::Button16;
+use crate::components::button::button_17::Button17;
 use crate::components::button::button_19::Button19;
 use crate::components::button::button_20::Button20;
 use crate::components::button::button_21::Button21;
@@ -486,6 +487,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "button",
         category_name: "Button",
+        name: "button-17",
+        title: "Profile button",
+        width: PreviewWidth::Compact,
+        demo: button_17,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
         name: "button-19",
         title: "Responsive add button",
         width: PreviewWidth::Compact,
@@ -911,6 +920,10 @@ fn button_15() -> AnyView {
 
 fn button_16() -> AnyView {
     view! { <Button16 /> }.into_any()
+}
+
+fn button_17() -> AnyView {
+    view! { <Button17 /> }.into_any()
 }
 
 fn button_19() -> AnyView {
