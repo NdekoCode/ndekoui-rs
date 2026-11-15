@@ -5,9 +5,9 @@ use std::time::Duration;
 
 use leptos::prelude::*;
 use leptos::task::spawn_local;
+use ndekoui_leptos::clipboard::write_text;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::{CheckIcon, CopyIcon};
-use wasm_bindgen_futures::JsFuture;
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
@@ -36,14 +36,6 @@ fn announcement_of(has_copied: bool) -> &'static str {
     ""
 }
 
-/// Writes `text` to the clipboard, and says whether the browser accepted.
-async fn write_to_clipboard(text: &str) -> bool {
-    let clipboard = window().navigator().clipboard();
-    let promise = clipboard.write_text(text);
-    let written = JsFuture::from(promise).await;
-    written.is_ok()
-}
-
 fn clear_timer(reset_timer: StoredValue<Option<TimeoutHandle>>) {
     let timer = reset_timer.try_get_value().flatten();
     let Some(timer) = timer else {
@@ -66,7 +58,7 @@ pub fn CopyButton(
     let copy = move |_| {
         let text = value.get_value();
         spawn_local(async move {
-            let has_written = write_to_clipboard(&text).await;
+            let has_written = write_text(&text).await;
             if !has_written {
                 return;
             }
