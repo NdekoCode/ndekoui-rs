@@ -7,6 +7,8 @@ pub mod animated_size;
 pub mod badge;
 #[path = "../../../../../registry/leptos/ui/button.rs"]
 pub mod button;
+#[path = "../../../../../registry/leptos/ui/card.rs"]
+pub mod card;
 #[path = "../../../../../registry/leptos/ui/chip.rs"]
 pub mod chip;
 #[path = "../../../../../registry/leptos/ui/input.rs"]

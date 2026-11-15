@@ -9,6 +9,7 @@ mod data_display_demos;
 mod forms_demos;
 mod kit_group;
 mod kit_item;
+mod layout_demos;
 mod layout_live;
 pub mod page;
 
@@ -17,6 +18,7 @@ use leptos::prelude::*;
 use self::actions_demos::ButtonDemo;
 use self::data_display_demos::{BadgeDemo, ChipDemo};
 use self::forms_demos::{InputDemo, TextareaDemo};
+use self::layout_demos::CardDemo;
 use self::layout_live::AnimatedSizeDemo;
 
 /// Where a primitive's own page lives, as `kitFullPagePathOf` gives it.
@@ -102,11 +104,18 @@ const KIT_GROUPS: &[KitGroup] = &[
         id: "layout",
         title: "Layout",
         description: "Surfaces, lines and panels that hold the rest.",
-        units: &[KitUnit {
-            name: "animated-size",
-            width: PreviewWidth::Compact,
-            demo: animated_size_demo,
-        }],
+        units: &[
+            KitUnit {
+                name: "card",
+                width: PreviewWidth::Compact,
+                demo: card_demo,
+            },
+            KitUnit {
+                name: "animated-size",
+                width: PreviewWidth::Compact,
+                demo: animated_size_demo,
+            },
+        ],
     },
 ];
 
@@ -128,6 +137,10 @@ fn badge_demo() -> AnyView {
 
 fn chip_demo() -> AnyView {
     view! { <ChipDemo /> }.into_any()
+}
+
+fn card_demo() -> AnyView {
+    view! { <CardDemo /> }.into_any()
 }
 
 fn animated_size_demo() -> AnyView {
