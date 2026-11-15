@@ -200,7 +200,7 @@ fn is_slide(animation: &JsValue) -> bool {
 }
 
 /// The method `name` of a JavaScript object, if it has one.
-fn method_of(object: &JsValue, name: &str) -> Option<Function> {
+pub(super) fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     let key = JsValue::from_str(name);
     let found = Reflect::get(object, &key);
     let value = found.ok()?;
