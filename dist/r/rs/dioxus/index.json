@@ -735,6 +735,64 @@
       ]
     },
     {
+      "name": "toggle",
+      "type": "registry:ui",
+      "title": "Toggle",
+      "description": "A button that stays pressed.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/toggle.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/toggle.rs",
+          "sha256": "8cce8fe541db25fec04643d41062d3b336dc7466096e51b43fd2f21016c4ae64"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "Toggle Group",
+      "description": "Toggles that share one value.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/toggle.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/toggle_group.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/toggle_group.rs",
+          "sha256": "3c9fa796dbf200031149c0aaa3cd47ee87e096599244e24abff805a4b7972739"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "tree",
       "type": "registry:ui",
       "title": "Tree",

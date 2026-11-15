@@ -30,6 +30,8 @@
     "mesh_tile",
     "status_orb",
     "animated_size",
+    "toggle",
+    "toggle_group",
     "tree",
     "chat_motion",
     "chat_response_stream",

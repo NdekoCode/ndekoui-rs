@@ -1,0 +1,30 @@
+{
+  "name": "toggle",
+  "type": "registry:ui",
+  "title": "Toggle",
+  "description": "A button that stays pressed.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/toggle.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/toggle.rs",
+      "sha256": "8cce8fe541db25fec04643d41062d3b336dc7466096e51b43fd2f21016c4ae64",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::toggle::Toggle as TogglePrimitive;\n\nconst TOGGLE_BASE: &str = concat!(\n    \"inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-md text-[13px] font-medium text-muted-foreground outline-none \",\n    \"transition-[color,background-color,box-shadow,scale] duration-150 ease-(--ease-out-strong) hover:bg-foreground/5 hover:text-foreground \",\n    \"active:not-aria-[haspopup]:scale-[0.97] \",\n    \"data-pressed:bg-foreground/[0.07] data-pressed:text-foreground \",\n    \"focus-visible:ring-[3px] focus-visible:ring-ring/25 data-disabled:pointer-events-none data-disabled:opacity-50 \",\n    \"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4\",\n);\n\nconst OUTLINE: &str = \"bg-card shadow-[0_1px_2px_rgb(0_0_0/0.05)] hairline-ring ring-foreground/12 data-pressed:bg-foreground/[0.05] dark:bg-foreground/[0.04] dark:data-pressed:bg-foreground/[0.09] dark:ring-foreground/15\";\n\n#[allow(dead_code, reason = \"an app uses only some of the variants\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum ToggleVariant {\n    #[default]\n    Default,\n    Outline,\n}\n\nimpl ToggleVariant {\n    pub fn class(self) -> &'static str {\n        match self {\n            Self::Default => \"\",\n            Self::Outline => OUTLINE,\n        }\n    }\n}\n\n#[allow(dead_code, reason = \"an app uses only some of the sizes\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum ToggleSize {\n    Sm,\n    #[default]\n    Default,\n    Lg,\n}\n\nimpl ToggleSize {\n    pub fn class(self) -> &'static str {\n        match self {\n            Self::Sm => \"h-7 min-w-7 px-2\",\n            Self::Default => \"h-8 min-w-8 px-2.5\",\n            Self::Lg => \"h-9 min-w-9 px-3\",\n        }\n    }\n}\n\n/// The classes of a toggle, joined as `cva` joins them: an empty variant\n/// adds nothing.\npub fn toggle_variants(variant: ToggleVariant, size: ToggleSize) -> String {\n    let parts = [TOGGLE_BASE, variant.class(), size.class()];\n    let filled: Vec<&str> = parts.into_iter().filter(|part| !part.is_empty()).collect();\n    filled.join(\" \")\n}\n\n/// A button that stays pressed or released: a pin, a favourite, a filter.\n#[component]\npub fn Toggle(\n    #[props(default)] variant: ToggleVariant,\n    #[props(default)] size: ToggleSize,\n    #[props(into)] class: Option<String>,\n    pressed: Option<bool>,\n    #[props(default)] default_pressed: bool,\n    on_pressed_change: Option<EventHandler<bool>>,\n    #[props(default)] disabled: bool,\n    onclick: Option<EventHandler<MouseEvent>>,\n    onmousedown: Option<EventHandler<MouseEvent>>,\n    onpointerdown: Option<EventHandler<PointerEvent>>,\n    onkeydown: Option<EventHandler<KeyboardEvent>>,\n    onkeyup: Option<EventHandler<KeyboardEvent>>,\n    onfocus: Option<EventHandler<FocusEvent>>,\n    onblur: Option<EventHandler<FocusEvent>>,\n    onmounted: Option<EventHandler<MountedEvent>>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let variant_classes = toggle_variants(variant, size);\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[&variant_classes, &caller_classes]);\n\n    rsx! {\n        TogglePrimitive {\n            class: classes,\n            pressed,\n            default_pressed,\n            on_pressed_change,\n            disabled,\n            onclick,\n            onmousedown,\n            onpointerdown,\n            onkeydown,\n            onkeyup,\n            onfocus,\n            onblur,\n            onmounted,\n            attributes,\n            \"data-slot\": \"toggle\",\n            {children}\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}
