@@ -8,3 +8,5 @@ pub mod banner_01;
 pub mod banner_02;
 #[path = "../../../../../registry/dioxus/components/banner/banner_03.rs"]
 pub mod banner_03;
+#[path = "../../../../../registry/dioxus/components/banner/banner_04.rs"]
+pub mod banner_04;
