@@ -1,0 +1,725 @@
+//! Base UI's focus trap for a modal popup, for Leptos, as its
+//! `FloatingFocusManager` keeps the focus: two hidden guards around the
+//! popup send the Tab key back to its other end, the popup's first tabbable
+//! element takes the focus as it opens, the rest of the page is hidden from
+//! assistive technology while it is open, and the focus goes back to the
+//! trigger once it has left the page.
+//!
+//! ```ignore
+//! let trap = use_focus_trap(FocusTrapOptions { open, mounted, popup, trigger, opened_with, closed_with });
+//! view! {
+//!     <FocusGuard on_focus=trap.before_guard()/>
+//!     <div node_ref=popup_node>...</div>
+//!     <FocusGuard on_focus=trap.after_guard()/>
+//! }
+//! ```
+//!
+//! A popup opened by a touch takes the focus itself, so no virtual keyboard
+//! opens. Closed from the keyboard, it gives the focus back with its ring.
+
+use js_sys::{Reflect, WeakMap, WeakSet};
+use leptos::ev::FocusEvent;
+use leptos::prelude::*;
+use leptos::wasm_bindgen::{JsCast, JsValue};
+use ndekoui_core::popup::{InitialFocus, InteractionType, initial_focus};
+use ndekoui_core::tabbable::{CANDIDATE_SELECTOR, TabCandidate, tabbable_positions};
+use std::cell::RefCell;
+use web_sys::{Element, FocusOptions, HtmlElement};
+
+const ARIA_HIDDEN: &str = "aria-hidden";
+const TRUE: &str = "true";
+const FALSE: &str = "false";
+const MARKER: &str = "data-base-ui-inert";
+const GUARD_ATTRIBUTE: &str = "data-base-ui-focus-guard";
+const PORTAL_SELECTOR: &str = "[data-base-ui-portal]";
+const PRESENT: &str = "";
+const SCRIPT: &str = "SCRIPT";
+const INPUT: &str = "INPUT";
+const RADIO: &str = "radio";
+const HIDDEN_INPUT: &str = "input[type=hidden]";
+const INERT_SUBTREE: &str = "[inert], [inert] *";
+const CLOSED_DETAILS: &str = "details:not([open]) *";
+const DIRECT_SUMMARY: &str = "details>summary:first-of-type";
+const DETAILS: &str = "DETAILS";
+const SUMMARY_CHILD: &str = ":scope > summary";
+const DISABLED_FIELDSET: &str = "fieldset[disabled]";
+const FIRST_LEGEND: &str = "legend:first-of-type";
+const VISIBILITY: &str = "visibility";
+const HIDDEN: &str = "hidden";
+const DISABLED: &str = "disabled";
+const FOCUS_VISIBLE: &str = "focusVisible";
+const TAB_INDEX_ATTRIBUTE: &str = "tabindex";
+const ZERO_TAB_INDEX_TAGS: [&str; 3] = ["AUDIO", "VIDEO", "DETAILS"];
+/// The style of a focus guard, Base UI's `visuallyHidden`.
+const GUARD_STYLE: &str = "clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;padding:0;width:1px;height:1px;margin:0;position:fixed;top:0;left:0";
+/// The `data-type` of a guard inside the popup's portal.
+const INSIDE: &str = "inside";
+
+thread_local! {
+    static MARKS: RefCell<Marks> = RefCell::new(Marks::new());
+}
+
+/// How many open popups hide each element, as Floating UI's `markOthers`
+/// counts them, so the last one to close shows it again.
+struct Marks {
+    hidden: WeakMap,
+    marked: WeakMap,
+    hidden_by_page: WeakSet,
+    locks: u32,
+}
+
+impl Marks {
+    fn new() -> Self {
+        Self {
+            hidden: WeakMap::new(),
+            marked: WeakMap::new(),
+            hidden_by_page: WeakSet::new(),
+            locks: 0,
+        }
+    }
+}
+
+/// What a modal popup's focus trap follows.
+#[derive(Clone, Copy)]
+pub struct FocusTrapOptions {
+    /// Whether the popup is open: the page is hidden while it is.
+    pub open: Signal<bool>,
+    /// Whether the popup is in the page: the focus goes back once it is not.
+    pub mounted: Signal<bool>,
+    /// The popup's element.
+    pub popup: Signal<Option<Element>, LocalStorage>,
+    /// The trigger that opened the popup, which takes the focus back.
+    pub trigger: Signal<Option<Element>, LocalStorage>,
+    /// What the person opened the popup with.
+    pub opened_with: Signal<Option<InteractionType>>,
+    /// What the person closed the popup with.
+    pub closed_with: Signal<Option<InteractionType>>,
+}
+
+/// The focus trap of one popup.
+#[derive(Clone, Copy)]
+pub struct FocusTrap {
+    popup: Signal<Option<Element>, LocalStorage>,
+}
+
+impl FocusTrap {
+    /// The trap of the popup whose element `popup` holds, for its guards.
+    pub fn of(popup: Signal<Option<Element>, LocalStorage>) -> Self {
+        Self { popup }
+    }
+
+    /// The `on_focus` of the guard before the popup: the focus goes to the
+    /// popup's last tabbable element.
+    pub fn before_guard(&self) -> Callback<FocusEvent> {
+        let popup = self.popup;
+        Callback::new(move |_| {
+            let Some(popup) = popup.get_untracked() else {
+                return;
+            };
+            let tabbable = tabbable_elements(&popup);
+            let last = tabbable.last().cloned();
+            focus_next_frame(last, false);
+        })
+    }
+
+    /// The `on_focus` of the guard after the popup: the focus goes to the
+    /// popup's first tabbable element.
+    pub fn after_guard(&self) -> Callback<FocusEvent> {
+        let popup = self.popup;
+        Callback::new(move |_| {
+            let Some(popup) = popup.get_untracked() else {
+                return;
+            };
+            let tabbable = tabbable_elements(&popup);
+            let first = tabbable.first().cloned();
+            focus_next_frame(first, false);
+        })
+    }
+}
+
+/// A hidden element the Tab key reaches at one end of a modal popup, as
+/// Base UI's `FocusGuard`.
+#[component]
+pub fn FocusGuard(
+    /// Moves the focus into the popup.
+    on_focus: Callback<FocusEvent>,
+) -> impl IntoView {
+    view! {
+        <span
+            data-type=INSIDE
+            style=GUARD_STYLE
+            aria-hidden=TRUE
+            tabindex=0
+            data-base-ui-focus-guard=PRESENT
+            on:focus=move |event| on_focus.run(event)
+        ></span>
+    }
+}
+
+/// Keeps the focus in the popup that `options` describe while it is open.
+pub fn use_focus_trap(options: FocusTrapOptions) -> FocusTrap {
+    let popup = options.popup;
+    let unmark = StoredValue::new_local(None::<Unmark>);
+    // Effects run after mount, and never on the server.
+    Effect::new(move |_| {
+        let is_open = options.open.get();
+        let element = popup.get();
+        unmark.update_value(|unmark| {
+            let previous = unmark.take();
+            if let Some(previous) = previous {
+                previous.show();
+            }
+        });
+        if !is_open {
+            return;
+        }
+        let Some(element) = element else {
+            return;
+        };
+        let marked = hide_others(&element);
+        unmark.set_value(Some(marked));
+    });
+    on_cleanup(move || {
+        let _ = unmark.try_update_value(|unmark| {
+            let previous = unmark.take();
+            if let Some(previous) = previous {
+                previous.show();
+            }
+        });
+    });
+    let focused_before = StoredValue::new_local(None::<Element>);
+    let trapped_popup = StoredValue::new_local(None::<Element>);
+    let is_trapping = StoredValue::new(false);
+    Effect::new(move |_| {
+        let is_open = options.open.get();
+        let is_mounted = options.mounted.get();
+        let element = popup.get();
+        let was_trapping = is_trapping.get_value();
+        let traps = is_mounted && element.is_some();
+        if traps == was_trapping {
+            return;
+        }
+        is_trapping.set_value(traps);
+        if !traps {
+            let closed_with = options.closed_with.get_untracked();
+            let trapped = trapped_popup.get_value();
+            return_focus(options, focused_before, trapped, closed_with);
+            return;
+        }
+        let active = document().active_element();
+        focused_before.set_value(active.clone());
+        trapped_popup.set_value(element.clone());
+        if !is_open {
+            return;
+        }
+        let Some(element) = element else {
+            return;
+        };
+        let opened_with = options.opened_with.get_untracked();
+        focus_initial(element, active, opened_with);
+    });
+    FocusTrap { popup }
+}
+
+/// Moves the focus into the popup as it opens, as Base UI's default
+/// `initialFocus` chooses the element.
+fn focus_initial(popup: Element, active: Option<Element>, opened_with: Option<InteractionType>) {
+    queue_microtask(move || {
+        let had_focus_inside = popup.contains(active.as_ref().map(AsRef::as_ref));
+        if had_focus_inside {
+            return;
+        }
+        let choice = initial_focus(opened_with);
+        let first = first_tabbable(&popup, choice);
+        let popup_element = popup.dyn_ref::<HtmlElement>().cloned();
+        let target = first.or(popup_element);
+        let Some(target) = target else {
+            return;
+        };
+        let is_popup = popup.is_same_node(Some(target.as_ref()));
+        focus_next_frame(Some(target), is_popup);
+    });
+}
+
+fn first_tabbable(popup: &Element, choice: InitialFocus) -> Option<HtmlElement> {
+    if choice == InitialFocus::Popup {
+        return None;
+    }
+    let tabbable = tabbable_elements(popup);
+    tabbable.into_iter().next()
+}
+
+/// Gives the focus back once the popup has left the page, as Base UI's
+/// `FloatingFocusManager` does on unmount: to the trigger, or to the element
+/// focused before it opened. Focus that moved out of the popup to another
+/// element stays there.
+fn return_focus(
+    options: FocusTrapOptions,
+    focused_before: StoredValue<Option<Element>, LocalStorage>,
+    popup: Option<Element>,
+    closed_with: Option<InteractionType>,
+) {
+    let trigger = options.trigger.get_untracked();
+    let before = focused_before.get_value();
+    let return_element = return_element(trigger, before);
+    let active = document().active_element();
+    let body = document().body();
+    let is_inside_popup = contains_element(popup.as_ref(), active.as_ref());
+    queue_microtask(move || {
+        let Some(element) = return_element else {
+            return;
+        };
+        let Some(target) = first_tabbable_of(&element) else {
+            return;
+        };
+        let target_node: &web_sys::Node = target.as_ref();
+        let is_on_target = active
+            .as_ref()
+            .is_some_and(|active| target_node.is_same_node(Some(active.as_ref())));
+        let is_on_body = is_body(active.as_ref(), body.as_ref());
+        let is_elsewhere = !is_on_target && !is_on_body;
+        let moved_elsewhere = is_elsewhere && !is_inside_popup;
+        if moved_elsewhere {
+            return;
+        }
+        let focus_options = FocusOptions::new();
+        focus_options.set_prevent_scroll(true);
+        let is_keyboard = closed_with == Some(InteractionType::Keyboard);
+        if is_keyboard {
+            let key = JsValue::from_str(FOCUS_VISIBLE);
+            let _ = Reflect::set(&focus_options, &key, &JsValue::TRUE);
+        }
+        let _ = target.focus_with_options(&focus_options);
+    });
+}
+
+fn contains_element(container: Option<&Element>, element: Option<&Element>) -> bool {
+    let Some(container) = container else {
+        return false;
+    };
+    let Some(element) = element else {
+        return false;
+    };
+    container.contains(Some(element.as_ref()))
+}
+
+fn is_body(active: Option<&Element>, body: Option<&HtmlElement>) -> bool {
+    let Some(active) = active else {
+        return true;
+    };
+    let Some(body) = body else {
+        return false;
+    };
+    let body_node: &web_sys::Node = body.as_ref();
+    body_node.is_same_node(Some(active.as_ref()))
+}
+
+/// The trigger when it is still in the page, or the element focused before
+/// the popup opened.
+fn return_element(trigger: Option<Element>, before: Option<Element>) -> Option<Element> {
+    let connected_trigger = trigger.filter(is_in_page);
+    if connected_trigger.is_some() {
+        return connected_trigger;
+    }
+    let previous = before.filter(is_in_page);
+    previous.filter(is_not_body)
+}
+
+fn is_in_page(element: &Element) -> bool {
+    element.is_connected()
+}
+
+fn is_not_body(element: &Element) -> bool {
+    element.tag_name() != "BODY"
+}
+
+/// The element itself when the Tab key reaches it, or its first tabbable
+/// child, or the element.
+fn first_tabbable_of(element: &Element) -> Option<HtmlElement> {
+    let html = element.dyn_ref::<HtmlElement>()?.clone();
+    let is_tabbable = is_tabbable(&html);
+    if is_tabbable {
+        return Some(html);
+    }
+    let inner = tabbable_elements(element);
+    let first = inner.into_iter().next();
+    first.or(Some(html))
+}
+
+fn is_tabbable(element: &HtmlElement) -> bool {
+    let matches = element.matches(CANDIDATE_SELECTOR).unwrap_or_default();
+    if !matches {
+        return false;
+    }
+    let candidate = candidate_of(element, None);
+    let candidates = [candidate];
+    let positions = tabbable_positions(&candidates);
+    !positions.is_empty()
+}
+
+/// Focuses `element` in the next frame, as Floating UI's `enqueueFocus`.
+fn focus_next_frame(element: Option<HtmlElement>, prevents_scroll: bool) {
+    let Some(element) = element else {
+        return;
+    };
+    request_animation_frame(move || {
+        let options = FocusOptions::new();
+        options.set_prevent_scroll(prevents_scroll);
+        let _ = element.focus_with_options(&options);
+    });
+}
+
+/// The elements of `container` the Tab key reaches, in order, as Base UI's
+/// `tabbable` finds them.
+pub(crate) fn tabbable_elements(container: &Element) -> Vec<HtmlElement> {
+    let Ok(found) = container.query_selector_all(CANDIDATE_SELECTOR) else {
+        return Vec::new();
+    };
+    let mut elements = Vec::new();
+    for index in 0..found.length() {
+        let Some(node) = found.item(index) else {
+            continue;
+        };
+        let Ok(element) = node.dyn_into::<HtmlElement>() else {
+            continue;
+        };
+        elements.push(element);
+    }
+    let mut groups = Vec::new();
+    for element in &elements {
+        let group = radio_group(element);
+        groups.push(group);
+    }
+    let mut candidates = Vec::new();
+    for (element, group) in elements.iter().zip(&groups) {
+        let candidate = candidate_of(element, group.as_deref());
+        candidates.push(candidate);
+    }
+    let positions = tabbable_positions(&candidates);
+    let mut tabbable = Vec::new();
+    for position in positions {
+        let element = elements[position].clone();
+        tabbable.push(element);
+    }
+    tabbable
+}
+
+fn candidate_of<'a>(element: &HtmlElement, group: Option<&'a str>) -> TabCandidate<'a> {
+    let tab_index = tab_index_of(element);
+    let is_focusable = is_focusable(element);
+    let is_checked = is_checked(element);
+    TabCandidate {
+        tab_index,
+        is_focusable,
+        radio_group: group,
+        is_checked,
+    }
+}
+
+/// The tab index the `tabbable` library reads: 0 for a `<details>`, an
+/// `<audio>` or a `<video>` without one, and for an editable element.
+fn tab_index_of(element: &HtmlElement) -> i32 {
+    let tab_index = element.tab_index();
+    let is_negative = tab_index < 0;
+    if !is_negative {
+        return tab_index;
+    }
+    let has_attribute = element.has_attribute(TAB_INDEX_ATTRIBUTE);
+    if has_attribute {
+        return tab_index;
+    }
+    let tag = element.tag_name();
+    let reads_zero = ZERO_TAB_INDEX_TAGS.contains(&tag.as_str());
+    let is_editable = element.is_content_editable();
+    let counts_as_zero = reads_zero || is_editable;
+    if counts_as_zero {
+        return 0;
+    }
+    tab_index
+}
+
+/// Whether the element can take the focus: enabled, shown, outside an
+/// inert subtree and a closed `<details>`.
+fn is_focusable(element: &HtmlElement) -> bool {
+    let is_disabled = property_is_true(element, DISABLED);
+    if is_disabled {
+        return false;
+    }
+    let is_inert = element.matches(INERT_SUBTREE).unwrap_or_default();
+    if is_inert {
+        return false;
+    }
+    let is_hidden_input = element.matches(HIDDEN_INPUT).unwrap_or_default();
+    if is_hidden_input {
+        return false;
+    }
+    let is_hidden = is_hidden(element);
+    if is_hidden {
+        return false;
+    }
+    let is_details_with_summary = is_details_with_summary(element);
+    if is_details_with_summary {
+        return false;
+    }
+    !is_disabled_by_fieldset(element)
+}
+
+fn is_hidden(element: &HtmlElement) -> bool {
+    let style = window().get_computed_style(element).ok().flatten();
+    let visibility = style.and_then(|style| style.get_property_value(VISIBILITY).ok());
+    let is_invisible = visibility.as_deref() == Some(HIDDEN);
+    if is_invisible {
+        return true;
+    }
+    let is_direct_summary = element.matches(DIRECT_SUMMARY).unwrap_or_default();
+    let in_closed_details = closed_details_hides(element, is_direct_summary);
+    if in_closed_details {
+        return true;
+    }
+    let rectangles = element.get_client_rects();
+    rectangles.length() == 0
+}
+
+fn closed_details_hides(element: &HtmlElement, is_direct_summary: bool) -> bool {
+    if !is_direct_summary {
+        return element.matches(CLOSED_DETAILS).unwrap_or_default();
+    }
+    let Some(details) = element.parent_element() else {
+        return false;
+    };
+    details.matches(CLOSED_DETAILS).unwrap_or_default()
+}
+
+fn is_details_with_summary(element: &HtmlElement) -> bool {
+    let is_details = element.tag_name() == DETAILS;
+    if !is_details {
+        return false;
+    }
+    let summary = element.query_selector(SUMMARY_CHILD).ok().flatten();
+    summary.is_some()
+}
+
+fn is_disabled_by_fieldset(element: &HtmlElement) -> bool {
+    let fieldset = element.closest(DISABLED_FIELDSET).ok().flatten();
+    let Some(fieldset) = fieldset else {
+        return false;
+    };
+    let legend = fieldset.query_selector(FIRST_LEGEND).ok().flatten();
+    let Some(legend) = legend else {
+        return true;
+    };
+    !legend.contains(Some(element.as_ref()))
+}
+
+fn property_is_true(element: &HtmlElement, name: &str) -> bool {
+    let key = JsValue::from_str(name);
+    let value = Reflect::get(element, &key);
+    value.is_ok_and(|value| value.is_truthy())
+}
+
+/// The radio group of a named radio button, with its form.
+fn radio_group(element: &HtmlElement) -> Option<String> {
+    let is_input = element.tag_name() == INPUT;
+    if !is_input {
+        return None;
+    }
+    let input = element.dyn_ref::<web_sys::HtmlInputElement>()?;
+    let is_radio = input.type_() == RADIO;
+    if !is_radio {
+        return None;
+    }
+    let name = input.name();
+    if name.is_empty() {
+        return None;
+    }
+    let form = input.form().map(|form| form.id()).unwrap_or_default();
+    let group = format!("{form}\u{0}{name}");
+    Some(group)
+}
+
+fn is_checked(element: &HtmlElement) -> bool {
+    let Some(input) = element.dyn_ref::<web_sys::HtmlInputElement>() else {
+        return false;
+    };
+    input.checked()
+}
+
+/// The marks one open popup put on the rest of the page.
+struct Unmark {
+    hidden: Vec<Element>,
+    marked: Vec<Element>,
+}
+
+impl Unmark {
+    /// Takes the marks off, showing what no other popup hides.
+    fn show(self) {
+        MARKS.with_borrow_mut(|marks| {
+            for element in &self.hidden {
+                let count = decrement(&marks.hidden, element);
+                if count > 0 {
+                    continue;
+                }
+                let was_hidden_by_page = marks.hidden_by_page.has(element);
+                if !was_hidden_by_page {
+                    let _ = element.remove_attribute(ARIA_HIDDEN);
+                }
+                marks.hidden_by_page.delete(element);
+            }
+            for element in &self.marked {
+                let count = decrement(&marks.marked, element);
+                if count == 0 {
+                    let _ = element.remove_attribute(MARKER);
+                }
+            }
+            marks.locks = marks.locks.saturating_sub(1);
+            let is_last = marks.locks == 0;
+            if is_last {
+                *marks = Marks::new();
+            }
+        });
+    }
+}
+
+/// Hides everything outside the popup and the portals inside its own, as
+/// Base UI's two `markOthers` calls: `aria-hidden` on all but the popup
+/// and its guards, the `data-base-ui-inert` marker on all but the popup.
+fn hide_others(popup: &Element) -> Unmark {
+    let nested_portals = nested_portals(popup);
+    let mut kept_for_hiding = vec![popup.clone()];
+    kept_for_hiding.extend(nested_portals.iter().cloned());
+    let guards = guards_of(popup);
+    kept_for_hiding.extend(guards);
+    let mut kept_for_marking = vec![popup.clone()];
+    kept_for_marking.extend(nested_portals);
+    let hidden = others(&kept_for_hiding);
+    let marked = others(&kept_for_marking);
+    MARKS.with_borrow_mut(|marks| {
+        for element in &hidden {
+            let count = increment(&marks.hidden, element);
+            let attribute = element.get_attribute(ARIA_HIDDEN);
+            let is_hidden_already = attribute.is_some_and(|value| value != FALSE);
+            let was_hidden_by_page = count == 1 && is_hidden_already;
+            if was_hidden_by_page {
+                marks.hidden_by_page.add(element);
+            }
+            if !is_hidden_already {
+                let _ = element.set_attribute(ARIA_HIDDEN, TRUE);
+            }
+        }
+        for element in &marked {
+            let count = increment(&marks.marked, element);
+            if count == 1 {
+                let _ = element.set_attribute(MARKER, PRESENT);
+            }
+        }
+        marks.locks += 1;
+    });
+    Unmark { hidden, marked }
+}
+
+/// The portals drawn inside the popup's own portal, such as a nested
+/// dialog's.
+fn nested_portals(popup: &Element) -> Vec<Element> {
+    let mut portals = Vec::new();
+    let own_portal = popup.closest(PORTAL_SELECTOR).ok().flatten();
+    let Some(own_portal) = own_portal else {
+        return portals;
+    };
+    let Ok(found) = own_portal.query_selector_all(PORTAL_SELECTOR) else {
+        return portals;
+    };
+    for index in 0..found.length() {
+        let Some(node) = found.item(index) else {
+            continue;
+        };
+        let Ok(element) = node.dyn_into::<Element>() else {
+            continue;
+        };
+        portals.push(element);
+    }
+    portals
+}
+
+fn guards_of(popup: &Element) -> Vec<Element> {
+    let mut guards = Vec::new();
+    let before = popup.previous_element_sibling();
+    let after = popup.next_element_sibling();
+    for sibling in [before, after].into_iter().flatten() {
+        let is_guard = sibling.has_attribute(GUARD_ATTRIBUTE);
+        if is_guard {
+            guards.push(sibling);
+        }
+    }
+    guards
+}
+
+/// The elements of `<body>` beside the branches that lead to `kept`, as
+/// Floating UI's `markOthers` walks them.
+fn others(kept: &[Element]) -> Vec<Element> {
+    let mut found = Vec::new();
+    let Some(body) = document().body() else {
+        return found;
+    };
+    let mut on_path = Vec::new();
+    for element in kept {
+        let mut current = Some(element.clone());
+        while let Some(node) = current {
+            on_path.push(node.clone());
+            current = node.parent_element();
+        }
+    }
+    walk(body.as_ref(), kept, &on_path, &mut found);
+    found
+}
+
+fn walk(parent: &Element, kept: &[Element], on_path: &[Element], found: &mut Vec<Element>) {
+    let is_kept = contains_same(kept, parent);
+    if is_kept {
+        return;
+    }
+    let children = parent.children();
+    for index in 0..children.length() {
+        let Some(child) = children.item(index) else {
+            continue;
+        };
+        let is_script = child.tag_name() == SCRIPT;
+        if is_script {
+            continue;
+        }
+        let leads_to_kept = contains_same(on_path, &child);
+        if leads_to_kept {
+            walk(&child, kept, on_path, found);
+            continue;
+        }
+        found.push(child);
+    }
+}
+
+fn contains_same(elements: &[Element], element: &Element) -> bool {
+    let node: &web_sys::Node = element.as_ref();
+    elements
+        .iter()
+        .any(|candidate| node.is_same_node(Some(candidate.as_ref())))
+}
+
+fn increment(map: &WeakMap, element: &Element) -> u32 {
+    let current = count_in(map, element);
+    let next = current + 1;
+    let value = JsValue::from(next);
+    map.set(element, &value);
+    next
+}
+
+fn decrement(map: &WeakMap, element: &Element) -> u32 {
+    let current = count_in(map, element);
+    let next = current.saturating_sub(1);
+    let value = JsValue::from(next);
+    map.set(element, &value);
+    next
+}
+
+fn count_in(map: &WeakMap, element: &Element) -> u32 {
+    let value = map.get(element);
+    let number = value.as_f64().unwrap_or_default();
+    number as u32
+}

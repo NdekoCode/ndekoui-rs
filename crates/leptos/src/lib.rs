@@ -7,6 +7,7 @@ pub mod button;
 mod click;
 pub mod clipboard;
 pub mod dismiss;
+pub mod focus_trap;
 pub mod icons;
 mod id;
 pub mod input;
