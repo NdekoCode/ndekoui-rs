@@ -6,6 +6,7 @@ pub mod avatar;
 pub mod button;
 mod click;
 pub mod clipboard;
+pub mod dialog;
 pub mod dismiss;
 pub mod focus_trap;
 pub mod icons;
