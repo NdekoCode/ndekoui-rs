@@ -2556,6 +2556,7 @@ dependencies = [
  "js-sys",
  "leptos",
  "ndekoui-core",
+ "wasm-bindgen-futures",
  "web-sys",
 ]
 

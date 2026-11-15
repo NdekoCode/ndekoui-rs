@@ -13,6 +13,7 @@ mod presence;
 mod presence_list;
 mod size;
 mod slide;
+mod timeline;
 mod travel;
 mod wheel;
 

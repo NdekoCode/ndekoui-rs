@@ -19,9 +19,12 @@
 //! }
 //! ```
 //!
-//! The element waits for each transition with a timer of its length. A look
-//! that sets `height: auto` measures `scrollHeight`, which leaves out the
-//! border: draw a border on a child of the moving element.
+//! Each move runs as a CSS transition dated from the change, as motion dates
+//! its animations, so the first frame the page draws shows it under way, and
+//! the element waits for its transitions to end and for the page to draw the
+//! frame they end on. A look that sets
+//! `height: auto` measures `scrollHeight`, which leaves out the border: draw
+//! a border on a child of the moving element.
 //!
 //! In a keyed list, `use_presence_list` hands each row a `PresenceRow`, and
 //! the row's component plays it with `use_row_presence`, drawing its element
@@ -29,24 +32,42 @@
 //! pops its leaving rows adds each row's pin to its style.
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
 use leptos::tachys::html::node_ref::NodeRefContainer;
+use leptos::task::spawn_local;
+use leptos::wasm_bindgen::JsValue;
 use ndekoui_core::motion::{
     PopBox, PresenceMotion, PresencePhase, PresenceReading, PresenceState, PresenceStep, with_pin,
 };
+use wasm_bindgen_futures::JsFuture;
 use web_sys::Element;
 
 use super::pop::PopMark;
+use super::timeline::{all_ended, date_transitions, now, post_task};
 
 const MILLISECONDS_PER_SECOND: f64 = 1000.0;
 const STYLE: &str = "style";
 
-/// The timer of the transition an element waits for, with the state it
-/// was started in.
-type RunningTimer = Option<(PresenceState, TimeoutHandle)>;
+/// How an element waits for its move to end.
+#[derive(Clone, Copy)]
+enum Waiting {
+    /// A timer of the move's length, for a move the page runs no transition
+    /// for.
+    Timer(TimeoutHandle),
+    /// The element's transitions, dated from the change. The number tells
+    /// the running wait from one a new state has stopped.
+    Transitions(u64),
+}
+
+/// The wait an element runs, with the state it was started in.
+type RunningWait = Option<(PresenceState, Waiting)>;
+
+/// The number of the next wait for transitions.
+static NEXT_WAIT: AtomicU64 = AtomicU64::new(0);
 
 /// What a row calls once it has left, so its list can drop it.
 pub(super) type OnLeft = Arc<dyn Fn() + Send + Sync>;
@@ -105,7 +126,7 @@ pub struct Presence {
     state: RwSignal<PresenceState>,
     motion: Signal<PresenceMotion>,
     node: PresenceNode,
-    timer: StoredValue<RunningTimer>,
+    waiting: StoredValue<RunningWait>,
     /// Set for a row of a keyed list.
     row: StoredValue<Option<OnLeft>>,
     /// Where the element is pinned while it leaves, out of the flow.
@@ -182,12 +203,12 @@ impl Presence {
     }
 
     /// Takes the step the state asks for: reads the element at once, or
-    /// waits for its transition to end.
+    /// waits for its move to end.
     fn drive(self) {
         let current = self.state.get();
         let element = self.node.element.get();
         let is_waiting = self
-            .timer
+            .waiting
             .with_value(|running| is_waiting_in(running, current));
         if is_waiting {
             return;
@@ -198,7 +219,7 @@ impl Presence {
         match step {
             PresenceStep::Rest => {}
             PresenceStep::Read(_) => self.read_through(current, &motion, element),
-            PresenceStep::Wait(milliseconds) => self.wait(current, milliseconds),
+            PresenceStep::Wait(milliseconds) => self.wait(current, milliseconds, element),
         }
     }
 
@@ -227,20 +248,91 @@ impl Presence {
         self.state.set(next);
     }
 
-    /// Settles the state once the transition has played.
-    fn wait(self, current: PresenceState, milliseconds: f64) {
+    /// Settles the state once the move has played. The element's
+    /// transitions are dated from now, the moment of the change, as motion
+    /// dates its animations, so the first frame the page draws shows them
+    /// under way, and the state settles when they finish. A move the page
+    /// runs no transition for, such as one to the look the element already
+    /// has, settles after its length.
+    fn wait(self, current: PresenceState, milliseconds: f64, element: Option<Element>) {
+        let dated = self.date_moves(current, element);
+        let has_transitions = !dated.is_empty();
+        if has_transitions {
+            self.wait_for_transitions(current, &dated);
+            return;
+        }
+        self.wait_for_timer(current, milliseconds);
+    }
+
+    /// Gives the element the style of `current`, which the page may not
+    /// have yet, so its transitions start, then dates them from now.
+    fn date_moves(self, current: PresenceState, element: Option<Element>) -> Vec<JsValue> {
+        let Some(element) = element else {
+            return Vec::new();
+        };
+        let Some(start) = now() else {
+            return Vec::new();
+        };
+        let motion = self.motion.get_untracked();
+        let look = motion.style(&current);
+        let pin = self.pin.get_untracked();
+        let style = with_pin(look, pin.as_ref());
+        let _ = element.set_attribute(STYLE, &style);
+        let properties = motion.moving_properties(&current);
+        date_transitions(&element, &properties, start)
+    }
+
+    /// Settles once the transitions have ended, in a task posted after the
+    /// end, so the page draws the frame they end on first: motion's page
+    /// drops a finished element in such a task too. A new state cancels the
+    /// transitions and takes over the wait; a transition cancelled while the
+    /// wait still runs, as when an ancestor stops being drawn, lands the
+    /// element at its look at once, as a move that cannot play does.
+    fn wait_for_transitions(self, current: PresenceState, dated: &[JsValue]) {
+        let number = NEXT_WAIT.fetch_add(1, Ordering::Relaxed);
+        let waiting = Waiting::Transitions(number);
+        self.waiting.set_value(Some((current, waiting)));
+        let ended = all_ended(dated);
+        let ending = JsFuture::from(ended);
+        spawn_local(async move {
+            let _ = ending.await;
+            post_task(move || self.settle_wait(number));
+        });
+    }
+
+    /// Settles the state if the wait numbered `number` still runs.
+    fn settle_wait(self, number: u64) {
+        let is_running = self.is_running(number);
+        if is_running {
+            self.settle();
+        }
+    }
+
+    fn wait_for_timer(self, current: PresenceState, milliseconds: f64) {
         let seconds = milliseconds / MILLISECONDS_PER_SECOND;
         let duration = Duration::try_from_secs_f64(seconds);
         let duration = duration.unwrap_or(Duration::ZERO);
         let started = set_timeout_with_handle(move || self.settle(), duration);
-        match started {
-            Ok(handle) => self.timer.set_value(Some((current, handle))),
-            Err(_) => self.settle(),
-        }
+        let Ok(handle) = started else {
+            self.settle();
+            return;
+        };
+        let waiting = Waiting::Timer(handle);
+        self.waiting.set_value(Some((current, waiting)));
+    }
+
+    /// Whether the wait numbered `number` still runs: no new state has
+    /// stopped it, and the element is still in use.
+    fn is_running(self, number: u64) -> bool {
+        let running = self.waiting.try_get_value();
+        let Some(Some((_, Waiting::Transitions(running_number)))) = running else {
+            return false;
+        };
+        running_number == number
     }
 
     fn settle(self) {
-        self.timer.set_value(None);
+        self.waiting.set_value(None);
         let current = self.state.get_untracked();
         let settled = current.settled();
         let next = self.kept(settled);
@@ -248,11 +340,12 @@ impl Presence {
     }
 
     fn stop(self) {
-        let running = self.timer.get_value();
-        self.timer.set_value(None);
-        if let Some((_, handle)) = running {
-            handle.clear();
-        }
+        let running = self.waiting.get_value();
+        self.waiting.set_value(None);
+        let Some((_, Waiting::Timer(handle))) = running else {
+            return;
+        };
+        handle.clear();
     }
 }
 
@@ -308,13 +401,13 @@ fn start(
         element,
         mark: pop.mark,
     };
-    let timer = StoredValue::new(None);
+    let waiting = StoredValue::new(None);
     let row = StoredValue::new(row);
     let presence = Presence {
         state,
         motion,
         node,
-        timer,
+        waiting,
         row,
         pin: pop.pin,
     };
@@ -326,7 +419,7 @@ fn start(
     presence
 }
 
-fn is_waiting_in(running: &RunningTimer, current: PresenceState) -> bool {
+fn is_waiting_in(running: &RunningWait, current: PresenceState) -> bool {
     let Some((started_in, _)) = running else {
         return false;
     };
