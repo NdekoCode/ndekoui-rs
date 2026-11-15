@@ -355,3 +355,6 @@ crates = ["ndekoui-leptos"]
 
 [status-orb]
 crates = ["ndekoui-leptos"]
+
+[toggle-group]
+crates = ["ndekoui-leptos"]

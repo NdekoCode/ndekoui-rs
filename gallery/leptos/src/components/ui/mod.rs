@@ -37,5 +37,7 @@ pub mod streamed_text;
 pub mod textarea;
 #[path = "../../../../../registry/leptos/ui/toggle.rs"]
 pub mod toggle;
+#[path = "../../../../../registry/leptos/ui/toggle_group.rs"]
+pub mod toggle_group;
 #[path = "../../../../../registry/leptos/ui/tree.rs"]
 pub mod tree;

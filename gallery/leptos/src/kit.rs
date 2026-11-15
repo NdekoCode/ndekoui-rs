@@ -20,6 +20,7 @@ mod mesh_tile_demo;
 pub mod page;
 mod status_orb_demo;
 mod toggle_demo;
+mod toggle_group_demo;
 mod tree_demo;
 
 use leptos::prelude::*;
@@ -88,7 +89,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "toggle-group",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: toggle_group_demo::render,
             },
             KitUnit {
                 name: "dropdown-menu",

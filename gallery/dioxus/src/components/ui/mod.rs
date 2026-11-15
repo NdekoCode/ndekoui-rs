@@ -37,5 +37,7 @@ pub mod streamed_text;
 pub mod textarea;
 #[path = "../../../../../registry/dioxus/ui/toggle.rs"]
 pub mod toggle;
+#[path = "../../../../../registry/dioxus/ui/toggle_group.rs"]
+pub mod toggle_group;
 #[path = "../../../../../registry/dioxus/ui/tree.rs"]
 pub mod tree;
