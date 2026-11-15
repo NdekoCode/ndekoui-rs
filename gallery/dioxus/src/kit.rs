@@ -17,6 +17,7 @@ mod layout_demos;
 mod layout_live;
 mod mesh_tile_demo;
 pub mod page;
+mod status_orb_demo;
 
 use dioxus::prelude::*;
 
@@ -343,7 +344,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "status-orb",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: status_orb_demo::render,
             },
             KitUnit {
                 name: "spinner",

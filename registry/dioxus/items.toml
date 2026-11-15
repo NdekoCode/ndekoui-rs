@@ -259,3 +259,6 @@ crates = ["ndekoui-dioxus"]
 
 [mesh-tile]
 crates = ["ndekoui-dioxus"]
+
+[status-orb]
+crates = ["ndekoui-dioxus"]
