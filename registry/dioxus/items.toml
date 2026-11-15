@@ -36,3 +36,7 @@ crates = ["ndekoui-dioxus"]
 
 [motion-word-roll]
 crates = ["ndekoui-dioxus"]
+
+# The class recipes the parts share, with no crate of its own.
+[recipes]
+crates = []
