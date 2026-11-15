@@ -14,6 +14,7 @@ mod listener;
 pub mod motion;
 pub mod portal;
 pub mod position;
+pub mod scroll_lock;
 pub mod separator;
 pub mod toggle;
 pub mod tree;
