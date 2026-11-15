@@ -1,9 +1,12 @@
 //! The tree of headless-tree 1.8.0, without a DOM, as ndekoui's `Tree`
 //! uses it with the synchronous data loader and the core hotkeys: the rows a
-//! tree draws, the folders that are open, and the keys that name a hotkey.
-//! The `tree` part of each flavour applies these answers to its elements.
+//! tree draws, the folders that are open, the item that holds the focus,
+//! what a click does, and the keyboard map. The `tree` part of each flavour
+//! applies these answers to its elements.
 
 use std::collections::HashMap;
+
+use crate::composite::Modifiers;
 
 /// The hotkeys of the tree, in the order headless-tree lists them.
 const HOTKEYS: [TreeHotkey; 6] = [
@@ -364,24 +367,70 @@ fn is_modifier_code(code: &str) -> bool {
     MODIFIER_CODES.contains(&code)
 }
 
-/// What headless-tree keeps of a tree: the open folders.
+/// Whether a click with `modifiers` held leaves a folder as it is: Control,
+/// Shift or Meta, as headless-tree reads them. Alt does not count.
+fn keeps_folder(modifiers: Modifiers) -> bool {
+    let control_or_shift = modifiers.control || modifiers.shift;
+    control_or_shift || modifiers.meta
+}
+
+/// What the page does once a hotkey or a click has run.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct TreeOutcome {
+    /// Moves the page's focus to the element of the focused row, as
+    /// headless-tree's `updateDomFocus` does after a short wait.
+    pub moves_focus: bool,
+}
+
+/// The row that holds the focus, as `getFocusedItem` finds it.
+enum FocusedRow<'a> {
+    /// A row the tree draws.
+    Drawn(&'a ItemMeta),
+    /// An item the tree does not draw, inside a closed folder: headless-tree
+    /// gives it the place before the first row and no parent.
+    Hidden(&'a str),
+    /// The tree draws no row.
+    Missing,
+}
+
+/// What headless-tree keeps of a tree: the open folders and the focused
+/// item.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct TreeState {
     /// The folders that are open, in the order they opened.
     pub expanded_items: Vec<String>,
+    /// The item that holds the focus. With none, the first row holds it.
+    pub focused_item: Option<String>,
 }
 
 impl TreeState {
-    /// A state with `expanded_items` open, as
-    /// `initialState: { expandedItems }` gives it.
+    /// A state with `expanded_items` open and the focus on the first row,
+    /// as `initialState: { expandedItems }` gives it.
     pub fn with_expanded(expanded_items: &[&str]) -> Self {
         let expanded_items = expanded_items.iter().map(|id| id.to_string()).collect();
-        Self { expanded_items }
+        Self {
+            expanded_items,
+            focused_item: None,
+        }
     }
 
     /// Whether `item_id` is open.
     pub fn is_expanded(&self, item_id: &str) -> bool {
         self.expanded_items.iter().any(|id| id == item_id)
+    }
+
+    /// Whether the row `meta` holds the focus: the focused item, or the
+    /// first row while no item is focused.
+    pub fn is_focused(&self, meta: &ItemMeta) -> bool {
+        let Some(focused) = &self.focused_item else {
+            return meta.index == 0;
+        };
+        focused == &meta.item_id
+    }
+
+    /// Gives `item_id` the focus.
+    pub fn set_focused(&mut self, item_id: &str) {
+        self.focused_item = Some(item_id.to_string());
     }
 
     /// Opens `item_id`, when it is a folder.
@@ -399,4 +448,151 @@ impl TreeState {
         }
         self.expanded_items.retain(|id| id != item_id);
     }
+
+    /// A click on `item_id`: it takes the focus, and a folder opens or
+    /// closes unless Control, Shift or Meta is held.
+    pub fn click(&mut self, item_id: &str, is_folder: bool, modifiers: Modifiers) {
+        self.set_focused(item_id);
+        let keeps_folder = keeps_folder(modifiers);
+        if keeps_folder {
+            return;
+        }
+        if !is_folder {
+            return;
+        }
+        let is_open = self.is_expanded(item_id);
+        if is_open {
+            self.collapse(item_id, is_folder);
+            return;
+        }
+        self.expand(item_id, is_folder);
+    }
+
+    /// Runs `hotkey` on the tree whose rows are `rows`. `is_folder` tells
+    /// the folders apart, as [`is_folder`] does.
+    pub fn run_hotkey(
+        &mut self,
+        hotkey: TreeHotkey,
+        rows: &TreeRows,
+        is_folder: &dyn Fn(&str) -> bool,
+    ) -> TreeOutcome {
+        match hotkey {
+            TreeHotkey::FocusNextItem => self.focus_next(rows),
+            TreeHotkey::FocusPreviousItem => self.focus_previous(rows),
+            TreeHotkey::ExpandOrDown => self.expand_or_down(rows, is_folder),
+            TreeHotkey::CollapseOrUp => self.collapse_or_up(rows, is_folder),
+            TreeHotkey::FocusFirstItem => self.focus_row(rows.first()),
+            TreeHotkey::FocusLastItem => self.focus_row(rows.last()),
+        }
+    }
+
+    /// Gives the first row the focus, as `updateDomFocus` does when the
+    /// focused item has no element.
+    pub fn focus_first(&mut self, rows: &TreeRows) {
+        let Some(first) = rows.first() else {
+            return;
+        };
+        self.set_focused(&first.item_id);
+    }
+
+    fn focused_row<'a>(&'a self, rows: &'a TreeRows) -> FocusedRow<'a> {
+        let Some(focused) = &self.focused_item else {
+            let Some(first) = rows.first() else {
+                return FocusedRow::Missing;
+            };
+            return FocusedRow::Drawn(first);
+        };
+        let Some(meta) = rows.meta_of(focused) else {
+            return FocusedRow::Hidden(focused);
+        };
+        FocusedRow::Drawn(meta)
+    }
+
+    fn focus_next(&mut self, rows: &TreeRows) -> TreeOutcome {
+        let next_index = match self.focused_row(rows) {
+            FocusedRow::Missing => return TreeOutcome::default(),
+            FocusedRow::Hidden(_) => 0,
+            FocusedRow::Drawn(meta) => next_index_of(meta.index, rows.len()),
+        };
+        self.focus_row(rows.at(next_index))
+    }
+
+    fn focus_previous(&mut self, rows: &TreeRows) -> TreeOutcome {
+        let previous_index = match self.focused_row(rows) {
+            FocusedRow::Missing => return TreeOutcome::default(),
+            FocusedRow::Hidden(_) => 0,
+            FocusedRow::Drawn(meta) => meta.index.saturating_sub(1),
+        };
+        self.focus_row(rows.at(previous_index))
+    }
+
+    fn focus_row(&mut self, row: Option<&ItemMeta>) -> TreeOutcome {
+        if let Some(meta) = row {
+            let item_id = meta.item_id.clone();
+            self.set_focused(&item_id);
+        }
+        TreeOutcome { moves_focus: true }
+    }
+
+    fn expand_or_down(&mut self, rows: &TreeRows, is_folder: &dyn Fn(&str) -> bool) -> TreeOutcome {
+        let item_id = match self.focused_row(rows) {
+            FocusedRow::Missing => return TreeOutcome::default(),
+            FocusedRow::Hidden(item_id) => item_id.to_string(),
+            FocusedRow::Drawn(meta) => meta.item_id.clone(),
+        };
+        let is_open = self.is_expanded(&item_id);
+        let is_item_folder = is_folder(&item_id);
+        let moves_down = is_open || !is_item_folder;
+        if moves_down {
+            return self.focus_next(rows);
+        }
+        self.expand(&item_id, is_item_folder);
+        TreeOutcome::default()
+    }
+
+    fn collapse_or_up(&mut self, rows: &TreeRows, is_folder: &dyn Fn(&str) -> bool) -> TreeOutcome {
+        let (item_id, parent) = match self.focused_row(rows) {
+            FocusedRow::Missing => return TreeOutcome::default(),
+            FocusedRow::Hidden(item_id) => (item_id.to_string(), Parent::None),
+            FocusedRow::Drawn(meta) => (meta.item_id.clone(), parent_of(meta)),
+        };
+        let is_open = self.is_expanded(&item_id);
+        let is_item_folder = is_folder(&item_id);
+        let is_closed_or_leaf = !is_open || !is_item_folder;
+        let is_first_level = parent == Parent::Root;
+        let moves_up = is_closed_or_leaf && !is_first_level;
+        if !moves_up {
+            self.collapse(&item_id, is_item_folder);
+            return TreeOutcome::default();
+        }
+        if let Parent::Item(parent_id) = parent {
+            self.set_focused(&parent_id);
+        }
+        TreeOutcome { moves_focus: true }
+    }
+}
+
+/// The parent of a row, as `getParent` finds it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum Parent {
+    /// A row of the first level, whose parent is the root.
+    Root,
+    /// A deeper row, whose parent is another row.
+    Item(String),
+    /// A hidden item, which has no parent.
+    None,
+}
+
+fn parent_of(meta: &ItemMeta) -> Parent {
+    let is_first_level = meta.level == 0;
+    if is_first_level {
+        return Parent::Root;
+    }
+    Parent::Item(meta.parent_id.clone())
+}
+
+fn next_index_of(index: usize, count: usize) -> usize {
+    let next = index + 1;
+    let last = count.saturating_sub(1);
+    next.min(last)
 }

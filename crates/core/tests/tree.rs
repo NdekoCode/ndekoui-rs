@@ -1,9 +1,11 @@
-//! The rows, the open folders and the hotkeys of the headless tree, as
+//! The rows, the state and the keyboard map of the headless tree, as
 //! headless-tree 1.8.0 behaves with the synchronous data loader and the core
 //! hotkeys, on the file tree of ndekoui's tree demo.
 
+use ndekoui_core::composite::Modifiers;
 use ndekoui_core::tree::{
-    ItemMeta, KeyInput, PressedKeys, TreeHotkey, TreeRows, TreeSource, TreeState, is_folder,
+    ItemMeta, KeyInput, PressedKeys, TreeHotkey, TreeOutcome, TreeRows, TreeSource, TreeState,
+    is_folder,
 };
 
 const ROOT: &str = "website";
@@ -22,6 +24,9 @@ const FILES: [(&str, &[&str]); 11] = [
     ("public", &["logo"]),
     ("logo", &[]),
 ];
+
+const MOVES: TreeOutcome = TreeOutcome { moves_focus: true };
+const STAYS: TreeOutcome = TreeOutcome { moves_focus: false };
 
 struct Files;
 
@@ -74,6 +79,15 @@ fn folder(item_id: &str) -> bool {
 
 fn demo_state() -> TreeState {
     TreeState::with_expanded(&["app", "pricing"])
+}
+
+fn run(state: &mut TreeState, hotkey: TreeHotkey) -> TreeOutcome {
+    let rows = rows_of(state);
+    state.run_hotkey(hotkey, &rows, &folder)
+}
+
+fn focused_of(state: &TreeState) -> Option<&str> {
+    state.focused_item.as_deref()
 }
 
 fn press(code: &str) -> KeyInput<'_> {
@@ -144,6 +158,169 @@ fn the_root_is_a_folder() {
     assert!(folder(ROOT));
     assert!(folder("app"));
     assert!(!folder("layout"));
+}
+
+#[test]
+fn the_first_row_holds_the_focus_at_first() {
+    let state = demo_state();
+    let rows = rows_of(&state);
+
+    let first = rows.first().expect("drawn");
+    let second = rows.at(1).expect("drawn");
+    assert!(state.is_focused(first));
+    assert!(!state.is_focused(second));
+}
+
+#[test]
+fn arrow_down_and_up_walk_the_rows() {
+    let mut state = demo_state();
+
+    assert_eq!(run(&mut state, TreeHotkey::FocusNextItem), MOVES);
+    assert_eq!(focused_of(&state), Some("pricing"));
+    assert_eq!(run(&mut state, TreeHotkey::FocusNextItem), MOVES);
+    assert_eq!(focused_of(&state), Some("pricing-page"));
+    assert_eq!(run(&mut state, TreeHotkey::FocusPreviousItem), MOVES);
+    assert_eq!(focused_of(&state), Some("pricing"));
+}
+
+#[test]
+fn the_ends_hold_the_focus() {
+    let mut state = demo_state();
+
+    run(&mut state, TreeHotkey::FocusPreviousItem);
+    assert_eq!(focused_of(&state), Some("app"));
+    run(&mut state, TreeHotkey::FocusLastItem);
+    assert_eq!(focused_of(&state), Some("public"));
+    assert_eq!(run(&mut state, TreeHotkey::FocusNextItem), MOVES);
+    assert_eq!(focused_of(&state), Some("public"));
+    run(&mut state, TreeHotkey::FocusFirstItem);
+    assert_eq!(focused_of(&state), Some("app"));
+}
+
+#[test]
+fn arrow_right_opens_a_closed_folder_in_place() {
+    let mut state = demo_state();
+    state.set_focused("components");
+
+    assert_eq!(run(&mut state, TreeHotkey::ExpandOrDown), STAYS);
+    assert!(state.is_expanded("components"));
+    assert_eq!(focused_of(&state), Some("components"));
+    assert_eq!(run(&mut state, TreeHotkey::ExpandOrDown), MOVES);
+    assert_eq!(focused_of(&state), Some("hero"));
+}
+
+#[test]
+fn arrow_right_on_a_file_moves_down() {
+    let mut state = demo_state();
+    state.set_focused("layout");
+
+    assert_eq!(run(&mut state, TreeHotkey::ExpandOrDown), MOVES);
+    assert_eq!(focused_of(&state), Some("page"));
+}
+
+#[test]
+fn arrow_left_closes_an_open_folder_then_climbs() {
+    let mut state = demo_state();
+    state.set_focused("pricing");
+
+    assert_eq!(run(&mut state, TreeHotkey::CollapseOrUp), STAYS);
+    assert!(!state.is_expanded("pricing"));
+    assert_eq!(focused_of(&state), Some("pricing"));
+    assert_eq!(run(&mut state, TreeHotkey::CollapseOrUp), MOVES);
+    assert_eq!(focused_of(&state), Some("app"));
+}
+
+#[test]
+fn arrow_left_on_a_file_climbs_to_its_folder() {
+    let mut state = demo_state();
+    state.set_focused("pricing-page");
+
+    assert_eq!(run(&mut state, TreeHotkey::CollapseOrUp), MOVES);
+    assert_eq!(focused_of(&state), Some("pricing"));
+}
+
+#[test]
+fn arrow_left_on_the_first_level_only_closes() {
+    let mut state = demo_state();
+
+    assert_eq!(run(&mut state, TreeHotkey::CollapseOrUp), STAYS);
+    assert!(!state.is_expanded("app"));
+    assert_eq!(run(&mut state, TreeHotkey::CollapseOrUp), STAYS);
+    assert_eq!(focused_of(&state), None);
+    let rows = rows_of(&state);
+    assert_eq!(ids_of(&rows), ["app", "components", "public"]);
+}
+
+#[test]
+fn a_hidden_focused_item_hands_the_focus_to_the_first_row() {
+    let mut state = demo_state();
+    state.set_focused("pricing-page");
+    state.collapse("app", true);
+
+    assert_eq!(run(&mut state, TreeHotkey::FocusNextItem), MOVES);
+    assert_eq!(focused_of(&state), Some("app"));
+    state.set_focused("hero");
+    assert_eq!(run(&mut state, TreeHotkey::FocusPreviousItem), MOVES);
+    assert_eq!(focused_of(&state), Some("app"));
+}
+
+#[test]
+fn a_hidden_closed_item_keeps_its_focus_on_arrow_left() {
+    let mut state = demo_state();
+    state.set_focused("pricing-page");
+    state.collapse("app", true);
+
+    assert_eq!(run(&mut state, TreeHotkey::CollapseOrUp), MOVES);
+    assert_eq!(focused_of(&state), Some("pricing-page"));
+    let rows = rows_of(&state);
+    state.focus_first(&rows);
+    assert_eq!(focused_of(&state), Some("app"));
+}
+
+#[test]
+fn a_click_opens_and_closes_a_folder() {
+    let mut state = demo_state();
+    let plain = Modifiers::default();
+
+    state.click("components", true, plain);
+    assert!(state.is_expanded("components"));
+    assert_eq!(focused_of(&state), Some("components"));
+    state.click("components", true, plain);
+    assert!(!state.is_expanded("components"));
+}
+
+#[test]
+fn a_click_with_a_modifier_only_focuses() {
+    let mut state = demo_state();
+    let with_meta = Modifiers {
+        meta: true,
+        ..Modifiers::default()
+    };
+
+    state.click("components", true, with_meta);
+    assert!(!state.is_expanded("components"));
+    assert_eq!(focused_of(&state), Some("components"));
+}
+
+#[test]
+fn a_click_with_alt_still_toggles() {
+    let mut state = demo_state();
+    let with_alt = Modifiers {
+        alt: true,
+        ..Modifiers::default()
+    };
+
+    state.click("components", true, with_alt);
+    assert!(state.is_expanded("components"));
+}
+
+#[test]
+fn a_click_on_a_file_only_focuses() {
+    let mut state = demo_state();
+
+    state.click("layout", false, Modifiers::default());
+    assert_eq!(focused_of(&state), Some("layout"));
+    assert_eq!(state.expanded_items, ["app", "pricing"]);
 }
 
 #[test]
