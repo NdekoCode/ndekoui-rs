@@ -1,7 +1,14 @@
 //! The digit wheel of a motion number for Leptos: a strip of three copies
 //! of the ten digits that the browser slides with its own transition, moved
 //! as `DigitWheel` in `ndekoui-core` says. A value that changes many times a
-//! second costs no script between two changes.
+//! second costs one short check at the frame after each change, and no
+//! script while the strip slides.
+//!
+//! Leptos's `For` takes a row out of the page and puts it back when two or
+//! more rows arrive before it in one change, as when a number gains several
+//! digits at once. That drops the transition the same change asked of the
+//! strip, so each slide is checked once, at the next frame, and started
+//! again from where it began when it was dropped.
 //!
 //! ```ignore
 //! let wheel = use_digit_wheel(digit, trend, should_reduce_motion);
@@ -26,10 +33,17 @@ use ndekoui_core::motion::{
 };
 use web_sys::{DomMatrixReadOnly, Element, Event, HtmlElement};
 
+use super::timeline::transitions_on;
+
 const TRANSFORM: &str = "transform";
 const TRANSITION: &str = "transition";
 /// What turns the strip's transition off while it jumps.
 const NO_TRANSITION: &str = "none";
+/// The properties the strip's slide moves.
+const SLIDE_PROPERTIES: [&str; 1] = [TRANSFORM];
+/// How far apart, in cells, two places of the strip must be to show a
+/// slide.
+const SLIDE_EPSILON: f64 = 0.001;
 
 /// The strip of a digit's wheel: hand `node()` to its element's
 /// `node_ref`, `resting_style()` to its `style`, and its `transitionend`
@@ -39,6 +53,18 @@ pub struct DigitStrip {
     element: RwSignal<Option<HtmlElement>, LocalStorage>,
     wheel: StoredValue<DigitWheel>,
     resting_style: StoredValue<String>,
+    /// How many slides the strip has started, so the check of a slide that
+    /// a newer one replaced leaves the strip alone.
+    slide_count: StoredValue<u64>,
+}
+
+/// A slide the strip started, as its check at the next frame reads it.
+struct StartedSlide {
+    number: u64,
+    /// Where the strip was drawn when the slide began, in cells.
+    from: f64,
+    /// Where the slide takes it, in cells.
+    to: f64,
 }
 
 impl DigitStrip {
@@ -91,7 +117,7 @@ impl DigitStrip {
             }
             WheelMove::Slide { cell } => {
                 let cell = f64::from(cell);
-                slide_strip(element, cell);
+                self.slide(element, cell);
             }
             WheelMove::Wrap { shift, cell } => {
                 let visual = visual_cell_of(element);
@@ -99,9 +125,55 @@ impl DigitStrip {
                 let wrapped = wrap_into_strip(shifted);
                 place_strip(element, wrapped);
                 let cell = f64::from(cell);
-                slide_strip(element, cell);
+                self.slide(element, cell);
             }
         }
+    }
+
+    /// Slides the strip to `cell`, then checks the slide at the next frame.
+    fn slide(self, element: &HtmlElement, cell: f64) {
+        let from = visual_cell_of(element);
+        slide_strip(element, cell);
+        let Some(number) = self.next_slide_number() else {
+            return;
+        };
+        let started = StartedSlide {
+            number,
+            from,
+            to: cell,
+        };
+        let checked = element.clone();
+        request_animation_frame(move || self.restart_if_dropped(&checked, started));
+    }
+
+    fn next_slide_number(self) -> Option<u64> {
+        self.slide_count.try_update_value(|count| {
+            *count += 1;
+            *count
+        })
+    }
+
+    /// Starts the slide again from where it began when its transition was
+    /// dropped. The browser starts it with this frame, as it starts a
+    /// transition that nothing dropped. A slide that a newer one replaced,
+    /// a strip that left the page and a slide that runs are left alone.
+    fn restart_if_dropped(self, element: &HtmlElement, started: StartedSlide) {
+        let latest = self.slide_count.try_get_value();
+        let is_latest = latest == Some(started.number);
+        let is_on_page = element.is_connected();
+        let gap = started.to - started.from;
+        let shows_a_slide = gap.abs() > SLIDE_EPSILON;
+        let needs_check = is_latest && is_on_page && shows_a_slide;
+        if !needs_check {
+            return;
+        }
+        let running = transitions_on(element, &SLIDE_PROPERTIES);
+        let is_sliding = !running.is_empty();
+        if is_sliding {
+            return;
+        }
+        place_strip(element, started.from);
+        slide_strip(element, started.to);
     }
 }
 
@@ -136,10 +208,12 @@ pub fn use_digit_wheel(
     let style = format!("{TRANSFORM}:{resting_transform}");
     let resting_style = StoredValue::new(style);
     let element = RwSignal::new_local(None);
+    let slide_count = StoredValue::new(0);
     let strip = DigitStrip {
         element,
         wheel,
         resting_style,
+        slide_count,
     };
     // Effects run after mount, and never on the server.
     Effect::new(move |_| {
