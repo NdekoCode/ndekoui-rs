@@ -1,0 +1,32 @@
+{
+  "name": "button-13",
+  "type": "registry:component",
+  "title": "Saving button",
+  "description": "A disabled pill with a spinning loader while work runs.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/button/button_13.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_13.rs",
+      "sha256": "2fd771fb04f07ea44c36c19caa77d2770dce9712d79fd2b2cea5950da687791a",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::LoaderIcon;\n\nuse crate::components::ui::button::Button;\n\n/// A disabled pill with a spinning loader while work runs.\n#[component]\npub fn Button13() -> impl IntoView {\n    view! {\n        <Button disabled=true>\n            <LoaderIcon class=\"-ms-1 animate-spin\" />\n            \"Saving\"\n        </Button>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

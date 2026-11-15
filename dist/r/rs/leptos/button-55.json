@@ -1,0 +1,33 @@
+{
+  "name": "button-55",
+  "type": "registry:component",
+  "title": "Label to icon on hover",
+  "description": "On hover the label slides out and a download icon slides in to take its place.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/button/button_55.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_55.rs",
+      "sha256": "ead5c3b824dd86738c6cb59142b4402d3bf7ca9d4ed8f19a6d70950deb22f906",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::DownloadIcon;\n\nuse crate::components::ui::button::Button;\n\nconst SLIDE: &str = \"transition-[translate,opacity] ease-(--ease-out-strong)\";\n\nconst LABEL_SLIDE: &str = \"duration-200 group-hover/button:-translate-x-3 group-hover/button:opacity-0 group-hover/button:duration-150\";\n\nconst ICON_SLIDE: &str = \"translate-x-3 opacity-0 duration-150 group-hover/button:translate-x-0 group-hover/button:opacity-100 group-hover/button:duration-200\";\n\n/// On hover the label slides out and a download icon slides in to take its place.\n#[component]\npub fn Button55() -> impl IntoView {\n    let class = cn(&[SLIDE, LABEL_SLIDE]);\n    let class_2 = cn(&[\n        SLIDE,\n        ICON_SLIDE,\n        \"absolute inset-0 flex items-center justify-center\",\n    ]);\n    view! {\n        <Button class=\"overflow-hidden\">\n            <span class=class>\"Download\"</span>\n            <span aria-hidden=\"true\" class=class_2>\n                <DownloadIcon />\n            </span>\n        </Button>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

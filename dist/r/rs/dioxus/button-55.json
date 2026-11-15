@@ -1,0 +1,33 @@
+{
+  "name": "button-55",
+  "type": "registry:component",
+  "title": "Label to icon on hover",
+  "description": "On hover the label slides out and a download icon slides in to take its place.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_55.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_55.rs",
+      "sha256": "a7546658b35afe8bb3931f1cfb2cd9bc3777ed4cfb8ef9c1aed5cc7490590c3a",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::DownloadIcon;\n\nuse crate::components::ui::button::Button;\n\nconst SLIDE: &str = \"transition-[translate,opacity] ease-(--ease-out-strong)\";\n\nconst LABEL_SLIDE: &str = \"duration-200 group-hover/button:-translate-x-3 group-hover/button:opacity-0 group-hover/button:duration-150\";\n\nconst ICON_SLIDE: &str = \"translate-x-3 opacity-0 duration-150 group-hover/button:translate-x-0 group-hover/button:opacity-100 group-hover/button:duration-200\";\n\n/// On hover the label slides out and a download icon slides in to take its place.\n#[component]\npub fn Button55() -> Element {\n    let class = cn(&[SLIDE, LABEL_SLIDE]);\n    let class_2 = cn(&[\n        SLIDE,\n        ICON_SLIDE,\n        \"absolute inset-0 flex items-center justify-center\",\n    ]);\n    rsx! {\n        Button { class: \"overflow-hidden\",\n            span { class, \"Download\" }\n            span { aria_hidden: \"true\", class: class_2, DownloadIcon {\n            } }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

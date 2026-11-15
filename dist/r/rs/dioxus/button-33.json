@@ -1,0 +1,32 @@
+{
+  "name": "button-33",
+  "type": "registry:component",
+  "title": "Button group",
+  "description": "Files, media and a more button joined into one pill.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_33.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_33.rs",
+      "sha256": "e4ad3ff62f71b8bf901ed7b8572a426bf143ec3d25fc32b05ef236abdc7ad488",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{EllipsisIcon, FilesIcon, FilmIcon};\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nconst SEGMENT: &str = \"rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10\";\n\n/// Files, media and a more button joined into one pill.\n#[component]\npub fn Button33() -> Element {\n    rsx! {\n        div { class: \"inline-flex -space-x-px\",\n            Button { variant: ButtonVariant::Outline, class: SEGMENT,\n                FilesIcon { class: \"-ms-1 opacity-60\" }\n                \"Files\"\n            }\n            Button { variant: ButtonVariant::Outline, class: SEGMENT,\n                FilmIcon { class: \"-ms-1 opacity-60\" }\n                \"Media\"\n            }\n            Button {\n                variant: ButtonVariant::Outline,\n                size: ButtonSize::Icon,\n                aria_label: \"More options\",\n                class: SEGMENT,\n                EllipsisIcon {\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

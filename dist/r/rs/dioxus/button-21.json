@@ -1,0 +1,32 @@
+{
+  "name": "button-21",
+  "type": "registry:component",
+  "title": "Expand button",
+  "description": "A plus that turns into a cross when the menu opens.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_21.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_21.rs",
+      "sha256": "75960a5f4f1f84aeef777b6750aff17112f0526f8ecc24c23d715a5793b29ca5",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::PlusIcon;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nfn menu_label_of(is_open: bool) -> &'static str {\n    if is_open {\n        return \"Close menu\";\n    }\n    \"Open menu\"\n}\n\n/// A plus that turns into a cross when the menu opens.\n#[component]\npub fn Button21() -> Element {\n    let mut is_open = use_signal(|| false);\n    let aria_label = menu_label_of(is_open());\n    let toggle_menu = move |_| is_open.toggle();\n    rsx! {\n        Button {\n            variant: ButtonVariant::Outline,\n            size: ButtonSize::Icon,\n            onclick: toggle_menu,\n            aria_expanded: \"{is_open()}\",\n            aria_label: \"{aria_label}\",\n            PlusIcon { class: \"transition-[rotate] duration-200 ease-(--ease-out-strong) group-aria-expanded/button:rotate-135\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "button-39",
+  "type": "registry:component",
+  "title": "Fork button",
+  "description": "A primary fork button with a count and an options chevron.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/button/button_39.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_39.rs",
+      "sha256": "303e6cc9e5700b3e2e8c7006ec7de780e9a24f2d85c465f5d231dd00b33aee87",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::{ChevronDownIcon, GitForkIcon};\n\nuse crate::components::ui::button::{Button, ButtonSize};\n\nconst SEGMENT: &str = \"rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10\";\n\n/// A primary fork button with a count and an options chevron.\n#[component]\npub fn Button39() -> impl IntoView {\n    view! {\n        <div class=\"inline-flex -space-x-px\">\n            <Button class=SEGMENT>\n                <GitForkIcon class=\"opacity-60\" />\n                \"Fork\"\n                <span\n                    class=\"bg-primary-foreground/15 text-primary-foreground ms-1 -me-1 inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] px-1 text-[11px] font-medium tabular-nums\"\n                >\n                    \"18\"\n                </span>\n            </Button>\n            <Button size=ButtonSize::Icon attr:aria-label=\"Options\" class=SEGMENT>\n                <ChevronDownIcon />\n            </Button>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

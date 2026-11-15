@@ -1,0 +1,32 @@
+{
+  "name": "button-38",
+  "type": "registry:component",
+  "title": "Pinned with options",
+  "description": "A primary pinned button with an options chevron at its start.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/button/button_38.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_38.rs",
+      "sha256": "14958c1c0eb2d838b95828e417d9ee2cc1e68a860e0e52f975bb8773c0176bbb",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::{ChevronDownIcon, PinIcon};\n\nuse crate::components::ui::button::{Button, ButtonSize};\n\nconst SEGMENT: &str = \"rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10\";\n\n/// A primary pinned button with an options chevron at its start.\n#[component]\npub fn Button38() -> impl IntoView {\n    view! {\n        <div class=\"inline-flex -space-x-px\">\n            <Button size=ButtonSize::Icon attr:aria-label=\"Options\" class=SEGMENT>\n                <ChevronDownIcon />\n            </Button>\n            <Button class=SEGMENT>\n                <PinIcon class=\"-ms-1 opacity-60\" />\n                \"Pinned\"\n            </Button>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

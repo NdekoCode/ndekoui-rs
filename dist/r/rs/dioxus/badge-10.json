@@ -1,0 +1,25 @@
+{
+  "name": "badge-10",
+  "type": "registry:component",
+  "title": "Failed status badge",
+  "description": "An outline badge with a destructive dot.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/badge/badge_10.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_10.rs",
+      "sha256": "289639900941739cd599dde8965e85f0e4efb94b43bf116aa2b82f557090bb77",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\n\n/// An outline badge with a destructive dot.\n#[component]\npub fn Badge10() -> Element {\n    rsx! {\n        Badge { variant: BadgeVariant::Outline, class: \"gap-1.5\",\n            span {\n                class: \"bg-destructive size-1.5 rounded-full\",\n                aria_hidden: \"true\",\n            }\n            \"Failed\"\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

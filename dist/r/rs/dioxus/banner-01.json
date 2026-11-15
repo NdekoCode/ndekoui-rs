@@ -1,0 +1,25 @@
+{
+  "name": "banner-01",
+  "type": "registry:component",
+  "title": "Cookie consent",
+  "description": "A raised notice that asks to accept or decline cookies.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/banner/banner_01.rs",
+      "type": "registry:component",
+      "target": "src/components/banner/banner_01.rs",
+      "sha256": "f4b015acd7defb64112a79eb5f7e9e95765243794254930a5914fc3c1d2687d5",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\n/// A raised notice that asks to accept or decline cookies.\n#[component]\npub fn Banner01() -> Element {\n    rsx! {\n        div {\n            role: \"region\",\n            aria_label: \"Cookie consent\",\n            class: \"surface-raised @container w-full rounded-xl px-4 py-3\",\n            div { class: \"flex flex-col justify-between gap-3 @xl:flex-row @xl:items-center\",\n                p { class: \"text-[13px]\",\n                    \"We use cookies to improve your experience, measure site usage and show content that fits you.\"\n                }\n                div { class: \"flex flex-wrap gap-2\",\n                    Button { size: ButtonSize::Sm, \"Accept\" }\n                    Button { variant: ButtonVariant::Outline, size: ButtonSize::Sm, \"Decline\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "banner"
+  ]
+}

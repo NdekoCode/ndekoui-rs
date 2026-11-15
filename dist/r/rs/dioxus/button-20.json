@@ -1,0 +1,32 @@
+{
+  "name": "button-20",
+  "type": "registry:component",
+  "title": "Icon button",
+  "description": "A round outline button with a plus icon.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_20.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_20.rs",
+      "sha256": "2c6cecba874ce8f3746f2a3710f7f81721960066d176adad052419d2583016d6",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::PlusIcon;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\n/// A round outline button with a plus icon.\n#[component]\npub fn Button20() -> Element {\n    rsx! {\n        Button {\n            variant: ButtonVariant::Outline,\n            size: ButtonSize::Icon,\n            aria_label: \"Add item\",\n            PlusIcon {\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "icons",
+  "type": "registry:lib",
+  "title": "Icons",
+  "description": "One icon module: Hugeicons behind semantic names, stroke 1.75 by default.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [],
+  "categories": [
+    "foundations"
+  ]
+}

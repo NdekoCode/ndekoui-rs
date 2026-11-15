@@ -1,0 +1,33 @@
+{
+  "name": "button-43",
+  "type": "registry:component",
+  "title": "Like button",
+  "description": "An outline like button with its count behind a divider.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/motion-number.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_43.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_43.rs",
+      "sha256": "60111fb129c21c1237fdbe1360210f2a4c6c4a5e6bb90789beaf1efad6e616b7",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ThumbsUpIcon;\n\nuse crate::components::core::motion_number::MotionNumber;\nuse crate::components::ui::button::{Button, ButtonVariant};\n\nconst BASE_LIKES: i32 = 86;\n\n/// An outline like button with its count behind a divider.\n#[component]\npub fn Button43() -> Element {\n    let mut is_liked = use_signal(|| false);\n    let own_like = i32::from(is_liked());\n    let like_count = BASE_LIKES + own_like;\n    let like_count_value = f64::from(like_count);\n    let toggle_like = move |_| is_liked.toggle();\n    rsx! {\n        Button {\n            variant: ButtonVariant::Outline,\n            class: \"py-0 pe-0\",\n            aria_pressed: \"{is_liked()}\",\n            onclick: toggle_like,\n            ThumbsUpIcon { class: \"group-aria-pressed/button:text-primary-ink opacity-60 transition-[opacity,color] duration-150 group-aria-pressed/button:opacity-100\" }\n            \"Like\"\n            span { class: \"hairline-l border-foreground/12 text-muted-foreground dark:border-foreground/15 ms-1 inline-flex h-full items-center px-3 text-xs font-medium tabular-nums\",\n                span { class: \"flex\", aria_hidden: \"true\",\n                    MotionNumber { value: like_count_value }\n                }\n                span { class: \"sr-only\", \"{like_count} likes\" }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

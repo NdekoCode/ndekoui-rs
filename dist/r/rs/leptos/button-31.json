@@ -1,0 +1,32 @@
+{
+  "name": "button-31",
+  "type": "registry:component",
+  "title": "Flip buttons",
+  "description": "Two joined icon buttons to flip horizontally or vertically.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/button/button_31.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_31.rs",
+      "sha256": "93e291b9ea349064c5001051b6c19a83613235759fb9e64fea9370a8538e533e",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::{FlipHorizontalIcon, FlipVerticalIcon};\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nconst SEGMENT: &str = \"rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10\";\n\n/// Two joined icon buttons to flip horizontally or vertically.\n#[component]\npub fn Button31() -> impl IntoView {\n    view! {\n        <div class=\"inline-flex -space-x-px\">\n            <Button\n                variant=ButtonVariant::Outline\n                size=ButtonSize::Icon\n                attr:aria-label=\"Flip horizontal\"\n                class=SEGMENT\n            >\n                <FlipHorizontalIcon />\n            </Button>\n            <Button\n                variant=ButtonVariant::Outline\n                size=ButtonSize::Icon\n                attr:aria-label=\"Flip vertical\"\n                class=SEGMENT\n            >\n                <FlipVerticalIcon />\n            </Button>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

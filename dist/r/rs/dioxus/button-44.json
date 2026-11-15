@@ -1,0 +1,33 @@
+{
+  "name": "button-44",
+  "type": "registry:component",
+  "title": "Star button",
+  "description": "A primary star button with a quiet count.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/motion-number.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_44.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_44.rs",
+      "sha256": "8477346df35f57f80afcab7ede46d24b36efe85c56f70a77fcf047be621bbd1b",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::StarIcon;\n\nuse crate::components::core::motion_number::MotionNumber;\nuse crate::components::ui::button::Button;\n\nconst BASE_STARS: i32 = 729;\n\n/// A primary star button with a quiet count.\n#[component]\npub fn Button44() -> Element {\n    let mut is_starred = use_signal(|| false);\n    let own_star = i32::from(is_starred());\n    let star_count = BASE_STARS + own_star;\n    let star_count_value = f64::from(star_count);\n    let toggle_star = move |_| is_starred.toggle();\n    rsx! {\n        Button { aria_pressed: \"{is_starred()}\", onclick: toggle_star,\n            StarIcon { class: \"-ms-1 opacity-60 transition-opacity duration-150 group-aria-pressed/button:opacity-100\" }\n            span { class: \"flex items-baseline gap-2\",\n                \"Star\"\n                span { class: \"text-primary-foreground/70 relative flex text-xs tabular-nums\",\n                    span { class: \"flex\", aria_hidden: \"true\",\n                        MotionNumber { value: star_count_value }\n                    }\n                    span { class: \"sr-only\", \"{star_count} stars\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

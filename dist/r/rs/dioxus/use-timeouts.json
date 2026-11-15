@@ -1,0 +1,27 @@
+{
+  "name": "use-timeouts",
+  "type": "registry:hook",
+  "title": "Use timeouts",
+  "description": "The use-timeouts hook used by ndekoui components.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/dioxus/hooks/use_timeouts.rs",
+      "type": "registry:hook",
+      "target": "src/components/hooks/use_timeouts.rs",
+      "sha256": "9a319649e98ff960f58d518227fe5d2325b34d08fb2111ebced6cae481a221cf",
+      "content": "//! Timers that belong to a component, as ndekoui's `useTimeouts`: each one\n//! runs its task once, and the ones still waiting are cleared when the\n//! component goes away, so no task runs on a component that has left. The\n//! page keeps the time, so the timers work on the web, the desktop and\n//! mobile alike.\n\nuse dioxus::core::Task;\nuse dioxus::prelude::*;\nuse ndekoui_dioxus::time::wait_ms;\n\n/// A timer still waiting, with the number that tells it apart.\n#[derive(Clone, Copy)]\nstruct PendingTimer {\n    number: u64,\n    task: Task,\n}\n\n/// The timers of one component: `use_timeouts` gives them.\n#[derive(Clone, Copy)]\npub struct Timeouts {\n    pending: CopyValue<Vec<PendingTimer>>,\n    next_number: CopyValue<u64>,\n}\n\nimpl Timeouts {\n    /// Runs `task` once, `delay` milliseconds from now, unless the timers\n    /// are cleared first.\n    pub fn schedule(&self, task: impl FnOnce() + 'static, delay: u64) {\n        let mut next_number = self.next_number;\n        let taken = next_number.try_write();\n        let Ok(mut next) = taken else {\n            return;\n        };\n        let number = take_number(&mut next);\n        drop(next);\n        let pending = self.pending;\n        let waiting = async move {\n            wait_ms(delay).await;\n            forget(pending, number);\n            task();\n        };\n        let spawned = spawn(waiting);\n        let timer = PendingTimer {\n            number,\n            task: spawned,\n        };\n        let mut pending = self.pending;\n        let kept = pending.try_write();\n        let Ok(mut timers) = kept else {\n            spawned.cancel();\n            return;\n        };\n        timers.push(timer);\n    }\n\n    /// Clears every timer still waiting: their tasks never run.\n    pub fn clear_all(&self) {\n        clear_pending(self.pending);\n    }\n}\n\n/// The number for the next timer, counting on.\nfn take_number(next: &mut u64) -> u64 {\n    let number = *next;\n    *next += 1;\n    number\n}\n\n/// Drops the timer `number` from the waiting ones, once it has fired.\nfn forget(mut pending: CopyValue<Vec<PendingTimer>>, number: u64) {\n    let kept = pending.try_write();\n    let Ok(mut timers) = kept else {\n        return;\n    };\n    timers.retain(|timer| timer.number != number);\n}\n\nfn clear_pending(mut pending: CopyValue<Vec<PendingTimer>>) {\n    let kept = pending.try_write();\n    let Ok(mut timers) = kept else {\n        return;\n    };\n    let cleared = std::mem::take(&mut *timers);\n    drop(timers);\n    for timer in cleared {\n        timer.task.cancel();\n    }\n}\n\n/// Timers for the calling component. The ones still waiting when the\n/// component goes away are cleared.\npub fn use_timeouts() -> Timeouts {\n    let timeouts = use_hook(|| Timeouts {\n        pending: CopyValue::new(Vec::new()),\n        next_number: CopyValue::new(0),\n    });\n    use_drop(move || timeouts.clear_all());\n    timeouts\n}\n"
+    }
+  ],
+  "categories": [
+    "hooks"
+  ]
+}

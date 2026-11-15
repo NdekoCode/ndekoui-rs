@@ -1,0 +1,32 @@
+{
+  "name": "button-04",
+  "type": "registry:component",
+  "title": "Button with icon",
+  "description": "A primary pill with a dimmed icon before its label.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_04.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_04.rs",
+      "sha256": "11f4bf46e1ae188b7d94154aea3cbaf0e197484a85605347a67e437c25f5691d",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ArchiveIcon;\n\nuse crate::components::ui::button::Button;\n\n/// A primary pill with a dimmed icon before its label.\n#[component]\npub fn Button04() -> Element {\n    rsx! {\n        Button {\n            ArchiveIcon { class: \"-ms-1 opacity-60\" }\n            \"Archive\"\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

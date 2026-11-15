@@ -1,0 +1,32 @@
+{
+  "name": "button-10",
+  "type": "registry:component",
+  "title": "Email button",
+  "description": "A grey pill with a mail icon and an arrow that nudges on hover.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/button/button_10.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_10.rs",
+      "sha256": "735354f5fd52c3c08fb274bb17e87d73b1780708c6f0febd3487944070158362",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::{ArrowRightIcon, MailIcon};\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n/// A grey pill with a mail icon and an arrow that nudges on hover.\n#[component]\npub fn Button10() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Secondary>\n            <MailIcon class=\"-ms-1 opacity-60\" />\n            \"Email\"\n            <ArrowRightIcon\n                class=\"-me-1 opacity-60 transition-transform group-hover/button:translate-x-0.5\"\n            />\n        </Button>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

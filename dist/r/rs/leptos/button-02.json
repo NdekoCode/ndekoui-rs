@@ -1,0 +1,25 @@
+{
+  "name": "button-02",
+  "type": "registry:component",
+  "title": "Disabled button",
+  "description": "A primary pill that cannot be pressed yet.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/button/button_02.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_02.rs",
+      "sha256": "f347183ea7d73e22d9a9936d762277c214b63807931c5c38e7d9fae72acb1b80",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::button::Button;\n\n/// A primary pill that cannot be pressed yet.\n#[component]\npub fn Button02() -> impl IntoView {\n    view! { <Button disabled=true>\"Save changes\"</Button> }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

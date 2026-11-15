@@ -1,0 +1,32 @@
+{
+  "name": "button-48",
+  "type": "registry:component",
+  "title": "Social sign in with aligned icons",
+  "description": "Stacked buttons with the icon at the start and the label centred.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/button/button_48.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_48.rs",
+      "sha256": "941ba3616d255ac194eda06da6fe72429d100bc1bb33d152f57b52a7c10fd125",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::{\n    FacebookBrandIcon, GithubIcon, GoogleBrandIcon, Icon, IconProps, TwitterXIcon,\n};\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\nstruct Provider {\n    name: &'static str,\n    icon: Icon,\n}\n\nconst PROVIDERS: [Provider; 4] = [\n    Provider {\n        name: \"Google\",\n        icon: GoogleBrandIcon,\n    },\n    Provider {\n        name: \"X\",\n        icon: TwitterXIcon,\n    },\n    Provider {\n        name: \"Facebook\",\n        icon: FacebookBrandIcon,\n    },\n    Provider {\n        name: \"GitHub\",\n        icon: GithubIcon,\n    },\n];\n\nfn provider_of(provider: &Provider) -> impl IntoView + use<> {\n    let name = provider.name;\n    let icon = provider.icon;\n    let glyph = icon(IconProps::builder().class(\"opacity-60\").build());\n    view! {\n        <Button variant=ButtonVariant::Secondary class=\"after:flex-1\">\n            <span class=\"pointer-events-none me-2 flex flex-1\">{glyph}</span>\n            \"Sign in with \"\n            {name}\n        </Button>\n    }\n}\n\n/// Stacked buttons with the icon at the start and the label centred.\n#[component]\npub fn Button48() -> impl IntoView {\n    let providers = PROVIDERS.iter().map(provider_of);\n    let providers = providers.collect_view();\n    view! { <div class=\"flex flex-col gap-2\">{providers}</div> }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "button-13",
+  "type": "registry:component",
+  "title": "Saving button",
+  "description": "A disabled pill with a spinning loader while work runs.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_13.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_13.rs",
+      "sha256": "89697d26ba1e304a3a17dda54a16d9f54a7e5d9581a492d542fde9b0a9907f33",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::LoaderIcon;\n\nuse crate::components::ui::button::Button;\n\n/// A disabled pill with a spinning loader while work runs.\n#[component]\npub fn Button13() -> Element {\n    rsx! {\n        Button { disabled: true,\n            LoaderIcon { class: \"-ms-1 animate-spin\" }\n            \"Saving\"\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

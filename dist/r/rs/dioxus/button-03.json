@@ -1,0 +1,25 @@
+{
+  "name": "button-03",
+  "type": "registry:component",
+  "title": "Large button",
+  "description": "The lg pill for the call to action of a page or a dialog.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_03.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_03.rs",
+      "sha256": "003a2845ff80e8088fbc81f04d65421d85a52d57f68231c926e5ccbe0f73ec75",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize};\n\n/// The lg pill for the call to action of a page or a dialog.\n#[component]\npub fn Button03() -> Element {\n    rsx! {\n        Button { size: ButtonSize::Lg, \"Get started\" }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

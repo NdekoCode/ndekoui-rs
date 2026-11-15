@@ -1,0 +1,33 @@
+{
+  "name": "button-56",
+  "type": "registry:component",
+  "title": "Travelling arrow",
+  "description": "The arrow in the cap leaves to the top right on hover while the next one arrives from the bottom left.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_56.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_56.rs",
+      "sha256": "e4677c3ebdda01d719bddfac99382fc0b180c17c15066f79f1597bf208be85c0",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::ArrowUpRightIcon;\n\nuse crate::components::ui::button::Button;\n\nconst TRAVEL: &str = \"transition-[translate] ease-(--ease-out-strong)\";\n\nconst LEAVING_ARROW: &str = \"duration-250 group-hover/button:translate-x-5 group-hover/button:-translate-y-5 group-hover/button:duration-200\";\n\nconst ARRIVING_ARROW: &str = \"absolute -translate-x-5 translate-y-5 duration-200 group-hover/button:translate-x-0 group-hover/button:translate-y-0 group-hover/button:duration-250\";\n\n/// The arrow in the cap leaves to the top right on hover while the next one arrives from the bottom left.\n#[component]\npub fn Button56() -> Element {\n    let icon_class = cn(&[TRAVEL, LEAVING_ARROW]);\n    let icon_class_2 = cn(&[TRAVEL, ARRIVING_ARROW]);\n    rsx! {\n        Button { class: \"pe-1\",\n            \"Read the guide\"\n            span {\n                aria_hidden: \"true\",\n                class: \"bg-primary-foreground/15 relative flex size-6 items-center justify-center overflow-hidden rounded-full\",\n                ArrowUpRightIcon { class: icon_class }\n                ArrowUpRightIcon { class: icon_class_2 }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

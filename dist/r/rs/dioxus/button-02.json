@@ -1,0 +1,25 @@
+{
+  "name": "button-02",
+  "type": "registry:component",
+  "title": "Disabled button",
+  "description": "A primary pill that cannot be pressed yet.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_02.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_02.rs",
+      "sha256": "55255f3cffe47faa415d2fb0c1db4bf876c45d6965cfbec365851cc0d18d9d30",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::button::Button;\n\n/// A primary pill that cannot be pressed yet.\n#[component]\npub fn Button02() -> Element {\n    rsx! {\n        Button { disabled: true, \"Save changes\" }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

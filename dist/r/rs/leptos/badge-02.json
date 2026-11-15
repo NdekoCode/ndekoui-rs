@@ -1,0 +1,25 @@
+{
+  "name": "badge-02",
+  "type": "registry:component",
+  "title": "Pill badge",
+  "description": "A badge with fully rounded ends.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/badge/badge_02.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_02.rs",
+      "sha256": "24d231545522d4f2ec887fbce314e84e632fe0fdfbdaef9165923c1e6770301f",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::badge::Badge;\n\n/// A badge with fully rounded ends.\n#[component]\npub fn Badge02() -> impl IntoView {\n    view! { <Badge class=\"rounded-full\">\"Beta\"</Badge> }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

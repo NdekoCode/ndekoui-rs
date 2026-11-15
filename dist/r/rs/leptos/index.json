@@ -230,6 +230,24 @@
       ]
     },
     {
+      "name": "icons",
+      "type": "registry:lib",
+      "title": "Icons",
+      "description": "One icon module: Hugeicons behind semantic names, stroke 1.75 by default.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [],
+      "files": [],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
       "name": "recipes",
       "type": "registry:lib",
       "title": "Recipes",
@@ -674,6 +692,1521 @@
       "files": [],
       "categories": [
         "hooks"
+      ]
+    },
+    {
+      "name": "use-timeouts",
+      "type": "registry:hook",
+      "title": "Use timeouts",
+      "description": "The use-timeouts hook used by ndekoui components.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/leptos/hooks/use_timeouts.rs",
+          "type": "registry:hook",
+          "target": "src/components/hooks/use_timeouts.rs",
+          "sha256": "c71e21c458a5a8cd27dbbbaddab83636c907824c2d6a6f821ff356e143be507d"
+        }
+      ],
+      "categories": [
+        "hooks"
+      ]
+    },
+    {
+      "name": "badge-01",
+      "type": "registry:component",
+      "title": "Badge",
+      "description": "The default badge on the soft brand pair.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/badge/badge_01.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_01.rs",
+          "sha256": "d711496f78286a9d2c4a0972a8e9a9a48f15ce33ea8f5f6011cda75cdf7aa67e"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "badge-02",
+      "type": "registry:component",
+      "title": "Pill badge",
+      "description": "A badge with fully rounded ends.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/badge/badge_02.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_02.rs",
+          "sha256": "24d231545522d4f2ec887fbce314e84e632fe0fdfbdaef9165923c1e6770301f"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "badge-03",
+      "type": "registry:component",
+      "title": "Badge with icon",
+      "description": "A badge with a dimmed icon before its label.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/badge/badge_03.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_03.rs",
+          "sha256": "386714b0c408ac4d1b078f910b29a39df84fba6a4d0dd8e38b47cb9940e34767"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "badge-04",
+      "type": "registry:component",
+      "title": "Count badge",
+      "description": "A compact badge that holds a single count.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/badge/badge_04.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_04.rs",
+          "sha256": "4115b4ae943c7ed9258a3e627e0964f8c7fcfd40a508d3c66c75214c06f2d7f4"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "badge-06",
+      "type": "registry:component",
+      "title": "Badge with count",
+      "description": "A label followed by a smaller, quieter count.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/badge/badge_06.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_06.rs",
+          "sha256": "db49fe6bd1b823abe1ab9fc2ffb7a50e206c4a69eee6c44c4a25006e6e9b2c81"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "badge-07",
+      "type": "registry:component",
+      "title": "Verified badge",
+      "description": "An outline badge with a success check.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/badge/badge_07.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_07.rs",
+          "sha256": "834877fa2ca9831a79f34e8d3031f1cf9c3ebf1ae5149d28d03e5681e6fd49a4"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "badge-08",
+      "type": "registry:component",
+      "title": "Active status badge",
+      "description": "An outline badge with a success dot.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/badge/badge_08.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_08.rs",
+          "sha256": "7f486bc884232049849097eaeab548565c336071ff924b1b7c63f19ecc9ee5b9"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "badge-09",
+      "type": "registry:component",
+      "title": "Pending status badge",
+      "description": "An outline badge with a warning dot.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/badge/badge_09.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_09.rs",
+          "sha256": "f96d7830c9cb851ffb29af2b47395272260e1b633c6f53ff88ac00c68bd1b794"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "badge-10",
+      "type": "registry:component",
+      "title": "Failed status badge",
+      "description": "An outline badge with a destructive dot.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/badge/badge_10.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_10.rs",
+          "sha256": "1270b079f1bd7dae18b88671212196beacc7f5b423e8868a38a55d377534452a"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "banner-01",
+      "type": "registry:component",
+      "title": "Cookie consent",
+      "description": "A raised notice that asks to accept or decline cookies.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/banner/banner_01.rs",
+          "type": "registry:component",
+          "target": "src/components/banner/banner_01.rs",
+          "sha256": "50fe7560abe901b161f173ace919534305b90907e688cb20508f09542d70d07a"
+        }
+      ],
+      "categories": [
+        "components",
+        "banner"
+      ]
+    },
+    {
+      "name": "button-01",
+      "type": "registry:component",
+      "title": "Primary button",
+      "description": "The default pill for the main action of a surface.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_01.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_01.rs",
+          "sha256": "29e31534e9cc0bd78f8b466192ccd5cecb35bc52a1c6975a0ed0e19ac19967ea"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-02",
+      "type": "registry:component",
+      "title": "Disabled button",
+      "description": "A primary pill that cannot be pressed yet.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_02.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_02.rs",
+          "sha256": "f347183ea7d73e22d9a9936d762277c214b63807931c5c38e7d9fae72acb1b80"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-03",
+      "type": "registry:component",
+      "title": "Large button",
+      "description": "The lg pill for the call to action of a page or a dialog.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_03.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_03.rs",
+          "sha256": "c6c3f68fd4ff84ded0d20a4fc61d7446fad5d08374014f557810f2a7f69acdf0"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-04",
+      "type": "registry:component",
+      "title": "Button with icon",
+      "description": "A primary pill with a dimmed icon before its label.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_04.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_04.rs",
+          "sha256": "869f62259ee21acb5c5cd07e9a54eddba74f191d5db88aeb040c8b541a099bbd"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-05",
+      "type": "registry:component",
+      "title": "Destructive button",
+      "description": "A destructive pill with a trash icon for deleting.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_05.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_05.rs",
+          "sha256": "00a2e64b48808b377c61344ef754de2e1b8c17fdcff3a6fb4945f78cbbc2003c"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-06",
+      "type": "registry:component",
+      "title": "Secondary button",
+      "description": "A grey pill with a cross icon for dismissing.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_06.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_06.rs",
+          "sha256": "11cfc67b8ead8dbe1afc924c4022cb4313372040e3722d942a6935b7bd2383dc"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-07",
+      "type": "registry:component",
+      "title": "Outline button with trailing icon",
+      "description": "An outline pill with an icon after its label.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_07.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_07.rs",
+          "sha256": "65763186152eeae6c3f70bf20a42832eddaea1a5000bc85216cdec04ff68ec6c"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-08",
+      "type": "registry:component",
+      "title": "Back button",
+      "description": "A ghost button whose arrow nudges back on hover.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_08.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_08.rs",
+          "sha256": "9c18e6209d39d90fd5c49291da5664e0402034324555d8e05956b7689c0e7b74"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-09",
+      "type": "registry:component",
+      "title": "Continue button",
+      "description": "A primary pill whose arrow nudges forward on hover.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_09.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_09.rs",
+          "sha256": "d1029d80162657eab2301d66016d3955f82449c3ae4eb3acba4015f8cd20eeae"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-10",
+      "type": "registry:component",
+      "title": "Email button",
+      "description": "A grey pill with a mail icon and an arrow that nudges on hover.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_10.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_10.rs",
+          "sha256": "735354f5fd52c3c08fb274bb17e87d73b1780708c6f0febd3487944070158362"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-11",
+      "type": "registry:component",
+      "title": "Button with chevron",
+      "description": "A primary pill with a chevron that hints at more choices.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_11.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_11.rs",
+          "sha256": "fd9f13cfa16b7319130f286f590e85b901260b6e46a22a03bdd564f13376c388"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-12",
+      "type": "registry:component",
+      "title": "Cancel and save",
+      "description": "A ghost cancel next to the primary save.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_12.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_12.rs",
+          "sha256": "8252f34351122d09dfad76496cb0e731fd8ed2ace3ecd66ba10796d6b338b3e9"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-13",
+      "type": "registry:component",
+      "title": "Saving button",
+      "description": "A disabled pill with a spinning loader while work runs.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_13.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_13.rs",
+          "sha256": "2fd771fb04f07ea44c36c19caa77d2770dce9712d79fd2b2cea5950da687791a"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-15",
+      "type": "registry:component",
+      "title": "Button with count",
+      "description": "An outline pill with a count on a key cap.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_15.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_15.rs",
+          "sha256": "ff0a20e426c1a9be16ed3c2dd03ef952947f729ff24fb203561dc17891fcff4f"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-16",
+      "type": "registry:component",
+      "title": "Button with shortcut",
+      "description": "An outline print button that shows its keyboard shortcut.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/kbd.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_16.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_16.rs",
+          "sha256": "b113d1fa0d5972b2c826c95c916b35e5a82cd64067fd07cb1a122d5ba21ce51a"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-19",
+      "type": "registry:component",
+      "title": "Responsive add button",
+      "description": "An add button that keeps only its icon on small screens.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_19.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_19.rs",
+          "sha256": "59110590130a4c708339c8f8531ad79e2dd01a4c3e8b938bb97b20ca9a1dc848"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-20",
+      "type": "registry:component",
+      "title": "Icon button",
+      "description": "A round outline button with a plus icon.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_20.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_20.rs",
+          "sha256": "fc548a72979d545044783bf1539f5f7cbcf921642ec0bdc992a071e241e3511f"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-21",
+      "type": "registry:component",
+      "title": "Expand button",
+      "description": "A plus that turns into a cross when the menu opens.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_21.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_21.rs",
+          "sha256": "0d6f39a598d30a2d272b4503bb9832d6308ce40726dc5aa5420b1259350f15e1"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-23",
+      "type": "registry:component",
+      "title": "Menu button",
+      "description": "Three lines that fold into a cross when the menu opens.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_23.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_23.rs",
+          "sha256": "5359179098c7e8a683aa004fbb10c25ff3b4303e0816731d67c3364a7bbdd428"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-27",
+      "type": "registry:component",
+      "title": "Vote buttons",
+      "description": "Upvote and downvote joined around a score.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-number.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_27.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_27.rs",
+          "sha256": "e20078de3d87fd004eb089ecda838e6cb400a3f1fe686edfc3c97bceef3db3d5"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-28",
+      "type": "registry:component",
+      "title": "Primary vote buttons",
+      "description": "Upvote and downvote on one primary pill around a score.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-number.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_28.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_28.rs",
+          "sha256": "1b25c7cb9c549f7cc94959e1ea40c15eadc4636ddad2dc67157537cd100675b9"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-31",
+      "type": "registry:component",
+      "title": "Flip buttons",
+      "description": "Two joined icon buttons to flip horizontally or vertically.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_31.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_31.rs",
+          "sha256": "93e291b9ea349064c5001051b6c19a83613235759fb9e64fea9370a8538e533e"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-33",
+      "type": "registry:component",
+      "title": "Button group",
+      "description": "Files, media and a more button joined into one pill.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_33.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_33.rs",
+          "sha256": "d71a9bb487cf2d6d10313cc27a70ce2fd3ef620061834b892a94a14836a37c25"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-36",
+      "type": "registry:component",
+      "title": "Sign in with QR code",
+      "description": "A primary sign in joined to a QR code button.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_36.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_36.rs",
+          "sha256": "d1e1dfe933a0c164dfa7f7f59e29b4b2d5e32a63c2b85bebd1e1ebf552e92320"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-37",
+      "type": "registry:component",
+      "title": "Preview with link",
+      "description": "A preview button joined to a button that opens the link.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_37.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_37.rs",
+          "sha256": "12f025e16c4ee41ba43256fc132a02d395fad107ced6ff3d5a95c8a2cc562ebf"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-38",
+      "type": "registry:component",
+      "title": "Pinned with options",
+      "description": "A primary pinned button with an options chevron at its start.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_38.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_38.rs",
+          "sha256": "14958c1c0eb2d838b95828e417d9ee2cc1e68a860e0e52f975bb8773c0176bbb"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-39",
+      "type": "registry:component",
+      "title": "Fork button",
+      "description": "A primary fork button with a count and an options chevron.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_39.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_39.rs",
+          "sha256": "303e6cc9e5700b3e2e8c7006ec7de780e9a24f2d85c465f5d231dd00b33aee87"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-41",
+      "type": "registry:component",
+      "title": "Previous button",
+      "description": "A primary pill with a tinted cap holding the back chevron.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_41.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_41.rs",
+          "sha256": "c5a99581a9f4e184c13ba9258e9667737ca14b6b127015500c95ffaca9378aad"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-42",
+      "type": "registry:component",
+      "title": "Next button",
+      "description": "A primary pill with a tinted cap holding the forward chevron.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_42.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_42.rs",
+          "sha256": "bea54265e98a490ef2ca7f55fba9e1084393a55b652dd57a9f70f17fc80792c2"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-43",
+      "type": "registry:component",
+      "title": "Like button",
+      "description": "An outline like button with its count behind a divider.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-number.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_43.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_43.rs",
+          "sha256": "8a64bf5bc9b551900895c94abed674014ebb9a64efa4851c32ec66de9f34284d"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-44",
+      "type": "registry:component",
+      "title": "Star button",
+      "description": "A primary star button with a quiet count.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-number.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_44.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_44.rs",
+          "sha256": "6939967726211f8b113ffbc9aef314dfda5e4bed286d875ea3acfacdcb407884"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-45",
+      "type": "registry:component",
+      "title": "Social sign in icons",
+      "description": "Four icon buttons to sign in with Google, Facebook, X or GitHub.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_45.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_45.rs",
+          "sha256": "4dd85975a1a9bf54f5f002fb358be7d85aa676a751c504393baaf1674ae3b059"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-46",
+      "type": "registry:component",
+      "title": "Full-width social icons",
+      "description": "The four sign in icon buttons sharing the full width.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_46.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_46.rs",
+          "sha256": "10e2823b0e6683473d02866d0d2ba05641920af456872cf7493fba5cb25da6ac"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-47",
+      "type": "registry:component",
+      "title": "Social sign in buttons",
+      "description": "Stacked outline buttons that name each sign in provider.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_47.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_47.rs",
+          "sha256": "9599cab40af0b98cd51176861a5aadf62e19688ecd7efabe7e8727b75c8d52fc"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-48",
+      "type": "registry:component",
+      "title": "Social sign in with aligned icons",
+      "description": "Stacked buttons with the icon at the start and the label centred.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_48.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_48.rs",
+          "sha256": "941ba3616d255ac194eda06da6fe72429d100bc1bb33d152f57b52a7c10fd125"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-50",
+      "type": "registry:component",
+      "title": "Back link",
+      "description": "A link-style button with a back chevron.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_50.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_50.rs",
+          "sha256": "83343a263eceae64111a5f7131ba5261ce3e36f820c792b822daad7316578da1"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-53",
+      "type": "registry:component",
+      "title": "Directional pad",
+      "description": "Four icon buttons around a centre to pan a camera.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_53.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_53.rs",
+          "sha256": "976b77f66c16418be2196433afd39b331fbf74ddf383d1614d54f281111de32c"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-54",
+      "type": "registry:component",
+      "title": "Card button",
+      "description": "A two-line outline button with a title, a hint and a chevron.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_54.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_54.rs",
+          "sha256": "01637f4c8c2ba559b50efab9d9268c93755e1dfbc2fb8e6b8331c60458923128"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-55",
+      "type": "registry:component",
+      "title": "Label to icon on hover",
+      "description": "On hover the label slides out and a download icon slides in to take its place.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_55.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_55.rs",
+          "sha256": "ead5c3b824dd86738c6cb59142b4402d3bf7ca9d4ed8f19a6d70950deb22f906"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-56",
+      "type": "registry:component",
+      "title": "Travelling arrow",
+      "description": "The arrow in the cap leaves to the top right on hover while the next one arrives from the bottom left.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_56.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_56.rs",
+          "sha256": "60e0c2f4e6673dbca6616fbe32d94264a5f9390d6380e3761deb8a2e5f96a004"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-57",
+      "type": "registry:component",
+      "title": "Rolling label",
+      "description": "Each letter rolls up on hover and its copy rolls in from below, one after the other.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_57.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_57.rs",
+          "sha256": "b00d851658c7e16bf95c26c960a3217e64d03801f5b2937024c4de01130bb244"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "textarea-14",
+      "type": "registry:component",
+      "title": "Textarea with floating label",
+      "description": "A label that rises to the top edge on focus or once filled.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/textarea/textarea_14.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_14.rs",
+          "sha256": "7d90e69fb6716f5d203d2fcb21f4b1a0f020a43dd4bab727f5943f0f6d11a2d0"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
+      "name": "textarea-15",
+      "type": "registry:component",
+      "title": "Textarea with inset label",
+      "description": "A label drawn inside the field, above the text.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/textarea/textarea_15.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_15.rs",
+          "sha256": "d51d6829c64a700ffb5c365ef575b431cd6d0cfd091b68a4be98581aa6d7c1c1"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
       ]
     }
   ]

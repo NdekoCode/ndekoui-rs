@@ -1,0 +1,25 @@
+{
+  "name": "badge-02",
+  "type": "registry:component",
+  "title": "Pill badge",
+  "description": "A badge with fully rounded ends.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/badge/badge_02.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_02.rs",
+      "sha256": "b6478cf9e9234d817ad56c3ffc2100f9d6937f07c707e34b81cc8111adddbc8b",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::badge::Badge;\n\n/// A badge with fully rounded ends.\n#[component]\npub fn Badge02() -> Element {\n    rsx! {\n        Badge { class: \"rounded-full\", \"Beta\" }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

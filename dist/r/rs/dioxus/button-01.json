@@ -1,0 +1,25 @@
+{
+  "name": "button-01",
+  "type": "registry:component",
+  "title": "Primary button",
+  "description": "The default pill for the main action of a surface.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_01.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_01.rs",
+      "sha256": "1d2a0bac1515b6a6e5d759af3ba7bb0076f5a9042892976f5ff57f2c2f4dd2fa",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::button::Button;\n\n/// The default pill for the main action of a surface.\n#[component]\npub fn Button01() -> Element {\n    rsx! {\n        Button { \"Create project\" }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

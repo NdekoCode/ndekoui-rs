@@ -1,0 +1,25 @@
+{
+  "name": "button-12",
+  "type": "registry:component",
+  "title": "Cancel and save",
+  "description": "A ghost cancel next to the primary save.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_12.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_12.rs",
+      "sha256": "978eaa3dd83e537979b00bbe81701718faaf0701783cdf4a61eb50754c78684b",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n/// A ghost cancel next to the primary save.\n#[component]\npub fn Button12() -> Element {\n    rsx! {\n        div { class: \"inline-flex items-center gap-2\",\n            Button { variant: ButtonVariant::Ghost, \"Cancel\" }\n            Button { \"Save\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

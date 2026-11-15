@@ -1,0 +1,25 @@
+{
+  "name": "badge-04",
+  "type": "registry:component",
+  "title": "Count badge",
+  "description": "A compact badge that holds a single count.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/badge/badge_04.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_04.rs",
+      "sha256": "4115b4ae943c7ed9258a3e627e0964f8c7fcfd40a508d3c66c75214c06f2d7f4",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::badge::Badge;\n\n/// A compact badge that holds a single count.\n#[component]\npub fn Badge04() -> impl IntoView {\n    view! { <Badge class=\"min-w-5 px-1 tabular-nums\">\"6\"</Badge> }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

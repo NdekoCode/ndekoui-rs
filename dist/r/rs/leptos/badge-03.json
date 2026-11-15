@@ -1,0 +1,32 @@
+{
+  "name": "badge-03",
+  "type": "registry:component",
+  "title": "Badge with icon",
+  "description": "A badge with a dimmed icon before its label.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/badge/badge_03.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_03.rs",
+      "sha256": "386714b0c408ac4d1b078f910b29a39df84fba6a4d0dd8e38b47cb9940e34767",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::ZapIcon;\n\nuse crate::components::ui::badge::Badge;\n\n/// A badge with a dimmed icon before its label.\n#[component]\npub fn Badge03() -> impl IntoView {\n    view! {\n        <Badge>\n            <ZapIcon class=\"-ms-0.5 opacity-60\" />\n            \"Pro\"\n        </Badge>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

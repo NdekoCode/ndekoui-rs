@@ -1,0 +1,25 @@
+{
+  "name": "badge-10",
+  "type": "registry:component",
+  "title": "Failed status badge",
+  "description": "An outline badge with a destructive dot.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/badge/badge_10.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_10.rs",
+      "sha256": "1270b079f1bd7dae18b88671212196beacc7f5b423e8868a38a55d377534452a",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\n\n/// An outline badge with a destructive dot.\n#[component]\npub fn Badge10() -> impl IntoView {\n    view! {\n        <Badge variant=BadgeVariant::Outline class=\"gap-1.5\">\n            <span class=\"bg-destructive size-1.5 rounded-full\" aria-hidden=\"true\" />\n            \"Failed\"\n        </Badge>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

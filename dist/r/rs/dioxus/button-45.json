@@ -1,0 +1,32 @@
+{
+  "name": "button-45",
+  "type": "registry:component",
+  "title": "Social sign in icons",
+  "description": "Four icon buttons to sign in with Google, Facebook, X or GitHub.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_45.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_45.rs",
+      "sha256": "7e00e7de5d7469e0e1fdf61e7d6acd446d6ebfc375a20159bf93657e4eac56bc",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{\n    FacebookBrandIcon, GithubIcon, GoogleBrandIcon, Icon, IconProps, TwitterXIcon,\n};\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nstruct Provider {\n    name: &'static str,\n    icon: Icon,\n}\n\nconst PROVIDERS: [Provider; 4] = [\n    Provider {\n        name: \"Google\",\n        icon: GoogleBrandIcon,\n    },\n    Provider {\n        name: \"Facebook\",\n        icon: FacebookBrandIcon,\n    },\n    Provider {\n        name: \"X\",\n        icon: TwitterXIcon,\n    },\n    Provider {\n        name: \"GitHub\",\n        icon: GithubIcon,\n    },\n];\n\n/// Four icon buttons to sign in with Google, Facebook, X or GitHub.\n#[component]\npub fn Button45() -> Element {\n    rsx! {\n        div { class: \"inline-flex flex-wrap gap-2\",\n            for provider in PROVIDERS.iter() {\n                Button {\n                    key: \"{provider.name}\",\n                    variant: ButtonVariant::Outline,\n                    size: ButtonSize::Icon,\n                    aria_label: \"Sign in with {provider.name}\",\n                    {(provider.icon)(IconProps::default())}\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "button-19",
+  "type": "registry:component",
+  "title": "Responsive add button",
+  "description": "An add button that keeps only its icon on small screens.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_19.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_19.rs",
+      "sha256": "454420bdd9389a6206c137f392b924eb342951b18f22ca0dd748185f8e575c8f",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::PlusIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n/// An add button that keeps only its icon on small screens.\n#[component]\npub fn Button19() -> Element {\n    rsx! {\n        Button {\n            variant: ButtonVariant::Outline,\n            class: \"aspect-square max-sm:p-0\",\n            PlusIcon { class: \"opacity-60 sm:-ms-1\" }\n            span { class: \"max-sm:sr-only\", \"Add item\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

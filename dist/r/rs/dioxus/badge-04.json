@@ -1,0 +1,25 @@
+{
+  "name": "badge-04",
+  "type": "registry:component",
+  "title": "Count badge",
+  "description": "A compact badge that holds a single count.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/badge/badge_04.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_04.rs",
+      "sha256": "5946e0611dae7e1d14128e367a4066665df073b3bae2f32d767d3fcedc47fbec",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::badge::Badge;\n\n/// A compact badge that holds a single count.\n#[component]\npub fn Badge04() -> Element {\n    rsx! {\n        Badge { class: \"min-w-5 px-1 tabular-nums\", \"6\" }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

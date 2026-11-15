@@ -1,0 +1,32 @@
+{
+  "name": "button-39",
+  "type": "registry:component",
+  "title": "Fork button",
+  "description": "A primary fork button with a count and an options chevron.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_39.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_39.rs",
+      "sha256": "6769fd9e21bba9605514ed2276a016b14ae7ee62a4ef3a057ee7e6d2ab9d6af0",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{ChevronDownIcon, GitForkIcon};\n\nuse crate::components::ui::button::{Button, ButtonSize};\n\nconst SEGMENT: &str = \"rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10\";\n\n/// A primary fork button with a count and an options chevron.\n#[component]\npub fn Button39() -> Element {\n    rsx! {\n        div { class: \"inline-flex -space-x-px\",\n            Button { class: SEGMENT,\n                GitForkIcon { class: \"opacity-60\" }\n                \"Fork\"\n                span { class: \"bg-primary-foreground/15 text-primary-foreground ms-1 -me-1 inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] px-1 text-[11px] font-medium tabular-nums\",\n                    \"18\"\n                }\n            }\n            Button {\n                size: ButtonSize::Icon,\n                aria_label: \"Options\",\n                class: SEGMENT,\n                ChevronDownIcon {\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

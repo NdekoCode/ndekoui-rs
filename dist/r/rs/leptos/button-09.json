@@ -1,0 +1,32 @@
+{
+  "name": "button-09",
+  "type": "registry:component",
+  "title": "Continue button",
+  "description": "A primary pill whose arrow nudges forward on hover.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/button/button_09.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_09.rs",
+      "sha256": "d1029d80162657eab2301d66016d3955f82449c3ae4eb3acba4015f8cd20eeae",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::ArrowRightIcon;\n\nuse crate::components::ui::button::Button;\n\n/// A primary pill whose arrow nudges forward on hover.\n#[component]\npub fn Button09() -> impl IntoView {\n    view! {\n        <Button>\n            \"Continue\"\n            <ArrowRightIcon\n                class=\"-me-1 opacity-60 transition-transform group-hover/button:translate-x-0.5\"\n            />\n        </Button>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

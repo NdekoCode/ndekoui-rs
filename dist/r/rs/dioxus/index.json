@@ -230,6 +230,24 @@
       ]
     },
     {
+      "name": "icons",
+      "type": "registry:lib",
+      "title": "Icons",
+      "description": "One icon module: Hugeicons behind semantic names, stroke 1.75 by default.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [],
+      "files": [],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
       "name": "recipes",
       "type": "registry:lib",
       "title": "Recipes",
@@ -674,6 +692,1527 @@
       "files": [],
       "categories": [
         "hooks"
+      ]
+    },
+    {
+      "name": "use-timeouts",
+      "type": "registry:hook",
+      "title": "Use timeouts",
+      "description": "The use-timeouts hook used by ndekoui components.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/dioxus/hooks/use_timeouts.rs",
+          "type": "registry:hook",
+          "target": "src/components/hooks/use_timeouts.rs",
+          "sha256": "9a319649e98ff960f58d518227fe5d2325b34d08fb2111ebced6cae481a221cf"
+        }
+      ],
+      "categories": [
+        "hooks"
+      ]
+    },
+    {
+      "name": "badge-01",
+      "type": "registry:component",
+      "title": "Badge",
+      "description": "The default badge on the soft brand pair.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/badge/badge_01.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_01.rs",
+          "sha256": "fbae404f6cbf86ce0e5f8a110de9dec8c5139e1168011dd25fa4781350856913"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "badge-02",
+      "type": "registry:component",
+      "title": "Pill badge",
+      "description": "A badge with fully rounded ends.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/badge/badge_02.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_02.rs",
+          "sha256": "b6478cf9e9234d817ad56c3ffc2100f9d6937f07c707e34b81cc8111adddbc8b"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "badge-03",
+      "type": "registry:component",
+      "title": "Badge with icon",
+      "description": "A badge with a dimmed icon before its label.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/badge/badge_03.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_03.rs",
+          "sha256": "b575618e608ee9d34aa23279a1b6063db2a2fd633bec52fea883468c3a1fe475"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "badge-04",
+      "type": "registry:component",
+      "title": "Count badge",
+      "description": "A compact badge that holds a single count.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/badge/badge_04.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_04.rs",
+          "sha256": "5946e0611dae7e1d14128e367a4066665df073b3bae2f32d767d3fcedc47fbec"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "badge-06",
+      "type": "registry:component",
+      "title": "Badge with count",
+      "description": "A label followed by a smaller, quieter count.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/badge/badge_06.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_06.rs",
+          "sha256": "cccef77b53f89bf17b54557f9f6af2c818d69580594a1a93030783b827e322d1"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "badge-07",
+      "type": "registry:component",
+      "title": "Verified badge",
+      "description": "An outline badge with a success check.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/badge/badge_07.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_07.rs",
+          "sha256": "86bac4abe932c89b05b361fa170daeda967b425c0038cfa7a7309d5dbcd2ce71"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "badge-08",
+      "type": "registry:component",
+      "title": "Active status badge",
+      "description": "An outline badge with a success dot.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/badge/badge_08.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_08.rs",
+          "sha256": "862ad3b37fdd04fef54cb966a5caad3d9632b3f23c236d13e185036a8808a8c9"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "badge-09",
+      "type": "registry:component",
+      "title": "Pending status badge",
+      "description": "An outline badge with a warning dot.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/badge/badge_09.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_09.rs",
+          "sha256": "6b93593be1df2cfa9a6272a844ca2529c8972c5df44290bda1e42e7215956df9"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "badge-10",
+      "type": "registry:component",
+      "title": "Failed status badge",
+      "description": "An outline badge with a destructive dot.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/badge/badge_10.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_10.rs",
+          "sha256": "289639900941739cd599dde8965e85f0e4efb94b43bf116aa2b82f557090bb77"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "banner-01",
+      "type": "registry:component",
+      "title": "Cookie consent",
+      "description": "A raised notice that asks to accept or decline cookies.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/banner/banner_01.rs",
+          "type": "registry:component",
+          "target": "src/components/banner/banner_01.rs",
+          "sha256": "f4b015acd7defb64112a79eb5f7e9e95765243794254930a5914fc3c1d2687d5"
+        }
+      ],
+      "categories": [
+        "components",
+        "banner"
+      ]
+    },
+    {
+      "name": "button-01",
+      "type": "registry:component",
+      "title": "Primary button",
+      "description": "The default pill for the main action of a surface.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_01.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_01.rs",
+          "sha256": "1d2a0bac1515b6a6e5d759af3ba7bb0076f5a9042892976f5ff57f2c2f4dd2fa"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-02",
+      "type": "registry:component",
+      "title": "Disabled button",
+      "description": "A primary pill that cannot be pressed yet.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_02.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_02.rs",
+          "sha256": "55255f3cffe47faa415d2fb0c1db4bf876c45d6965cfbec365851cc0d18d9d30"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-03",
+      "type": "registry:component",
+      "title": "Large button",
+      "description": "The lg pill for the call to action of a page or a dialog.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_03.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_03.rs",
+          "sha256": "003a2845ff80e8088fbc81f04d65421d85a52d57f68231c926e5ccbe0f73ec75"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-04",
+      "type": "registry:component",
+      "title": "Button with icon",
+      "description": "A primary pill with a dimmed icon before its label.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_04.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_04.rs",
+          "sha256": "11f4bf46e1ae188b7d94154aea3cbaf0e197484a85605347a67e437c25f5691d"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-05",
+      "type": "registry:component",
+      "title": "Destructive button",
+      "description": "A destructive pill with a trash icon for deleting.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_05.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_05.rs",
+          "sha256": "287452e62864d42ad8001037b1443fb3191698994402ccdcb1e4ec467effeec5"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-06",
+      "type": "registry:component",
+      "title": "Secondary button",
+      "description": "A grey pill with a cross icon for dismissing.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_06.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_06.rs",
+          "sha256": "5f1e9a5ac578c11f216acd73e2f22058a17f24d8f615776dbc684ca76aa9c3be"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-07",
+      "type": "registry:component",
+      "title": "Outline button with trailing icon",
+      "description": "An outline pill with an icon after its label.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_07.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_07.rs",
+          "sha256": "82c66e3a248b9702f15d7cec0eef308ade7fc12d4a8b42cefac020891ceb35a4"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-08",
+      "type": "registry:component",
+      "title": "Back button",
+      "description": "A ghost button whose arrow nudges back on hover.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_08.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_08.rs",
+          "sha256": "b80da72acc2072bf5ba37f49b044f0eefdd51e4355b84c549617944254c8e9c5"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-09",
+      "type": "registry:component",
+      "title": "Continue button",
+      "description": "A primary pill whose arrow nudges forward on hover.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_09.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_09.rs",
+          "sha256": "36c08526f2515a5de99de51afaedf22f6d6bd7770f2d5a36e04771db1b5a3c38"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-10",
+      "type": "registry:component",
+      "title": "Email button",
+      "description": "A grey pill with a mail icon and an arrow that nudges on hover.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_10.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_10.rs",
+          "sha256": "00ad9817d04eec37e5317035119bcb3cbee9de71ea9762a4e43f86bb4b526d63"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-11",
+      "type": "registry:component",
+      "title": "Button with chevron",
+      "description": "A primary pill with a chevron that hints at more choices.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_11.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_11.rs",
+          "sha256": "1edf47c0aec700f521c22d7173c8c19e8c9084e54b8f018da1106a11e003750e"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-12",
+      "type": "registry:component",
+      "title": "Cancel and save",
+      "description": "A ghost cancel next to the primary save.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_12.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_12.rs",
+          "sha256": "978eaa3dd83e537979b00bbe81701718faaf0701783cdf4a61eb50754c78684b"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-13",
+      "type": "registry:component",
+      "title": "Saving button",
+      "description": "A disabled pill with a spinning loader while work runs.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_13.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_13.rs",
+          "sha256": "89697d26ba1e304a3a17dda54a16d9f54a7e5d9581a492d542fde9b0a9907f33"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-15",
+      "type": "registry:component",
+      "title": "Button with count",
+      "description": "An outline pill with a count on a key cap.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_15.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_15.rs",
+          "sha256": "060e9b08cdf45cabe36f767bb0bb7bc4628ecc132851fe8b0f8a3fbab9dbd12f"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-16",
+      "type": "registry:component",
+      "title": "Button with shortcut",
+      "description": "An outline print button that shows its keyboard shortcut.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/kbd.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_16.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_16.rs",
+          "sha256": "afe3a32c15daa970d3066e662d5bdcdf4202eba0163adb3480a1bdb66d347e56"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-19",
+      "type": "registry:component",
+      "title": "Responsive add button",
+      "description": "An add button that keeps only its icon on small screens.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_19.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_19.rs",
+          "sha256": "454420bdd9389a6206c137f392b924eb342951b18f22ca0dd748185f8e575c8f"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-20",
+      "type": "registry:component",
+      "title": "Icon button",
+      "description": "A round outline button with a plus icon.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_20.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_20.rs",
+          "sha256": "2c6cecba874ce8f3746f2a3710f7f81721960066d176adad052419d2583016d6"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-21",
+      "type": "registry:component",
+      "title": "Expand button",
+      "description": "A plus that turns into a cross when the menu opens.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_21.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_21.rs",
+          "sha256": "75960a5f4f1f84aeef777b6750aff17112f0526f8ecc24c23d715a5793b29ca5"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-23",
+      "type": "registry:component",
+      "title": "Menu button",
+      "description": "Three lines that fold into a cross when the menu opens.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_23.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_23.rs",
+          "sha256": "751f82b8442646ac0fe790495f83d8299f4be9cf6bce1d0c6fffc852ba8d69f5"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-27",
+      "type": "registry:component",
+      "title": "Vote buttons",
+      "description": "Upvote and downvote joined around a score.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-number.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_27.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_27.rs",
+          "sha256": "e3bf52b988053b7a26754c57e39e8de8e8bf1d19ea541107a5e3b284d2e47fd7"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-28",
+      "type": "registry:component",
+      "title": "Primary vote buttons",
+      "description": "Upvote and downvote on one primary pill around a score.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-number.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_28.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_28.rs",
+          "sha256": "8f7a11869616c27743db480756ce4edcffbc370ca161bfc3ee1b4ce5d613242a"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-31",
+      "type": "registry:component",
+      "title": "Flip buttons",
+      "description": "Two joined icon buttons to flip horizontally or vertically.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_31.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_31.rs",
+          "sha256": "0b8c13761103c426d93b6bb743e10a9b5a53e0556ea715f89a89eeba5cddb253"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-33",
+      "type": "registry:component",
+      "title": "Button group",
+      "description": "Files, media and a more button joined into one pill.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_33.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_33.rs",
+          "sha256": "e4ad3ff62f71b8bf901ed7b8572a426bf143ec3d25fc32b05ef236abdc7ad488"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-36",
+      "type": "registry:component",
+      "title": "Sign in with QR code",
+      "description": "A primary sign in joined to a QR code button.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_36.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_36.rs",
+          "sha256": "2a0c06c1d055eddab6017bb981b70ce078361c80afda46b89625ca05acd362c1"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-37",
+      "type": "registry:component",
+      "title": "Preview with link",
+      "description": "A preview button joined to a button that opens the link.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_37.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_37.rs",
+          "sha256": "1d3a16221c29b997e44757404977859f7410e17541a3d1303b47b18b646af45a"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-38",
+      "type": "registry:component",
+      "title": "Pinned with options",
+      "description": "A primary pinned button with an options chevron at its start.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_38.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_38.rs",
+          "sha256": "9321e1fb15ee64c5c6a3613ff8ce77d6bfd6dd280e88bcb7308ce14fae2c3783"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-39",
+      "type": "registry:component",
+      "title": "Fork button",
+      "description": "A primary fork button with a count and an options chevron.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_39.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_39.rs",
+          "sha256": "6769fd9e21bba9605514ed2276a016b14ae7ee62a4ef3a057ee7e6d2ab9d6af0"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-41",
+      "type": "registry:component",
+      "title": "Previous button",
+      "description": "A primary pill with a tinted cap holding the back chevron.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_41.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_41.rs",
+          "sha256": "54ef7315bcb80d2c09d30a4ea375c86c9123f0ccdf12dbe6e743a21fdfee9eba"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-42",
+      "type": "registry:component",
+      "title": "Next button",
+      "description": "A primary pill with a tinted cap holding the forward chevron.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_42.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_42.rs",
+          "sha256": "e395bde7eb23fd3c63f6e5a7cf4554a595f24c220d2a0d0b772d73bafdefd4cf"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-43",
+      "type": "registry:component",
+      "title": "Like button",
+      "description": "An outline like button with its count behind a divider.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-number.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_43.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_43.rs",
+          "sha256": "60111fb129c21c1237fdbe1360210f2a4c6c4a5e6bb90789beaf1efad6e616b7"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-44",
+      "type": "registry:component",
+      "title": "Star button",
+      "description": "A primary star button with a quiet count.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-number.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_44.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_44.rs",
+          "sha256": "8477346df35f57f80afcab7ede46d24b36efe85c56f70a77fcf047be621bbd1b"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-45",
+      "type": "registry:component",
+      "title": "Social sign in icons",
+      "description": "Four icon buttons to sign in with Google, Facebook, X or GitHub.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_45.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_45.rs",
+          "sha256": "7e00e7de5d7469e0e1fdf61e7d6acd446d6ebfc375a20159bf93657e4eac56bc"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-46",
+      "type": "registry:component",
+      "title": "Full-width social icons",
+      "description": "The four sign in icon buttons sharing the full width.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_46.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_46.rs",
+          "sha256": "eee4d5fd781885740a5f1a1f41b57303f1a4f6261e88ab97ebdbf3404ff76321"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-47",
+      "type": "registry:component",
+      "title": "Social sign in buttons",
+      "description": "Stacked outline buttons that name each sign in provider.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_47.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_47.rs",
+          "sha256": "d7e984a501aaf70f4f7cce1ce176eed708a33aadf9644e696f02bc309979fdc5"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-48",
+      "type": "registry:component",
+      "title": "Social sign in with aligned icons",
+      "description": "Stacked buttons with the icon at the start and the label centred.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_48.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_48.rs",
+          "sha256": "19743a5826aa84039d87bb700e515970868c3489da4de781f3ac7036d7d3fe51"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-50",
+      "type": "registry:component",
+      "title": "Back link",
+      "description": "A link-style button with a back chevron.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_50.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_50.rs",
+          "sha256": "f2d4d2802decc5e71f6efa732ec7dde72e6a09ec1677a4628f39f19f8af0d50f"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-53",
+      "type": "registry:component",
+      "title": "Directional pad",
+      "description": "Four icon buttons around a centre to pan a camera.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_53.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_53.rs",
+          "sha256": "11b6418fd886aa8424f52daee505b78ccbbc254ee280a4b5b32d065945fab8c5"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-54",
+      "type": "registry:component",
+      "title": "Card button",
+      "description": "A two-line outline button with a title, a hint and a chevron.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_54.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_54.rs",
+          "sha256": "21ec8ae77559ae748eb50ee30884ae60d925e7166840a38d652ebae6ec092696"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-55",
+      "type": "registry:component",
+      "title": "Label to icon on hover",
+      "description": "On hover the label slides out and a download icon slides in to take its place.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_55.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_55.rs",
+          "sha256": "a7546658b35afe8bb3931f1cfb2cd9bc3777ed4cfb8ef9c1aed5cc7490590c3a"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-56",
+      "type": "registry:component",
+      "title": "Travelling arrow",
+      "description": "The arrow in the cap leaves to the top right on hover while the next one arrives from the bottom left.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_56.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_56.rs",
+          "sha256": "e4677c3ebdda01d719bddfac99382fc0b180c17c15066f79f1597bf208be85c0"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-57",
+      "type": "registry:component",
+      "title": "Rolling label",
+      "description": "Each letter rolls up on hover and its copy rolls in from below, one after the other.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_57.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_57.rs",
+          "sha256": "7785859f6cce496a1558c2234ca1557e5d9ff213c9287fc8fed196cdee021f12"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "textarea-14",
+      "type": "registry:component",
+      "title": "Textarea with floating label",
+      "description": "A label that rises to the top edge on focus or once filled.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/textarea/textarea_14.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_14.rs",
+          "sha256": "ec20f89fd92bc83f1d1d8a2c3cab5afd7530a7cddb61c42b1833698b0928f8d0"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
+      "name": "textarea-15",
+      "type": "registry:component",
+      "title": "Textarea with inset label",
+      "description": "A label drawn inside the field, above the text.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/textarea/textarea_15.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_15.rs",
+          "sha256": "cac1b4aa79e765d32642481ae3faf335393308a07ada6383753ddbff37899bb9"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
       ]
     }
   ]

@@ -1,0 +1,31 @@
+{
+  "name": "textarea-14",
+  "type": "registry:component",
+  "title": "Textarea with floating label",
+  "description": "A label that rises to the top edge on focus or once filled.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/textarea.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/textarea/textarea_14.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_14.rs",
+      "sha256": "7d90e69fb6716f5d203d2fcb21f4b1a0f020a43dd4bab727f5943f0f6d11a2d0",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::textarea::Textarea;\n\nconst FLOATING_LABEL: &str = concat!(\n    \"pointer-events-none absolute start-1.5 top-0 z-10 origin-left px-1 text-[13px] leading-5 text-muted-foreground \",\n    \"translate-y-2 transition-[translate,scale,color] duration-150 ease-(--ease-standard) \",\n    \"group-focus-within:-translate-y-1/2 group-focus-within:scale-[0.85] group-focus-within:bg-card group-focus-within:text-foreground \",\n    \"has-[+textarea:not(:placeholder-shown)]:-translate-y-1/2 has-[+textarea:not(:placeholder-shown)]:scale-[0.85] \",\n    \"has-[+textarea:not(:placeholder-shown)]:bg-card has-[+textarea:not(:placeholder-shown)]:text-foreground\",\n);\n\n/// A label that rises to the top edge on focus or once filled.\n#[component]\npub fn Textarea14() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"group relative w-full max-w-xs\">\n            <label for=id.clone() class=FLOATING_LABEL>\"Describe the issue\"</label>\n            <Textarea attr:id=id.clone() attr:placeholder=\" \" />\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

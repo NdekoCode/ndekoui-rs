@@ -1,0 +1,21 @@
+{
+  "name": "use-timeouts",
+  "type": "registry:hook",
+  "title": "Use timeouts",
+  "description": "The use-timeouts hook used by ndekoui components.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/leptos/hooks/use_timeouts.rs",
+      "type": "registry:hook",
+      "target": "src/components/hooks/use_timeouts.rs",
+      "sha256": "c71e21c458a5a8cd27dbbbaddab83636c907824c2d6a6f821ff356e143be507d",
+      "content": "//! Timers that belong to a component, as ndekoui's `useTimeouts`: each one\n//! runs its task once, and the ones still waiting are cleared when the\n//! component goes away, so no task runs on a component that has left.\n\nuse std::time::Duration;\n\nuse leptos::prelude::*;\n\n/// A timer still waiting, with the number that tells it apart.\n#[derive(Clone, Copy)]\nstruct PendingTimer {\n    number: u64,\n    handle: TimeoutHandle,\n}\n\n/// The timers of one component: `use_timeouts` gives them.\n#[derive(Clone, Copy)]\npub struct Timeouts {\n    pending: StoredValue<Vec<PendingTimer>>,\n    next_number: StoredValue<u64>,\n}\n\nimpl Timeouts {\n    /// Runs `task` once, `delay` milliseconds from now, unless the timers\n    /// are cleared first.\n    pub fn schedule(&self, task: impl FnOnce() + 'static, delay: u64) {\n        let taken = self.next_number.try_update_value(take_number);\n        let Some(number) = taken else {\n            return;\n        };\n        let pending = self.pending;\n        let run = move || {\n            forget(pending, number);\n            task();\n        };\n        let wait = Duration::from_millis(delay);\n        let started = set_timeout_with_handle(run, wait);\n        let Ok(handle) = started else {\n            return;\n        };\n        let timer = PendingTimer { number, handle };\n        let kept = pending.try_update_value(|timers| timers.push(timer));\n        let is_gone = kept.is_none();\n        if is_gone {\n            handle.clear();\n        }\n    }\n\n    /// Clears every timer still waiting: their tasks never run.\n    pub fn clear_all(&self) {\n        clear_pending(self.pending);\n    }\n}\n\n/// The number for the next timer, counting on.\nfn take_number(next: &mut u64) -> u64 {\n    let number = *next;\n    *next += 1;\n    number\n}\n\n/// Drops the timer `number` from the waiting ones, once it has fired.\nfn forget(pending: StoredValue<Vec<PendingTimer>>, number: u64) {\n    pending.try_update_value(|timers| timers.retain(|timer| timer.number != number));\n}\n\nfn clear_pending(pending: StoredValue<Vec<PendingTimer>>) {\n    let timers = pending.try_update_value(std::mem::take);\n    let Some(timers) = timers else {\n        return;\n    };\n    for timer in timers {\n        timer.handle.clear();\n    }\n}\n\n/// Timers for the calling component. The ones still waiting when the\n/// component goes away are cleared.\npub fn use_timeouts() -> Timeouts {\n    let timeouts = Timeouts {\n        pending: StoredValue::new(Vec::new()),\n        next_number: StoredValue::new(0),\n    };\n    on_cleanup(move || timeouts.clear_all());\n    timeouts\n}\n"
+    }
+  ],
+  "categories": [
+    "hooks"
+  ]
+}

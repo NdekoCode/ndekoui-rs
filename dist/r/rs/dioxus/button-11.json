@@ -1,0 +1,32 @@
+{
+  "name": "button-11",
+  "type": "registry:component",
+  "title": "Button with chevron",
+  "description": "A primary pill with a chevron that hints at more choices.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_11.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_11.rs",
+      "sha256": "1edf47c0aec700f521c22d7173c8c19e8c9084e54b8f018da1106a11e003750e",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ChevronDownIcon;\n\nuse crate::components::ui::button::Button;\n\n/// A primary pill with a chevron that hints at more choices.\n#[component]\npub fn Button11() -> Element {\n    rsx! {\n        Button {\n            \"Export\"\n            ChevronDownIcon { class: \"-me-1 opacity-60\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

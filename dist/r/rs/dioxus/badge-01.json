@@ -1,0 +1,25 @@
+{
+  "name": "badge-01",
+  "type": "registry:component",
+  "title": "Badge",
+  "description": "The default badge on the soft brand pair.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/badge/badge_01.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_01.rs",
+      "sha256": "fbae404f6cbf86ce0e5f8a110de9dec8c5139e1168011dd25fa4781350856913",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::badge::Badge;\n\n/// The default badge on the soft brand pair.\n#[component]\npub fn Badge01() -> Element {\n    rsx! {\n        Badge { \"Beta\" }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

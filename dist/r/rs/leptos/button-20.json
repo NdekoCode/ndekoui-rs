@@ -1,0 +1,32 @@
+{
+  "name": "button-20",
+  "type": "registry:component",
+  "title": "Icon button",
+  "description": "A round outline button with a plus icon.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/button/button_20.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_20.rs",
+      "sha256": "fc548a72979d545044783bf1539f5f7cbcf921642ec0bdc992a071e241e3511f",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::PlusIcon;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\n/// A round outline button with a plus icon.\n#[component]\npub fn Button20() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Outline size=ButtonSize::Icon attr:aria-label=\"Add item\">\n            <PlusIcon />\n        </Button>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

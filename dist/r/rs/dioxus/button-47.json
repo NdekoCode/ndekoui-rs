@@ -1,0 +1,32 @@
+{
+  "name": "button-47",
+  "type": "registry:component",
+  "title": "Social sign in buttons",
+  "description": "Stacked outline buttons that name each sign in provider.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_47.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_47.rs",
+      "sha256": "d7e984a501aaf70f4f7cce1ce176eed708a33aadf9644e696f02bc309979fdc5",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{\n    FacebookBrandIcon, GithubIcon, GoogleBrandIcon, Icon, IconProps, TwitterXIcon,\n};\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\nstruct Provider {\n    name: &'static str,\n    icon: Icon,\n}\n\nconst PROVIDERS: [Provider; 4] = [\n    Provider {\n        name: \"Google\",\n        icon: GoogleBrandIcon,\n    },\n    Provider {\n        name: \"X\",\n        icon: TwitterXIcon,\n    },\n    Provider {\n        name: \"Facebook\",\n        icon: FacebookBrandIcon,\n    },\n    Provider {\n        name: \"GitHub\",\n        icon: GithubIcon,\n    },\n];\n\n/// Stacked outline buttons that name each sign in provider.\n#[component]\npub fn Button47() -> Element {\n    rsx! {\n        div { class: \"flex flex-col gap-2\",\n            for provider in PROVIDERS.iter() {\n                Button { key: \"{provider.name}\", variant: ButtonVariant::Outline,\n                    {\n                        (provider\n                            .icon)(IconProps {\n                            class: Some(\"me-1\".to_string()),\n                            ..Default::default()\n                        })\n                    }\n                    \"Sign in with {provider.name}\"\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

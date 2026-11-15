@@ -1,0 +1,32 @@
+{
+  "name": "button-53",
+  "type": "registry:component",
+  "title": "Directional pad",
+  "description": "Four icon buttons around a centre to pan a camera.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/button/button_53.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_53.rs",
+      "sha256": "976b77f66c16418be2196433afd39b331fbf74ddf383d1614d54f281111de32c",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::{\n    ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ChevronUpIcon, CircleIcon,\n};\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\n/// Four icon buttons around a centre to pan a camera.\n#[component]\npub fn Button53() -> impl IntoView {\n    view! {\n        <div class=\"inline-grid w-fit grid-cols-3 gap-1\">\n            <Button\n                variant=ButtonVariant::Outline\n                size=ButtonSize::Icon\n                attr:aria-label=\"Pan camera up\"\n                class=\"col-start-2\"\n            >\n                <ChevronUpIcon />\n            </Button>\n            <Button\n                variant=ButtonVariant::Outline\n                size=ButtonSize::Icon\n                attr:aria-label=\"Pan camera left\"\n                class=\"col-start-1\"\n            >\n                <ChevronLeftIcon />\n            </Button>\n            <div class=\"flex items-center justify-center\" aria-hidden=\"true\">\n                <CircleIcon class=\"opacity-60\" />\n            </div>\n            <Button\n                variant=ButtonVariant::Outline\n                size=ButtonSize::Icon\n                attr:aria-label=\"Pan camera right\"\n            >\n                <ChevronRightIcon />\n            </Button>\n            <Button\n                variant=ButtonVariant::Outline\n                size=ButtonSize::Icon\n                attr:aria-label=\"Pan camera down\"\n                class=\"col-start-2\"\n            >\n                <ChevronDownIcon />\n            </Button>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}
