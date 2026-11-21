@@ -1,6 +1,8 @@
 //! Each item is read from the registry itself, so the gallery shows the very
 //! code that `cargo ndekoui add` copies into a project.
 
+#[path = "../../../../../registry/leptos/ui/accordion.rs"]
+pub mod accordion;
 #[path = "../../../../../registry/leptos/ui/animated_size.rs"]
 pub mod animated_size;
 #[path = "../../../../../registry/leptos/ui/avatar.rs"]
@@ -41,6 +43,8 @@ pub mod chat_tool;
 pub mod checkbox;
 #[path = "../../../../../registry/leptos/ui/chip.rs"]
 pub mod chip;
+#[path = "../../../../../registry/leptos/ui/collapsible.rs"]
+pub mod collapsible;
 #[path = "../../../../../registry/leptos/ui/company_mark.rs"]
 pub mod company_mark;
 #[path = "../../../../../registry/leptos/ui/copy_button.rs"]

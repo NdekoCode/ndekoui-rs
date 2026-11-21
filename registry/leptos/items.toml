@@ -752,3 +752,9 @@ crates = []
 
 [input-53]
 crates = []
+
+[collapsible]
+crates = ["ndekoui-leptos"]
+
+[accordion]
+crates = ["ndekoui-leptos"]
