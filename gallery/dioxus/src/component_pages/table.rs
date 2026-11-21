@@ -103,6 +103,7 @@ use crate::components::button::button_56::Button56;
 use crate::components::button::button_57::Button57;
 use crate::components::button::button_62::Button62;
 use crate::components::checkbox::checkbox_01::Checkbox01;
+use crate::components::checkbox::checkbox_02::Checkbox02;
 use crate::components::checkbox::checkbox_03::Checkbox03;
 use crate::components::checkbox::checkbox_04::Checkbox04;
 use crate::components::checkbox::checkbox_05::Checkbox05;
@@ -926,6 +927,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Basic checkbox",
         width: PreviewWidth::Compact,
         demo: checkbox_01,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-02",
+        title: "Indeterminate checkbox",
+        width: PreviewWidth::Compact,
+        demo: checkbox_02,
     },
     ComponentPage {
         category: "checkbox",
@@ -1902,6 +1911,12 @@ fn button_62() -> Element {
 fn checkbox_01() -> Element {
     rsx! {
         Checkbox01 {}
+    }
+}
+
+fn checkbox_02() -> Element {
+    rsx! {
+        Checkbox02 {}
     }
 }
 

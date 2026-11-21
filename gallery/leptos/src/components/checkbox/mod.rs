@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/leptos/components/checkbox/checkbox_01.rs"]
 pub mod checkbox_01;
+#[path = "../../../../../registry/leptos/components/checkbox/checkbox_02.rs"]
+pub mod checkbox_02;
 #[path = "../../../../../registry/leptos/components/checkbox/checkbox_03.rs"]
 pub mod checkbox_03;
 #[path = "../../../../../registry/leptos/components/checkbox/checkbox_04.rs"]
