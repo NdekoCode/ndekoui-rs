@@ -109,6 +109,7 @@ use crate::components::table::table_04::Table04;
 use crate::components::table::table_05::Table05;
 use crate::components::table::table_06::Table06;
 use crate::components::table::table_09::Table09;
+use crate::components::table::table_10::Table10;
 use crate::components::textarea::textarea_14::Textarea14;
 use crate::components::textarea::textarea_15::Textarea15;
 use crate::kit::PreviewWidth;
@@ -934,6 +935,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: table_09,
     },
     ComponentPage {
+        category: "table",
+        category_name: "Table",
+        name: "table-10",
+        title: "Sticky header table",
+        width: PreviewWidth::Full,
+        demo: table_10,
+    },
+    ComponentPage {
         category: "textarea",
         category_name: "Textarea",
         name: "textarea-14",
@@ -1357,6 +1366,10 @@ fn table_06() -> AnyView {
 
 fn table_09() -> AnyView {
     view! { <Table09 /> }.into_any()
+}
+
+fn table_10() -> AnyView {
+    view! { <Table10 /> }.into_any()
 }
 
 fn textarea_14() -> AnyView {
