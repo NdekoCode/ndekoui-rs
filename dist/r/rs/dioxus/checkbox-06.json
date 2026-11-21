@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-06",
+  "type": "registry:component",
+  "title": "Animated todo item",
+  "description": "A round success checkbox that draws a line through its task.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/checkbox/checkbox_06.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_06.rs",
+      "sha256": "87025cb416321af5dd2e7421992a94aa9645050190f960615915f1a5b66e1a91",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\nconst STRUCK_LABEL: &str = concat!(\n    \"relative transition-colors duration-200 peer-data-checked:text-muted-foreground \",\n    \"after:absolute after:inset-x-0 after:top-1/2 after:h-px after:-translate-y-1/2 after:origin-left after:scale-x-0 after:bg-muted-foreground rtl:after:origin-right \",\n    \"after:transition-[scale] after:duration-200 after:ease-(--ease-standard) peer-data-checked:after:scale-x-100\",\n);\n\n/// A round success checkbox that draws a line through its task.\n#[component]\npub fn Checkbox06() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex items-center gap-2 [--primary:var(--success)] [--ring:var(--success)]\",\n            Checkbox { id: \"{id}\", default_checked: true, class: \"rounded-full\" }\n            Label { r#for: \"{id}\", class: STRUCK_LABEL, \"Book the venue\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

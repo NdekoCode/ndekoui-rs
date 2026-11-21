@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-10",
+  "type": "registry:component",
+  "title": "Trailing checkbox",
+  "description": "A full-width row with the label first and the box at the end.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/checkbox/checkbox_10.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_10.rs",
+      "sha256": "72d0da08d48a7054813b5b8181406173e7f9468bf01ddab5504e8c62a2d3fec0",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\n/// A full-width row with the label first and the box at the end.\n#[component]\npub fn Checkbox10() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full items-center justify-between gap-2\",\n            Checkbox { id: \"{id}\", class: \"order-1\" }\n            Label { r#for: \"{id}\", \"Show completed tasks\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

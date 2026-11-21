@@ -1,0 +1,32 @@
+{
+  "name": "textarea-13",
+  "type": "registry:component",
+  "title": "Textarea with overlapping label",
+  "description": "A small label that sits on the top edge of the field.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/textarea.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/textarea/textarea_13.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_13.rs",
+      "sha256": "cf9c152ac5ef39f459c24e641fb7234aa2e3ad48cb5bbf434e86286d426b589d",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A small label that sits on the top edge of the field.\n#[component]\npub fn Textarea13() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"group relative w-full max-w-xs\">\n            <Label\n                attr:r#for=id.clone()\n                class=\"bg-card absolute start-1.5 top-0 z-10 -translate-y-1/2 px-1 text-xs group-has-disabled:opacity-50\"\n            >\n                \"Cover letter\"\n            </Label>\n            <Textarea attr:id=id.clone() />\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

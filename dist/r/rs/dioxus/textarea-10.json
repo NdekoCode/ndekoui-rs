@@ -1,0 +1,33 @@
+{
+  "name": "textarea-10",
+  "type": "registry:component",
+  "title": "Textarea with button",
+  "description": "A field with its send button aligned to the start.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/textarea/textarea_10.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_10.rs",
+      "sha256": "ea82f792e636463304b93fd5eef9a9faccb48b34573cd7e6945e3563befc8ff5",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A field with its send button aligned to the start.\n#[component]\npub fn Textarea10() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col items-start gap-2\",\n            Label { r#for: \"{id}\", \"Comment\" }\n            Textarea { id: \"{id}\", placeholder: \"Leave a comment\" }\n            Button { variant: ButtonVariant::Outline, \"Send comment\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

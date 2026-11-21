@@ -1,0 +1,32 @@
+{
+  "name": "textarea-06",
+  "type": "registry:component",
+  "title": "Textarea with error",
+  "description": "An invalid field with the message that explains the fix.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/textarea/textarea_06.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_06.rs",
+      "sha256": "3fc06780f7a26220dfe9347a848642072634c7db9145e3e843605679d3eea801",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// An invalid field with the message that explains the fix.\n#[component]\npub fn Textarea06() -> Element {\n    let id = use_id();\n    let error_id = format!(\"{id}-error\");\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Feedback\" }\n            Textarea {\n                id: \"{id}\",\n                placeholder: \"Leave a comment\",\n                default_value: \"Hello!\",\n                aria_invalid: \"true\",\n                aria_describedby: \"{error_id}\",\n            }\n            p { id: \"{error_id}\", class: \"text-destructive-ink text-xs\",\n                \"Write at least 10 characters so we can act on it.\"\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

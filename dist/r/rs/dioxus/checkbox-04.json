@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-04",
+  "type": "registry:component",
+  "title": "Disabled checkbox",
+  "description": "A checkbox and its label dimmed because they cannot be changed.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/checkbox/checkbox_04.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_04.rs",
+      "sha256": "5263fec0bcd42fefc6bf5defd4f13ef6e5de59ff7dbadc0afd16f82d07272177",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\n/// A checkbox and its label dimmed because they cannot be changed.\n#[component]\npub fn Checkbox04() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex items-center gap-2\",\n            Checkbox { id: \"{id}\", disabled: true }\n            Label {\n                r#for: \"{id}\",\n                class: \"peer-data-disabled:cursor-not-allowed peer-data-disabled:opacity-50\",\n                \"Sync with calendar\"\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

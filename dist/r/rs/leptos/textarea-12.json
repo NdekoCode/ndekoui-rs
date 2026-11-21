@@ -1,0 +1,33 @@
+{
+  "name": "textarea-12",
+  "type": "registry:component",
+  "title": "Textarea with full-width button",
+  "description": "A field with a send button as wide as the field.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/textarea.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/textarea/textarea_12.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_12.rs",
+      "sha256": "a1c59e5d5f9e33c2275616d32ffd8c0cf33462321ddf6c4639f38f4a59d4c300",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A field with a send button as wide as the field.\n#[component]\npub fn Textarea12() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Comment\"</Label>\n            <Textarea attr:id=id.clone() attr:placeholder=\"Leave a comment\" />\n            <Button variant=ButtonVariant::Outline class=\"w-full\">\"Send comment\"</Button>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

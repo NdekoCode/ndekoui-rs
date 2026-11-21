@@ -1,0 +1,32 @@
+{
+  "name": "textarea-04",
+  "type": "registry:component",
+  "title": "Optional textarea",
+  "description": "A field that says it is optional beside its label.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/textarea/textarea_04.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_04.rs",
+      "sha256": "e9c2f8d371d02af982b64b5f2b753bb03ba47e8bb7903db37533ca6096cb576d",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A field that says it is optional beside its label.\n#[component]\npub fn Textarea04() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            div { class: \"flex items-center justify-between gap-1\",\n                Label { r#for: \"{id}\", \"Delivery notes\" }\n                span { class: \"text-muted-foreground text-xs\", \"Optional\" }\n            }\n            Textarea {\n                id: \"{id}\",\n                placeholder: \"Gate code, floor, where to leave it\",\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

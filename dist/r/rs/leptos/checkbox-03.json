@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-03",
+  "type": "registry:component",
+  "title": "Coloured checkbox",
+  "description": "A checked box filled with the success hue instead of the primary.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/checkbox.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/checkbox/checkbox_03.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_03.rs",
+      "sha256": "df5d2db7d528bf249eb54b91875627c3457533a11e4b4e5c955a49ae48342b95",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\n/// A checked box filled with the success hue instead of the primary.\n#[component]\npub fn Checkbox03() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex items-center gap-2 [--primary:var(--success)] [--ring:var(--success)]\">\n            <Checkbox id=id.clone() default_checked=true />\n            <Label attr:r#for=id.clone()>\"Mark invoice as paid\"</Label>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-07",
+  "type": "registry:component",
+  "title": "Terms checkbox",
+  "description": "An agreement checkbox with a link to the terms in its label.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/checkbox/checkbox_07.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_07.rs",
+      "sha256": "b1c39a7888111976f330f46a80f25fcdc61cc15d2a06e0d77d404a785747cfff",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\n/// An agreement checkbox with a link to the terms in its label.\n#[component]\npub fn Checkbox07() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex items-center gap-2\",\n            Checkbox { id: \"{id}\" }\n            Label { r#for: \"{id}\",\n                span {\n                    \"I agree to the\"\n                    {\" \"}\n                    a {\n                        href: \"#\",\n                        class: \"text-primary-ink focus-visible:ring-ring/25 rounded-sm underline underline-offset-2 outline-none focus-visible:ring-[3px]\",\n                        \"terms of service\"\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

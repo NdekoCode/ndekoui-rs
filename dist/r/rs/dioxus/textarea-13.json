@@ -1,0 +1,32 @@
+{
+  "name": "textarea-13",
+  "type": "registry:component",
+  "title": "Textarea with overlapping label",
+  "description": "A small label that sits on the top edge of the field.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/textarea/textarea_13.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_13.rs",
+      "sha256": "53914ed2303c084d9cc4c81bc9b64a4b029b791ded65e5239174f10749b35bf2",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A small label that sits on the top edge of the field.\n#[component]\npub fn Textarea13() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"group relative w-full max-w-xs\",\n            Label {\n                r#for: \"{id}\",\n                class: \"bg-card absolute start-1.5 top-0 z-10 -translate-y-1/2 px-1 text-xs group-has-disabled:opacity-50\",\n                \"Cover letter\"\n            }\n            Textarea { id: \"{id}\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "textarea-07",
+  "type": "registry:component",
+  "title": "Filled textarea",
+  "description": "A tinted field without an outline until it takes focus.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/textarea/textarea_07.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_07.rs",
+      "sha256": "7b597ecd9af1a1e27b12ae327a81d94a2b07668f6c4abfa4527b9d7649cd51e0",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\nconst FILLED: &str = concat!(\n    \"bg-foreground/[0.04] shadow-none ring-transparent \",\n    \"dark:bg-foreground/[0.06] dark:ring-transparent \",\n    \"focus-visible:bg-card dark:focus-visible:bg-foreground/[0.04]\",\n);\n\n/// A tinted field without an outline until it takes focus.\n#[component]\npub fn Textarea07() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Note to self\" }\n            Textarea {\n                id: \"{id}\",\n                placeholder: \"Jot something down\",\n                class: FILLED,\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

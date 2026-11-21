@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-03",
+  "type": "registry:component",
+  "title": "Coloured checkbox",
+  "description": "A checked box filled with the success hue instead of the primary.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/checkbox/checkbox_03.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_03.rs",
+      "sha256": "11a034527993033cb71fd6a52ab182f1f30455eb8c9781c08dbf3be687dabe6a",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\n/// A checked box filled with the success hue instead of the primary.\n#[component]\npub fn Checkbox03() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex items-center gap-2 [--primary:var(--success)] [--ring:var(--success)]\",\n            Checkbox { id: \"{id}\", default_checked: true }\n            Label { r#for: \"{id}\", \"Mark invoice as paid\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

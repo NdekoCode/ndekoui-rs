@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-10",
+  "type": "registry:component",
+  "title": "Trailing checkbox",
+  "description": "A full-width row with the label first and the box at the end.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/checkbox.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/checkbox/checkbox_10.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_10.rs",
+      "sha256": "2efd742def3554c9318b0934f7a94782868d00b821d93fbbc71f2bbd78f1ab2c",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\n/// A full-width row with the label first and the box at the end.\n#[component]\npub fn Checkbox10() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full items-center justify-between gap-2\">\n            <Checkbox id=id.clone() class=\"order-1\" />\n            <Label attr:r#for=id.clone()>\"Show completed tasks\"</Label>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "textarea-01",
+  "type": "registry:component",
+  "title": "Basic textarea",
+  "description": "A labelled field that grows with its text.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/textarea/textarea_01.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_01.rs",
+      "sha256": "c7b4ef969ab3fc809c9d8ca8872e3fce45c9c74d3bc94921b8c3082495e509bd",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A labelled field that grows with its text.\n#[component]\npub fn Textarea01() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Comment\" }\n            Textarea { id: \"{id}\", placeholder: \"Leave a comment\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

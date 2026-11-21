@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-14",
+  "type": "registry:component",
+  "title": "Checkbox card",
+  "description": "A card that you check as a whole and that takes a primary hairline.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/checkbox/checkbox_14.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_14.rs",
+      "sha256": "4ac4c3021e137dd1c20c23f6a0ddb44dbf195788c9ad75191dd5e6ae9bee5a08",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\nconst CHOICE_CARD: &str = concat!(\n    \"relative flex w-full items-start gap-2 rounded-xl bg-card p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)] hairline-ring ring-border transition-[box-shadow] duration-150 \",\n    \"has-data-checked:shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_16px_-8px_color-mix(in_oklab,var(--primary)_35%,transparent)] has-data-checked:ring-primary/45\",\n);\n\n/// A card that you check as a whole and that takes a primary hairline.\n#[component]\npub fn Checkbox14() -> Element {\n    let id = use_id();\n    let description_id = format!(\"{id}-description\");\n    rsx! {\n        div { class: CHOICE_CARD,\n            Checkbox {\n                id: \"{id}\",\n                aria_describedby: \"{description_id}\",\n                class: \"order-1 after:absolute after:inset-0\",\n            }\n            div { class: \"grid grow gap-1.5\",\n                Label { r#for: \"{id}\",\n                    \"Auto-archive\"\n                    {\" \"}\n                    span { class: \"text-muted-foreground text-xs leading-[inherit] font-normal\",\n                        \"(Recommended)\"\n                    }\n                }\n                p {\n                    id: \"{description_id}\",\n                    class: \"text-muted-foreground text-xs\",\n                    \"Moves finished tasks off the board after 14 days.\"\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

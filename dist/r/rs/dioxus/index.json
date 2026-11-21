@@ -4273,6 +4273,306 @@
       ]
     },
     {
+      "name": "checkbox-01",
+      "type": "registry:component",
+      "title": "Basic checkbox",
+      "description": "A checkbox with its label beside it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/checkbox/checkbox_01.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_01.rs",
+          "sha256": "1c5d09b6481ddadf1ec621b9c9be9253d9aac492b577091fd9f698efa1ea24e0"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
+      "name": "checkbox-03",
+      "type": "registry:component",
+      "title": "Coloured checkbox",
+      "description": "A checked box filled with the success hue instead of the primary.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/checkbox/checkbox_03.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_03.rs",
+          "sha256": "11a034527993033cb71fd6a52ab182f1f30455eb8c9781c08dbf3be687dabe6a"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
+      "name": "checkbox-04",
+      "type": "registry:component",
+      "title": "Disabled checkbox",
+      "description": "A checkbox and its label dimmed because they cannot be changed.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/checkbox/checkbox_04.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_04.rs",
+          "sha256": "5263fec0bcd42fefc6bf5defd4f13ef6e5de59ff7dbadc0afd16f82d07272177"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
+      "name": "checkbox-05",
+      "type": "registry:component",
+      "title": "Todo item",
+      "description": "A task whose label is struck through once it is done.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/checkbox/checkbox_05.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_05.rs",
+          "sha256": "21c18d83dede219a3ae08907209739e5eb885a0223ee9b022627fd1a206ed315"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
+      "name": "checkbox-06",
+      "type": "registry:component",
+      "title": "Animated todo item",
+      "description": "A round success checkbox that draws a line through its task.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/checkbox/checkbox_06.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_06.rs",
+          "sha256": "87025cb416321af5dd2e7421992a94aa9645050190f960615915f1a5b66e1a91"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
+      "name": "checkbox-07",
+      "type": "registry:component",
+      "title": "Terms checkbox",
+      "description": "An agreement checkbox with a link to the terms in its label.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/checkbox/checkbox_07.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_07.rs",
+          "sha256": "b1c39a7888111976f330f46a80f25fcdc61cc15d2a06e0d77d404a785747cfff"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
+      "name": "checkbox-10",
+      "type": "registry:component",
+      "title": "Trailing checkbox",
+      "description": "A full-width row with the label first and the box at the end.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/checkbox/checkbox_10.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_10.rs",
+          "sha256": "72d0da08d48a7054813b5b8181406173e7f9468bf01ddab5504e8c62a2d3fec0"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
+      "name": "checkbox-11",
+      "type": "registry:component",
+      "title": "Checkbox with description",
+      "description": "A checkbox with a quiet sublabel and a line of help under it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/checkbox/checkbox_11.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_11.rs",
+          "sha256": "780143a19d32edcecd4448a23941b83969e12666dd41c2949a5e48e0c739f7b1"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
+      "name": "checkbox-13",
+      "type": "registry:component",
+      "title": "Trailing checkbox with description",
+      "description": "A label, a sublabel and a description with the box at the end.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/checkbox/checkbox_13.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_13.rs",
+          "sha256": "5ea68ad2a9b18f74a876454a73c7c82c6250a821b2f2a4a4a449a092a042d925"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
+      "name": "checkbox-14",
+      "type": "registry:component",
+      "title": "Checkbox card",
+      "description": "A card that you check as a whole and that takes a primary hairline.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/checkbox/checkbox_14.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_14.rs",
+          "sha256": "4ac4c3021e137dd1c20c23f6a0ddb44dbf195788c9ad75191dd5e6ae9bee5a08"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
       "name": "navbar-19",
       "type": "registry:component",
       "title": "Document navbar",
@@ -4872,6 +5172,309 @@
       ]
     },
     {
+      "name": "textarea-01",
+      "type": "registry:component",
+      "title": "Basic textarea",
+      "description": "A labelled field that grows with its text.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/textarea/textarea_01.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_01.rs",
+          "sha256": "c7b4ef969ab3fc809c9d8ca8872e3fce45c9c74d3bc94921b8c3082495e509bd"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
+      "name": "textarea-03",
+      "type": "registry:component",
+      "title": "Textarea with hint",
+      "description": "A field with a short hint below, read out with the field.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/textarea/textarea_03.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_03.rs",
+          "sha256": "4ae9692ab78ad2580dcf96dd3e5a18307299a026aa69a4488e3043ce28d2a055"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
+      "name": "textarea-04",
+      "type": "registry:component",
+      "title": "Optional textarea",
+      "description": "A field that says it is optional beside its label.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/textarea/textarea_04.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_04.rs",
+          "sha256": "e9c2f8d371d02af982b64b5f2b753bb03ba47e8bb7903db37533ca6096cb576d"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
+      "name": "textarea-05",
+      "type": "registry:component",
+      "title": "Textarea with brand focus",
+      "description": "A field whose border and halo take the brand colour on focus.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/textarea/textarea_05.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_05.rs",
+          "sha256": "79a57eab0cfc49d0a298748b8ea19c831920900f4aa49c57be976415589d5615"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
+      "name": "textarea-06",
+      "type": "registry:component",
+      "title": "Textarea with error",
+      "description": "An invalid field with the message that explains the fix.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/textarea/textarea_06.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_06.rs",
+          "sha256": "3fc06780f7a26220dfe9347a848642072634c7db9145e3e843605679d3eea801"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
+      "name": "textarea-07",
+      "type": "registry:component",
+      "title": "Filled textarea",
+      "description": "A tinted field without an outline until it takes focus.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/textarea/textarea_07.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_07.rs",
+          "sha256": "7b597ecd9af1a1e27b12ae327a81d94a2b07668f6c4abfa4527b9d7649cd51e0"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
+      "name": "textarea-10",
+      "type": "registry:component",
+      "title": "Textarea with button",
+      "description": "A field with its send button aligned to the start.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/textarea/textarea_10.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_10.rs",
+          "sha256": "ea82f792e636463304b93fd5eef9a9faccb48b34573cd7e6945e3563befc8ff5"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
+      "name": "textarea-11",
+      "type": "registry:component",
+      "title": "Textarea with end button",
+      "description": "A field with its send button aligned to the end.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/textarea/textarea_11.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_11.rs",
+          "sha256": "adbbf001d259e2bc555e9669fe10bc02f1cd17a15f4c1a0fd3d80e8971daecf5"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
+      "name": "textarea-12",
+      "type": "registry:component",
+      "title": "Textarea with full-width button",
+      "description": "A field with a send button as wide as the field.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/textarea/textarea_12.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_12.rs",
+          "sha256": "43e73c0696a0f5e777fe05143639c813be3749db8a89d83b9d2e50ecd21c42f0"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
+      "name": "textarea-13",
+      "type": "registry:component",
+      "title": "Textarea with overlapping label",
+      "description": "A small label that sits on the top edge of the field.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/textarea/textarea_13.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_13.rs",
+          "sha256": "53914ed2303c084d9cc4c81bc9b64a4b029b791ded65e5239174f10749b35bf2"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
       "name": "textarea-14",
       "type": "registry:component",
       "title": "Textarea with floating label",
@@ -4921,6 +5524,66 @@
           "type": "registry:component",
           "target": "src/components/textarea/textarea_15.rs",
           "sha256": "cac1b4aa79e765d32642481ae3faf335393308a07ada6383753ddbff37899bb9"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
+      "name": "textarea-17",
+      "type": "registry:component",
+      "title": "Fixed-height textarea",
+      "description": "A field that keeps its height and scrolls instead of growing.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/textarea/textarea_17.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_17.rs",
+          "sha256": "2adce7e898777858df5967030531dab48d39783eb656ff3c654b2136105a9f68"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
+      "name": "textarea-19",
+      "type": "registry:component",
+      "title": "Auto-growing textarea",
+      "description": "A field that starts at one line and grows up to five.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/textarea/textarea_19.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_19.rs",
+          "sha256": "bea4b90e4437bf3a5291f511de1bcbcbb5413d362b2f382909d587821e8a9a8b"
         }
       ],
       "categories": [

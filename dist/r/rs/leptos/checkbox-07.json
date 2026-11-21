@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-07",
+  "type": "registry:component",
+  "title": "Terms checkbox",
+  "description": "An agreement checkbox with a link to the terms in its label.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/checkbox.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/checkbox/checkbox_07.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_07.rs",
+      "sha256": "4805168f0d88f15b7830e39fcab00c46ed07bc062a922b4d52c15e24eac61a4e",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\n/// An agreement checkbox with a link to the terms in its label.\n#[component]\npub fn Checkbox07() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex items-center gap-2\">\n            <Checkbox id=id.clone() />\n            <Label attr:r#for=id.clone()>\n                <span>\n                    \"I agree to the\"\n                    {\" \"}\n                    <a\n                        href=\"#\"\n                        class=\"text-primary-ink focus-visible:ring-ring/25 rounded-sm underline underline-offset-2 outline-none focus-visible:ring-[3px]\"\n                    >\n                        \"terms of service\"\n                    </a>\n                </span>\n            </Label>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

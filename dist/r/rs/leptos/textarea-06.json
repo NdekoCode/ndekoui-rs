@@ -1,0 +1,32 @@
+{
+  "name": "textarea-06",
+  "type": "registry:component",
+  "title": "Textarea with error",
+  "description": "An invalid field with the message that explains the fix.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/textarea.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/textarea/textarea_06.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_06.rs",
+      "sha256": "61421dc079dcf40cbca7f0fd712dc72d90e661f414a015589d5fff2c6923cba6",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// An invalid field with the message that explains the fix.\n#[component]\npub fn Textarea06() -> impl IntoView {\n    let id = use_id();\n    let error_id = format!(\"{id}-error\");\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Feedback\"</Label>\n            <Textarea\n                attr:id=id.clone()\n                attr:placeholder=\"Leave a comment\"\n                default_value=\"Hello!\"\n                attr:aria-invalid=\"true\"\n                attr:aria-describedby=error_id.clone()\n            />\n            <p id=error_id.clone() class=\"text-destructive-ink text-xs\">\n                \"Write at least 10 characters so we can act on it.\"\n            </p>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

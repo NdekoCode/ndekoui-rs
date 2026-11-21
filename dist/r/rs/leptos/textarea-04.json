@@ -1,0 +1,32 @@
+{
+  "name": "textarea-04",
+  "type": "registry:component",
+  "title": "Optional textarea",
+  "description": "A field that says it is optional beside its label.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/textarea.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/textarea/textarea_04.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_04.rs",
+      "sha256": "855978c0acd73ce089b640057152c1deb1e03d6913d842c95d8635136438d6d9",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A field that says it is optional beside its label.\n#[component]\npub fn Textarea04() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <div class=\"flex items-center justify-between gap-1\">\n                <Label attr:r#for=id.clone()>\"Delivery notes\"</Label>\n                <span class=\"text-muted-foreground text-xs\">\"Optional\"</span>\n            </div>\n            <Textarea attr:id=id.clone() attr:placeholder=\"Gate code, floor, where to leave it\" />\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}
