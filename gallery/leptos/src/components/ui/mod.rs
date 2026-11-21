@@ -7,6 +7,8 @@ pub mod animated_size;
 pub mod avatar;
 #[path = "../../../../../registry/leptos/ui/badge.rs"]
 pub mod badge;
+#[path = "../../../../../registry/leptos/ui/brand_tile.rs"]
+pub mod brand_tile;
 #[path = "../../../../../registry/leptos/ui/button.rs"]
 pub mod button;
 #[path = "../../../../../registry/leptos/ui/calendar.rs"]

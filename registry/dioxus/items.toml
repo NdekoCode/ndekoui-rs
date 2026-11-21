@@ -442,3 +442,6 @@ crates = ["ndekoui-dioxus"]
 
 [calendar]
 crates = ["ndekoui-dioxus"]
+
+[brand-tile]
+crates = ["ndekoui-dioxus"]

@@ -7,6 +7,7 @@
 mod actions_demos;
 mod avatar_demo;
 mod calendar_demo;
+mod brand_tile_demo;
 mod chat_motion_demo;
 mod chat_prompt_suggestion_demo;
 mod chat_response_stream_demo;
@@ -558,7 +559,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "brand-tile",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: brand_tile_demo::render,
             },
             KitUnit {
                 name: "letter-tile",

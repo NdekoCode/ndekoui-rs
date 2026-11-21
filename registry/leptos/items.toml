@@ -443,3 +443,6 @@ crates = ["ndekoui-leptos"]
 
 [calendar]
 crates = ["ndekoui-leptos"]
+
+[brand-tile]
+crates = ["ndekoui-leptos"]
