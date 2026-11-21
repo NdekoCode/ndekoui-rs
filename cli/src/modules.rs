@@ -4,6 +4,10 @@
 //! `mod components;` in `src/main.rs`, or `pub mod components;` in
 //! `src/lib.rs` when the crate has one. A module file the project lacks is
 //! created as `mod.rs`, and one it has, in either layout, gains its line.
+//! An item kept in a folder of its own brings that folder's `mod.rs`, which
+//! declares the item's other files itself: `src/components/blocks/features_02/mod.rs`
+//! needs `pub mod features_02;` in `src/components/blocks/mod.rs`, and its
+//! `data.rs` needs nothing more.
 
 use std::fs;
 use std::io::ErrorKind;
@@ -17,6 +21,8 @@ const CODE_FOLDER: &str = "src";
 const LIBRARY_ROOT: &str = "src/lib.rs";
 const BINARY_ROOT: &str = "src/main.rs";
 const MODULE_FILE: &str = "mod.rs";
+/// The stem of a folder's own module file.
+const MODULE_STEM: &str = "mod";
 const RUST_EXTENSION: &str = "rs";
 const PUBLIC: &str = "pub ";
 const PRIVATE: &str = "";
@@ -115,7 +121,6 @@ pub fn plan(root: &Path, steps: &[Step]) -> Result<ModulePlan, String> {
     let root_visibility = crate_root.map(|(_, visibility)| visibility);
     let visibility_at_root = root_visibility.unwrap_or(PRIVATE);
     for parent in parents {
-        check_not_planned(&parent.target, steps)?;
         install::check_inside(root, &parent.target)?;
         let mut visibility = PUBLIC;
         if parent.is_crate_root {
@@ -165,7 +170,9 @@ fn find_crate_root(root: &Path, item: &str) -> Result<(String, &'static str), St
 }
 
 /// The modules from `src/` down to the file: `components`, `ui` and
-/// `button` for `src/components/ui/button.rs`.
+/// `button` for `src/components/ui/button.rs`, and `components`, `blocks`
+/// and `features_02` for `src/components/blocks/features_02/mod.rs`, the
+/// folder's own module.
 fn module_names(item: &str, target: &str) -> Result<Vec<String>, String> {
     let path = Path::new(target);
     let mut names = Vec::new();
@@ -188,7 +195,16 @@ fn module_names(item: &str, target: &str) -> Result<Vec<String>, String> {
         ));
     };
     let module = stem.to_string_lossy();
-    names.push(module.into_owned());
+    let is_folder_module = module == MODULE_STEM;
+    if !is_folder_module {
+        names.push(module.into_owned());
+    }
+    let is_crate_folder = names.is_empty();
+    if is_crate_folder {
+        return Err(format!(
+            "`{item}` would write `{target}`, which no module of the crate can be"
+        ));
+    }
     for name in &names {
         let is_usable = is_module_name(name);
         if !is_usable {
@@ -239,13 +255,19 @@ struct Chain<'a> {
 }
 
 /// Records each module of the chain in the file of its parent: the crate
-/// root for the first, then the module file of the one before.
+/// root for the first, then the module file of the one before. A module
+/// file an item of the plan writes declares the rest of the chain itself,
+/// as an item's `mod.rs` declares its other files.
 fn declare_chain(root: &Path, chain: &Chain, parents: &mut Vec<Parent>) -> Result<(), String> {
     let mut parent_target = chain.root_target.to_string();
     let mut is_crate_root = true;
     let mut folder = PathBuf::from(CODE_FOLDER);
     let count = chain.names.len();
     for (index, name) in chain.names.iter().enumerate() {
+        let writer = chain.steps.iter().find(|step| step.target == parent_target);
+        if let Some(step) = writer {
+            return check_declared(step, name);
+        }
         record(parents, &parent_target, is_crate_root, name);
         let is_last = index + 1 == count;
         if is_last {
@@ -256,6 +278,21 @@ fn declare_chain(root: &Path, chain: &Chain, parents: &mut Vec<Parent>) -> Resul
         is_crate_root = false;
     }
     Ok(())
+}
+
+/// The module file an item writes must declare the module that sits under
+/// it in a file of its own.
+fn check_declared(step: &Step, name: &str) -> Result<(), String> {
+    let lines: Vec<String> = step.content.lines().map(str::to_string).collect();
+    let declared = declaration_of(&lines, name);
+    let is_declared = declared == Some(Declaration::File);
+    if is_declared {
+        return Ok(());
+    }
+    Err(format!(
+        "`{}` writes `{}` without `mod {name};`, which its file `{name}` needs",
+        step.item, step.target
+    ))
 }
 
 fn record(parents: &mut Vec<Parent>, target: &str, is_crate_root: bool, name: &str) {
@@ -316,18 +353,6 @@ fn slashed(path: &Path) -> String {
         names.push(text.into_owned());
     }
     names.join("/")
-}
-
-/// A module file is the project's own: an item cannot also write it.
-fn check_not_planned(target: &str, steps: &[Step]) -> Result<(), String> {
-    let owner = steps.iter().find(|step| step.target == target);
-    let Some(step) = owner else {
-        return Ok(());
-    };
-    Err(format!(
-        "`{}` would write `{target}`, which also needs `mod` lines for the other files",
-        step.item
-    ))
 }
 
 /// The file with a line for each module it lacks.

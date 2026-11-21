@@ -446,3 +446,15 @@ crates = ["ndekoui-leptos"]
 
 [brand-tile]
 crates = ["ndekoui-leptos"]
+
+[features-02]
+crates = ["ndekoui-leptos"]
+
+[footers-02]
+crates = ["ndekoui-leptos"]
+
+[footers-05]
+crates = ["ndekoui-leptos"]
+
+[heroes-01]
+crates = ["ndekoui-leptos"]
