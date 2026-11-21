@@ -105,6 +105,7 @@ use crate::components::button::button_62::Button62;
 use crate::components::checkbox::checkbox_01::Checkbox01;
 use crate::components::checkbox::checkbox_03::Checkbox03;
 use crate::components::checkbox::checkbox_04::Checkbox04;
+use crate::components::checkbox::checkbox_05::Checkbox05;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
@@ -919,6 +920,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: checkbox_04,
     },
     ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-05",
+        title: "Todo item",
+        width: PreviewWidth::Compact,
+        demo: checkbox_05,
+    },
+    ComponentPage {
         category: "navbar",
         category_name: "Navbar",
         name: "navbar-19",
@@ -1494,6 +1503,10 @@ fn checkbox_03() -> AnyView {
 
 fn checkbox_04() -> AnyView {
     view! { <Checkbox04 /> }.into_any()
+}
+
+fn checkbox_05() -> AnyView {
+    view! { <Checkbox05 /> }.into_any()
 }
 
 fn navbar_19() -> AnyView {
