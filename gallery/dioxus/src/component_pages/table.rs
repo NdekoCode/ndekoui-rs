@@ -146,6 +146,7 @@ use crate::components::textarea::textarea_13::Textarea13;
 use crate::components::textarea::textarea_14::Textarea14;
 use crate::components::textarea::textarea_15::Textarea15;
 use crate::components::textarea::textarea_17::Textarea17;
+use crate::components::textarea::textarea_19::Textarea19;
 use crate::kit::PreviewWidth;
 
 /// Every ported component's page, in catalogue order. Each field keeps a
@@ -1264,6 +1265,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         width: PreviewWidth::Compact,
         demo: textarea_17,
     },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
+        name: "textarea-19",
+        title: "Auto-growing textarea",
+        width: PreviewWidth::Compact,
+        demo: textarea_19,
+    },
 ];
 
 fn alert_01() -> Element {
@@ -2097,5 +2106,11 @@ fn textarea_15() -> Element {
 fn textarea_17() -> Element {
     rsx! {
         Textarea17 {}
+    }
+}
+
+fn textarea_19() -> Element {
+    rsx! {
+        Textarea19 {}
     }
 }
