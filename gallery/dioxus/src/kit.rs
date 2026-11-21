@@ -21,10 +21,10 @@ mod layout_demos;
 mod layout_live;
 mod mesh_tile_demo;
 pub mod page;
+mod scroll_area_demo;
 mod status_orb_demo;
 mod toggle_demo;
 mod toggle_group_demo;
-mod scroll_area_demo;
 mod tree_demo;
 
 use dioxus::prelude::*;
