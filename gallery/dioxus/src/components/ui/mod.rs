@@ -45,6 +45,8 @@ pub mod skeleton;
 pub mod status_orb;
 #[path = "../../../../../registry/dioxus/ui/streamed_text.rs"]
 pub mod streamed_text;
+#[path = "../../../../../registry/dioxus/ui/table.rs"]
+pub mod table;
 #[path = "../../../../../registry/dioxus/ui/textarea.rs"]
 pub mod textarea;
 #[path = "../../../../../registry/dioxus/ui/toggle.rs"]
