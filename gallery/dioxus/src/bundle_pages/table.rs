@@ -6,6 +6,7 @@
 use dioxus::prelude::*;
 
 use super::BundlePage;
+use crate::components::blocks::features_01::Features01;
 use crate::components::blocks::features_02::Features02;
 use crate::components::blocks::footers_02::Footers02;
 use crate::components::blocks::footers_05::Footers05;
@@ -17,6 +18,13 @@ use crate::components::blocks::logo_clouds_02::LogoClouds02;
 /// indexes. Each field keeps a line of its own.
 #[rustfmt::skip]
 pub const BUNDLE_PAGES: &[BundlePage] = &[
+    BundlePage {
+        kind: "blocks",
+        group: "features",
+        name: "features-01",
+        title: "Alternating feature rows",
+        demo: features_01,
+    },
     BundlePage {
         kind: "blocks",
         group: "features",
@@ -60,6 +68,12 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         demo: logo_clouds_02,
     },
 ];
+
+fn features_01() -> Element {
+    rsx! {
+        Features01 {}
+    }
+}
 
 fn features_02() -> Element {
     rsx! {

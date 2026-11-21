@@ -484,3 +484,6 @@ crates = ["ndekoui-dioxus"]
 
 [stepper]
 crates = ["ndekoui-dioxus"]
+
+[features-01]
+crates = ["ndekoui-dioxus"]
