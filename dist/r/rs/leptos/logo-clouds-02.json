@@ -1,0 +1,38 @@
+{
+  "name": "logo-clouds-02",
+  "type": "registry:block",
+  "title": "Static row of placeholder marks",
+  "description": "A short line on the left and six drawn marks with fictional names in one row, two columns on phones.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/blocks/logo_clouds/logo_clouds_02/mod.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/logo_clouds_02/mod.rs",
+      "sha256": "e5d19a0bbad6b2374b77884c19f5968da441d49ebd3590c2c8357bcda28f647a",
+      "content": "pub mod data;\npub mod mark_shape;\n\nuse leptos::prelude::*;\n\nuse self::data::{MARKS, PlaceholderMark, SECTION};\nuse self::mark_shape::MarkShape;\n\nfn mark_of(mark: &PlaceholderMark) -> impl IntoView + use<> {\n    let shape = mark.shape;\n    view! {\n        <li class=\"text-foreground/55 flex items-center gap-2\">\n            <MarkShape shape=shape />\n            <span class=\"text-sm font-semibold whitespace-nowrap\">{mark.name}</span>\n        </li>\n    }\n}\n\n/// A short line on the left and six drawn marks with fictional names in one\n/// row, two columns on phones.\n#[component]\npub fn LogoClouds02() -> impl IntoView {\n    let marks = MARKS.iter().map(mark_of);\n    let marks = marks.collect_view();\n    view! {\n        <section class=\"px-4 py-12 sm:px-6 sm:py-16 lg:px-8\">\n            <div class=\"mx-auto flex max-w-6xl flex-col gap-6\">\n                <div\n                    class=\"grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-center lg:gap-12\"\n                >\n                    <h2 class=\"text-sm font-medium text-balance\">{SECTION.title}</h2>\n                    <ul\n                        class=\"grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:flex lg:items-center lg:justify-between\"\n                    >\n                        {marks}\n                    </ul>\n                </div>\n                <p class=\"text-muted-foreground text-xs\">{SECTION.note}</p>\n            </div>\n        </section>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/blocks/logo_clouds/logo_clouds_02/mark_shape.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/logo_clouds_02/mark_shape.rs",
+      "sha256": "b94a02ce20eee09aea6eb11641ac25413295fca111f768d46dece61a5b734de7",
+      "content": "use leptos::prelude::*;\n\nuse super::data::ShapeId;\n\nfn shape_of(shape: ShapeId) -> AnyView {\n    match shape {\n        ShapeId::Leaf => view! { <LeafShape /> }.into_any(),\n        ShapeId::Wave => view! { <WaveShape /> }.into_any(),\n        ShapeId::Bolt => view! { <BoltShape /> }.into_any(),\n        ShapeId::Ring => view! { <RingShape /> }.into_any(),\n        ShapeId::Quarter => view! { <QuarterShape /> }.into_any(),\n        ShapeId::Diamond => view! { <DiamondShape /> }.into_any(),\n    }\n}\n\n#[component]\nfn LeafShape() -> impl IntoView {\n    view! {\n        <path d=\"M4 20C4 10 10 4 20 4c0 10-6 16-16 16Z\" class=\"fill-current\" />\n        <path\n            d=\"M6 18 15 9\"\n            fill=\"none\"\n            stroke-width=\"1.75\"\n            stroke-linecap=\"round\"\n            class=\"stroke-background\"\n        />\n    }\n}\n\n#[component]\nfn WaveShape() -> impl IntoView {\n    view! {\n        <path\n            d=\"M2 9c3.33-3 6.67-3 10 0s6.67 3 10 0\"\n            fill=\"none\"\n            stroke-width=\"2.5\"\n            stroke-linecap=\"round\"\n            class=\"stroke-current\"\n        />\n        <path\n            d=\"M2 16c3.33-3 6.67-3 10 0s6.67 3 10 0\"\n            fill=\"none\"\n            stroke-width=\"2.5\"\n            stroke-linecap=\"round\"\n            class=\"stroke-current\"\n        />\n    }\n}\n\n#[component]\nfn BoltShape() -> impl IntoView {\n    view! {\n        <rect width=\"24\" height=\"24\" rx=\"6\" class=\"fill-current\" />\n        <path d=\"M13.5 4 7 13.5h4.5L10.5 20 17 10.5h-4.5Z\" class=\"fill-background\" />\n    }\n}\n\n#[component]\nfn RingShape() -> impl IntoView {\n    view! {\n        <path\n            d=\"M12 4a8 8 0 1 1-8 8\"\n            fill=\"none\"\n            stroke-width=\"3\"\n            stroke-linecap=\"round\"\n            class=\"stroke-current\"\n        />\n        <circle cx=\"5.5\" cy=\"5.5\" r=\"2.5\" class=\"fill-current\" />\n    }\n}\n\n#[component]\nfn QuarterShape() -> impl IntoView {\n    view! {\n        <path d=\"M3 21V3a18 18 0 0 1 18 18Z\" class=\"fill-current\" />\n        <circle cx=\"18\" cy=\"6\" r=\"3\" class=\"fill-current\" />\n    }\n}\n\n#[component]\nfn DiamondShape() -> impl IntoView {\n    view! {\n        <path\n            d=\"m12 3 9 9-9 9-9-9Z\"\n            fill=\"none\"\n            stroke-width=\"2\"\n            stroke-linejoin=\"round\"\n            class=\"stroke-current\"\n        />\n        <path d=\"m12 8 4 4-4 4-4-4Z\" class=\"fill-current\" />\n    }\n}\n\n#[component]\npub fn MarkShape(shape: ShapeId) -> impl IntoView {\n    view! {\n        <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" class=\"size-5 shrink-0\">{shape_of(shape)}</svg>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/blocks/logo_clouds/logo_clouds_02/data.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/logo_clouds_02/data.rs",
+      "sha256": "f2d4e52c3f69bb7e49551b1ed2d4ad515ea7c0892eab7a617b2b5517e6c05962",
+      "content": "#[derive(Clone, Copy, PartialEq, Eq)]\npub enum ShapeId {\n    Leaf,\n    Wave,\n    Bolt,\n    Ring,\n    Quarter,\n    Diamond,\n}\n\npub struct PlaceholderMark {\n    pub name: &'static str,\n    pub shape: ShapeId,\n}\n\npub struct Section {\n    pub title: &'static str,\n    pub note: &'static str,\n}\n\npub const SECTION: Section = Section {\n    title: \"Studios that send their invoices with Tallyfold\",\n    note: \"Example marks with fictional names\",\n};\n\npub const MARKS: &[PlaceholderMark] = &[\n    PlaceholderMark {\n        name: \"Fenwick Hall\",\n        shape: ShapeId::Leaf,\n    },\n    PlaceholderMark {\n        name: \"Saltmarsh & Co\",\n        shape: ShapeId::Wave,\n    },\n    PlaceholderMark {\n        name: \"Ninefold Press\",\n        shape: ShapeId::Bolt,\n    },\n    PlaceholderMark {\n        name: \"Arden Vale\",\n        shape: ShapeId::Ring,\n    },\n    PlaceholderMark {\n        name: \"Kiln Works\",\n        shape: ShapeId::Quarter,\n    },\n    PlaceholderMark {\n        name: \"Pellucid\",\n        shape: ShapeId::Diamond,\n    },\n];\n"
+    }
+  ],
+  "categories": [
+    "blocks",
+    "logo-clouds"
+  ]
+}

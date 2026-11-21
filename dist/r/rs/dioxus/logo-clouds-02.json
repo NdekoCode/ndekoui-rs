@@ -1,0 +1,38 @@
+{
+  "name": "logo-clouds-02",
+  "type": "registry:block",
+  "title": "Static row of placeholder marks",
+  "description": "A short line on the left and six drawn marks with fictional names in one row, two columns on phones.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/blocks/logo_clouds/logo_clouds_02/mod.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/logo_clouds_02/mod.rs",
+      "sha256": "1010da0af3f575b52e934d77870f84231d27bdf525e5307e345966677128a70c",
+      "content": "pub mod data;\npub mod mark_shape;\n\nuse dioxus::prelude::*;\n\nuse self::data::{MARKS, SECTION};\nuse self::mark_shape::MarkShape;\n\n/// A short line on the left and six drawn marks with fictional names in one\n/// row, two columns on phones.\n#[component]\npub fn LogoClouds02() -> Element {\n    rsx! {\n        section { class: \"px-4 py-12 sm:px-6 sm:py-16 lg:px-8\",\n            div { class: \"mx-auto flex max-w-6xl flex-col gap-6\",\n                div { class: \"grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-center lg:gap-12\",\n                    h2 { class: \"text-sm font-medium text-balance\", \"{SECTION.title}\" }\n                    ul { class: \"grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:flex lg:items-center lg:justify-between\",\n                        for mark in MARKS.iter() {\n                            li {\n                                key: \"{mark.name}\",\n                                class: \"text-foreground/55 flex items-center gap-2\",\n                                MarkShape { shape: mark.shape }\n                                span { class: \"text-sm font-semibold whitespace-nowrap\",\n                                    \"{mark.name}\"\n                                }\n                            }\n                        }\n                    }\n                }\n                p { class: \"text-muted-foreground text-xs\", \"{SECTION.note}\" }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/blocks/logo_clouds/logo_clouds_02/mark_shape.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/logo_clouds_02/mark_shape.rs",
+      "sha256": "6520c3764c9eeb66dd39cb756573ed68990759de1a2c0bd6b10b7e471c7b6a42",
+      "content": "use dioxus::prelude::*;\n\nuse super::data::ShapeId;\n\nfn shape_of(shape: ShapeId) -> Element {\n    match shape {\n        ShapeId::Leaf => rsx! {\n            LeafShape {}\n        },\n        ShapeId::Wave => rsx! {\n            WaveShape {}\n        },\n        ShapeId::Bolt => rsx! {\n            BoltShape {}\n        },\n        ShapeId::Ring => rsx! {\n            RingShape {}\n        },\n        ShapeId::Quarter => rsx! {\n            QuarterShape {}\n        },\n        ShapeId::Diamond => rsx! {\n            DiamondShape {}\n        },\n    }\n}\n\n#[component]\nfn LeafShape() -> Element {\n    rsx! {\n        path {\n            \"d\": \"M4 20C4 10 10 4 20 4c0 10-6 16-16 16Z\",\n            class: \"fill-current\",\n        }\n        path {\n            \"d\": \"M6 18 15 9\",\n            \"fill\": \"none\",\n            \"stroke-width\": \"1.75\",\n            \"stroke-linecap\": \"round\",\n            class: \"stroke-background\",\n        }\n    }\n}\n\n#[component]\nfn WaveShape() -> Element {\n    rsx! {\n        path {\n            \"d\": \"M2 9c3.33-3 6.67-3 10 0s6.67 3 10 0\",\n            \"fill\": \"none\",\n            \"stroke-width\": \"2.5\",\n            \"stroke-linecap\": \"round\",\n            class: \"stroke-current\",\n        }\n        path {\n            \"d\": \"M2 16c3.33-3 6.67-3 10 0s6.67 3 10 0\",\n            \"fill\": \"none\",\n            \"stroke-width\": \"2.5\",\n            \"stroke-linecap\": \"round\",\n            class: \"stroke-current\",\n        }\n    }\n}\n\n#[component]\nfn BoltShape() -> Element {\n    rsx! {\n        rect {\n            width: \"24\",\n            height: \"24\",\n            \"rx\": \"6\",\n            class: \"fill-current\",\n        }\n        path {\n            \"d\": \"M13.5 4 7 13.5h4.5L10.5 20 17 10.5h-4.5Z\",\n            class: \"fill-background\",\n        }\n    }\n}\n\n#[component]\nfn RingShape() -> Element {\n    rsx! {\n        path {\n            \"d\": \"M12 4a8 8 0 1 1-8 8\",\n            \"fill\": \"none\",\n            \"stroke-width\": \"3\",\n            \"stroke-linecap\": \"round\",\n            class: \"stroke-current\",\n        }\n        circle {\n            \"cx\": \"5.5\",\n            \"cy\": \"5.5\",\n            \"r\": \"2.5\",\n            class: \"fill-current\",\n        }\n    }\n}\n\n#[component]\nfn QuarterShape() -> Element {\n    rsx! {\n        path { \"d\": \"M3 21V3a18 18 0 0 1 18 18Z\", class: \"fill-current\" }\n        circle {\n            \"cx\": \"18\",\n            \"cy\": \"6\",\n            \"r\": \"3\",\n            class: \"fill-current\",\n        }\n    }\n}\n\n#[component]\nfn DiamondShape() -> Element {\n    rsx! {\n        path {\n            \"d\": \"m12 3 9 9-9 9-9-9Z\",\n            \"fill\": \"none\",\n            \"stroke-width\": \"2\",\n            \"stroke-linejoin\": \"round\",\n            class: \"stroke-current\",\n        }\n        path { \"d\": \"m12 8 4 4-4 4-4-4Z\", class: \"fill-current\" }\n    }\n}\n\n#[component]\npub fn MarkShape(shape: ShapeId) -> Element {\n    rsx! {\n        svg {\n            \"viewBox\": \"0 0 24 24\",\n            \"aria-hidden\": \"true\",\n            class: \"size-5 shrink-0\",\n            {shape_of(shape)}\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/blocks/logo_clouds/logo_clouds_02/data.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/logo_clouds_02/data.rs",
+      "sha256": "f2d4e52c3f69bb7e49551b1ed2d4ad515ea7c0892eab7a617b2b5517e6c05962",
+      "content": "#[derive(Clone, Copy, PartialEq, Eq)]\npub enum ShapeId {\n    Leaf,\n    Wave,\n    Bolt,\n    Ring,\n    Quarter,\n    Diamond,\n}\n\npub struct PlaceholderMark {\n    pub name: &'static str,\n    pub shape: ShapeId,\n}\n\npub struct Section {\n    pub title: &'static str,\n    pub note: &'static str,\n}\n\npub const SECTION: Section = Section {\n    title: \"Studios that send their invoices with Tallyfold\",\n    note: \"Example marks with fictional names\",\n};\n\npub const MARKS: &[PlaceholderMark] = &[\n    PlaceholderMark {\n        name: \"Fenwick Hall\",\n        shape: ShapeId::Leaf,\n    },\n    PlaceholderMark {\n        name: \"Saltmarsh & Co\",\n        shape: ShapeId::Wave,\n    },\n    PlaceholderMark {\n        name: \"Ninefold Press\",\n        shape: ShapeId::Bolt,\n    },\n    PlaceholderMark {\n        name: \"Arden Vale\",\n        shape: ShapeId::Ring,\n    },\n    PlaceholderMark {\n        name: \"Kiln Works\",\n        shape: ShapeId::Quarter,\n    },\n    PlaceholderMark {\n        name: \"Pellucid\",\n        shape: ShapeId::Diamond,\n    },\n];\n"
+    }
+  ],
+  "categories": [
+    "blocks",
+    "logo-clouds"
+  ]
+}

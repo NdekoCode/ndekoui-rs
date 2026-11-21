@@ -1,0 +1,14 @@
+{
+  "name": "logo_clouds_02",
+  "description": "A short line on the left and six drawn marks with fictional names in one row, two columns on phones.",
+  "componentDependencies": [
+    {
+      "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

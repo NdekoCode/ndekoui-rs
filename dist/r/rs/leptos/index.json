@@ -4240,6 +4240,81 @@
         "blocks",
         "heroes"
       ]
+    },
+    {
+      "name": "logo-clouds-01",
+      "type": "registry:block",
+      "title": "Marquee of placeholder marks",
+      "description": "Neutral drawn marks with fictional names that scroll in a continuous loop, pause under the pointer and wrap into a still row when motion is reduced.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/blocks/logo_clouds/logo_clouds_01/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/logo_clouds_01/mod.rs",
+          "sha256": "2c83c4fa8f86e6d3467a0ed70a53e0bb25898e18f54fe3b9e76b32b762538420"
+        },
+        {
+          "path": "registry/leptos/blocks/logo_clouds/logo_clouds_01/mark_shape.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/logo_clouds_01/mark_shape.rs",
+          "sha256": "0d3caf2d70728d44a35039d3fad69809b438730e507dce94eee15bd1c36023e0"
+        },
+        {
+          "path": "registry/leptos/blocks/logo_clouds/logo_clouds_01/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/logo_clouds_01/data.rs",
+          "sha256": "810950a3446a8f184dc667a51a42a9b78bd845e8b81944cf39de1353f8922590"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "logo-clouds"
+      ]
+    },
+    {
+      "name": "logo-clouds-02",
+      "type": "registry:block",
+      "title": "Static row of placeholder marks",
+      "description": "A short line on the left and six drawn marks with fictional names in one row, two columns on phones.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/blocks/logo_clouds/logo_clouds_02/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/logo_clouds_02/mod.rs",
+          "sha256": "e5d19a0bbad6b2374b77884c19f5968da441d49ebd3590c2c8357bcda28f647a"
+        },
+        {
+          "path": "registry/leptos/blocks/logo_clouds/logo_clouds_02/mark_shape.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/logo_clouds_02/mark_shape.rs",
+          "sha256": "b94a02ce20eee09aea6eb11641ac25413295fca111f768d46dece61a5b734de7"
+        },
+        {
+          "path": "registry/leptos/blocks/logo_clouds/logo_clouds_02/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/logo_clouds_02/data.rs",
+          "sha256": "f2d4e52c3f69bb7e49551b1ed2d4ad515ea7c0892eab7a617b2b5517e6c05962"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "logo-clouds"
+      ]
     }
   ]
 }
