@@ -112,44 +112,47 @@ pub struct FocusTrapOptions {
     pub closed_with: Signal<Option<InteractionType>>,
 }
 
-/// The focus trap of one popup.
+/// The focus trap of one popup, for its guards.
 #[derive(Clone, Copy)]
 pub struct FocusTrap {
-    popup: Signal<Option<Element>, LocalStorage>,
+    options: FocusTrapOptions,
 }
 
 impl FocusTrap {
-    /// The trap of the popup whose element `popup` holds, for its guards.
-    pub fn of(popup: Signal<Option<Element>, LocalStorage>) -> Self {
-        Self { popup }
-    }
-
     /// The `on_focus` of the guard before the popup: the focus goes to the
     /// popup's last tabbable element.
     pub fn before_guard(&self) -> Callback<FocusEvent> {
-        let popup = self.popup;
+        let trap = *self;
         Callback::new(move |_| {
-            let Some(popup) = popup.get_untracked() else {
-                return;
-            };
-            let tabbable = tabbable_elements(&popup);
-            let last = tabbable.last().cloned();
-            focus_next_frame(last, false);
+            trap.before_guard_focused();
         })
     }
 
     /// The `on_focus` of the guard after the popup: the focus goes to the
     /// popup's first tabbable element.
     pub fn after_guard(&self) -> Callback<FocusEvent> {
-        let popup = self.popup;
+        let trap = *self;
         Callback::new(move |_| {
-            let Some(popup) = popup.get_untracked() else {
-                return;
-            };
-            let tabbable = tabbable_elements(&popup);
-            let first = tabbable.first().cloned();
-            focus_next_frame(first, false);
+            trap.after_guard_focused();
         })
+    }
+
+    fn before_guard_focused(&self) {
+        let Some(popup) = self.options.popup.get_untracked() else {
+            return;
+        };
+        let tabbable = tabbable_elements(&popup);
+        let last = tabbable.last().cloned();
+        focus_next_frame(last, false);
+    }
+
+    fn after_guard_focused(&self) {
+        let Some(popup) = self.options.popup.get_untracked() else {
+            return;
+        };
+        let tabbable = tabbable_elements(&popup);
+        let first = tabbable.first().cloned();
+        focus_next_frame(first, false);
     }
 }
 
@@ -233,37 +236,11 @@ fn is_apple_platform(platform: &str, touch_points: i32) -> bool {
 
 /// Keeps the focus in the popup that `options` describe while it is open.
 pub fn use_focus_trap(options: FocusTrapOptions) -> FocusTrap {
+    let trap = FocusTrap { options };
+    hide_page(trap);
+    hold_tab_without_tabbables(trap);
+    tell_portal(trap);
     let popup = options.popup;
-    let unmark = StoredValue::new_local(None::<Unmark>);
-    // Effects run after mount, and never on the server.
-    Effect::new(move |_| {
-        let is_open = options.open.get();
-        let element = popup.get();
-        unmark.update_value(|unmark| {
-            let previous = unmark.take();
-            if let Some(previous) = previous {
-                previous.show();
-            }
-        });
-        if !is_open {
-            return;
-        }
-        let Some(element) = element else {
-            return;
-        };
-        let marked = hide_others(&element);
-        unmark.set_value(Some(marked));
-    });
-    on_cleanup(move || {
-        let _ = unmark.try_update_value(|unmark| {
-            let previous = unmark.take();
-            if let Some(previous) = previous {
-                previous.show();
-            }
-        });
-    });
-    hold_tab_without_tabbables(popup, options.mounted);
-    tell_portal(options);
     let focused_before = StoredValue::new_local(None::<Element>);
     let trapped_popup = StoredValue::new_local(None::<Element>);
     let is_trapping = StoredValue::new(false);
@@ -295,13 +272,46 @@ pub fn use_focus_trap(options: FocusTrapOptions) -> FocusTrap {
         let opened_with = options.opened_with.get_untracked();
         focus_initial(element, active, opened_with);
     });
-    FocusTrap { popup }
+    trap
+}
+
+/// Hides the rest of the page while the popup is open, as Base UI's two
+/// `markOthers` calls do.
+fn hide_page(trap: FocusTrap) {
+    let options = trap.options;
+    let unmark = StoredValue::new_local(None::<Unmark>);
+    // Effects run after mount, and never on the server.
+    Effect::new(move |_| {
+        let is_open = options.open.get();
+        let element = options.popup.get();
+        show_page(unmark);
+        if !is_open {
+            return;
+        }
+        let Some(element) = element else {
+            return;
+        };
+        let marked = hide_others(&element);
+        unmark.set_value(Some(marked));
+    });
+    on_cleanup(move || {
+        show_page(unmark);
+    });
+}
+
+fn show_page(unmark: StoredValue<Option<Unmark>, LocalStorage>) {
+    let previous = unmark.try_update_value(Option::take).flatten();
+    let Some(previous) = previous else {
+        return;
+    };
+    previous.show();
 }
 
 /// Tells the portal the popup is drawn in about its focus manager while the
 /// popup is in the page, as Base UI's `setFocusManagerState` does, so the
 /// portal leaves a modal popup's focus alone.
-fn tell_portal(options: FocusTrapOptions) {
+fn tell_portal(trap: FocusTrap) {
+    let options = trap.options;
     let told = StoredValue::new_local(None::<PortalLink>);
     // Effects run after mount, and never on the server.
     Effect::new(move |_| {
@@ -344,12 +354,13 @@ fn forget_portal(told: StoredValue<Option<PortalLink>, LocalStorage>) {
 /// Holds the Tab key back while the focus is in a popup with nothing to
 /// tab to, as Base UI's modal focus manager does, so the focus never lands
 /// on a guard.
-fn hold_tab_without_tabbables(popup: Signal<Option<Element>, LocalStorage>, mounted: Signal<bool>) {
+fn hold_tab_without_tabbables(trap: FocusTrap) {
+    let options = trap.options;
     let listener = StoredValue::new_local(None::<Listener>);
     // Effects run after mount, and never on the server.
     Effect::new(move |_| {
-        let is_mounted = mounted.get();
-        let element = popup.get();
+        let is_mounted = options.mounted.get();
+        let element = options.popup.get();
         listener.set_value(None);
         if !is_mounted {
             return;

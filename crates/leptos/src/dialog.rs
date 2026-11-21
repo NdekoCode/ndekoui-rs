@@ -96,6 +96,10 @@ pub struct DialogContext {
     nested_open: RwSignal<u32>,
 }
 
+/// The focus trap of one dialog, for its popup's guards.
+#[derive(Clone, Copy)]
+struct DialogTrap(FocusTrap);
+
 /// What a nested dialog tells the dialog it opened from.
 #[derive(Clone, Copy)]
 struct NestedParent {
@@ -352,7 +356,7 @@ fn follow_dialog(context: DialogContext) {
     });
     use_scroll_lock(locks);
     let mounted = Signal::derive(move || context.is_mounted());
-    use_focus_trap(FocusTrapOptions {
+    let trap = use_focus_trap(FocusTrapOptions {
         open: context.open,
         mounted,
         popup,
@@ -360,6 +364,7 @@ fn follow_dialog(context: DialogContext) {
         opened_with: context.opened_with.into(),
         closed_with: context.closed_with.into(),
     });
+    provide_context(DialogTrap(trap));
     // The parent counts the dialogs open above it, as Base UI's
     // `onNestedDialogOpen` tells it.
     Effect::new(move |_| {
@@ -414,6 +419,13 @@ fn above_count(is_open: bool, own: u32) -> u32 {
 fn use_dialog() -> DialogContext {
     let context = use_context::<DialogContext>();
     context.expect("a dialog part is drawn inside DialogRoot or AlertDialogRoot")
+}
+
+/// The focus trap of the dialog of the part.
+fn use_dialog_trap() -> FocusTrap {
+    let trap = use_context::<DialogTrap>();
+    let trap = trap.expect("a dialog part is drawn inside DialogRoot or AlertDialogRoot");
+    trap.0
 }
 
 /// A button that opens the dialog, as Base UI's `Dialog.Trigger`.
@@ -645,7 +657,7 @@ pub fn DialogPopup(
     children: ChildrenFn,
 ) -> impl IntoView {
     let context = use_dialog();
-    let trap = FocusTrap::of(context.popup.into());
+    let trap = use_dialog_trap();
     let id = context.popup_id.get_value();
     let labelled_by = move || context.title_id.get();
     let described_by = move || context.description_id.get();
