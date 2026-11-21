@@ -420,3 +420,7 @@ crates = ["ndekoui-dioxus"]
 
 [chat-system-message]
 crates = ["ndekoui-dioxus"]
+
+# The agent run, whose model ships in ndekoui-dioxus.
+[agent-run]
+crates = ["ndekoui-dioxus"]

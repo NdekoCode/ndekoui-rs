@@ -421,3 +421,7 @@ crates = ["ndekoui-leptos"]
 
 [chat-system-message]
 crates = ["ndekoui-leptos"]
+
+# The agent run, whose model ships in ndekoui-leptos.
+[agent-run]
+crates = ["ndekoui-leptos"]

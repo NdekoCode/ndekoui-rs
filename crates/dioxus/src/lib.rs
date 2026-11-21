@@ -2,6 +2,7 @@
 //! import, such as the icons, `cn`, the motion module, the number format
 //! and the text stream.
 
+pub mod agent_run;
 pub mod avatar;
 pub mod button;
 mod click;
