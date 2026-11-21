@@ -19,6 +19,8 @@ pub mod chat_motion;
 pub mod chat_prompt_suggestion;
 #[path = "../../../../../registry/leptos/ui/chat_response_stream.rs"]
 pub mod chat_response_stream;
+#[path = "../../../../../registry/leptos/ui/chat_scroll_button.rs"]
+pub mod chat_scroll_button;
 #[path = "../../../../../registry/leptos/ui/chip.rs"]
 pub mod chip;
 #[path = "../../../../../registry/leptos/ui/copy_button.rs"]

@@ -19,6 +19,8 @@ pub mod chat_motion;
 pub mod chat_prompt_suggestion;
 #[path = "../../../../../registry/dioxus/ui/chat_response_stream.rs"]
 pub mod chat_response_stream;
+#[path = "../../../../../registry/dioxus/ui/chat_scroll_button.rs"]
+pub mod chat_scroll_button;
 #[path = "../../../../../registry/dioxus/ui/chip.rs"]
 pub mod chip;
 #[path = "../../../../../registry/dioxus/ui/copy_button.rs"]
