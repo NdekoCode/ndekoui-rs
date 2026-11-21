@@ -434,3 +434,6 @@ crates = ["ndekoui-leptos"]
 
 [morph-button]
 crates = ["ndekoui-leptos"]
+
+[features-02]
+crates = ["ndekoui-leptos"]

@@ -433,3 +433,6 @@ crates = ["ndekoui-dioxus"]
 
 [morph-button]
 crates = ["ndekoui-dioxus"]
+
+[features-02]
+crates = ["ndekoui-dioxus"]
