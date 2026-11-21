@@ -689,3 +689,66 @@ crates = ["ndekoui-leptos"]
 
 [tabs-20]
 crates = ["ndekoui-leptos"]
+
+[input-01]
+crates = []
+
+[input-02]
+crates = []
+
+[input-03]
+crates = []
+
+[input-04]
+crates = []
+
+[input-05]
+crates = []
+
+[input-06]
+crates = []
+
+[input-07]
+crates = []
+
+[input-08]
+crates = []
+
+[input-09]
+crates = ["ndekoui-leptos"]
+
+[input-10]
+crates = ["ndekoui-leptos"]
+
+[input-11]
+crates = []
+
+[input-12]
+crates = []
+
+[input-13]
+crates = []
+
+[input-19]
+crates = ["ndekoui-leptos"]
+
+[input-22]
+crates = []
+
+[input-25]
+crates = []
+
+[input-26]
+crates = ["ndekoui-leptos"]
+
+[input-30]
+crates = []
+
+[input-31]
+crates = []
+
+[input-32]
+crates = []
+
+[input-53]
+crates = []

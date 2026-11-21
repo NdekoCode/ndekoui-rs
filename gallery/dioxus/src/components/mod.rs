@@ -10,6 +10,7 @@ pub mod button;
 pub mod checkbox;
 pub mod core;
 pub mod hooks;
+pub mod input;
 pub mod lib;
 pub mod navbar;
 pub mod stepper;

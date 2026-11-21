@@ -3892,6 +3892,363 @@
         "at rest": { "result": "not run", "date": "2026-11-20" },
         "worst case": { "result": "not run", "date": "2026-11-20" }
       }
+    },
+    "input-01": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
+    },
+    "input-02": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
+    },
+    "input-03": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
+    },
+    "input-04": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
+    },
+    "input-05": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
+    },
+    "input-06": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
+    },
+    "input-07": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
+    },
+    "input-08": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
+    },
+    "input-09": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
+    },
+    "input-10": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
+    },
+    "input-11": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
+    },
+    "input-12": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
+    },
+    "input-13": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
+    },
+    "input-19": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
+    },
+    "input-22": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
+    },
+    "input-25": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
+    },
+    "input-26": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
+    },
+    "input-30": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
+    },
+    "input-31": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
+    },
+    "input-32": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
+    },
+    "input-53": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-20" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "n/a", "date": "2026-11-20" },
+        "builds": { "result": "not run", "date": "2026-11-20" },
+        "side by side": { "result": "not run", "date": "2026-11-20" },
+        "motion": { "result": "not run", "date": "2026-11-20" },
+        "engines": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "at rest": { "result": "not run", "date": "2026-11-20" },
+        "worst case": { "result": "not run", "date": "2026-11-20" }
+      }
     }
   }
 }

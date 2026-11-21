@@ -115,6 +115,27 @@ use crate::components::checkbox::checkbox_10::Checkbox10;
 use crate::components::checkbox::checkbox_11::Checkbox11;
 use crate::components::checkbox::checkbox_13::Checkbox13;
 use crate::components::checkbox::checkbox_14::Checkbox14;
+use crate::components::input::input_01::Input01;
+use crate::components::input::input_02::Input02;
+use crate::components::input::input_03::Input03;
+use crate::components::input::input_04::Input04;
+use crate::components::input::input_05::Input05;
+use crate::components::input::input_06::Input06;
+use crate::components::input::input_07::Input07;
+use crate::components::input::input_08::Input08;
+use crate::components::input::input_09::Input09;
+use crate::components::input::input_10::Input10;
+use crate::components::input::input_11::Input11;
+use crate::components::input::input_12::Input12;
+use crate::components::input::input_13::Input13;
+use crate::components::input::input_19::Input19;
+use crate::components::input::input_22::Input22;
+use crate::components::input::input_25::Input25;
+use crate::components::input::input_26::Input26;
+use crate::components::input::input_30::Input30;
+use crate::components::input::input_31::Input31;
+use crate::components::input::input_32::Input32;
+use crate::components::input::input_53::Input53;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
@@ -1036,6 +1057,174 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Checkbox card",
         width: PreviewWidth::Compact,
         demo: checkbox_14,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-01",
+        title: "Simple input",
+        width: PreviewWidth::Compact,
+        demo: input_01,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-02",
+        title: "Required input",
+        width: PreviewWidth::Compact,
+        demo: input_02,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-03",
+        title: "Input with helper text",
+        width: PreviewWidth::Compact,
+        demo: input_03,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-04",
+        title: "Input with hint",
+        width: PreviewWidth::Compact,
+        demo: input_04,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-05",
+        title: "Input with brand focus",
+        width: PreviewWidth::Compact,
+        demo: input_05,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-06",
+        title: "Input with error",
+        width: PreviewWidth::Compact,
+        demo: input_06,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-07",
+        title: "Filled input",
+        width: PreviewWidth::Compact,
+        demo: input_07,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-08",
+        title: "Disabled input",
+        width: PreviewWidth::Compact,
+        demo: input_08,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-09",
+        title: "Input with start icon",
+        width: PreviewWidth::Compact,
+        demo: input_09,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-10",
+        title: "Input with end icon",
+        width: PreviewWidth::Compact,
+        demo: input_10,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-11",
+        title: "Input with start inline add-on",
+        width: PreviewWidth::Compact,
+        demo: input_11,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-12",
+        title: "Input with end inline add-on",
+        width: PreviewWidth::Compact,
+        demo: input_12,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-13",
+        title: "Input with inline add-ons",
+        width: PreviewWidth::Compact,
+        demo: input_13,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-19",
+        title: "Input with inline button",
+        width: PreviewWidth::Compact,
+        demo: input_19,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-22",
+        title: "Input with button",
+        width: PreviewWidth::Compact,
+        demo: input_22,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-25",
+        title: "Search with shortcut",
+        width: PreviewWidth::Compact,
+        demo: input_25,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-26",
+        title: "Search with icon and button",
+        width: PreviewWidth::Compact,
+        demo: input_26,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-30",
+        title: "File input",
+        width: PreviewWidth::Compact,
+        demo: input_30,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-31",
+        title: "Input with overlapping label",
+        width: PreviewWidth::Compact,
+        demo: input_31,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-32",
+        title: "Floating label",
+        width: PreviewWidth::Compact,
+        demo: input_32,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-53",
+        title: "Read-only input",
+        width: PreviewWidth::Compact,
+        demo: input_53,
     },
     ComponentPage {
         category: "navbar",
@@ -2100,6 +2289,132 @@ fn checkbox_13() -> Element {
 fn checkbox_14() -> Element {
     rsx! {
         Checkbox14 {}
+    }
+}
+
+fn input_01() -> Element {
+    rsx! {
+        Input01 {}
+    }
+}
+
+fn input_02() -> Element {
+    rsx! {
+        Input02 {}
+    }
+}
+
+fn input_03() -> Element {
+    rsx! {
+        Input03 {}
+    }
+}
+
+fn input_04() -> Element {
+    rsx! {
+        Input04 {}
+    }
+}
+
+fn input_05() -> Element {
+    rsx! {
+        Input05 {}
+    }
+}
+
+fn input_06() -> Element {
+    rsx! {
+        Input06 {}
+    }
+}
+
+fn input_07() -> Element {
+    rsx! {
+        Input07 {}
+    }
+}
+
+fn input_08() -> Element {
+    rsx! {
+        Input08 {}
+    }
+}
+
+fn input_09() -> Element {
+    rsx! {
+        Input09 {}
+    }
+}
+
+fn input_10() -> Element {
+    rsx! {
+        Input10 {}
+    }
+}
+
+fn input_11() -> Element {
+    rsx! {
+        Input11 {}
+    }
+}
+
+fn input_12() -> Element {
+    rsx! {
+        Input12 {}
+    }
+}
+
+fn input_13() -> Element {
+    rsx! {
+        Input13 {}
+    }
+}
+
+fn input_19() -> Element {
+    rsx! {
+        Input19 {}
+    }
+}
+
+fn input_22() -> Element {
+    rsx! {
+        Input22 {}
+    }
+}
+
+fn input_25() -> Element {
+    rsx! {
+        Input25 {}
+    }
+}
+
+fn input_26() -> Element {
+    rsx! {
+        Input26 {}
+    }
+}
+
+fn input_30() -> Element {
+    rsx! {
+        Input30 {}
+    }
+}
+
+fn input_31() -> Element {
+    rsx! {
+        Input31 {}
+    }
+}
+
+fn input_32() -> Element {
+    rsx! {
+        Input32 {}
+    }
+}
+
+fn input_53() -> Element {
+    rsx! {
+        Input53 {}
     }
 }
 
