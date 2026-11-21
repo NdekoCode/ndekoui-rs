@@ -9,5 +9,7 @@ pub mod brand_logos;
 pub mod mesh;
 #[path = "../../../../../registry/leptos/lib/recipes.rs"]
 pub mod recipes;
+#[path = "../../../../../registry/leptos/lib/seeded.rs"]
+pub mod seeded;
 #[path = "../../../../../registry/leptos/lib/words.rs"]
 pub mod words;

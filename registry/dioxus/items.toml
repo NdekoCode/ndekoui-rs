@@ -445,3 +445,6 @@ crates = ["ndekoui-dioxus"]
 
 [brand-tile]
 crates = ["ndekoui-dioxus"]
+
+[company-mark]
+crates = ["ndekoui-dioxus"]
