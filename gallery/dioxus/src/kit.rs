@@ -25,6 +25,7 @@ pub mod page;
 mod scroll_area_demo;
 mod selected_mark_demo;
 mod status_orb_demo;
+mod table_demo;
 mod toggle_demo;
 mod toggle_group_demo;
 mod tree_demo;
@@ -342,7 +343,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "table",
                 width: PreviewWidth::Full,
-                demo: not_ported,
+                demo: table_demo::render,
             },
         ],
     },
