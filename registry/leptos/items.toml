@@ -548,3 +548,6 @@ crates = ["ndekoui-leptos"]
 
 [stepper-12]
 crates = ["ndekoui-leptos"]
+
+[stepper-13]
+crates = ["ndekoui-leptos"]
