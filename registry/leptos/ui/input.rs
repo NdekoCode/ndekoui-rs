@@ -10,7 +10,8 @@ const SEARCH_INPUT: &str = "[&::-webkit-search-cancel-button]:appearance-none [&
 
 /// A text field on the shared control recipe, in three sizes. Its other
 /// attributes, such as `type` and `placeholder`, reach the `<input>` through
-/// `attr:`, and its events through `on:`.
+/// `attr:`, and its events through `on:`. Inside a field, the field's
+/// messages follow `aria_describedby` in its `aria-describedby`.
 #[component]
 pub fn Input(
     #[prop(into, optional)] size: Signal<ControlSize>,
@@ -20,6 +21,7 @@ pub fn Input(
     #[prop(into, optional)] default_value: MaybeProp<String>,
     #[prop(into, optional)] value: MaybeProp<String>,
     #[prop(into, optional)] on_value_change: Option<Callback<String>>,
+    #[prop(into, optional)] aria_describedby: MaybeProp<String>,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {
         let chosen_size = size.get();
@@ -43,6 +45,7 @@ pub fn Input(
             default_value=default_value
             value=value
             nostrip:on_value_change=on_value_change
+            aria_describedby=aria_describedby
             attr:data-slot="input"
         />
     }
