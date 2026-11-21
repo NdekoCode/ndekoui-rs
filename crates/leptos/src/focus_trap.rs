@@ -55,6 +55,10 @@ const ZERO_TAB_INDEX_TAGS: [&str; 3] = ["AUDIO", "VIDEO", "DETAILS"];
 const GUARD_STYLE: &str = "clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;padding:0;width:1px;height:1px;margin:0;position:fixed;top:0;left:0";
 /// The `data-type` of a guard inside the popup's portal.
 const INSIDE: &str = "inside";
+const BUTTON: &str = "button";
+/// The property only WebKit supports, as Base UI tells the engines apart.
+const WEBKIT_PROPERTY: &str = "-webkit-backdrop-filter";
+const NONE: &str = "none";
 
 thread_local! {
     static MARKS: RefCell<Marks> = RefCell::new(Marks::new());
@@ -139,22 +143,65 @@ impl FocusTrap {
 }
 
 /// A hidden element the Tab key reaches at one end of a modal popup, as
-/// Base UI's `FocusGuard`.
+/// Base UI's `FocusGuard`. On Apple's systems in WebKit, where VoiceOver's
+/// cursor focuses only buttons, it takes the `button` role once it is in
+/// the page, so the cursor meets it too.
 #[component]
 pub fn FocusGuard(
     /// Moves the focus into the popup.
     on_focus: Callback<FocusEvent>,
 ) -> impl IntoView {
+    let role = RwSignal::new(None::<&'static str>);
+    // Effects run after mount, and never on the server.
+    Effect::new(move |_| {
+        let is_voice_over_path = is_apple_webkit();
+        if is_voice_over_path {
+            role.set(Some(BUTTON));
+        }
+    });
+    let aria_hidden = move || {
+        let has_role = role.get().is_some();
+        let hides = !has_role;
+        hides.then_some(TRUE)
+    };
     view! {
         <span
             data-type=INSIDE
             style=GUARD_STYLE
-            aria-hidden=TRUE
+            aria-hidden=aria_hidden
             tabindex=0
+            role=move || role.get()
             data-base-ui-focus-guard=PRESENT
             on:focus=move |event| on_focus.run(event)
         ></span>
     }
+}
+
+/// Whether the page runs in WebKit on macOS, iOS or iPadOS, where VoiceOver
+/// may read it, as Base UI's `platform` flags tell.
+fn is_apple_webkit() -> bool {
+    let is_webkit = web_sys::css::supports_with_value(WEBKIT_PROPERTY, NONE).unwrap_or_default();
+    if !is_webkit {
+        return false;
+    }
+    let navigator = window().navigator();
+    let platform = navigator.platform().unwrap_or_default();
+    let platform = platform.to_lowercase();
+    let touch_points = navigator.max_touch_points();
+    is_apple_platform(&platform, touch_points)
+}
+
+/// Whether `platform`, lower case, names an Apple system: iOS, an iPad that
+/// reports itself as a Mac, or macOS.
+fn is_apple_platform(platform: &str, touch_points: i32) -> bool {
+    let names_ios = platform == "ios";
+    let names_device = platform.starts_with("ip");
+    let is_mac_named = platform == "macintel";
+    let has_touch = touch_points > 1;
+    let is_ipad_as_mac = is_mac_named && has_touch;
+    let is_ios = names_ios || names_device || is_ipad_as_mac;
+    let is_mac = platform.starts_with("mac");
+    is_ios || is_mac
 }
 
 /// Keeps the focus in the popup that `options` describe while it is open.
