@@ -4692,6 +4692,540 @@
       ]
     },
     {
+      "name": "input-01",
+      "type": "registry:component",
+      "title": "Simple input",
+      "description": "An email field with its label above.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_01.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_01.rs",
+          "sha256": "6028e4e7961deac20d0466da58f4adf79db8862a3e9da9dd8e17878122a756e2"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-02",
+      "type": "registry:component",
+      "title": "Required input",
+      "description": "A field whose label carries a required mark.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_02.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_02.rs",
+          "sha256": "40e45b1fe45d519efff9daf9bfa20390aa2096d2de95d4de0a6743739ac30e5f"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-03",
+      "type": "registry:component",
+      "title": "Input with helper text",
+      "description": "A field with a short hint under it.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_03.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_03.rs",
+          "sha256": "78a410f8e79aa88ea5702358b888d56f2dfcaffaae434d5503d634377539f868"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-04",
+      "type": "registry:component",
+      "title": "Input with hint",
+      "description": "A label with an Optional hint on its right.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_04.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_04.rs",
+          "sha256": "ba03347e17283fc7b254c48c4b2cd9f2fb0eb9a539b238f0641e0a85086a31ff"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-05",
+      "type": "registry:component",
+      "title": "Input with brand focus",
+      "description": "A field whose border and halo take the brand colour on focus.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_05.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_05.rs",
+          "sha256": "daf9f5c97238b91ad32b0d94afe85a3a570ddee3b9b671c5beeaf30c1db4c416"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-06",
+      "type": "registry:component",
+      "title": "Input with error",
+      "description": "An invalid field with a message that says how to fix it.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_06.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_06.rs",
+          "sha256": "7e6b47cb37687908ac62c05a93ae56c4e2c21629c13c46e7a86fc2c0e40a74fe"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-07",
+      "type": "registry:component",
+      "title": "Filled input",
+      "description": "A field on a soft grey fill without an outline.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_07.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_07.rs",
+          "sha256": "f4d41dccec8b64853ad3a7f854332cecb681732208022471ef8cf2f3cfcdef04"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-08",
+      "type": "registry:component",
+      "title": "Disabled input",
+      "description": "A field and its label dimmed while it cannot be edited.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_08.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_08.rs",
+          "sha256": "68132b0f24ab2b256a54c7629998a46ebcbf34d987f5648beda21705ca0acd5b"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-09",
+      "type": "registry:component",
+      "title": "Input with start icon",
+      "description": "An at sign before a username.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_09.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_09.rs",
+          "sha256": "246e1c46895bc72291ab0030af7e4f114614595000233ab42d82ab3988b8dd03"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-10",
+      "type": "registry:component",
+      "title": "Input with end icon",
+      "description": "A mail icon at the end of an email field.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_10.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_10.rs",
+          "sha256": "91af20d20c72e4137a7f28672009f2488b864f13b7462e9c9fc0f56be5ad868b"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-11",
+      "type": "registry:component",
+      "title": "Input with start inline add-on",
+      "description": "The protocol written inside the field before the address.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_11.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_11.rs",
+          "sha256": "f38e7fe8deb2f05e07f0c05af693c8bea0f073cef1a6be115337f7fd8ac6027e"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-12",
+      "type": "registry:component",
+      "title": "Input with end inline add-on",
+      "description": "A domain ending written inside the field after the name.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_12.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_12.rs",
+          "sha256": "94e8a36cf9bdac622bc7eb8b0a83e03ac25dda74cd95144d1532633f28ca7eac"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-13",
+      "type": "registry:component",
+      "title": "Input with inline add-ons",
+      "description": "A price between a currency sign and its code.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_13.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_13.rs",
+          "sha256": "0c3b4cef1db61847c78c98f6f4778fb5bcb816eb7d9bd8afd95fa8074c0a74ae"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-19",
+      "type": "registry:component",
+      "title": "Input with inline button",
+      "description": "A send button inside the end of a newsletter field.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_19.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_19.rs",
+          "sha256": "9cd8d4b4ae659ecc7260874cdc999e42c9f5f56e90271d945464b499eb2a14ac"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-22",
+      "type": "registry:component",
+      "title": "Input with button",
+      "description": "An email field next to an outline Subscribe pill.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_22.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_22.rs",
+          "sha256": "d4a94ce5e46913b0324c92bbdfc23b7e99b9d9204b11a9ba1f77b460d6e5832a"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-25",
+      "type": "registry:component",
+      "title": "Search with shortcut",
+      "description": "A search field that shows its keyboard shortcut on a key cap.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/kbd.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_25.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_25.rs",
+          "sha256": "af33df1b9d4d7a1d139f334ff9cfc753cacced275338d2a4bc9613ee0c4db88b"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-26",
+      "type": "registry:component",
+      "title": "Search with icon and button",
+      "description": "A search icon before the query and a submit arrow after it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_26.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_26.rs",
+          "sha256": "288f128997172178f620284071a233ac1af921153b34a32b1edcd182d426846b"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-30",
+      "type": "registry:component",
+      "title": "File input",
+      "description": "A native file picker with its button inside the field.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_30.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_30.rs",
+          "sha256": "f16013a8a99c6226acba4614f83f06a4d6e03b8b889c4f277ced370a03a6d42f"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-31",
+      "type": "registry:component",
+      "title": "Input with overlapping label",
+      "description": "A small label sitting on the top edge of the field.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_31.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_31.rs",
+          "sha256": "8f1b674699286a6477f9792730a6ee23063a975ee695c067068632405875a672"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-32",
+      "type": "registry:component",
+      "title": "Floating label",
+      "description": "A label that moves up to the edge when the field is focused or filled.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_32.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_32.rs",
+          "sha256": "9ce7b7f1db0e687847a5c32920c6d3ae5c669fcb1cc36984ae64b27b05109b71"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-53",
+      "type": "registry:component",
+      "title": "Read-only input",
+      "description": "A value on a soft fill that can be selected but not edited.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_53.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_53.rs",
+          "sha256": "6356d8d4caf53d25e46a51ae75d37e2a0170f8f9dda5a4ac6d3b0134f75e04ff"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
       "name": "navbar-19",
       "type": "registry:component",
       "title": "Document navbar",

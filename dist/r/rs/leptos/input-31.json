@@ -1,0 +1,26 @@
+{
+  "name": "input-31",
+  "type": "registry:component",
+  "title": "Input with overlapping label",
+  "description": "A small label sitting on the top edge of the field.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/input/input_31.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_31.rs",
+      "sha256": "92cae0b9a813de7b0612a1e3047c93ff9ecffad967a7f05ce44e369b9d7415d6",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::lib::recipes::ControlSize;\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A small label sitting on the top edge of the field.\n#[component]\npub fn Input31() -> impl IntoView {\n    view! {\n        <Field class=\"relative w-full max-w-xs\">\n            <FieldLabel class=\"bg-card absolute start-2 top-0 z-10 -translate-y-1/2 px-1 text-xs\">\n                \"Email\"\n            </FieldLabel>\n            <Input size=ControlSize::Lg attr:r#type=\"email\" attr:placeholder=\"you@example.com\" />\n        </Field>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

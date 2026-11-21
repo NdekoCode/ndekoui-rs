@@ -1,0 +1,26 @@
+{
+  "name": "input-30",
+  "type": "registry:component",
+  "title": "File input",
+  "description": "A native file picker with its button inside the field.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/input/input_30.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_30.rs",
+      "sha256": "033c2ec3430299cd789737eddf6e053122896fe182a61ec68402612a0bf123a6",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A native file picker with its button inside the field.\n#[component]\npub fn Input30() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Attachment\"</FieldLabel>\n            <Input\n                attr:r#type=\"file\"\n                class=\"text-muted-foreground file:border-foreground/12 dark:file:border-foreground/15 cursor-pointer p-0 pe-2.5 file:me-2.5 file:cursor-pointer file:border-e-(length:--hairline) file:px-2.5\"\n            />\n        </Field>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

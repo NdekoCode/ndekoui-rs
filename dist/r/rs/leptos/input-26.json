@@ -1,0 +1,33 @@
+{
+  "name": "input-26",
+  "type": "registry:component",
+  "title": "Search with icon and button",
+  "description": "A search icon before the query and a submit arrow after it.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/input/input_26.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_26.rs",
+      "sha256": "8217323a9cfed831047d639881d6d55f082ad72c9c5161d0f4722ac2a04ad093",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::{ArrowRightIcon, SearchIcon};\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nconst FIELD_BUTTON: &str = \"text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:ring-ring/25 absolute inset-y-0 end-1 my-auto flex size-6 items-center justify-center rounded-md outline-none transition-[color,background-color,box-shadow] focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50\";\n\n/// A search icon before the query and a submit arrow after it.\n#[component]\npub fn Input26() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Search\"</FieldLabel>\n            <div class=\"relative\">\n                <Input\n                    class=\"peer ps-8 pe-8\"\n                    attr:r#type=\"search\"\n                    attr:placeholder=\"Search projects\"\n                />\n                <span\n                    class=\"text-muted-foreground pointer-events-none absolute inset-y-0 start-0 flex w-8 items-center justify-center peer-disabled:opacity-50\"\n                >\n                    <SearchIcon class=\"size-4\" />\n                </span>\n                <button type=\"submit\" class=FIELD_BUTTON aria-label=\"Search\">\n                    <ArrowRightIcon class=\"size-4\" />\n                </button>\n            </div>\n        </Field>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

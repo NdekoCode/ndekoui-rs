@@ -1,0 +1,33 @@
+{
+  "name": "input-10",
+  "type": "registry:component",
+  "title": "Input with end icon",
+  "description": "A mail icon at the end of an email field.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/input/input_10.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_10.rs",
+      "sha256": "91af20d20c72e4137a7f28672009f2488b864f13b7462e9c9fc0f56be5ad868b",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::MailIcon;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A mail icon at the end of an email field.\n#[component]\npub fn Input10() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Email\" }\n            div { class: \"relative\",\n                Input {\n                    class: \"peer pe-8\",\n                    r#type: \"email\",\n                    placeholder: \"you@example.com\",\n                }\n                span { class: \"text-muted-foreground pointer-events-none absolute inset-y-0 end-0 flex w-8 items-center justify-center peer-disabled:opacity-50\",\n                    MailIcon { class: \"size-4\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

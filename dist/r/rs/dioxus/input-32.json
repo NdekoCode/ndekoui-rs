@@ -1,0 +1,26 @@
+{
+  "name": "input-32",
+  "type": "registry:component",
+  "title": "Floating label",
+  "description": "A label that moves up to the edge when the field is focused or filled.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/input/input_32.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_32.rs",
+      "sha256": "9ce7b7f1db0e687847a5c32920c6d3ae5c669fcb1cc36984ae64b27b05109b71",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::lib::recipes::ControlSize;\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nconst FLOATING_LABEL: &str = concat!(\n    \"text-muted-foreground pointer-events-none absolute start-2 top-1/2 z-10 origin-left -translate-y-1/2 rounded-sm px-1 rtl:origin-right \",\n    \"transition-[translate,scale,color,background-color] duration-150 ease-out \",\n    \"group-focus-within:bg-card group-focus-within:text-foreground group-focus-within:-translate-y-[calc(50%_+_18px)] group-focus-within:scale-90 \",\n    \"has-[+input:not(:placeholder-shown)]:bg-card has-[+input:not(:placeholder-shown)]:text-foreground has-[+input:not(:placeholder-shown)]:-translate-y-[calc(50%_+_18px)] has-[+input:not(:placeholder-shown)]:scale-90\",\n);\n\n/// A label that moves up to the edge when the field is focused or filled.\n#[component]\npub fn Input32() -> Element {\n    rsx! {\n        Field { class: \"relative w-full max-w-xs\",\n            FieldLabel { class: FLOATING_LABEL, \"Email\" }\n            Input { size: ControlSize::Lg, r#type: \"email\", placeholder: \" \" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

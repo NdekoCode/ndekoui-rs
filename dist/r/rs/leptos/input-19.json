@@ -1,0 +1,33 @@
+{
+  "name": "input-19",
+  "type": "registry:component",
+  "title": "Input with inline button",
+  "description": "A send button inside the end of a newsletter field.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/input/input_19.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_19.rs",
+      "sha256": "c9ed6200e4af08ba49b9a3ca3778b21f2accb8a81868b91e99a1774f0e30f37b",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::SendIcon;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nconst FIELD_BUTTON: &str = \"text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:ring-ring/25 absolute inset-y-0 end-1 my-auto flex size-6 items-center justify-center rounded-md outline-none transition-[color,background-color,box-shadow] focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50\";\n\n/// A send button inside the end of a newsletter field.\n#[component]\npub fn Input19() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Newsletter\"</FieldLabel>\n            <div class=\"relative\">\n                <Input class=\"pe-8\" attr:r#type=\"email\" attr:placeholder=\"you@example.com\" />\n                <button type=\"submit\" class=FIELD_BUTTON aria-label=\"Subscribe\">\n                    <SendIcon class=\"size-4\" />\n                </button>\n            </div>\n        </Field>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

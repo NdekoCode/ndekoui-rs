@@ -1,0 +1,26 @@
+{
+  "name": "input-02",
+  "type": "registry:component",
+  "title": "Required input",
+  "description": "A field whose label carries a required mark.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/input/input_02.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_02.rs",
+      "sha256": "40e45b1fe45d519efff9daf9bfa20390aa2096d2de95d4de0a6743739ac30e5f",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A field whose label carries a required mark.\n#[component]\npub fn Input02() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel {\n                \"Email\"\n                span { class: \"text-destructive-ink -ms-1\", aria_hidden: \"true\", \"*\" }\n            }\n            Input {\n                r#type: \"email\",\n                placeholder: \"you@example.com\",\n                required: true,\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

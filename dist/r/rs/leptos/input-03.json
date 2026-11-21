@@ -1,0 +1,26 @@
+{
+  "name": "input-03",
+  "type": "registry:component",
+  "title": "Input with helper text",
+  "description": "A field with a short hint under it.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/input/input_03.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_03.rs",
+      "sha256": "4e77acc8dc4687d8de5cc746cace30b8b52d4f50d7986d8d41a9c63c57e144ae",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldDescription, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A field with a short hint under it.\n#[component]\npub fn Input03() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Email\"</FieldLabel>\n            <Input attr:r#type=\"email\" attr:placeholder=\"you@example.com\" />\n            <FieldDescription>\"We will not share your email with anyone.\"</FieldDescription>\n        </Field>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

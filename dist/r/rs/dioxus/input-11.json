@@ -1,0 +1,26 @@
+{
+  "name": "input-11",
+  "type": "registry:component",
+  "title": "Input with start inline add-on",
+  "description": "The protocol written inside the field before the address.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/input/input_11.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_11.rs",
+      "sha256": "f38e7fe8deb2f05e07f0c05af693c8bea0f073cef1a6be115337f7fd8ac6027e",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// The protocol written inside the field before the address.\n#[component]\npub fn Input11() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Website\" }\n            div { class: \"relative\",\n                Input { class: \"peer ps-15\", placeholder: \"acme.dev\" }\n                span { class: \"text-muted-foreground pointer-events-none absolute inset-y-0 start-0 flex items-center ps-2.5 text-[13px] select-none peer-disabled:opacity-50\",\n                    \"https://\"\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

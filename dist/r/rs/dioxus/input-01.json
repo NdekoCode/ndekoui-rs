@@ -1,0 +1,26 @@
+{
+  "name": "input-01",
+  "type": "registry:component",
+  "title": "Simple input",
+  "description": "An email field with its label above.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/input/input_01.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_01.rs",
+      "sha256": "6028e4e7961deac20d0466da58f4adf79db8862a3e9da9dd8e17878122a756e2",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// An email field with its label above.\n#[component]\npub fn Input01() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Email\" }\n            Input { r#type: \"email\", placeholder: \"you@example.com\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

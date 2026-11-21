@@ -1,0 +1,27 @@
+{
+  "name": "input-22",
+  "type": "registry:component",
+  "title": "Input with button",
+  "description": "An email field next to an outline Subscribe pill.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/input/input_22.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_22.rs",
+      "sha256": "b4e3196cfe581d96c43e2d65d3bb0c127fb454663b7c77ff4f17badf5a52ac3a",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// An email field next to an outline Subscribe pill.\n#[component]\npub fn Input22() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Newsletter\"</FieldLabel>\n            <div class=\"flex gap-2\">\n                <Input class=\"flex-1\" attr:r#type=\"email\" attr:placeholder=\"you@example.com\" />\n                <Button variant=ButtonVariant::Outline r#type=\"submit\">\"Subscribe\"</Button>\n            </div>\n        </Field>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

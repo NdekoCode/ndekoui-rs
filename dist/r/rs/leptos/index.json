@@ -4680,6 +4680,540 @@
       ]
     },
     {
+      "name": "input-01",
+      "type": "registry:component",
+      "title": "Simple input",
+      "description": "An email field with its label above.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_01.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_01.rs",
+          "sha256": "be12ba586eb187e3c846d261c1e6a123d47f512e05f368d3c8aed161421d52b1"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-02",
+      "type": "registry:component",
+      "title": "Required input",
+      "description": "A field whose label carries a required mark.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_02.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_02.rs",
+          "sha256": "4c3ca8d11e711e8c1908e4e895b59f1859e1342a438850431b558cfb816a7bce"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-03",
+      "type": "registry:component",
+      "title": "Input with helper text",
+      "description": "A field with a short hint under it.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_03.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_03.rs",
+          "sha256": "4e77acc8dc4687d8de5cc746cace30b8b52d4f50d7986d8d41a9c63c57e144ae"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-04",
+      "type": "registry:component",
+      "title": "Input with hint",
+      "description": "A label with an Optional hint on its right.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_04.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_04.rs",
+          "sha256": "cd76c0377bedef56c43a450f71e547b29c24a992b4842956bdfb511eeed9f5d5"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-05",
+      "type": "registry:component",
+      "title": "Input with brand focus",
+      "description": "A field whose border and halo take the brand colour on focus.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_05.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_05.rs",
+          "sha256": "8bf5042962054f3c18ef3f9e2eed8eb3c04b1809bcdd7a888909838a7f1213df"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-06",
+      "type": "registry:component",
+      "title": "Input with error",
+      "description": "An invalid field with a message that says how to fix it.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_06.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_06.rs",
+          "sha256": "74336b43bd412ddfe976cec8410925ce169b19f96f4f674bf2793577176228dc"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-07",
+      "type": "registry:component",
+      "title": "Filled input",
+      "description": "A field on a soft grey fill without an outline.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_07.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_07.rs",
+          "sha256": "d24dcce2c46624568e3a1a13654f34c102c3b2b10b7f182362fc4bcf9f0b7b66"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-08",
+      "type": "registry:component",
+      "title": "Disabled input",
+      "description": "A field and its label dimmed while it cannot be edited.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_08.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_08.rs",
+          "sha256": "a997050329bb059ea284055d8cbaafc5d3e7d82ab248894488ffbf11228a482e"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-09",
+      "type": "registry:component",
+      "title": "Input with start icon",
+      "description": "An at sign before a username.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_09.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_09.rs",
+          "sha256": "5717e8e754670969657b823a36f96df407113510e42f5eb737f0fac70e821165"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-10",
+      "type": "registry:component",
+      "title": "Input with end icon",
+      "description": "A mail icon at the end of an email field.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_10.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_10.rs",
+          "sha256": "d6a391ac6749ec6b9682738c549f1086699099867329ebaad3915a1b0b643598"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-11",
+      "type": "registry:component",
+      "title": "Input with start inline add-on",
+      "description": "The protocol written inside the field before the address.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_11.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_11.rs",
+          "sha256": "a9e9c05e0c6af2a80fd79db7910cda6b28671d0d132a99bd03d0767e3dbcd9f4"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-12",
+      "type": "registry:component",
+      "title": "Input with end inline add-on",
+      "description": "A domain ending written inside the field after the name.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_12.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_12.rs",
+          "sha256": "a35037c13126d26462c8e1933801dc7f06d976a7524536e7a7b3372247c66a07"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-13",
+      "type": "registry:component",
+      "title": "Input with inline add-ons",
+      "description": "A price between a currency sign and its code.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_13.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_13.rs",
+          "sha256": "fdea4554e2730b71066364dfe77c800c65b1938cc9fefd35a5c714065869e5b7"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-19",
+      "type": "registry:component",
+      "title": "Input with inline button",
+      "description": "A send button inside the end of a newsletter field.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_19.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_19.rs",
+          "sha256": "c9ed6200e4af08ba49b9a3ca3778b21f2accb8a81868b91e99a1774f0e30f37b"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-22",
+      "type": "registry:component",
+      "title": "Input with button",
+      "description": "An email field next to an outline Subscribe pill.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_22.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_22.rs",
+          "sha256": "b4e3196cfe581d96c43e2d65d3bb0c127fb454663b7c77ff4f17badf5a52ac3a"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-25",
+      "type": "registry:component",
+      "title": "Search with shortcut",
+      "description": "A search field that shows its keyboard shortcut on a key cap.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/kbd.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_25.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_25.rs",
+          "sha256": "c42238730eb331947285ddfbfcc17cb8791e28a7a69e58b724f62374d398047c"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-26",
+      "type": "registry:component",
+      "title": "Search with icon and button",
+      "description": "A search icon before the query and a submit arrow after it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_26.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_26.rs",
+          "sha256": "8217323a9cfed831047d639881d6d55f082ad72c9c5161d0f4722ac2a04ad093"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-30",
+      "type": "registry:component",
+      "title": "File input",
+      "description": "A native file picker with its button inside the field.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_30.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_30.rs",
+          "sha256": "033c2ec3430299cd789737eddf6e053122896fe182a61ec68402612a0bf123a6"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-31",
+      "type": "registry:component",
+      "title": "Input with overlapping label",
+      "description": "A small label sitting on the top edge of the field.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_31.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_31.rs",
+          "sha256": "92cae0b9a813de7b0612a1e3047c93ff9ecffad967a7f05ce44e369b9d7415d6"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-32",
+      "type": "registry:component",
+      "title": "Floating label",
+      "description": "A label that moves up to the edge when the field is focused or filled.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_32.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_32.rs",
+          "sha256": "75e09fd0eedd10eb4cc1d2234bf720a35437a6b7261593e02856d016c8e82211"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-53",
+      "type": "registry:component",
+      "title": "Read-only input",
+      "description": "A value on a soft fill that can be selected but not edited.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_53.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_53.rs",
+          "sha256": "580ffceab1b7b2afe38247dabe66f9f180d686530425e932811da7e62eb18025"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
       "name": "navbar-19",
       "type": "registry:component",
       "title": "Document navbar",

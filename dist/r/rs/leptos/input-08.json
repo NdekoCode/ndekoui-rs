@@ -1,0 +1,26 @@
+{
+  "name": "input-08",
+  "type": "registry:component",
+  "title": "Disabled input",
+  "description": "A field and its label dimmed while it cannot be edited.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/input/input_08.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_08.rs",
+      "sha256": "a997050329bb059ea284055d8cbaafc5d3e7d82ab248894488ffbf11228a482e",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A field and its label dimmed while it cannot be edited.\n#[component]\npub fn Input08() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\" disabled=true>\n            <FieldLabel>\"Email\"</FieldLabel>\n            <Input attr:r#type=\"email\" attr:placeholder=\"you@example.com\" />\n        </Field>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

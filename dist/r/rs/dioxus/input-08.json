@@ -1,0 +1,26 @@
+{
+  "name": "input-08",
+  "type": "registry:component",
+  "title": "Disabled input",
+  "description": "A field and its label dimmed while it cannot be edited.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/input/input_08.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_08.rs",
+      "sha256": "68132b0f24ab2b256a54c7629998a46ebcbf34d987f5648beda21705ca0acd5b",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A field and its label dimmed while it cannot be edited.\n#[component]\npub fn Input08() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\", disabled: true,\n            FieldLabel { \"Email\" }\n            Input { r#type: \"email\", placeholder: \"you@example.com\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

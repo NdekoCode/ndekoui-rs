@@ -1,0 +1,27 @@
+{
+  "name": "input-25",
+  "type": "registry:component",
+  "title": "Search with shortcut",
+  "description": "A search field that shows its keyboard shortcut on a key cap.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/kbd.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/input/input_25.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_25.rs",
+      "sha256": "af33df1b9d4d7a1d139f334ff9cfc753cacced275338d2a4bc9613ee0c4db88b",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\nuse crate::components::ui::kbd::Kbd;\n\n/// A search field that shows its keyboard shortcut on a key cap.\n#[component]\npub fn Input25() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Search\" }\n            div { class: \"relative\",\n                Input {\n                    class: \"pe-10\",\n                    r#type: \"search\",\n                    placeholder: \"Search docs\",\n                }\n                span { class: \"pointer-events-none absolute inset-y-0 end-0 flex items-center pe-1.5\",\n                    Kbd { \"⌘K\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

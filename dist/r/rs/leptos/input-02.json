@@ -1,0 +1,26 @@
+{
+  "name": "input-02",
+  "type": "registry:component",
+  "title": "Required input",
+  "description": "A field whose label carries a required mark.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/input/input_02.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_02.rs",
+      "sha256": "4c3ca8d11e711e8c1908e4e895b59f1859e1342a438850431b558cfb816a7bce",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A field whose label carries a required mark.\n#[component]\npub fn Input02() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\n                \"Email\"\n                <span class=\"text-destructive-ink -ms-1\" aria-hidden=\"true\">\"*\"</span>\n            </FieldLabel>\n            <Input attr:r#type=\"email\" attr:placeholder=\"you@example.com\" attr:required=true />\n        </Field>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "input-05",
+  "type": "registry:component",
+  "title": "Input with brand focus",
+  "description": "A field whose border and halo take the brand colour on focus.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/input/input_05.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_05.rs",
+      "sha256": "daf9f5c97238b91ad32b0d94afe85a3a570ddee3b9b671c5beeaf30c1db4c416",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A field whose border and halo take the brand colour on focus.\n#[component]\npub fn Input05() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Email\" }\n            Input {\n                r#type: \"email\",\n                placeholder: \"you@example.com\",\n                class: \"focus-visible:border-primary/60 focus-visible:ring-primary/25 dark:focus-visible:border-primary/60 dark:focus-visible:ring-primary/30\",\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

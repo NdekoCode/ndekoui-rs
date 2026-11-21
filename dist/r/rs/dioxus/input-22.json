@@ -1,0 +1,27 @@
+{
+  "name": "input-22",
+  "type": "registry:component",
+  "title": "Input with button",
+  "description": "An email field next to an outline Subscribe pill.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/input/input_22.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_22.rs",
+      "sha256": "d4a94ce5e46913b0324c92bbdfc23b7e99b9d9204b11a9ba1f77b460d6e5832a",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// An email field next to an outline Subscribe pill.\n#[component]\npub fn Input22() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Newsletter\" }\n            div { class: \"flex gap-2\",\n                Input {\n                    class: \"flex-1\",\n                    r#type: \"email\",\n                    placeholder: \"you@example.com\",\n                }\n                Button { variant: ButtonVariant::Outline, r#type: \"submit\", \"Subscribe\" }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}
