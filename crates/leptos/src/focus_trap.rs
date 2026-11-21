@@ -24,7 +24,9 @@ use leptos::wasm_bindgen::{JsCast, JsValue};
 use ndekoui_core::popup::{InitialFocus, InteractionType, initial_focus};
 use ndekoui_core::tabbable::{CANDIDATE_SELECTOR, TabCandidate, tabbable_positions};
 use std::cell::RefCell;
-use web_sys::{Element, FocusOptions, HtmlElement};
+use web_sys::{Element, Event, FocusOptions, HtmlElement, KeyboardEvent};
+
+use crate::listener::{BUBBLE, Listener};
 
 const ARIA_HIDDEN: &str = "aria-hidden";
 const TRUE: &str = "true";
@@ -50,6 +52,8 @@ const HIDDEN: &str = "hidden";
 const DISABLED: &str = "disabled";
 const FOCUS_VISIBLE: &str = "focusVisible";
 const TAB_INDEX_ATTRIBUTE: &str = "tabindex";
+const KEYDOWN: &str = "keydown";
+const TAB: &str = "Tab";
 const ZERO_TAB_INDEX_TAGS: [&str; 3] = ["AUDIO", "VIDEO", "DETAILS"];
 /// The style of a focus guard, Base UI's `visuallyHidden`.
 const GUARD_STYLE: &str = "clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;padding:0;width:1px;height:1px;margin:0;position:fixed;top:0;left:0";
@@ -235,6 +239,7 @@ pub fn use_focus_trap(options: FocusTrapOptions) -> FocusTrap {
             }
         });
     });
+    hold_tab_without_tabbables(popup, options.mounted);
     let focused_before = StoredValue::new_local(None::<Element>);
     let trapped_popup = StoredValue::new_local(None::<Element>);
     let is_trapping = StoredValue::new(false);
@@ -267,6 +272,55 @@ pub fn use_focus_trap(options: FocusTrapOptions) -> FocusTrap {
         focus_initial(element, active, opened_with);
     });
     FocusTrap { popup }
+}
+
+/// Holds the Tab key back while the focus is in a popup with nothing to
+/// tab to, as Base UI's modal focus manager does, so the focus never lands
+/// on a guard.
+fn hold_tab_without_tabbables(popup: Signal<Option<Element>, LocalStorage>, mounted: Signal<bool>) {
+    let listener = StoredValue::new_local(None::<Listener>);
+    // Effects run after mount, and never on the server.
+    Effect::new(move |_| {
+        let is_mounted = mounted.get();
+        let element = popup.get();
+        listener.set_value(None);
+        if !is_mounted {
+            return;
+        }
+        let Some(element) = element else {
+            return;
+        };
+        let document = document();
+        let held = Listener::new(&document, KEYDOWN, BUBBLE, move |event| {
+            hold_tab(&element, &event);
+        });
+        listener.set_value(Some(held));
+    });
+    on_cleanup(move || {
+        let _ = listener.try_set_value(None);
+    });
+}
+
+fn hold_tab(popup: &Element, event: &Event) {
+    let Some(key_event) = event.dyn_ref::<KeyboardEvent>() else {
+        return;
+    };
+    let is_tab = key_event.key() == TAB;
+    if !is_tab {
+        return;
+    }
+    let active = document().active_element();
+    let has_focus_inside = contains_element(Some(popup), active.as_ref());
+    if !has_focus_inside {
+        return;
+    }
+    let tabbable = tabbable_elements(popup);
+    let has_nothing_to_tab_to = tabbable.is_empty();
+    if !has_nothing_to_tab_to {
+        return;
+    }
+    event.prevent_default();
+    event.stop_propagation();
 }
 
 /// Moves the focus into the popup as it opens, as Base UI's default
