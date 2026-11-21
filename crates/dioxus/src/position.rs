@@ -77,6 +77,11 @@ pub struct Anchor {
 }
 
 impl Anchor {
+    /// The number its mark carries.
+    pub(crate) fn number(&self) -> u64 {
+        self.number
+    }
+
     /// The value of the element's `data-ndekoui-anchor` attribute, once it
     /// has mounted, so the server render matches React's.
     pub fn mark(&self) -> Option<String> {
@@ -110,6 +115,11 @@ pub struct AnchorPosition {
 }
 
 impl AnchorPosition {
+    /// The number the positioner's mark carries.
+    pub(crate) fn number(&self) -> u64 {
+        self.number
+    }
+
     /// The value of the positioner's `data-ndekoui-positioner` attribute,
     /// once it has mounted.
     pub fn positioner_mark(&self) -> Option<String> {
@@ -420,8 +430,9 @@ struct MeasuresMessage {
     device_pixel_ratio: f64,
 }
 
+/// A rectangle the page measured.
 #[derive(Clone, Copy, Deserialize)]
-struct RectMessage {
+pub(crate) struct RectMessage {
     x: f64,
     y: f64,
     width: f64,
