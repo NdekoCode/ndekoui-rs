@@ -521,3 +521,6 @@ crates = ["ndekoui-leptos"]
 
 [checkbox]
 crates = ["ndekoui-leptos"]
+
+[table-02]
+crates = ["ndekoui-leptos"]

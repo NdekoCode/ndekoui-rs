@@ -104,6 +104,7 @@ use crate::components::button::button_57::Button57;
 use crate::components::button::button_62::Button62;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::table::table_01::Table01;
+use crate::components::table::table_02::Table02;
 use crate::components::table::table_03::Table03;
 use crate::components::table::table_04::Table04;
 use crate::components::table::table_05::Table05;
@@ -897,6 +898,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "table",
         category_name: "Table",
+        name: "table-02",
+        title: "Table with avatars",
+        width: PreviewWidth::Full,
+        demo: table_02,
+    },
+    ComponentPage {
+        category: "table",
+        category_name: "Table",
         name: "table-03",
         title: "Table without row lines",
         width: PreviewWidth::Full,
@@ -1346,6 +1355,10 @@ fn navbar_19() -> AnyView {
 
 fn table_01() -> AnyView {
     view! { <Table01 /> }.into_any()
+}
+
+fn table_02() -> AnyView {
+    view! { <Table02 /> }.into_any()
 }
 
 fn table_03() -> AnyView {
