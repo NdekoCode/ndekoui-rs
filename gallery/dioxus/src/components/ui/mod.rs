@@ -1,6 +1,8 @@
 //! Each item is read from the registry itself, so the gallery shows the very
 //! code that `cargo ndekoui add` copies into a project.
 
+#[path = "../../../../../registry/dioxus/ui/accordion.rs"]
+pub mod accordion;
 #[path = "../../../../../registry/dioxus/ui/animated_size.rs"]
 pub mod animated_size;
 #[path = "../../../../../registry/dioxus/ui/avatar.rs"]

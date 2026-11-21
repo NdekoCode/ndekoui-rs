@@ -4,6 +4,7 @@
 //! pages, as `app/kit/kit-paths.ts` gives them. A group shows on the
 //! catalogue page once the registry has one of its primitives.
 
+mod accordion_demo;
 mod actions_demos;
 mod avatar_demo;
 mod brand_tile_demo;
@@ -347,7 +348,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "accordion",
                 width: PreviewWidth::Wide,
-                demo: not_ported,
+                demo: accordion_demo::render,
             },
             KitUnit {
                 name: "timeline",

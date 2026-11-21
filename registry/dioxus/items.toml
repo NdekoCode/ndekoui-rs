@@ -754,3 +754,6 @@ crates = []
 
 [collapsible]
 crates = ["ndekoui-dioxus"]
+
+[accordion]
+crates = ["ndekoui-dioxus"]
