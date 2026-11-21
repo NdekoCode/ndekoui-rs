@@ -7,6 +7,18 @@
 use dioxus::prelude::*;
 
 use super::ComponentPage;
+use crate::components::alert::alert_01::Alert01;
+use crate::components::alert::alert_02::Alert02;
+use crate::components::alert::alert_03::Alert03;
+use crate::components::alert::alert_04::Alert04;
+use crate::components::alert::alert_05::Alert05;
+use crate::components::alert::alert_06::Alert06;
+use crate::components::alert::alert_07::Alert07;
+use crate::components::alert::alert_08::Alert08;
+use crate::components::alert::alert_09::Alert09;
+use crate::components::alert::alert_10::Alert10;
+use crate::components::alert::alert_11::Alert11;
+use crate::components::alert::alert_12::Alert12;
 use crate::components::avatar::avatar_01::Avatar01;
 use crate::components::avatar::avatar_02::Avatar02;
 use crate::components::avatar::avatar_03::Avatar03;
@@ -41,6 +53,10 @@ use crate::components::badge::badge_08::Badge08;
 use crate::components::badge::badge_09::Badge09;
 use crate::components::badge::badge_10::Badge10;
 use crate::components::banner::banner_01::Banner01;
+use crate::components::banner::banner_02::Banner02;
+use crate::components::banner::banner_03::Banner03;
+use crate::components::banner::banner_04::Banner04;
+use crate::components::banner::banner_11::Banner11;
 use crate::components::button::button_01::Button01;
 use crate::components::button::button_02::Button02;
 use crate::components::button::button_03::Button03;
@@ -94,6 +110,102 @@ use crate::kit::PreviewWidth;
 /// line of its own.
 #[rustfmt::skip]
 pub const COMPONENT_PAGES: &[ComponentPage] = &[
+    ComponentPage {
+        category: "alert",
+        category_name: "Alert",
+        name: "alert-01",
+        title: "Warning alert",
+        width: PreviewWidth::Wide,
+        demo: alert_01,
+    },
+    ComponentPage {
+        category: "alert",
+        category_name: "Alert",
+        name: "alert-02",
+        title: "Tinted warning alert",
+        width: PreviewWidth::Wide,
+        demo: alert_02,
+    },
+    ComponentPage {
+        category: "alert",
+        category_name: "Alert",
+        name: "alert-03",
+        title: "Error alert",
+        width: PreviewWidth::Wide,
+        demo: alert_03,
+    },
+    ComponentPage {
+        category: "alert",
+        category_name: "Alert",
+        name: "alert-04",
+        title: "Tinted error alert",
+        width: PreviewWidth::Wide,
+        demo: alert_04,
+    },
+    ComponentPage {
+        category: "alert",
+        category_name: "Alert",
+        name: "alert-05",
+        title: "Success alert",
+        width: PreviewWidth::Wide,
+        demo: alert_05,
+    },
+    ComponentPage {
+        category: "alert",
+        category_name: "Alert",
+        name: "alert-06",
+        title: "Tinted success alert",
+        width: PreviewWidth::Wide,
+        demo: alert_06,
+    },
+    ComponentPage {
+        category: "alert",
+        category_name: "Alert",
+        name: "alert-07",
+        title: "Info alert",
+        width: PreviewWidth::Wide,
+        demo: alert_07,
+    },
+    ComponentPage {
+        category: "alert",
+        category_name: "Alert",
+        name: "alert-08",
+        title: "Tinted info alert",
+        width: PreviewWidth::Wide,
+        demo: alert_08,
+    },
+    ComponentPage {
+        category: "alert",
+        category_name: "Alert",
+        name: "alert-09",
+        title: "Warning alert with link",
+        width: PreviewWidth::Wide,
+        demo: alert_09,
+    },
+    ComponentPage {
+        category: "alert",
+        category_name: "Alert",
+        name: "alert-10",
+        title: "Tinted warning alert with link",
+        width: PreviewWidth::Wide,
+        demo: alert_10,
+    },
+    ComponentPage {
+        category: "alert",
+        category_name: "Alert",
+        name: "alert-11",
+        title: "Error alert with list",
+        width: PreviewWidth::Wide,
+        demo: alert_11,
+    },
+    ComponentPage {
+        category: "alert",
+        category_name: "Alert",
+        name: "alert-12",
+        title: "Tinted error alert with list",
+        width: PreviewWidth::Wide,
+        demo: alert_12,
+    },
     ComponentPage {
         category: "avatar",
         category_name: "Avatar",
@@ -365,6 +477,38 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Cookie consent",
         width: PreviewWidth::Full,
         demo: banner_01,
+    },
+    ComponentPage {
+        category: "banner",
+        category_name: "Banner",
+        name: "banner-02",
+        title: "Announcement link",
+        width: PreviewWidth::Full,
+        demo: banner_02,
+    },
+    ComponentPage {
+        category: "banner",
+        category_name: "Banner",
+        name: "banner-03",
+        title: "Upgrade banner",
+        width: PreviewWidth::Full,
+        demo: banner_03,
+    },
+    ComponentPage {
+        category: "banner",
+        category_name: "Banner",
+        name: "banner-04",
+        title: "Feature banner",
+        width: PreviewWidth::Full,
+        demo: banner_04,
+    },
+    ComponentPage {
+        category: "banner",
+        category_name: "Banner",
+        name: "banner-11",
+        title: "Newsletter banner",
+        width: PreviewWidth::Full,
+        demo: banner_11,
     },
     ComponentPage {
         category: "button",
@@ -744,6 +888,78 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     },
 ];
 
+fn alert_01() -> Element {
+    rsx! {
+        Alert01 {}
+    }
+}
+
+fn alert_02() -> Element {
+    rsx! {
+        Alert02 {}
+    }
+}
+
+fn alert_03() -> Element {
+    rsx! {
+        Alert03 {}
+    }
+}
+
+fn alert_04() -> Element {
+    rsx! {
+        Alert04 {}
+    }
+}
+
+fn alert_05() -> Element {
+    rsx! {
+        Alert05 {}
+    }
+}
+
+fn alert_06() -> Element {
+    rsx! {
+        Alert06 {}
+    }
+}
+
+fn alert_07() -> Element {
+    rsx! {
+        Alert07 {}
+    }
+}
+
+fn alert_08() -> Element {
+    rsx! {
+        Alert08 {}
+    }
+}
+
+fn alert_09() -> Element {
+    rsx! {
+        Alert09 {}
+    }
+}
+
+fn alert_10() -> Element {
+    rsx! {
+        Alert10 {}
+    }
+}
+
+fn alert_11() -> Element {
+    rsx! {
+        Alert11 {}
+    }
+}
+
+fn alert_12() -> Element {
+    rsx! {
+        Alert12 {}
+    }
+}
+
 fn avatar_01() -> Element {
     rsx! {
         Avatar01 {}
@@ -945,6 +1161,30 @@ fn badge_10() -> Element {
 fn banner_01() -> Element {
     rsx! {
         Banner01 {}
+    }
+}
+
+fn banner_02() -> Element {
+    rsx! {
+        Banner02 {}
+    }
+}
+
+fn banner_03() -> Element {
+    rsx! {
+        Banner03 {}
+    }
+}
+
+fn banner_04() -> Element {
+    rsx! {
+        Banner04 {}
+    }
+}
+
+fn banner_11() -> Element {
+    rsx! {
+        Banner11 {}
     }
 }
 

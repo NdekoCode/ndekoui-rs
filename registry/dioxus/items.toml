@@ -363,3 +363,51 @@ crates = ["ndekoui-dioxus"]
 
 [chat-prompt-suggestion]
 crates = ["ndekoui-dioxus"]
+
+[alert-01]
+crates = []
+
+[alert-02]
+crates = []
+
+[alert-03]
+crates = []
+
+[alert-04]
+crates = []
+
+[alert-05]
+crates = []
+
+[alert-06]
+crates = []
+
+[alert-07]
+crates = []
+
+[alert-08]
+crates = []
+
+[alert-09]
+crates = ["ndekoui-dioxus"]
+
+[alert-10]
+crates = ["ndekoui-dioxus"]
+
+[alert-11]
+crates = []
+
+[alert-12]
+crates = []
+
+[banner-02]
+crates = ["ndekoui-dioxus"]
+
+[banner-03]
+crates = ["ndekoui-dioxus"]
+
+[banner-04]
+crates = ["ndekoui-dioxus"]
+
+[banner-11]
+crates = ["ndekoui-dioxus"]

@@ -4,3 +4,11 @@
 
 #[path = "../../../../../registry/dioxus/components/banner/banner_01.rs"]
 pub mod banner_01;
+#[path = "../../../../../registry/dioxus/components/banner/banner_02.rs"]
+pub mod banner_02;
+#[path = "../../../../../registry/dioxus/components/banner/banner_03.rs"]
+pub mod banner_03;
+#[path = "../../../../../registry/dioxus/components/banner/banner_04.rs"]
+pub mod banner_04;
+#[path = "../../../../../registry/dioxus/components/banner/banner_11.rs"]
+pub mod banner_11;
