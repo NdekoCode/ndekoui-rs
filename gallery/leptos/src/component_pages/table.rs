@@ -118,6 +118,7 @@ use crate::components::checkbox::checkbox_14::Checkbox14;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
+use crate::components::input::input_04::Input04;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
@@ -1065,6 +1066,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: input_03,
     },
     ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-04",
+        title: "Input with hint",
+        width: PreviewWidth::Compact,
+        demo: input_04,
+    },
+    ComponentPage {
         category: "navbar",
         category_name: "Navbar",
         name: "navbar-19",
@@ -1924,6 +1933,10 @@ fn input_02() -> AnyView {
 
 fn input_03() -> AnyView {
     view! { <Input03 /> }.into_any()
+}
+
+fn input_04() -> AnyView {
+    view! { <Input04 /> }.into_any()
 }
 
 fn navbar_19() -> AnyView {
