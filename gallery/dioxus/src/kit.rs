@@ -9,6 +9,8 @@ mod avatar_demo;
 mod chat_motion_demo;
 mod chat_prompt_suggestion_demo;
 mod chat_response_stream_demo;
+mod chat_scroll_button_demo;
+mod chat_system_message_demo;
 mod copy_button_demo;
 mod data_display_demos;
 mod feedback_demos;
@@ -453,7 +455,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "chat-system-message",
                 width: PreviewWidth::Wide,
-                demo: not_ported,
+                demo: chat_system_message_demo::render,
             },
             KitUnit {
                 name: "chat-motion",
@@ -513,7 +515,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "chat-scroll-button",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: chat_scroll_button_demo::render,
             },
         ],
     },

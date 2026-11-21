@@ -412,3 +412,12 @@ crates = ["ndekoui-leptos"]
 
 [banner-11]
 crates = ["ndekoui-leptos"]
+
+[chat-container]
+crates = ["ndekoui-leptos"]
+
+[chat-scroll-button]
+crates = ["ndekoui-leptos"]
+
+[chat-system-message]
+crates = ["ndekoui-leptos"]

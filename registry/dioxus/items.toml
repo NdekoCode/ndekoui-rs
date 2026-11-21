@@ -411,3 +411,12 @@ crates = ["ndekoui-dioxus"]
 
 [banner-11]
 crates = ["ndekoui-dioxus"]
+
+[chat-container]
+crates = ["ndekoui-dioxus"]
+
+[chat-scroll-button]
+crates = ["ndekoui-dioxus"]
+
+[chat-system-message]
+crates = ["ndekoui-dioxus"]
