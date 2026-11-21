@@ -757,3 +757,6 @@ crates = ["ndekoui-dioxus"]
 
 [accordion]
 crates = ["ndekoui-dioxus"]
+
+[tabs-08]
+crates = ["ndekoui-dioxus"]

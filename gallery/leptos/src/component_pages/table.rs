@@ -164,6 +164,7 @@ use crate::components::tabs::tabs_04::Tabs04;
 use crate::components::tabs::tabs_05::Tabs05;
 use crate::components::tabs::tabs_06::Tabs06;
 use crate::components::tabs::tabs_07::Tabs07;
+use crate::components::tabs::tabs_08::Tabs08;
 use crate::components::tabs::tabs_13::Tabs13;
 use crate::components::tabs::tabs_14::Tabs14;
 use crate::components::tabs::tabs_17::Tabs17;
@@ -1453,6 +1454,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "tabs",
         category_name: "Tabs",
+        name: "tabs-08",
+        title: "Segmented tabs with icons and badges",
+        width: PreviewWidth::Wide,
+        demo: tabs_08,
+    },
+    ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
         name: "tabs-13",
         title: "Stacked underline tabs",
         width: PreviewWidth::Wide,
@@ -2270,6 +2279,10 @@ fn tabs_06() -> AnyView {
 
 fn tabs_07() -> AnyView {
     view! { <Tabs07 /> }.into_any()
+}
+
+fn tabs_08() -> AnyView {
+    view! { <Tabs08 /> }.into_any()
 }
 
 fn tabs_13() -> AnyView {
