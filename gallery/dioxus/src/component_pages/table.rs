@@ -168,6 +168,7 @@ use crate::components::tabs::tabs_08::Tabs08;
 use crate::components::tabs::tabs_09::Tabs09;
 use crate::components::tabs::tabs_10::Tabs10;
 use crate::components::tabs::tabs_11::Tabs11;
+use crate::components::tabs::tabs_12::Tabs12;
 use crate::components::tabs::tabs_13::Tabs13;
 use crate::components::tabs::tabs_14::Tabs14;
 use crate::components::tabs::tabs_17::Tabs17;
@@ -1489,6 +1490,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "tabs",
         category_name: "Tabs",
+        name: "tabs-12",
+        title: "Scrolling underline tabs",
+        width: PreviewWidth::Wide,
+        demo: tabs_12,
+    },
+    ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
         name: "tabs-13",
         title: "Stacked underline tabs",
         width: PreviewWidth::Wide,
@@ -2643,6 +2652,12 @@ fn tabs_10() -> Element {
 fn tabs_11() -> Element {
     rsx! {
         Tabs11 {}
+    }
+}
+
+fn tabs_12() -> Element {
+    rsx! {
+        Tabs12 {}
     }
 }
 
