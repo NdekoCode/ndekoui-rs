@@ -120,6 +120,7 @@ use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
 use crate::components::input::input_04::Input04;
 use crate::components::input::input_05::Input05;
+use crate::components::input::input_06::Input06;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
@@ -1083,6 +1084,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: input_05,
     },
     ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-06",
+        title: "Input with error",
+        width: PreviewWidth::Compact,
+        demo: input_06,
+    },
+    ComponentPage {
         category: "navbar",
         category_name: "Navbar",
         name: "navbar-19",
@@ -1950,6 +1959,10 @@ fn input_04() -> AnyView {
 
 fn input_05() -> AnyView {
     view! { <Input05 /> }.into_any()
+}
+
+fn input_06() -> AnyView {
+    view! { <Input06 /> }.into_any()
 }
 
 fn navbar_19() -> AnyView {

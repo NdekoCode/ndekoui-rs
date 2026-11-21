@@ -120,6 +120,7 @@ use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
 use crate::components::input::input_04::Input04;
 use crate::components::input::input_05::Input05;
+use crate::components::input::input_06::Input06;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
@@ -1081,6 +1082,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Input with brand focus",
         width: PreviewWidth::Compact,
         demo: input_05,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-06",
+        title: "Input with error",
+        width: PreviewWidth::Compact,
+        demo: input_06,
     },
     ComponentPage {
         category: "navbar",
@@ -2175,6 +2184,12 @@ fn input_04() -> Element {
 fn input_05() -> Element {
     rsx! {
         Input05 {}
+    }
+}
+
+fn input_06() -> Element {
+    rsx! {
+        Input06 {}
     }
 }
 
