@@ -103,7 +103,20 @@ use crate::components::button::button_56::Button56;
 use crate::components::button::button_57::Button57;
 use crate::components::button::button_62::Button62;
 use crate::components::navbar::navbar_19::Navbar19;
+use crate::components::stepper::stepper_01::Stepper01;
+use crate::components::stepper::stepper_02::Stepper02;
+use crate::components::stepper::stepper_03::Stepper03;
+use crate::components::stepper::stepper_06::Stepper06;
+use crate::components::stepper::stepper_07::Stepper07;
+use crate::components::stepper::stepper_10::Stepper10;
+use crate::components::stepper::stepper_11::Stepper11;
+use crate::components::stepper::stepper_12::Stepper12;
+use crate::components::stepper::stepper_13::Stepper13;
+use crate::components::stepper::stepper_14::Stepper14;
+use crate::components::stepper::stepper_16::Stepper16;
+use crate::components::stepper::stepper_17::Stepper17;
 use crate::components::table::table_01::Table01;
+use crate::components::table::table_02::Table02;
 use crate::components::table::table_03::Table03;
 use crate::components::table::table_04::Table04;
 use crate::components::table::table_05::Table05;
@@ -887,12 +900,116 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: navbar_19,
     },
     ComponentPage {
+        category: "stepper",
+        category_name: "Stepper",
+        name: "stepper-01",
+        title: "Numbered stepper",
+        width: PreviewWidth::Full,
+        demo: stepper_01,
+    },
+    ComponentPage {
+        category: "stepper",
+        category_name: "Stepper",
+        name: "stepper-02",
+        title: "Stepper with checks",
+        width: PreviewWidth::Full,
+        demo: stepper_02,
+    },
+    ComponentPage {
+        category: "stepper",
+        category_name: "Stepper",
+        name: "stepper-03",
+        title: "Compact stepper",
+        width: PreviewWidth::Full,
+        demo: stepper_03,
+    },
+    ComponentPage {
+        category: "stepper",
+        category_name: "Stepper",
+        name: "stepper-06",
+        title: "Mixed stepper",
+        width: PreviewWidth::Full,
+        demo: stepper_06,
+    },
+    ComponentPage {
+        category: "stepper",
+        category_name: "Stepper",
+        name: "stepper-07",
+        title: "Labelled bars",
+        width: PreviewWidth::Full,
+        demo: stepper_07,
+    },
+    ComponentPage {
+        category: "stepper",
+        category_name: "Stepper",
+        name: "stepper-10",
+        title: "Stepper with descriptions",
+        width: PreviewWidth::Full,
+        demo: stepper_10,
+    },
+    ComponentPage {
+        category: "stepper",
+        category_name: "Stepper",
+        name: "stepper-11",
+        title: "Inline titles",
+        width: PreviewWidth::Full,
+        demo: stepper_11,
+    },
+    ComponentPage {
+        category: "stepper",
+        category_name: "Stepper",
+        name: "stepper-12",
+        title: "Inline titles and descriptions",
+        width: PreviewWidth::Full,
+        demo: stepper_12,
+    },
+    ComponentPage {
+        category: "stepper",
+        category_name: "Stepper",
+        name: "stepper-13",
+        title: "Titles before steps",
+        width: PreviewWidth::Full,
+        demo: stepper_13,
+    },
+    ComponentPage {
+        category: "stepper",
+        category_name: "Stepper",
+        name: "stepper-14",
+        title: "Vertical stepper",
+        width: PreviewWidth::Wide,
+        demo: stepper_14,
+    },
+    ComponentPage {
+        category: "stepper",
+        category_name: "Stepper",
+        name: "stepper-16",
+        title: "Vertical stepper with titles",
+        width: PreviewWidth::Wide,
+        demo: stepper_16,
+    },
+    ComponentPage {
+        category: "stepper",
+        category_name: "Stepper",
+        name: "stepper-17",
+        title: "Vertical stepper with descriptions",
+        width: PreviewWidth::Wide,
+        demo: stepper_17,
+    },
+    ComponentPage {
         category: "table",
         category_name: "Table",
         name: "table-01",
         title: "Basic table",
         width: PreviewWidth::Full,
         demo: table_01,
+    },
+    ComponentPage {
+        category: "table",
+        category_name: "Table",
+        name: "table-02",
+        title: "Table with avatars",
+        width: PreviewWidth::Full,
+        demo: table_02,
     },
     ComponentPage {
         category: "table",
@@ -1536,9 +1653,87 @@ fn navbar_19() -> Element {
     }
 }
 
+fn stepper_01() -> Element {
+    rsx! {
+        Stepper01 {}
+    }
+}
+
+fn stepper_02() -> Element {
+    rsx! {
+        Stepper02 {}
+    }
+}
+
+fn stepper_03() -> Element {
+    rsx! {
+        Stepper03 {}
+    }
+}
+
+fn stepper_06() -> Element {
+    rsx! {
+        Stepper06 {}
+    }
+}
+
+fn stepper_07() -> Element {
+    rsx! {
+        Stepper07 {}
+    }
+}
+
+fn stepper_10() -> Element {
+    rsx! {
+        Stepper10 {}
+    }
+}
+
+fn stepper_11() -> Element {
+    rsx! {
+        Stepper11 {}
+    }
+}
+
+fn stepper_12() -> Element {
+    rsx! {
+        Stepper12 {}
+    }
+}
+
+fn stepper_13() -> Element {
+    rsx! {
+        Stepper13 {}
+    }
+}
+
+fn stepper_14() -> Element {
+    rsx! {
+        Stepper14 {}
+    }
+}
+
+fn stepper_16() -> Element {
+    rsx! {
+        Stepper16 {}
+    }
+}
+
+fn stepper_17() -> Element {
+    rsx! {
+        Stepper17 {}
+    }
+}
+
 fn table_01() -> Element {
     rsx! {
         Table01 {}
+    }
+}
+
+fn table_02() -> Element {
+    rsx! {
+        Table02 {}
     }
 }
 

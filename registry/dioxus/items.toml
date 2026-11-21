@@ -520,3 +520,42 @@ crates = ["ndekoui-dioxus"]
 
 [checkbox]
 crates = ["ndekoui-dioxus"]
+
+[table-02]
+crates = ["ndekoui-dioxus"]
+
+[stepper-01]
+crates = []
+
+[stepper-02]
+crates = []
+
+[stepper-03]
+crates = []
+
+[stepper-06]
+crates = ["ndekoui-dioxus"]
+
+[stepper-07]
+crates = ["ndekoui-dioxus"]
+
+[stepper-10]
+crates = ["ndekoui-dioxus"]
+
+[stepper-11]
+crates = ["ndekoui-dioxus"]
+
+[stepper-12]
+crates = ["ndekoui-dioxus"]
+
+[stepper-13]
+crates = ["ndekoui-dioxus"]
+
+[stepper-14]
+crates = []
+
+[stepper-16]
+crates = ["ndekoui-dioxus"]
+
+[stepper-17]
+crates = ["ndekoui-dioxus"]
