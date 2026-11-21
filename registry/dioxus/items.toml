@@ -439,3 +439,6 @@ crates = ["ndekoui-dioxus"]
 
 [table]
 crates = ["ndekoui-dioxus"]
+
+[calendar]
+crates = ["ndekoui-dioxus"]

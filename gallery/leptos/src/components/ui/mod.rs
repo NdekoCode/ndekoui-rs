@@ -9,6 +9,8 @@ pub mod avatar;
 pub mod badge;
 #[path = "../../../../../registry/leptos/ui/button.rs"]
 pub mod button;
+#[path = "../../../../../registry/leptos/ui/calendar.rs"]
+pub mod calendar;
 #[path = "../../../../../registry/leptos/ui/card.rs"]
 pub mod card;
 #[path = "../../../../../registry/leptos/ui/chat_container.rs"]

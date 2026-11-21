@@ -6,6 +6,7 @@
 
 mod actions_demos;
 mod avatar_demo;
+mod calendar_demo;
 mod chat_motion_demo;
 mod chat_prompt_suggestion_demo;
 mod chat_response_stream_demo;
@@ -202,7 +203,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "calendar",
                 width: PreviewWidth::Full,
-                demo: not_ported,
+                demo: calendar_demo::render,
             },
             KitUnit {
                 name: "calendar-rac",
