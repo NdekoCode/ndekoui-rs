@@ -505,6 +505,34 @@
       ]
     },
     {
+      "name": "label",
+      "type": "registry:ui",
+      "title": "Label",
+      "description": "The label of a control.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/label.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/label.rs",
+          "sha256": "8371e71e5d31e31b1d886b320ed7da14a4df6dec1b5e9b7f78d6930f3d73dfd8"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
@@ -753,6 +781,35 @@
           "type": "registry:ui",
           "target": "src/components/ui/company_mark.rs",
           "sha256": "e52b4f42604424921642730613cc0214ea4c425f808927d022b46286f22f2bca"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A checkbox whose mark scales in.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/checkbox.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/checkbox.rs",
+          "sha256": "66a5506d5d88c98e6c01a79060ed587803aaf104c6a23e488583a6f0d87ad70e"
         }
       ],
       "categories": [

@@ -1,0 +1,30 @@
+{
+  "name": "label",
+  "type": "registry:ui",
+  "title": "Label",
+  "description": "The label of a control.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/ui/label.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/label.rs",
+      "sha256": "8371e71e5d31e31b1d886b320ed7da14a4df6dec1b5e9b7f78d6930f3d73dfd8",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\n\n/// The classes of a label, which the field's label shares.\npub const LABEL_RECIPE: &str = \"flex select-none items-center gap-2 text-[13px] font-medium leading-none text-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-data-disabled:cursor-not-allowed peer-data-disabled:opacity-50 group-data-disabled:pointer-events-none group-data-disabled:opacity-50\";\n\n/// A `<label>` for a control: around a checkbox or a switch, or pointing at\n/// one through `attr:r#for`. It fades with a disabled control drawn just\n/// before it, or inside a disabled field. Its other attributes reach the\n/// `<label>` through `attr:`.\n#[component]\npub fn Label(\n    #[prop(into, optional)] class: MaybeProp<String>,\n    #[prop(optional)] children: Option<Children>,\n) -> impl IntoView {\n    let classes = Signal::derive(move || {\n        let caller_class = class.get();\n        let caller_classes = caller_class.unwrap_or_default();\n        cn(&[LABEL_RECIPE, &caller_classes])\n    });\n\n    view! {\n        <label data-slot=\"label\" class=classes>\n            {children.map(|children| children())}\n        </label>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

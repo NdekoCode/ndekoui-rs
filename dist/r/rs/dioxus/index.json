@@ -505,6 +505,34 @@
       ]
     },
     {
+      "name": "label",
+      "type": "registry:ui",
+      "title": "Label",
+      "description": "The label of a control.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/label.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/label.rs",
+          "sha256": "38bc57cce2cd47a68fbd4005bfa0b47800951c738c338e426765b26379ee3bcd"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
@@ -753,6 +781,35 @@
           "type": "registry:ui",
           "target": "src/components/ui/company_mark.rs",
           "sha256": "4e73d10b454927bbb03e70eb51b22b485aa9668c9b360a12bfc42b7d02b88a81"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A checkbox whose mark scales in.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/checkbox.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/checkbox.rs",
+          "sha256": "f47ad2b2968b99fd7e44ac8e67fd6146e4937cf61d63fa74cbbd1ffc5d8db1f1"
         }
       ],
       "categories": [
