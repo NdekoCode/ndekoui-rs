@@ -560,3 +560,6 @@ crates = ["ndekoui-leptos"]
 
 [stepper-17]
 crates = ["ndekoui-leptos"]
+
+[checkbox-01]
+crates = ["ndekoui-leptos"]
