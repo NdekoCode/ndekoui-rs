@@ -38,3 +38,10 @@ web-sys = "0.3"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+
+# The Leptos gallery compiles every ported item, so its debug wasm carried
+# about 100 MB of function names, and headless Chromium closes itself when
+# it loads that. Its build keeps no symbols; panics still give their file
+# and line through the panic hook.
+[profile.dev.package.gallery-leptos]
+strip = "symbols"
