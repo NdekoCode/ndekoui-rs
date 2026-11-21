@@ -6,3 +6,5 @@
 pub mod stepper_01;
 #[path = "../../../../../registry/dioxus/components/stepper/stepper_02.rs"]
 pub mod stepper_02;
+#[path = "../../../../../registry/dioxus/components/stepper/stepper_03.rs"]
+pub mod stepper_03;
