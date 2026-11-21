@@ -10,6 +10,7 @@ pub mod clipboard;
 pub mod composite;
 pub mod date;
 pub mod day_picker;
+pub mod dismiss;
 pub mod hover_intent;
 pub mod icons;
 mod id;
