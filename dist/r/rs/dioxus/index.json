@@ -267,6 +267,33 @@
       ]
     },
     {
+      "name": "agent-run",
+      "type": "registry:lib",
+      "title": "Agent run",
+      "description": "The shape of an agent run every AI view reads (agents, plan, tool calls, approvals, usage), a tiny store to feed it events from any backend, and the formats for time, tokens and cost.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/lib/agent_run.rs",
+          "type": "registry:lib",
+          "target": "src/components/lib/agent_run.rs",
+          "sha256": "ba4dfc886c8c565c4aa2417341d4417ef7fc428ea6ca3a1e4bd573408bd95bfb"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
       "name": "seeded",
       "type": "registry:lib",
       "title": "Seeded",
@@ -821,6 +848,34 @@
       ]
     },
     {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "Scroll Area",
+      "description": "Thin scrollbars that show while you scroll.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/scroll_area.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/scroll_area.rs",
+          "sha256": "fbbe7f443e096d5772d1d539f76119e828bf3faeb85510867691afd58c8b55aa"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "tree",
       "type": "registry:ui",
       "title": "Tree",
@@ -1153,6 +1208,33 @@
       ],
       "categories": [
         "motion"
+      ]
+    },
+    {
+      "name": "use-agent-run",
+      "type": "registry:hook",
+      "title": "Use agent run",
+      "description": "The use-agent-run hook used by ndekoui components.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/agent-run.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/hooks/use_agent_run.rs",
+          "type": "registry:hook",
+          "target": "src/components/hooks/use_agent_run.rs",
+          "sha256": "a3af287efa324fbf426fdcaed739df61af120750893569d7f16ee1ae7fbcd79f"
+        }
+      ],
+      "categories": [
+        "hooks"
       ]
     },
     {

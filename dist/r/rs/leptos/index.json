@@ -267,6 +267,33 @@
       ]
     },
     {
+      "name": "agent-run",
+      "type": "registry:lib",
+      "title": "Agent run",
+      "description": "The shape of an agent run every AI view reads (agents, plan, tool calls, approvals, usage), a tiny store to feed it events from any backend, and the formats for time, tokens and cost.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/lib/agent_run.rs",
+          "type": "registry:lib",
+          "target": "src/components/lib/agent_run.rs",
+          "sha256": "c98bbbf0df15e0e67973073c3e88a8c867a5b4c89d69d7421eaecbaac66cb3b5"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
       "name": "seeded",
       "type": "registry:lib",
       "title": "Seeded",
@@ -821,6 +848,34 @@
       ]
     },
     {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "Scroll Area",
+      "description": "Thin scrollbars that show while you scroll.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/scroll_area.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/scroll_area.rs",
+          "sha256": "ca93786cb601bce9c06ddf2157e9fdccdf08f2abe260d8468d77f0a5f12fe0ee"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "tree",
       "type": "registry:ui",
       "title": "Tree",
@@ -1147,6 +1202,33 @@
       ],
       "categories": [
         "motion"
+      ]
+    },
+    {
+      "name": "use-agent-run",
+      "type": "registry:hook",
+      "title": "Use agent run",
+      "description": "The use-agent-run hook used by ndekoui components.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/agent-run.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/hooks/use_agent_run.rs",
+          "type": "registry:hook",
+          "target": "src/components/hooks/use_agent_run.rs",
+          "sha256": "8ca8c4d0d51876525534a3346738cb8e241a725fbe238ba48c8e1f4dcf765c89"
+        }
+      ],
+      "categories": [
+        "hooks"
       ]
     },
     {

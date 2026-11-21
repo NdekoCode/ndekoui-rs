@@ -1,0 +1,29 @@
+{
+  "name": "agent-run",
+  "type": "registry:lib",
+  "title": "Agent run",
+  "description": "The shape of an agent run every AI view reads (agents, plan, tool calls, approvals, usage), a tiny store to feed it events from any backend, and the formats for time, tokens and cost.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/lib/agent_run.rs",
+      "type": "registry:lib",
+      "target": "src/components/lib/agent_run.rs",
+      "sha256": "ba4dfc886c8c565c4aa2417341d4417ef7fc428ea6ca3a1e4bd573408bd95bfb",
+      "content": "//! The agent run every AI view draws: its agents, plan, tool calls,\n//! approvals and usage, the events a backend streams, the store that\n//! applies them, and the formats of durations, token counts and costs. The\n//! model ships in `ndekoui-dioxus`.\n//!\n//! ```ignore\n//! use crate::components::lib::agent_run::{RunEvent, RunSnapshot, create_run_store};\n//!\n//! let store = create_run_store(RunSnapshot::default());\n//! store.dispatch(RunEvent::RunStarted { title: None });\n//! ```\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_dioxus::agent_run::*;\n"
+    }
+  ],
+  "categories": [
+    "foundations"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "name": "scroll-area",
+  "type": "registry:ui",
+  "title": "Scroll Area",
+  "description": "Thin scrollbars that show while you scroll.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/ui/scroll_area.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/scroll_area.rs",
+      "sha256": "ca93786cb601bce9c06ddf2157e9fdccdf08f2abe260d8468d77f0a5f12fe0ee",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::Orientation;\nuse ndekoui_leptos::cn;\npub use ndekoui_leptos::scroll_area::EdgeThresholds;\nuse ndekoui_leptos::scroll_area::{\n    DisableScrollbarStyle, ScrollAreaCorner, ScrollAreaRoot, ScrollAreaScrollbar, ScrollAreaThumb,\n    ScrollAreaViewport,\n};\n\nconst SCROLL_AREA_CLASS: &str = \"relative min-h-0 overflow-hidden\";\n\nconst VIEWPORT_CLASS: &str = \"focus-visible:ring-ring/25 size-full overscroll-contain rounded-[inherit] outline-none focus-visible:ring-[3px]\";\n\nconst SCROLLBAR_CLASS: &str = \"flex touch-none p-0.5 opacity-0 transition-opacity duration-150 select-none data-hovering:opacity-100 data-scrolling:opacity-100\";\n\nconst SCROLLBAR_ORIENTATION_CLASS: &str = \"data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:flex-col data-[orientation=vertical]:w-2.5\";\n\nconst THUMB_CLASS: &str =\n    \"bg-foreground/20 hover:bg-foreground/30 relative flex-1 rounded-full transition-colors\";\n\n/// An area that scrolls its content with thin scrollbars of its own, which\n/// show while the pointer is over it or it scrolls.\n#[component]\npub fn ScrollArea(\n    #[prop(into, optional)] class: MaybeProp<String>,\n    #[prop(into, optional)] style: MaybeProp<String>,\n    /// How far content must hide past an edge to count as overflowing it.\n    #[prop(into, optional)]\n    overflow_edge_threshold: MaybeProp<EdgeThresholds>,\n    children: Children,\n) -> impl IntoView {\n    let classes = Signal::derive(move || {\n        let caller_class = class.get();\n        let caller_classes = caller_class.unwrap_or_default();\n        cn(&[SCROLL_AREA_CLASS, &caller_classes])\n    });\n\n    view! {\n        <DisableScrollbarStyle />\n        <ScrollAreaRoot\n            class=classes\n            style=style\n            overflow_edge_threshold=overflow_edge_threshold\n            attr:data-slot=\"scroll-area\"\n        >\n            <ScrollAreaViewport class=VIEWPORT_CLASS attr:data-slot=\"scroll-area-viewport\">\n                {children()}\n            </ScrollAreaViewport>\n            <ScrollBar orientation=Orientation::Vertical />\n            <ScrollBar orientation=Orientation::Horizontal />\n            <ScrollAreaCorner />\n        </ScrollAreaRoot>\n    }\n}\n\n/// A scrollbar of the `ScrollArea` around it, with its thumb.\n#[component]\npub fn ScrollBar(\n    #[prop(default = Orientation::Vertical)] orientation: Orientation,\n    #[prop(into, optional)] class: MaybeProp<String>,\n) -> impl IntoView {\n    let classes = Signal::derive(move || {\n        let caller_class = class.get();\n        let caller_classes = caller_class.unwrap_or_default();\n        cn(&[\n            SCROLLBAR_CLASS,\n            SCROLLBAR_ORIENTATION_CLASS,\n            &caller_classes,\n        ])\n    });\n\n    view! {\n        <ScrollAreaScrollbar\n            orientation=orientation\n            class=classes\n            attr:data-slot=\"scroll-area-scrollbar\"\n        >\n            <ScrollAreaThumb class=THUMB_CLASS />\n        </ScrollAreaScrollbar>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}
