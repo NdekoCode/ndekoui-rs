@@ -134,6 +134,7 @@ use crate::components::input::input_25::Input25;
 use crate::components::input::input_26::Input26;
 use crate::components::input::input_30::Input30;
 use crate::components::input::input_31::Input31;
+use crate::components::input::input_32::Input32;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
@@ -1209,6 +1210,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: input_31,
     },
     ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-32",
+        title: "Floating label",
+        width: PreviewWidth::Compact,
+        demo: input_32,
+    },
+    ComponentPage {
         category: "navbar",
         category_name: "Navbar",
         name: "navbar-19",
@@ -2132,6 +2141,10 @@ fn input_30() -> AnyView {
 
 fn input_31() -> AnyView {
     view! { <Input31 /> }.into_any()
+}
+
+fn input_32() -> AnyView {
+    view! { <Input32 /> }.into_any()
 }
 
 fn navbar_19() -> AnyView {
