@@ -16,3 +16,5 @@ pub mod stepper_07;
 pub mod stepper_10;
 #[path = "../../../../../registry/leptos/components/stepper/stepper_11.rs"]
 pub mod stepper_11;
+#[path = "../../../../../registry/leptos/components/stepper/stepper_12.rs"]
+pub mod stepper_12;
