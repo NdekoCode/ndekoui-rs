@@ -24,43 +24,61 @@ const CRATES_KEY: &str = "crates";
 const FILES_KEY: &str = "files";
 /// The places of the kinds of files the items have so far. The other kinds
 /// get theirs with their first items.
-static PLACES: [Place; 5] = [
+static PLACES: [Place; 7] = [
     Place {
         file_type: "registry:ui",
         upstream_folder: "registry/ndeko/ui/",
         folder: "ui",
         target_folder: "src/components/ui",
-        by_category: false,
+        nesting: Nesting::Flat,
     },
     Place {
         file_type: "registry:lib",
         upstream_folder: "registry/ndeko/lib/",
         folder: "lib",
         target_folder: "src/components/lib",
-        by_category: false,
+        nesting: Nesting::Flat,
     },
     Place {
         file_type: "registry:hook",
         upstream_folder: "registry/ndeko/hooks/",
         folder: "hooks",
         target_folder: "src/components/hooks",
-        by_category: false,
+        nesting: Nesting::Flat,
     },
     Place {
         file_type: "registry:component",
         upstream_folder: "components/core/",
         folder: "core",
         target_folder: "src/components/core",
-        by_category: false,
+        nesting: Nesting::Flat,
     },
     Place {
         file_type: "registry:component",
         upstream_folder: "registry/ndeko/components/",
         folder: "components",
         target_folder: "src/components",
-        by_category: true,
+        nesting: Nesting::Category,
+    },
+    Place {
+        file_type: "registry:component",
+        upstream_folder: "registry/ndeko/blocks/",
+        folder: "blocks",
+        target_folder: "src/components/blocks",
+        nesting: Nesting::ItemFolder,
+    },
+    Place {
+        file_type: "registry:component",
+        upstream_folder: "registry/ndeko/templates/",
+        folder: "templates",
+        target_folder: "src/components/templates",
+        nesting: Nesting::ItemFolder,
     },
 ];
+/// The file that draws an item kept in a folder of its own, which is the
+/// folder's module: `index.tsx` is `mod.rs`.
+const INDEX_STEM: &str = "index";
+const FOLDER_MODULE: &str = "mod";
 const GAP: &str = "gap";
 const STATES: [&str; 3] = ["todo", "done", GAP];
 
@@ -86,9 +104,29 @@ struct Place {
     upstream_folder: &'static str,
     folder: &'static str,
     target_folder: &'static str,
-    /// True when ndekoui keeps each file in a folder of its category, which
-    /// the file keeps here and in a project: `button/button-01.tsx`.
-    by_category: bool,
+    nesting: Nesting,
+}
+
+/// How ndekoui nests the files of a place.
+#[derive(Clone, Copy)]
+enum Nesting {
+    /// Each file at the place's root: `alert-dialog.tsx`.
+    Flat,
+    /// Each file in a folder of its category, which it keeps here and in a
+    /// project: `button/button-01.tsx`.
+    Category,
+    /// Each item in a folder of its own, inside its category's folder:
+    /// `features/features-02/index.tsx`. Here the file keeps both folders;
+    /// in a project it keeps the item's folder only, as ndekoui installs
+    /// it.
+    ItemFolder,
+}
+
+/// The module path of a file, from its place here and in a project:
+/// `features/features_02/mod` and `features_02/mod`.
+struct ModulePaths {
+    registry: String,
+    project: String,
 }
 
 /// An entry of a flavour's `items.toml`.
@@ -398,10 +436,13 @@ fn files(
 /// is `registry/<flavour>/hooks/use_timeouts.rs`, installed at
 /// `src/components/hooks/use_timeouts.rs`, `components/core/word-roll.tsx` is
 /// `registry/<flavour>/core/word_roll.rs`, installed at
-/// `src/components/core/word_roll.rs`, and
+/// `src/components/core/word_roll.rs`,
 /// `registry/ndeko/components/button/button-01.tsx` is
 /// `registry/<flavour>/components/button/button_01.rs`, installed at
-/// `src/components/button/button_01.rs`.
+/// `src/components/button/button_01.rs`, and
+/// `registry/ndeko/blocks/features/features-02/index.tsx` is
+/// `registry/<flavour>/blocks/features/features_02/mod.rs`, installed at
+/// `src/components/blocks/features_02/mod.rs`, beside its `data.rs`.
 fn mirrored_file(
     workspace: &Path,
     flavour: Flavour,
@@ -416,12 +457,14 @@ fn mirrored_file(
         .get("type")
         .and_then(Value::as_str)
         .ok_or_else(|| format!("{upstream_path} has no type in ndekoui's registry.json"))?;
-    let (place, module) = place_of(upstream_path, file_type)?;
+    let (place, modules) = place_of(upstream_path, file_type)?;
     let flavour_name = flavour.name();
     let folder = place.folder;
     let target_folder = place.target_folder;
-    let path = format!("registry/{flavour_name}/{folder}/{module}.rs");
-    let target = format!("{target_folder}/{module}.rs");
+    let registry_module = &modules.registry;
+    let project_module = &modules.project;
+    let path = format!("registry/{flavour_name}/{folder}/{registry_module}.rs");
+    let target = format!("{target_folder}/{project_module}.rs");
     let full_path = workspace.join(&path);
     let bytes = fs::read(&full_path).map_err(|error| format!("`{owner}` needs {path}: {error}"))?;
     let sha256 = sha256_hex(&bytes);
@@ -437,15 +480,15 @@ fn mirrored_file(
 }
 
 /// The place of one of ndekoui's files, by its kind and its folder, and its
-/// module name: its file name in snake_case, after its category's in a
-/// place kept by category.
-fn place_of(upstream_path: &str, file_type: &str) -> Result<(&'static Place, String), String> {
+/// module paths: its file name in snake_case, after the folders its place
+/// keeps.
+fn place_of(upstream_path: &str, file_type: &str) -> Result<(&'static Place, ModulePaths), String> {
     let place = PLACES
         .iter()
         .find(|place| holds(place, upstream_path, file_type));
     let file_name = place.and_then(|place| upstream_path.strip_prefix(place.upstream_folder));
     let placed_file = place.zip(file_name);
-    let module = placed_file.and_then(|(place, file_name)| module_path(place, file_name));
+    let module = placed_file.and_then(|(place, file_name)| module_paths(place, file_name));
     match (place, module) {
         (Some(place), Some(module)) => Ok((place, module)),
         _ => {
@@ -478,19 +521,57 @@ fn placed_kinds() -> String {
     kinds.join(" and ")
 }
 
-/// The module of a file under its place: `alert_dialog` for
-/// `alert-dialog.tsx`, or `button/button_01` for `button/button-01.tsx` in
-/// a place kept by category.
-fn module_path(place: &Place, file_name: &str) -> Option<String> {
-    if !place.by_category {
-        let stem = script_stem(file_name)?;
-        return module_name(stem);
+/// The module paths of a file under its place: `alert_dialog` for
+/// `alert-dialog.tsx`, `button/button_01` for `button/button-01.tsx` in a
+/// place kept by category, and `features/features_02/mod` here but
+/// `features_02/mod` in a project for `features/features-02/index.tsx` in
+/// a place kept by item folder.
+fn module_paths(place: &Place, file_name: &str) -> Option<ModulePaths> {
+    match place.nesting {
+        Nesting::Flat => {
+            let stem = script_stem(file_name)?;
+            let module = module_name(stem)?;
+            Some(same_paths(module))
+        }
+        Nesting::Category => {
+            let (category, file_name) = file_name.split_once('/')?;
+            let category_module = module_name(category)?;
+            let stem = script_stem(file_name)?;
+            let file_module = module_name(stem)?;
+            let module = format!("{category_module}/{file_module}");
+            Some(same_paths(module))
+        }
+        Nesting::ItemFolder => {
+            let (category, in_category) = file_name.split_once('/')?;
+            let (folder, file_name) = in_category.split_once('/')?;
+            let category_module = module_name(category)?;
+            let folder_module = module_name(folder)?;
+            let stem = script_stem(file_name)?;
+            let file_module = item_file_module(stem)?;
+            let project = format!("{folder_module}/{file_module}");
+            let registry = format!("{category_module}/{project}");
+            Some(ModulePaths { registry, project })
+        }
     }
-    let (category, file_name) = file_name.split_once('/')?;
-    let category_module = module_name(category)?;
-    let stem = script_stem(file_name)?;
-    let file_module = module_name(stem)?;
-    Some(format!("{category_module}/{file_module}"))
+}
+
+/// The same module path here and in a project.
+fn same_paths(module: String) -> ModulePaths {
+    let project = module.clone();
+    ModulePaths {
+        registry: module,
+        project,
+    }
+}
+
+/// The module of a file in an item's folder: `mod` for its `index`, which
+/// is the folder's own module, else its name in snake_case.
+fn item_file_module(stem: &str) -> Option<String> {
+    let is_index = stem == INDEX_STEM;
+    if is_index {
+        return Some(FOLDER_MODULE.to_string());
+    }
+    module_name(stem)
 }
 
 /// `button` for `button.tsx` or `button.ts`.
