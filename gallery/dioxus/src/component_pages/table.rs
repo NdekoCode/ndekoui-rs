@@ -136,6 +136,19 @@ use crate::components::table::table_05::Table05;
 use crate::components::table::table_06::Table06;
 use crate::components::table::table_09::Table09;
 use crate::components::table::table_10::Table10;
+use crate::components::tabs::tabs_01::Tabs01;
+use crate::components::tabs::tabs_02::Tabs02;
+use crate::components::tabs::tabs_03::Tabs03;
+use crate::components::tabs::tabs_04::Tabs04;
+use crate::components::tabs::tabs_05::Tabs05;
+use crate::components::tabs::tabs_06::Tabs06;
+use crate::components::tabs::tabs_07::Tabs07;
+use crate::components::tabs::tabs_13::Tabs13;
+use crate::components::tabs::tabs_14::Tabs14;
+use crate::components::tabs::tabs_17::Tabs17;
+use crate::components::tabs::tabs_18::Tabs18;
+use crate::components::tabs::tabs_19::Tabs19;
+use crate::components::tabs::tabs_20::Tabs20;
 use crate::components::textarea::textarea_01::Textarea01;
 use crate::components::textarea::textarea_02::Textarea02;
 use crate::components::textarea::textarea_03::Textarea03;
@@ -1193,6 +1206,110 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: table_10,
     },
     ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-01",
+        title: "Segmented tabs",
+        width: PreviewWidth::Wide,
+        demo: tabs_01,
+    },
+    ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-02",
+        title: "Ghost tabs",
+        width: PreviewWidth::Wide,
+        demo: tabs_02,
+    },
+    ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-03",
+        title: "Pill tabs",
+        width: PreviewWidth::Wide,
+        demo: tabs_03,
+    },
+    ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-04",
+        title: "Underline tabs",
+        width: PreviewWidth::Wide,
+        demo: tabs_04,
+    },
+    ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-05",
+        title: "Underline tabs with hover",
+        width: PreviewWidth::Wide,
+        demo: tabs_05,
+    },
+    ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-06",
+        title: "Grouped tabs",
+        width: PreviewWidth::Wide,
+        demo: tabs_06,
+    },
+    ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-07",
+        title: "Folder tabs",
+        width: PreviewWidth::Wide,
+        demo: tabs_07,
+    },
+    ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-13",
+        title: "Stacked underline tabs",
+        width: PreviewWidth::Wide,
+        demo: tabs_13,
+    },
+    ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-14",
+        title: "Tabs with counts",
+        width: PreviewWidth::Wide,
+        demo: tabs_14,
+    },
+    ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-17",
+        title: "Vertical segmented tabs",
+        width: PreviewWidth::Wide,
+        demo: tabs_17,
+    },
+    ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-18",
+        title: "Vertical underline tabs",
+        width: PreviewWidth::Wide,
+        demo: tabs_18,
+    },
+    ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-19",
+        title: "Vertical tabs with icons",
+        width: PreviewWidth::Wide,
+        demo: tabs_19,
+    },
+    ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-20",
+        title: "Vertical ghost tabs",
+        width: PreviewWidth::Wide,
+        demo: tabs_20,
+    },
+    ComponentPage {
         category: "textarea",
         category_name: "Textarea",
         name: "textarea-01",
@@ -2109,6 +2226,84 @@ fn table_09() -> Element {
 fn table_10() -> Element {
     rsx! {
         Table10 {}
+    }
+}
+
+fn tabs_01() -> Element {
+    rsx! {
+        Tabs01 {}
+    }
+}
+
+fn tabs_02() -> Element {
+    rsx! {
+        Tabs02 {}
+    }
+}
+
+fn tabs_03() -> Element {
+    rsx! {
+        Tabs03 {}
+    }
+}
+
+fn tabs_04() -> Element {
+    rsx! {
+        Tabs04 {}
+    }
+}
+
+fn tabs_05() -> Element {
+    rsx! {
+        Tabs05 {}
+    }
+}
+
+fn tabs_06() -> Element {
+    rsx! {
+        Tabs06 {}
+    }
+}
+
+fn tabs_07() -> Element {
+    rsx! {
+        Tabs07 {}
+    }
+}
+
+fn tabs_13() -> Element {
+    rsx! {
+        Tabs13 {}
+    }
+}
+
+fn tabs_14() -> Element {
+    rsx! {
+        Tabs14 {}
+    }
+}
+
+fn tabs_17() -> Element {
+    rsx! {
+        Tabs17 {}
+    }
+}
+
+fn tabs_18() -> Element {
+    rsx! {
+        Tabs18 {}
+    }
+}
+
+fn tabs_19() -> Element {
+    rsx! {
+        Tabs19 {}
+    }
+}
+
+fn tabs_20() -> Element {
+    rsx! {
+        Tabs20 {}
     }
 }
 

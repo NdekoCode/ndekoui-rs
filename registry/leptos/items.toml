@@ -650,3 +650,42 @@ crates = ["ndekoui-leptos"]
 
 [field]
 crates = ["ndekoui-leptos"]
+
+[tabs-01]
+crates = []
+
+[tabs-02]
+crates = ["ndekoui-leptos"]
+
+[tabs-03]
+crates = ["ndekoui-leptos"]
+
+[tabs-04]
+crates = []
+
+[tabs-05]
+crates = ["ndekoui-leptos"]
+
+[tabs-06]
+crates = ["ndekoui-leptos"]
+
+[tabs-07]
+crates = ["ndekoui-leptos"]
+
+[tabs-13]
+crates = ["ndekoui-leptos"]
+
+[tabs-14]
+crates = ["ndekoui-leptos"]
+
+[tabs-17]
+crates = ["ndekoui-leptos"]
+
+[tabs-18]
+crates = ["ndekoui-leptos"]
+
+[tabs-19]
+crates = ["ndekoui-leptos"]
+
+[tabs-20]
+crates = ["ndekoui-leptos"]

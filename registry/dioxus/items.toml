@@ -649,3 +649,42 @@ crates = ["ndekoui-dioxus"]
 
 [field]
 crates = ["ndekoui-dioxus"]
+
+[tabs-01]
+crates = []
+
+[tabs-02]
+crates = ["ndekoui-dioxus"]
+
+[tabs-03]
+crates = ["ndekoui-dioxus"]
+
+[tabs-04]
+crates = []
+
+[tabs-05]
+crates = ["ndekoui-dioxus"]
+
+[tabs-06]
+crates = ["ndekoui-dioxus"]
+
+[tabs-07]
+crates = ["ndekoui-dioxus"]
+
+[tabs-13]
+crates = ["ndekoui-dioxus"]
+
+[tabs-14]
+crates = ["ndekoui-dioxus"]
+
+[tabs-17]
+crates = ["ndekoui-dioxus"]
+
+[tabs-18]
+crates = ["ndekoui-dioxus"]
+
+[tabs-19]
+crates = ["ndekoui-dioxus"]
+
+[tabs-20]
+crates = ["ndekoui-dioxus"]

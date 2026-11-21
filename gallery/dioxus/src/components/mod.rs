@@ -14,5 +14,6 @@ pub mod lib;
 pub mod navbar;
 pub mod stepper;
 pub mod table;
+pub mod tabs;
 pub mod textarea;
 pub mod ui;
