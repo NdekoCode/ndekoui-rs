@@ -1,0 +1,31 @@
+{
+  "name": "field",
+  "type": "registry:ui",
+  "title": "Field",
+  "description": "Label, description and error wired to a control.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/field.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/field.rs",
+      "sha256": "43bce59f4094a68c63698e75bb7fb904c4d4a691c0afb6b4f85a237c1d29755f",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\npub use ndekoui_dioxus::field::{ErrorMatch, ValidationMode};\nuse ndekoui_dioxus::field::{\n    Field as FieldPrimitive, FieldDescription as FieldDescriptionPrimitive,\n    FieldError as FieldErrorPrimitive, FieldLabel as FieldLabelPrimitive,\n};\n\nuse crate::components::ui::label::LABEL_RECIPE;\n\nconst FIELD: &str = \"group flex flex-col gap-1.5\";\n\nconst DESCRIPTION: &str = \"text-muted-foreground text-xs\";\n\nconst ERROR: &str = \"text-destructive-ink text-xs\";\n\nconst ERROR_MOTION: &str = \"transition-[opacity,translate] duration-200 ease-(--ease-out-strong) data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:-translate-y-0.5 data-starting-style:opacity-0\";\n\n/// A field: a label, a control such as an `Input`, and the messages that\n/// describe it, stacked, which the field ties together and validates. A\n/// disabled field fades its label. Its other attributes reach the `<div>`\n/// through `attributes`.\n#[component]\npub fn Field(\n    #[props(into)] class: Option<String>,\n    #[props(default)] disabled: bool,\n    #[props(default)] invalid: bool,\n    #[props(default)] validation_mode: ValidationMode,\n    #[props(default)] validation_debounce_time: u32,\n    validate: Option<Callback<String, Vec<String>>>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[FIELD, &caller_classes]);\n\n    rsx! {\n        FieldPrimitive {\n            class: classes,\n            disabled,\n            invalid,\n            validation_mode,\n            validation_debounce_time,\n            validate,\n            attributes,\n            \"data-slot\": \"field\",\n            {children}\n        }\n    }\n}\n\n/// The field's label, on the label's recipe, pointing at its control. Its\n/// other attributes reach the `<label>` through `attributes`.\n#[component]\npub fn FieldLabel(\n    #[props(into)] class: Option<String>,\n    #[props(into)] id: Option<String>,\n    #[props(extends = GlobalAttributes, extends = label)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[LABEL_RECIPE, &caller_classes]);\n\n    rsx! {\n        FieldLabelPrimitive {\n            class: classes,\n            id,\n            attributes,\n            \"data-slot\": \"field-label\",\n            {children}\n        }\n    }\n}\n\n/// A hint under the field's control, in small muted text, which describes\n/// the control. Its other attributes reach the `<p>` through `attributes`.\n#[component]\npub fn FieldDescription(\n    #[props(into)] class: Option<String>,\n    #[props(into)] id: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[DESCRIPTION, &caller_classes]);\n\n    rsx! {\n        FieldDescriptionPrimitive {\n            class: classes,\n            id,\n            attributes,\n            \"data-slot\": \"field-description\",\n            {children}\n        }\n    }\n}\n\n/// The field's error, in small red text, drawn while the field's\n/// validation failed, or as `matching` says: `ErrorMatch::Always` for a\n/// field the caller marks invalid. It fades in from just above and fades\n/// out. Without children, it shows the validation's message. Its other\n/// attributes reach the `<div>` through `attributes`.\n#[component]\npub fn FieldError(\n    #[props(into)] class: Option<String>,\n    #[props(into)] id: Option<String>,\n    #[props(default)] matching: ErrorMatch,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Option<Element>,\n) -> Element {\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[ERROR, ERROR_MOTION, &caller_classes]);\n\n    rsx! {\n        FieldErrorPrimitive {\n            class: classes,\n            id,\n            matching,\n            attributes,\n            \"data-slot\": \"field-error\",\n            children,\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

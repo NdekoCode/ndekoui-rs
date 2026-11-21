@@ -23,6 +23,7 @@
     "input",
     "textarea",
     "label",
+    "field",
     "badge",
     "chip",
     "card",

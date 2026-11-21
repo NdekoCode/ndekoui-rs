@@ -468,7 +468,7 @@
           "path": "registry/leptos/ui/input.rs",
           "type": "registry:ui",
           "target": "src/components/ui/input.rs",
-          "sha256": "eb7c46dd9c9a45e3c033c7a33e603cf0fd9b247691df50e92b03225fba47608c"
+          "sha256": "f63a858c6492671c4227c53e49f9cc418cdfd7c93204d7ddc49bf31a4d437778"
         }
       ],
       "categories": [
@@ -526,6 +526,35 @@
           "type": "registry:ui",
           "target": "src/components/ui/label.rs",
           "sha256": "8371e71e5d31e31b1d886b320ed7da14a4df6dec1b5e9b7f78d6930f3d73dfd8"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "Label, description and error wired to a control.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/field.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/field.rs",
+          "sha256": "7fde5e2c44f3305fda8b101f0f6db5d58e6df56d276330b43fa888e71d638393"
         }
       ],
       "categories": [

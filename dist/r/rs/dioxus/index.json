@@ -533,6 +533,35 @@
       ]
     },
     {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "Label, description and error wired to a control.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/field.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/field.rs",
+          "sha256": "43bce59f4094a68c63698e75bb7fb904c4d4a691c0afb6b4f85a237c1d29755f"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
