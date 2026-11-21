@@ -469,3 +469,6 @@ crates = []
 
 [logo-clouds-01]
 crates = ["ndekoui-dioxus"]
+
+[tabs]
+crates = ["ndekoui-dioxus"]

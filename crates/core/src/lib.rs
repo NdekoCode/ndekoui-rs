@@ -32,6 +32,7 @@ pub mod scroll_lock;
 pub mod seeded;
 pub mod stick_to_bottom;
 pub mod tabbable;
+pub mod tabs;
 pub mod text_stream;
 pub mod toggle;
 pub mod transition_status;

@@ -31,6 +31,7 @@ mod status_orb_demo;
 mod table_demo;
 mod toggle_demo;
 mod toggle_group_demo;
+mod tabs_demo;
 mod tree_demo;
 
 use leptos::prelude::*;
@@ -260,7 +261,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "tabs",
                 width: PreviewWidth::Wide,
-                demo: not_ported,
+                demo: tabs_demo::render,
             },
             KitUnit {
                 name: "pagination",

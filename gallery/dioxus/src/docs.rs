@@ -9,7 +9,10 @@ mod word_roll;
 
 use dioxus::prelude::*;
 
+use self::motion_number::motion_number_change::MotionNumberChange;
 use self::motion_number::motion_number_counter::MotionNumberCounter;
+use self::motion_number::motion_number_price::MotionNumberPrice;
+use self::word_roll::word_roll_billing::WordRollBilling;
 use self::word_roll::word_roll_clock::WordRollClock;
 use self::word_roll::word_roll_seats::WordRollSeats;
 use self::word_roll::word_roll_status::WordRollStatus;
@@ -44,11 +47,35 @@ pub struct DocsExample {
 const DOCS_EXAMPLES: &[DocsExample] = &[
     DocsExample {
         slug: "motion-number",
+        example: "motion-number-price",
+        title: "Price with a plan switch",
+        page_title: "Motion Number",
+        anchor: "price-with-a-plan-switch",
+        demo: motion_number_price,
+    },
+    DocsExample {
+        slug: "motion-number",
         example: "motion-number-counter",
         title: "Counter",
         page_title: "Motion Number",
         anchor: "counter",
         demo: motion_number_counter,
+    },
+    DocsExample {
+        slug: "motion-number",
+        example: "motion-number-change",
+        title: "Signed percent change",
+        page_title: "Motion Number",
+        anchor: "signed-percent-change",
+        demo: motion_number_change,
+    },
+    DocsExample {
+        slug: "word-roll",
+        example: "word-roll-billing",
+        title: "Billing period switch",
+        page_title: "Word Roll",
+        anchor: "billing-period-switch",
+        demo: word_roll_billing,
     },
     DocsExample {
         slug: "word-roll",
@@ -76,9 +103,27 @@ const DOCS_EXAMPLES: &[DocsExample] = &[
     },
 ];
 
+fn motion_number_price() -> Element {
+    rsx! {
+        MotionNumberPrice {}
+    }
+}
+
 fn motion_number_counter() -> Element {
     rsx! {
         MotionNumberCounter {}
+    }
+}
+
+fn motion_number_change() -> Element {
+    rsx! {
+        MotionNumberChange {}
+    }
+}
+
+fn word_roll_billing() -> Element {
+    rsx! {
+        WordRollBilling {}
     }
 }
 
