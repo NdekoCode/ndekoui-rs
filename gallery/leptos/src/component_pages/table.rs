@@ -148,6 +148,7 @@ use crate::components::tabs::tabs_14::Tabs14;
 use crate::components::tabs::tabs_17::Tabs17;
 use crate::components::tabs::tabs_18::Tabs18;
 use crate::components::tabs::tabs_19::Tabs19;
+use crate::components::tabs::tabs_20::Tabs20;
 use crate::components::textarea::textarea_01::Textarea01;
 use crate::components::textarea::textarea_02::Textarea02;
 use crate::components::textarea::textarea_03::Textarea03;
@@ -1301,6 +1302,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: tabs_19,
     },
     ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-20",
+        title: "Vertical ghost tabs",
+        width: PreviewWidth::Wide,
+        demo: tabs_20,
+    },
+    ComponentPage {
         category: "textarea",
         category_name: "Textarea",
         name: "textarea-01",
@@ -2008,6 +2017,10 @@ fn tabs_18() -> AnyView {
 
 fn tabs_19() -> AnyView {
     view! { <Tabs19 /> }.into_any()
+}
+
+fn tabs_20() -> AnyView {
+    view! { <Tabs20 /> }.into_any()
 }
 
 fn textarea_01() -> AnyView {
