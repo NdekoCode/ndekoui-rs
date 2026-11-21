@@ -32,9 +32,9 @@ mod scroll_area_demo;
 mod selected_mark_demo;
 mod status_orb_demo;
 mod table_demo;
+mod tabs_demo;
 mod toggle_demo;
 mod toggle_group_demo;
-mod tabs_demo;
 mod tree_demo;
 
 use leptos::prelude::*;
