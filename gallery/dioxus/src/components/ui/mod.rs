@@ -7,6 +7,8 @@ pub mod animated_size;
 pub mod avatar;
 #[path = "../../../../../registry/dioxus/ui/badge.rs"]
 pub mod badge;
+#[path = "../../../../../registry/dioxus/ui/brand_tile.rs"]
+pub mod brand_tile;
 #[path = "../../../../../registry/dioxus/ui/button.rs"]
 pub mod button;
 #[path = "../../../../../registry/dioxus/ui/card.rs"]
