@@ -82,6 +82,7 @@ use crate::components::button::button_27::Button27;
 use crate::components::button::button_28::Button28;
 use crate::components::button::button_31::Button31;
 use crate::components::button::button_33::Button33;
+use crate::components::button::button_34::Button34;
 use crate::components::button::button_36::Button36;
 use crate::components::button::button_37::Button37;
 use crate::components::button::button_38::Button38;
@@ -713,6 +714,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "button",
         category_name: "Button",
+        name: "button-34",
+        title: "Toggle group",
+        width: PreviewWidth::Compact,
+        demo: button_34,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
         name: "button-36",
         title: "Sign in with QR code",
         width: PreviewWidth::Compact,
@@ -1186,6 +1195,10 @@ fn button_31() -> AnyView {
 
 fn button_33() -> AnyView {
     view! { <Button33 /> }.into_any()
+}
+
+fn button_34() -> AnyView {
+    view! { <Button34 /> }.into_any()
 }
 
 fn button_36() -> AnyView {
