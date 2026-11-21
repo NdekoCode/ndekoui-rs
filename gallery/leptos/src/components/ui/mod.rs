@@ -15,10 +15,14 @@ pub mod button;
 pub mod calendar;
 #[path = "../../../../../registry/leptos/ui/card.rs"]
 pub mod card;
+#[path = "../../../../../registry/leptos/ui/chat_code_block.rs"]
+pub mod chat_code_block;
 #[path = "../../../../../registry/leptos/ui/chat_container.rs"]
 pub mod chat_container;
 #[path = "../../../../../registry/leptos/ui/chat_feedback_bar.rs"]
 pub mod chat_feedback_bar;
+#[path = "../../../../../registry/leptos/ui/chat_markdown.rs"]
+pub mod chat_markdown;
 #[path = "../../../../../registry/leptos/ui/chat_motion.rs"]
 pub mod chat_motion;
 #[path = "../../../../../registry/leptos/ui/chat_prompt_suggestion.rs"]
