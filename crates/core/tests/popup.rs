@@ -42,6 +42,14 @@ fn hover_focus_and_link_reasons_keep_base_ui_names() {
 }
 
 #[test]
+fn menu_reasons_keep_base_ui_names() {
+    assert_eq!(OpenChangeReason::ItemPress.as_str(), "item-press");
+    assert_eq!(OpenChangeReason::ListNavigation.as_str(), "list-navigation");
+    assert_eq!(OpenChangeReason::CancelOpen.as_str(), "cancel-open");
+    assert_eq!(OpenChangeReason::SiblingOpen.as_str(), "sibling-open");
+}
+
+#[test]
 fn pointer_types_name_their_interaction() {
     assert_eq!(
         InteractionType::of_pointer_type("mouse"),
