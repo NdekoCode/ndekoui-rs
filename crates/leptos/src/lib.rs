@@ -13,6 +13,7 @@ pub mod day_picker;
 pub mod dialog;
 pub mod dismiss;
 pub mod focus_trap;
+pub mod hover_intent;
 pub mod icons;
 mod id;
 pub mod input;
