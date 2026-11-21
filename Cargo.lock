@@ -2546,6 +2546,7 @@ name = "ndekoui-dioxus"
 version = "0.1.0"
 dependencies = [
  "dioxus",
+ "js-sys",
  "ndekoui-core",
  "serde",
 ]

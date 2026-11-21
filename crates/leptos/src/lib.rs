@@ -2,6 +2,7 @@
 //! import, such as the icons, `cn`, the motion module, the number format
 //! and the text stream.
 
+pub mod agent_run;
 pub mod avatar;
 pub mod button;
 mod click;
@@ -20,9 +21,11 @@ pub mod position;
 pub mod scroll_lock;
 pub mod separator;
 pub mod stick_to_bottom;
+pub mod time;
 pub mod toggle;
 pub mod toggle_group;
 pub mod tree;
+pub mod visibility;
 
 pub use id::use_id;
 pub use motion::use_prefers_reduced_motion;
