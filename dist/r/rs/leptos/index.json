@@ -637,7 +637,7 @@
           "path": "registry/leptos/ui/skeleton.rs",
           "type": "registry:ui",
           "target": "src/components/ui/skeleton.rs",
-          "sha256": "7a7fb82545651a29c2c72e3b87264b63baaadf445cb09677ec52b26471a3d6bd"
+          "sha256": "ecd768628ff08adaca4afe0919f43c37fac26352b454eeebbde2addd8594f756"
         }
       ],
       "categories": [
@@ -1201,6 +1201,38 @@
       ]
     },
     {
+      "name": "chat-tool",
+      "type": "registry:ui",
+      "title": "Chat Tool",
+      "description": "A tool call with its state, opening onto its input and output and resizing as the output arrives.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/chat-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chat_tool.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_tool.rs",
+          "sha256": "573d9159c6cfff956396db9212b4eef82a8130b2ac46986cd0b5bdef66518d26"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
       "name": "chat-scroll-button",
       "type": "registry:ui",
       "title": "Chat Scroll Button",
@@ -1349,6 +1381,36 @@
           "type": "registry:ui",
           "target": "src/components/ui/chat_prompt_suggestion.rs",
           "sha256": "0a5f735e6948195d69e1a6a1648ae4de9cc8cb1a7a2522dec97557e4b14c7fd4"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
+      "name": "chat-image",
+      "type": "registry:ui",
+      "title": "Chat Image",
+      "description": "An image a model produced, from base64 or raw bytes, with a placeholder until it is there.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/skeleton.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chat_image.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_image.rs",
+          "sha256": "31e21c2fc06e9b588c932cde7ffc039c4433a559d92aef9f66b05d49a73f9807"
         }
       ],
       "categories": [
@@ -4228,6 +4290,52 @@
       "categories": [
         "components",
         "textarea"
+      ]
+    },
+    {
+      "name": "features-01",
+      "type": "registry:block",
+      "title": "Alternating feature rows",
+      "description": "Three rows that swap sides on wide screens, each pairing a short text with an invoice, a reminder list or a payment list drawn from primitives.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/chip.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/blocks/features/features_01/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/features_01/mod.rs",
+          "sha256": "80c9b39efada489e1ed502193d61eeca62d1211718ca790c4298d1857bada351"
+        },
+        {
+          "path": "registry/leptos/blocks/features/features_01/feature_media.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/features_01/feature_media.rs",
+          "sha256": "7d8c25515697376894182d7103b8e437fc768f052612cdc34537cb65352c2c98"
+        },
+        {
+          "path": "registry/leptos/blocks/features/features_01/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/features_01/data.rs",
+          "sha256": "fdfcfde13f80468f3641f2d67949fc994513d44a5fc33e7081937debe89c841a"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "features"
       ]
     },
     {

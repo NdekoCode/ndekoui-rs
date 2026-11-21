@@ -637,7 +637,7 @@
           "path": "registry/dioxus/ui/skeleton.rs",
           "type": "registry:ui",
           "target": "src/components/ui/skeleton.rs",
-          "sha256": "02f1d41803b2a2660c79e2110a528820d42a351e506868d8faef6eb1bc8cedda"
+          "sha256": "e6ea915e112cd884dd7d5b8b767f038d7572ff0834fbf91cd30d8f10e283d166"
         }
       ],
       "categories": [
@@ -1201,6 +1201,38 @@
       ]
     },
     {
+      "name": "chat-tool",
+      "type": "registry:ui",
+      "title": "Chat Tool",
+      "description": "A tool call with its state, opening onto its input and output and resizing as the output arrives.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/chat-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chat_tool.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_tool.rs",
+          "sha256": "bd381bafb9e1ec82b33ea8fbaff9790fd8b341fcdc85f0f01388b0ba2d118b01"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
       "name": "chat-scroll-button",
       "type": "registry:ui",
       "title": "Chat Scroll Button",
@@ -1349,6 +1381,36 @@
           "type": "registry:ui",
           "target": "src/components/ui/chat_prompt_suggestion.rs",
           "sha256": "37155c1576aa5bb41d4f46f7207dad781300a4f87f9827bfdbb7d081beff867e"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
+      "name": "chat-image",
+      "type": "registry:ui",
+      "title": "Chat Image",
+      "description": "An image a model produced, from base64 or raw bytes, with a placeholder until it is there.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/skeleton.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chat_image.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_image.rs",
+          "sha256": "3c945250617ca9e834694dd8f3c2a323b9565237e776b411c0ce50544d168136"
         }
       ],
       "categories": [
@@ -4240,6 +4302,52 @@
       "categories": [
         "components",
         "textarea"
+      ]
+    },
+    {
+      "name": "features-01",
+      "type": "registry:block",
+      "title": "Alternating feature rows",
+      "description": "Three rows that swap sides on wide screens, each pairing a short text with an invoice, a reminder list or a payment list drawn from primitives.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/chip.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/blocks/features/features_01/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/features_01/mod.rs",
+          "sha256": "d2554a7b0309ba3e43cf78a617246ffa8b630c5b3bdffe612feea02eefa4a82b"
+        },
+        {
+          "path": "registry/dioxus/blocks/features/features_01/feature_media.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/features_01/feature_media.rs",
+          "sha256": "9738a84ad247a70a78f4e2bb80d0bc444ded746e9c9c7207ffe22817f98c1171"
+        },
+        {
+          "path": "registry/dioxus/blocks/features/features_01/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/features_01/data.rs",
+          "sha256": "820624eb1be92f89e057a4207aacbb46e11b474131394c03e1b1528f09939b17"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "features"
       ]
     },
     {
