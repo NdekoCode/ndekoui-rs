@@ -149,6 +149,7 @@ use crate::components::textarea::textarea_13::Textarea13;
 use crate::components::textarea::textarea_14::Textarea14;
 use crate::components::textarea::textarea_15::Textarea15;
 use crate::components::textarea::textarea_17::Textarea17;
+use crate::components::textarea::textarea_18::Textarea18;
 use crate::components::textarea::textarea_19::Textarea19;
 use crate::kit::PreviewWidth;
 
@@ -1295,6 +1296,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "textarea",
         category_name: "Textarea",
+        name: "textarea-18",
+        title: "Read-only textarea",
+        width: PreviewWidth::Compact,
+        demo: textarea_18,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
         name: "textarea-19",
         title: "Auto-growing textarea",
         width: PreviewWidth::Compact,
@@ -2151,6 +2160,12 @@ fn textarea_15() -> Element {
 fn textarea_17() -> Element {
     rsx! {
         Textarea17 {}
+    }
+}
+
+fn textarea_18() -> Element {
+    rsx! {
+        Textarea18 {}
     }
 }
 
