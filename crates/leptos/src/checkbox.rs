@@ -18,13 +18,12 @@ use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
 use ndekoui_core::checkable::{CheckableControl, CheckableState};
-use web_sys::HtmlInputElement;
 
 use crate::checkable::{
     changed_checked, click_on_control, hidden_input_style, key_down_on_control, key_up_on_control,
+    name_by_label, show_state, tell_change,
 };
 use crate::id::use_id;
-use crate::labelable::label_by_input_label;
 use crate::motion::use_transition_status;
 use crate::spread::SpreadProof;
 
@@ -249,30 +248,4 @@ pub fn CheckboxIndicator(
             </span>
         </Show>
     }
-}
-
-/// Names the checkbox by its label once both elements are in the page.
-fn name_by_label(span: NodeRef<html::Span>, input: NodeRef<html::Input>) {
-    let Some(control) = span.get() else {
-        return;
-    };
-    let Some(hidden) = input.get() else {
-        return;
-    };
-    label_by_input_label(&control, &hidden);
-}
-
-fn tell_change(handler: Option<Callback<bool>>, next: bool) {
-    let Some(handler) = handler else {
-        return;
-    };
-    handler.run(next);
-}
-
-/// Shows the checkbox's state on the hidden input, which the browser ticked
-/// or cleared on its own, as React does for a controlled input: a caller
-/// that holds the state and keeps it puts the input back.
-fn show_state(input: &HtmlInputElement, is_checked: Signal<bool>) {
-    let shown = is_checked.get_untracked();
-    input.set_checked(shown);
 }
