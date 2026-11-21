@@ -18,6 +18,7 @@ mod chat_response_stream_demo;
 mod chat_scroll_button_demo;
 mod chat_system_message_demo;
 mod chat_tool_demo;
+mod checkbox_demo;
 mod company_mark_demo;
 mod copy_button_demo;
 mod data_display_demos;
@@ -158,7 +159,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "checkbox",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: checkbox_demo::render,
             },
             KitUnit {
                 name: "checkbox-tree",
