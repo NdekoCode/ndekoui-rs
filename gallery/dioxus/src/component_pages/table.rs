@@ -141,6 +141,7 @@ use crate::components::tabs::tabs_02::Tabs02;
 use crate::components::tabs::tabs_03::Tabs03;
 use crate::components::tabs::tabs_04::Tabs04;
 use crate::components::tabs::tabs_05::Tabs05;
+use crate::components::tabs::tabs_06::Tabs06;
 use crate::components::textarea::textarea_01::Textarea01;
 use crate::components::textarea::textarea_02::Textarea02;
 use crate::components::textarea::textarea_03::Textarea03;
@@ -1238,6 +1239,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: tabs_05,
     },
     ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-06",
+        title: "Grouped tabs",
+        width: PreviewWidth::Wide,
+        demo: tabs_06,
+    },
+    ComponentPage {
         category: "textarea",
         category_name: "Textarea",
         name: "textarea-01",
@@ -2184,6 +2193,12 @@ fn tabs_04() -> Element {
 fn tabs_05() -> Element {
     rsx! {
         Tabs05 {}
+    }
+}
+
+fn tabs_06() -> Element {
+    rsx! {
+        Tabs06 {}
     }
 }
 

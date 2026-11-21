@@ -12,3 +12,5 @@ pub mod tabs_03;
 pub mod tabs_04;
 #[path = "../../../../../registry/dioxus/components/tabs/tabs_05.rs"]
 pub mod tabs_05;
+#[path = "../../../../../registry/dioxus/components/tabs/tabs_06.rs"]
+pub mod tabs_06;
