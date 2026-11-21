@@ -722,3 +722,6 @@ crates = ["ndekoui-leptos"]
 
 [input-11]
 crates = []
+
+[input-12]
+crates = []

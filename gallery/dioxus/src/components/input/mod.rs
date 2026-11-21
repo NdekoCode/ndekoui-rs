@@ -24,3 +24,5 @@ pub mod input_09;
 pub mod input_10;
 #[path = "../../../../../registry/dioxus/components/input/input_11.rs"]
 pub mod input_11;
+#[path = "../../../../../registry/dioxus/components/input/input_12.rs"]
+pub mod input_12;
