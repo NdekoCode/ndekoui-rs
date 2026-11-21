@@ -8,10 +8,12 @@
 //!
 //! Module names take snake_case: `theme-ocean` is `theme_ocean` there. The
 //! code file of an item becomes the folder's `mod.rs`, with the paths of the
-//! other items as dx installs them. A theme item's folder holds its
-//! stylesheet, and a `mod.rs` that says how `tailwind.css` imports it. An
-//! item without files, such as `utils`, is no component there: the items that
-//! need it list its crates.
+//! other items as dx installs them. An item kept in a folder of its own, such
+//! as a block, keeps its files there under the same names: its `mod.rs`,
+//! which declares the others, and `data.rs` beside it. A theme item's folder
+//! holds its stylesheet, and a `mod.rs` that says how `tailwind.css` imports
+//! it. An item without files, such as `utils`, is no component there: the
+//! items that need it list its crates.
 //!
 //! dx looks for a component that another needs in the git registry the need
 //! names, so each need names this repository at the release's tag, as the
@@ -295,10 +297,12 @@ fn folder_files(
     core_paths: &[PathRewrite],
 ) -> Result<Vec<(String, String)>, String> {
     let name = &item.info.name;
+    let has_several = item.files.len() > 1;
+    if has_several {
+        return folder_item_files(item, module, core_paths);
+    }
     let [file] = item.files.as_slice() else {
-        return Err(format!(
-            "{name} has several files, which the dx tree has no layout for yet"
-        ));
+        return Err(format!("{name} has no file"));
     };
     let is_theme = item.info.item_type == THEME_TYPE;
     if !is_theme {
@@ -314,6 +318,43 @@ fn folder_files(
         (MODULE_FILE.to_string(), module_doc),
         (stylesheet.to_string(), file.content.clone()),
     ])
+}
+
+/// The files of an item kept in a folder of its own, by their names there,
+/// which dx keeps: the folder's `mod.rs` and the files it declares.
+fn folder_item_files(
+    item: &Item,
+    module: &str,
+    core_paths: &[PathRewrite],
+) -> Result<Vec<(String, String)>, String> {
+    let name = &item.info.name;
+    let mut files = Vec::new();
+    let mut has_module_file = false;
+    for file in &item.files {
+        let target = Path::new(&file.target);
+        let folder = target.parent().and_then(Path::file_name);
+        let is_in_own_folder = folder.is_some_and(|folder| folder == module);
+        let file_name = target.file_name().and_then(|file_name| file_name.to_str());
+        let placed_name = file_name.filter(|_| is_in_own_folder);
+        let Some(file_name) = placed_name else {
+            return Err(format!(
+                "{name} installs {} outside a folder of its own, which the dx tree has no layout for yet",
+                file.target
+            ));
+        };
+        let is_module_file = file_name == MODULE_FILE;
+        if is_module_file {
+            has_module_file = true;
+        }
+        let code = dx_paths(&file.content, core_paths, name)?;
+        files.push((file_name.to_string(), code));
+    }
+    if !has_module_file {
+        return Err(format!(
+            "{name} has several files and no {MODULE_FILE} to declare them"
+        ));
+    }
+    Ok(files)
 }
 
 /// The code with its paths to other items as dx installs them. A core
