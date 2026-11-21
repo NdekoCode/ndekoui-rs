@@ -107,6 +107,7 @@ use crate::components::checkbox::checkbox_03::Checkbox03;
 use crate::components::checkbox::checkbox_04::Checkbox04;
 use crate::components::checkbox::checkbox_05::Checkbox05;
 use crate::components::checkbox::checkbox_06::Checkbox06;
+use crate::components::checkbox::checkbox_07::Checkbox07;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
@@ -937,6 +938,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: checkbox_06,
     },
     ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-07",
+        title: "Terms checkbox",
+        width: PreviewWidth::Compact,
+        demo: checkbox_07,
+    },
+    ComponentPage {
         category: "navbar",
         category_name: "Navbar",
         name: "navbar-19",
@@ -1719,6 +1728,12 @@ fn checkbox_05() -> Element {
 fn checkbox_06() -> Element {
     rsx! {
         Checkbox06 {}
+    }
+}
+
+fn checkbox_07() -> Element {
+    rsx! {
+        Checkbox07 {}
     }
 }
 
