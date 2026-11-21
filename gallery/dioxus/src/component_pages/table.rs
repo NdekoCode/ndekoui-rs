@@ -143,6 +143,7 @@ use crate::components::stepper::stepper_03::Stepper03;
 use crate::components::stepper::stepper_04::Stepper04;
 use crate::components::stepper::stepper_06::Stepper06;
 use crate::components::stepper::stepper_07::Stepper07;
+use crate::components::stepper::stepper_08::Stepper08;
 use crate::components::stepper::stepper_10::Stepper10;
 use crate::components::stepper::stepper_11::Stepper11;
 use crate::components::stepper::stepper_12::Stepper12;
@@ -1287,6 +1288,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Labelled bars",
         width: PreviewWidth::Full,
         demo: stepper_07,
+    },
+    ComponentPage {
+        category: "stepper",
+        category_name: "Stepper",
+        name: "stepper-08",
+        title: "Paginated stepper",
+        width: PreviewWidth::Full,
+        demo: stepper_08,
     },
     ComponentPage {
         category: "stepper",
@@ -2511,6 +2520,12 @@ fn stepper_06() -> Element {
 fn stepper_07() -> Element {
     rsx! {
         Stepper07 {}
+    }
+}
+
+fn stepper_08() -> Element {
+    rsx! {
+        Stepper08 {}
     }
 }
 
