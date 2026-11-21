@@ -18,6 +18,8 @@ pub mod textarea_07;
 pub mod textarea_10;
 #[path = "../../../../../registry/dioxus/components/textarea/textarea_11.rs"]
 pub mod textarea_11;
+#[path = "../../../../../registry/dioxus/components/textarea/textarea_12.rs"]
+pub mod textarea_12;
 #[path = "../../../../../registry/dioxus/components/textarea/textarea_14.rs"]
 pub mod textarea_14;
 #[path = "../../../../../registry/dioxus/components/textarea/textarea_15.rs"]
