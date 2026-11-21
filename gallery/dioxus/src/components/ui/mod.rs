@@ -21,6 +21,8 @@ pub mod chat_code_block;
 pub mod chat_container;
 #[path = "../../../../../registry/dioxus/ui/chat_feedback_bar.rs"]
 pub mod chat_feedback_bar;
+#[path = "../../../../../registry/dioxus/ui/chat_image.rs"]
+pub mod chat_image;
 #[path = "../../../../../registry/dioxus/ui/chat_markdown.rs"]
 pub mod chat_markdown;
 #[path = "../../../../../registry/dioxus/ui/chat_motion.rs"]
@@ -33,6 +35,8 @@ pub mod chat_response_stream;
 pub mod chat_scroll_button;
 #[path = "../../../../../registry/dioxus/ui/chat_system_message.rs"]
 pub mod chat_system_message;
+#[path = "../../../../../registry/dioxus/ui/chat_tool.rs"]
+pub mod chat_tool;
 #[path = "../../../../../registry/dioxus/ui/chip.rs"]
 pub mod chip;
 #[path = "../../../../../registry/dioxus/ui/company_mark.rs"]

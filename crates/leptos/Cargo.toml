@@ -16,6 +16,8 @@ ndekoui-core.workspace = true
 wasm-bindgen-futures.workspace = true
 web-sys = { workspace = true, features = [
     "AddEventListenerOptions",
+    "Blob",
+    "BlobPropertyBag",
     "Clipboard",
     "css",
     "CssStyleDeclaration",
@@ -62,6 +64,7 @@ web-sys = { workspace = true, features = [
     "TouchEvent",
     "TouchList",
     "UiEvent",
+    "Url",
     "VisualViewport",
     "WheelEvent",
     "Window",
