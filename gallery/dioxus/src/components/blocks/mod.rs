@@ -6,3 +6,5 @@
 pub mod features_02;
 #[path = "../../../../../registry/dioxus/blocks/footers/footers_02/mod.rs"]
 pub mod footers_02;
+#[path = "../../../../../registry/dioxus/blocks/footers/footers_05/mod.rs"]
+pub mod footers_05;
