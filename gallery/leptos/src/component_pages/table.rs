@@ -109,6 +109,7 @@ use crate::components::checkbox::checkbox_05::Checkbox05;
 use crate::components::checkbox::checkbox_06::Checkbox06;
 use crate::components::checkbox::checkbox_07::Checkbox07;
 use crate::components::checkbox::checkbox_08::Checkbox08;
+use crate::components::checkbox::checkbox_09::Checkbox09;
 use crate::components::checkbox::checkbox_10::Checkbox10;
 use crate::components::checkbox::checkbox_11::Checkbox11;
 use crate::components::checkbox::checkbox_13::Checkbox13;
@@ -977,6 +978,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "checkbox",
         category_name: "Checkbox",
+        name: "checkbox-09",
+        title: "Stacked checkbox group",
+        width: PreviewWidth::Compact,
+        demo: checkbox_09,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
         name: "checkbox-10",
         title: "Trailing checkbox",
         width: PreviewWidth::Compact,
@@ -1726,6 +1735,10 @@ fn checkbox_07() -> AnyView {
 
 fn checkbox_08() -> AnyView {
     view! { <Checkbox08 /> }.into_any()
+}
+
+fn checkbox_09() -> AnyView {
+    view! { <Checkbox09 /> }.into_any()
 }
 
 fn checkbox_10() -> AnyView {
