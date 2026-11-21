@@ -962,6 +962,36 @@
       ]
     },
     {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "A month grid for days and ranges.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/calendar.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/calendar.rs",
+          "sha256": "9dc704091ae2e9043e7b6127883ed192dd96524bee7f73eab82a21af657715cc"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "chat-motion",
       "type": "registry:ui",
       "title": "Chat Motion",
@@ -1204,6 +1234,36 @@
           "type": "registry:ui",
           "target": "src/components/ui/morph_button.rs",
           "sha256": "4b5053a569a06c6c09c4ab915ff77667d7024563ccea49df6eafe5396370d615"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
+      "name": "brand-tile",
+      "type": "registry:ui",
+      "title": "Brand Tile",
+      "description": "The mark of a known product on a key cap tile, so marks of every shape sit in the same square.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/brand-logos.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/brand_tile.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/brand_tile.rs",
+          "sha256": "f1a3b14118d121575172206559a5d7f18b9fa09c3628201adad2cd3e5d6a915b"
         }
       ],
       "categories": [

@@ -1,0 +1,32 @@
+{
+  "name": "brand-tile",
+  "type": "registry:ui",
+  "title": "Brand Tile",
+  "description": "The mark of a known product on a key cap tile, so marks of every shape sit in the same square.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/brand-logos.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/ui/brand_tile.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/brand_tile.rs",
+      "sha256": "f1a3b14118d121575172206559a5d7f18b9fa09c3628201adad2cd3e5d6a915b",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\n\nuse crate::components::lib::brand_logos::{BrandLogo, BrandSlug};\n\nconst BRAND_TILE: &str = \"keycap-3d inline-flex shrink-0 items-center justify-center\";\n\n/// The size of a brand tile, from the height of a line of small text to a\n/// card's leading picture.\n#[allow(dead_code, reason = \"an app uses only some of the sizes\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum BrandTileSize {\n    Sm,\n    #[default]\n    Md,\n    Lg,\n    Xl,\n    /// ndekoui's `2xl`.\n    Xxl,\n}\n\nimpl BrandTileSize {\n    /// The classes of the tile: its square and its corners.\n    pub fn class(self) -> &'static str {\n        match self {\n            Self::Sm => \"size-4 rounded-[4px]\",\n            Self::Md => \"size-5 rounded-[5px]\",\n            Self::Lg => \"size-7 rounded-md\",\n            Self::Xl => \"size-8 rounded-lg\",\n            Self::Xxl => \"size-10 rounded-[10px]\",\n        }\n    }\n\n    /// The classes of the mark on the tile.\n    pub fn mark_class(self) -> &'static str {\n        match self {\n            Self::Sm => \"size-2.5\",\n            Self::Md => \"size-3\",\n            Self::Lg => \"size-4\",\n            Self::Xl => \"size-4\",\n            Self::Xxl => \"size-5\",\n        }\n    }\n}\n\n/// The mark of a known product on a key cap tile, so marks of every shape\n/// sit in the same square.\n#[component]\npub fn BrandTile(\n    #[prop(into)] brand: Signal<BrandSlug>,\n    #[prop(into, optional)] size: Signal<BrandTileSize>,\n    /// The accessible name. Without it the tile is decorative, for a row\n    /// that already names the product.\n    #[prop(into, optional)]\n    title: MaybeProp<String>,\n    #[prop(into, optional)] class: MaybeProp<String>,\n) -> impl IntoView {\n    let classes = move || {\n        let chosen_size = size.get();\n        let caller_class = class.get();\n        let caller_classes = caller_class.unwrap_or_default();\n        cn(&[BRAND_TILE, chosen_size.class(), &caller_classes])\n    };\n    let mark_classes = Signal::derive(move || {\n        let chosen_size = size.get();\n        chosen_size.mark_class().to_string()\n    });\n\n    view! {\n        <span class=classes>\n            <BrandLogo brand=brand title=title class=mark_classes />\n        </span>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "ai"
+  ]
+}
