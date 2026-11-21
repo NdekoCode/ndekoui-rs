@@ -125,6 +125,7 @@ use crate::components::input::input_07::Input07;
 use crate::components::input::input_08::Input08;
 use crate::components::input::input_09::Input09;
 use crate::components::input::input_10::Input10;
+use crate::components::input::input_11::Input11;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
@@ -1126,6 +1127,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Input with end icon",
         width: PreviewWidth::Compact,
         demo: input_10,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-11",
+        title: "Input with start inline add-on",
+        width: PreviewWidth::Compact,
+        demo: input_11,
     },
     ComponentPage {
         category: "navbar",
@@ -2250,6 +2259,12 @@ fn input_09() -> Element {
 fn input_10() -> Element {
     rsx! {
         Input10 {}
+    }
+}
+
+fn input_11() -> Element {
+    rsx! {
+        Input11 {}
     }
 }
 
