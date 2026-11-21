@@ -6,7 +6,15 @@
 //! trigger once it has left the page.
 //!
 //! ```ignore
-//! let trap = use_focus_trap(FocusTrapOptions { open, mounted, popup, trigger, opened_with, closed_with });
+//! let trap = use_focus_trap(FocusTrapOptions {
+//!     open,
+//!     mounted,
+//!     popup,
+//!     trigger,
+//!     opened_with,
+//!     closed_with,
+//!     ..FocusTrapOptions::new()
+//! });
 //! view! {
 //!     <FocusGuard on_focus=trap.before_guard()/>
 //!     <div node_ref=popup_node>...</div>
@@ -14,8 +22,7 @@
 //! }
 //! ```
 //!
-//! A popup opened by a touch takes the focus itself, so no virtual keyboard
-//! opens. Closed from the keyboard, it gives the focus back with its ring.
+//! Closed from the keyboard, the popup gives the focus back with its ring.
 
 use js_sys::{Reflect, WeakMap, WeakSet};
 use leptos::ev::FocusEvent;
@@ -73,6 +80,8 @@ const NONE: &str = "none";
 
 thread_local! {
     static MARKS: RefCell<Marks> = RefCell::new(Marks::new());
+    /// The focus waiting for the next frame, which a newer one cancels.
+    static QUEUED_FOCUS: RefCell<Option<AnimationFrameRequestHandle>> = const { RefCell::new(None) };
 }
 
 /// How many open popups hide each element, as Floating UI's `markOthers`
@@ -95,6 +104,34 @@ impl Marks {
     }
 }
 
+/// Where the focus goes as a popup opens, as Base UI's `initialFocus`
+/// takes it.
+#[derive(Clone, Copy)]
+pub enum FocusOnOpen {
+    /// The popup's first tabbable element, or the popup itself: Base UI's
+    /// `true`.
+    FirstTabbable,
+    /// Nowhere, Base UI's `false`: the focus stays where it is.
+    Unchanged,
+    /// Chosen as the popup opens, from what opened it, as Base UI's
+    /// function form.
+    Chosen(Callback<Option<InteractionType>, InitialFocusTarget>),
+}
+
+/// The element a popup's focus manager moves the focus to as it opens.
+#[derive(Clone, Debug)]
+pub enum InitialFocusTarget {
+    /// The popup's first tabbable element, or the popup itself.
+    FirstTabbable,
+    /// The popup's element.
+    Popup,
+    /// This element, or the popup's first tabbable element when it cannot
+    /// take the focus.
+    Element(Element),
+    /// None: the focus stays where it is.
+    Unchanged,
+}
+
 /// What a modal popup's focus trap follows.
 #[derive(Clone, Copy)]
 pub struct FocusTrapOptions {
@@ -110,6 +147,30 @@ pub struct FocusTrapOptions {
     pub opened_with: Signal<Option<InteractionType>>,
     /// What the person closed the popup with.
     pub closed_with: Signal<Option<InteractionType>>,
+    /// Where the focus goes as the popup opens.
+    pub initial_focus: FocusOnOpen,
+}
+
+impl FocusTrapOptions {
+    /// Base UI's defaults: a popup out of the page, whose first tabbable
+    /// element takes the focus.
+    pub fn new() -> Self {
+        Self {
+            open: Signal::stored(false),
+            mounted: Signal::stored(false),
+            popup: Signal::stored_local(None),
+            trigger: Signal::stored_local(None),
+            opened_with: Signal::stored(None),
+            closed_with: Signal::stored(None),
+            initial_focus: FocusOnOpen::FirstTabbable,
+        }
+    }
+}
+
+impl Default for FocusTrapOptions {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 /// The focus trap of one popup, for its guards.
@@ -143,7 +204,7 @@ impl FocusTrap {
         };
         let tabbable = tabbable_elements(&popup);
         let last = tabbable.last().cloned();
-        focus_next_frame(last, false);
+        enqueue_focus(last, FocusQueue::plain());
     }
 
     fn after_guard_focused(&self) {
@@ -152,7 +213,7 @@ impl FocusTrap {
         };
         let tabbable = tabbable_elements(&popup);
         let first = tabbable.first().cloned();
-        focus_next_frame(first, false);
+        enqueue_focus(first, FocusQueue::plain());
     }
 }
 
@@ -240,12 +301,12 @@ pub fn use_focus_trap(options: FocusTrapOptions) -> FocusTrap {
     hide_page(trap);
     hold_tab_without_tabbables(trap);
     tell_portal(trap);
+    focus_on_open(trap);
     let popup = options.popup;
     let focused_before = StoredValue::new_local(None::<Element>);
     let trapped_popup = StoredValue::new_local(None::<Element>);
     let is_trapping = StoredValue::new(false);
     Effect::new(move |_| {
-        let is_open = options.open.get();
         let is_mounted = options.mounted.get();
         let element = popup.get();
         let was_trapping = is_trapping.get_value();
@@ -261,16 +322,8 @@ pub fn use_focus_trap(options: FocusTrapOptions) -> FocusTrap {
             return;
         }
         let active = document().active_element();
-        focused_before.set_value(active.clone());
-        trapped_popup.set_value(element.clone());
-        if !is_open {
-            return;
-        }
-        let Some(element) = element else {
-            return;
-        };
-        let opened_with = options.opened_with.get_untracked();
-        focus_initial(element, active, opened_with);
+        focused_before.set_value(active);
+        trapped_popup.set_value(element);
     });
     trap
 }
@@ -401,32 +454,129 @@ fn hold_tab(popup: &Element, event: &Event) {
     event.stop_propagation();
 }
 
-/// Moves the focus into the popup as it opens, as Base UI's default
-/// `initialFocus` chooses the element.
-fn focus_initial(popup: Element, active: Option<Element>, opened_with: Option<InteractionType>) {
-    queue_microtask(move || {
-        let had_focus_inside = popup.contains(active.as_ref().map(AsRef::as_ref));
-        if had_focus_inside {
-            return;
-        }
-        let choice = initial_focus(opened_with);
-        let first = first_tabbable(&popup, choice);
-        let popup_element = popup.dyn_ref::<HtmlElement>().cloned();
-        let target = first.or(popup_element);
-        let Some(target) = target else {
+/// Moves the focus into the popup each time it opens while in the page, as
+/// Base UI's `initialFocus` effect does.
+fn focus_on_open(trap: FocusTrap) {
+    let options = trap.options;
+    let shown = StoredValue::new_local(None::<Element>);
+    // Effects run after mount, and never on the server.
+    Effect::new(move |_| {
+        let is_open = options.open.get();
+        let is_mounted = options.mounted.get();
+        let element = options.popup.get();
+        let shows = is_open && is_mounted;
+        let showing = element.filter(|_| shows);
+        let previous = shown.get_value();
+        shown.set_value(showing.clone());
+        let Some(element) = showing else {
             return;
         };
-        let is_popup = popup.is_same_node(Some(target.as_ref()));
-        focus_next_frame(Some(target), is_popup);
+        let is_same = is_same_element(previous.as_ref(), Some(&element));
+        if is_same {
+            return;
+        }
+        let is_html = element.is_instance_of::<HtmlElement>();
+        if !is_html {
+            return;
+        }
+        let active = document().active_element();
+        let opened_with = options.opened_with.get_untracked();
+        focus_initial(trap, element, active, opened_with);
     });
 }
 
-fn first_tabbable(popup: &Element, choice: InitialFocus) -> Option<HtmlElement> {
-    if choice == InitialFocus::Popup {
+/// Moves the focus into the popup as it opens, a microtask later, to the
+/// element the focus manager chooses.
+fn focus_initial(
+    trap: FocusTrap,
+    popup: Element,
+    before: Option<Element>,
+    opened_with: Option<InteractionType>,
+) {
+    queue_microtask(move || {
+        let choice = initial_target(trap.options.initial_focus, opened_with);
+        let Some(choice) = choice else {
+            return;
+        };
+        let had_focus_inside_before = contains_element(Some(&popup), before.as_ref());
+        if had_focus_inside_before {
+            return;
+        }
+        let element = initial_element(choice, &popup);
+        let Some(element) = element else {
+            return;
+        };
+        let active = document().active_element();
+        let had_focus_inside = contains_element(Some(&popup), active.as_ref());
+        let is_popup = popup.is_same_node(Some(element.as_ref()));
+        let open = trap.options.open;
+        let target: Element = element.clone().into();
+        let should_focus = move || {
+            let is_open = open.try_get_untracked().unwrap_or_default();
+            if !is_open {
+                return false;
+            }
+            if had_focus_inside {
+                return true;
+            }
+            let active = document().active_element();
+            let is_on_target = is_same_element(active.as_ref(), Some(&target));
+            let is_in_popup = contains_element(Some(&popup), active.as_ref());
+            let moved_inside = !is_on_target && is_in_popup;
+            !moved_inside
+        };
+        let queue = FocusQueue {
+            prevents_scroll: is_popup,
+            should_focus: Some(Box::new(should_focus)),
+        };
+        enqueue_focus(Some(element), queue);
+    });
+}
+
+/// The element the focus goes to, or `None` when it stays where it is.
+fn initial_target(
+    initial_focus: FocusOnOpen,
+    opened_with: Option<InteractionType>,
+) -> Option<InitialFocusTarget> {
+    let target = match initial_focus {
+        FocusOnOpen::FirstTabbable => InitialFocusTarget::FirstTabbable,
+        FocusOnOpen::Unchanged => InitialFocusTarget::Unchanged,
+        FocusOnOpen::Chosen(choose) => choose.try_run(opened_with)?,
+    };
+    let stays = matches!(target, InitialFocusTarget::Unchanged);
+    if stays {
         return None;
     }
-    let tabbable = tabbable_elements(popup);
-    tabbable.into_iter().next()
+    Some(target)
+}
+
+fn initial_element(target: InitialFocusTarget, popup: &Element) -> Option<HtmlElement> {
+    let popup_element = popup.dyn_ref::<HtmlElement>().cloned();
+    let first = || {
+        let tabbable = tabbable_elements(popup);
+        let first = tabbable.into_iter().next();
+        first.or_else(|| popup_element.clone())
+    };
+    match target {
+        InitialFocusTarget::FirstTabbable => first(),
+        InitialFocusTarget::Popup => popup_element.clone(),
+        InitialFocusTarget::Element(element) => {
+            let html = element.dyn_into::<HtmlElement>().ok();
+            html.or_else(first)
+        }
+        InitialFocusTarget::Unchanged => None,
+    }
+}
+
+/// The choice Base UI's dialog and popover make, its
+/// `createDefaultInitialFocus`: the popup itself after a touch, so no
+/// virtual keyboard opens, and its first tabbable element otherwise.
+pub fn default_popup_focus(opened_with: Option<InteractionType>) -> InitialFocusTarget {
+    let choice = initial_focus(opened_with);
+    match choice {
+        InitialFocus::Popup => InitialFocusTarget::Popup,
+        InitialFocus::FirstTabbable => InitialFocusTarget::FirstTabbable,
+    }
 }
 
 /// Gives the focus back once the popup has left the page, as Base UI's
@@ -483,6 +633,16 @@ fn contains_element(container: Option<&Element>, element: Option<&Element>) -> b
     container.contains(Some(element.as_ref()))
 }
 
+fn is_same_element(first: Option<&Element>, second: Option<&Element>) -> bool {
+    let Some(first) = first else {
+        return false;
+    };
+    let Some(second) = second else {
+        return false;
+    };
+    first.is_same_node(Some(second.as_ref()))
+}
+
 fn is_body(active: Option<&Element>, body: Option<&HtmlElement>) -> bool {
     let Some(active) = active else {
         return true;
@@ -537,15 +697,46 @@ fn is_tabbable(element: &HtmlElement) -> bool {
     !positions.is_empty()
 }
 
-/// Focuses `element` in the next frame, as Floating UI's `enqueueFocus`.
-fn focus_next_frame(element: Option<HtmlElement>, prevents_scroll: bool) {
+/// How a queued focus behaves.
+struct FocusQueue {
+    prevents_scroll: bool,
+    /// Asked in the frame: the focus moves only if it answers `true`.
+    should_focus: Option<Box<dyn Fn() -> bool>>,
+}
+
+impl FocusQueue {
+    fn plain() -> Self {
+        Self {
+            prevents_scroll: false,
+            should_focus: None,
+        }
+    }
+}
+
+/// Focuses `element` in the next frame, in place of any focus queued
+/// before, as Base UI's `enqueueFocus`.
+fn enqueue_focus(element: Option<HtmlElement>, queue: FocusQueue) {
+    QUEUED_FOCUS.with_borrow_mut(|queued| {
+        let previous = queued.take();
+        if let Some(previous) = previous {
+            previous.cancel();
+        }
+    });
     let Some(element) = element else {
         return;
     };
-    request_animation_frame(move || {
+    let handle = request_animation_frame_with_handle(move || {
+        let allowed = queue.should_focus.as_ref().is_none_or(|should| should());
+        if !allowed {
+            return;
+        }
         let options = FocusOptions::new();
-        options.set_prevent_scroll(prevents_scroll);
+        options.set_prevent_scroll(queue.prevents_scroll);
         let _ = element.focus_with_options(&options);
+    });
+    let handle = handle.ok();
+    QUEUED_FOCUS.with_borrow_mut(|queued| {
+        *queued = handle;
     });
 }
 

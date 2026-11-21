@@ -41,7 +41,9 @@ use web_sys::{Element, Event, KeyboardEvent, MouseEvent, PointerEvent, TouchEven
 
 use crate::button::Button;
 use crate::dismiss::{DismissOptions, pointer_type_of, use_dismiss};
-use crate::focus_trap::{FocusGuard, FocusTrap, FocusTrapOptions, use_focus_trap};
+use crate::focus_trap::{
+    FocusGuard, FocusOnOpen, FocusTrap, FocusTrapOptions, default_popup_focus, use_focus_trap,
+};
 use crate::id::use_id;
 use crate::motion::{TransitionPresence, use_transition_status};
 use crate::portal::Portal;
@@ -356,6 +358,7 @@ fn follow_dialog(context: DialogContext) {
     });
     use_scroll_lock(locks);
     let mounted = Signal::derive(move || context.is_mounted());
+    let initial_focus = FocusOnOpen::Chosen(Callback::new(default_popup_focus));
     let trap = use_focus_trap(FocusTrapOptions {
         open: context.open,
         mounted,
@@ -363,6 +366,7 @@ fn follow_dialog(context: DialogContext) {
         trigger: context.trigger.into(),
         opened_with: context.opened_with.into(),
         closed_with: context.closed_with.into(),
+        initial_focus,
     });
     provide_context(DialogTrap(trap));
     // The parent counts the dialogs open above it, as Base UI's
