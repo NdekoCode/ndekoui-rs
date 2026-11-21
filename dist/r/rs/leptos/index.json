@@ -1113,7 +1113,40 @@
           "path": "registry/leptos/ui/copy_button.rs",
           "type": "registry:ui",
           "target": "src/components/ui/copy_button.rs",
-          "sha256": "db483e98db258691e2333aede28249d368463e3805ee1a0b19a5d936947db5f7"
+          "sha256": "a1391517be2ab131b233e9caa7f439b167b5e7dc47b34349d8a287337ee1e240"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
+      "name": "morph-button",
+      "type": "registry:ui",
+      "title": "Morph Button",
+      "description": "A button whose label morphs from the action to its work and to its result.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/morph_button.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/morph_button.rs",
+          "sha256": "4b5053a569a06c6c09c4ab915ff77667d7024563ccea49df6eafe5396370d615"
         }
       ],
       "categories": [

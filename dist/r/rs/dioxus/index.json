@@ -1113,7 +1113,40 @@
           "path": "registry/dioxus/ui/copy_button.rs",
           "type": "registry:ui",
           "target": "src/components/ui/copy_button.rs",
-          "sha256": "a9a4c6606a8dd6c4a581f89df24c8d6af5d38941bc960841d2306c0e27ef6c35"
+          "sha256": "793cef21d771ac2cc9a4cf9908f2a67951c6cb0cbf6cea983c2db82d6bd41061"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
+      "name": "morph-button",
+      "type": "registry:ui",
+      "title": "Morph Button",
+      "description": "A button whose label morphs from the action to its work and to its result.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/morph_button.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/morph_button.rs",
+          "sha256": "29943bcc9aec4065d27f5e04239b514c308af6cd155c3db9fda9518a5c885830"
         }
       ],
       "categories": [

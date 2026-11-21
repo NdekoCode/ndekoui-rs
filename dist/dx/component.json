@@ -43,6 +43,7 @@
     "chat_system_message",
     "chat_prompt_suggestion",
     "copy_button",
+    "morph_button",
     "streamed_text",
     "motion_word_roll",
     "motion_number",
