@@ -1,0 +1,25 @@
+{
+  "name": "alert-08",
+  "type": "registry:component",
+  "title": "Tinted info alert",
+  "description": "The same note drawn on the soft info pair.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/alert/alert_08.rs",
+      "type": "registry:component",
+      "target": "src/components/alert/alert_08.rs",
+      "sha256": "afa0298f23062d870579b22d2aed736f300b5bd0b5d133fd817a3d7591e62f46",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\n/// The same note drawn on the soft info pair.\n#[component]\npub fn Alert08() -> impl IntoView {\n    view! {\n        <div\n            role=\"status\"\n            class=\"bg-info/10 text-info-foreground hairline-ring ring-info/25 flex items-start gap-3 rounded-xl px-4 py-2.5\"\n        >\n            <StatusOrb tone=StatusOrbTone::Info size=StatusOrbSize::Sm />\n            <p class=\"py-0.5 text-[13px] leading-5\">\n                \"Invoices are now sent on the first day of each month.\"\n            </p>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "alert"
+  ]
+}

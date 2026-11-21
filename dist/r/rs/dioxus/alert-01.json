@@ -1,0 +1,25 @@
+{
+  "name": "alert-01",
+  "type": "registry:component",
+  "title": "Warning alert",
+  "description": "A card with a warning orb for details that need attention.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/alert/alert_01.rs",
+      "type": "registry:component",
+      "target": "src/components/alert/alert_01.rs",
+      "sha256": "619683549ee2da7cfe5d257ae2e294be9c5c4c37bbfa59732890a1eab9140a82",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\n/// A card with a warning orb for details that need attention.\n#[component]\npub fn Alert01() -> Element {\n    rsx! {\n        div {\n            role: \"alert\",\n            class: \"bg-card hairline-ring ring-border flex items-start gap-3 rounded-xl px-4 py-2.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\",\n            StatusOrb { tone: StatusOrbTone::Warning, size: StatusOrbSize::Sm }\n            p { class: \"py-0.5 text-[13px] leading-5\", \"Some details are missing from your profile.\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "alert"
+  ]
+}

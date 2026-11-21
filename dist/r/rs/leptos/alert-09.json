@@ -1,0 +1,34 @@
+{
+  "name": "alert-09",
+  "type": "registry:component",
+  "title": "Warning alert with link",
+  "description": "A warning card with a link that leads to the fix.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/alert/alert_09.rs",
+      "type": "registry:component",
+      "target": "src/components/alert/alert_09.rs",
+      "sha256": "ddd586b1b9b28f438cdc4dcb6ba93df71156e9018d7ac2bced2995e808d45658",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::ArrowRightIcon;\n\nuse crate::components::lib::recipes::FOCUS_RING;\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\n/// A warning card with a link that leads to the fix.\n#[component]\npub fn Alert09() -> impl IntoView {\n    let class = cn(&[\n        \"group text-primary-ink inline-flex items-center gap-1 rounded-sm text-[13px] leading-5 font-medium whitespace-nowrap\",\n        FOCUS_RING,\n    ]);\n    view! {\n        <div\n            role=\"alert\"\n            class=\"bg-card hairline-ring ring-border flex items-start gap-3 rounded-xl px-4 py-2.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\"\n        >\n            <StatusOrb tone=StatusOrbTone::Warning size=StatusOrbSize::Sm />\n            <div class=\"flex grow justify-between gap-3 py-0.5\">\n                <p class=\"text-[13px] leading-5\">\"Some details are missing from your profile.\"</p>\n                <a href=\"#\" class=class>\n                    \"Complete profile\"\n                    <ArrowRightIcon\n                        class=\"size-4 opacity-60 transition-transform group-hover:translate-x-0.5\"\n                    />\n                </a>\n            </div>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "alert"
+  ]
+}

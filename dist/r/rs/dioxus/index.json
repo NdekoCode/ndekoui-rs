@@ -881,6 +881,69 @@
       ]
     },
     {
+      "name": "chat-container",
+      "type": "registry:ui",
+      "title": "Chat Container",
+      "description": "A message list that follows new content while you are at the bottom and lets go when you scroll up.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chat_container.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_container.rs",
+          "sha256": "37e01384af505c918fd2517c82dd8e7c9e32fe56b52e8695ac163d84aeec78cb"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
+      "name": "chat-scroll-button",
+      "type": "registry:ui",
+      "title": "Chat Scroll Button",
+      "description": "A button that appears once you scroll away from the latest message and brings you back.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/chat-container.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chat_scroll_button.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_scroll_button.rs",
+          "sha256": "b5f4f663dc9037eb63385a7eb6581d34f9243067f36569874906390d60896e47"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
       "name": "chat-response-stream",
       "type": "registry:ui",
       "title": "Chat Response Stream",
@@ -902,6 +965,37 @@
           "type": "registry:ui",
           "target": "src/components/ui/chat_response_stream.rs",
           "sha256": "a7a38faa38fd1048badb248eadb82eb1c7fdc2ca015672fd966c28df0e2e6a1d"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
+      "name": "chat-system-message",
+      "type": "registry:ui",
+      "title": "Chat System Message",
+      "description": "A notice from the app inside the conversation, neutral, warning or error, with an optional action.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chat_system_message.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_system_message.rs",
+          "sha256": "c3de674aaf3af0392978ad18c7e5c59d0f9c1b6b84cba7b085c76123a422dd4b"
         }
       ],
       "categories": [
@@ -1102,6 +1196,300 @@
       ],
       "categories": [
         "hooks"
+      ]
+    },
+    {
+      "name": "alert-01",
+      "type": "registry:component",
+      "title": "Warning alert",
+      "description": "A card with a warning orb for details that need attention.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/alert/alert_01.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_01.rs",
+          "sha256": "619683549ee2da7cfe5d257ae2e294be9c5c4c37bbfa59732890a1eab9140a82"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-02",
+      "type": "registry:component",
+      "title": "Tinted warning alert",
+      "description": "The same warning drawn on the soft warning pair.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/alert/alert_02.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_02.rs",
+          "sha256": "323ed76add62063374ca215d3d2fc202bf5279a732049da56e63b0ff5664019b"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-03",
+      "type": "registry:component",
+      "title": "Error alert",
+      "description": "A card with an error orb for something that failed.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/alert/alert_03.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_03.rs",
+          "sha256": "ff9e9b5f28732aa130a1d38cea3ac19859441a1464f587ec22c84f6aeae369de"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-04",
+      "type": "registry:component",
+      "title": "Tinted error alert",
+      "description": "The same error drawn on the soft destructive pair.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/alert/alert_04.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_04.rs",
+          "sha256": "3e03d6f7e7af0a27ad20da5b1d1b867e1aa9dae4edf0f704a8a8a170766146d3"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-05",
+      "type": "registry:component",
+      "title": "Success alert",
+      "description": "A card with a success orb that confirms a saved change.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/alert/alert_05.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_05.rs",
+          "sha256": "ce2b5f50d7e6aa5c0425582b156df936782e86b37c9ee83dab892e6565cc9768"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-06",
+      "type": "registry:component",
+      "title": "Tinted success alert",
+      "description": "The same confirmation drawn on the soft success pair.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/alert/alert_06.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_06.rs",
+          "sha256": "5276a50f2e4d724462a2083e47e5c3bcc8ed7c1e16cee86ddad152656bfb3cae"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-07",
+      "type": "registry:component",
+      "title": "Info alert",
+      "description": "A card with an info orb for a quick note.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/alert/alert_07.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_07.rs",
+          "sha256": "37348e10c8164c495b79a25d08b06bf7632f296434b04cc506c5249b55c87fcc"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-08",
+      "type": "registry:component",
+      "title": "Tinted info alert",
+      "description": "The same note drawn on the soft info pair.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/alert/alert_08.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_08.rs",
+          "sha256": "a4f71a20c8de71b842e5eebc91bce37921be71b83da0e517e485f332bd06dcde"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-09",
+      "type": "registry:component",
+      "title": "Warning alert with link",
+      "description": "A warning card with a link that leads to the fix.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/alert/alert_09.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_09.rs",
+          "sha256": "65621051087be8ef2c02358bc66d2ee9ae90bb404786d54ad2b31a50c6f1a9b1"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-10",
+      "type": "registry:component",
+      "title": "Tinted warning alert with link",
+      "description": "A warning on its soft pair with a link that leads to the fix.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/alert/alert_10.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_10.rs",
+          "sha256": "7e3ed716b6d4ae77060a6d69b87da39e317a2f65c6e50852d99cfe4261340f40"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-11",
+      "type": "registry:component",
+      "title": "Error alert with list",
+      "description": "A card that lists the password rules still unmet.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/alert/alert_11.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_11.rs",
+          "sha256": "6fc855ac1b756c7654bcbd5fe807af7916aeba1e3df75783bf8751c53c7c6ce2"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-12",
+      "type": "registry:component",
+      "title": "Tinted error alert with list",
+      "description": "The unmet password rules on the soft destructive pair.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/alert/alert_12.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_12.rs",
+          "sha256": "a1cab524cbbd59b193b65ddb37af97c4c32d94a2a3fbdbed6c54caf288d0a019"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
       ]
     },
     {
@@ -1913,6 +2301,134 @@
           "type": "registry:component",
           "target": "src/components/banner/banner_01.rs",
           "sha256": "f4b015acd7defb64112a79eb5f7e9e95765243794254930a5914fc3c1d2687d5"
+        }
+      ],
+      "categories": [
+        "components",
+        "banner"
+      ]
+    },
+    {
+      "name": "banner-02",
+      "type": "registry:component",
+      "title": "Announcement link",
+      "description": "A centred announcement that links to the news.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/banner/banner_02.rs",
+          "type": "registry:component",
+          "target": "src/components/banner/banner_02.rs",
+          "sha256": "2512e1ce4cb873ad7e75b9a9c450d70bda3c761fe5e49cf6e6ec8b268c0ed269"
+        }
+      ],
+      "categories": [
+        "components",
+        "banner"
+      ]
+    },
+    {
+      "name": "banner-03",
+      "type": "registry:component",
+      "title": "Upgrade banner",
+      "description": "A centred line that points to a plan upgrade.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/banner/banner_03.rs",
+          "type": "registry:component",
+          "target": "src/components/banner/banner_03.rs",
+          "sha256": "7148ba4e6fc4d378518fc626b58247bec10ba3451098365150f9145543959876"
+        }
+      ],
+      "categories": [
+        "components",
+        "banner"
+      ]
+    },
+    {
+      "name": "banner-04",
+      "type": "registry:component",
+      "title": "Feature banner",
+      "description": "A new feature with a learn more link at the end.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/banner/banner_04.rs",
+          "type": "registry:component",
+          "target": "src/components/banner/banner_04.rs",
+          "sha256": "d0bac38e3653ab7bb98545b31811fb357509c4839e9c1fa9141b95a3be97391f"
+        }
+      ],
+      "categories": [
+        "components",
+        "banner"
+      ]
+    },
+    {
+      "name": "banner-11",
+      "type": "registry:component",
+      "title": "Newsletter banner",
+      "description": "A centred line that invites a newsletter subscription.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/banner/banner_11.rs",
+          "type": "registry:component",
+          "target": "src/components/banner/banner_11.rs",
+          "sha256": "0cedb56f9910445efd04bb01474c8eff1e149bfdf326d9d6b72d1cc2eeca59e7"
         }
       ],
       "categories": [

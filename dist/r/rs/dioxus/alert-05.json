@@ -1,0 +1,25 @@
+{
+  "name": "alert-05",
+  "type": "registry:component",
+  "title": "Success alert",
+  "description": "A card with a success orb that confirms a saved change.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/alert/alert_05.rs",
+      "type": "registry:component",
+      "target": "src/components/alert/alert_05.rs",
+      "sha256": "ce2b5f50d7e6aa5c0425582b156df936782e86b37c9ee83dab892e6565cc9768",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\n/// A card with a success orb that confirms a saved change.\n#[component]\npub fn Alert05() -> Element {\n    rsx! {\n        div {\n            role: \"status\",\n            class: \"bg-card hairline-ring ring-border flex items-start gap-3 rounded-xl px-4 py-2.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\",\n            StatusOrb { tone: StatusOrbTone::Success, size: StatusOrbSize::Sm }\n            p { class: \"py-0.5 text-[13px] leading-5\", \"Your changes have been saved.\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "alert"
+  ]
+}

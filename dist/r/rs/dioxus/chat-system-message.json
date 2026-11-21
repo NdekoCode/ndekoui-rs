@@ -1,0 +1,33 @@
+{
+  "name": "chat-system-message",
+  "type": "registry:ui",
+  "title": "Chat System Message",
+  "description": "A notice from the app inside the conversation, neutral, warning or error, with an optional action.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/chat_system_message.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/chat_system_message.rs",
+      "sha256": "c3de674aaf3af0392978ad18c7e5c59d0f9c1b6b84cba7b085c76123a422dd4b",
+      "content": "// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).\nuse dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::{CircleAlertIcon, InfoIcon, TriangleAlertIcon};\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nconst ROOT: &str = \"flex items-center gap-3 rounded-xl py-2 ps-3 pe-2 text-[13px] leading-normal\";\n\nconst ICON_FRAME: &str = \"flex h-[1lh] shrink-0 items-center self-start [&_svg]:size-4\";\n\nconst BODY: &str = \"min-w-0 flex-1\";\n\n/// What a system message says: an action to take, an error or a warning.\n#[allow(dead_code, reason = \"an app uses only some of the variants\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum SystemMessageVariant {\n    #[default]\n    Action,\n    Error,\n    Warning,\n}\n\nimpl SystemMessageVariant {\n    /// The value of the message's `data-variant`.\n    pub fn as_str(self) -> &'static str {\n        match self {\n            Self::Action => \"action\",\n            Self::Error => \"error\",\n            Self::Warning => \"warning\",\n        }\n    }\n\n    fn filled(self) -> &'static str {\n        match self {\n            Self::Action => \"bg-foreground/[0.04] text-foreground dark:bg-foreground/[0.06]\",\n            Self::Error => \"bg-destructive/10 text-destructive-ink\",\n            Self::Warning => \"bg-warning/10 text-warning-foreground\",\n        }\n    }\n\n    fn outlined(self) -> &'static str {\n        match self {\n            Self::Action => \"text-foreground hairline-ring ring-border\",\n            Self::Error => \"text-destructive-ink hairline-ring ring-destructive/35\",\n            Self::Warning => \"text-warning-foreground hairline-ring ring-warning/40\",\n        }\n    }\n\n    fn icon_color(self) -> &'static str {\n        match self {\n            Self::Action => \"text-muted-foreground\",\n            Self::Error => \"\",\n            Self::Warning => \"\",\n        }\n    }\n\n    fn surface(self, fill: bool) -> &'static str {\n        if fill {\n            return self.filled();\n        }\n        self.outlined()\n    }\n}\n\n/// How the message's button looks: `Solid` draws the primary button.\n#[allow(dead_code, reason = \"an app uses only some of the variants\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum SystemMessageCtaVariant {\n    #[default]\n    Solid,\n    Outline,\n    Ghost,\n}\n\nimpl SystemMessageCtaVariant {\n    fn button_variant(self) -> ButtonVariant {\n        match self {\n            Self::Solid => ButtonVariant::Default,\n            Self::Outline => ButtonVariant::Outline,\n            Self::Ghost => ButtonVariant::Ghost,\n        }\n    }\n}\n\n/// The button at the end of a message.\n#[derive(Clone, PartialEq)]\npub struct SystemMessageCta {\n    pub label: String,\n    pub on_click: Option<EventHandler<()>>,\n    pub variant: SystemMessageCtaVariant,\n}\n\nfn default_icon_of(variant: SystemMessageVariant) -> Element {\n    match variant {\n        SystemMessageVariant::Action => rsx! {\n            InfoIcon {}\n        },\n        SystemMessageVariant::Error => rsx! {\n            CircleAlertIcon {}\n        },\n        SystemMessageVariant::Warning => rsx! {\n            TriangleAlertIcon {}\n        },\n    }\n}\n\nfn cta_button_of(cta: SystemMessageCta) -> Element {\n    let button_variant = cta.variant.button_variant();\n    let on_click = cta.on_click;\n    let run_click = move |_| {\n        let Some(on_click) = on_click else {\n            return;\n        };\n        on_click.call(());\n    };\n\n    rsx! {\n        Button {\n            r#type: \"button\",\n            size: ButtonSize::Sm,\n            variant: button_variant,\n            onclick: run_click,\n            {cta.label}\n        }\n    }\n}\n\n/// A line from the app in a conversation, such as a lost connection or a\n/// reply that failed, with its icon and an optional button. Its other\n/// attributes land on the root.\n#[component]\npub fn SystemMessage(\n    #[props(default)] variant: SystemMessageVariant,\n    /// Fills the message instead of outlining it.\n    #[props(default)]\n    fill: bool,\n    /// An icon in place of the variant's own.\n    icon: Option<Element>,\n    #[props(default)] is_icon_hidden: bool,\n    cta: Option<SystemMessageCta>,\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let surface = variant.surface(fill);\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[ROOT, surface, &caller_classes]);\n    let icon_color = variant.icon_color();\n    let icon_classes = cn(&[ICON_FRAME, icon_color]);\n    let shown_icon = icon.unwrap_or_else(|| default_icon_of(variant));\n    let has_icon = !is_icon_hidden;\n    let cta_button = cta.map(cta_button_of);\n\n    rsx! {\n        div {\n            \"data-slot\": \"system-message\",\n            \"data-variant\": variant.as_str(),\n            class: classes,\n            ..attributes,\n            if has_icon {\n                span { \"aria-hidden\": \"true\", class: icon_classes, {shown_icon} }\n            }\n            div { class: BODY, {children} }\n            {cta_button}\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "chat"
+  ]
+}

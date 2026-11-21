@@ -1,0 +1,32 @@
+{
+  "name": "chat-container",
+  "type": "registry:ui",
+  "title": "Chat Container",
+  "description": "A message list that follows new content while you are at the bottom and lets go when you scroll up.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/chat_container.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/chat_container.rs",
+      "sha256": "37e01384af505c918fd2517c82dd8e7c9e32fe56b52e8695ac163d84aeec78cb",
+      "content": "// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).\n#![allow(dead_code, reason = \"a project uses only some of the parts\")]\n\nuse dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\npub use ndekoui_dioxus::stick_to_bottom::StickToBottom as ChatContainerContext;\nuse ndekoui_dioxus::stick_to_bottom::{ScrollBehaviour, StickBehaviours, use_stick_to_bottom};\nuse ndekoui_dioxus::use_prefers_reduced_motion;\n\nconst ROOT: &str = \"relative flex min-h-0 flex-col\";\n\nconst SCROLL: &str = \"overscroll-contain [scrollbar-color:color-mix(in_oklab,var(--foreground)_20%,transparent)_transparent] [scrollbar-width:thin]\";\n\nconst CONTENT: &str = \"flex w-full flex-col\";\n\nconst SCROLL_ANCHOR: &str = \"h-px w-full shrink-0 scroll-mt-4\";\n\n/// The style use-stick-to-bottom gives the element that scrolls.\nconst SCROLL_STYLE: &str = \"height: 100%; width: 100%; scrollbar-gutter: stable both-edges;\";\n\nfn scroll_behaviour_of(should_reduce_motion: bool) -> ScrollBehaviour {\n    if should_reduce_motion {\n        return ScrollBehaviour::Instant;\n    }\n    ScrollBehaviour::SMOOTH\n}\n\n/// The list jumps to its first height, then follows its content with a\n/// spring, or at once with reduced motion.\nfn behaviours_of(should_reduce_motion: bool) -> StickBehaviours {\n    let resize = scroll_behaviour_of(should_reduce_motion);\n    StickBehaviours {\n        initial: ScrollBehaviour::Instant,\n        resize,\n    }\n}\n\n/// A chat list that keeps its newest message in view: while the reader is\n/// at its bottom, each new message scrolls it down; scrolling up lets go,\n/// and scrolling back near the bottom takes hold again. Its parts read the\n/// list with `use_chat_container`.\n#[component]\npub fn ChatContainerRoot(\n    #[props(into)] class: Option<String>,\n    /// Receives the list's handle, for a composer that sits outside the\n    /// list, as React's `contextRef`.\n    context_ref: Option<Signal<Option<ChatContainerContext>>>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let behaviours = behaviours_of(should_reduce_motion());\n    let stick = use_stick_to_bottom(behaviours);\n    use_context_provider(|| stick);\n    use_effect(move || {\n        let Some(mut context_ref) = context_ref else {\n            return;\n        };\n        context_ref.set(Some(stick));\n    });\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[ROOT, &caller_classes]);\n\n    rsx! {\n        div {\n            \"data-slot\": \"chat-container\",\n            role: \"log\",\n            class: classes,\n            ..attributes,\n            {children}\n        }\n    }\n}\n\n/// The element that scrolls, and the content inside it, which takes the\n/// other attributes.\n#[component]\npub fn ChatContainerContent(\n    #[props(into)] class: Option<String>,\n    /// Classes of the element that scrolls.\n    #[props(into)]\n    scroll_class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let stick = use_chat_container();\n    let caller_scroll_classes = scroll_class.unwrap_or_default();\n    let scroll_classes = cn(&[SCROLL, &caller_scroll_classes]);\n    let caller_classes = class.unwrap_or_default();\n    let content_classes = cn(&[CONTENT, &caller_classes]);\n\n    rsx! {\n        div {\n            style: SCROLL_STYLE,\n            class: scroll_classes,\n            \"data-ndekoui-stick\": stick.scroll_mark(),\n            onmounted: move |event| stick.on_mounted(event),\n            div {\n                \"data-slot\": \"chat-container-content\",\n                class: content_classes,\n                \"data-ndekoui-stick-content\": stick.content_mark(),\n                ..attributes,\n                {children}\n            }\n        }\n    }\n}\n\n/// An empty line at the end of the list, for a scroll into view to aim at.\n#[component]\npub fn ChatContainerScrollAnchor(\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n) -> Element {\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[SCROLL_ANCHOR, &caller_classes]);\n\n    rsx! {\n        div {\n            \"data-slot\": \"chat-container-scroll-anchor\",\n            \"aria-hidden\": \"true\",\n            class: classes,\n            ..attributes,\n        }\n    }\n}\n\n/// The list around the caller, as `useChatContainer`: `is_at_bottom()`,\n/// `scroll_to_bottom()`, `stop_scroll()` and the rest.\npub fn use_chat_container() -> ChatContainerContext {\n    use_context::<ChatContainerContext>()\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "chat"
+  ]
+}

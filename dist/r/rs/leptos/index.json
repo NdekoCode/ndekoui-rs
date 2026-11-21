@@ -881,6 +881,69 @@
       ]
     },
     {
+      "name": "chat-container",
+      "type": "registry:ui",
+      "title": "Chat Container",
+      "description": "A message list that follows new content while you are at the bottom and lets go when you scroll up.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chat_container.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_container.rs",
+          "sha256": "841aaecd6373c105dd3d2c5d48990b5acc7b799c1fa00f805c1150fb214a2be4"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
+      "name": "chat-scroll-button",
+      "type": "registry:ui",
+      "title": "Chat Scroll Button",
+      "description": "A button that appears once you scroll away from the latest message and brings you back.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/chat-container.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chat_scroll_button.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_scroll_button.rs",
+          "sha256": "49e06e659e3b03a67c47975a2ac1df3ae2feb7c6755f7312355018318f60d2a1"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
       "name": "chat-response-stream",
       "type": "registry:ui",
       "title": "Chat Response Stream",
@@ -902,6 +965,37 @@
           "type": "registry:ui",
           "target": "src/components/ui/chat_response_stream.rs",
           "sha256": "e4af47df609d79c586af2ddcf7eab057f742a232fa686b58990f13fe2b193529"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
+      "name": "chat-system-message",
+      "type": "registry:ui",
+      "title": "Chat System Message",
+      "description": "A notice from the app inside the conversation, neutral, warning or error, with an optional action.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chat_system_message.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_system_message.rs",
+          "sha256": "140453274076e51fa7f8da19b11377b4f5d733b811a5e95242e56c033623d886"
         }
       ],
       "categories": [
@@ -1090,6 +1184,300 @@
       ],
       "categories": [
         "hooks"
+      ]
+    },
+    {
+      "name": "alert-01",
+      "type": "registry:component",
+      "title": "Warning alert",
+      "description": "A card with a warning orb for details that need attention.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/alert/alert_01.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_01.rs",
+          "sha256": "fa9636527c96b2d099af37653ce71ebd37b72635303e49657044676802926206"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-02",
+      "type": "registry:component",
+      "title": "Tinted warning alert",
+      "description": "The same warning drawn on the soft warning pair.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/alert/alert_02.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_02.rs",
+          "sha256": "42c2b45045d78e621695c2e157df74c7637d96fabaae5d70109b4651dd92a9e4"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-03",
+      "type": "registry:component",
+      "title": "Error alert",
+      "description": "A card with an error orb for something that failed.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/alert/alert_03.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_03.rs",
+          "sha256": "2d4468c36b25739c493623362ada3f1e1845ea2da186611b04e414e910f4b9f2"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-04",
+      "type": "registry:component",
+      "title": "Tinted error alert",
+      "description": "The same error drawn on the soft destructive pair.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/alert/alert_04.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_04.rs",
+          "sha256": "e97429d95e90d0dd4d815321a7d92cad4aaafc2bba1fa35bfc17bf217049f99f"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-05",
+      "type": "registry:component",
+      "title": "Success alert",
+      "description": "A card with a success orb that confirms a saved change.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/alert/alert_05.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_05.rs",
+          "sha256": "6bf1e87cc4b52ad16bc50b4a8e28802ff3b0c06028fd0b0a01b41287aaecb85a"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-06",
+      "type": "registry:component",
+      "title": "Tinted success alert",
+      "description": "The same confirmation drawn on the soft success pair.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/alert/alert_06.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_06.rs",
+          "sha256": "02c0cf99c2a899afbcb0dcc3f322fa4b4a5302d095d7e27b4b98c6bc1d36df4e"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-07",
+      "type": "registry:component",
+      "title": "Info alert",
+      "description": "A card with an info orb for a quick note.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/alert/alert_07.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_07.rs",
+          "sha256": "da1a0f390320be2b0c469ac686f66b61db8b9d26467a0c39981c188d8afe70eb"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-08",
+      "type": "registry:component",
+      "title": "Tinted info alert",
+      "description": "The same note drawn on the soft info pair.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/alert/alert_08.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_08.rs",
+          "sha256": "afa0298f23062d870579b22d2aed736f300b5bd0b5d133fd817a3d7591e62f46"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-09",
+      "type": "registry:component",
+      "title": "Warning alert with link",
+      "description": "A warning card with a link that leads to the fix.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/alert/alert_09.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_09.rs",
+          "sha256": "ddd586b1b9b28f438cdc4dcb6ba93df71156e9018d7ac2bced2995e808d45658"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-10",
+      "type": "registry:component",
+      "title": "Tinted warning alert with link",
+      "description": "A warning on its soft pair with a link that leads to the fix.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/alert/alert_10.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_10.rs",
+          "sha256": "f7fa42453fc73ec40257d0e770c02941a6b4ab78b9e319b342b46fa829c0bddf"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-11",
+      "type": "registry:component",
+      "title": "Error alert with list",
+      "description": "A card that lists the password rules still unmet.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/alert/alert_11.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_11.rs",
+          "sha256": "83b1926b9bb929578abb6382a47755888d8db6974cd7e94457f3a11c5b9573ec"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
+      ]
+    },
+    {
+      "name": "alert-12",
+      "type": "registry:component",
+      "title": "Tinted error alert with list",
+      "description": "The unmet password rules on the soft destructive pair.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/alert/alert_12.rs",
+          "type": "registry:component",
+          "target": "src/components/alert/alert_12.rs",
+          "sha256": "7ecf914d4453b40fbc36a9e735e3c19e696020ef665235285a7f834923e29fd9"
+        }
+      ],
+      "categories": [
+        "components",
+        "alert"
       ]
     },
     {
@@ -1901,6 +2289,134 @@
           "type": "registry:component",
           "target": "src/components/banner/banner_01.rs",
           "sha256": "50fe7560abe901b161f173ace919534305b90907e688cb20508f09542d70d07a"
+        }
+      ],
+      "categories": [
+        "components",
+        "banner"
+      ]
+    },
+    {
+      "name": "banner-02",
+      "type": "registry:component",
+      "title": "Announcement link",
+      "description": "A centred announcement that links to the news.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/banner/banner_02.rs",
+          "type": "registry:component",
+          "target": "src/components/banner/banner_02.rs",
+          "sha256": "f20e253bb12c95417b5bbbc3841599019364eb8bbaed5f95716420fdae839823"
+        }
+      ],
+      "categories": [
+        "components",
+        "banner"
+      ]
+    },
+    {
+      "name": "banner-03",
+      "type": "registry:component",
+      "title": "Upgrade banner",
+      "description": "A centred line that points to a plan upgrade.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/banner/banner_03.rs",
+          "type": "registry:component",
+          "target": "src/components/banner/banner_03.rs",
+          "sha256": "51a1f6f87eaa2eeefd49a1535d25dabb75e3872335b0fde491df2bd3862cd692"
+        }
+      ],
+      "categories": [
+        "components",
+        "banner"
+      ]
+    },
+    {
+      "name": "banner-04",
+      "type": "registry:component",
+      "title": "Feature banner",
+      "description": "A new feature with a learn more link at the end.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/banner/banner_04.rs",
+          "type": "registry:component",
+          "target": "src/components/banner/banner_04.rs",
+          "sha256": "acab9ff7a344a8402811de20c3af1ddbec9ac6d7bf8a507b3bf7e301e4a9de08"
+        }
+      ],
+      "categories": [
+        "components",
+        "banner"
+      ]
+    },
+    {
+      "name": "banner-11",
+      "type": "registry:component",
+      "title": "Newsletter banner",
+      "description": "A centred line that invites a newsletter subscription.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/banner/banner_11.rs",
+          "type": "registry:component",
+          "target": "src/components/banner/banner_11.rs",
+          "sha256": "c41eebaa641c382c85a75904479451182ec9092f9c9d3f9923f96415890c95fa"
         }
       ],
       "categories": [

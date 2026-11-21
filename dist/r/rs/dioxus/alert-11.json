@@ -1,0 +1,25 @@
+{
+  "name": "alert-11",
+  "type": "registry:component",
+  "title": "Error alert with list",
+  "description": "A card that lists the password rules still unmet.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/alert/alert_11.rs",
+      "type": "registry:component",
+      "target": "src/components/alert/alert_11.rs",
+      "sha256": "6fc855ac1b756c7654bcbd5fe807af7916aeba1e3df75783bf8751c53c7c6ce2",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\n/// A card that lists the password rules still unmet.\n#[component]\npub fn Alert11() -> Element {\n    rsx! {\n        div {\n            role: \"alert\",\n            class: \"bg-card hairline-ring ring-border flex items-start gap-3 rounded-xl px-4 py-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\",\n            StatusOrb { tone: StatusOrbTone::Error, size: StatusOrbSize::Sm }\n            div { class: \"flex grow flex-col gap-1 py-0.5 text-[13px] leading-5\",\n                p { class: \"font-medium\", \"Password does not meet the requirements:\" }\n                ul { class: \"text-muted-foreground list-inside list-disc\",\n                    li { \"At least 8 characters\" }\n                    li { \"At least one special character\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "alert"
+  ]
+}
