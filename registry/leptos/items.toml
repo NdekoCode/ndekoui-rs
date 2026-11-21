@@ -674,3 +674,6 @@ crates = ["ndekoui-leptos"]
 
 [tabs-13]
 crates = ["ndekoui-leptos"]
+
+[tabs-14]
+crates = ["ndekoui-leptos"]
