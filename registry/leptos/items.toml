@@ -370,3 +370,6 @@ crates = ["ndekoui-leptos"]
 
 [chat-scroll-button]
 crates = ["ndekoui-leptos"]
+
+[chat-system-message]
+crates = ["ndekoui-leptos"]
