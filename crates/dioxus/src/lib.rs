@@ -9,6 +9,7 @@ mod click;
 pub mod clipboard;
 pub mod composite;
 pub mod date;
+pub mod day_picker;
 pub mod icons;
 mod id;
 pub mod input;
