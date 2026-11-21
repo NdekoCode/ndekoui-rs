@@ -9,6 +9,8 @@ pub mod avatar;
 pub mod badge;
 #[path = "../../../../../registry/dioxus/ui/button.rs"]
 pub mod button;
+#[path = "../../../../../registry/dioxus/ui/calendar.rs"]
+pub mod calendar;
 #[path = "../../../../../registry/dioxus/ui/card.rs"]
 pub mod card;
 #[path = "../../../../../registry/dioxus/ui/chat_container.rs"]

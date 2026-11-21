@@ -431,3 +431,6 @@ crates = ["ndekoui-leptos"]
 
 [scroll-area]
 crates = ["ndekoui-leptos"]
+
+[calendar]
+crates = ["ndekoui-leptos"]

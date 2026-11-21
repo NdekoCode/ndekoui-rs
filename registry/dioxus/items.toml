@@ -430,3 +430,6 @@ crates = ["ndekoui-dioxus"]
 
 [scroll-area]
 crates = ["ndekoui-dioxus"]
+
+[calendar]
+crates = ["ndekoui-dioxus"]
