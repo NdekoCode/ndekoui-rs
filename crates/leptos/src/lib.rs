@@ -17,6 +17,7 @@ pub mod hover_intent;
 pub mod icons;
 mod id;
 pub mod input;
+pub mod internal_backdrop;
 mod listener;
 pub mod motion;
 pub mod portal;
