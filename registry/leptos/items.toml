@@ -632,3 +632,6 @@ crates = ["ndekoui-leptos"]
 
 [textarea-08]
 crates = ["ndekoui-leptos"]
+
+[textarea-09]
+crates = ["ndekoui-leptos"]

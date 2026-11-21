@@ -141,6 +141,7 @@ use crate::components::textarea::textarea_05::Textarea05;
 use crate::components::textarea::textarea_06::Textarea06;
 use crate::components::textarea::textarea_07::Textarea07;
 use crate::components::textarea::textarea_08::Textarea08;
+use crate::components::textarea::textarea_09::Textarea09;
 use crate::components::textarea::textarea_10::Textarea10;
 use crate::components::textarea::textarea_11::Textarea11;
 use crate::components::textarea::textarea_12::Textarea12;
@@ -1230,6 +1231,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "textarea",
         category_name: "Textarea",
+        name: "textarea-09",
+        title: "Disabled textarea",
+        width: PreviewWidth::Compact,
+        demo: textarea_09,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
         name: "textarea-10",
         title: "Textarea with button",
         width: PreviewWidth::Compact,
@@ -2094,6 +2103,12 @@ fn textarea_07() -> Element {
 fn textarea_08() -> Element {
     rsx! {
         Textarea08 {}
+    }
+}
+
+fn textarea_09() -> Element {
+    rsx! {
+        Textarea09 {}
     }
 }
 
