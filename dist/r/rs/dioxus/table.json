@@ -1,0 +1,30 @@
+{
+  "name": "table",
+  "type": "registry:ui",
+  "title": "Table",
+  "description": "Rows on hairlines with tabular figures.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/table.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/table.rs",
+      "sha256": "b80f0cb8bdc21e345eeb36360e8357228368f977dd065c0306f0c9c4c27dcaf2",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nconst TABLE_CONTAINER: &str = \"relative w-full overflow-x-auto\";\n\nconst TABLE: &str = \"w-full caption-bottom text-[13px]\";\n\nconst TABLE_HEADER: &str = \"[&_tr]:hairline-b [&_tr]:border-border\";\n\nconst TABLE_BODY: &str = \"[&_tr:last-child]:border-0\";\n\nconst TABLE_FOOTER: &str = \"hairline-t border-border font-medium [&>tr]:last:border-b-0\";\n\nconst TABLE_ROW: &str = \"hairline-b border-border hover:bg-foreground/[0.025] data-[state=selected]:bg-primary/[0.06] transition-colors\";\n\nconst TABLE_HEAD: &str = \"text-muted-foreground h-10 px-3 text-left align-middle text-xs font-medium whitespace-nowrap [&:has([role=checkbox])]:w-px [&:has([role=checkbox])]:pe-0\";\n\nconst TABLE_CELL: &str =\n    \"p-3 align-middle [&:has([role=checkbox])]:w-px [&:has([role=checkbox])]:pe-0\";\n\nconst TABLE_CAPTION: &str = \"text-muted-foreground mt-4 text-xs\";\n\n/// The classes of a part: its own, then the caller's.\nfn classes_of(own: &str, class: Option<String>) -> String {\n    let caller_classes = class.unwrap_or_default();\n    cn(&[own, &caller_classes])\n}\n\n/// A table in a container that scrolls it sideways when it is wider than\n/// the page. `class` and `attributes` go on the `<table>`, and those of\n/// every other part on its element.\n#[component]\npub fn Table(\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes, extends = table)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let classes = classes_of(TABLE, class);\n    rsx! {\n        div { \"data-slot\": \"table-container\", class: TABLE_CONTAINER,\n            table { \"data-slot\": \"table\", class: classes, ..attributes, {children} }\n        }\n    }\n}\n\n#[component]\npub fn TableHeader(\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let classes = classes_of(TABLE_HEADER, class);\n    rsx! {\n        thead { \"data-slot\": \"table-header\", class: classes, ..attributes, {children} }\n    }\n}\n\n#[component]\npub fn TableBody(\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let classes = classes_of(TABLE_BODY, class);\n    rsx! {\n        tbody { \"data-slot\": \"table-body\", class: classes, ..attributes, {children} }\n    }\n}\n\n#[component]\npub fn TableFooter(\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let classes = classes_of(TABLE_FOOTER, class);\n    rsx! {\n        tfoot { \"data-slot\": \"table-footer\", class: classes, ..attributes, {children} }\n    }\n}\n\n/// A row, tinted while the pointer is over it, or while it carries\n/// `data-state=\"selected\"`.\n#[component]\npub fn TableRow(\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let classes = classes_of(TABLE_ROW, class);\n    rsx! {\n        tr { \"data-slot\": \"table-row\", class: classes, ..attributes, {children} }\n    }\n}\n\n/// A header cell. A column of checkboxes shrinks to them.\n#[component]\npub fn TableHead(\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes, extends = th)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let classes = classes_of(TABLE_HEAD, class);\n    rsx! {\n        th { \"data-slot\": \"table-head\", class: classes, ..attributes, {children} }\n    }\n}\n\n/// A cell, which spans columns with `colspan`. A column of checkboxes\n/// shrinks to them.\n#[component]\npub fn TableCell(\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes, extends = td)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let classes = classes_of(TABLE_CELL, class);\n    rsx! {\n        td { \"data-slot\": \"table-cell\", class: classes, ..attributes, {children} }\n    }\n}\n\n#[component]\npub fn TableCaption(\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let classes = classes_of(TABLE_CAPTION, class);\n    rsx! {\n        caption { \"data-slot\": \"table-caption\", class: classes, ..attributes, {children} }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

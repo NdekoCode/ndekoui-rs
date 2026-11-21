@@ -731,6 +731,35 @@
       ]
     },
     {
+      "name": "selected-mark",
+      "type": "registry:ui",
+      "title": "Selected Mark",
+      "description": "The mark of the picked row in a menu.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/selected_mark.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/selected_mark.rs",
+          "sha256": "bf5c720b2adadb511cee9bdc95d90c3ea7c19f3d1eaf28e23577ec390dacf12c"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "status-orb",
       "type": "registry:ui",
       "title": "Status Orb",
@@ -869,6 +898,34 @@
           "type": "registry:ui",
           "target": "src/components/ui/scroll_area.rs",
           "sha256": "fbbe7f443e096d5772d1d539f76119e828bf3faeb85510867691afd58c8b55aa"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Rows on hairlines with tabular figures.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/table.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/table.rs",
+          "sha256": "b80f0cb8bdc21e345eeb36360e8357228368f977dd065c0306f0c9c4c27dcaf2"
         }
       ],
       "categories": [

@@ -1,0 +1,31 @@
+{
+  "name": "selected-mark",
+  "type": "registry:ui",
+  "title": "Selected Mark",
+  "description": "The mark of the picked row in a menu.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/ui/selected_mark.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/selected_mark.rs",
+      "sha256": "5205ec5bc636d26156d8d51256e1b2bb864bb368d48b72d1700547399858a1ab",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::CheckIcon;\n\nconst SELECTED_MARK: &str = \"chip-3d inline-flex size-[18px] shrink-0 items-center justify-center rounded-full [--chip:var(--primary)]\";\n\n/// Whether the label is there to be read: an empty one is not, as in\n/// ndekoui.\nfn is_labelled(label: Option<&str>) -> bool {\n    let Some(text) = label else {\n        return false;\n    };\n    !text.is_empty()\n}\n\n/// The value of `aria-hidden`: a mark without a label leaves the row to say\n/// it is selected.\nfn hidden_of(is_labelled: bool) -> &'static str {\n    if is_labelled {\n        return \"false\";\n    }\n    \"true\"\n}\n\n/// The tick that marks the chosen row of a list, on a chip in the primary\n/// colour. Its other attributes reach the `<span>` through `attr:`.\n#[component]\npub fn SelectedMark(\n    /// Read by screen readers. Leave it out when the row already says it is\n    /// selected, with `aria-checked` or `aria-selected`.\n    #[prop(into, optional)]\n    label: MaybeProp<String>,\n    #[prop(into, optional)] class: MaybeProp<String>,\n) -> impl IntoView {\n    let labelled = move || {\n        let chosen_label = label.get();\n        is_labelled(chosen_label.as_deref())\n    };\n    let hidden = move || {\n        let has_label = labelled();\n        hidden_of(has_label)\n    };\n    let classes = move || {\n        let caller_class = class.get();\n        let caller_classes = caller_class.unwrap_or_default();\n        cn(&[SELECTED_MARK, &caller_classes])\n    };\n    let spoken = move || {\n        let has_label = labelled();\n        if !has_label {\n            return None;\n        }\n        let text = label.get();\n        let words = view! { <span class=\"sr-only\">{text}</span> };\n        Some(words)\n    };\n\n    view! {\n        <span data-slot=\"selected-mark\" aria-hidden=hidden class=classes>\n            <CheckIcon stroke_width=2.5 class=\"size-3\" />\n            {spoken}\n        </span>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}
