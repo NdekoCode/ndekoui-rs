@@ -106,6 +106,7 @@ use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
 use crate::components::stepper::stepper_03::Stepper03;
+use crate::components::stepper::stepper_06::Stepper06;
 use crate::components::table::table_01::Table01;
 use crate::components::table::table_02::Table02;
 use crate::components::table::table_03::Table03;
@@ -915,6 +916,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: stepper_03,
     },
     ComponentPage {
+        category: "stepper",
+        category_name: "Stepper",
+        name: "stepper-06",
+        title: "Mixed stepper",
+        width: PreviewWidth::Full,
+        demo: stepper_06,
+    },
+    ComponentPage {
         category: "table",
         category_name: "Table",
         name: "table-01",
@@ -1587,6 +1596,12 @@ fn stepper_02() -> Element {
 fn stepper_03() -> Element {
     rsx! {
         Stepper03 {}
+    }
+}
+
+fn stepper_06() -> Element {
+    rsx! {
+        Stepper06 {}
     }
 }
 
