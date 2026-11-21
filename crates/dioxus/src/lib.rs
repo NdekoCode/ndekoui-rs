@@ -22,6 +22,7 @@ pub mod object_url;
 pub mod portal;
 pub mod position;
 pub mod scroll_area;
+pub mod scroll_lock;
 pub mod separator;
 pub mod stick_to_bottom;
 pub mod tabs;
