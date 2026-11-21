@@ -1,3 +1,4 @@
+// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
 //! A reply revealed word by word or character by character, from a whole
 //! text or from a text still arriving.
 

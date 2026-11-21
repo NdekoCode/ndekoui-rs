@@ -8,6 +8,7 @@ mod actions_demos;
 mod avatar_demo;
 mod brand_tile_demo;
 mod calendar_demo;
+mod chat_feedback_bar_demo;
 mod chat_motion_demo;
 mod chat_prompt_suggestion_demo;
 mod chat_response_stream_demo;
@@ -502,7 +503,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "chat-feedback-bar",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: chat_feedback_bar_demo::render,
             },
             KitUnit {
                 name: "chat-scroll-button",

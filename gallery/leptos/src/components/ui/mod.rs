@@ -17,6 +17,8 @@ pub mod calendar;
 pub mod card;
 #[path = "../../../../../registry/leptos/ui/chat_container.rs"]
 pub mod chat_container;
+#[path = "../../../../../registry/leptos/ui/chat_feedback_bar.rs"]
+pub mod chat_feedback_bar;
 #[path = "../../../../../registry/leptos/ui/chat_motion.rs"]
 pub mod chat_motion;
 #[path = "../../../../../registry/leptos/ui/chat_prompt_suggestion.rs"]

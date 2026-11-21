@@ -1,3 +1,4 @@
+// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
 //! A prompt to start from, as a pill or as a list row that marks the typed
 //! match.
 
