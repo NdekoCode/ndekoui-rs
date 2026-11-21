@@ -22,9 +22,13 @@
 //! `data-ending-style`, and stays in the page until its animations end. A
 //! modal dialog locks the page's scroll, keeps the focus inside it, hides
 //! the rest of the page from assistive technology and closes on Escape or
-//! on a press on its backdrop. An alert dialog closes only from its own
-//! buttons and Escape. A dialog opened inside another one draws above it,
-//! and Escape or a press outside close only the topmost.
+//! on a press on its backdrop. A non-modal dialog lets the Tab key out to
+//! the element after its trigger, and closes when the focus leaves it,
+//! unless `disable_pointer_dismissal` keeps it open. An alert dialog
+//! closes only from its own buttons and Escape. A dialog opened inside
+//! another one draws above it, and Escape or a press outside close only
+//! the topmost. The popup takes the focus back when its focused element
+//! leaves the page.
 
 use leptos::attribute_interceptor::AttributeInterceptor;
 use leptos::ev;
@@ -42,7 +46,8 @@ use web_sys::{Element, Event, KeyboardEvent, MouseEvent, PointerEvent, TouchEven
 use crate::button::Button;
 use crate::dismiss::{DismissOptions, pointer_type_of, use_dismiss};
 use crate::focus_trap::{
-    FocusGuard, FocusOnOpen, FocusTrap, FocusTrapOptions, default_popup_focus, use_focus_trap,
+    FocusGuard, FocusOnOpen, FocusTrap, FocusTrapOptions, RestoreFocus, default_popup_focus,
+    use_focus_trap,
 };
 use crate::id::use_id;
 use crate::motion::{TransitionPresence, use_transition_status};
@@ -359,6 +364,10 @@ fn follow_dialog(context: DialogContext) {
     use_scroll_lock(locks);
     let mounted = Signal::derive(move || context.is_mounted());
     let initial_focus = FocusOnOpen::Chosen(Callback::new(default_popup_focus));
+    let on_focus_out = Callback::new(move |event: ev::FocusEvent| {
+        let event: &Event = event.as_ref();
+        context.set_open(false, Some(event));
+    });
     let trap = use_focus_trap(FocusTrapOptions {
         open: context.open,
         mounted,
@@ -366,7 +375,11 @@ fn follow_dialog(context: DialogContext) {
         trigger: context.trigger.into(),
         opened_with: context.opened_with.into(),
         closed_with: context.closed_with.into(),
+        modal: context.modal,
         initial_focus,
+        restore_focus: RestoreFocus::Popup,
+        close_on_focus_out: !context.disable_pointer_dismissal,
+        on_focus_out: Some(on_focus_out),
         ..FocusTrapOptions::new()
     });
     provide_context(DialogTrap(trap));
