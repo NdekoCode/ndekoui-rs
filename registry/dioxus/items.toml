@@ -463,3 +463,9 @@ crates = []
 
 [chat-feedback-bar]
 crates = ["ndekoui-dioxus"]
+
+[logo-clouds-02]
+crates = []
+
+[logo-clouds-01]
+crates = ["ndekoui-dioxus"]
