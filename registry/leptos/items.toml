@@ -758,3 +758,24 @@ crates = ["ndekoui-leptos"]
 
 [accordion]
 crates = ["ndekoui-leptos"]
+
+[tabs-08]
+crates = ["ndekoui-leptos"]
+
+[tabs-09]
+crates = ["ndekoui-leptos"]
+
+[tabs-10]
+crates = ["ndekoui-leptos"]
+
+[tabs-11]
+crates = ["ndekoui-leptos"]
+
+[tabs-12]
+crates = ["ndekoui-leptos"]
+
+[stepper-04]
+crates = []
+
+[stepper-08]
+crates = ["ndekoui-leptos"]

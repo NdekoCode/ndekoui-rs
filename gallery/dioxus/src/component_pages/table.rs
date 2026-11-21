@@ -140,8 +140,10 @@ use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
 use crate::components::stepper::stepper_03::Stepper03;
+use crate::components::stepper::stepper_04::Stepper04;
 use crate::components::stepper::stepper_06::Stepper06;
 use crate::components::stepper::stepper_07::Stepper07;
+use crate::components::stepper::stepper_08::Stepper08;
 use crate::components::stepper::stepper_10::Stepper10;
 use crate::components::stepper::stepper_11::Stepper11;
 use crate::components::stepper::stepper_12::Stepper12;
@@ -164,6 +166,11 @@ use crate::components::tabs::tabs_04::Tabs04;
 use crate::components::tabs::tabs_05::Tabs05;
 use crate::components::tabs::tabs_06::Tabs06;
 use crate::components::tabs::tabs_07::Tabs07;
+use crate::components::tabs::tabs_08::Tabs08;
+use crate::components::tabs::tabs_09::Tabs09;
+use crate::components::tabs::tabs_10::Tabs10;
+use crate::components::tabs::tabs_11::Tabs11;
+use crate::components::tabs::tabs_12::Tabs12;
 use crate::components::tabs::tabs_13::Tabs13;
 use crate::components::tabs::tabs_14::Tabs14;
 use crate::components::tabs::tabs_17::Tabs17;
@@ -1261,6 +1268,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "stepper",
         category_name: "Stepper",
+        name: "stepper-04",
+        title: "Controlled stepper",
+        width: PreviewWidth::Full,
+        demo: stepper_04,
+    },
+    ComponentPage {
+        category: "stepper",
+        category_name: "Stepper",
         name: "stepper-06",
         title: "Mixed stepper",
         width: PreviewWidth::Full,
@@ -1273,6 +1288,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Labelled bars",
         width: PreviewWidth::Full,
         demo: stepper_07,
+    },
+    ComponentPage {
+        category: "stepper",
+        category_name: "Stepper",
+        name: "stepper-08",
+        title: "Paginated stepper",
+        width: PreviewWidth::Full,
+        demo: stepper_08,
     },
     ComponentPage {
         category: "stepper",
@@ -1449,6 +1472,46 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Folder tabs",
         width: PreviewWidth::Wide,
         demo: tabs_07,
+    },
+    ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-08",
+        title: "Segmented tabs with icons and badges",
+        width: PreviewWidth::Wide,
+        demo: tabs_08,
+    },
+    ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-09",
+        title: "Pill tabs with icons",
+        width: PreviewWidth::Wide,
+        demo: tabs_09,
+    },
+    ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-10",
+        title: "Grouped tabs with icons",
+        width: PreviewWidth::Wide,
+        demo: tabs_10,
+    },
+    ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-11",
+        title: "Folder tabs with icons",
+        width: PreviewWidth::Wide,
+        demo: tabs_11,
+    },
+    ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-12",
+        title: "Scrolling underline tabs",
+        width: PreviewWidth::Wide,
+        demo: tabs_12,
     },
     ComponentPage {
         category: "tabs",
@@ -2442,6 +2505,12 @@ fn stepper_03() -> Element {
     }
 }
 
+fn stepper_04() -> Element {
+    rsx! {
+        Stepper04 {}
+    }
+}
+
 fn stepper_06() -> Element {
     rsx! {
         Stepper06 {}
@@ -2451,6 +2520,12 @@ fn stepper_06() -> Element {
 fn stepper_07() -> Element {
     rsx! {
         Stepper07 {}
+    }
+}
+
+fn stepper_08() -> Element {
+    rsx! {
+        Stepper08 {}
     }
 }
 
@@ -2583,6 +2658,36 @@ fn tabs_06() -> Element {
 fn tabs_07() -> Element {
     rsx! {
         Tabs07 {}
+    }
+}
+
+fn tabs_08() -> Element {
+    rsx! {
+        Tabs08 {}
+    }
+}
+
+fn tabs_09() -> Element {
+    rsx! {
+        Tabs09 {}
+    }
+}
+
+fn tabs_10() -> Element {
+    rsx! {
+        Tabs10 {}
+    }
+}
+
+fn tabs_11() -> Element {
+    rsx! {
+        Tabs11 {}
+    }
+}
+
+fn tabs_12() -> Element {
+    rsx! {
+        Tabs12 {}
     }
 }
 
