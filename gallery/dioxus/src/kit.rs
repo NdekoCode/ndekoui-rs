@@ -26,6 +26,7 @@ mod feedback_demos;
 mod forms_demos;
 mod kit_group;
 mod kit_item;
+mod label_demo;
 mod layout_demos;
 mod layout_live;
 mod mesh_tile_demo;
@@ -138,7 +139,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "label",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: label_demo::render,
             },
             KitUnit {
                 name: "input",
