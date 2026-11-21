@@ -21,6 +21,8 @@ pub mod chat_code_block;
 pub mod chat_container;
 #[path = "../../../../../registry/leptos/ui/chat_feedback_bar.rs"]
 pub mod chat_feedback_bar;
+#[path = "../../../../../registry/leptos/ui/chat_image.rs"]
+pub mod chat_image;
 #[path = "../../../../../registry/leptos/ui/chat_markdown.rs"]
 pub mod chat_markdown;
 #[path = "../../../../../registry/leptos/ui/chat_motion.rs"]
