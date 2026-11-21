@@ -274,3 +274,6 @@ crates = ["ndekoui-leptos"]
 
 [tabs]
 crates = ["ndekoui-leptos"]
+
+[stepper]
+crates = ["ndekoui-leptos"]

@@ -29,6 +29,8 @@ pub mod mesh_tile;
 pub mod separator;
 #[path = "../../../../../registry/leptos/ui/skeleton.rs"]
 pub mod skeleton;
+#[path = "../../../../../registry/leptos/ui/stepper.rs"]
+pub mod stepper;
 #[path = "../../../../../registry/leptos/ui/streamed_text.rs"]
 pub mod streamed_text;
 #[path = "../../../../../registry/leptos/ui/tabs.rs"]

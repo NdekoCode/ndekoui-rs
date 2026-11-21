@@ -29,6 +29,8 @@ pub mod mesh_tile;
 pub mod separator;
 #[path = "../../../../../registry/dioxus/ui/skeleton.rs"]
 pub mod skeleton;
+#[path = "../../../../../registry/dioxus/ui/stepper.rs"]
+pub mod stepper;
 #[path = "../../../../../registry/dioxus/ui/streamed_text.rs"]
 pub mod streamed_text;
 #[path = "../../../../../registry/dioxus/ui/tabs.rs"]

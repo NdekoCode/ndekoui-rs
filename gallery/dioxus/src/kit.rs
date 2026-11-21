@@ -18,6 +18,7 @@ mod layout_demos;
 mod layout_live;
 mod mesh_tile_demo;
 pub mod page;
+mod stepper_demo;
 mod tabs_demo;
 mod tree_demo;
 
@@ -257,7 +258,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "stepper",
                 width: PreviewWidth::Full,
-                demo: not_ported,
+                demo: stepper_demo::render,
             },
             KitUnit {
                 name: "tabs",

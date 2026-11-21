@@ -273,3 +273,6 @@ crates = ["ndekoui-dioxus"]
 
 [tabs]
 crates = ["ndekoui-dioxus"]
+
+[stepper]
+crates = ["ndekoui-dioxus"]
