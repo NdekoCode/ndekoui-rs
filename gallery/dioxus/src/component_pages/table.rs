@@ -145,6 +145,7 @@ use crate::components::tabs::tabs_06::Tabs06;
 use crate::components::tabs::tabs_07::Tabs07;
 use crate::components::tabs::tabs_13::Tabs13;
 use crate::components::tabs::tabs_14::Tabs14;
+use crate::components::tabs::tabs_17::Tabs17;
 use crate::components::textarea::textarea_01::Textarea01;
 use crate::components::textarea::textarea_02::Textarea02;
 use crate::components::textarea::textarea_03::Textarea03;
@@ -1274,6 +1275,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: tabs_14,
     },
     ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-17",
+        title: "Vertical segmented tabs",
+        width: PreviewWidth::Wide,
+        demo: tabs_17,
+    },
+    ComponentPage {
         category: "textarea",
         category_name: "Textarea",
         name: "textarea-01",
@@ -2244,6 +2253,12 @@ fn tabs_13() -> Element {
 fn tabs_14() -> Element {
     rsx! {
         Tabs14 {}
+    }
+}
+
+fn tabs_17() -> Element {
+    rsx! {
+        Tabs17 {}
     }
 }
 
