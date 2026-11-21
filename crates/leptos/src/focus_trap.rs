@@ -19,6 +19,7 @@
 
 use js_sys::{Reflect, WeakMap, WeakSet};
 use leptos::ev::FocusEvent;
+use leptos::html::Span;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
 use ndekoui_core::popup::{InitialFocus, InteractionType, initial_focus};
@@ -27,6 +28,7 @@ use std::cell::RefCell;
 use web_sys::{Element, Event, FocusOptions, HtmlElement, KeyboardEvent};
 
 use crate::listener::{BUBBLE, Listener};
+use crate::portal::{FocusManagerState, PortalLink, portal_link_of};
 
 const ARIA_HIDDEN: &str = "aria-hidden";
 const TRUE: &str = "true";
@@ -59,6 +61,11 @@ const ZERO_TAB_INDEX_TAGS: [&str; 3] = ["AUDIO", "VIDEO", "DETAILS"];
 const GUARD_STYLE: &str = "clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;padding:0;width:1px;height:1px;margin:0;position:fixed;top:0;left:0";
 /// The `data-type` of a guard inside the popup's portal.
 const INSIDE: &str = "inside";
+/// The `data-type` of a guard where a portal sits.
+const OUTSIDE: &str = "outside";
+const TAB_INDEX_COPY_ATTRIBUTE: &str = "data-tabindex";
+const TAB_INDEX_COPY_SELECTOR: &str = "[data-tabindex]";
+const OUT_OF_TAB_ORDER: &str = "-1";
 const BUTTON: &str = "button";
 /// The property only WebKit supports, as Base UI tells the engines apart.
 const WEBKIT_PROPERTY: &str = "-webkit-backdrop-filter";
@@ -146,15 +153,23 @@ impl FocusTrap {
     }
 }
 
-/// A hidden element the Tab key reaches at one end of a modal popup, as
-/// Base UI's `FocusGuard`. On Apple's systems in WebKit, where VoiceOver's
-/// cursor focuses only buttons, it takes the `button` role once it is in
-/// the page, so the cursor meets it too.
+/// A hidden element the Tab key reaches at one end of a popup, as Base UI's
+/// `FocusGuard`. On Apple's systems in WebKit, where VoiceOver's cursor
+/// focuses only buttons, it takes the `button` role once it is in the page,
+/// so the cursor meets it too.
 #[component]
 pub fn FocusGuard(
-    /// Moves the focus into the popup.
+    /// Moves the focus on.
     on_focus: Callback<FocusEvent>,
+    /// Whether the guard stands where a portal sits, outside the popup, as
+    /// Base UI's `data-type="outside"` guards do.
+    #[prop(optional)]
+    outside: bool,
+    /// Holds the guard's element.
+    #[prop(optional)]
+    node_ref: NodeRef<Span>,
 ) -> impl IntoView {
+    let data_type = guard_type(outside);
     let role = RwSignal::new(None::<&'static str>);
     // Effects run after mount, and never on the server.
     Effect::new(move |_| {
@@ -170,7 +185,8 @@ pub fn FocusGuard(
     };
     view! {
         <span
-            data-type=INSIDE
+            node_ref=node_ref
+            data-type=data_type
             style=GUARD_STYLE
             aria-hidden=aria_hidden
             tabindex=0
@@ -179,6 +195,13 @@ pub fn FocusGuard(
             on:focus=move |event| on_focus.run(event)
         ></span>
     }
+}
+
+fn guard_type(outside: bool) -> &'static str {
+    if outside {
+        return OUTSIDE;
+    }
+    INSIDE
 }
 
 /// Whether the page runs in WebKit on macOS, iOS or iPadOS, where VoiceOver
@@ -240,6 +263,7 @@ pub fn use_focus_trap(options: FocusTrapOptions) -> FocusTrap {
         });
     });
     hold_tab_without_tabbables(popup, options.mounted);
+    tell_portal(options);
     let focused_before = StoredValue::new_local(None::<Element>);
     let trapped_popup = StoredValue::new_local(None::<Element>);
     let is_trapping = StoredValue::new(false);
@@ -272,6 +296,49 @@ pub fn use_focus_trap(options: FocusTrapOptions) -> FocusTrap {
         focus_initial(element, active, opened_with);
     });
     FocusTrap { popup }
+}
+
+/// Tells the portal the popup is drawn in about its focus manager while the
+/// popup is in the page, as Base UI's `setFocusManagerState` does, so the
+/// portal leaves a modal popup's focus alone.
+fn tell_portal(options: FocusTrapOptions) {
+    let told = StoredValue::new_local(None::<PortalLink>);
+    // Effects run after mount, and never on the server.
+    Effect::new(move |_| {
+        let is_mounted = options.mounted.get();
+        let element = options.popup.get();
+        forget_portal(told);
+        if !is_mounted {
+            return;
+        }
+        let Some(element) = element else {
+            return;
+        };
+        let Some(link) = portal_link_of(&element) else {
+            return;
+        };
+        let state = FocusManagerState {
+            modal: true,
+            close_on_focus_out: true,
+            open: options.open,
+            popup: options.popup,
+            trigger: options.trigger,
+            on_focus_out: None,
+        };
+        link.focus_manager.set(Some(state));
+        told.set_value(Some(link));
+    });
+    on_cleanup(move || {
+        forget_portal(told);
+    });
+}
+
+fn forget_portal(told: StoredValue<Option<PortalLink>, LocalStorage>) {
+    let previous = told.try_update_value(Option::take).flatten();
+    let Some(previous) = previous else {
+        return;
+    };
+    let _ = previous.focus_manager.try_set(None);
 }
 
 /// Holds the Tab key back while the focus is in a popup with nothing to
@@ -469,6 +536,126 @@ fn focus_next_frame(element: Option<HtmlElement>, prevents_scroll: bool) {
         options.set_prevent_scroll(prevents_scroll);
         let _ = element.focus_with_options(&options);
     });
+}
+
+/// Which way the Tab key goes.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum TabDirection {
+    Forward,
+    Backward,
+}
+
+/// The element the Tab key reaches from the focused one in the whole page,
+/// or `reference` at either end, as Base UI's `getNextTabbable` and
+/// `getPreviousTabbable` find it.
+pub(crate) fn tabbable_beside_focus(
+    direction: TabDirection,
+    reference: Option<&Element>,
+) -> Option<HtmlElement> {
+    let found = tabbable_in_page(direction);
+    if found.is_some() {
+        return found;
+    }
+    let reference = reference?;
+    reference.dyn_ref::<HtmlElement>().cloned()
+}
+
+fn tabbable_in_page(direction: TabDirection) -> Option<HtmlElement> {
+    let body = document().body()?;
+    let tabbable = tabbable_elements(&body);
+    let count = tabbable.len();
+    if count == 0 {
+        return None;
+    }
+    let active = document().active_element();
+    let position = position_of(&tabbable, active.as_ref());
+    let next = step_from(position, direction, count)?;
+    tabbable.get(next).cloned()
+}
+
+fn position_of(elements: &[HtmlElement], element: Option<&Element>) -> Option<usize> {
+    let element = element?;
+    let node: &web_sys::Node = element.as_ref();
+    elements
+        .iter()
+        .position(|candidate| node.is_same_node(Some(candidate.as_ref())))
+}
+
+/// The position after or before `position` in a list of `count`, or the
+/// first or the last when the focus is not in the list.
+fn step_from(position: Option<usize>, direction: TabDirection, count: usize) -> Option<usize> {
+    let forward = direction == TabDirection::Forward;
+    let Some(position) = position else {
+        if forward {
+            return Some(0);
+        }
+        return Some(count - 1);
+    };
+    if forward {
+        return Some(position + 1);
+    }
+    position.checked_sub(1)
+}
+
+/// Whether a focus event comes from, or goes to, an element outside
+/// `container`, as Base UI's `isOutsideEvent` reads it.
+pub(crate) fn is_outside_event(event: &FocusEvent, container: &Element) -> bool {
+    let related = event.related_target();
+    let related = related.and_then(|target| target.dyn_into::<web_sys::Node>().ok());
+    let Some(related) = related else {
+        return true;
+    };
+    !container.contains(Some(&related))
+}
+
+/// Takes the elements of `container` out of the Tab order, keeping their
+/// tab index in `data-tabindex`, as Base UI's `disableFocusInside`.
+pub(crate) fn disable_focus_inside(container: &Element) {
+    let tabbable = tabbable_elements(container);
+    for element in tabbable {
+        let tab_index = element.get_attribute(TAB_INDEX_ATTRIBUTE);
+        let kept = tab_index.unwrap_or_default();
+        let _ = element.set_attribute(TAB_INDEX_COPY_ATTRIBUTE, &kept);
+        let _ = element.set_attribute(TAB_INDEX_ATTRIBUTE, OUT_OF_TAB_ORDER);
+    }
+}
+
+/// Gives the elements of `container` their tab index back, as Base UI's
+/// `enableFocusInside`.
+pub(crate) fn enable_focus_inside(container: &Element) {
+    let Ok(found) = container.query_selector_all(TAB_INDEX_COPY_SELECTOR) else {
+        return;
+    };
+    for index in 0..found.length() {
+        let Some(node) = found.item(index) else {
+            continue;
+        };
+        let Ok(element) = node.dyn_into::<Element>() else {
+            continue;
+        };
+        let kept = element.get_attribute(TAB_INDEX_COPY_ATTRIBUTE);
+        let kept = kept.unwrap_or_default();
+        let _ = element.remove_attribute(TAB_INDEX_COPY_ATTRIBUTE);
+        if kept.is_empty() {
+            let _ = element.remove_attribute(TAB_INDEX_ATTRIBUTE);
+            continue;
+        }
+        let _ = element.set_attribute(TAB_INDEX_ATTRIBUTE, &kept);
+    }
+}
+
+/// The guard drawn just before or just after the popup's element.
+pub(crate) fn inside_guard(popup: &Element, direction: TabDirection) -> Option<HtmlElement> {
+    let sibling = match direction {
+        TabDirection::Backward => popup.previous_element_sibling(),
+        TabDirection::Forward => popup.next_element_sibling(),
+    };
+    let sibling = sibling?;
+    let is_guard = sibling.has_attribute(GUARD_ATTRIBUTE);
+    if !is_guard {
+        return None;
+    }
+    sibling.dyn_into::<HtmlElement>().ok()
 }
 
 /// The elements of `container` the Tab key reaches, in order, as Base UI's
