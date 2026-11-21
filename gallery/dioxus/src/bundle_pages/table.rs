@@ -10,6 +10,7 @@ use crate::components::blocks::features_02::Features02;
 use crate::components::blocks::footers_02::Footers02;
 use crate::components::blocks::footers_05::Footers05;
 use crate::components::blocks::heroes_01::Heroes01;
+use crate::components::blocks::logo_clouds_02::LogoClouds02;
 
 /// Every ported block's and template's page, in the order of their
 /// indexes. Each field keeps a line of its own.
@@ -43,6 +44,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         title: "Split hero",
         demo: heroes_01,
     },
+    BundlePage {
+        kind: "blocks",
+        group: "logo-clouds",
+        name: "logo-clouds-02",
+        title: "Static row of placeholder marks",
+        demo: logo_clouds_02,
+    },
 ];
 
 fn features_02() -> Element {
@@ -66,5 +74,11 @@ fn footers_05() -> Element {
 fn heroes_01() -> Element {
     rsx! {
         Heroes01 {}
+    }
+}
+
+fn logo_clouds_02() -> Element {
+    rsx! {
+        LogoClouds02 {}
     }
 }

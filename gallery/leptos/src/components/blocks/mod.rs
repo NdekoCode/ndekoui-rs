@@ -10,3 +10,5 @@ pub mod footers_02;
 pub mod footers_05;
 #[path = "../../../../../registry/leptos/blocks/heroes/heroes_01/mod.rs"]
 pub mod heroes_01;
+#[path = "../../../../../registry/leptos/blocks/logo_clouds/logo_clouds_02/mod.rs"]
+pub mod logo_clouds_02;
