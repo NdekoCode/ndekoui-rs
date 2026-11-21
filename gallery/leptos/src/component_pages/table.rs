@@ -106,6 +106,7 @@ use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::table::table_01::Table01;
 use crate::components::table::table_03::Table03;
 use crate::components::table::table_04::Table04;
+use crate::components::table::table_05::Table05;
 use crate::components::textarea::textarea_14::Textarea14;
 use crate::components::textarea::textarea_15::Textarea15;
 use crate::kit::PreviewWidth;
@@ -907,6 +908,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: table_04,
     },
     ComponentPage {
+        category: "table",
+        category_name: "Table",
+        name: "table-05",
+        title: "Table with column lines",
+        width: PreviewWidth::Full,
+        demo: table_05,
+    },
+    ComponentPage {
         category: "textarea",
         category_name: "Textarea",
         name: "textarea-14",
@@ -1318,6 +1327,10 @@ fn table_03() -> AnyView {
 
 fn table_04() -> AnyView {
     view! { <Table04 /> }.into_any()
+}
+
+fn table_05() -> AnyView {
+    view! { <Table05 /> }.into_any()
 }
 
 fn textarea_14() -> AnyView {
