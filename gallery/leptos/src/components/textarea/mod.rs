@@ -2,6 +2,8 @@
 //! the gallery shows the very code that `cargo ndekoui add` copies into a
 //! project. The translator's `pages.mjs` writes this file.
 
+#[path = "../../../../../registry/leptos/components/textarea/textarea_01.rs"]
+pub mod textarea_01;
 #[path = "../../../../../registry/leptos/components/textarea/textarea_14.rs"]
 pub mod textarea_14;
 #[path = "../../../../../registry/leptos/components/textarea/textarea_15.rs"]

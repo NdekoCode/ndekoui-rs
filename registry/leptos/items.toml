@@ -590,3 +590,6 @@ crates = ["ndekoui-leptos"]
 
 [checkbox-14]
 crates = ["ndekoui-leptos"]
+
+[textarea-01]
+crates = ["ndekoui-leptos"]
