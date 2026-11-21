@@ -19,6 +19,7 @@ pub mod time;
 pub mod toggle;
 pub mod toggle_group;
 pub mod tree;
+pub mod visibility;
 
 pub use id::use_id;
 pub use motion::use_prefers_reduced_motion;
