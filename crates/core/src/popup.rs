@@ -31,16 +31,26 @@ pub fn closed_attribute(is_open: bool) -> Option<&'static str> {
 /// Why a popup opened or closed, as Base UI's `reason` names it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OpenChangeReason {
+    /// No reason given.
+    None,
     /// A press on a trigger.
     TriggerPress,
+    /// The pointer entered or left a trigger that opens on hover.
+    TriggerHover,
+    /// A trigger that opens on focus took or lost the focus.
+    TriggerFocus,
     /// A press outside the popup.
     OutsidePress,
+    /// A press on a link inside the popup.
+    LinkPress,
     /// The Escape key.
     EscapeKey,
     /// A press on a close part.
     ClosePress,
     /// The focus left the popup.
     FocusOut,
+    /// The trigger became disabled.
+    Disabled,
     /// A call from the code, not the person.
     ImperativeAction,
 }
@@ -49,11 +59,16 @@ impl OpenChangeReason {
     /// The name Base UI gives the reason.
     pub fn as_str(self) -> &'static str {
         match self {
+            Self::None => "none",
             Self::TriggerPress => "trigger-press",
+            Self::TriggerHover => "trigger-hover",
+            Self::TriggerFocus => "trigger-focus",
             Self::OutsidePress => "outside-press",
+            Self::LinkPress => "link-press",
             Self::EscapeKey => "escape-key",
             Self::ClosePress => "close-press",
             Self::FocusOut => "focus-out",
+            Self::Disabled => "disabled",
             Self::ImperativeAction => "imperative-action",
         }
     }
