@@ -8,6 +8,7 @@ pub mod button;
 mod click;
 pub mod clipboard;
 pub mod composite;
+pub mod date;
 pub mod dialog;
 pub mod dismiss;
 pub mod focus_trap;
