@@ -4,3 +4,5 @@
 
 #[path = "../../../../../registry/dioxus/components/input/input_01.rs"]
 pub mod input_01;
+#[path = "../../../../../registry/dioxus/components/input/input_02.rs"]
+pub mod input_02;

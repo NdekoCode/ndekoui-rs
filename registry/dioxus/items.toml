@@ -691,3 +691,6 @@ crates = ["ndekoui-dioxus"]
 
 [input-01]
 crates = []
+
+[input-02]
+crates = []

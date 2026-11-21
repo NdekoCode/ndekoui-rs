@@ -116,6 +116,7 @@ use crate::components::checkbox::checkbox_11::Checkbox11;
 use crate::components::checkbox::checkbox_13::Checkbox13;
 use crate::components::checkbox::checkbox_14::Checkbox14;
 use crate::components::input::input_01::Input01;
+use crate::components::input::input_02::Input02;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
@@ -1045,6 +1046,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Simple input",
         width: PreviewWidth::Compact,
         demo: input_01,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-02",
+        title: "Required input",
+        width: PreviewWidth::Compact,
+        demo: input_02,
     },
     ComponentPage {
         category: "navbar",
@@ -2115,6 +2124,12 @@ fn checkbox_14() -> Element {
 fn input_01() -> Element {
     rsx! {
         Input01 {}
+    }
+}
+
+fn input_02() -> Element {
+    rsx! {
+        Input02 {}
     }
 }
 
