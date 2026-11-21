@@ -37,6 +37,8 @@ pub mod chat_scroll_button;
 pub mod chat_system_message;
 #[path = "../../../../../registry/dioxus/ui/chat_tool.rs"]
 pub mod chat_tool;
+#[path = "../../../../../registry/dioxus/ui/checkbox.rs"]
+pub mod checkbox;
 #[path = "../../../../../registry/dioxus/ui/chip.rs"]
 pub mod chip;
 #[path = "../../../../../registry/dioxus/ui/company_mark.rs"]
@@ -47,6 +49,8 @@ pub mod copy_button;
 pub mod input;
 #[path = "../../../../../registry/dioxus/ui/kbd.rs"]
 pub mod kbd;
+#[path = "../../../../../registry/dioxus/ui/label.rs"]
+pub mod label;
 #[path = "../../../../../registry/dioxus/ui/mesh_tile.rs"]
 pub mod mesh_tile;
 #[path = "../../../../../registry/dioxus/ui/morph_button.rs"]

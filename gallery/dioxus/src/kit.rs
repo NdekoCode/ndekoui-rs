@@ -18,6 +18,7 @@ mod chat_response_stream_demo;
 mod chat_scroll_button_demo;
 mod chat_system_message_demo;
 mod chat_tool_demo;
+mod checkbox_demo;
 mod company_mark_demo;
 mod copy_button_demo;
 mod data_display_demos;
@@ -25,6 +26,7 @@ mod feedback_demos;
 mod forms_demos;
 mod kit_group;
 mod kit_item;
+mod label_demo;
 mod layout_demos;
 mod layout_live;
 mod mesh_tile_demo;
@@ -137,7 +139,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "label",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: label_demo::render,
             },
             KitUnit {
                 name: "input",
@@ -172,7 +174,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "checkbox",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: checkbox_demo::render,
             },
             KitUnit {
                 name: "checkbox-tree",

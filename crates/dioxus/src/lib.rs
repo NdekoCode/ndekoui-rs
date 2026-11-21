@@ -5,6 +5,8 @@
 pub mod agent_run;
 pub mod avatar;
 pub mod button;
+mod checkable;
+pub mod checkbox;
 mod click;
 pub mod clipboard;
 pub mod composite;

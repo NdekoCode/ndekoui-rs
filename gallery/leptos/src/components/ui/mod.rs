@@ -37,6 +37,8 @@ pub mod chat_scroll_button;
 pub mod chat_system_message;
 #[path = "../../../../../registry/leptos/ui/chat_tool.rs"]
 pub mod chat_tool;
+#[path = "../../../../../registry/leptos/ui/checkbox.rs"]
+pub mod checkbox;
 #[path = "../../../../../registry/leptos/ui/chip.rs"]
 pub mod chip;
 #[path = "../../../../../registry/leptos/ui/company_mark.rs"]
@@ -47,6 +49,8 @@ pub mod copy_button;
 pub mod input;
 #[path = "../../../../../registry/leptos/ui/kbd.rs"]
 pub mod kbd;
+#[path = "../../../../../registry/leptos/ui/label.rs"]
+pub mod label;
 #[path = "../../../../../registry/leptos/ui/mesh_tile.rs"]
 pub mod mesh_tile;
 #[path = "../../../../../registry/leptos/ui/morph_button.rs"]
