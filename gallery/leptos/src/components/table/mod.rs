@@ -10,3 +10,5 @@ pub mod table_03;
 pub mod table_04;
 #[path = "../../../../../registry/leptos/components/table/table_05.rs"]
 pub mod table_05;
+#[path = "../../../../../registry/leptos/components/table/table_06.rs"]
+pub mod table_06;
