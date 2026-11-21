@@ -1,0 +1,25 @@
+{
+  "name": "stepper-01",
+  "type": "registry:component",
+  "title": "Numbered stepper",
+  "description": "Four numbered steps joined by a line that fills as you move on.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/stepper.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/stepper/stepper_01.rs",
+      "type": "registry:component",
+      "target": "src/components/stepper/stepper_01.rs",
+      "sha256": "15af4931f70b8342952d43e7dcbddb62d2c026f335a6d50d7393da8b39185638",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::stepper::{\n    Stepper, StepperIndicator, StepperItem, StepperSeparator, StepperTrigger,\n};\n\nconst STEPS: [usize; 4] = [1, 2, 3, 4];\n\nconst CONNECTOR: &str = concat!(\n    \"relative group-data-[state=completed]/step:bg-foreground/10 \",\n    \"after:bg-primary after:absolute after:inset-0 after:origin-left after:scale-x-0 after:rounded-full after:transition-[scale] after:duration-200 after:ease-out-strong rtl:after:origin-right \",\n    \"group-data-[state=completed]/step:after:scale-x-100 group-data-[state=completed]/step:after:duration-300\",\n);\n\n/// Four numbered steps joined by a line that fills as you move on.\n#[component]\npub fn Stepper01() -> Element {\n    rsx! {\n        Stepper { default_value: 2, class: \"max-w-xl\",\n            for step in STEPS.into_iter() {\n                StepperItem { key: \"{step}\", step, class: \"not-last:flex-1\",\n                    StepperTrigger {\n                        StepperIndicator { \"{step}\" }\n                    }\n                    if step < STEPS.len() {\n                        StepperSeparator { class: CONNECTOR }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "stepper"
+  ]
+}

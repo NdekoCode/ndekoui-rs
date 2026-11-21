@@ -1,0 +1,32 @@
+{
+  "name": "stepper-07",
+  "type": "registry:component",
+  "title": "Labelled bars",
+  "description": "Bars with a title under each, clickable to jump to a step.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/stepper.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/stepper/stepper_07.rs",
+      "type": "registry:component",
+      "target": "src/components/stepper/stepper_07.rs",
+      "sha256": "bb16f38dd0fd919ca0d545bdadd757cf5d562c2b861b06f2dd5c5ea01ccaa9d9",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nuse crate::components::ui::stepper::{\n    Stepper, StepperIndicator, StepperItem, StepperTitle, StepperTrigger,\n};\n\nstruct Step {\n    step: usize,\n    title: &'static str,\n}\n\nconst STEPS: [Step; 4] = [\n    Step {\n        step: 1,\n        title: \"Account\",\n    },\n    Step {\n        step: 2,\n        title: \"Workspace\",\n    },\n    Step {\n        step: 3,\n        title: \"Invite team\",\n    },\n    Step {\n        step: 4,\n        title: \"Choose plan\",\n    },\n];\n\nconst BAR: &str = concat!(\n    \"bg-foreground/10 data-[state=active]:bg-foreground/10 data-[state=completed]:bg-foreground/10 w-full \",\n    \"after:bg-primary after:absolute after:inset-0 after:origin-left after:scale-x-0 after:rounded-[inherit] after:transition-[scale] after:duration-200 after:ease-out-strong rtl:after:origin-right \",\n    \"data-[state=active]:after:scale-x-100 data-[state=active]:after:duration-300 data-[state=completed]:after:scale-x-100 data-[state=completed]:after:duration-300\",\n);\n\n/// Bars with a title under each, clickable to jump to a step.\n#[component]\npub fn Stepper07() -> Element {\n    rsx! {\n        Stepper { default_value: 2, class: \"max-w-xl items-start gap-4\",\n            for row in STEPS.iter() {\n                StepperItem { key: \"{row.step}\", step: row.step, class: \"flex-1\",\n                    StepperTrigger { class: \"w-full flex-col items-start gap-2 rounded-md\",\n                        StepperIndicator { class: cn(&[BAR, \"h-1\"]),\n                            span { class: \"sr-only\", \"{row.step}\" }\n                        }\n                        StepperTitle { \"{row.title}\" }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "stepper"
+  ]
+}

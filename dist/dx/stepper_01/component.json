@@ -1,0 +1,19 @@
+{
+  "name": "stepper_01",
+  "description": "Four numbered steps joined by a line that fills as you move on.",
+  "componentDependencies": [
+    {
+      "name": "stepper",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "stepper-13",
+  "type": "registry:component",
+  "title": "Titles before steps",
+  "description": "The title and description sit before each step.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/stepper.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/stepper/stepper_13.rs",
+      "type": "registry:component",
+      "target": "src/components/stepper/stepper_13.rs",
+      "sha256": "bc50f89e9284e14e025dcbe896f1afcf63e1e90c2936fddc3d462375f5c90a1d",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nuse crate::components::ui::stepper::{\n    Stepper, StepperDescription, StepperIndicator, StepperItem, StepperSeparator, StepperTitle,\n    StepperTrigger,\n};\n\nstruct Step {\n    step: usize,\n    title: &'static str,\n    description: &'static str,\n}\n\nconst STEPS: [Step; 3] = [\n    Step {\n        step: 1,\n        title: \"Account\",\n        description: \"Your name and email\",\n    },\n    Step {\n        step: 2,\n        title: \"Workspace\",\n        description: \"Name and web address\",\n    },\n    Step {\n        step: 3,\n        title: \"Invite team\",\n        description: \"Add a few teammates\",\n    },\n];\n\nconst CONNECTOR: &str = concat!(\n    \"relative group-data-[state=completed]/step:bg-foreground/10 \",\n    \"after:bg-primary after:absolute after:inset-0 after:origin-left after:scale-x-0 after:rounded-full after:transition-[scale] after:duration-200 after:ease-out-strong rtl:after:origin-right \",\n    \"group-data-[state=completed]/step:after:scale-x-100 group-data-[state=completed]/step:after:duration-300\",\n);\n\n/// The title and description sit before each step.\n#[component]\npub fn Stepper13() -> Element {\n    rsx! {\n        Stepper { default_value: 2, class: \"@container\",\n            for row in STEPS.iter() {\n                StepperItem {\n                    key: \"{row.step}\",\n                    step: row.step,\n                    class: \"not-last:flex-1 @max-xl:items-start\",\n                    StepperTrigger { class: \"gap-4 rounded-md @max-xl:flex-col\",\n                        StepperIndicator {\n                        }\n                        div { class: \"text-center @xl:-order-1 @xl:text-left\",\n                            StepperTitle { \"{row.title}\" }\n                            StepperDescription { class: \"@max-md:hidden\", \"{row.description}\" }\n                        }\n                    }\n                    if row.step < STEPS.len() {\n                        StepperSeparator { class: cn(&[CONNECTOR, \"@max-xl:mt-3.5 @xl:mx-4\"]) }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "stepper"
+  ]
+}

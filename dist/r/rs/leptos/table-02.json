@@ -1,0 +1,33 @@
+{
+  "name": "table-02",
+  "type": "registry:component",
+  "title": "Table with avatars",
+  "description": "Each person shows an avatar, a name and a handle.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/table.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/table/table_02.rs",
+      "type": "registry:component",
+      "target": "src/components/table/table_02.rs",
+      "sha256": "fd2089571e90ca15eabdb78f03c4bbaf973589285a79f41d23683aea3fe6de93",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::number_format::{\n    Currency, NumberFormat, NumberFormatOptions, NumberLocale, NumberStyle,\n};\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::badge::{Badge, BadgeVariant};\nuse crate::components::ui::table::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};\n\n#[derive(Clone, Copy, PartialEq, Eq)]\nenum Status {\n    Active,\n    #[allow(dead_code, reason = \"React's type lists it; no row uses it\")]\n    Inactive,\n    Pending,\n}\n\nstruct Member {\n    name: &'static str,\n    username: &'static str,\n    email: &'static str,\n    location: &'static str,\n    status: Status,\n    balance: i32,\n}\n\nconst MEMBERS: &[Member] = &[\n    Member {\n        name: \"Jordan Hayes\",\n        username: \"@jordanhayes\",\n        email: \"jordan.hayes@example.com\",\n        location: \"Toronto, Canada\",\n        status: Status::Active,\n        balance: 1250,\n    },\n    Member {\n        name: \"Anna Novak\",\n        username: \"@annanovak\",\n        email: \"anna.novak@example.com\",\n        location: \"Prague, Czechia\",\n        status: Status::Active,\n        balance: 600,\n    },\n    Member {\n        name: \"Lina Haddad\",\n        username: \"@linahaddad\",\n        email: \"lina.haddad@example.com\",\n        location: \"Lyon, France\",\n        status: Status::Active,\n        balance: 0,\n    },\n    Member {\n        name: \"Ama Mensah\",\n        username: \"@amamensah\",\n        email: \"ama.mensah@example.com\",\n        location: \"Accra, Ghana\",\n        status: Status::Pending,\n        balance: -1000,\n    },\n];\n\nfn status_variants_of(status: Status) -> BadgeVariant {\n    match status {\n        Status::Active => BadgeVariant::Success,\n        Status::Inactive => BadgeVariant::Secondary,\n        Status::Pending => BadgeVariant::Warning,\n    }\n}\n\nfn status_text(status: Status) -> &'static str {\n    match status {\n        Status::Active => \"Active\",\n        Status::Inactive => \"Inactive\",\n        Status::Pending => \"Pending\",\n    }\n}\n\nfn currency(value: f64) -> String {\n    let options = NumberFormatOptions {\n        style: NumberStyle::Currency(Currency::Usd),\n        ..NumberFormatOptions::new()\n    };\n    let format = NumberFormat::new(NumberLocale::EnUs, &options);\n    let Ok(format) = format else {\n        return value.to_string();\n    };\n    format.format(value)\n}\n\nfn member_of(member: &Member) -> impl IntoView + use<> {\n    let seed = member.name;\n    let aria_label = member.name;\n    let text = member.name;\n    let text_2 = member.username;\n    let text_3 = member.email;\n    let text_4 = member.location;\n    let variant = status_variants_of(member.status);\n    let text_5 = status_text(member.status);\n    let text_6 = currency(f64::from(member.balance));\n    view! {\n        <TableRow>\n            <TableCell>\n                <div class=\"flex items-center gap-3\">\n                    <Avatar class=\"size-9\" seed=seed attr:role=\"img\" attr:aria-label=aria_label />\n                    <div class=\"flex flex-col gap-0.5\">\n                        <span class=\"font-medium\">{text}</span>\n                        <span class=\"text-muted-foreground text-xs\">{text_2}</span>\n                    </div>\n                </div>\n            </TableCell>\n            <TableCell class=\"text-muted-foreground\">{text_3}</TableCell>\n            <TableCell>{text_4}</TableCell>\n            <TableCell>\n                <Badge variant=variant>{text_5}</Badge>\n            </TableCell>\n            <TableCell class=\"text-right tabular-nums\">{text_6}</TableCell>\n        </TableRow>\n    }\n}\n\n/// Each person shows an avatar, a name and a handle.\n#[component]\npub fn Table02() -> impl IntoView {\n    let members = MEMBERS.iter().map(member_of);\n    let members = members.collect_view();\n    view! {\n        <div class=\"w-full\">\n            <Table>\n                <TableHeader>\n                    <TableRow class=\"hover:bg-transparent\">\n                        <TableHead>\"Name\"</TableHead>\n                        <TableHead>\"Email\"</TableHead>\n                        <TableHead>\"Location\"</TableHead>\n                        <TableHead>\"Status\"</TableHead>\n                        <TableHead class=\"text-right\">\"Balance\"</TableHead>\n                    </TableRow>\n                </TableHeader>\n                <TableBody>{members}</TableBody>\n            </Table>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "table"
+  ]
+}

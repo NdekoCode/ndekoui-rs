@@ -1,0 +1,19 @@
+{
+  "name": "stepper_14",
+  "description": "Numbered steps stacked down a vertical line.",
+  "componentDependencies": [
+    {
+      "name": "stepper",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

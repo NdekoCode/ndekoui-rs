@@ -1,0 +1,25 @@
+{
+  "name": "stepper-02",
+  "type": "registry:component",
+  "title": "Stepper with checks",
+  "description": "A finished step swaps its number for a check.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/stepper.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/stepper/stepper_02.rs",
+      "type": "registry:component",
+      "target": "src/components/stepper/stepper_02.rs",
+      "sha256": "4ccc7c7aa03ad032be1f31499640f229dc1c395fa95367b44924832983c6eeb9",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::stepper::{\n    Stepper, StepperIndicator, StepperItem, StepperSeparator, StepperTrigger,\n};\n\nconst STEPS: [usize; 4] = [1, 2, 3, 4];\n\nconst CONNECTOR: &str = concat!(\n    \"relative group-data-[state=completed]/step:bg-foreground/10 \",\n    \"after:bg-primary after:absolute after:inset-0 after:origin-left after:scale-x-0 after:rounded-full after:transition-[scale] after:duration-200 after:ease-out-strong rtl:after:origin-right \",\n    \"group-data-[state=completed]/step:after:scale-x-100 group-data-[state=completed]/step:after:duration-300\",\n);\n\n/// A finished step swaps its number for a check.\n#[component]\npub fn Stepper02() -> Element {\n    rsx! {\n        Stepper { default_value: 2, class: \"max-w-xl\",\n            for step in STEPS.into_iter() {\n                StepperItem { key: \"{step}\", step, class: \"not-last:flex-1\",\n                    StepperTrigger { StepperIndicator {\n                    } }\n                    if step < STEPS.len() {\n                        StepperSeparator { class: CONNECTOR }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "stepper"
+  ]
+}

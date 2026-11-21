@@ -1,0 +1,25 @@
+{
+  "name": "stepper-14",
+  "type": "registry:component",
+  "title": "Vertical stepper",
+  "description": "Numbered steps stacked down a vertical line.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/stepper.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/stepper/stepper_14.rs",
+      "type": "registry:component",
+      "target": "src/components/stepper/stepper_14.rs",
+      "sha256": "bd1120bb40cf0576c0b45f1095b179c5bf1486edd002c3c107eff5a210f1eab1",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::stepper::{\n    Stepper, StepperIndicator, StepperItem, StepperOrientation, StepperSeparator, StepperTrigger,\n};\n\nconst STEPS: [usize; 4] = [1, 2, 3, 4];\n\nconst CONNECTOR: &str = concat!(\n    \"relative group-data-[state=completed]/step:bg-foreground/10 \",\n    \"after:bg-primary after:absolute after:inset-0 after:origin-top after:scale-y-0 after:rounded-full after:transition-[scale] after:duration-200 after:ease-out-strong \",\n    \"group-data-[state=completed]/step:after:scale-y-100 group-data-[state=completed]/step:after:duration-300\",\n);\n\n/// Numbered steps stacked down a vertical line.\n#[component]\npub fn Stepper14() -> Element {\n    rsx! {\n        Stepper { default_value: 2, orientation: StepperOrientation::Vertical,\n            for step in STEPS.into_iter() {\n                StepperItem { key: \"{step}\", step, class: \"not-last:flex-1\",\n                    StepperTrigger { StepperIndicator {\n                    } }\n                    if step < STEPS.len() {\n                        StepperSeparator { class: CONNECTOR }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "stepper"
+  ]
+}

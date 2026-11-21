@@ -1,0 +1,33 @@
+{
+  "name": "table-02",
+  "type": "registry:component",
+  "title": "Table with avatars",
+  "description": "Each person shows an avatar, a name and a handle.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/table.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/table/table_02.rs",
+      "type": "registry:component",
+      "target": "src/components/table/table_02.rs",
+      "sha256": "bd9380a9f42ba48c5ad3f29cd16eac0f1d1569a4d661d03435d1929d04e62e58",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::number_format::{\n    Currency, NumberFormat, NumberFormatOptions, NumberLocale, NumberStyle,\n};\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::badge::{Badge, BadgeVariant};\nuse crate::components::ui::table::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};\n\n#[derive(Clone, Copy, PartialEq, Eq)]\nenum Status {\n    Active,\n    #[allow(dead_code, reason = \"React's type lists it; no row uses it\")]\n    Inactive,\n    Pending,\n}\n\nstruct Member {\n    id: &'static str,\n    name: &'static str,\n    username: &'static str,\n    email: &'static str,\n    location: &'static str,\n    status: Status,\n    balance: i32,\n}\n\nconst MEMBERS: &[Member] = &[\n    Member {\n        id: \"1\",\n        name: \"Jordan Hayes\",\n        username: \"@jordanhayes\",\n        email: \"jordan.hayes@example.com\",\n        location: \"Toronto, Canada\",\n        status: Status::Active,\n        balance: 1250,\n    },\n    Member {\n        id: \"2\",\n        name: \"Anna Novak\",\n        username: \"@annanovak\",\n        email: \"anna.novak@example.com\",\n        location: \"Prague, Czechia\",\n        status: Status::Active,\n        balance: 600,\n    },\n    Member {\n        id: \"3\",\n        name: \"Lina Haddad\",\n        username: \"@linahaddad\",\n        email: \"lina.haddad@example.com\",\n        location: \"Lyon, France\",\n        status: Status::Active,\n        balance: 0,\n    },\n    Member {\n        id: \"4\",\n        name: \"Ama Mensah\",\n        username: \"@amamensah\",\n        email: \"ama.mensah@example.com\",\n        location: \"Accra, Ghana\",\n        status: Status::Pending,\n        balance: -1000,\n    },\n];\n\nfn status_variants_of(status: Status) -> BadgeVariant {\n    match status {\n        Status::Active => BadgeVariant::Success,\n        Status::Inactive => BadgeVariant::Secondary,\n        Status::Pending => BadgeVariant::Warning,\n    }\n}\n\nfn status_text(status: Status) -> &'static str {\n    match status {\n        Status::Active => \"Active\",\n        Status::Inactive => \"Inactive\",\n        Status::Pending => \"Pending\",\n    }\n}\n\nfn currency(value: f64) -> String {\n    let options = NumberFormatOptions {\n        style: NumberStyle::Currency(Currency::Usd),\n        ..NumberFormatOptions::new()\n    };\n    let format = NumberFormat::new(NumberLocale::EnUs, &options);\n    let Ok(format) = format else {\n        return value.to_string();\n    };\n    format.format(value)\n}\n\n/// Each person shows an avatar, a name and a handle.\n#[component]\npub fn Table02() -> Element {\n    rsx! {\n        div { class: \"w-full\",\n            Table {\n                TableHeader {\n                    TableRow { class: \"hover:bg-transparent\",\n                        TableHead { \"Name\" }\n                        TableHead { \"Email\" }\n                        TableHead { \"Location\" }\n                        TableHead { \"Status\" }\n                        TableHead { class: \"text-right\", \"Balance\" }\n                    }\n                }\n                TableBody {\n                    for member in MEMBERS.iter() {\n                        TableRow { key: \"{member.id}\",\n                            TableCell {\n                                div { class: \"flex items-center gap-3\",\n                                    Avatar {\n                                        class: \"size-9\",\n                                        seed: \"{member.name}\",\n                                        role: \"img\",\n                                        aria_label: \"{member.name}\",\n                                    }\n                                    div { class: \"flex flex-col gap-0.5\",\n                                        span { class: \"font-medium\", \"{member.name}\" }\n                                        span { class: \"text-muted-foreground text-xs\",\n                                            \"{member.username}\"\n                                        }\n                                    }\n                                }\n                            }\n                            TableCell { class: \"text-muted-foreground\", \"{member.email}\" }\n                            TableCell { \"{member.location}\" }\n                            TableCell {\n                                Badge { variant: status_variants_of(member.status),\n                                    {status_text(member.status)}\n                                }\n                            }\n                            TableCell { class: \"text-right tabular-nums\",\n                                {currency(f64::from(member.balance))}\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "table"
+  ]
+}

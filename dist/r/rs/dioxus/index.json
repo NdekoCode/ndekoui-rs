@@ -4305,6 +4305,339 @@
       ]
     },
     {
+      "name": "stepper-01",
+      "type": "registry:component",
+      "title": "Numbered stepper",
+      "description": "Four numbered steps joined by a line that fills as you move on.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/stepper.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/stepper/stepper_01.rs",
+          "type": "registry:component",
+          "target": "src/components/stepper/stepper_01.rs",
+          "sha256": "15af4931f70b8342952d43e7dcbddb62d2c026f335a6d50d7393da8b39185638"
+        }
+      ],
+      "categories": [
+        "components",
+        "stepper"
+      ]
+    },
+    {
+      "name": "stepper-02",
+      "type": "registry:component",
+      "title": "Stepper with checks",
+      "description": "A finished step swaps its number for a check.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/stepper.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/stepper/stepper_02.rs",
+          "type": "registry:component",
+          "target": "src/components/stepper/stepper_02.rs",
+          "sha256": "4ccc7c7aa03ad032be1f31499640f229dc1c395fa95367b44924832983c6eeb9"
+        }
+      ],
+      "categories": [
+        "components",
+        "stepper"
+      ]
+    },
+    {
+      "name": "stepper-03",
+      "type": "registry:component",
+      "title": "Compact stepper",
+      "description": "Small dots, a ring on the current step and a check on done ones.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/stepper.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/stepper/stepper_03.rs",
+          "type": "registry:component",
+          "target": "src/components/stepper/stepper_03.rs",
+          "sha256": "90fbe35e6eddd5b644b209a05b1db343b6840cfbe1325184fd8b65664dbd87c3"
+        }
+      ],
+      "categories": [
+        "components",
+        "stepper"
+      ]
+    },
+    {
+      "name": "stepper-06",
+      "type": "registry:component",
+      "title": "Mixed stepper",
+      "description": "Steps that hold an avatar, a spinner and an icon.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/stepper.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/stepper/stepper_06.rs",
+          "type": "registry:component",
+          "target": "src/components/stepper/stepper_06.rs",
+          "sha256": "7fac3265f1968aedfb8d32e03f86ba31685224cfaf7c29f8fb8ac9a412f555fe"
+        }
+      ],
+      "categories": [
+        "components",
+        "stepper"
+      ]
+    },
+    {
+      "name": "stepper-07",
+      "type": "registry:component",
+      "title": "Labelled bars",
+      "description": "Bars with a title under each, clickable to jump to a step.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/stepper.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/stepper/stepper_07.rs",
+          "type": "registry:component",
+          "target": "src/components/stepper/stepper_07.rs",
+          "sha256": "bb16f38dd0fd919ca0d545bdadd757cf5d562c2b861b06f2dd5c5ea01ccaa9d9"
+        }
+      ],
+      "categories": [
+        "components",
+        "stepper"
+      ]
+    },
+    {
+      "name": "stepper-10",
+      "type": "registry:component",
+      "title": "Stepper with descriptions",
+      "description": "A title and a description centred under each step.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/stepper.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/stepper/stepper_10.rs",
+          "type": "registry:component",
+          "target": "src/components/stepper/stepper_10.rs",
+          "sha256": "6732da319393463144bc436a9fb3e36fd55531e2238c7a8b5c53e18847b3791c"
+        }
+      ],
+      "categories": [
+        "components",
+        "stepper"
+      ]
+    },
+    {
+      "name": "stepper-11",
+      "type": "registry:component",
+      "title": "Inline titles",
+      "description": "Titles beside each step, stacked under it when space runs out.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/stepper.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/stepper/stepper_11.rs",
+          "type": "registry:component",
+          "target": "src/components/stepper/stepper_11.rs",
+          "sha256": "3db7b9e72f325fb437f5234d4fde8776cc7dc7a2f30490c18e2a0147928e9108"
+        }
+      ],
+      "categories": [
+        "components",
+        "stepper"
+      ]
+    },
+    {
+      "name": "stepper-12",
+      "type": "registry:component",
+      "title": "Inline titles and descriptions",
+      "description": "A title and a description beside each step.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/stepper.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/stepper/stepper_12.rs",
+          "type": "registry:component",
+          "target": "src/components/stepper/stepper_12.rs",
+          "sha256": "f6fe7be0041f55ceb0a1e8cef40dcf18f6d6d5197afe257045b545447f344ac4"
+        }
+      ],
+      "categories": [
+        "components",
+        "stepper"
+      ]
+    },
+    {
+      "name": "stepper-13",
+      "type": "registry:component",
+      "title": "Titles before steps",
+      "description": "The title and description sit before each step.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/stepper.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/stepper/stepper_13.rs",
+          "type": "registry:component",
+          "target": "src/components/stepper/stepper_13.rs",
+          "sha256": "bc50f89e9284e14e025dcbe896f1afcf63e1e90c2936fddc3d462375f5c90a1d"
+        }
+      ],
+      "categories": [
+        "components",
+        "stepper"
+      ]
+    },
+    {
+      "name": "stepper-14",
+      "type": "registry:component",
+      "title": "Vertical stepper",
+      "description": "Numbered steps stacked down a vertical line.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/stepper.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/stepper/stepper_14.rs",
+          "type": "registry:component",
+          "target": "src/components/stepper/stepper_14.rs",
+          "sha256": "bd1120bb40cf0576c0b45f1095b179c5bf1486edd002c3c107eff5a210f1eab1"
+        }
+      ],
+      "categories": [
+        "components",
+        "stepper"
+      ]
+    },
+    {
+      "name": "stepper-16",
+      "type": "registry:component",
+      "title": "Vertical stepper with titles",
+      "description": "A title beside each step of a vertical stepper.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/stepper.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/stepper/stepper_16.rs",
+          "type": "registry:component",
+          "target": "src/components/stepper/stepper_16.rs",
+          "sha256": "d3506090cdb5fed17fe02a588fdc7d344b98b64f4b3f559d83f39ec1d40c79f0"
+        }
+      ],
+      "categories": [
+        "components",
+        "stepper"
+      ]
+    },
+    {
+      "name": "stepper-17",
+      "type": "registry:component",
+      "title": "Vertical stepper with descriptions",
+      "description": "A title and a description beside each vertical step.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/stepper.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/stepper/stepper_17.rs",
+          "type": "registry:component",
+          "target": "src/components/stepper/stepper_17.rs",
+          "sha256": "f45b3fcfd4f8cde29b1bc6e3f6f99918701326517bc084dd129758d53628e1a7"
+        }
+      ],
+      "categories": [
+        "components",
+        "stepper"
+      ]
+    },
+    {
       "name": "table-01",
       "type": "registry:component",
       "title": "Basic table",
@@ -4327,6 +4660,37 @@
           "type": "registry:component",
           "target": "src/components/table/table_01.rs",
           "sha256": "e55b51e4f5b45d73ae20cf46973711fd3dbe62e48a3fb9207c1c3e5364e80f56"
+        }
+      ],
+      "categories": [
+        "components",
+        "table"
+      ]
+    },
+    {
+      "name": "table-02",
+      "type": "registry:component",
+      "title": "Table with avatars",
+      "description": "Each person shows an avatar, a name and a handle.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/table.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/table/table_02.rs",
+          "type": "registry:component",
+          "target": "src/components/table/table_02.rs",
+          "sha256": "bd9380a9f42ba48c5ad3f29cd16eac0f1d1569a4d661d03435d1929d04e62e58"
         }
       ],
       "categories": [

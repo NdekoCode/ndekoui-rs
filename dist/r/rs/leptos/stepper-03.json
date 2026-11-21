@@ -1,0 +1,25 @@
+{
+  "name": "stepper-03",
+  "type": "registry:component",
+  "title": "Compact stepper",
+  "description": "Small dots, a ring on the current step and a check on done ones.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/stepper.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/stepper/stepper_03.rs",
+      "type": "registry:component",
+      "target": "src/components/stepper/stepper_03.rs",
+      "sha256": "147eb470bb48254acf992f366bae70e8a54e87c2102397e028f4ac379f1f0182",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::stepper::{\n    Stepper, StepperIndicator, StepperItem, StepperSeparator, StepperTrigger,\n};\n\nconst STEPS: [usize; 4] = [1, 2, 3, 4];\n\nconst DOT: &str = concat!(\n    \"size-4 transition-[color,background-color,box-shadow] [&_span]:sr-only [&_svg]:size-3 \",\n    \"data-[state=active]:ring-primary data-[state=active]:bg-transparent data-[state=active]:ring-2 data-[state=active]:ring-inset\",\n);\n\nconst CONNECTOR: &str = concat!(\n    \"relative group-data-[state=completed]/step:bg-foreground/10 \",\n    \"after:bg-primary after:absolute after:inset-0 after:origin-left after:scale-x-0 after:rounded-full after:transition-[scale] after:duration-200 after:ease-out-strong rtl:after:origin-right \",\n    \"group-data-[state=completed]/step:after:scale-x-100 group-data-[state=completed]/step:after:duration-300\",\n);\n\nfn step_of(step: usize) -> impl IntoView + use<> {\n    let shows_stepper_separator = step < STEPS.len();\n    let stepper_separator = move || {\n        shows_stepper_separator.then(|| {\n            view! { <StepperSeparator class=CONNECTOR /> }\n        })\n    };\n    view! {\n        <StepperItem step=step class=\"not-last:flex-1\">\n            <StepperTrigger>\n                <StepperIndicator class=DOT />\n            </StepperTrigger>\n            {stepper_separator}\n        </StepperItem>\n    }\n}\n\n/// Small dots, a ring on the current step and a check on done ones.\n#[component]\npub fn Stepper03() -> impl IntoView {\n    let steps = move || {\n        let steps = STEPS.into_iter().map(step_of);\n        steps.collect_view()\n    };\n    view! { <Stepper default_value=2 class=\"max-w-xl\">{steps}</Stepper> }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "stepper"
+  ]
+}
