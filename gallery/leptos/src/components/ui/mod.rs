@@ -57,6 +57,8 @@ pub mod separator;
 pub mod skeleton;
 #[path = "../../../../../registry/leptos/ui/status_orb.rs"]
 pub mod status_orb;
+#[path = "../../../../../registry/leptos/ui/stepper.rs"]
+pub mod stepper;
 #[path = "../../../../../registry/leptos/ui/streamed_text.rs"]
 pub mod streamed_text;
 #[path = "../../../../../registry/leptos/ui/table.rs"]

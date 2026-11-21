@@ -57,6 +57,8 @@ pub mod separator;
 pub mod skeleton;
 #[path = "../../../../../registry/dioxus/ui/status_orb.rs"]
 pub mod status_orb;
+#[path = "../../../../../registry/dioxus/ui/stepper.rs"]
+pub mod stepper;
 #[path = "../../../../../registry/dioxus/ui/streamed_text.rs"]
 pub mod streamed_text;
 #[path = "../../../../../registry/dioxus/ui/table.rs"]

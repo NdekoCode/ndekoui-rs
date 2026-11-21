@@ -32,6 +32,7 @@ mod scroll_area_demo;
 mod selected_mark_demo;
 mod status_orb_demo;
 mod table_demo;
+mod stepper_demo;
 mod tabs_demo;
 mod toggle_demo;
 mod toggle_group_demo;
@@ -259,7 +260,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "stepper",
                 width: PreviewWidth::Full,
-                demo: not_ported,
+                demo: stepper_demo::render,
             },
             KitUnit {
                 name: "tabs",
