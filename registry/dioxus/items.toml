@@ -265,3 +265,6 @@ crates = ["ndekoui-dioxus"]
 
 [tree]
 crates = ["ndekoui-dioxus"]
+
+[scroll-area]
+crates = ["ndekoui-dioxus"]

@@ -16,6 +16,7 @@ mod kit_item;
 mod layout_demos;
 mod layout_live;
 pub mod page;
+mod scroll_area_demo;
 mod tree_demo;
 
 use leptos::prelude::*;
@@ -376,7 +377,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "scroll-area",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: scroll_area_demo::render,
             },
             KitUnit {
                 name: "collapsible",

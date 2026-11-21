@@ -21,6 +21,8 @@ pub mod copy_button;
 pub mod input;
 #[path = "../../../../../registry/dioxus/ui/kbd.rs"]
 pub mod kbd;
+#[path = "../../../../../registry/dioxus/ui/scroll_area.rs"]
+pub mod scroll_area;
 #[path = "../../../../../registry/dioxus/ui/separator.rs"]
 pub mod separator;
 #[path = "../../../../../registry/dioxus/ui/skeleton.rs"]
