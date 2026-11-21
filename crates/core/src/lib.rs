@@ -4,6 +4,7 @@
 //! positioning, motion math, number formatting, text streams and class
 //! merging kept here, so both flavours behave the same.
 
+pub mod agent_run;
 pub mod avatar;
 pub mod button;
 pub mod checkable;
