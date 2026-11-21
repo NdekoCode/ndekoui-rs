@@ -2,6 +2,8 @@
 //! so the gallery shows the very code that `cargo ndekoui add` copies into a
 //! project. The translator's `pages.mjs` writes this file.
 
+#[path = "../../../../../registry/dioxus/blocks/features/features_01/mod.rs"]
+pub mod features_01;
 #[path = "../../../../../registry/dioxus/blocks/features/features_02/mod.rs"]
 pub mod features_02;
 #[path = "../../../../../registry/dioxus/blocks/footers/footers_02/mod.rs"]
