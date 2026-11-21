@@ -22,9 +22,13 @@
 //! `data-ending-style`, and stays in the page until its animations end. A
 //! modal dialog locks the page's scroll, keeps the focus inside it, hides
 //! the rest of the page from assistive technology and closes on Escape or
-//! on a press on its backdrop. An alert dialog closes only from its own
-//! buttons and Escape. A dialog opened inside another one draws above it,
-//! and Escape or a press outside close only the topmost.
+//! on a press on its backdrop. A non-modal dialog lets the Tab key out to
+//! the element after its trigger, and closes when the focus leaves it,
+//! unless `disable_pointer_dismissal` keeps it open. An alert dialog
+//! closes only from its own buttons and Escape. A dialog opened inside
+//! another one draws above it, and Escape or a press outside close only
+//! the topmost. The popup takes the focus back when its focused element
+//! leaves the page.
 
 use leptos::attribute_interceptor::AttributeInterceptor;
 use leptos::ev;
@@ -41,7 +45,10 @@ use web_sys::{Element, Event, KeyboardEvent, MouseEvent, PointerEvent, TouchEven
 
 use crate::button::Button;
 use crate::dismiss::{DismissOptions, pointer_type_of, use_dismiss};
-use crate::focus_trap::{FocusGuard, FocusTrap, FocusTrapOptions, use_focus_trap};
+use crate::focus_trap::{
+    FocusGuard, FocusOnOpen, FocusTrap, FocusTrapOptions, RestoreFocus, default_popup_focus,
+    use_focus_trap,
+};
 use crate::id::use_id;
 use crate::motion::{TransitionPresence, use_transition_status};
 use crate::portal::Portal;
@@ -95,6 +102,10 @@ pub struct DialogContext {
     parent: Option<NestedParent>,
     nested_open: RwSignal<u32>,
 }
+
+/// The focus trap of one dialog, for its popup's guards.
+#[derive(Clone, Copy)]
+struct DialogTrap(FocusTrap);
 
 /// What a nested dialog tells the dialog it opened from.
 #[derive(Clone, Copy)]
@@ -352,14 +363,26 @@ fn follow_dialog(context: DialogContext) {
     });
     use_scroll_lock(locks);
     let mounted = Signal::derive(move || context.is_mounted());
-    use_focus_trap(FocusTrapOptions {
+    let initial_focus = FocusOnOpen::Chosen(Callback::new(default_popup_focus));
+    let on_focus_out = Callback::new(move |event: ev::FocusEvent| {
+        let event: &Event = event.as_ref();
+        context.set_open(false, Some(event));
+    });
+    let trap = use_focus_trap(FocusTrapOptions {
         open: context.open,
         mounted,
         popup,
         trigger: context.trigger.into(),
         opened_with: context.opened_with.into(),
         closed_with: context.closed_with.into(),
+        modal: context.modal,
+        initial_focus,
+        restore_focus: RestoreFocus::Popup,
+        close_on_focus_out: !context.disable_pointer_dismissal,
+        on_focus_out: Some(on_focus_out),
+        ..FocusTrapOptions::new()
     });
+    provide_context(DialogTrap(trap));
     // The parent counts the dialogs open above it, as Base UI's
     // `onNestedDialogOpen` tells it.
     Effect::new(move |_| {
@@ -414,6 +437,13 @@ fn above_count(is_open: bool, own: u32) -> u32 {
 fn use_dialog() -> DialogContext {
     let context = use_context::<DialogContext>();
     context.expect("a dialog part is drawn inside DialogRoot or AlertDialogRoot")
+}
+
+/// The focus trap of the dialog of the part.
+fn use_dialog_trap() -> FocusTrap {
+    let trap = use_context::<DialogTrap>();
+    let trap = trap.expect("a dialog part is drawn inside DialogRoot or AlertDialogRoot");
+    trap.0
 }
 
 /// A button that opens the dialog, as Base UI's `Dialog.Trigger`.
@@ -645,7 +675,7 @@ pub fn DialogPopup(
     children: ChildrenFn,
 ) -> impl IntoView {
     let context = use_dialog();
-    let trap = FocusTrap::of(context.popup.into());
+    let trap = use_dialog_trap();
     let id = context.popup_id.get_value();
     let labelled_by = move || context.title_id.get();
     let described_by = move || context.description_id.get();
