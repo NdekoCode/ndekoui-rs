@@ -135,6 +135,7 @@ use crate::components::input::input_26::Input26;
 use crate::components::input::input_30::Input30;
 use crate::components::input::input_31::Input31;
 use crate::components::input::input_32::Input32;
+use crate::components::input::input_53::Input53;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
@@ -1216,6 +1217,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Floating label",
         width: PreviewWidth::Compact,
         demo: input_32,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-53",
+        title: "Read-only input",
+        width: PreviewWidth::Compact,
+        demo: input_53,
     },
     ComponentPage {
         category: "navbar",
@@ -2400,6 +2409,12 @@ fn input_31() -> Element {
 fn input_32() -> Element {
     rsx! {
         Input32 {}
+    }
+}
+
+fn input_53() -> Element {
+    rsx! {
+        Input53 {}
     }
 }
 
