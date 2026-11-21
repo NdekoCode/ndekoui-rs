@@ -493,3 +493,24 @@ crates = ["ndekoui-dioxus"]
 
 [chat-image]
 crates = ["ndekoui-dioxus"]
+
+[table-01]
+crates = ["ndekoui-dioxus"]
+
+[table-03]
+crates = ["ndekoui-dioxus"]
+
+[table-04]
+crates = ["ndekoui-dioxus"]
+
+[table-05]
+crates = ["ndekoui-dioxus"]
+
+[table-06]
+crates = []
+
+[table-09]
+crates = ["ndekoui-dioxus"]
+
+[table-10]
+crates = ["ndekoui-dioxus"]

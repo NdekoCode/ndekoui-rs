@@ -103,6 +103,13 @@ use crate::components::button::button_56::Button56;
 use crate::components::button::button_57::Button57;
 use crate::components::button::button_62::Button62;
 use crate::components::navbar::navbar_19::Navbar19;
+use crate::components::table::table_01::Table01;
+use crate::components::table::table_03::Table03;
+use crate::components::table::table_04::Table04;
+use crate::components::table::table_05::Table05;
+use crate::components::table::table_06::Table06;
+use crate::components::table::table_09::Table09;
+use crate::components::table::table_10::Table10;
 use crate::components::textarea::textarea_14::Textarea14;
 use crate::components::textarea::textarea_15::Textarea15;
 use crate::kit::PreviewWidth;
@@ -880,6 +887,62 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: navbar_19,
     },
     ComponentPage {
+        category: "table",
+        category_name: "Table",
+        name: "table-01",
+        title: "Basic table",
+        width: PreviewWidth::Full,
+        demo: table_01,
+    },
+    ComponentPage {
+        category: "table",
+        category_name: "Table",
+        name: "table-03",
+        title: "Table without row lines",
+        width: PreviewWidth::Full,
+        demo: table_03,
+    },
+    ComponentPage {
+        category: "table",
+        category_name: "Table",
+        name: "table-04",
+        title: "Striped table",
+        width: PreviewWidth::Full,
+        demo: table_04,
+    },
+    ComponentPage {
+        category: "table",
+        category_name: "Table",
+        name: "table-05",
+        title: "Table with column lines",
+        width: PreviewWidth::Full,
+        demo: table_05,
+    },
+    ComponentPage {
+        category: "table",
+        category_name: "Table",
+        name: "table-06",
+        title: "Dense table",
+        width: PreviewWidth::Full,
+        demo: table_06,
+    },
+    ComponentPage {
+        category: "table",
+        category_name: "Table",
+        name: "table-09",
+        title: "Vertical table",
+        width: PreviewWidth::Full,
+        demo: table_09,
+    },
+    ComponentPage {
+        category: "table",
+        category_name: "Table",
+        name: "table-10",
+        title: "Sticky header table",
+        width: PreviewWidth::Full,
+        demo: table_10,
+    },
+    ComponentPage {
         category: "textarea",
         category_name: "Textarea",
         name: "textarea-14",
@@ -1470,6 +1533,48 @@ fn button_62() -> Element {
 fn navbar_19() -> Element {
     rsx! {
         Navbar19 {}
+    }
+}
+
+fn table_01() -> Element {
+    rsx! {
+        Table01 {}
+    }
+}
+
+fn table_03() -> Element {
+    rsx! {
+        Table03 {}
+    }
+}
+
+fn table_04() -> Element {
+    rsx! {
+        Table04 {}
+    }
+}
+
+fn table_05() -> Element {
+    rsx! {
+        Table05 {}
+    }
+}
+
+fn table_06() -> Element {
+    rsx! {
+        Table06 {}
+    }
+}
+
+fn table_09() -> Element {
+    rsx! {
+        Table09 {}
+    }
+}
+
+fn table_10() -> Element {
+    rsx! {
+        Table10 {}
     }
 }
 
