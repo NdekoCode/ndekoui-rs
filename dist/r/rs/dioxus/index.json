@@ -4248,6 +4248,209 @@
       ]
     },
     {
+      "name": "table-01",
+      "type": "registry:component",
+      "title": "Basic table",
+      "description": "Accounts with a status and a balance total in the footer.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/table.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/table/table_01.rs",
+          "type": "registry:component",
+          "target": "src/components/table/table_01.rs",
+          "sha256": "e55b51e4f5b45d73ae20cf46973711fd3dbe62e48a3fb9207c1c3e5364e80f56"
+        }
+      ],
+      "categories": [
+        "components",
+        "table"
+      ]
+    },
+    {
+      "name": "table-03",
+      "type": "registry:component",
+      "title": "Table without row lines",
+      "description": "Rows separated by space, with a rounded hover.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/table.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/table/table_03.rs",
+          "type": "registry:component",
+          "target": "src/components/table/table_03.rs",
+          "sha256": "69902546743c84c3965777bb49dd7aae0d2710155be8d31aedb2b38d35955d99"
+        }
+      ],
+      "categories": [
+        "components",
+        "table"
+      ]
+    },
+    {
+      "name": "table-04",
+      "type": "registry:component",
+      "title": "Striped table",
+      "description": "Every other row is tinted instead of lined.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/table.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/table/table_04.rs",
+          "type": "registry:component",
+          "target": "src/components/table/table_04.rs",
+          "sha256": "86b9b39d7baf770359ef68f3f2e5e378da76b003aea37cb425fba7a0460b66c6"
+        }
+      ],
+      "categories": [
+        "components",
+        "table"
+      ]
+    },
+    {
+      "name": "table-05",
+      "type": "registry:component",
+      "title": "Table with column lines",
+      "description": "Hairlines between the columns as well as the rows.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/table.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/table/table_05.rs",
+          "type": "registry:component",
+          "target": "src/components/table/table_05.rs",
+          "sha256": "4f297dd2170d81d66fd96f066ddfd8ce6a4d646143bb4b87efb0bbb5d0365f14"
+        }
+      ],
+      "categories": [
+        "components",
+        "table"
+      ]
+    },
+    {
+      "name": "table-06",
+      "type": "registry:component",
+      "title": "Dense table",
+      "description": "Eight columns of service data in compact rows on a card.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/table.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/table/table_06.rs",
+          "type": "registry:component",
+          "target": "src/components/table/table_06.rs",
+          "sha256": "2171eb7756a6c1ed20d516af6fedc9835cdd22e5ae50632680574abd3b2b3d90"
+        }
+      ],
+      "categories": [
+        "components",
+        "table"
+      ]
+    },
+    {
+      "name": "table-09",
+      "type": "registry:component",
+      "title": "Vertical table",
+      "description": "Field names on the left and one record's values on the right.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/table.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/table/table_09.rs",
+          "type": "registry:component",
+          "target": "src/components/table/table_09.rs",
+          "sha256": "08261899eaf5f87503c3bc5d2bc51bc44b1f8aaf8f5c097c3e41351fd1df039b"
+        }
+      ],
+      "categories": [
+        "components",
+        "table"
+      ]
+    },
+    {
+      "name": "table-10",
+      "type": "registry:component",
+      "title": "Sticky header table",
+      "description": "The header stays in place while the rows scroll under it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/table.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/table/table_10.rs",
+          "type": "registry:component",
+          "target": "src/components/table/table_10.rs",
+          "sha256": "f87871df36abab903574f570106717073cf12afe186d0c4c2c3e7217bc2c5fbb"
+        }
+      ],
+      "categories": [
+        "components",
+        "table"
+      ]
+    },
+    {
       "name": "textarea-14",
       "type": "registry:component",
       "title": "Textarea with floating label",

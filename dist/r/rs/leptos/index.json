@@ -4236,6 +4236,209 @@
       ]
     },
     {
+      "name": "table-01",
+      "type": "registry:component",
+      "title": "Basic table",
+      "description": "Accounts with a status and a balance total in the footer.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/table.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/table/table_01.rs",
+          "type": "registry:component",
+          "target": "src/components/table/table_01.rs",
+          "sha256": "25051c3408b92b7981a0d42a919526b775c8394c1af171b092220f350d664737"
+        }
+      ],
+      "categories": [
+        "components",
+        "table"
+      ]
+    },
+    {
+      "name": "table-03",
+      "type": "registry:component",
+      "title": "Table without row lines",
+      "description": "Rows separated by space, with a rounded hover.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/table.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/table/table_03.rs",
+          "type": "registry:component",
+          "target": "src/components/table/table_03.rs",
+          "sha256": "339f072037d6401c8a61236884d9cafadc556a8f4813977397d854c138b251eb"
+        }
+      ],
+      "categories": [
+        "components",
+        "table"
+      ]
+    },
+    {
+      "name": "table-04",
+      "type": "registry:component",
+      "title": "Striped table",
+      "description": "Every other row is tinted instead of lined.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/table.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/table/table_04.rs",
+          "type": "registry:component",
+          "target": "src/components/table/table_04.rs",
+          "sha256": "a9bbed821e9cb65f6d173d01d15f494220d2a2bdc699a0f58db970b780f5dbbb"
+        }
+      ],
+      "categories": [
+        "components",
+        "table"
+      ]
+    },
+    {
+      "name": "table-05",
+      "type": "registry:component",
+      "title": "Table with column lines",
+      "description": "Hairlines between the columns as well as the rows.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/table.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/table/table_05.rs",
+          "type": "registry:component",
+          "target": "src/components/table/table_05.rs",
+          "sha256": "6e63f95758952560c2bf10b353e5f46eec36cc33753f9f7ad2b2f3b55e2fddb7"
+        }
+      ],
+      "categories": [
+        "components",
+        "table"
+      ]
+    },
+    {
+      "name": "table-06",
+      "type": "registry:component",
+      "title": "Dense table",
+      "description": "Eight columns of service data in compact rows on a card.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/table.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/table/table_06.rs",
+          "type": "registry:component",
+          "target": "src/components/table/table_06.rs",
+          "sha256": "c2496fc811d3aac21816738c161f267e86c462c0f0eb44e65db86c7344ccc006"
+        }
+      ],
+      "categories": [
+        "components",
+        "table"
+      ]
+    },
+    {
+      "name": "table-09",
+      "type": "registry:component",
+      "title": "Vertical table",
+      "description": "Field names on the left and one record's values on the right.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/table.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/table/table_09.rs",
+          "type": "registry:component",
+          "target": "src/components/table/table_09.rs",
+          "sha256": "0e77ac92b392c23a591abf76cfe9be31468af3ffe5190d644443933ba399af00"
+        }
+      ],
+      "categories": [
+        "components",
+        "table"
+      ]
+    },
+    {
+      "name": "table-10",
+      "type": "registry:component",
+      "title": "Sticky header table",
+      "description": "The header stays in place while the rows scroll under it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/table.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/table/table_10.rs",
+          "type": "registry:component",
+          "target": "src/components/table/table_10.rs",
+          "sha256": "b6959d600df181752ed0e49845f847ff64fae1f8cb1d6b469f6830a1b458c2f7"
+        }
+      ],
+      "categories": [
+        "components",
+        "table"
+      ]
+    },
+    {
       "name": "textarea-14",
       "type": "registry:component",
       "title": "Textarea with floating label",

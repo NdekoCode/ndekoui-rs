@@ -1,0 +1,32 @@
+{
+  "name": "table-09",
+  "type": "registry:component",
+  "title": "Vertical table",
+  "description": "Field names on the left and one record's values on the right.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/table.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/table/table_09.rs",
+      "type": "registry:component",
+      "target": "src/components/table/table_09.rs",
+      "sha256": "0e77ac92b392c23a591abf76cfe9be31468af3ffe5190d644443933ba399af00",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::number_format::{\n    Currency, NumberFormat, NumberFormatOptions, NumberLocale, NumberStyle,\n};\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\nuse crate::components::ui::table::{Table, TableBody, TableCell, TableHead, TableRow};\n\nconst ROW: &str = \"*:border-border [&>:not(:last-child)]:hairline-r hover:bg-transparent\";\n\nconst KEY_CELL: &str =\n    \"bg-foreground/[0.025] text-foreground h-auto w-32 py-2 text-[13px] font-medium\";\n\nfn currency(value: f64) -> String {\n    let options = NumberFormatOptions {\n        style: NumberStyle::Currency(Currency::Usd),\n        ..NumberFormatOptions::new()\n    };\n    let format = NumberFormat::new(NumberLocale::EnUs, &options);\n    let Ok(format) = format else {\n        return value.to_string();\n    };\n    format.format(value)\n}\n\n/// Field names on the left and one record's values on the right.\n#[component]\npub fn Table09() -> impl IntoView {\n    let text = currency(1000.0);\n    view! {\n        <div\n            class=\"bg-card hairline-ring ring-border mx-auto w-full max-w-lg overflow-hidden rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]\"\n        >\n            <Table>\n                <TableBody>\n                    <TableRow class=ROW>\n                        <TableHead attr:scope=\"row\" class=KEY_CELL>\"Name\"</TableHead>\n                        <TableCell class=\"py-2\">\"Kenji Watanabe\"</TableCell>\n                    </TableRow>\n                    <TableRow class=ROW>\n                        <TableHead attr:scope=\"row\" class=KEY_CELL>\"Email\"</TableHead>\n                        <TableCell class=\"py-2\">\"kenji.watanabe@example.com\"</TableCell>\n                    </TableRow>\n                    <TableRow class=ROW>\n                        <TableHead attr:scope=\"row\" class=KEY_CELL>\"Location\"</TableHead>\n                        <TableCell class=\"py-2\">\"Osaka, Japan\"</TableCell>\n                    </TableRow>\n                    <TableRow class=ROW>\n                        <TableHead attr:scope=\"row\" class=KEY_CELL>\"Status\"</TableHead>\n                        <TableCell class=\"py-2\">\n                            <Badge variant=BadgeVariant::Success>\"Active\"</Badge>\n                        </TableCell>\n                    </TableRow>\n                    <TableRow class=ROW>\n                        <TableHead attr:scope=\"row\" class=KEY_CELL>\"Balance\"</TableHead>\n                        <TableCell class=\"py-2 tabular-nums\">{text}</TableCell>\n                    </TableRow>\n                </TableBody>\n            </Table>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "table"
+  ]
+}

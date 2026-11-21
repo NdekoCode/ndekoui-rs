@@ -1,0 +1,32 @@
+{
+  "name": "table-05",
+  "type": "registry:component",
+  "title": "Table with column lines",
+  "description": "Hairlines between the columns as well as the rows.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/table.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/table/table_05.rs",
+      "type": "registry:component",
+      "target": "src/components/table/table_05.rs",
+      "sha256": "6e63f95758952560c2bf10b353e5f46eec36cc33753f9f7ad2b2f3b55e2fddb7",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::number_format::{\n    Currency, NumberFormat, NumberFormatOptions, NumberLocale, NumberStyle,\n};\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\nuse crate::components::ui::table::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};\n\n#[derive(Clone, Copy, PartialEq, Eq)]\nenum Status {\n    Active,\n    Inactive,\n    Pending,\n}\n\nstruct Account {\n    name: &'static str,\n    email: &'static str,\n    location: &'static str,\n    status: Status,\n    balance: i32,\n}\n\nconst ACCOUNTS: &[Account] = &[\n    Account {\n        name: \"Jordan Hayes\",\n        email: \"jordan.hayes@example.com\",\n        location: \"Toronto, Canada\",\n        status: Status::Active,\n        balance: 1250,\n    },\n    Account {\n        name: \"Anna Novak\",\n        email: \"anna.novak@example.com\",\n        location: \"Prague, Czechia\",\n        status: Status::Active,\n        balance: 600,\n    },\n    Account {\n        name: \"Kenji Watanabe\",\n        email: \"kenji.watanabe@example.com\",\n        location: \"Osaka, Japan\",\n        status: Status::Inactive,\n        balance: 650,\n    },\n    Account {\n        name: \"Lina Haddad\",\n        email: \"lina.haddad@example.com\",\n        location: \"Lyon, France\",\n        status: Status::Active,\n        balance: 0,\n    },\n    Account {\n        name: \"Ama Mensah\",\n        email: \"ama.mensah@example.com\",\n        location: \"Accra, Ghana\",\n        status: Status::Pending,\n        balance: -1000,\n    },\n];\n\nfn status_variants_of(status: Status) -> BadgeVariant {\n    match status {\n        Status::Active => BadgeVariant::Success,\n        Status::Inactive => BadgeVariant::Secondary,\n        Status::Pending => BadgeVariant::Warning,\n    }\n}\n\nfn status_text(status: Status) -> &'static str {\n    match status {\n        Status::Active => \"Active\",\n        Status::Inactive => \"Inactive\",\n        Status::Pending => \"Pending\",\n    }\n}\n\nfn currency(value: f64) -> String {\n    let options = NumberFormatOptions {\n        style: NumberStyle::Currency(Currency::Usd),\n        ..NumberFormatOptions::new()\n    };\n    let format = NumberFormat::new(NumberLocale::EnUs, &options);\n    let Ok(format) = format else {\n        return value.to_string();\n    };\n    format.format(value)\n}\n\nfn account_of(account: &Account) -> impl IntoView + use<> {\n    let text = account.name;\n    let text_2 = account.email;\n    let text_3 = account.location;\n    let variant = status_variants_of(account.status);\n    let text_4 = status_text(account.status);\n    let text_5 = currency(f64::from(account.balance));\n    view! {\n        <TableRow class=\"*:border-border [&>:not(:last-child)]:hairline-r hover:bg-transparent\">\n            <TableCell class=\"font-medium\">{text}</TableCell>\n            <TableCell class=\"text-muted-foreground\">{text_2}</TableCell>\n            <TableCell>{text_3}</TableCell>\n            <TableCell>\n                <Badge variant=variant>{text_4}</Badge>\n            </TableCell>\n            <TableCell class=\"text-right tabular-nums\">{text_5}</TableCell>\n        </TableRow>\n    }\n}\n\n/// Hairlines between the columns as well as the rows.\n#[component]\npub fn Table05() -> impl IntoView {\n    let accounts = ACCOUNTS.iter().map(account_of);\n    let accounts = accounts.collect_view();\n    view! {\n        <div class=\"w-full\">\n            <Table>\n                <TableHeader>\n                    <TableRow\n                        class=\"*:border-border [&>:not(:last-child)]:hairline-r hover:bg-transparent\"\n                    >\n                        <TableHead>\"Name\"</TableHead>\n                        <TableHead>\"Email\"</TableHead>\n                        <TableHead>\"Location\"</TableHead>\n                        <TableHead>\"Status\"</TableHead>\n                        <TableHead class=\"text-right\">\"Balance\"</TableHead>\n                    </TableRow>\n                </TableHeader>\n                <TableBody>{accounts}</TableBody>\n            </Table>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "table"
+  ]
+}

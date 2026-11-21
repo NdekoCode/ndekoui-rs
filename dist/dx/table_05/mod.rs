@@ -1,0 +1,133 @@
+use dioxus::prelude::*;
+use ndekoui_dioxus::number_format::{
+    Currency, NumberFormat, NumberFormatOptions, NumberLocale, NumberStyle,
+};
+
+use crate::components::badge::{Badge, BadgeVariant};
+use crate::components::table::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Status {
+    Active,
+    Inactive,
+    Pending,
+}
+
+struct Account {
+    id: &'static str,
+    name: &'static str,
+    email: &'static str,
+    location: &'static str,
+    status: Status,
+    balance: i32,
+}
+
+const ACCOUNTS: &[Account] = &[
+    Account {
+        id: "1",
+        name: "Jordan Hayes",
+        email: "jordan.hayes@example.com",
+        location: "Toronto, Canada",
+        status: Status::Active,
+        balance: 1250,
+    },
+    Account {
+        id: "2",
+        name: "Anna Novak",
+        email: "anna.novak@example.com",
+        location: "Prague, Czechia",
+        status: Status::Active,
+        balance: 600,
+    },
+    Account {
+        id: "3",
+        name: "Kenji Watanabe",
+        email: "kenji.watanabe@example.com",
+        location: "Osaka, Japan",
+        status: Status::Inactive,
+        balance: 650,
+    },
+    Account {
+        id: "4",
+        name: "Lina Haddad",
+        email: "lina.haddad@example.com",
+        location: "Lyon, France",
+        status: Status::Active,
+        balance: 0,
+    },
+    Account {
+        id: "5",
+        name: "Ama Mensah",
+        email: "ama.mensah@example.com",
+        location: "Accra, Ghana",
+        status: Status::Pending,
+        balance: -1000,
+    },
+];
+
+fn status_variants_of(status: Status) -> BadgeVariant {
+    match status {
+        Status::Active => BadgeVariant::Success,
+        Status::Inactive => BadgeVariant::Secondary,
+        Status::Pending => BadgeVariant::Warning,
+    }
+}
+
+fn status_text(status: Status) -> &'static str {
+    match status {
+        Status::Active => "Active",
+        Status::Inactive => "Inactive",
+        Status::Pending => "Pending",
+    }
+}
+
+fn currency(value: f64) -> String {
+    let options = NumberFormatOptions {
+        style: NumberStyle::Currency(Currency::Usd),
+        ..NumberFormatOptions::new()
+    };
+    let format = NumberFormat::new(NumberLocale::EnUs, &options);
+    let Ok(format) = format else {
+        return value.to_string();
+    };
+    format.format(value)
+}
+
+/// Hairlines between the columns as well as the rows.
+#[component]
+pub fn Table05() -> Element {
+    rsx! {
+        div { class: "w-full",
+            Table {
+                TableHeader {
+                    TableRow { class: "*:border-border [&>:not(:last-child)]:hairline-r hover:bg-transparent",
+                        TableHead { "Name" }
+                        TableHead { "Email" }
+                        TableHead { "Location" }
+                        TableHead { "Status" }
+                        TableHead { class: "text-right", "Balance" }
+                    }
+                }
+                TableBody {
+                    for account in ACCOUNTS.iter() {
+                        TableRow {
+                            key: "{account.id}",
+                            class: "*:border-border [&>:not(:last-child)]:hairline-r hover:bg-transparent",
+                            TableCell { class: "font-medium", "{account.name}" }
+                            TableCell { class: "text-muted-foreground", "{account.email}" }
+                            TableCell { "{account.location}" }
+                            TableCell {
+                                Badge { variant: status_variants_of(account.status),
+                                    {status_text(account.status)}
+                                }
+                            }
+                            TableCell { class: "text-right tabular-nums",
+                                {currency(f64::from(account.balance))}
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

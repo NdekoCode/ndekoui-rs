@@ -1,0 +1,19 @@
+{
+  "name": "table_06",
+  "description": "Eight columns of service data in compact rows on a card.",
+  "componentDependencies": [
+    {
+      "name": "table",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}
