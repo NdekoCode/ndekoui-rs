@@ -9,6 +9,7 @@ pub mod button;
 pub mod checkable;
 pub mod composite;
 pub mod dismiss;
+pub mod hover_intent;
 mod js;
 pub mod json;
 pub mod list_index;

@@ -27,11 +27,13 @@ impl Rect {
         }
     }
 
-    fn right(self) -> f64 {
+    /// The box's right edge, as a `DOMRect`'s `right` reads it.
+    pub(crate) fn right(self) -> f64 {
         self.x + self.width
     }
 
-    fn bottom(self) -> f64 {
+    /// The box's bottom edge, as a `DOMRect`'s `bottom` reads it.
+    pub(crate) fn bottom(self) -> f64 {
         self.y + self.height
     }
 }
