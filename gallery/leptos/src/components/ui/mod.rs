@@ -45,6 +45,8 @@ pub mod chip;
 pub mod company_mark;
 #[path = "../../../../../registry/leptos/ui/copy_button.rs"]
 pub mod copy_button;
+#[path = "../../../../../registry/leptos/ui/field.rs"]
+pub mod field;
 #[path = "../../../../../registry/leptos/ui/input.rs"]
 pub mod input;
 #[path = "../../../../../registry/leptos/ui/kbd.rs"]

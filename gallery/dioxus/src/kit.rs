@@ -23,6 +23,7 @@ mod company_mark_demo;
 mod copy_button_demo;
 mod data_display_demos;
 mod feedback_demos;
+mod field_demo;
 mod forms_demos;
 mod kit_group;
 mod kit_item;
@@ -154,7 +155,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "field",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: field_demo::render,
             },
             KitUnit {
                 name: "select",

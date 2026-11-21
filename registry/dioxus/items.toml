@@ -646,3 +646,6 @@ crates = ["ndekoui-dioxus"]
 
 [checkbox-02]
 crates = ["ndekoui-dioxus"]
+
+[field]
+crates = ["ndekoui-dioxus"]

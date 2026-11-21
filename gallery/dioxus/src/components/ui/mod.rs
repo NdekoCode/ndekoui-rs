@@ -45,6 +45,8 @@ pub mod chip;
 pub mod company_mark;
 #[path = "../../../../../registry/dioxus/ui/copy_button.rs"]
 pub mod copy_button;
+#[path = "../../../../../registry/dioxus/ui/field.rs"]
+pub mod field;
 #[path = "../../../../../registry/dioxus/ui/input.rs"]
 pub mod input;
 #[path = "../../../../../registry/dioxus/ui/kbd.rs"]
