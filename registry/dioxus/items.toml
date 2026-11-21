@@ -688,3 +688,6 @@ crates = ["ndekoui-dioxus"]
 
 [tabs-20]
 crates = ["ndekoui-dioxus"]
+
+[input-01]
+crates = []
