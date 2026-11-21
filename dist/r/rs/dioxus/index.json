@@ -1106,7 +1106,40 @@
           "path": "registry/dioxus/ui/chat_response_stream.rs",
           "type": "registry:ui",
           "target": "src/components/ui/chat_response_stream.rs",
-          "sha256": "a7a38faa38fd1048badb248eadb82eb1c7fdc2ca015672fd966c28df0e2e6a1d"
+          "sha256": "22ca23bcf06deca4a7a0625757d5dfdd9fbc38518a648887aaa39ef0ee7fd7cc"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
+      "name": "chat-feedback-bar",
+      "type": "registry:ui",
+      "title": "Chat Feedback Bar",
+      "description": "Asks whether a reply helped and becomes a thank you once you answer.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/chat-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chat_feedback_bar.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_feedback_bar.rs",
+          "sha256": "7282714d12633b180ed20afcc5915d0d602d4900fce47f3fde0b7885fdff734d"
         }
       ],
       "categories": [
@@ -1167,7 +1200,7 @@
           "path": "registry/dioxus/ui/chat_prompt_suggestion.rs",
           "type": "registry:ui",
           "target": "src/components/ui/chat_prompt_suggestion.rs",
-          "sha256": "79d9e5947f349411283922212a6804839d8b442bbdf7df2b8ef7622ccaf2ccbd"
+          "sha256": "37155c1576aa5bb41d4f46f7207dad781300a4f87f9827bfdbb7d081beff867e"
         }
       ],
       "categories": [

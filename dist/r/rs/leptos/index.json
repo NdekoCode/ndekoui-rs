@@ -1106,7 +1106,40 @@
           "path": "registry/leptos/ui/chat_response_stream.rs",
           "type": "registry:ui",
           "target": "src/components/ui/chat_response_stream.rs",
-          "sha256": "e4af47df609d79c586af2ddcf7eab057f742a232fa686b58990f13fe2b193529"
+          "sha256": "d027ccb0f845bac39e45aadb648f8db24643866b196f46bf82faa6b8c375e809"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
+      "name": "chat-feedback-bar",
+      "type": "registry:ui",
+      "title": "Chat Feedback Bar",
+      "description": "Asks whether a reply helped and becomes a thank you once you answer.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/chat-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chat_feedback_bar.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_feedback_bar.rs",
+          "sha256": "79839ec4c264d3c7a3b817733ab2ba1fb9ff739aa9c4962585cdafd46dc86997"
         }
       ],
       "categories": [
@@ -1167,7 +1200,7 @@
           "path": "registry/leptos/ui/chat_prompt_suggestion.rs",
           "type": "registry:ui",
           "target": "src/components/ui/chat_prompt_suggestion.rs",
-          "sha256": "b3fd074e4ea99e1d6f4ab4a00099f823aa4f4538ab86b085b8890f5a1d3febf4"
+          "sha256": "0a5f735e6948195d69e1a6a1648ae4de9cc8cb1a7a2522dec97557e4b14c7fd4"
         }
       ],
       "categories": [

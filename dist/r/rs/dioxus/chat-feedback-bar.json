@@ -1,0 +1,35 @@
+{
+  "name": "chat-feedback-bar",
+  "type": "registry:ui",
+  "title": "Chat Feedback Bar",
+  "description": "Asks whether a reply helped and becomes a thank you once you answer.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/chat-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/chat_feedback_bar.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/chat_feedback_bar.rs",
+      "sha256": "7282714d12633b180ed20afcc5915d0d602d4900fce47f3fde0b7885fdff734d",
+      "content": "// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).\n//! A small bar under a reply that asks whether it helped, then thanks the\n//! reader.\n\nuse dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::{ThumbsUpIcon, XIcon};\n\nuse crate::components::ui::animated_size::{AnimatedSize, AnimatedSizeAs, SizeAxis};\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::chat_motion::Swap;\n\nconst BAR: &str = \"bg-card hairline-ring ring-border inline-flex items-center rounded-xl text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\nconst DEFAULT_TITLE: &str = \"Was this reply helpful?\";\n\nconst DEFAULT_THANKS: &str = \"Thanks for telling us\";\n\n/// What the reader answered.\n#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]\npub enum FeedbackChoice {\n    /// The reply helped.\n    Helpful,\n    /// The reply did not help.\n    NotHelpful,\n}\n\n/// The text the bar shows: the thanks once the reader chose, else the\n/// question.\nfn shown_text_of(has_chosen: bool, title: String, thanks: String) -> String {\n    if has_chosen {\n        return thanks;\n    }\n    title\n}\n\nfn call_if_given(handler: Option<EventHandler<()>>) {\n    if let Some(handler) = handler {\n        handler.call(());\n    }\n}\n\n/// Asks whether a reply helped with a thumb up and a thumb down. Once the\n/// reader picks one, the buttons go and the thanks takes the question's\n/// place while the bar narrows. `on_close` adds a close button.\n#[component]\npub fn FeedbackBar(\n    #[props(into)] class: Option<String>,\n    /// The question.\n    #[props(into, default = DEFAULT_TITLE.to_string())]\n    title: String,\n    /// Drawn before the question.\n    icon: Option<Element>,\n    /// Replaces the title once a choice is made.\n    #[props(into, default = DEFAULT_THANKS.to_string())]\n    thanks: String,\n    on_helpful: Option<EventHandler<()>>,\n    on_not_helpful: Option<EventHandler<()>>,\n    on_close: Option<EventHandler<()>>,\n) -> Element {\n    let mut choice = use_signal(|| None::<FeedbackChoice>);\n    let has_chosen = choice.read().is_some();\n    let is_asking = !has_chosen;\n    let has_close = on_close.is_some();\n    let swap_key = has_chosen.to_string();\n    let shown_text = shown_text_of(has_chosen, title, thanks);\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[BAR, &caller_classes]);\n    let choose_helpful = move |_| {\n        choice.set(Some(FeedbackChoice::Helpful));\n        call_if_given(on_helpful);\n    };\n    let choose_not_helpful = move |_| {\n        choice.set(Some(FeedbackChoice::NotHelpful));\n        call_if_given(on_not_helpful);\n    };\n    let close = move |_| call_if_given(on_close);\n\n    rsx! {\n        div { \"data-slot\": \"feedback-bar\", class: classes,\n            AnimatedSize {\n                r#as: AnimatedSizeAs::Span,\n                axis: SizeAxis::Width,\n                content_class: \"flex items-center\",\n                span { class: \"flex items-center gap-3 py-2.5 ps-4 pe-2\",\n                    {icon}\n                    span {\n                        aria_live: \"polite\",\n                        class: \"text-foreground font-medium whitespace-nowrap\",\n                        Swap { swap_key, \"{shown_text}\" }\n                    }\n                }\n                if is_asking {\n                    span { class: \"flex items-center gap-0.5 pe-2\",\n                        Button {\n                            r#type: \"button\",\n                            variant: ButtonVariant::Ghost,\n                            size: ButtonSize::Icon,\n                            aria_label: \"Helpful\",\n                            onclick: choose_helpful,\n                            class: \"text-muted-foreground\",\n                            ThumbsUpIcon {}\n                        }\n                        Button {\n                            r#type: \"button\",\n                            variant: ButtonVariant::Ghost,\n                            size: ButtonSize::Icon,\n                            aria_label: \"Not helpful\",\n                            onclick: choose_not_helpful,\n                            class: \"text-muted-foreground\",\n                            ThumbsUpIcon { class: \"rotate-180\" }\n                        }\n                    }\n                }\n            }\n            if has_close {\n                Button {\n                    r#type: \"button\",\n                    variant: ButtonVariant::Ghost,\n                    size: ButtonSize::Icon,\n                    aria_label: \"Close\",\n                    onclick: close,\n                    class: \"text-muted-foreground me-1.5\",\n                    XIcon {}\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "chat"
+  ]
+}
