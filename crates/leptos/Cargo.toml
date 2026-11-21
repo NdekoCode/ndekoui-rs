@@ -66,6 +66,7 @@ web-sys = { workspace = true, features = [
     "TouchList",
     "UiEvent",
     "Url",
+    "ValidityState",
     "VisualViewport",
     "WheelEvent",
     "Window",
