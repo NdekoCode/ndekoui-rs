@@ -1,0 +1,32 @@
+{
+  "name": "textarea-18",
+  "type": "registry:component",
+  "title": "Read-only textarea",
+  "description": "A flat, tinted field whose text can be read and copied.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/textarea.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/textarea/textarea_18.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_18.rs",
+      "sha256": "de5ce792a2a94b56a645148e400e85d65e5092f049038e807a4ffcb4ebc8e412",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\nconst READ_ONLY: &str = concat!(\n    \"read-only:bg-foreground/[0.03] read-only:shadow-none \",\n    \"dark:read-only:bg-foreground/[0.02]\",\n);\n\n/// A flat, tinted field whose text can be read and copied.\n#[component]\npub fn Textarea18() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Release notes\"</Label>\n            <Textarea\n                attr:id=id.clone()\n                class=READ_ONLY\n                default_value=\"Version 2.4 adds offline drafts and fixes the sync delay on large projects.\"\n                attr:readonly=true\n            />\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

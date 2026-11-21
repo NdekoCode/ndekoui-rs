@@ -4303,6 +4303,36 @@
       ]
     },
     {
+      "name": "checkbox-02",
+      "type": "registry:component",
+      "title": "Indeterminate checkbox",
+      "description": "A select all box that starts half checked.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/checkbox/checkbox_02.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_02.rs",
+          "sha256": "34b2d7980627ba24c5e17a3ee5a1d2f2e59a0c904133f7c2d408d55839edac5d"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
       "name": "checkbox-03",
       "type": "registry:component",
       "title": "Coloured checkbox",
@@ -4445,6 +4475,66 @@
           "type": "registry:component",
           "target": "src/components/checkbox/checkbox_07.rs",
           "sha256": "b1c39a7888111976f330f46a80f25fcdc61cc15d2a06e0d77d404a785747cfff"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
+      "name": "checkbox-08",
+      "type": "registry:component",
+      "title": "Inline checkbox group",
+      "description": "Three checkboxes side by side.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/checkbox/checkbox_08.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_08.rs",
+          "sha256": "82fd92000795e8dd7d1a84d131e627f86afe4aca1f7f58b9d15cfa40326ad939"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
+      "name": "checkbox-09",
+      "type": "registry:component",
+      "title": "Stacked checkbox group",
+      "description": "Three checkboxes in a column for picking notifications.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/checkbox/checkbox_09.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_09.rs",
+          "sha256": "5a99c1bf033b6de70e189f3173d6a384367e437b61d56937bbd0a5646335ee6d"
         }
       ],
       "categories": [
@@ -5202,6 +5292,36 @@
       ]
     },
     {
+      "name": "textarea-02",
+      "type": "registry:component",
+      "title": "Required textarea",
+      "description": "A required field marked with an asterisk after its label.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/textarea/textarea_02.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_02.rs",
+          "sha256": "8ba9ffa8d5e26a00175ae6ffb5f9f62fa381111a95f25a2e934120ac4c524c7b"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
       "name": "textarea-03",
       "type": "registry:component",
       "title": "Textarea with hint",
@@ -5344,6 +5464,66 @@
           "type": "registry:component",
           "target": "src/components/textarea/textarea_07.rs",
           "sha256": "7b597ecd9af1a1e27b12ae327a81d94a2b07668f6c4abfa4527b9d7649cd51e0"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
+      "name": "textarea-08",
+      "type": "registry:component",
+      "title": "Compact textarea",
+      "description": "A field that starts at two lines before it grows.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/textarea/textarea_08.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_08.rs",
+          "sha256": "c98039381ee45b874ca058fc801bc16151155310cd4a5a4e20a78ab7994ee35e"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
+      "name": "textarea-09",
+      "type": "registry:component",
+      "title": "Disabled textarea",
+      "description": "A dimmed field and label that cannot be edited.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/textarea/textarea_09.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_09.rs",
+          "sha256": "02cf002d0a6b3f96ab040220f110b29ef3ad1195427602b6e695c07032d7615a"
         }
       ],
       "categories": [
@@ -5554,6 +5734,36 @@
           "type": "registry:component",
           "target": "src/components/textarea/textarea_17.rs",
           "sha256": "2adce7e898777858df5967030531dab48d39783eb656ff3c654b2136105a9f68"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
+      "name": "textarea-18",
+      "type": "registry:component",
+      "title": "Read-only textarea",
+      "description": "A flat, tinted field whose text can be read and copied.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/textarea/textarea_18.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_18.rs",
+          "sha256": "9d9103ef5c8660941bb37c90ffe41f15295c569c0f98f280c14ffe38d5cc6765"
         }
       ],
       "categories": [

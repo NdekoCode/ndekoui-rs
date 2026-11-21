@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-08",
+  "type": "registry:component",
+  "title": "Inline checkbox group",
+  "description": "Three checkboxes side by side.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/checkbox/checkbox_08.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_08.rs",
+      "sha256": "82fd92000795e8dd7d1a84d131e627f86afe4aca1f7f58b9d15cfa40326ad939",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\nstruct Framework {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst FRAMEWORKS: [Framework; 3] = [\n    Framework {\n        value: \"react\",\n        label: \"React\",\n    },\n    Framework {\n        value: \"next\",\n        label: \"Next.js\",\n    },\n    Framework {\n        value: \"astro\",\n        label: \"Astro\",\n    },\n];\n\n/// Three checkboxes side by side.\n#[component]\npub fn Checkbox08() -> Element {\n    let id = use_id();\n    rsx! {\n        div { role: \"group\", aria_label: \"Frameworks\", class: \"flex gap-6\",\n            {\n                FRAMEWORKS\n                    .iter()\n                    .map(|framework| {\n                        let item_id = format!(\"{id}-{}\", framework.value);\n                        rsx! {\n                            div { key: \"{framework.value}\", class: \"flex items-center gap-2\",\n                                Checkbox { id: \"{item_id}\", value: \"{framework.value}\" }\n                                Label { r#for: \"{item_id}\", \"{framework.label}\" }\n                            }\n                        }\n                    })\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

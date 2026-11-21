@@ -1,0 +1,32 @@
+{
+  "name": "textarea-08",
+  "type": "registry:component",
+  "title": "Compact textarea",
+  "description": "A field that starts at two lines before it grows.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/textarea/textarea_08.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_08.rs",
+      "sha256": "c98039381ee45b874ca058fc801bc16151155310cd4a5a4e20a78ab7994ee35e",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A field that starts at two lines before it grows.\n#[component]\npub fn Textarea08() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Reply\" }\n            Textarea {\n                id: \"{id}\",\n                placeholder: \"Write a short reply\",\n                class: \"min-h-12\",\n                rows: \"2\",\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

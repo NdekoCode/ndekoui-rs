@@ -4291,6 +4291,36 @@
       ]
     },
     {
+      "name": "checkbox-02",
+      "type": "registry:component",
+      "title": "Indeterminate checkbox",
+      "description": "A select all box that starts half checked.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/checkbox/checkbox_02.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_02.rs",
+          "sha256": "140306a716453c7692a3b1111b10dc32062f3441f862eb85e6b0522b519071ca"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
       "name": "checkbox-03",
       "type": "registry:component",
       "title": "Coloured checkbox",
@@ -4433,6 +4463,66 @@
           "type": "registry:component",
           "target": "src/components/checkbox/checkbox_07.rs",
           "sha256": "4805168f0d88f15b7830e39fcab00c46ed07bc062a922b4d52c15e24eac61a4e"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
+      "name": "checkbox-08",
+      "type": "registry:component",
+      "title": "Inline checkbox group",
+      "description": "Three checkboxes side by side.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/checkbox/checkbox_08.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_08.rs",
+          "sha256": "31ec09564809f2ee53f6872858b7d662a73b8083beb5404dbb9afdd91214cf11"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
+      "name": "checkbox-09",
+      "type": "registry:component",
+      "title": "Stacked checkbox group",
+      "description": "Three checkboxes in a column for picking notifications.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/checkbox/checkbox_09.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_09.rs",
+          "sha256": "b32c95cf34a2ce64b9509a4257f4183b440b5f2c1636c5738f3ae63175736aaf"
         }
       ],
       "categories": [
@@ -5190,6 +5280,36 @@
       ]
     },
     {
+      "name": "textarea-02",
+      "type": "registry:component",
+      "title": "Required textarea",
+      "description": "A required field marked with an asterisk after its label.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/textarea/textarea_02.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_02.rs",
+          "sha256": "41065747607a59ad882cb5db1f9f0448aa1e83bd11b39a6275e4c34617ddeba3"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
       "name": "textarea-03",
       "type": "registry:component",
       "title": "Textarea with hint",
@@ -5332,6 +5452,66 @@
           "type": "registry:component",
           "target": "src/components/textarea/textarea_07.rs",
           "sha256": "b839ddbf998948119715689fd22a533f0309c8be8fa283566eddc7b88a7e6962"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
+      "name": "textarea-08",
+      "type": "registry:component",
+      "title": "Compact textarea",
+      "description": "A field that starts at two lines before it grows.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/textarea/textarea_08.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_08.rs",
+          "sha256": "b18db6ceca093d0374240c3f4e6dae26d6eba77bf9e39fc8bc4952c0c905813c"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
+      "name": "textarea-09",
+      "type": "registry:component",
+      "title": "Disabled textarea",
+      "description": "A dimmed field and label that cannot be edited.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/textarea/textarea_09.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_09.rs",
+          "sha256": "0bf273aea886f21dfca1f4cad34b2fea5c48488da933de6e433269596e6b67f6"
         }
       ],
       "categories": [
@@ -5542,6 +5722,36 @@
           "type": "registry:component",
           "target": "src/components/textarea/textarea_17.rs",
           "sha256": "5a6f7dd587cc1c02bda1063a24a1e5c4f437c9baf5427c5144d5acf020006f6d"
+        }
+      ],
+      "categories": [
+        "components",
+        "textarea"
+      ]
+    },
+    {
+      "name": "textarea-18",
+      "type": "registry:component",
+      "title": "Read-only textarea",
+      "description": "A flat, tinted field whose text can be read and copied.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/textarea/textarea_18.rs",
+          "type": "registry:component",
+          "target": "src/components/textarea/textarea_18.rs",
+          "sha256": "de5ce792a2a94b56a645148e400e85d65e5092f049038e807a4ffcb4ebc8e412"
         }
       ],
       "categories": [

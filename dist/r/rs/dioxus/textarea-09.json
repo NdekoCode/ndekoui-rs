@@ -1,0 +1,32 @@
+{
+  "name": "textarea-09",
+  "type": "registry:component",
+  "title": "Disabled textarea",
+  "description": "A dimmed field and label that cannot be edited.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/textarea/textarea_09.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_09.rs",
+      "sha256": "02cf002d0a6b3f96ab040220f110b29ef3ad1195427602b6e695c07032d7615a",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A dimmed field and label that cannot be edited.\n#[component]\npub fn Textarea09() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"group flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", class: \"group-has-disabled:opacity-50\", \"Comment\" }\n            Textarea {\n                id: \"{id}\",\n                disabled: true,\n                placeholder: \"Comments are closed\",\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}

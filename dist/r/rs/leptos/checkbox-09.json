@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-09",
+  "type": "registry:component",
+  "title": "Stacked checkbox group",
+  "description": "Three checkboxes in a column for picking notifications.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/checkbox.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/checkbox/checkbox_09.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_09.rs",
+      "sha256": "b32c95cf34a2ce64b9509a4257f4183b440b5f2c1636c5738f3ae63175736aaf",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\nstruct Event {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst EVENTS: [Event; 3] = [\n    Event {\n        value: \"comments\",\n        label: \"Comments\",\n    },\n    Event {\n        value: \"mentions\",\n        label: \"Mentions\",\n    },\n    Event {\n        value: \"status\",\n        label: \"Status changes\",\n    },\n];\n\nfn event_of(event: &Event, id: String) -> impl IntoView + use<> {\n    let item_id = format!(\"{id}-{}\", event.value);\n    let value = event.value;\n    let text = event.label;\n    view! {\n        <div class=\"flex items-center gap-2\">\n            <Checkbox id=item_id.clone() value=value />\n            <Label attr:r#for=item_id.clone()>{text}</Label>\n        </div>\n    }\n}\n\n/// Three checkboxes in a column for picking notifications.\n#[component]\npub fn Checkbox09() -> impl IntoView {\n    let id = use_id();\n    let events = EVENTS.iter().map(|entry| event_of(entry, id.clone()));\n    let events = events.collect_view();\n    view! { <div role=\"group\" aria-label=\"Notify me about\" class=\"grid gap-3\">{events}</div> }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "checkbox-02",
+  "type": "registry:component",
+  "title": "Indeterminate checkbox",
+  "description": "A select all box that starts half checked.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/checkbox/checkbox_02.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_02.rs",
+      "sha256": "34b2d7980627ba24c5e17a3ee5a1d2f2e59a0c904133f7c2d408d55839edac5d",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\n/// A select all box that starts half checked.\n#[component]\npub fn Checkbox02() -> Element {\n    let mut is_checked = use_signal(|| false);\n    let mut is_indeterminate = use_signal(|| true);\n    let id = use_id();\n    let checked = is_checked();\n    let indeterminate = is_indeterminate();\n    let change_checked = move |next_checked: bool| {\n        is_indeterminate.set(false);\n        is_checked.set(next_checked);\n    };\n    rsx! {\n        div { class: \"flex items-center gap-2\",\n            Checkbox {\n                id: \"{id}\",\n                checked,\n                indeterminate,\n                on_checked_change: change_checked,\n            }\n            Label { r#for: \"{id}\", \"Select all tasks\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

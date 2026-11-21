@@ -1,0 +1,32 @@
+{
+  "name": "textarea-18",
+  "type": "registry:component",
+  "title": "Read-only textarea",
+  "description": "A flat, tinted field whose text can be read and copied.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/textarea/textarea_18.rs",
+      "type": "registry:component",
+      "target": "src/components/textarea/textarea_18.rs",
+      "sha256": "9d9103ef5c8660941bb37c90ffe41f15295c569c0f98f280c14ffe38d5cc6765",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\nconst READ_ONLY: &str = concat!(\n    \"read-only:bg-foreground/[0.03] read-only:shadow-none \",\n    \"dark:read-only:bg-foreground/[0.02]\",\n);\n\n/// A flat, tinted field whose text can be read and copied.\n#[component]\npub fn Textarea18() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Release notes\" }\n            Textarea {\n                id: \"{id}\",\n                class: READ_ONLY,\n                default_value: \"Version 2.4 adds offline drafts and fixes the sync delay on large projects.\",\n                readonly: true,\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "textarea"
+  ]
+}
