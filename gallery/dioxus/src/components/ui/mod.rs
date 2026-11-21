@@ -41,6 +41,8 @@ pub mod chat_tool;
 pub mod checkbox;
 #[path = "../../../../../registry/dioxus/ui/chip.rs"]
 pub mod chip;
+#[path = "../../../../../registry/dioxus/ui/collapsible.rs"]
+pub mod collapsible;
 #[path = "../../../../../registry/dioxus/ui/company_mark.rs"]
 pub mod company_mark;
 #[path = "../../../../../registry/dioxus/ui/copy_button.rs"]
