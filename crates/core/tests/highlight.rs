@@ -20,6 +20,27 @@ fn assert_like_shiki(fixture: &str, language: &str, expected: &str) {
 }
 
 #[test]
+fn draws_the_code_block_demo_as_shiki() {
+    let fixture = include_str!("fixtures/highlight/demo.ts");
+    let expected = include_str!("fixtures/highlight/demo.ts.html");
+    assert_like_shiki(fixture, "typescript", expected);
+}
+
+#[test]
+fn draws_typescript_as_shiki() {
+    let fixture = include_str!("fixtures/highlight/script.ts");
+    let expected = include_str!("fixtures/highlight/script.ts.html");
+    assert_like_shiki(fixture, "ts", expected);
+}
+
+#[test]
+fn draws_tsx_as_shiki() {
+    let fixture = include_str!("fixtures/highlight/script.tsx");
+    let expected = include_str!("fixtures/highlight/script.tsx.html");
+    assert_like_shiki(fixture, "tsx", expected);
+}
+
+#[test]
 fn draws_json_as_shiki() {
     let fixture = include_str!("fixtures/highlight/data.json");
     let expected = include_str!("fixtures/highlight/data.json.html");
@@ -52,4 +73,11 @@ fn gives_each_tone_both_colours() {
     assert_eq!(Tone::Keyword.light(), "#D73A49");
     assert_eq!(Tone::Keyword.dark(), "#F97583");
     assert_eq!(Tone::Regexp.dark(), "#DBEDFF");
+}
+
+#[test]
+fn keeps_an_empty_line_empty() {
+    let html = highlighted_html("a\n\nb", "ts");
+    let has_empty_line = html.contains("<span class=\"line\"></span>");
+    assert!(has_empty_line);
 }
