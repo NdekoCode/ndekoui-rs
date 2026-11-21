@@ -8,6 +8,7 @@ pub mod agent_run;
 pub mod avatar;
 pub mod button;
 pub mod checkable;
+pub mod collapsible;
 pub mod composite;
 pub mod date;
 pub mod day_picker;
