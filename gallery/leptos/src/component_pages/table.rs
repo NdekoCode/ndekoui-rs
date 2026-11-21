@@ -130,6 +130,7 @@ use crate::components::input::input_12::Input12;
 use crate::components::input::input_13::Input13;
 use crate::components::input::input_19::Input19;
 use crate::components::input::input_22::Input22;
+use crate::components::input::input_25::Input25;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
@@ -1173,6 +1174,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: input_22,
     },
     ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-25",
+        title: "Search with shortcut",
+        width: PreviewWidth::Compact,
+        demo: input_25,
+    },
+    ComponentPage {
         category: "navbar",
         category_name: "Navbar",
         name: "navbar-19",
@@ -2080,6 +2089,10 @@ fn input_19() -> AnyView {
 
 fn input_22() -> AnyView {
     view! { <Input22 /> }.into_any()
+}
+
+fn input_25() -> AnyView {
+    view! { <Input25 /> }.into_any()
 }
 
 fn navbar_19() -> AnyView {
