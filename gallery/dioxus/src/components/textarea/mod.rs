@@ -6,6 +6,8 @@
 pub mod textarea_01;
 #[path = "../../../../../registry/dioxus/components/textarea/textarea_03.rs"]
 pub mod textarea_03;
+#[path = "../../../../../registry/dioxus/components/textarea/textarea_04.rs"]
+pub mod textarea_04;
 #[path = "../../../../../registry/dioxus/components/textarea/textarea_14.rs"]
 pub mod textarea_14;
 #[path = "../../../../../registry/dioxus/components/textarea/textarea_15.rs"]
