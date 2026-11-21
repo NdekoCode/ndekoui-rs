@@ -32,6 +32,7 @@ const FALSE: &str = "false";
 const MARKER: &str = "data-base-ui-inert";
 const GUARD_ATTRIBUTE: &str = "data-base-ui-focus-guard";
 const PORTAL_SELECTOR: &str = "[data-base-ui-portal]";
+const LIVE_REGION_SELECTOR: &str = "[aria-live]";
 const PRESENT: &str = "";
 const SCRIPT: &str = "SCRIPT";
 const INPUT: &str = "INPUT";
@@ -581,14 +582,17 @@ impl Unmark {
 }
 
 /// Hides everything outside the popup and the portals inside its own, as
-/// Base UI's two `markOthers` calls: `aria-hidden` on all but the popup
-/// and its guards, the `data-base-ui-inert` marker on all but the popup.
+/// Base UI's two `markOthers` calls: `aria-hidden` on all but the popup,
+/// its guards and the page's live regions, the `data-base-ui-inert` marker
+/// on all but the popup.
 fn hide_others(popup: &Element) -> Unmark {
     let nested_portals = nested_portals(popup);
     let mut kept_for_hiding = vec![popup.clone()];
     kept_for_hiding.extend(nested_portals.iter().cloned());
     let guards = guards_of(popup);
     kept_for_hiding.extend(guards);
+    let live_regions = live_regions();
+    kept_for_hiding.extend(live_regions);
     let mut kept_for_marking = vec![popup.clone()];
     kept_for_marking.extend(nested_portals);
     let hidden = others(&kept_for_hiding);
@@ -638,6 +642,28 @@ fn nested_portals(popup: &Element) -> Vec<Element> {
         portals.push(element);
     }
     portals
+}
+
+/// The page's live regions, which keep their announcements behind a modal
+/// popup.
+fn live_regions() -> Vec<Element> {
+    let mut regions = Vec::new();
+    let Some(body) = document().body() else {
+        return regions;
+    };
+    let Ok(found) = body.query_selector_all(LIVE_REGION_SELECTOR) else {
+        return regions;
+    };
+    for index in 0..found.length() {
+        let Some(node) = found.item(index) else {
+            continue;
+        };
+        let Ok(element) = node.dyn_into::<Element>() else {
+            continue;
+        };
+        regions.push(element);
+    }
+    regions
 }
 
 fn guards_of(popup: &Element) -> Vec<Element> {
