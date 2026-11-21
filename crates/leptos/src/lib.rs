@@ -20,6 +20,7 @@ pub mod position;
 pub mod scroll_lock;
 pub mod separator;
 pub mod stick_to_bottom;
+pub mod time;
 pub mod toggle;
 pub mod toggle_group;
 pub mod tree;

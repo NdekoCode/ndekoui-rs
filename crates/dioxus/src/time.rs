@@ -1,6 +1,8 @@
-//! The page's timer, run with `document::eval`. Where Dioxus runs Rust
-//! outside the webview, the browser's timer is out of reach from Rust, so
-//! the page keeps time on the web, on the desktop and on mobile alike.
+//! The page's clock and timer. The clock reads `Date.now()` on the web and
+//! the system's clock elsewhere. The timer runs with `document::eval`:
+//! where Dioxus runs Rust outside the webview, the browser's timer is out
+//! of reach from Rust, so the page keeps time on the web, on the desktop
+//! and on mobile alike.
 
 use dioxus::document::Eval;
 use dioxus::prelude::*;
@@ -10,6 +12,28 @@ const WAIT: &str = r#"
 const delay = await dioxus.recv();
 await new Promise((resolve) => setTimeout(resolve, delay));
 "#;
+
+/// The time in milliseconds since the epoch, as `Date.now()` reads it. Off
+/// the web, as on the desktop or the server, it reads the system's clock,
+/// which the webview's clock follows.
+pub fn now_ms() -> f64 {
+    clock_now_ms()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn clock_now_ms() -> f64 {
+    js_sys::Date::now()
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn clock_now_ms() -> f64 {
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    let since_epoch = SystemTime::now().duration_since(UNIX_EPOCH);
+    let elapsed = since_epoch.unwrap_or_default();
+    let milliseconds = elapsed.as_secs_f64() * 1000.0;
+    milliseconds.floor()
+}
 
 /// Waits `delay_ms` milliseconds on the page's timer.
 pub async fn wait_ms(delay_ms: u64) {
