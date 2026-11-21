@@ -1,0 +1,30 @@
+{
+  "name": "collapsible",
+  "type": "registry:ui",
+  "title": "Collapsible",
+  "description": "One panel that opens and closes.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/ui/collapsible.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/collapsible.rs",
+      "sha256": "530f5aedff92facc68e3e0a7f3442bea7ea0948c58e1936cfbab3b229cd047a5",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::collapsible::{\n    Collapsible as CollapsiblePrimitive, CollapsiblePanel as CollapsiblePanelPrimitive,\n    CollapsibleTrigger as CollapsibleTriggerPrimitive,\n};\n\nconst CONTENT: &str = \"h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-(--ease-out-strong) data-ending-style:h-0 data-starting-style:h-0\";\n\n/// A section that opens and closes its content. `open` holds the state for\n/// the caller, and `default_open` gives the first one. Other attributes\n/// reach the `<div>` through `attr:`.\n#[component]\npub fn Collapsible(\n    #[prop(into, optional)] open: MaybeProp<bool>,\n    #[prop(optional)] default_open: bool,\n    #[prop(into, optional)] on_open_change: Option<Callback<bool>>,\n    #[prop(into, optional)] disabled: Signal<bool>,\n    #[prop(into, optional)] class: MaybeProp<String>,\n    children: Children,\n) -> impl IntoView {\n    view! {\n        <CollapsiblePrimitive\n            open=open\n            default_open=default_open\n            nostrip:on_open_change=on_open_change\n            disabled=disabled\n            class=class\n            attr:data-slot=\"collapsible\"\n        >\n            {children()}\n        </CollapsiblePrimitive>\n    }\n}\n\n/// The button that opens and closes the content. Drawn as a `Button`, it\n/// takes the button's classes: `class=button_variants(variant, size)`.\n/// Other attributes reach the `<button>` through `attr:`.\n#[component]\npub fn CollapsibleTrigger(\n    #[prop(into, optional)] disabled: MaybeProp<bool>,\n    #[prop(into, optional)] class: MaybeProp<String>,\n    children: Children,\n) -> impl IntoView {\n    view! {\n        <CollapsibleTriggerPrimitive\n            disabled=disabled\n            class=class\n            attr:data-slot=\"collapsible-trigger\"\n        >\n            {children()}\n        </CollapsibleTriggerPrimitive>\n    }\n}\n\n/// The content, whose height moves as it opens and closes. Other\n/// attributes reach the `<div>` through `attr:`.\n#[component]\npub fn CollapsibleContent(\n    #[prop(optional)] hidden_until_found: bool,\n    #[prop(optional)] keep_mounted: bool,\n    #[prop(into, optional)] id: MaybeProp<String>,\n    #[prop(into, optional)] class: MaybeProp<String>,\n    children: ChildrenFn,\n) -> impl IntoView {\n    let classes = Signal::derive(move || {\n        let caller_class = class.get();\n        let caller_classes = caller_class.unwrap_or_default();\n        cn(&[CONTENT, &caller_classes])\n    });\n\n    view! {\n        <CollapsiblePanelPrimitive\n            hidden_until_found=hidden_until_found\n            keep_mounted=keep_mounted\n            id=id\n            class=classes\n            attr:data-slot=\"collapsible-content\"\n        >\n            {children()}\n        </CollapsiblePanelPrimitive>\n    }\n}\n\n/// `CollapsibleContent`, by the other name ndekoui exports it under.\n#[allow(unused_imports, reason = \"an app uses one of the two names\")]\npub use self::CollapsibleContent as CollapsiblePanel;\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

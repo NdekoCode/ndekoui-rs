@@ -38,6 +38,8 @@
     "status_orb",
     "animated_size",
     "tabs",
+    "accordion",
+    "collapsible",
     "toggle",
     "toggle_group",
     "scroll_area",

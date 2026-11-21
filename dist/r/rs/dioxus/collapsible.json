@@ -1,0 +1,30 @@
+{
+  "name": "collapsible",
+  "type": "registry:ui",
+  "title": "Collapsible",
+  "description": "One panel that opens and closes.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/collapsible.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/collapsible.rs",
+      "sha256": "2b6ae3ff3d555b2b3cd271da2c6072876c0e3d6dd00318ae447a89dedb167322",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::collapsible::{\n    Collapsible as CollapsiblePrimitive, CollapsiblePanel as CollapsiblePanelPrimitive,\n    CollapsibleTrigger as CollapsibleTriggerPrimitive,\n};\n\nconst CONTENT: &str = \"h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-(--ease-out-strong) data-ending-style:h-0 data-starting-style:h-0\";\n\n/// A section that opens and closes its content. `open` holds the state for\n/// the caller, and `default_open` gives the first one. Other attributes\n/// reach the `<div>` through `attributes`.\n#[component]\npub fn Collapsible(\n    open: Option<bool>,\n    #[props(default)] default_open: bool,\n    on_open_change: Option<EventHandler<bool>>,\n    #[props(default)] disabled: bool,\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    rsx! {\n        CollapsiblePrimitive {\n            open,\n            default_open,\n            on_open_change,\n            disabled,\n            class,\n            attributes,\n            \"data-slot\": \"collapsible\",\n            {children}\n        }\n    }\n}\n\n/// The button that opens and closes the content. Drawn as a `Button`, it\n/// takes the button's classes: `class: button_variants(variant, size)`.\n/// Other attributes reach the `<button>` through `attributes`.\n#[component]\npub fn CollapsibleTrigger(\n    disabled: Option<bool>,\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    rsx! {\n        CollapsibleTriggerPrimitive {\n            disabled,\n            class,\n            attributes,\n            \"data-slot\": \"collapsible-trigger\",\n            {children}\n        }\n    }\n}\n\n/// The content, whose height moves as it opens and closes. Other\n/// attributes reach the `<div>` through `attributes`.\n#[component]\npub fn CollapsibleContent(\n    #[props(default)] hidden_until_found: bool,\n    #[props(default)] keep_mounted: bool,\n    #[props(into)] id: Option<String>,\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[CONTENT, &caller_classes]);\n\n    rsx! {\n        CollapsiblePanelPrimitive {\n            hidden_until_found,\n            keep_mounted,\n            id,\n            class: classes,\n            attributes,\n            \"data-slot\": \"collapsible-content\",\n            {children}\n        }\n    }\n}\n\n/// `CollapsibleContent`, by the other name ndekoui exports it under.\n#[allow(unused_imports, reason = \"an app uses one of the two names\")]\npub use self::CollapsibleContent as CollapsiblePanel;\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}
