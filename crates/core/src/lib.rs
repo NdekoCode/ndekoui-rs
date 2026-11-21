@@ -9,6 +9,7 @@ pub mod avatar;
 pub mod button;
 pub mod checkable;
 pub mod composite;
+pub mod date;
 pub mod dismiss;
 pub mod hover_intent;
 mod js;
