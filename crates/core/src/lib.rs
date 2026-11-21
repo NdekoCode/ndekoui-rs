@@ -18,6 +18,7 @@ mod js;
 pub mod json;
 pub mod list_index;
 pub mod list_navigation;
+pub mod markdown;
 mod merge;
 pub mod mesh;
 pub mod motion;
