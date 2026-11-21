@@ -108,6 +108,7 @@ use crate::components::checkbox::checkbox_04::Checkbox04;
 use crate::components::checkbox::checkbox_05::Checkbox05;
 use crate::components::checkbox::checkbox_06::Checkbox06;
 use crate::components::checkbox::checkbox_07::Checkbox07;
+use crate::components::checkbox::checkbox_08::Checkbox08;
 use crate::components::checkbox::checkbox_10::Checkbox10;
 use crate::components::checkbox::checkbox_11::Checkbox11;
 use crate::components::checkbox::checkbox_13::Checkbox13;
@@ -964,6 +965,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Terms checkbox",
         width: PreviewWidth::Compact,
         demo: checkbox_07,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-08",
+        title: "Inline checkbox group",
+        width: PreviewWidth::Compact,
+        demo: checkbox_08,
     },
     ComponentPage {
         category: "checkbox",
@@ -1914,6 +1923,12 @@ fn checkbox_06() -> Element {
 fn checkbox_07() -> Element {
     rsx! {
         Checkbox07 {}
+    }
+}
+
+fn checkbox_08() -> Element {
+    rsx! {
+        Checkbox08 {}
     }
 }
 
