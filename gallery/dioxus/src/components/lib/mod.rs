@@ -9,5 +9,7 @@ pub mod brand_logos;
 pub mod mesh;
 #[path = "../../../../../registry/dioxus/lib/recipes.rs"]
 pub mod recipes;
+#[path = "../../../../../registry/dioxus/lib/seeded.rs"]
+pub mod seeded;
 #[path = "../../../../../registry/dioxus/lib/words.rs"]
 pub mod words;

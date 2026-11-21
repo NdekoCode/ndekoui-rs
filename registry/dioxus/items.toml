@@ -472,3 +472,6 @@ crates = ["ndekoui-dioxus"]
 
 [tabs]
 crates = ["ndekoui-dioxus"]
+
+[company-mark]
+crates = ["ndekoui-dioxus"]

@@ -31,6 +31,8 @@ pub mod chat_scroll_button;
 pub mod chat_system_message;
 #[path = "../../../../../registry/leptos/ui/chip.rs"]
 pub mod chip;
+#[path = "../../../../../registry/leptos/ui/company_mark.rs"]
+pub mod company_mark;
 #[path = "../../../../../registry/leptos/ui/copy_button.rs"]
 pub mod copy_button;
 #[path = "../../../../../registry/leptos/ui/input.rs"]
