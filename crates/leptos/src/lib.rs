@@ -19,6 +19,7 @@ pub mod motion;
 pub mod portal;
 pub mod position;
 pub mod scroll_lock;
+pub mod scroll_area;
 pub mod separator;
 pub mod stick_to_bottom;
 pub mod time;

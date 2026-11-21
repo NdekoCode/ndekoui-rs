@@ -24,6 +24,7 @@ pub mod page;
 mod status_orb_demo;
 mod toggle_demo;
 mod toggle_group_demo;
+mod scroll_area_demo;
 mod tree_demo;
 
 use dioxus::prelude::*;
@@ -398,7 +399,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "scroll-area",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: scroll_area_demo::render,
             },
             KitUnit {
                 name: "collapsible",

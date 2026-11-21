@@ -428,3 +428,6 @@ crates = ["ndekoui-leptos"]
 
 [use-agent-run]
 crates = ["ndekoui-leptos"]
+
+[scroll-area]
+crates = ["ndekoui-leptos"]

@@ -33,6 +33,8 @@ pub mod input;
 pub mod kbd;
 #[path = "../../../../../registry/leptos/ui/mesh_tile.rs"]
 pub mod mesh_tile;
+#[path = "../../../../../registry/leptos/ui/scroll_area.rs"]
+pub mod scroll_area;
 #[path = "../../../../../registry/leptos/ui/separator.rs"]
 pub mod separator;
 #[path = "../../../../../registry/leptos/ui/skeleton.rs"]

@@ -13,6 +13,7 @@ mod id;
 pub mod input;
 pub mod motion;
 pub mod position;
+pub mod scroll_area;
 pub mod separator;
 pub mod stick_to_bottom;
 pub mod time;
