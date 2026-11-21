@@ -11,6 +11,8 @@ pub mod badge;
 pub mod button;
 #[path = "../../../../../registry/leptos/ui/card.rs"]
 pub mod card;
+#[path = "../../../../../registry/leptos/ui/chat_container.rs"]
+pub mod chat_container;
 #[path = "../../../../../registry/leptos/ui/chat_motion.rs"]
 pub mod chat_motion;
 #[path = "../../../../../registry/leptos/ui/chat_prompt_suggestion.rs"]
