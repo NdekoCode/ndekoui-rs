@@ -6,8 +6,8 @@
 
 mod actions_demos;
 mod avatar_demo;
-mod calendar_demo;
 mod brand_tile_demo;
+mod calendar_demo;
 mod chat_motion_demo;
 mod chat_prompt_suggestion_demo;
 mod chat_response_stream_demo;
