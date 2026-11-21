@@ -140,6 +140,7 @@ use crate::components::textarea::textarea_05::Textarea05;
 use crate::components::textarea::textarea_06::Textarea06;
 use crate::components::textarea::textarea_07::Textarea07;
 use crate::components::textarea::textarea_10::Textarea10;
+use crate::components::textarea::textarea_11::Textarea11;
 use crate::components::textarea::textarea_14::Textarea14;
 use crate::components::textarea::textarea_15::Textarea15;
 use crate::kit::PreviewWidth;
@@ -1215,6 +1216,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "textarea",
         category_name: "Textarea",
+        name: "textarea-11",
+        title: "Textarea with end button",
+        width: PreviewWidth::Compact,
+        demo: textarea_11,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
         name: "textarea-14",
         title: "Textarea with floating label",
         width: PreviewWidth::Compact,
@@ -1760,6 +1769,10 @@ fn textarea_07() -> AnyView {
 
 fn textarea_10() -> AnyView {
     view! { <Textarea10 /> }.into_any()
+}
+
+fn textarea_11() -> AnyView {
+    view! { <Textarea11 /> }.into_any()
 }
 
 fn textarea_14() -> AnyView {
