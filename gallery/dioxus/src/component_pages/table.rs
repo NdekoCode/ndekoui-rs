@@ -104,6 +104,7 @@ use crate::components::button::button_57::Button57;
 use crate::components::button::button_62::Button62;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::stepper::stepper_01::Stepper01;
+use crate::components::stepper::stepper_02::Stepper02;
 use crate::components::table::table_01::Table01;
 use crate::components::table::table_02::Table02;
 use crate::components::table::table_03::Table03;
@@ -897,6 +898,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: stepper_01,
     },
     ComponentPage {
+        category: "stepper",
+        category_name: "Stepper",
+        name: "stepper-02",
+        title: "Stepper with checks",
+        width: PreviewWidth::Full,
+        demo: stepper_02,
+    },
+    ComponentPage {
         category: "table",
         category_name: "Table",
         name: "table-01",
@@ -1557,6 +1566,12 @@ fn navbar_19() -> Element {
 fn stepper_01() -> Element {
     rsx! {
         Stepper01 {}
+    }
+}
+
+fn stepper_02() -> Element {
+    rsx! {
+        Stepper02 {}
     }
 }
 
