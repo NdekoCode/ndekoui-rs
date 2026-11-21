@@ -625,3 +625,24 @@ crates = ["ndekoui-dioxus"]
 
 [textarea-19]
 crates = ["ndekoui-dioxus"]
+
+[textarea-02]
+crates = ["ndekoui-dioxus"]
+
+[textarea-08]
+crates = ["ndekoui-dioxus"]
+
+[textarea-09]
+crates = ["ndekoui-dioxus"]
+
+[textarea-18]
+crates = ["ndekoui-dioxus"]
+
+[checkbox-08]
+crates = ["ndekoui-dioxus"]
+
+[checkbox-09]
+crates = ["ndekoui-dioxus"]
+
+[checkbox-02]
+crates = ["ndekoui-dioxus"]

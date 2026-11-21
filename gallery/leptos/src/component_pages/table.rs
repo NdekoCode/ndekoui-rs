@@ -103,11 +103,14 @@ use crate::components::button::button_56::Button56;
 use crate::components::button::button_57::Button57;
 use crate::components::button::button_62::Button62;
 use crate::components::checkbox::checkbox_01::Checkbox01;
+use crate::components::checkbox::checkbox_02::Checkbox02;
 use crate::components::checkbox::checkbox_03::Checkbox03;
 use crate::components::checkbox::checkbox_04::Checkbox04;
 use crate::components::checkbox::checkbox_05::Checkbox05;
 use crate::components::checkbox::checkbox_06::Checkbox06;
 use crate::components::checkbox::checkbox_07::Checkbox07;
+use crate::components::checkbox::checkbox_08::Checkbox08;
+use crate::components::checkbox::checkbox_09::Checkbox09;
 use crate::components::checkbox::checkbox_10::Checkbox10;
 use crate::components::checkbox::checkbox_11::Checkbox11;
 use crate::components::checkbox::checkbox_13::Checkbox13;
@@ -134,11 +137,14 @@ use crate::components::table::table_06::Table06;
 use crate::components::table::table_09::Table09;
 use crate::components::table::table_10::Table10;
 use crate::components::textarea::textarea_01::Textarea01;
+use crate::components::textarea::textarea_02::Textarea02;
 use crate::components::textarea::textarea_03::Textarea03;
 use crate::components::textarea::textarea_04::Textarea04;
 use crate::components::textarea::textarea_05::Textarea05;
 use crate::components::textarea::textarea_06::Textarea06;
 use crate::components::textarea::textarea_07::Textarea07;
+use crate::components::textarea::textarea_08::Textarea08;
+use crate::components::textarea::textarea_09::Textarea09;
 use crate::components::textarea::textarea_10::Textarea10;
 use crate::components::textarea::textarea_11::Textarea11;
 use crate::components::textarea::textarea_12::Textarea12;
@@ -146,6 +152,7 @@ use crate::components::textarea::textarea_13::Textarea13;
 use crate::components::textarea::textarea_14::Textarea14;
 use crate::components::textarea::textarea_15::Textarea15;
 use crate::components::textarea::textarea_17::Textarea17;
+use crate::components::textarea::textarea_18::Textarea18;
 use crate::components::textarea::textarea_19::Textarea19;
 use crate::kit::PreviewWidth;
 
@@ -924,6 +931,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "checkbox",
         category_name: "Checkbox",
+        name: "checkbox-02",
+        title: "Indeterminate checkbox",
+        width: PreviewWidth::Compact,
+        demo: checkbox_02,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
         name: "checkbox-03",
         title: "Coloured checkbox",
         width: PreviewWidth::Compact,
@@ -960,6 +975,22 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Terms checkbox",
         width: PreviewWidth::Compact,
         demo: checkbox_07,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-08",
+        title: "Inline checkbox group",
+        width: PreviewWidth::Compact,
+        demo: checkbox_08,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-09",
+        title: "Stacked checkbox group",
+        width: PreviewWidth::Compact,
+        demo: checkbox_09,
     },
     ComponentPage {
         category: "checkbox",
@@ -1172,6 +1203,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "textarea",
         category_name: "Textarea",
+        name: "textarea-02",
+        title: "Required textarea",
+        width: PreviewWidth::Compact,
+        demo: textarea_02,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
         name: "textarea-03",
         title: "Textarea with hint",
         width: PreviewWidth::Compact,
@@ -1208,6 +1247,22 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Filled textarea",
         width: PreviewWidth::Compact,
         demo: textarea_07,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
+        name: "textarea-08",
+        title: "Compact textarea",
+        width: PreviewWidth::Compact,
+        demo: textarea_08,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
+        name: "textarea-09",
+        title: "Disabled textarea",
+        width: PreviewWidth::Compact,
+        demo: textarea_09,
     },
     ComponentPage {
         category: "textarea",
@@ -1264,6 +1319,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Fixed-height textarea",
         width: PreviewWidth::Compact,
         demo: textarea_17,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
+        name: "textarea-18",
+        title: "Read-only textarea",
+        width: PreviewWidth::Compact,
+        demo: textarea_18,
     },
     ComponentPage {
         category: "textarea",
@@ -1659,6 +1722,10 @@ fn checkbox_01() -> AnyView {
     view! { <Checkbox01 /> }.into_any()
 }
 
+fn checkbox_02() -> AnyView {
+    view! { <Checkbox02 /> }.into_any()
+}
+
 fn checkbox_03() -> AnyView {
     view! { <Checkbox03 /> }.into_any()
 }
@@ -1677,6 +1744,14 @@ fn checkbox_06() -> AnyView {
 
 fn checkbox_07() -> AnyView {
     view! { <Checkbox07 /> }.into_any()
+}
+
+fn checkbox_08() -> AnyView {
+    view! { <Checkbox08 /> }.into_any()
+}
+
+fn checkbox_09() -> AnyView {
+    view! { <Checkbox09 /> }.into_any()
 }
 
 fn checkbox_10() -> AnyView {
@@ -1783,6 +1858,10 @@ fn textarea_01() -> AnyView {
     view! { <Textarea01 /> }.into_any()
 }
 
+fn textarea_02() -> AnyView {
+    view! { <Textarea02 /> }.into_any()
+}
+
 fn textarea_03() -> AnyView {
     view! { <Textarea03 /> }.into_any()
 }
@@ -1801,6 +1880,14 @@ fn textarea_06() -> AnyView {
 
 fn textarea_07() -> AnyView {
     view! { <Textarea07 /> }.into_any()
+}
+
+fn textarea_08() -> AnyView {
+    view! { <Textarea08 /> }.into_any()
+}
+
+fn textarea_09() -> AnyView {
+    view! { <Textarea09 /> }.into_any()
 }
 
 fn textarea_10() -> AnyView {
@@ -1829,6 +1916,10 @@ fn textarea_15() -> AnyView {
 
 fn textarea_17() -> AnyView {
     view! { <Textarea17 /> }.into_any()
+}
+
+fn textarea_18() -> AnyView {
+    view! { <Textarea18 /> }.into_any()
 }
 
 fn textarea_19() -> AnyView {
