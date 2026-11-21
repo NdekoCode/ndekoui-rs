@@ -53,6 +53,14 @@ pub enum OpenChangeReason {
     Disabled,
     /// A call from the code, not the person.
     ImperativeAction,
+    /// A press on an item, as a menu item closes its menu.
+    ItemPress,
+    /// The arrow keys of a list, as a menu opens or a submenu closes.
+    ListNavigation,
+    /// A press released away from the trigger it started on.
+    CancelOpen,
+    /// Another popup of the same group opening, as a sibling submenu.
+    SiblingOpen,
 }
 
 impl OpenChangeReason {
@@ -70,6 +78,10 @@ impl OpenChangeReason {
             Self::FocusOut => "focus-out",
             Self::Disabled => "disabled",
             Self::ImperativeAction => "imperative-action",
+            Self::ItemPress => "item-press",
+            Self::ListNavigation => "list-navigation",
+            Self::CancelOpen => "cancel-open",
+            Self::SiblingOpen => "sibling-open",
         }
     }
 }

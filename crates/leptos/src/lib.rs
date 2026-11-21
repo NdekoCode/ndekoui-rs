@@ -17,6 +17,8 @@ pub mod hover_intent;
 pub mod icons;
 mod id;
 pub mod input;
+pub mod internal_backdrop;
+pub mod list_navigation;
 mod listener;
 pub mod motion;
 pub mod portal;
@@ -29,6 +31,7 @@ pub mod time;
 pub mod toggle;
 pub mod toggle_group;
 pub mod tree;
+pub mod typeahead;
 pub mod visibility;
 
 pub use id::use_id;

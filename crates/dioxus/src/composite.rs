@@ -15,7 +15,7 @@
 //! }
 //!
 //! // In each item's component, with `None` for an item that stands alone:
-//! let item = use_composite_item(Some(composite), disabled);
+//! let item = use_composite_item(Some(composite), disabled, active);
 //! let joined = item.expect("the item has its composite");
 //! rsx! {
 //!     button {
@@ -64,17 +64,8 @@ static NEXT_ITEM: AtomicU64 = AtomicU64::new(0);
 struct Entry {
     number: u64,
     element: Rc<MountedData>,
-    disabled: bool,
-}
-
-impl Entry {
     /// What the rules of the composite read of the item.
-    fn state(&self) -> ItemState {
-        ItemState {
-            disabled: self.disabled,
-            active: false,
-        }
-    }
+    state: ItemState,
 }
 
 /// A group of items that share one tab stop: its items in page order, and
@@ -144,7 +135,7 @@ impl Composite {
     /// What the rules of the composite read of each item, in page order.
     fn item_states(self) -> Vec<ItemState> {
         let entries = self.entries.peek();
-        entries.iter().map(Entry::state).collect()
+        entries.iter().map(|entry| entry.state).collect()
     }
 
     fn element_at(self, position: usize) -> Option<Rc<MountedData>> {
@@ -173,11 +164,11 @@ impl Composite {
     }
 
     /// Adds the item, or takes its new element.
-    fn join(self, number: u64, element: Rc<MountedData>, disabled: bool) {
+    fn join(self, number: u64, element: Rc<MountedData>, state: ItemState) {
         let entry = Entry {
             number,
             element,
-            disabled,
+            state,
         };
         let mut entries = self.entries;
         entries.with_mut(|entries| {
@@ -199,20 +190,20 @@ impl Composite {
         self.note_change();
     }
 
-    fn set_disabled(self, number: u64, disabled: bool) {
+    fn set_state(self, number: u64, state: ItemState) {
         let position = self.position_of_now(number);
         let Some(position) = position else {
             return;
         };
         let entries = self.entries.peek();
-        let is_same = entries[position].disabled == disabled;
+        let is_same = entries[position].state == state;
         drop(entries);
         if is_same {
             return;
         }
         let mut entries = self.entries;
         entries.with_mut(|entries| {
-            entries[position].disabled = disabled;
+            entries[position].state = state;
         });
     }
 
@@ -325,7 +316,7 @@ pub struct CompositeItem {
     composite: Composite,
     number: u64,
     is_mounted: Signal<bool>,
-    disabled: CopyValue<bool>,
+    state: CopyValue<ItemState>,
 }
 
 impl CompositeItem {
@@ -357,8 +348,8 @@ impl CompositeItem {
         let mut is_mounted = self.is_mounted;
         is_mounted.set(true);
         let element = event.data();
-        let disabled = self.disabled.cloned();
-        self.composite.join(self.number, element, disabled);
+        let state = self.state.cloned();
+        self.composite.join(self.number, element, state);
     }
 
     /// Give it the item's `focus` event: the item takes the tab stop.
@@ -373,18 +364,27 @@ impl CompositeItem {
 
 /// The item of `composite`, or `None` for an item that stands alone, which
 /// the hooks still run for. A `disabled` item keeps no tab stop and the
-/// keys skip it. The item leaves its composite when it goes away.
-pub fn use_composite_item(composite: Option<Composite>, disabled: bool) -> Option<CompositeItem> {
+/// keys skip it. The `active` item, such as the selected tab or the checked
+/// radio, takes the tab stop first, as Base UI's
+/// `data-composite-item-active` item does. The item leaves its composite
+/// when it goes away.
+pub fn use_composite_item(
+    composite: Option<Composite>,
+    disabled: bool,
+    active: bool,
+) -> Option<CompositeItem> {
     let number = use_hook(next_item_number);
     let is_mounted = use_signal(|| false);
-    let mut latest_disabled = use_hook(|| CopyValue::new(disabled));
-    latest_disabled.set(disabled);
+    let state = ItemState { disabled, active };
+    let mut latest_state = use_hook(|| CopyValue::new(state));
+    latest_state.set(state);
     // Effects run once the page has the render, and never on the server.
-    let follow = use_reactive((&disabled,), move |(disabled,)| {
+    let follow = use_reactive((&disabled, &active), move |(disabled, active)| {
         let Some(composite) = composite else {
             return;
         };
-        composite.set_disabled(number, disabled);
+        let state = ItemState { disabled, active };
+        composite.set_state(number, state);
     });
     use_effect(follow);
     use_drop(move || {
@@ -398,7 +398,7 @@ pub fn use_composite_item(composite: Option<Composite>, disabled: bool) -> Optio
         composite,
         number,
         is_mounted,
-        disabled: latest_disabled,
+        state: latest_state,
     };
     Some(item)
 }

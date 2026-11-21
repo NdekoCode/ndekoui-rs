@@ -54,6 +54,8 @@ web-sys = { workspace = true, features = [
     "ResizeObserver",
     "ResizeObserverEntry",
     "ResizeObserverSize",
+    "ScrollIntoViewOptions",
+    "ScrollLogicalPosition",
     "Selection",
     "ShadowRoot",
     "Touch",

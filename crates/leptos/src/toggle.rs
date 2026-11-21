@@ -313,7 +313,9 @@ fn join_group(
 ) -> Option<CompositeItem> {
     let group = group?;
     let composite = group.composite();
-    let item = use_composite_item(composite, node, disabled);
+    // Only a tab or a radio takes Base UI's first tab stop, never a toggle.
+    let not_active = Signal::stored(false);
+    let item = use_composite_item(composite, node, disabled, not_active);
     Some(item)
 }
 
