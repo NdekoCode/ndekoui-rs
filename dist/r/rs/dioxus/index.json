@@ -731,6 +731,35 @@
       ]
     },
     {
+      "name": "company-mark",
+      "type": "registry:ui",
+      "title": "Company Mark",
+      "description": "The mark of a company with no logo to show: a shape and a colour drawn from its name, in the square a real logo would fill.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/seeded.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/company_mark.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/company_mark.rs",
+          "sha256": "4e73d10b454927bbb03e70eb51b22b485aa9668c9b360a12bfc42b7d02b88a81"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "selected-mark",
       "type": "registry:ui",
       "title": "Selected Mark",
@@ -812,6 +841,34 @@
           "type": "registry:ui",
           "target": "src/components/ui/animated_size.rs",
           "sha256": "c8b90a95bb40e38f31683e36ce86b2f8cc9cf5d6a0676776782f258e19faa8c9"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Underlined or segmented tabs with one sliding indicator.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/tabs.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/tabs.rs",
+          "sha256": "9d6ced6fb4d1dde08a6bd4733b83afe70a3cfbaf34025fed59159280bfad605c"
         }
       ],
       "categories": [
@@ -933,6 +990,35 @@
       ]
     },
     {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "Numbered steps that fill as you advance.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/stepper.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/stepper.rs",
+          "sha256": "d191c58179708b9c30668e962ed8fc72dc47a34ef53f4d8918311a98217c0f91"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "tree",
       "type": "registry:ui",
       "title": "Tree",
@@ -1045,6 +1131,68 @@
           "type": "registry:ui",
           "target": "src/components/ui/chat_container.rs",
           "sha256": "37e01384af505c918fd2517c82dd8e7c9e32fe56b52e8695ac163d84aeec78cb"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
+      "name": "chat-code-block",
+      "type": "registry:ui",
+      "title": "Chat Code Block",
+      "description": "Code highlighted in the light and dark themes, with a copy button that turns into a check.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/chat-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chat_code_block.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_code_block.rs",
+          "sha256": "cb1e781da34a4871ab91d9dde5e5078028053e47af1d4caa238bb75ba5f38c2f"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
+      "name": "chat-markdown",
+      "type": "registry:ui",
+      "title": "Chat Markdown",
+      "description": "Model output as safe markdown: no raw HTML, external links without referrer, code blocks highlighted.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/chat-code-block.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chat_markdown.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_markdown.rs",
+          "sha256": "448a886bcac576bd4d9f89240be186bebb89750770791e70d328dd449acc7015"
         }
       ],
       "categories": [

@@ -731,6 +731,35 @@
       ]
     },
     {
+      "name": "company-mark",
+      "type": "registry:ui",
+      "title": "Company Mark",
+      "description": "The mark of a company with no logo to show: a shape and a colour drawn from its name, in the square a real logo would fill.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/seeded.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/company_mark.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/company_mark.rs",
+          "sha256": "e52b4f42604424921642730613cc0214ea4c425f808927d022b46286f22f2bca"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "selected-mark",
       "type": "registry:ui",
       "title": "Selected Mark",
@@ -812,6 +841,34 @@
           "type": "registry:ui",
           "target": "src/components/ui/animated_size.rs",
           "sha256": "becd2e590b1d25534035313ea63d29a882d5d79086895dd27642d44d5542c2d0"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Underlined or segmented tabs with one sliding indicator.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/tabs.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/tabs.rs",
+          "sha256": "4293debd621ec71b7b7fbc188cb77384c185482918c5e42cede88027cbbd64a2"
         }
       ],
       "categories": [
@@ -933,6 +990,35 @@
       ]
     },
     {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "Numbered steps that fill as you advance.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/stepper.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/stepper.rs",
+          "sha256": "d6e30c8b5de740d36b2db9c7318e7f6ddb41a2c54198ed0d5200e3d856682de2"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "tree",
       "type": "registry:ui",
       "title": "Tree",
@@ -1045,6 +1131,68 @@
           "type": "registry:ui",
           "target": "src/components/ui/chat_container.rs",
           "sha256": "841aaecd6373c105dd3d2c5d48990b5acc7b799c1fa00f805c1150fb214a2be4"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
+      "name": "chat-code-block",
+      "type": "registry:ui",
+      "title": "Chat Code Block",
+      "description": "Code highlighted in the light and dark themes, with a copy button that turns into a check.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/chat-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chat_code_block.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_code_block.rs",
+          "sha256": "d97cfb1a11e4f52c2b68ff0000e0d5666a46025bbd6d21ab9ccecb988d4429e1"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
+      "name": "chat-markdown",
+      "type": "registry:ui",
+      "title": "Chat Markdown",
+      "description": "Model output as safe markdown: no raw HTML, external links without referrer, code blocks highlighted.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/chat-code-block.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chat_markdown.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_markdown.rs",
+          "sha256": "eb78231f6dc9a46df25c3d33111d27c06d8d5e55418214dc03770b3dea5c03d8"
         }
       ],
       "categories": [
