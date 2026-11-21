@@ -270,3 +270,6 @@ crates = ["ndekoui-dioxus"]
 
 [chat-response-stream]
 crates = ["ndekoui-dioxus"]
+
+[tabs]
+crates = ["ndekoui-dioxus"]

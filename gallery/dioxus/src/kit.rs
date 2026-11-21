@@ -18,6 +18,7 @@ mod layout_demos;
 mod layout_live;
 mod mesh_tile_demo;
 pub mod page;
+mod tabs_demo;
 mod tree_demo;
 
 use dioxus::prelude::*;
@@ -261,7 +262,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "tabs",
                 width: PreviewWidth::Wide,
-                demo: not_ported,
+                demo: tabs_demo::render,
             },
             KitUnit {
                 name: "pagination",

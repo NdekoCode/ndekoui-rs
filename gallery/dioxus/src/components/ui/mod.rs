@@ -31,6 +31,8 @@ pub mod separator;
 pub mod skeleton;
 #[path = "../../../../../registry/dioxus/ui/streamed_text.rs"]
 pub mod streamed_text;
+#[path = "../../../../../registry/dioxus/ui/tabs.rs"]
+pub mod tabs;
 #[path = "../../../../../registry/dioxus/ui/textarea.rs"]
 pub mod textarea;
 #[path = "../../../../../registry/dioxus/ui/tree.rs"]

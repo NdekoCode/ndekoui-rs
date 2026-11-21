@@ -31,6 +31,8 @@ pub mod separator;
 pub mod skeleton;
 #[path = "../../../../../registry/leptos/ui/streamed_text.rs"]
 pub mod streamed_text;
+#[path = "../../../../../registry/leptos/ui/tabs.rs"]
+pub mod tabs;
 #[path = "../../../../../registry/leptos/ui/textarea.rs"]
 pub mod textarea;
 #[path = "../../../../../registry/leptos/ui/tree.rs"]
