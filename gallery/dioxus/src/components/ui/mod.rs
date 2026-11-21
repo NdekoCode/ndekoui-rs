@@ -33,6 +33,8 @@ pub mod input;
 pub mod kbd;
 #[path = "../../../../../registry/dioxus/ui/mesh_tile.rs"]
 pub mod mesh_tile;
+#[path = "../../../../../registry/dioxus/ui/morph_button.rs"]
+pub mod morph_button;
 #[path = "../../../../../registry/dioxus/ui/separator.rs"]
 pub mod separator;
 #[path = "../../../../../registry/dioxus/ui/skeleton.rs"]

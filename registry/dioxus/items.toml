@@ -427,3 +427,6 @@ crates = ["ndekoui-dioxus"]
 
 [use-agent-run]
 crates = ["ndekoui-dioxus"]
+
+[morph-button]
+crates = ["ndekoui-dioxus"]
