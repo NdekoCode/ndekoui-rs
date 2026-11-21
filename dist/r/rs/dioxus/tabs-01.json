@@ -1,0 +1,26 @@
+{
+  "name": "tabs-01",
+  "type": "registry:component",
+  "title": "Segmented tabs",
+  "description": "A raised plate slides to the active tab on a grey track.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/tabs/tabs_01.rs",
+      "type": "registry:component",
+      "target": "src/components/tabs/tabs_01.rs",
+      "sha256": "9be59d07a9aebfd7970562c7bd50771944619311f3c8bc46481649c3cea85481",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::animated_size::AnimatedSize;\nuse crate::components::ui::tabs::{Tabs, TabsList, TabsListVariant, TabsPanel, TabsTab};\n\nstruct Tab {\n    value: &'static str,\n    label: &'static str,\n    content: &'static str,\n}\n\nconst TABS: [Tab; 3] = [\n    Tab {\n        value: \"overview\",\n        label: \"Overview\",\n        content: \"Open tasks, recent activity and the next deadlines.\",\n    },\n    Tab {\n        value: \"projects\",\n        label: \"Projects\",\n        content: \"Three active projects, sorted by their latest update.\",\n    },\n    Tab {\n        value: \"packages\",\n        label: \"Packages\",\n        content: \"Packages published from this workspace, with their latest version.\",\n    },\n];\n\n/// A raised plate slides to the active tab on a grey track.\n#[component]\npub fn Tabs01() -> Element {\n    rsx! {\n        Tabs { default_value: \"overview\", class: \"items-center\",\n            TabsList { variant: TabsListVariant::Segmented,\n                for tab in TABS.iter() {\n                    TabsTab { key: \"{tab.value}\", value: \"{tab.value}\", \"{tab.label}\" }\n                }\n            }\n            AnimatedSize {\n                for tab in TABS.iter() {\n                    TabsPanel { key: \"{tab.value}\", value: \"{tab.value}\",\n                        p { class: \"text-muted-foreground p-4 text-center text-xs\",\n                            \"{tab.content}\"\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tabs"
+  ]
+}

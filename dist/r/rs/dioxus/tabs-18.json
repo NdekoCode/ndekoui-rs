@@ -1,0 +1,31 @@
+{
+  "name": "tabs-18",
+  "type": "registry:component",
+  "title": "Vertical underline tabs",
+  "description": "A primary line slides along the start edge of a tab column.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/tabs/tabs_18.rs",
+      "type": "registry:component",
+      "target": "src/components/tabs/tabs_18.rs",
+      "sha256": "845a9e2c69c74703ebd6be1de9019ba2ca537ed0b659d051827a02a83c912344",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::Orientation;\nuse ndekoui_dioxus::tabs::{\n    TabsIndicator as TabsIndicatorPrimitive, TabsList as TabsListPrimitive,\n};\n\nuse crate::components::ui::tabs::{Tabs, TabsPanel, TabsTab};\n\nstruct Tab {\n    value: &'static str,\n    label: &'static str,\n    content: &'static str,\n}\n\nconst TABS: [Tab; 3] = [\n    Tab {\n        value: \"overview\",\n        label: \"Overview\",\n        content: \"Open tasks, recent activity and the next deadlines.\",\n    },\n    Tab {\n        value: \"projects\",\n        label: \"Projects\",\n        content: \"Three active projects, sorted by their latest update.\",\n    },\n    Tab {\n        value: \"packages\",\n        label: \"Packages\",\n        content: \"Packages published from this workspace, with their latest version.\",\n    },\n];\n\nconst INDICATOR: &str = \"pointer-events-none absolute top-0 left-0 h-(--active-tab-height) w-0.5 translate-y-(--active-tab-top) rounded-full bg-primary transition-[translate,height] duration-300 ease-(--ease-out-strong)\";\n\nconst PANEL_CARD: &str =\n    \"grow rounded-xl bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04)] hairline-ring ring-border\";\n\n/// A primary line slides along the start edge of a tab column.\n#[component]\npub fn Tabs18() -> Element {\n    rsx! {\n        Tabs {\n            default_value: \"overview\",\n            orientation: Orientation::Vertical,\n            class: \"w-full\",\n            TabsListPrimitive { class: \"hairline-l border-border relative flex flex-col self-start\",\n                for tab in TABS.iter() {\n                    TabsTab {\n                        key: \"{tab.value}\",\n                        value: \"{tab.value}\",\n                        class: \"h-8 w-full justify-start px-3\",\n                        \"{tab.label}\"\n                    }\n                }\n                TabsIndicatorPrimitive { class: INDICATOR }\n            }\n            div { class: PANEL_CARD,\n                for tab in TABS.iter() {\n                    TabsPanel { key: \"{tab.value}\", value: \"{tab.value}\",\n                        p { class: \"text-muted-foreground px-4 py-3 text-xs\", \"{tab.content}\" }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tabs"
+  ]
+}

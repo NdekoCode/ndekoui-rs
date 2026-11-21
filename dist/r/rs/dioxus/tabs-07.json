@@ -1,0 +1,32 @@
+{
+  "name": "tabs-07",
+  "type": "registry:component",
+  "title": "Folder tabs",
+  "description": "The active tab opens onto the content below its baseline.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/tabs/tabs_07.rs",
+      "type": "registry:component",
+      "target": "src/components/tabs/tabs_07.rs",
+      "sha256": "cce077821ade92bfb7edd5d2e499afda11c25e19389de4f348a57d110a27184b",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::tabs::TabsList as TabsListPrimitive;\n\nuse crate::components::ui::animated_size::AnimatedSize;\nuse crate::components::ui::tabs::{Tabs, TabsPanel, TabsTab};\n\nstruct Tab {\n    value: &'static str,\n    label: &'static str,\n    content: &'static str,\n}\n\nconst TABS: [Tab; 3] = [\n    Tab {\n        value: \"overview\",\n        label: \"Overview\",\n        content: \"Open tasks, recent activity and the next deadlines.\",\n    },\n    Tab {\n        value: \"projects\",\n        label: \"Projects\",\n        content: \"Three active projects, sorted by their latest update.\",\n    },\n    Tab {\n        value: \"packages\",\n        label: \"Packages\",\n        content: \"Packages published from this workspace, with their latest version.\",\n    },\n];\n\nconst LIST: &str = \"relative flex w-full gap-0.5 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:h-(--hairline) before:bg-border\";\n\nconst FOLDER_TAB: &str = concat!(\n    \"h-8 rounded-t-lg px-3 hairline-x hairline-t border-border bg-foreground/[0.03] \",\n    \"data-active:bg-card\",\n);\n\n/// The active tab opens onto the content below its baseline.\n#[component]\npub fn Tabs07() -> Element {\n    rsx! {\n        Tabs { default_value: \"overview\", class: \"w-full\",\n            TabsListPrimitive { class: LIST,\n                for tab in TABS.iter() {\n                    TabsTab {\n                        key: \"{tab.value}\",\n                        value: \"{tab.value}\",\n                        class: FOLDER_TAB,\n                        \"{tab.label}\"\n                    }\n                }\n            }\n            AnimatedSize {\n                for tab in TABS.iter() {\n                    TabsPanel { key: \"{tab.value}\", value: \"{tab.value}\",\n                        p { class: \"text-muted-foreground p-4 text-center text-xs\",\n                            \"{tab.content}\"\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tabs"
+  ]
+}

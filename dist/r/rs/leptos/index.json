@@ -5279,6 +5279,382 @@
       ]
     },
     {
+      "name": "tabs-01",
+      "type": "registry:component",
+      "title": "Segmented tabs",
+      "description": "A raised plate slides to the active tab on a grey track.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tabs/tabs_01.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_01.rs",
+          "sha256": "e61e8e49e3fe3b16fac985eb05572562d587a2abbfc07fc5f1a565d1525de042"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-02",
+      "type": "registry:component",
+      "title": "Ghost tabs",
+      "description": "A soft tint slides to the active tab, with no track behind.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tabs/tabs_02.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_02.rs",
+          "sha256": "95cddea13fbe93bf0e981240001c543af9ca2a6f164237a7df95af394291839b"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-03",
+      "type": "registry:component",
+      "title": "Pill tabs",
+      "description": "A primary pill slides under the active tab.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tabs/tabs_03.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_03.rs",
+          "sha256": "dbd63bc41521e0d6f104f241aa446a9b62752c79e1094b86c0726313391fb969"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-04",
+      "type": "registry:component",
+      "title": "Underline tabs",
+      "description": "A primary line slides under the active tab along a hairline.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tabs/tabs_04.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_04.rs",
+          "sha256": "c569d07a778afe46c22402c25a9275174ae1168411a748f81004d2825c916693"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-05",
+      "type": "registry:component",
+      "title": "Underline tabs with hover",
+      "description": "Tabs that tint on hover above a sliding primary line.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tabs/tabs_05.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_05.rs",
+          "sha256": "9fff67e1134583526c4a03d648f6095fc8a9b087aa9998f39f1f485fb74192f0"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-06",
+      "type": "registry:component",
+      "title": "Grouped tabs",
+      "description": "Tabs joined into one outlined pill, the active segment tinted.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tabs/tabs_06.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_06.rs",
+          "sha256": "1f8f2ad8896ffdd28fd89a0abd5dcc014c35a1f16b9290f1189dbd984a24621a"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-07",
+      "type": "registry:component",
+      "title": "Folder tabs",
+      "description": "The active tab opens onto the content below its baseline.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tabs/tabs_07.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_07.rs",
+          "sha256": "13d4cade7ef649ae511ab4a2dbe9600329478ae04a6de46e60d53f47cc762a3f"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-13",
+      "type": "registry:component",
+      "title": "Stacked underline tabs",
+      "description": "An icon above each label and a primary line under the active tab.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tabs/tabs_13.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_13.rs",
+          "sha256": "90425e6aa21dabc6113fb5c3c78e2d55be9ced7d1f57a4a55cb4ab0f99496e4a"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-14",
+      "type": "registry:component",
+      "title": "Tabs with counts",
+      "description": "A count above each label, dimmed until its tab is active.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tabs/tabs_14.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_14.rs",
+          "sha256": "44011715522a35559c3e9b16254047d84e683caf74198f4a8ada1275395a6e3a"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-17",
+      "type": "registry:component",
+      "title": "Vertical segmented tabs",
+      "description": "A segmented column of tabs next to a content card.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tabs/tabs_17.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_17.rs",
+          "sha256": "90372f9723c38f0482f76fa32fb0bc35833d3a0b830402ce63f98bf444eac50d"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-18",
+      "type": "registry:component",
+      "title": "Vertical underline tabs",
+      "description": "A primary line slides along the start edge of a tab column.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tabs/tabs_18.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_18.rs",
+          "sha256": "007e7c17f8b578ba024eb101242dad6cee16c6457bd64bbe9396a89ec19d07e4"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-19",
+      "type": "registry:component",
+      "title": "Vertical tabs with icons",
+      "description": "Icon rows that tint on hover, marked by a sliding primary line.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tabs/tabs_19.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_19.rs",
+          "sha256": "3e1ddf38856f85f93b5c8b17a4f4880fe459ed35d7bdf13f8fa1e00899db8f01"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-20",
+      "type": "registry:component",
+      "title": "Vertical ghost tabs",
+      "description": "A soft tint slides down a column of tabs.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tabs/tabs_20.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_20.rs",
+          "sha256": "ad24bf3359ce831570afad143d34842e89bc38a8b294c191bcf653077485a243"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
       "name": "textarea-01",
       "type": "registry:component",
       "title": "Basic textarea",

@@ -1,0 +1,31 @@
+{
+  "name": "tabs-17",
+  "type": "registry:component",
+  "title": "Vertical segmented tabs",
+  "description": "A segmented column of tabs next to a content card.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/tabs/tabs_17.rs",
+      "type": "registry:component",
+      "target": "src/components/tabs/tabs_17.rs",
+      "sha256": "359c322946a19c14a11f8f3fb92feeb68c4298bdceaac7c04aa6908ff42f9c85",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::Orientation;\n\nuse crate::components::ui::tabs::{Tabs, TabsList, TabsListVariant, TabsPanel, TabsTab};\n\nstruct Tab {\n    value: &'static str,\n    label: &'static str,\n    content: &'static str,\n}\n\nconst TABS: [Tab; 3] = [\n    Tab {\n        value: \"overview\",\n        label: \"Overview\",\n        content: \"Open tasks, recent activity and the next deadlines.\",\n    },\n    Tab {\n        value: \"projects\",\n        label: \"Projects\",\n        content: \"Three active projects, sorted by their latest update.\",\n    },\n    Tab {\n        value: \"packages\",\n        label: \"Packages\",\n        content: \"Packages published from this workspace, with their latest version.\",\n    },\n];\n\nconst PANEL_CARD: &str =\n    \"grow rounded-xl bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04)] hairline-ring ring-border\";\n\n/// A segmented column of tabs next to a content card.\n#[component]\npub fn Tabs17() -> Element {\n    rsx! {\n        Tabs {\n            default_value: \"overview\",\n            orientation: Orientation::Vertical,\n            class: \"w-full\",\n            TabsList {\n                variant: TabsListVariant::Segmented,\n                class: \"flex-col self-start\",\n                for tab in TABS.iter() {\n                    TabsTab {\n                        key: \"{tab.value}\",\n                        value: \"{tab.value}\",\n                        class: \"w-full\",\n                        \"{tab.label}\"\n                    }\n                }\n            }\n            div { class: PANEL_CARD,\n                for tab in TABS.iter() {\n                    TabsPanel { key: \"{tab.value}\", value: \"{tab.value}\",\n                        p { class: \"text-muted-foreground px-4 py-3 text-xs\", \"{tab.content}\" }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tabs"
+  ]
+}

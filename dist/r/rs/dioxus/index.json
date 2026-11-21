@@ -5291,6 +5291,382 @@
       ]
     },
     {
+      "name": "tabs-01",
+      "type": "registry:component",
+      "title": "Segmented tabs",
+      "description": "A raised plate slides to the active tab on a grey track.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tabs/tabs_01.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_01.rs",
+          "sha256": "9be59d07a9aebfd7970562c7bd50771944619311f3c8bc46481649c3cea85481"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-02",
+      "type": "registry:component",
+      "title": "Ghost tabs",
+      "description": "A soft tint slides to the active tab, with no track behind.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tabs/tabs_02.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_02.rs",
+          "sha256": "ed343c59a6026bbaf491cd0bd246ffc69143b5eea7b7f1a1118e0e9a9a5e5ba8"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-03",
+      "type": "registry:component",
+      "title": "Pill tabs",
+      "description": "A primary pill slides under the active tab.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tabs/tabs_03.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_03.rs",
+          "sha256": "bae7b03f6621be73162f636a092cfdc4a5634de9608d739ce714fae27ed9074b"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-04",
+      "type": "registry:component",
+      "title": "Underline tabs",
+      "description": "A primary line slides under the active tab along a hairline.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tabs/tabs_04.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_04.rs",
+          "sha256": "59b3099704d3de08ed95fcfaa6c72b1ec0f4ffd87a4a08344f5e3a7dd099c470"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-05",
+      "type": "registry:component",
+      "title": "Underline tabs with hover",
+      "description": "Tabs that tint on hover above a sliding primary line.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tabs/tabs_05.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_05.rs",
+          "sha256": "4a4dc02b7af17aa9854eccdb6095e326fe0fe7aa393b0d4815133a598760195a"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-06",
+      "type": "registry:component",
+      "title": "Grouped tabs",
+      "description": "Tabs joined into one outlined pill, the active segment tinted.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tabs/tabs_06.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_06.rs",
+          "sha256": "c6d4eb7b26360e9fa687ddd1437f396d860d426b775282b0e8267f2897b63362"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-07",
+      "type": "registry:component",
+      "title": "Folder tabs",
+      "description": "The active tab opens onto the content below its baseline.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tabs/tabs_07.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_07.rs",
+          "sha256": "cce077821ade92bfb7edd5d2e499afda11c25e19389de4f348a57d110a27184b"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-13",
+      "type": "registry:component",
+      "title": "Stacked underline tabs",
+      "description": "An icon above each label and a primary line under the active tab.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tabs/tabs_13.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_13.rs",
+          "sha256": "fca4de50c30e389e16fb468d498c324c62643110af78f7936b4a9f030c685495"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-14",
+      "type": "registry:component",
+      "title": "Tabs with counts",
+      "description": "A count above each label, dimmed until its tab is active.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tabs/tabs_14.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_14.rs",
+          "sha256": "b62fd56ce45c73d78047e94beaff530d9ee21a8e970050e9f727d076edd0b120"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-17",
+      "type": "registry:component",
+      "title": "Vertical segmented tabs",
+      "description": "A segmented column of tabs next to a content card.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tabs/tabs_17.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_17.rs",
+          "sha256": "359c322946a19c14a11f8f3fb92feeb68c4298bdceaac7c04aa6908ff42f9c85"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-18",
+      "type": "registry:component",
+      "title": "Vertical underline tabs",
+      "description": "A primary line slides along the start edge of a tab column.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tabs/tabs_18.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_18.rs",
+          "sha256": "845a9e2c69c74703ebd6be1de9019ba2ca537ed0b659d051827a02a83c912344"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-19",
+      "type": "registry:component",
+      "title": "Vertical tabs with icons",
+      "description": "Icon rows that tint on hover, marked by a sliding primary line.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tabs/tabs_19.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_19.rs",
+          "sha256": "32c43b94057dcae6f58eab1575b52a14ffdbc64cf094c68b2f75e5f57a50736c"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-20",
+      "type": "registry:component",
+      "title": "Vertical ghost tabs",
+      "description": "A soft tint slides down a column of tabs.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tabs/tabs_20.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_20.rs",
+          "sha256": "9db365a1389fe9d46f4dc055e1bec6db8c4bf6364b91d609fa81b3900d66cfb1"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
       "name": "textarea-01",
       "type": "registry:component",
       "title": "Basic textarea",

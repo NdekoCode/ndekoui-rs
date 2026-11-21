@@ -1,0 +1,32 @@
+{
+  "name": "tabs-07",
+  "type": "registry:component",
+  "title": "Folder tabs",
+  "description": "The active tab opens onto the content below its baseline.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/tabs/tabs_07.rs",
+      "type": "registry:component",
+      "target": "src/components/tabs/tabs_07.rs",
+      "sha256": "13d4cade7ef649ae511ab4a2dbe9600329478ae04a6de46e60d53f47cc762a3f",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::tabs::TabsList as TabsListPrimitive;\n\nuse crate::components::ui::animated_size::AnimatedSize;\nuse crate::components::ui::tabs::{Tabs, TabsPanel, TabsTab};\n\nstruct Tab {\n    value: &'static str,\n    label: &'static str,\n    content: &'static str,\n}\n\nconst TABS: [Tab; 3] = [\n    Tab {\n        value: \"overview\",\n        label: \"Overview\",\n        content: \"Open tasks, recent activity and the next deadlines.\",\n    },\n    Tab {\n        value: \"projects\",\n        label: \"Projects\",\n        content: \"Three active projects, sorted by their latest update.\",\n    },\n    Tab {\n        value: \"packages\",\n        label: \"Packages\",\n        content: \"Packages published from this workspace, with their latest version.\",\n    },\n];\n\nconst LIST: &str = \"relative flex w-full gap-0.5 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:h-(--hairline) before:bg-border\";\n\nconst FOLDER_TAB: &str = concat!(\n    \"h-8 rounded-t-lg px-3 hairline-x hairline-t border-border bg-foreground/[0.03] \",\n    \"data-active:bg-card\",\n);\n\nfn tab_of(tab: &Tab) -> impl IntoView + use<> {\n    let value = tab.value;\n    let text = tab.label;\n    view! { <TabsTab value=value class=FOLDER_TAB>{text}</TabsTab> }\n}\n\nfn tab_of_2(tab: &Tab) -> impl IntoView + use<> {\n    let value = tab.value;\n    let text = tab.content;\n    view! {\n        <TabsPanel value=value>\n            <p class=\"text-muted-foreground p-4 text-center text-xs\">{text}</p>\n        </TabsPanel>\n    }\n}\n\n/// The active tab opens onto the content below its baseline.\n#[component]\npub fn Tabs07() -> impl IntoView {\n    let tabs = move || {\n        let tabs = TABS.iter().map(tab_of);\n        tabs.collect_view()\n    };\n    let tabs_2 = move || {\n        let tabs_2 = TABS.iter().map(tab_of_2);\n        tabs_2.collect_view()\n    };\n    view! {\n        <Tabs default_value=\"overview\" class=\"w-full\">\n            <TabsListPrimitive class=LIST>{tabs}</TabsListPrimitive>\n            <AnimatedSize>{tabs_2}</AnimatedSize>\n        </Tabs>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tabs"
+  ]
+}
