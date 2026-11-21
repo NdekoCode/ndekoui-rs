@@ -140,6 +140,7 @@ use crate::components::tabs::tabs_01::Tabs01;
 use crate::components::tabs::tabs_02::Tabs02;
 use crate::components::tabs::tabs_03::Tabs03;
 use crate::components::tabs::tabs_04::Tabs04;
+use crate::components::tabs::tabs_05::Tabs05;
 use crate::components::textarea::textarea_01::Textarea01;
 use crate::components::textarea::textarea_02::Textarea02;
 use crate::components::textarea::textarea_03::Textarea03;
@@ -1229,6 +1230,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: tabs_04,
     },
     ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-05",
+        title: "Underline tabs with hover",
+        width: PreviewWidth::Wide,
+        demo: tabs_05,
+    },
+    ComponentPage {
         category: "textarea",
         category_name: "Textarea",
         name: "textarea-01",
@@ -1904,6 +1913,10 @@ fn tabs_03() -> AnyView {
 
 fn tabs_04() -> AnyView {
     view! { <Tabs04 /> }.into_any()
+}
+
+fn tabs_05() -> AnyView {
+    view! { <Tabs05 /> }.into_any()
 }
 
 fn textarea_01() -> AnyView {
