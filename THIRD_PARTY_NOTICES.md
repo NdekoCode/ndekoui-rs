@@ -176,11 +176,11 @@ SOFTWARE.
 
 ## Simple Icons
 
-The brand marks of ndekoui's `registry/ndeko/lib/brand-logos.tsx` are SVG paths and colours taken from Simple Icons 16.33.0 (<https://github.com/simple-icons/simple-icons>), released under CC0 1.0 Universal. Every mark is a trademark of its owner. It is shown only to name the tool a block connects to, and its use stays subject to that brand's own guidelines. No brand endorses ndekoui or ndekoui-rs.
+The brand marks of ndekoui's `registry/ndeko/lib/brand-logos.tsx` are SVG paths and colours taken from Simple Icons 16.33.0 (<https://github.com/simple-icons/simple-icons>), released under CC0 1.0 Universal; the Rust ports of that file, `registry/leptos/lib/brand_logos.rs` and `registry/dioxus/lib/brand_logos.rs`, carry the same paths and colours. Every mark is a trademark of its owner. It is shown only to name the tool a block connects to, and its use stays subject to that brand's own guidelines. No brand endorses ndekoui or ndekoui-rs.
 
 ## LobeHub Icons
 
-The OpenAI, xAI, Grok, Cohere, Groq, Qwen, GitHub Copilot and Codex marks of ndekoui's `registry/ndeko/lib/brand-logos.tsx` are SVG paths from `@lobehub/icons-static-svg` 1.102.0 (<https://github.com/lobehub/lobe-icons>), declared MIT by its author, LobeHub. Every mark is a trademark of its owner, shown only to name the tool, and no brand endorses ndekoui or ndekoui-rs.
+The OpenAI, xAI, Grok, Cohere, Groq, Qwen, GitHub Copilot and Codex marks of ndekoui's `registry/ndeko/lib/brand-logos.tsx` are SVG paths from `@lobehub/icons-static-svg` 1.102.0 (<https://github.com/lobehub/lobe-icons>), declared MIT by its author, LobeHub, and so are the same marks in its Rust ports, `registry/leptos/lib/brand_logos.rs` and `registry/dioxus/lib/brand_logos.rs`. Every mark is a trademark of its owner, shown only to name the tool, and no brand endorses ndekoui or ndekoui-rs.
 
 ```text
 MIT License
