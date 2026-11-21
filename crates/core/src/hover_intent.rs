@@ -28,7 +28,23 @@ mod safe_polygon;
 
 pub use delay_group::{DelayGroup, GroupAction, GroupDelay, MemberId};
 pub use intent::{
-    HoverAction, HoverIntent, HoverSettings, HoverTimer, OpenedWith, PopupState, TriggerId,
-    TriggerLeave,
+    BlockScope, HoverAction, HoverIntent, HoverSettings, HoverTimer, OpenedWith, PopupState,
+    TriggerId, TriggerLeave,
 };
 pub use safe_polygon::{POLYGON_CLOSE_MS, PolygonMove, PolygonVerdict, SafePolygon};
+
+/// The elements a press counts as an interaction with, as Base UI's
+/// `isInteractiveElement` matches them with `closest`.
+pub const INTERACTIVE_SELECTOR: &str = "button,a[href],[role=\"button\"],select,[tabindex]:not([tabindex=\"-1\"]),input:not([type='hidden']):not([disabled]),[contenteditable]:not([contenteditable='false']),textarea:not([disabled])";
+
+/// An element that opens a popup of its own: a press inside one, on an
+/// interactive element, keeps a hover popup open as a click would.
+pub const HAS_POPUP_SELECTOR: &str = "[aria-haspopup]";
+
+/// The attribute of a disabled trigger, which the pointer may leave a
+/// popup for without the popup staying open.
+pub const TRIGGER_DISABLED_ATTRIBUTE: &str = "data-trigger-disabled";
+
+/// The element a nested popup's pointer block covers when nothing closer
+/// does, as Base UI looks it up from the trigger.
+pub const ROOT_OWNER_SELECTOR: &str = "[data-rootownerid]";

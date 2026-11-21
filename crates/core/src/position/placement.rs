@@ -28,6 +28,19 @@ impl Side {
         }
     }
 
+    /// The side a `data-side` value names, as [`Side::as_str`] writes it.
+    pub fn of_name(name: &str) -> Option<Self> {
+        match name {
+            "top" => Some(Self::Top),
+            "right" => Some(Self::Right),
+            "bottom" => Some(Self::Bottom),
+            "left" => Some(Self::Left),
+            "inline-start" => Some(Self::InlineStart),
+            "inline-end" => Some(Self::InlineEnd),
+            _ => None,
+        }
+    }
+
     /// The side on the screen, for text that runs right to left or not.
     pub fn physical(self, rtl: bool) -> PhysicalSide {
         match self {

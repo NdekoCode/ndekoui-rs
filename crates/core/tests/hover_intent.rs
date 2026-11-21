@@ -436,7 +436,7 @@ mod polygon {
             let mut polygon = SafePolygon::new(case.side, leave_x, leave_y, case.start);
             for &(kind, x, y, now, expected) in case.events {
                 let moved = move_of(case, kind, x, y, now);
-                let verdict = polygon.moved(&moved);
+                let verdict = polygon.moved(&moved, false);
                 assert_eq!(verdict, expected, "case {index}, {kind:?} at {x}, {y}");
             }
         }
@@ -445,8 +445,10 @@ mod polygon {
 
 mod intent {
     use ndekoui_core::dismiss::PointerKind;
+    use ndekoui_core::hover_intent::BlockScope::{Page, Tree};
     use ndekoui_core::hover_intent::HoverAction::{
-        ClearTimer, Close, FollowPointer, Open, StartTimer, StopFollowingPointer,
+        BlockPointerEvents, ClearTimer, Close, FollowPointer, Open, StartTimer,
+        StopFollowingPointer, UnblockPointerEvents,
     };
     use ndekoui_core::hover_intent::HoverTimer::{Change, Polygon, Rest};
     use ndekoui_core::hover_intent::{
@@ -461,6 +463,7 @@ mod intent {
         close_delay: 0,
         rest_ms: 600,
         safe_polygon: true,
+        block_pointer_events: false,
         popup_close_delay: 0,
     };
 
@@ -471,13 +474,28 @@ mod intent {
         close_delay: 300,
         rest_ms: 0,
         safe_polygon: true,
+        block_pointer_events: false,
         popup_close_delay: 300,
+    };
+
+    /// A submenu trigger: 100 ms to open, and the parent menu ignores the
+    /// pointer while the submenu is open.
+    const SUBMENU: HoverSettings = HoverSettings {
+        mouse_only: true,
+        open_delay: 100,
+        close_delay: 0,
+        rest_ms: 100,
+        safe_polygon: true,
+        block_pointer_events: true,
+        popup_close_delay: 0,
     };
 
     const CLOSED: PopupState = PopupState {
         is_open: false,
         trigger: None,
         is_closing: false,
+        is_mounted: false,
+        has_open_child: false,
     };
 
     const TRIGGER: Rect = Rect {
@@ -500,6 +518,18 @@ mod intent {
             is_open: true,
             trigger: Some(trigger),
             is_closing: false,
+            is_mounted: true,
+            has_open_child: false,
+        }
+    }
+
+    fn fading_from(trigger: u32) -> PopupState {
+        PopupState {
+            is_open: false,
+            trigger: Some(trigger),
+            is_closing: true,
+            is_mounted: true,
+            has_open_child: false,
         }
     }
 
@@ -562,11 +592,7 @@ mod intent {
     fn a_small_move_keeps_resting_on_the_popup_s_trigger() {
         let mut intent = HoverIntent::new();
         intent.pointer_seen(PointerKind::Mouse);
-        let fading = PopupState {
-            is_open: false,
-            trigger: Some(1),
-            is_closing: true,
-        };
+        let fading = fading_from(1);
         intent.trigger_entered(1, TOOLTIP, fading);
         intent.trigger_moved(1, 4.0, 0.0, TOOLTIP, fading);
         let small = intent.trigger_moved(1, 1.0, 0.0, TOOLTIP, fading);
@@ -618,11 +644,7 @@ mod intent {
         intent.pointer_seen(PointerKind::Mouse);
         intent.opened(OpenedWith::Hover);
         intent.closed(true);
-        let fading = PopupState {
-            is_open: false,
-            trigger: Some(1),
-            is_closing: true,
-        };
+        let fading = fading_from(1);
         let entered = intent.trigger_entered(1, TOOLTIP, fading);
         assert_eq!(entered, [ClearTimer(Change), Open(1)]);
     }
@@ -676,6 +698,72 @@ mod intent {
         intent.opened(OpenedWith::Press);
         let left = intent.trigger_left(1, leave_toward_popup(), CARD, open_on(1));
         assert_eq!(left, []);
+    }
+
+    #[test]
+    fn an_open_child_keeps_the_polygon_open() {
+        let mut intent = card_left_toward_popup();
+        let outside_the_gap = pointer_at(95.0, 125.0, 1010.0);
+        let with_child = PopupState {
+            has_open_child: true,
+            ..open_on(1)
+        };
+        let far = pointer_at(400.0, 400.0, 1020.0);
+        let moved = intent.pointer_moved(far, CARD, with_child);
+        assert_eq!(moved, [ClearTimer(Polygon)]);
+        let lingering = intent.pointer_moved(outside_the_gap, CARD, open_on(1));
+        assert_eq!(lingering, [ClearTimer(Polygon), StartTimer(Polygon, 40)]);
+        let ended = intent.timer_ended(Polygon, CARD, with_child);
+        assert_eq!(ended, []);
+    }
+
+    #[test]
+    fn a_hover_opened_submenu_blocks_the_pointer_elsewhere() {
+        let mut intent = HoverIntent::new();
+        intent.pointer_seen(PointerKind::Mouse);
+        let entered = intent.trigger_entered(1, SUBMENU, CLOSED);
+        assert_eq!(entered, [ClearTimer(Change), StartTimer(Change, 100)]);
+        let ended = intent.timer_ended(Change, SUBMENU, CLOSED);
+        assert_eq!(ended, [Open(1)]);
+        intent.opened(OpenedWith::Hover);
+        let shown = intent.popup_shown(SUBMENU, open_on(1));
+        assert_eq!(shown, [BlockPointerEvents(1, Tree)]);
+        assert_eq!(
+            intent.popup_entered(),
+            [ClearTimer(Change), UnblockPointerEvents]
+        );
+        let shown_again = intent.popup_shown(SUBMENU, open_on(1));
+        assert_eq!(shown_again, [BlockPointerEvents(1, Tree)]);
+        let closed = intent.closed(true);
+        assert_eq!(
+            closed,
+            [UnblockPointerEvents, ClearTimer(Change), ClearTimer(Rest)]
+        );
+    }
+
+    #[test]
+    fn moving_over_another_trigger_of_an_open_submenu_blocks_the_pointer() {
+        let mut intent = HoverIntent::new();
+        intent.pointer_seen(PointerKind::Mouse);
+        let moved = intent.trigger_moved(2, 3.0, 0.0, SUBMENU, open_on(1));
+        assert_eq!(moved, [BlockPointerEvents(2, Page), ClearTimer(Rest)]);
+        intent.trigger_entered(2, SUBMENU, open_on(1));
+        let moved_again = intent.trigger_moved(2, 3.0, 0.0, SUBMENU, open_on(1));
+        assert_eq!(
+            moved_again,
+            [BlockPointerEvents(2, Page), ClearTimer(Rest), Open(2)]
+        );
+    }
+
+    #[test]
+    fn a_mouse_out_cancels_a_pending_open() {
+        let mut intent = HoverIntent::new();
+        intent.pointer_seen(PointerKind::Mouse);
+        intent.trigger_entered(1, SUBMENU, CLOSED);
+        let out = intent.trigger_mouse_out();
+        assert_eq!(out, [ClearTimer(Change), ClearTimer(Rest)]);
+        let ended = intent.timer_ended(Change, SUBMENU, CLOSED);
+        assert_eq!(ended, []);
     }
 
     #[test]

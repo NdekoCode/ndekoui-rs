@@ -595,3 +595,32 @@ fn an_anchor_without_a_box_is_hidden() {
     assert!(!position.arrow.is_uncentered());
     assert!(position.anchor_hidden);
 }
+
+#[test]
+fn a_side_reads_back_from_its_name() {
+    let sides = [
+        Side::Top,
+        Side::Right,
+        Side::Bottom,
+        Side::Left,
+        Side::InlineStart,
+        Side::InlineEnd,
+    ];
+    for side in sides {
+        let name = side.as_str();
+        let read = Side::of_name(name);
+        assert_eq!(read, Some(side), "{name}");
+    }
+    let unknown = Side::of_name("center");
+    assert_eq!(unknown, None);
+}
+
+#[test]
+fn an_inline_side_lands_on_the_screen_by_direction() {
+    let start_left_to_right = Side::InlineStart.physical(false);
+    assert_eq!(start_left_to_right, PhysicalSide::Left);
+    let start_right_to_left = Side::InlineStart.physical(true);
+    assert_eq!(start_right_to_left, PhysicalSide::Right);
+    let end_right_to_left = Side::InlineEnd.physical(true);
+    assert_eq!(end_right_to_left, PhysicalSide::Left);
+}

@@ -139,6 +139,11 @@ impl AnchorPosition {
         }
     }
 
+    /// The positioner's element, once in the page.
+    pub fn positioner(&self) -> Option<Element> {
+        self.positioner.get()
+    }
+
     /// Anchors the positioner to another element.
     pub fn set_anchor(&self, anchor: Option<Element>) {
         self.anchor.set(anchor);
