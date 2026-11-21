@@ -1,0 +1,47 @@
+{
+  "name": "footers-02",
+  "type": "registry:block",
+  "title": "Compact footer",
+  "description": "The mark and the copyright, one row of links and the social links, centred and stacked on phones.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/blocks/footers/footers_02/mod.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/footers_02/mod.rs",
+      "sha256": "0c07462aadbff233ca76f740c42ceda06e14aa41916ec15269d81a546e10918f",
+      "content": "pub mod brand_mark;\npub mod data;\n\nuse dioxus::prelude::*;\nuse ndekoui_dioxus::icons::IconProps;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nuse self::brand_mark::TallyfoldMark;\nuse self::data::{BRAND, LINKS, SOCIAL_LINKS};\n\n/// The mark and the copyright, one row of links and the social links, centred\n/// and stacked on phones.\n#[component]\npub fn Footers02() -> Element {\n    rsx! {\n        footer { class: \"px-4 py-8 sm:px-6 lg:px-8\",\n            div { class: \"mx-auto flex max-w-6xl flex-col items-center gap-6 md:flex-row md:justify-between md:gap-8\",\n                div { class: \"flex items-center gap-3\",\n                    a {\n                        href: \"#\",\n                        class: \"focus-visible:ring-ring/25 flex items-center gap-2 rounded-md text-sm font-semibold outline-none focus-visible:ring-[3px]\",\n                        TallyfoldMark {\n                        }\n                        \"{BRAND.name}\"\n                    }\n                    p { class: \"text-muted-foreground text-xs\", \"{BRAND.copyright}\" }\n                }\n                nav { aria_label: \"Footer\",\n                    ul { class: \"flex flex-wrap justify-center gap-x-5 gap-y-2\",\n                        for link in LINKS.iter() {\n                            li { key: \"{link.label}\",\n                                a {\n                                    href: \"{link.href}\",\n                                    class: \"text-muted-foreground hover:text-foreground focus-visible:ring-ring/25 rounded-sm text-[13px] transition-colors outline-none focus-visible:ring-[3px]\",\n                                    \"{link.label}\"\n                                }\n                            }\n                        }\n                    }\n                }\n                ul { class: \"flex items-center gap-1\",\n                    for link in SOCIAL_LINKS.iter() {\n                        li { key: \"{link.label}\",\n                            Button {\n                                variant: ButtonVariant::Ghost,\n                                size: ButtonSize::Icon,\n                                class: \"text-muted-foreground\",\n                                aria_label: \"{link.label}\",\n                                href: \"{link.href}\",\n                                {(link.icon)(IconProps::default())}\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/blocks/footers/footers_02/brand_mark.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/footers_02/brand_mark.rs",
+      "sha256": "0615f83a8ea9798b48a52dff8d3d3956cf58a30268ded65004553afe0c62cbb2",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\n#[component]\npub fn TallyfoldMark(#[props(into)] class: Option<String>) -> Element {\n    let caller_classes = class.unwrap_or_default();\n    let class = cn(&[\"size-6 shrink-0\", &caller_classes]);\n    rsx! {\n        svg { \"viewBox\": \"0 0 24 24\", \"aria-hidden\": \"true\", class,\n            rect {\n                width: \"24\",\n                height: \"24\",\n                \"rx\": \"7\",\n                class: \"fill-primary\",\n            }\n            path {\n                \"d\": \"M7.5 5.5h6l3 3v9a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1Z\",\n                class: \"fill-white\",\n            }\n            path { \"d\": \"M13.5 5.5v3h3Z\", class: \"fill-white/60\" }\n            path {\n                \"d\": \"M9 12h6M9 15h4\",\n                \"fill\": \"none\",\n                \"stroke-width\": \"1.5\",\n                \"stroke-linecap\": \"round\",\n                class: \"stroke-primary\",\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/blocks/footers/footers_02/data.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/footers_02/data.rs",
+      "sha256": "9b92b95f56cfc3dcde174d85c2c1241185824e2b727bce14188a1bf2cfef5310",
+      "content": "use ndekoui_dioxus::icons::{GithubIcon, Icon, LinkedinBrandIcon, YoutubeBrandIcon};\n\npub struct FooterLink {\n    pub label: &'static str,\n    pub href: &'static str,\n}\n\npub struct SocialLink {\n    pub label: &'static str,\n    pub href: &'static str,\n    pub icon: Icon,\n}\n\npub struct Brand {\n    pub name: &'static str,\n    pub copyright: &'static str,\n}\n\npub const BRAND: Brand = Brand {\n    name: \"Tallyfold\",\n    copyright: \"© 2026 Tallyfold\",\n};\n\npub const LINKS: &[FooterLink] = &[\n    FooterLink {\n        label: \"Pricing\",\n        href: \"#\",\n    },\n    FooterLink {\n        label: \"Changelog\",\n        href: \"#\",\n    },\n    FooterLink {\n        label: \"Status\",\n        href: \"#\",\n    },\n    FooterLink {\n        label: \"Privacy\",\n        href: \"#\",\n    },\n    FooterLink {\n        label: \"Terms\",\n        href: \"#\",\n    },\n    FooterLink {\n        label: \"Contact\",\n        href: \"#\",\n    },\n];\n\npub const SOCIAL_LINKS: &[SocialLink] = &[\n    SocialLink {\n        label: \"Tallyfold on GitHub\",\n        href: \"#\",\n        icon: GithubIcon,\n    },\n    SocialLink {\n        label: \"Tallyfold on LinkedIn\",\n        href: \"#\",\n        icon: LinkedinBrandIcon,\n    },\n    SocialLink {\n        label: \"Tallyfold on YouTube\",\n        href: \"#\",\n        icon: YoutubeBrandIcon,\n    },\n];\n"
+    }
+  ],
+  "categories": [
+    "blocks",
+    "footers"
+  ]
+}

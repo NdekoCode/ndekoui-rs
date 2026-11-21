@@ -4037,6 +4037,165 @@
         "components",
         "textarea"
       ]
+    },
+    {
+      "name": "features-02",
+      "type": "registry:block",
+      "title": "Six small features",
+      "description": "A split heading above six short items, each led by a key cap icon tile, two of them with their shortcut.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/kbd.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/blocks/features/features_02/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/features_02/mod.rs",
+          "sha256": "67ff8a6dcadd8b01e93191c3e34c791b82e30b570feaced84ce34c035d581afe"
+        },
+        {
+          "path": "registry/dioxus/blocks/features/features_02/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/features_02/data.rs",
+          "sha256": "3edb88ecea15978028cebe9117fd1242fa1b136845f703d955c938438687ca22"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "features"
+      ]
+    },
+    {
+      "name": "footers-02",
+      "type": "registry:block",
+      "title": "Compact footer",
+      "description": "The mark and the copyright, one row of links and the social links, centred and stacked on phones.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/blocks/footers/footers_02/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_02/mod.rs",
+          "sha256": "0c07462aadbff233ca76f740c42ceda06e14aa41916ec15269d81a546e10918f"
+        },
+        {
+          "path": "registry/dioxus/blocks/footers/footers_02/brand_mark.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_02/brand_mark.rs",
+          "sha256": "0615f83a8ea9798b48a52dff8d3d3956cf58a30268ded65004553afe0c62cbb2"
+        },
+        {
+          "path": "registry/dioxus/blocks/footers/footers_02/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_02/data.rs",
+          "sha256": "9b92b95f56cfc3dcde174d85c2c1241185824e2b727bce14188a1bf2cfef5310"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "footers"
+      ]
+    },
+    {
+      "name": "footers-05",
+      "type": "registry:block",
+      "title": "Footer with a closing call to action",
+      "description": "A last headline with a primary action whose arrow travels on hover, then the brand, one row of links and a link to the status page.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/blocks/footers/footers_05/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_05/mod.rs",
+          "sha256": "b1a7b2f2a90a9aaad29d5964a68ec9b0318f22270b012eb0f13a09220c666cc4"
+        },
+        {
+          "path": "registry/dioxus/blocks/footers/footers_05/brand_mark.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_05/brand_mark.rs",
+          "sha256": "f251357317127b8f12098eeb85b88bce6004b77a60f35a5f648d26e57cac02c2"
+        },
+        {
+          "path": "registry/dioxus/blocks/footers/footers_05/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_05/data.rs",
+          "sha256": "ebccee583c3a72586b9a61c9a30d0f25783966f2300c8a6b9934aa7589b0b116"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "footers"
+      ]
+    },
+    {
+      "name": "heroes-01",
+      "type": "registry:block",
+      "title": "Split hero",
+      "description": "The title on the left, a short paragraph and two actions on the right, under an announcement link.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/blocks/heroes/heroes_01/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/heroes_01/mod.rs",
+          "sha256": "4d10385772b06df893113453b4374bc93da03b3a141f38a345b6711fa8ac6df1"
+        },
+        {
+          "path": "registry/dioxus/blocks/heroes/heroes_01/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/heroes_01/data.rs",
+          "sha256": "faac2d427b9c928b802b7c74f3a55b88f3858361436a314884a421b8533aae12"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "heroes"
+      ]
     }
   ]
 }

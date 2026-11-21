@@ -1,0 +1,39 @@
+{
+  "name": "features-02",
+  "type": "registry:block",
+  "title": "Six small features",
+  "description": "A split heading above six short items, each led by a key cap icon tile, two of them with their shortcut.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/kbd.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/blocks/features/features_02/mod.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/features_02/mod.rs",
+      "sha256": "359be0e7dfdf2d3a6a8a71e96091d0bdac30a2f05e51d5e0ad33e4ecbebfcc96",
+      "content": "pub mod data;\n\nuse leptos::prelude::*;\nuse ndekoui_leptos::icons::IconProps;\n\nuse crate::components::ui::kbd::Kbd;\n\nuse self::data::{FEATURES, Feature, SECTION};\n\nfn feature_of(feature: &Feature) -> impl IntoView + use<> {\n    let glyph = (feature.icon)(IconProps::builder().build());\n    let shortcut = feature.shortcut.map(|shortcut| {\n        view! {\n            <Kbd class=\"ms-auto\">\n                <span class=\"sr-only\">\"Shortcut\"</span>\n                {shortcut}\n            </Kbd>\n        }\n    });\n    view! {\n        <li class=\"flex flex-col gap-3\">\n            <div class=\"flex items-center gap-3\">\n                <span\n                    class=\"keycap-3d text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-lg\"\n                >\n                    {glyph}\n                </span>\n                <h3 class=\"text-sm font-medium\">{feature.title}</h3>\n                {shortcut}\n            </div>\n            <p class=\"text-muted-foreground text-[13px] leading-relaxed text-pretty\">\n                {feature.description}\n            </p>\n        </li>\n    }\n}\n\n/// A split heading above six short items, each led by a key cap icon tile, two\n/// of them with their shortcut.\n#[component]\npub fn Features02() -> impl IntoView {\n    let features = FEATURES.iter().map(feature_of);\n    let features = features.collect_view();\n    view! {\n        <section class=\"px-4 py-16 sm:px-6 sm:py-24 lg:px-8\">\n            <div class=\"mx-auto flex max-w-6xl flex-col gap-12 sm:gap-16\">\n                <div class=\"grid gap-4 md:grid-cols-2 md:items-end md:gap-12\">\n                    <div class=\"flex flex-col gap-3\">\n                        <p class=\"text-primary-ink text-xs font-medium\">{SECTION.eyebrow}</p>\n                        <h2 class=\"text-2xl font-semibold text-balance sm:text-3xl\">\n                            {SECTION.title}\n                        </h2>\n                    </div>\n                    <p\n                        class=\"text-muted-foreground max-w-md text-base text-pretty md:justify-self-end\"\n                    >\n                        {SECTION.description}\n                    </p>\n                </div>\n                <ul class=\"grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3\">{features}</ul>\n            </div>\n        </section>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/blocks/features/features_02/data.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/features_02/data.rs",
+      "sha256": "af1f7a8eeeb84ec7d0c32c58d997eb92d4336326fd23ccf469af01cb29c22f91",
+      "content": "use ndekoui_leptos::icons::{\n    CommandIcon, HistoryIcon, Icon, MessageSquareTextIcon, MoonIcon, ShuffleIcon, UsersIcon,\n};\n\npub struct Feature {\n    pub icon: Icon,\n    pub title: &'static str,\n    pub description: &'static str,\n    pub shortcut: Option<&'static str>,\n}\n\npub struct Section {\n    pub eyebrow: &'static str,\n    pub title: &'static str,\n    pub description: &'static str,\n}\n\npub const SECTION: Section = Section {\n    eyebrow: \"Inside Driftdesk\",\n    title: \"A shared inbox that stays calm on a busy Monday\",\n    description: \"Small decisions, made once, so the team answers faster without stepping on each other.\",\n};\n\npub const FEATURES: &[Feature] = &[\n    Feature {\n        icon: UsersIcon,\n        title: \"Collision notice\",\n        description: \"See that a teammate is already replying before you write a word\",\n        shortcut: None,\n    },\n    Feature {\n        icon: CommandIcon,\n        title: \"Saved replies\",\n        description: \"Type a slash to insert an answer, then edit it like your own\",\n        shortcut: Some(\"/\"),\n    },\n    Feature {\n        icon: ShuffleIcon,\n        title: \"Routing rules\",\n        description: \"Billing questions go to billing, bug reports to whoever is on call\",\n        shortcut: None,\n    },\n    Feature {\n        icon: MoonIcon,\n        title: \"Quiet hours\",\n        description: \"Notifications pause outside each person’s working hours, then catch up\",\n        shortcut: None,\n    },\n    Feature {\n        icon: HistoryIcon,\n        title: \"Customer history\",\n        description: \"Earlier conversations and orders sit beside the one you are reading\",\n        shortcut: None,\n    },\n    Feature {\n        icon: MessageSquareTextIcon,\n        title: \"Private notes\",\n        description: \"Mention a colleague inside a thread without the customer seeing it\",\n        shortcut: Some(\"N\"),\n    },\n];\n"
+    }
+  ],
+  "categories": [
+    "blocks",
+    "features"
+  ]
+}

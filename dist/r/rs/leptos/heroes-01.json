@@ -1,0 +1,40 @@
+{
+  "name": "heroes-01",
+  "type": "registry:block",
+  "title": "Split hero",
+  "description": "The title on the left, a short paragraph and two actions on the right, under an announcement link.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/blocks/heroes/heroes_01/mod.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/heroes_01/mod.rs",
+      "sha256": "487d37d2f4a225684a0eb79c8409a24963df62af6326946bbee8b3da8e0058cf",
+      "content": "pub mod data;\n\nuse leptos::prelude::*;\nuse ndekoui_leptos::icons::{ArrowRightIcon, ChevronRightIcon};\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nuse self::data::HERO;\n\n/// The title on the left, a short paragraph and two actions on the right, under\n/// an announcement link.\n#[component]\npub fn Heroes01() -> impl IntoView {\n    let href = HERO.announcement.href;\n    view! {\n        <section class=\"px-4 py-16 sm:px-6 sm:py-24 lg:px-8\">\n            <div class=\"mx-auto grid max-w-6xl gap-8 md:grid-cols-2 md:items-end md:gap-12\">\n                <div class=\"flex flex-col items-start gap-5\">\n                    <a\n                        href=href\n                        class=\"bg-card hairline-ring ring-border hover:bg-foreground/[0.03] focus-visible:ring-ring/25 dark:bg-foreground/[0.04] inline-flex max-w-full items-center gap-2 rounded-full py-1 ps-1 pe-3 text-xs font-medium shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[background-color,scale] duration-150 ease-(--ease-out-strong) outline-none focus-visible:ring-[3px] active:scale-[0.97]\"\n                    >\n                        <Badge\n                            variant=BadgeVariant::Secondary\n                            class=\"text-muted-foreground rounded-full\"\n                        >\n                            {HERO.announcement.label}\n                        </Badge>\n                        <span class=\"truncate\">{HERO.announcement.text}</span>\n                        <ChevronRightIcon class=\"text-muted-foreground size-3.5 shrink-0\" />\n                    </a>\n                    <h1 class=\"text-4xl font-semibold text-balance sm:text-5xl\">{HERO.title}</h1>\n                </div>\n                <div class=\"flex flex-col gap-6 md:pb-1.5\">\n                    <p class=\"text-muted-foreground max-w-md text-base text-pretty\">\n                        {HERO.description}\n                    </p>\n                    <div class=\"flex flex-wrap gap-2\">\n                        <Button size=ButtonSize::Lg href=\"#\">\n                            {HERO.primary_action}\n                            <ArrowRightIcon />\n                        </Button>\n                        <Button size=ButtonSize::Lg variant=ButtonVariant::Outline href=\"#\">\n                            {HERO.secondary_action}\n                        </Button>\n                    </div>\n                    <p class=\"text-muted-foreground text-xs\">{HERO.note}</p>\n                </div>\n            </div>\n        </section>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/blocks/heroes/heroes_01/data.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/heroes_01/data.rs",
+      "sha256": "faac2d427b9c928b802b7c74f3a55b88f3858361436a314884a421b8533aae12",
+      "content": "pub struct HeroAnnouncement {\n    pub label: &'static str,\n    pub text: &'static str,\n    pub href: &'static str,\n}\n\npub struct Hero {\n    pub announcement: HeroAnnouncement,\n    pub title: &'static str,\n    pub description: &'static str,\n    pub primary_action: &'static str,\n    pub secondary_action: &'static str,\n    pub note: &'static str,\n}\n\npub const HERO: Hero = Hero {\n    announcement: HeroAnnouncement {\n        label: \"New\",\n        text: \"Recurring invoices for retainers\",\n        href: \"#\",\n    },\n    title: \"Invoices that match the hours your studio worked\",\n    description: \"Tallyfold turns tracked time into a draft invoice, sends it in the currency your client pays in and reminds them until it is settled. You check every line before anything leaves.\",\n    primary_action: \"Start a free month\",\n    secondary_action: \"See a sample invoice\",\n    note: \"No card needed, cancel from the billing page at any time\",\n};\n"
+    }
+  ],
+  "categories": [
+    "blocks",
+    "heroes"
+  ]
+}
