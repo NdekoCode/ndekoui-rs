@@ -107,6 +107,7 @@ use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
 use crate::components::stepper::stepper_03::Stepper03;
 use crate::components::stepper::stepper_06::Stepper06;
+use crate::components::stepper::stepper_07::Stepper07;
 use crate::components::table::table_01::Table01;
 use crate::components::table::table_02::Table02;
 use crate::components::table::table_03::Table03;
@@ -924,6 +925,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: stepper_06,
     },
     ComponentPage {
+        category: "stepper",
+        category_name: "Stepper",
+        name: "stepper-07",
+        title: "Labelled bars",
+        width: PreviewWidth::Full,
+        demo: stepper_07,
+    },
+    ComponentPage {
         category: "table",
         category_name: "Table",
         name: "table-01",
@@ -1403,6 +1412,10 @@ fn stepper_03() -> AnyView {
 
 fn stepper_06() -> AnyView {
     view! { <Stepper06 /> }.into_any()
+}
+
+fn stepper_07() -> AnyView {
+    view! { <Stepper07 /> }.into_any()
 }
 
 fn table_01() -> AnyView {
