@@ -102,6 +102,16 @@ use crate::components::button::button_55::Button55;
 use crate::components::button::button_56::Button56;
 use crate::components::button::button_57::Button57;
 use crate::components::button::button_62::Button62;
+use crate::components::checkbox::checkbox_01::Checkbox01;
+use crate::components::checkbox::checkbox_03::Checkbox03;
+use crate::components::checkbox::checkbox_04::Checkbox04;
+use crate::components::checkbox::checkbox_05::Checkbox05;
+use crate::components::checkbox::checkbox_06::Checkbox06;
+use crate::components::checkbox::checkbox_07::Checkbox07;
+use crate::components::checkbox::checkbox_10::Checkbox10;
+use crate::components::checkbox::checkbox_11::Checkbox11;
+use crate::components::checkbox::checkbox_13::Checkbox13;
+use crate::components::checkbox::checkbox_14::Checkbox14;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
@@ -123,8 +133,20 @@ use crate::components::table::table_05::Table05;
 use crate::components::table::table_06::Table06;
 use crate::components::table::table_09::Table09;
 use crate::components::table::table_10::Table10;
+use crate::components::textarea::textarea_01::Textarea01;
+use crate::components::textarea::textarea_03::Textarea03;
+use crate::components::textarea::textarea_04::Textarea04;
+use crate::components::textarea::textarea_05::Textarea05;
+use crate::components::textarea::textarea_06::Textarea06;
+use crate::components::textarea::textarea_07::Textarea07;
+use crate::components::textarea::textarea_10::Textarea10;
+use crate::components::textarea::textarea_11::Textarea11;
+use crate::components::textarea::textarea_12::Textarea12;
+use crate::components::textarea::textarea_13::Textarea13;
 use crate::components::textarea::textarea_14::Textarea14;
 use crate::components::textarea::textarea_15::Textarea15;
+use crate::components::textarea::textarea_17::Textarea17;
+use crate::components::textarea::textarea_19::Textarea19;
 use crate::kit::PreviewWidth;
 
 /// Every ported component's page, in catalogue order. Each field keeps a
@@ -892,6 +914,86 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: button_62,
     },
     ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-01",
+        title: "Basic checkbox",
+        width: PreviewWidth::Compact,
+        demo: checkbox_01,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-03",
+        title: "Coloured checkbox",
+        width: PreviewWidth::Compact,
+        demo: checkbox_03,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-04",
+        title: "Disabled checkbox",
+        width: PreviewWidth::Compact,
+        demo: checkbox_04,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-05",
+        title: "Todo item",
+        width: PreviewWidth::Compact,
+        demo: checkbox_05,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-06",
+        title: "Animated todo item",
+        width: PreviewWidth::Compact,
+        demo: checkbox_06,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-07",
+        title: "Terms checkbox",
+        width: PreviewWidth::Compact,
+        demo: checkbox_07,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-10",
+        title: "Trailing checkbox",
+        width: PreviewWidth::Compact,
+        demo: checkbox_10,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-11",
+        title: "Checkbox with description",
+        width: PreviewWidth::Compact,
+        demo: checkbox_11,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-13",
+        title: "Trailing checkbox with description",
+        width: PreviewWidth::Compact,
+        demo: checkbox_13,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-14",
+        title: "Checkbox card",
+        width: PreviewWidth::Compact,
+        demo: checkbox_14,
+    },
+    ComponentPage {
         category: "navbar",
         category_name: "Navbar",
         name: "navbar-19",
@@ -1062,6 +1164,86 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "textarea",
         category_name: "Textarea",
+        name: "textarea-01",
+        title: "Basic textarea",
+        width: PreviewWidth::Compact,
+        demo: textarea_01,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
+        name: "textarea-03",
+        title: "Textarea with hint",
+        width: PreviewWidth::Compact,
+        demo: textarea_03,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
+        name: "textarea-04",
+        title: "Optional textarea",
+        width: PreviewWidth::Compact,
+        demo: textarea_04,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
+        name: "textarea-05",
+        title: "Textarea with brand focus",
+        width: PreviewWidth::Compact,
+        demo: textarea_05,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
+        name: "textarea-06",
+        title: "Textarea with error",
+        width: PreviewWidth::Compact,
+        demo: textarea_06,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
+        name: "textarea-07",
+        title: "Filled textarea",
+        width: PreviewWidth::Compact,
+        demo: textarea_07,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
+        name: "textarea-10",
+        title: "Textarea with button",
+        width: PreviewWidth::Compact,
+        demo: textarea_10,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
+        name: "textarea-11",
+        title: "Textarea with end button",
+        width: PreviewWidth::Compact,
+        demo: textarea_11,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
+        name: "textarea-12",
+        title: "Textarea with full-width button",
+        width: PreviewWidth::Compact,
+        demo: textarea_12,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
+        name: "textarea-13",
+        title: "Textarea with overlapping label",
+        width: PreviewWidth::Compact,
+        demo: textarea_13,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
         name: "textarea-14",
         title: "Textarea with floating label",
         width: PreviewWidth::Compact,
@@ -1074,6 +1256,22 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Textarea with inset label",
         width: PreviewWidth::Compact,
         demo: textarea_15,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
+        name: "textarea-17",
+        title: "Fixed-height textarea",
+        width: PreviewWidth::Compact,
+        demo: textarea_17,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
+        name: "textarea-19",
+        title: "Auto-growing textarea",
+        width: PreviewWidth::Compact,
+        demo: textarea_19,
     },
 ];
 
@@ -1457,6 +1655,46 @@ fn button_62() -> AnyView {
     view! { <Button62 /> }.into_any()
 }
 
+fn checkbox_01() -> AnyView {
+    view! { <Checkbox01 /> }.into_any()
+}
+
+fn checkbox_03() -> AnyView {
+    view! { <Checkbox03 /> }.into_any()
+}
+
+fn checkbox_04() -> AnyView {
+    view! { <Checkbox04 /> }.into_any()
+}
+
+fn checkbox_05() -> AnyView {
+    view! { <Checkbox05 /> }.into_any()
+}
+
+fn checkbox_06() -> AnyView {
+    view! { <Checkbox06 /> }.into_any()
+}
+
+fn checkbox_07() -> AnyView {
+    view! { <Checkbox07 /> }.into_any()
+}
+
+fn checkbox_10() -> AnyView {
+    view! { <Checkbox10 /> }.into_any()
+}
+
+fn checkbox_11() -> AnyView {
+    view! { <Checkbox11 /> }.into_any()
+}
+
+fn checkbox_13() -> AnyView {
+    view! { <Checkbox13 /> }.into_any()
+}
+
+fn checkbox_14() -> AnyView {
+    view! { <Checkbox14 /> }.into_any()
+}
+
 fn navbar_19() -> AnyView {
     view! { <Navbar19 /> }.into_any()
 }
@@ -1541,10 +1779,58 @@ fn table_10() -> AnyView {
     view! { <Table10 /> }.into_any()
 }
 
+fn textarea_01() -> AnyView {
+    view! { <Textarea01 /> }.into_any()
+}
+
+fn textarea_03() -> AnyView {
+    view! { <Textarea03 /> }.into_any()
+}
+
+fn textarea_04() -> AnyView {
+    view! { <Textarea04 /> }.into_any()
+}
+
+fn textarea_05() -> AnyView {
+    view! { <Textarea05 /> }.into_any()
+}
+
+fn textarea_06() -> AnyView {
+    view! { <Textarea06 /> }.into_any()
+}
+
+fn textarea_07() -> AnyView {
+    view! { <Textarea07 /> }.into_any()
+}
+
+fn textarea_10() -> AnyView {
+    view! { <Textarea10 /> }.into_any()
+}
+
+fn textarea_11() -> AnyView {
+    view! { <Textarea11 /> }.into_any()
+}
+
+fn textarea_12() -> AnyView {
+    view! { <Textarea12 /> }.into_any()
+}
+
+fn textarea_13() -> AnyView {
+    view! { <Textarea13 /> }.into_any()
+}
+
 fn textarea_14() -> AnyView {
     view! { <Textarea14 /> }.into_any()
 }
 
 fn textarea_15() -> AnyView {
     view! { <Textarea15 /> }.into_any()
+}
+
+fn textarea_17() -> AnyView {
+    view! { <Textarea17 /> }.into_any()
+}
+
+fn textarea_19() -> AnyView {
+    view! { <Textarea19 /> }.into_any()
 }

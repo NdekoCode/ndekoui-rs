@@ -560,3 +560,69 @@ crates = ["ndekoui-leptos"]
 
 [stepper-17]
 crates = ["ndekoui-leptos"]
+
+[checkbox-01]
+crates = ["ndekoui-leptos"]
+
+[checkbox-03]
+crates = ["ndekoui-leptos"]
+
+[checkbox-04]
+crates = ["ndekoui-leptos"]
+
+[checkbox-05]
+crates = ["ndekoui-leptos"]
+
+[checkbox-06]
+crates = ["ndekoui-leptos"]
+
+[checkbox-07]
+crates = ["ndekoui-leptos"]
+
+[checkbox-10]
+crates = ["ndekoui-leptos"]
+
+[checkbox-11]
+crates = ["ndekoui-leptos"]
+
+[checkbox-13]
+crates = ["ndekoui-leptos"]
+
+[checkbox-14]
+crates = ["ndekoui-leptos"]
+
+[textarea-01]
+crates = ["ndekoui-leptos"]
+
+[textarea-03]
+crates = ["ndekoui-leptos"]
+
+[textarea-04]
+crates = ["ndekoui-leptos"]
+
+[textarea-05]
+crates = ["ndekoui-leptos"]
+
+[textarea-06]
+crates = ["ndekoui-leptos"]
+
+[textarea-07]
+crates = ["ndekoui-leptos"]
+
+[textarea-10]
+crates = ["ndekoui-leptos"]
+
+[textarea-11]
+crates = ["ndekoui-leptos"]
+
+[textarea-12]
+crates = ["ndekoui-leptos"]
+
+[textarea-13]
+crates = ["ndekoui-leptos"]
+
+[textarea-17]
+crates = ["ndekoui-leptos"]
+
+[textarea-19]
+crates = ["ndekoui-leptos"]

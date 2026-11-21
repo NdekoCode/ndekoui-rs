@@ -1,0 +1,24 @@
+//! The components of the `checkbox` category, read from the registry itself, so
+//! the gallery shows the very code that `cargo ndekoui add` copies into a
+//! project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/dioxus/components/checkbox/checkbox_01.rs"]
+pub mod checkbox_01;
+#[path = "../../../../../registry/dioxus/components/checkbox/checkbox_03.rs"]
+pub mod checkbox_03;
+#[path = "../../../../../registry/dioxus/components/checkbox/checkbox_04.rs"]
+pub mod checkbox_04;
+#[path = "../../../../../registry/dioxus/components/checkbox/checkbox_05.rs"]
+pub mod checkbox_05;
+#[path = "../../../../../registry/dioxus/components/checkbox/checkbox_06.rs"]
+pub mod checkbox_06;
+#[path = "../../../../../registry/dioxus/components/checkbox/checkbox_07.rs"]
+pub mod checkbox_07;
+#[path = "../../../../../registry/dioxus/components/checkbox/checkbox_10.rs"]
+pub mod checkbox_10;
+#[path = "../../../../../registry/dioxus/components/checkbox/checkbox_11.rs"]
+pub mod checkbox_11;
+#[path = "../../../../../registry/dioxus/components/checkbox/checkbox_13.rs"]
+pub mod checkbox_13;
+#[path = "../../../../../registry/dioxus/components/checkbox/checkbox_14.rs"]
+pub mod checkbox_14;
