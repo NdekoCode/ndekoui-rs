@@ -33,6 +33,15 @@ fn reasons_keep_base_ui_names() {
 }
 
 #[test]
+fn hover_focus_and_link_reasons_keep_base_ui_names() {
+    assert_eq!(OpenChangeReason::None.as_str(), "none");
+    assert_eq!(OpenChangeReason::TriggerHover.as_str(), "trigger-hover");
+    assert_eq!(OpenChangeReason::TriggerFocus.as_str(), "trigger-focus");
+    assert_eq!(OpenChangeReason::LinkPress.as_str(), "link-press");
+    assert_eq!(OpenChangeReason::Disabled.as_str(), "disabled");
+}
+
+#[test]
 fn pointer_types_name_their_interaction() {
     assert_eq!(
         InteractionType::of_pointer_type("mouse"),
