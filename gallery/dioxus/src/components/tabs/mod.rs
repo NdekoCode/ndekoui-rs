@@ -20,6 +20,8 @@ pub mod tabs_07;
 pub mod tabs_08;
 #[path = "../../../../../registry/dioxus/components/tabs/tabs_09.rs"]
 pub mod tabs_09;
+#[path = "../../../../../registry/dioxus/components/tabs/tabs_10.rs"]
+pub mod tabs_10;
 #[path = "../../../../../registry/dioxus/components/tabs/tabs_13.rs"]
 pub mod tabs_13;
 #[path = "../../../../../registry/dioxus/components/tabs/tabs_14.rs"]
