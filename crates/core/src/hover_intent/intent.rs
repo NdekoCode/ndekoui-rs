@@ -27,6 +27,9 @@ pub struct HoverSettings {
     /// The popup stays open while the pointer travels from the trigger to
     /// it (`handleClose: safePolygon()`).
     pub safe_polygon: bool,
+    /// While the popup is open from a hover, only its trigger and the popup
+    /// take the pointer (`safePolygon({ blockPointerEvents: true })`).
+    pub block_pointer_events: bool,
     /// Milliseconds from leaving the popup to closing (the popup's
     /// `closeDelay`), 0 for none.
     pub popup_close_delay: u32,
@@ -42,6 +45,10 @@ pub struct PopupState {
     pub trigger: Option<TriggerId>,
     /// The popup plays its exit animation.
     pub is_closing: bool,
+    /// The popup's element is in the page.
+    pub is_mounted: bool,
+    /// A popup nested in this one is open (Base UI's floating tree).
+    pub has_open_child: bool,
 }
 
 /// What opened the popup, as the hover reads Base UI's `openEvent`.
@@ -87,6 +94,24 @@ pub enum HoverAction {
     FollowPointer,
     /// Stops it.
     StopFollowingPointer,
+    /// Makes a scope ignore the pointer, except on this trigger and on the
+    /// popup (`pointer-events: none`, then `auto`), undoing a previous
+    /// block of this popup first.
+    BlockPointerEvents(TriggerId, BlockScope),
+    /// Gives the pointer back to the elements the last
+    /// [`HoverAction::BlockPointerEvents`] changed.
+    UnblockPointerEvents,
+}
+
+/// Which element a pointer block covers when the flavour is given none.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BlockScope {
+    /// A trigger's block: the page's body.
+    Page,
+    /// The open popup's block: the scope of the block in place, else the
+    /// popup this one is nested in, else the root owner around the trigger
+    /// (`[data-rootownerid]`), else the page's body.
+    Tree,
 }
 
 /// Where the pointer went as it left a trigger.
@@ -144,6 +169,11 @@ pub struct HoverIntent {
     follow: Option<Follow>,
     /// The trigger the polygon timer closes for.
     polygon_timer: Option<TriggerId>,
+    /// The page ignores the pointer outside the trigger and the popup.
+    blocks_pointer: bool,
+    /// [`HoverIntent::popup_shown`] made it so, and undoes it on its next
+    /// call.
+    shown_blocks: bool,
 }
 
 impl HoverIntent {
@@ -227,6 +257,11 @@ impl HoverIntent {
         if is_ignored {
             return actions;
         }
+        let is_open_elsewhere = popup.is_open && is_over_inactive;
+        let can_block = settings.block_pointer_events && popup.is_mounted;
+        if is_open_elsewhere && can_block {
+            self.block_pointer(trigger, BlockScope::Page, &mut actions);
+        }
         let is_open_here = popup.is_open && !is_over_inactive;
         let has_no_rest = settings.rest_ms == 0;
         if is_open_here || has_no_rest {
@@ -266,6 +301,7 @@ impl HoverIntent {
         let mut actions = Vec::new();
         let is_click_like = self.is_click_like();
         if is_click_like {
+            self.unblock_pointer(&mut actions);
             return actions;
         }
         self.stop_following(&mut actions);
@@ -302,16 +338,61 @@ impl HoverIntent {
         actions
     }
 
+    /// The pointer left a trigger for an element outside it (`mouseout`),
+    /// which cancels a pending open even when the browser drops the
+    /// `mouseleave` (Base UI's `guardStaleOpen`).
+    pub fn trigger_mouse_out(&mut self) -> Vec<HoverAction> {
+        let mut actions = Vec::new();
+        self.clear_change(&mut actions);
+        self.clear_rest(&mut actions);
+        self.rest_pending = false;
+        actions
+    }
+
+    /// The popup's open state, trigger or element changed: while it is
+    /// open from a hover, with its trigger and its element in the page, the
+    /// page ignores the pointer elsewhere when the settings ask for it.
+    pub fn popup_shown(&mut self, settings: HoverSettings, popup: PopupState) -> Vec<HoverAction> {
+        let mut actions = Vec::new();
+        let had_blocked = self.shown_blocks;
+        self.shown_blocks = false;
+        if had_blocked {
+            self.unblock_pointer(&mut actions);
+        }
+        let is_hover_open = self.opened_with == Some(OpenedWith::Hover);
+        let is_shown = popup.is_open && popup.is_mounted;
+        let blocks = settings.block_pointer_events && is_hover_open && is_shown;
+        let Some(trigger) = popup.trigger else {
+            return actions;
+        };
+        if blocks {
+            self.shown_blocks = true;
+            self.block_pointer(trigger, BlockScope::Tree, &mut actions);
+        }
+        actions
+    }
+
+    /// The popup's element left the page.
+    pub fn popup_removed(&mut self) -> Vec<HoverAction> {
+        let mut actions = Vec::new();
+        self.unblock_pointer(&mut actions);
+        actions
+    }
+
     /// The pointer entered the popup (`mouseenter`).
     pub fn popup_entered(&mut self) -> Vec<HoverAction> {
         let mut actions = Vec::new();
         self.clear_change(&mut actions);
+        self.unblock_pointer(&mut actions);
         actions
     }
 
     /// The pointer left the popup (`mouseleave`): `onto_trigger` when it
     /// went onto a trigger of the popup, `moved` the leave as a pointer
-    /// event while the hover follows the pointer.
+    /// event while the hover follows the pointer. A nested popup first
+    /// checks Base UI's floating tree: it neither closes while its parent
+    /// has an open child nor when the pointer goes into a popup nested in
+    /// it.
     pub fn popup_left(
         &mut self,
         onto_trigger: bool,
@@ -330,6 +411,7 @@ impl HoverIntent {
             }
             return actions;
         }
+        self.unblock_pointer(&mut actions);
         let is_hover_open = self.opened_with == Some(OpenedWith::Hover);
         let is_click_like = self.is_click_like();
         let closes = is_hover_open && !is_click_like;
@@ -362,7 +444,11 @@ impl HoverIntent {
                 }
             }
             HoverTimer::Polygon => {
-                if let Some(left) = self.polygon_timer.take() {
+                let left = self.polygon_timer.take();
+                let Some(left) = left else {
+                    return actions;
+                };
+                if !popup.has_open_child {
                     self.polygon_closed(left, settings, popup, &mut actions);
                 }
             }
@@ -385,6 +471,7 @@ impl HoverIntent {
     pub fn closed(&mut self, by_hover: bool) -> Vec<HoverAction> {
         let mut actions = Vec::new();
         self.hover_close_active = by_hover;
+        self.unblock_pointer(&mut actions);
         self.stop_following(&mut actions);
         self.clear_change(&mut actions);
         self.clear_rest(&mut actions);
@@ -428,6 +515,24 @@ impl HoverIntent {
     fn clear_rest(&mut self, actions: &mut Vec<HoverAction>) {
         self.rest = None;
         actions.push(HoverAction::ClearTimer(HoverTimer::Rest));
+    }
+
+    fn block_pointer(
+        &mut self,
+        trigger: TriggerId,
+        scope: BlockScope,
+        actions: &mut Vec<HoverAction>,
+    ) {
+        self.blocks_pointer = true;
+        actions.push(HoverAction::BlockPointerEvents(trigger, scope));
+    }
+
+    fn unblock_pointer(&mut self, actions: &mut Vec<HoverAction>) {
+        let was_blocking = self.blocks_pointer;
+        self.blocks_pointer = false;
+        if was_blocking {
+            actions.push(HoverAction::UnblockPointerEvents);
+        }
     }
 
     fn stop_following(&mut self, actions: &mut Vec<HoverAction>) {
@@ -513,7 +618,7 @@ impl HoverIntent {
             return;
         };
         let left = follow.left;
-        let verdict = follow.polygon.moved(&moved);
+        let verdict = follow.polygon.moved(&moved, popup.has_open_child);
         self.polygon_timer = None;
         actions.push(HoverAction::ClearTimer(HoverTimer::Polygon));
         match verdict {
@@ -535,6 +640,7 @@ impl HoverIntent {
         popup: PopupState,
         actions: &mut Vec<HoverAction>,
     ) {
+        self.unblock_pointer(actions);
         self.stop_following(actions);
         let is_click_like = self.is_click_like();
         let is_still_its_trigger = popup.trigger == Some(left);

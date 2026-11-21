@@ -77,8 +77,9 @@ impl SafePolygon {
         }
     }
 
-    /// What the pointer event does to the popup.
-    pub fn moved(&mut self, moved: &PolygonMove) -> PolygonVerdict {
+    /// What the pointer event does to the popup: `has_open_child` when a
+    /// popup nested in it is open, which keeps it open.
+    pub fn moved(&mut self, moved: &PolygonMove, has_open_child: bool) -> PolygonVerdict {
         if moved.over_popup {
             self.has_landed = true;
             if !moved.is_leave {
@@ -94,6 +95,9 @@ impl SafePolygon {
         }
         let leaves_onto_popup = moved.is_leave && moved.onto_popup;
         if leaves_onto_popup {
+            return PolygonVerdict::Stay;
+        }
+        if has_open_child {
             return PolygonVerdict::Stay;
         }
         let shape = Shape::of(self.side, self.x, self.y, moved.trigger, moved.popup);
