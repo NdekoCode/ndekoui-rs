@@ -10,6 +10,7 @@ mod word_roll;
 use leptos::prelude::*;
 
 use self::motion_number::motion_number_counter::MotionNumberCounter;
+use self::word_roll::word_roll_billing::WordRollBilling;
 use self::word_roll::word_roll_clock::WordRollClock;
 use self::word_roll::word_roll_seats::WordRollSeats;
 use self::word_roll::word_roll_status::WordRollStatus;
@@ -52,6 +53,14 @@ const DOCS_EXAMPLES: &[DocsExample] = &[
     },
     DocsExample {
         slug: "word-roll",
+        example: "word-roll-billing",
+        title: "Billing period switch",
+        page_title: "Word Roll",
+        anchor: "billing-period-switch",
+        demo: word_roll_billing,
+    },
+    DocsExample {
+        slug: "word-roll",
         example: "word-roll-seats",
         title: "Seat stepper",
         page_title: "Word Roll",
@@ -78,6 +87,10 @@ const DOCS_EXAMPLES: &[DocsExample] = &[
 
 fn motion_number_counter() -> AnyView {
     view! { <MotionNumberCounter /> }.into_any()
+}
+
+fn word_roll_billing() -> AnyView {
+    view! { <WordRollBilling /> }.into_any()
 }
 
 fn word_roll_seats() -> AnyView {
