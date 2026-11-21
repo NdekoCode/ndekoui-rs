@@ -143,6 +143,7 @@ use crate::components::tabs::tabs_04::Tabs04;
 use crate::components::tabs::tabs_05::Tabs05;
 use crate::components::tabs::tabs_06::Tabs06;
 use crate::components::tabs::tabs_07::Tabs07;
+use crate::components::tabs::tabs_13::Tabs13;
 use crate::components::textarea::textarea_01::Textarea01;
 use crate::components::textarea::textarea_02::Textarea02;
 use crate::components::textarea::textarea_03::Textarea03;
@@ -1256,6 +1257,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: tabs_07,
     },
     ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
+        name: "tabs-13",
+        title: "Stacked underline tabs",
+        width: PreviewWidth::Wide,
+        demo: tabs_13,
+    },
+    ComponentPage {
         category: "textarea",
         category_name: "Textarea",
         name: "textarea-01",
@@ -2214,6 +2223,12 @@ fn tabs_06() -> Element {
 fn tabs_07() -> Element {
     rsx! {
         Tabs07 {}
+    }
+}
+
+fn tabs_13() -> Element {
+    rsx! {
+        Tabs13 {}
     }
 }
 

@@ -16,3 +16,5 @@ pub mod tabs_05;
 pub mod tabs_06;
 #[path = "../../../../../registry/leptos/components/tabs/tabs_07.rs"]
 pub mod tabs_07;
+#[path = "../../../../../registry/leptos/components/tabs/tabs_13.rs"]
+pub mod tabs_13;
