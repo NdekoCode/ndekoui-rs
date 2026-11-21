@@ -7,6 +7,7 @@ use dioxus::prelude::*;
 
 use super::BundlePage;
 use crate::components::blocks::features_02::Features02;
+use crate::components::blocks::footers_02::Footers02;
 
 /// Every ported block's and template's page, in the order of their
 /// indexes. Each field keeps a line of its own.
@@ -19,10 +20,23 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         title: "Six small features",
         demo: features_02,
     },
+    BundlePage {
+        kind: "blocks",
+        group: "footers",
+        name: "footers-02",
+        title: "Compact footer",
+        demo: footers_02,
+    },
 ];
 
 fn features_02() -> Element {
     rsx! {
         Features02 {}
+    }
+}
+
+fn footers_02() -> Element {
+    rsx! {
+        Footers02 {}
     }
 }

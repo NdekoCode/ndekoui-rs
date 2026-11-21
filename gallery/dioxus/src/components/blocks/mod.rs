@@ -4,3 +4,5 @@
 
 #[path = "../../../../../registry/dioxus/blocks/features/features_02/mod.rs"]
 pub mod features_02;
+#[path = "../../../../../registry/dioxus/blocks/footers/footers_02/mod.rs"]
+pub mod footers_02;
