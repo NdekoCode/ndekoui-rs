@@ -1,6 +1,6 @@
 //! The shape of an agent run every AI view reads: its agents, plan, tool
 //! calls, approvals and usage, a small store fed the run's events from any
-//! backend, and the formats of its costs, as
+//! backend, and the formats of its times, tokens and costs, as
 //! `registry/ndeko/lib/agent-run.ts` defines them.
 //!
 //! Times are milliseconds since the epoch, as `Date.now()` returns them, and
@@ -8,6 +8,7 @@
 
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError, Weak};
 
+use crate::js::{js_number, js_round, js_to_fixed};
 use crate::json::{JsonObject, JsonValue};
 use crate::number_format::{
     Currency, NumberFormat, NumberFormatOptions, NumberLocale, NumberStyle,
@@ -910,6 +911,79 @@ pub fn elapsed_of(item: Timespan, now: f64) -> f64 {
     let end = item.ended_at.unwrap_or(now);
     let elapsed = end - started_at;
     at_least_zero(elapsed)
+}
+
+/// Below ten seconds, a duration keeps a tenth: 4.2s.
+const TENTHS_BELOW_SECONDS: f64 = 10.0;
+const MILLISECONDS_IN_SECOND: f64 = 1000.0;
+const SECONDS_IN_MINUTE: f64 = 60.0;
+const MINUTES_IN_HOUR: f64 = 60.0;
+
+/// `formatDuration`: 0.4s, 4.2s, 42s, 1m 04s, 1h 02m.
+pub fn format_duration(milliseconds: f64) -> String {
+    let seconds = milliseconds / MILLISECONDS_IN_SECOND;
+    let keeps_tenths = seconds < TENTHS_BELOW_SECONDS;
+    if keeps_tenths {
+        let written = js_to_fixed(seconds, 1);
+        return format!("{written}s");
+    }
+    let is_under_a_minute = seconds < SECONDS_IN_MINUTE;
+    if is_under_a_minute {
+        let whole_seconds = seconds.floor();
+        let written = js_number(whole_seconds);
+        return format!("{written}s");
+    }
+    let exact_minutes = seconds / SECONDS_IN_MINUTE;
+    let minutes = exact_minutes.floor();
+    let is_under_an_hour = minutes < MINUTES_IN_HOUR;
+    if is_under_an_hour {
+        let exact_rest = seconds % SECONDS_IN_MINUTE;
+        let rest_seconds = exact_rest.floor();
+        let padded_seconds = padded_to_two(rest_seconds);
+        let written_minutes = js_number(minutes);
+        return format!("{written_minutes}m {padded_seconds}s");
+    }
+    let exact_hours = minutes / MINUTES_IN_HOUR;
+    let hours = exact_hours.floor();
+    let rest_minutes = minutes % MINUTES_IN_HOUR;
+    let padded_minutes = padded_to_two(rest_minutes);
+    let written_hours = js_number(hours);
+    format!("{written_hours}h {padded_minutes}m")
+}
+
+/// `String(value).padStart(2, '0')`.
+fn padded_to_two(value: f64) -> String {
+    let written = js_number(value);
+    format!("{written:0>2}")
+}
+
+const TOKENS_IN_THOUSAND: f64 = 1000.0;
+/// Below ten thousand, a count keeps a tenth of a thousand: 4.2k.
+const TENTHS_BELOW_TOKENS: f64 = 10_000.0;
+const TOKENS_IN_MILLION: f64 = 1_000_000.0;
+
+/// `formatTokens`: 940, 4.2k, 42k, 1.2M.
+pub fn format_tokens(count: f64) -> String {
+    let is_under_a_thousand = count < TOKENS_IN_THOUSAND;
+    if is_under_a_thousand {
+        let rounded = js_round(count);
+        return js_number(rounded);
+    }
+    let thousands = count / TOKENS_IN_THOUSAND;
+    let keeps_tenths = count < TENTHS_BELOW_TOKENS;
+    if keeps_tenths {
+        let written = js_to_fixed(thousands, 1);
+        return format!("{written}k");
+    }
+    let is_under_a_million = count < TOKENS_IN_MILLION;
+    if is_under_a_million {
+        let rounded = js_round(thousands);
+        let written = js_number(rounded);
+        return format!("{written}k");
+    }
+    let millions = count / TOKENS_IN_MILLION;
+    let written = js_to_fixed(millions, 1);
+    format!("{written}M")
 }
 
 /// A dollar amount with `fraction_digits` digits after the point.

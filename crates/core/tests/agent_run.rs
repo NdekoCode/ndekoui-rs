@@ -8,7 +8,8 @@ use ndekoui_core::agent_run::{
     AddedUsage, AgentStatus, ApprovalDecision, ApprovalRequest, ApprovalScope, ApprovalStatus,
     CallStatus, PlanStep, PlanStepPatch, RiskLevel, RunAgent, RunAgentPatch, RunEvent, RunOutcome,
     RunSnapshot, RunStatus, RunStore, RunUsage, SeriesSlot, StepStatus, Timespan, ToolCall,
-    ToolCallPatch, elapsed_of, format_cost, pending_approvals_of, reduce_run, series_color_of,
+    ToolCallPatch, elapsed_of, format_cost, format_duration, format_tokens, pending_approvals_of,
+    reduce_run, series_color_of,
 };
 use ndekoui_core::json::JsonValue;
 
@@ -331,4 +332,94 @@ fn the_store_tells_its_listeners_in_order_as_a_set_of_them_runs() {
     assert_eq!(snapshot.status, RunStatus::Failed);
     assert_eq!(snapshot.started_at, Some(1000.0));
     assert_eq!(snapshot.ended_at, Some(1000.0));
+}
+
+#[test]
+fn a_duration_reads_in_tenths_seconds_minutes_or_hours() {
+    let durations = [
+        0.0,
+        40.0,
+        150.0,
+        250.0,
+        1050.0,
+        4249.0,
+        4250.0,
+        9949.0,
+        9950.0,
+        9999.0,
+        10_000.0,
+        42_000.0,
+        59_999.0,
+        60_000.0,
+        64_000.0,
+        3_599_999.0,
+        3_600_000.0,
+        3_720_000.0,
+        86_399_999.0,
+        -500.0,
+        -40.0,
+        f64::NAN,
+        f64::INFINITY,
+    ];
+    let written: Vec<String> = durations.iter().map(|ms| format_duration(*ms)).collect();
+    let expected = [
+        "0.0s",
+        "0.0s",
+        "0.1s",
+        "0.3s",
+        "1.1s",
+        "4.2s",
+        "4.3s",
+        "9.9s",
+        "9.9s",
+        "10.0s",
+        "10s",
+        "42s",
+        "59s",
+        "1m 00s",
+        "1m 04s",
+        "59m 59s",
+        "1h 00m",
+        "1h 02m",
+        "23h 59m",
+        "-0.5s",
+        "-0.0s",
+        "NaNh NaNm",
+        "Infinityh NaNm",
+    ];
+    assert_eq!(written, expected);
+}
+
+#[test]
+fn a_token_count_reads_in_units_thousands_or_millions() {
+    let counts = [
+        0.0,
+        0.4,
+        940.0,
+        999.4,
+        999.6,
+        1000.0,
+        1050.0,
+        1150.0,
+        4250.0,
+        9949.0,
+        9950.0,
+        10_000.0,
+        42_400.0,
+        42_500.0,
+        999_499.0,
+        999_500.0,
+        1_000_000.0,
+        1_250_000.0,
+        1_050_000.0,
+        123_456_789.0,
+        -5.0,
+        f64::NAN,
+    ];
+    let written: Vec<String> = counts.iter().map(|count| format_tokens(*count)).collect();
+    let expected = [
+        "0", "0", "940", "999", "1000", "1.0k", "1.1k", "1.1k", "4.3k", "9.9k", "9.9k", "10k",
+        "42k", "43k", "999k", "1000k", "1.0M", "1.3M", "1.1M", "123.5M", "-5", "NaNM",
+    ];
+    assert_eq!(written, expected);
 }
