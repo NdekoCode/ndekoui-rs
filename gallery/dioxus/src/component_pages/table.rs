@@ -134,6 +134,7 @@ use crate::components::table::table_06::Table06;
 use crate::components::table::table_09::Table09;
 use crate::components::table::table_10::Table10;
 use crate::components::textarea::textarea_01::Textarea01;
+use crate::components::textarea::textarea_03::Textarea03;
 use crate::components::textarea::textarea_14::Textarea14;
 use crate::components::textarea::textarea_15::Textarea15;
 use crate::kit::PreviewWidth;
@@ -1161,6 +1162,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "textarea",
         category_name: "Textarea",
+        name: "textarea-03",
+        title: "Textarea with hint",
+        width: PreviewWidth::Compact,
+        demo: textarea_03,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
         name: "textarea-14",
         title: "Textarea with floating label",
         width: PreviewWidth::Compact,
@@ -1935,6 +1944,12 @@ fn table_10() -> Element {
 fn textarea_01() -> Element {
     rsx! {
         Textarea01 {}
+    }
+}
+
+fn textarea_03() -> Element {
+    rsx! {
+        Textarea03 {}
     }
 }
 
