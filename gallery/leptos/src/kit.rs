@@ -18,6 +18,7 @@ mod layout_demos;
 mod layout_live;
 mod mesh_tile_demo;
 pub mod page;
+mod selected_mark_demo;
 mod status_orb_demo;
 mod tree_demo;
 
@@ -300,7 +301,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "selected-mark",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: selected_mark_demo::render,
             },
             KitUnit {
                 name: "tree",

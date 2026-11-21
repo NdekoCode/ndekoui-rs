@@ -25,6 +25,8 @@ pub mod input;
 pub mod kbd;
 #[path = "../../../../../registry/dioxus/ui/mesh_tile.rs"]
 pub mod mesh_tile;
+#[path = "../../../../../registry/dioxus/ui/selected_mark.rs"]
+pub mod selected_mark;
 #[path = "../../../../../registry/dioxus/ui/separator.rs"]
 pub mod separator;
 #[path = "../../../../../registry/dioxus/ui/skeleton.rs"]
