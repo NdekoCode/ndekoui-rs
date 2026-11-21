@@ -10,6 +10,7 @@ mod brand_tile_demo;
 mod calendar_demo;
 mod chat_code_block_demo;
 mod chat_feedback_bar_demo;
+mod chat_markdown_demo;
 mod chat_motion_demo;
 mod chat_prompt_suggestion_demo;
 mod chat_response_stream_demo;
@@ -434,7 +435,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "chat-markdown",
                 width: PreviewWidth::Wide,
-                demo: not_ported,
+                demo: chat_markdown_demo::render,
             },
             KitUnit {
                 name: "chat-code-block",

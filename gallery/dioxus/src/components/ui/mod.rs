@@ -21,6 +21,8 @@ pub mod chat_code_block;
 pub mod chat_container;
 #[path = "../../../../../registry/dioxus/ui/chat_feedback_bar.rs"]
 pub mod chat_feedback_bar;
+#[path = "../../../../../registry/dioxus/ui/chat_markdown.rs"]
+pub mod chat_markdown;
 #[path = "../../../../../registry/dioxus/ui/chat_motion.rs"]
 pub mod chat_motion;
 #[path = "../../../../../registry/dioxus/ui/chat_prompt_suggestion.rs"]

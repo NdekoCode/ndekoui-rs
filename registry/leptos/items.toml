@@ -467,3 +467,6 @@ crates = ["ndekoui-leptos"]
 
 [chat-code-block]
 crates = ["ndekoui-leptos"]
+
+[chat-markdown]
+crates = ["ndekoui-leptos"]

@@ -466,3 +466,6 @@ crates = ["ndekoui-dioxus"]
 
 [chat-code-block]
 crates = ["ndekoui-dioxus"]
+
+[chat-markdown]
+crates = ["ndekoui-dioxus"]
