@@ -14,7 +14,7 @@
 //!
 //! // In each item's component:
 //! let node = NodeRef::<html::Button>::new();
-//! let item = use_composite_item(composite, node, disabled);
+//! let item = use_composite_item(composite, node, disabled, active);
 //! view! {
 //!     <button
 //!         node_ref=node
@@ -50,18 +50,24 @@ static NEXT_ITEM: AtomicU64 = AtomicU64::new(0);
 struct Entry {
     number: u64,
     element: HtmlElement,
-    disabled: Signal<bool>,
+    flags: ItemFlags,
 }
 
 impl Entry {
     /// What the rules of the composite read of the item, now.
     fn state(&self) -> ItemState {
-        let disabled = self.disabled.get_untracked();
-        ItemState {
-            disabled,
-            active: false,
-        }
+        let disabled = self.flags.disabled.get_untracked();
+        let active = self.flags.active.get_untracked();
+        ItemState { disabled, active }
     }
+}
+
+/// What an item tells its composite: whether it is disabled, and whether it
+/// is the group's chosen one.
+#[derive(Clone, Copy)]
+struct ItemFlags {
+    disabled: Signal<bool>,
+    active: Signal<bool>,
 }
 
 /// A group of items that share one tab stop: its items in page order, and
@@ -148,11 +154,11 @@ impl Composite {
     }
 
     /// Adds the item, or takes its new element, and keeps the page order.
-    fn join(self, number: u64, element: HtmlElement, disabled: Signal<bool>) {
+    fn join(self, number: u64, element: HtmlElement, flags: ItemFlags) {
         let entry = Entry {
             number,
             element,
-            disabled,
+            flags,
         };
         self.entries.update(|entries| {
             entries.retain(|held| held.number != number);
@@ -239,17 +245,21 @@ impl CompositeItem {
 
 /// Joins `composite` with the element `node` loads, once the page has it,
 /// and leaves it when the item goes away. A `disabled` item keeps no tab
-/// stop and the keys skip it.
+/// stop and the keys skip it. The `active` item, such as the selected tab or
+/// the checked radio, takes the tab stop first, as Base UI's
+/// `data-composite-item-active` item does.
 pub fn use_composite_item<E>(
     composite: Composite,
     node: NodeRef<E>,
     disabled: Signal<bool>,
+    active: Signal<bool>,
 ) -> CompositeItem
 where
     E: ElementType,
     E::Output: JsCast + Clone + 'static,
 {
     let number = next_item_number();
+    let flags = ItemFlags { disabled, active };
     // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let loaded = node.get();
@@ -257,7 +267,7 @@ where
             return;
         };
         let element: HtmlElement = loaded.unchecked_into();
-        composite.join(number, element, disabled);
+        composite.join(number, element, flags);
     });
     on_cleanup(move || {
         composite.leave(number);
