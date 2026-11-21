@@ -3,7 +3,7 @@
 //! with no pointer type, a `detail` of 0, and the modifier keys of the event
 //! that caused it, which `HTMLElement.click()` would drop.
 
-use web_sys::{EventTarget, KeyboardEvent, PointerEvent, PointerEventInit};
+use web_sys::{EventTarget, KeyboardEvent, MouseEvent, PointerEvent, PointerEventInit};
 
 const CLICK: &str = "click";
 const NO_POINTER: &str = "";
@@ -20,6 +20,16 @@ pub(crate) struct Modifiers {
 impl Modifiers {
     /// The modifier keys of a key event.
     pub(crate) fn of_key(event: &KeyboardEvent) -> Self {
+        Self {
+            shift: event.shift_key(),
+            ctrl: event.ctrl_key(),
+            alt: event.alt_key(),
+            meta: event.meta_key(),
+        }
+    }
+
+    /// The modifier keys of a mouse event.
+    pub(crate) fn of_mouse(event: &MouseEvent) -> Self {
         Self {
             shift: event.shift_key(),
             ctrl: event.ctrl_key(),
