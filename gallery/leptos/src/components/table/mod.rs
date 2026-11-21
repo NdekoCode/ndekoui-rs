@@ -1,0 +1,6 @@
+//! The components of the `table` category, read from the registry itself, so
+//! the gallery shows the very code that `cargo ndekoui add` copies into a
+//! project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/leptos/components/table/table_01.rs"]
+pub mod table_01;

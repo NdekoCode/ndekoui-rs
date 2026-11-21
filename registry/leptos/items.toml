@@ -494,3 +494,6 @@ crates = ["ndekoui-leptos"]
 
 [chat-image]
 crates = ["ndekoui-leptos"]
+
+[table-01]
+crates = ["ndekoui-leptos"]
