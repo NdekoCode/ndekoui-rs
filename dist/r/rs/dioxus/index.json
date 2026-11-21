@@ -994,7 +994,7 @@
           "path": "registry/dioxus/ui/streamed_text.rs",
           "type": "registry:ui",
           "target": "src/components/ui/streamed_text.rs",
-          "sha256": "a5bed889ea330d063d45b003b441d7bcb9b8addb7ec407c7b226daa8a0610b46"
+          "sha256": "4185bda6dcc5e0bb6b8f5429a501910f65cc74f1a4fd8754a9c2551ea4475293"
         }
       ],
       "categories": [

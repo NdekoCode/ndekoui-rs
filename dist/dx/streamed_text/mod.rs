@@ -6,7 +6,7 @@
 
 use dioxus::core::Task;
 use dioxus::prelude::*;
-use ndekoui_dioxus::time::wait_ms;
+use ndekoui_dioxus::time::Ticker;
 
 use crate::components::words::{leading_space_of, words_of};
 
@@ -21,8 +21,10 @@ const ARRIVING_WORD: &str =
 /// task is cancelled.
 async fn tick(mut count: Signal<usize>, total: usize, step_ms: u32, per_step: usize) {
     let delay_ms = u64::from(step_ms);
-    loop {
-        wait_ms(delay_ms).await;
+    // One steady interval, as the Leptos flavour's: waits chained one
+    // after the other would drift a little at each step.
+    let mut ticker = Ticker::every_ms(delay_ms);
+    while ticker.next().await {
         let next = *count.peek() + per_step;
         count.set(next.min(total));
     }
