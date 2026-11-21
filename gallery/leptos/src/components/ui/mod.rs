@@ -33,6 +33,8 @@ pub mod chat_response_stream;
 pub mod chat_scroll_button;
 #[path = "../../../../../registry/leptos/ui/chat_system_message.rs"]
 pub mod chat_system_message;
+#[path = "../../../../../registry/leptos/ui/chat_tool.rs"]
+pub mod chat_tool;
 #[path = "../../../../../registry/leptos/ui/chip.rs"]
 pub mod chip;
 #[path = "../../../../../registry/leptos/ui/company_mark.rs"]
