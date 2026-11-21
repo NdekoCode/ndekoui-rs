@@ -430,3 +430,6 @@ crates = ["ndekoui-dioxus"]
 
 [scroll-area]
 crates = ["ndekoui-dioxus"]
+
+[morph-button]
+crates = ["ndekoui-dioxus"]

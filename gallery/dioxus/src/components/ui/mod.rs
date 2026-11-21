@@ -35,6 +35,8 @@ pub mod kbd;
 pub mod mesh_tile;
 #[path = "../../../../../registry/dioxus/ui/scroll_area.rs"]
 pub mod scroll_area;
+#[path = "../../../../../registry/dioxus/ui/morph_button.rs"]
+pub mod morph_button;
 #[path = "../../../../../registry/dioxus/ui/separator.rs"]
 pub mod separator;
 #[path = "../../../../../registry/dioxus/ui/skeleton.rs"]

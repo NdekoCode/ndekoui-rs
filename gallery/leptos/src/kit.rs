@@ -20,6 +20,7 @@ mod kit_item;
 mod layout_demos;
 mod layout_live;
 mod mesh_tile_demo;
+mod morph_button_demo;
 pub mod page;
 mod scroll_area_demo;
 mod status_orb_demo;
@@ -519,7 +520,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "morph-button",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: morph_button_demo::render,
             },
             KitUnit {
                 name: "live-duration",
