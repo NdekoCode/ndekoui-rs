@@ -1,11 +1,19 @@
-//! How a control drawn as a `<span>` takes its name from a `<label>`, as
-//! Base UI's `useAriaLabelledBy` gives it. A label names only the native
-//! input it wraps or points at, so the part finds that label from its
-//! hidden input and points the span's `aria-labelledby` at it, giving the
-//! label an id when it has none.
+//! How a control takes its name and its description, as Base UI's
+//! `LabelableProvider` and `useAriaLabelledBy` give them.
+//!
+//! A field provides a `Labelable`: its label points at the control's id,
+//! and it keeps the ids of the field's label, descriptions and errors.
+//!
+//! A control drawn as a `<span>` takes its name from the `<label>` of its
+//! hidden input: a label names only the native input it wraps or points
+//! at, so the part finds that label and points the span's
+//! `aria-labelledby` at it, giving the label an id when it has none.
 
+use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use web_sys::{Element, HtmlInputElement};
+
+use crate::id::use_id;
 
 const LABEL_TAG: &str = "LABEL";
 const FOR: &str = "for";
@@ -82,4 +90,67 @@ fn id_of_label(label: &Element, input: &HtmlInputElement) -> String {
     let made = format!("{input_id}{LABEL_ID_SUFFIX}");
     label.set_id(&made);
     made
+}
+
+/// What a field tells its label, its control and its messages: Base UI's
+/// `LabelableContext`.
+#[derive(Clone, Copy)]
+pub(crate) struct Labelable {
+    /// The id the label points at, which the control takes.
+    control_id: RwSignal<String>,
+    /// The id of the field's label.
+    label_id: RwSignal<Option<String>>,
+    /// The ids of the field's descriptions and shown errors.
+    message_ids: RwSignal<Vec<String>>,
+}
+
+impl Labelable {
+    /// The context a field gives its parts through a `Provider`. Call it
+    /// once in the field's body.
+    pub(crate) fn new() -> Self {
+        let made_id = use_id();
+        let control_id = RwSignal::new(made_id);
+        Self {
+            control_id,
+            label_id: RwSignal::new(None),
+            message_ids: RwSignal::new(Vec::new()),
+        }
+    }
+
+    /// The context of the field around the caller, if any.
+    pub(crate) fn around() -> Option<Self> {
+        use_context::<Self>()
+    }
+
+    /// The control's id, which the label points at.
+    pub(crate) fn control_id(self) -> String {
+        self.control_id.get()
+    }
+
+    /// Makes `id` the field's label, until `forget_label` takes it back.
+    pub(crate) fn set_label(self, id: String) {
+        let _ = self.label_id.try_set(Some(id));
+    }
+
+    /// Forgets the label `id`, unless another label took its place.
+    pub(crate) fn forget_label(self, id: &str) {
+        let _ = self.label_id.try_update(|current| {
+            let is_current = current.as_deref() == Some(id);
+            if is_current {
+                *current = None;
+            }
+        });
+    }
+
+    /// Lists `id` among the messages that describe the control.
+    pub(crate) fn add_message(self, id: String) {
+        let _ = self.message_ids.try_update(|ids| ids.push(id));
+    }
+
+    /// Takes `id` out of the messages that describe the control.
+    pub(crate) fn remove_message(self, id: &str) {
+        let _ = self
+            .message_ids
+            .try_update(|ids| ids.retain(|known| known != id));
+    }
 }
