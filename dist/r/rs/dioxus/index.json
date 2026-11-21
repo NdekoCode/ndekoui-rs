@@ -320,6 +320,34 @@
       ]
     },
     {
+      "name": "brand-logos",
+      "type": "registry:lib",
+      "title": "Brand logos",
+      "description": "Marks of the tools the integration blocks show, from Simple Icons, drawn in their brand colour and readable in both themes.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/lib/brand_logos.rs",
+          "type": "registry:lib",
+          "target": "src/components/lib/brand_logos.rs",
+          "sha256": "4d601f860372cd039c5343c9d45454b8d1929365a69fcf0e37f0aef441f1ddf7"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
       "name": "motion-presets",
       "type": "registry:lib",
       "title": "Motion presets",
@@ -873,7 +901,37 @@
           "path": "registry/dioxus/ui/chat_response_stream.rs",
           "type": "registry:ui",
           "target": "src/components/ui/chat_response_stream.rs",
-          "sha256": "993d5a0fc3cf25ee224d6887838a70e9d72a7433111cc1347ef280f4200241e0"
+          "sha256": "a7a38faa38fd1048badb248eadb82eb1c7fdc2ca015672fd966c28df0e2e6a1d"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
+      "name": "chat-prompt-suggestion",
+      "type": "registry:ui",
+      "title": "Chat Prompt Suggestion",
+      "description": "A prompt to start from, as a pill or as a list row that marks the typed match.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chat_prompt_suggestion.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_prompt_suggestion.rs",
+          "sha256": "79d9e5947f349411283922212a6804839d8b442bbdf7df2b8ef7622ccaf2ccbd"
         }
       ],
       "categories": [

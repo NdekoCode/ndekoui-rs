@@ -320,6 +320,34 @@
       ]
     },
     {
+      "name": "brand-logos",
+      "type": "registry:lib",
+      "title": "Brand logos",
+      "description": "Marks of the tools the integration blocks show, from Simple Icons, drawn in their brand colour and readable in both themes.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/lib/brand_logos.rs",
+          "type": "registry:lib",
+          "target": "src/components/lib/brand_logos.rs",
+          "sha256": "078cd34370132592477ab9f8264dc23bd67e88cbdd13ac049c67de7ac87578fe"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
       "name": "motion-presets",
       "type": "registry:lib",
       "title": "Motion presets",
@@ -874,6 +902,36 @@
           "type": "registry:ui",
           "target": "src/components/ui/chat_response_stream.rs",
           "sha256": "e4af47df609d79c586af2ddcf7eab057f742a232fa686b58990f13fe2b193529"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
+      "name": "chat-prompt-suggestion",
+      "type": "registry:ui",
+      "title": "Chat Prompt Suggestion",
+      "description": "A prompt to start from, as a pill or as a list row that marks the typed match.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chat_prompt_suggestion.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_prompt_suggestion.rs",
+          "sha256": "b3fd074e4ea99e1d6f4ab4a00099f823aa4f4538ab86b085b8890f5a1d3febf4"
         }
       ],
       "categories": [

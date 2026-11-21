@@ -10,7 +10,7 @@ use ndekoui_dioxus::text_stream::{
     DEFAULT_SPEED, SourcedProgress, StreamProgress, chunk_size_of, delay_of, pieces_of,
     revealed_pieces_of, segments_of,
 };
-use ndekoui_dioxus::time::wait_ms;
+use ndekoui_dioxus::time::Ticker;
 
 pub use ndekoui_dioxus::text_stream::{StreamMode, StreamSegment};
 
@@ -195,8 +195,10 @@ async fn tick(
     piece_count: usize,
 ) {
     let delay = u64::from(delay_ms);
-    loop {
-        wait_ms(delay).await;
+    // One steady interval, as React's `setInterval`: waits chained one
+    // after the other would drift a little at each piece.
+    let mut ticker = Ticker::every_ms(delay);
+    while ticker.next().await {
         let is_done = advance(state, latest_source, piece_count);
         if is_done {
             break;
