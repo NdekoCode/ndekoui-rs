@@ -105,6 +105,7 @@ use crate::components::button::button_62::Button62;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::table::table_01::Table01;
 use crate::components::table::table_03::Table03;
+use crate::components::table::table_04::Table04;
 use crate::components::textarea::textarea_14::Textarea14;
 use crate::components::textarea::textarea_15::Textarea15;
 use crate::kit::PreviewWidth;
@@ -898,6 +899,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: table_03,
     },
     ComponentPage {
+        category: "table",
+        category_name: "Table",
+        name: "table-04",
+        title: "Striped table",
+        width: PreviewWidth::Full,
+        demo: table_04,
+    },
+    ComponentPage {
         category: "textarea",
         category_name: "Textarea",
         name: "textarea-14",
@@ -1500,6 +1509,12 @@ fn table_01() -> Element {
 fn table_03() -> Element {
     rsx! {
         Table03 {}
+    }
+}
+
+fn table_04() -> Element {
+    rsx! {
+        Table04 {}
     }
 }
 

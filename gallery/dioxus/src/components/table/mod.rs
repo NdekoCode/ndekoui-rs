@@ -6,3 +6,5 @@
 pub mod table_01;
 #[path = "../../../../../registry/dioxus/components/table/table_03.rs"]
 pub mod table_03;
+#[path = "../../../../../registry/dioxus/components/table/table_04.rs"]
+pub mod table_04;
