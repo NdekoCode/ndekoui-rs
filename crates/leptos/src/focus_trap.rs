@@ -46,6 +46,7 @@ const PORTAL_SELECTOR: &str = "[data-base-ui-portal]";
 const LIVE_REGION_SELECTOR: &str = "[aria-live]";
 const PRESENT: &str = "";
 const SCRIPT: &str = "SCRIPT";
+const BODY: &str = "BODY";
 const INPUT: &str = "INPUT";
 const RADIO: &str = "radio";
 const HIDDEN_INPUT: &str = "input[type=hidden]";
@@ -77,9 +78,15 @@ const BUTTON: &str = "button";
 /// The property only WebKit supports, as Base UI tells the engines apart.
 const WEBKIT_PROPERTY: &str = "-webkit-backdrop-filter";
 const NONE: &str = "none";
+/// How many elements focused before a popup opened the page remembers, as
+/// Base UI's `LIST_LIMIT`.
+const PREVIOUSLY_FOCUSED_LIMIT: usize = 20;
 
 thread_local! {
     static MARKS: RefCell<Marks> = RefCell::new(Marks::new());
+    /// The elements focused before popups opened, oldest first, as Base UI's
+    /// `previouslyFocusedElements`.
+    static PREVIOUSLY_FOCUSED: RefCell<Vec<Element>> = const { RefCell::new(Vec::new()) };
     /// The focus waiting for the next frame, which a newer one cancels.
     static QUEUED_FOCUS: RefCell<Option<AnimationFrameRequestHandle>> = const { RefCell::new(None) };
 }
@@ -143,17 +150,30 @@ pub struct FocusTrapOptions {
     pub popup: Signal<Option<Element>, LocalStorage>,
     /// The trigger that opened the popup, which takes the focus back.
     pub trigger: Signal<Option<Element>, LocalStorage>,
-    /// What the person opened the popup with.
+    /// What the person opened the popup with; `None` for a popup opened
+    /// from the code, which gives the focus back to the element focused
+    /// before it rather than to the trigger.
     pub opened_with: Signal<Option<InteractionType>>,
-    /// What the person closed the popup with.
+    /// What the person closed the popup with: the focus goes back with its
+    /// ring after a close from the keyboard.
     pub closed_with: Signal<Option<InteractionType>>,
     /// Where the focus goes as the popup opens.
     pub initial_focus: FocusOnOpen,
+    /// Whether the focus goes back once the popup has left the page, as
+    /// Base UI's `returnFocus`, read as it leaves.
+    pub return_focus: Signal<bool>,
+    /// Elements outside the popup that count as inside it, as Base UI's
+    /// `getInsideElements`.
+    pub inside_elements: Option<Callback<(), Vec<Element>>>,
+    /// Whether an element belongs to a popup opened from this one, as Base
+    /// UI's floating tree tells: the focus there counts as inside this
+    /// popup when it leaves the page.
+    pub is_inside_tree: Option<Callback<Element, bool>>,
 }
 
 impl FocusTrapOptions {
     /// Base UI's defaults: a popup out of the page, whose first tabbable
-    /// element takes the focus.
+    /// element takes the focus and which gives it back.
     pub fn new() -> Self {
         Self {
             open: Signal::stored(false),
@@ -163,6 +183,9 @@ impl FocusTrapOptions {
             opened_with: Signal::stored(None),
             closed_with: Signal::stored(None),
             initial_focus: FocusOnOpen::FirstTabbable,
+            return_focus: Signal::stored(true),
+            inside_elements: None,
+            is_inside_tree: None,
         }
     }
 }
@@ -173,13 +196,28 @@ impl Default for FocusTrapOptions {
     }
 }
 
+/// What a popup's focus manager remembers between events, as Base UI's
+/// refs.
+#[derive(Default)]
+struct TrapState {
+    /// The focus stays where it is once the popup leaves the page.
+    prevents_return: bool,
+}
+
 /// The focus trap of one popup, for its guards.
 #[derive(Clone, Copy)]
 pub struct FocusTrap {
     options: FocusTrapOptions,
+    state: StoredValue<TrapState, LocalStorage>,
 }
 
 impl FocusTrap {
+    /// Keeps the focus where it is once the popup has left the page, as
+    /// Base UI does after a hover leaving the trigger closes it.
+    pub fn skip_return_focus(&self) {
+        self.change(|state| state.prevents_return = true);
+    }
+
     /// The `on_focus` of the guard before the popup: the focus goes to the
     /// popup's last tabbable element.
     pub fn before_guard(&self) -> Callback<FocusEvent> {
@@ -214,6 +252,35 @@ impl FocusTrap {
         let tabbable = tabbable_elements(&popup);
         let first = tabbable.first().cloned();
         enqueue_focus(first, FocusQueue::plain());
+    }
+
+    /// The elements outside the popup that count as inside it.
+    fn inside_elements(&self) -> Vec<Element> {
+        let Some(inside_elements) = self.options.inside_elements else {
+            return Vec::new();
+        };
+        let elements = inside_elements.try_run(());
+        elements.unwrap_or_default()
+    }
+
+    fn is_inside_tree(&self, element: &Element) -> bool {
+        let Some(is_inside_tree) = self.options.is_inside_tree else {
+            return false;
+        };
+        let answer = is_inside_tree.try_run(element.clone());
+        answer.unwrap_or_default()
+    }
+
+    /// Changes what the focus manager remembers, unless it is gone.
+    fn change(&self, change: impl FnOnce(&mut TrapState)) {
+        let _ = self.state.try_update_value(change);
+    }
+
+    /// Reads what the focus manager remembers, or the default once it is
+    /// gone.
+    fn read<T: Default>(&self, read: impl FnOnce(&TrapState) -> T) -> T {
+        let value = self.state.try_with_value(read);
+        value.unwrap_or_default()
     }
 }
 
@@ -297,34 +364,13 @@ fn is_apple_platform(platform: &str, touch_points: i32) -> bool {
 
 /// Keeps the focus in the popup that `options` describe while it is open.
 pub fn use_focus_trap(options: FocusTrapOptions) -> FocusTrap {
-    let trap = FocusTrap { options };
+    let state = StoredValue::new_local(TrapState::default());
+    let trap = FocusTrap { options, state };
     hide_page(trap);
     hold_tab_without_tabbables(trap);
     tell_portal(trap);
     focus_on_open(trap);
-    let popup = options.popup;
-    let focused_before = StoredValue::new_local(None::<Element>);
-    let trapped_popup = StoredValue::new_local(None::<Element>);
-    let is_trapping = StoredValue::new(false);
-    Effect::new(move |_| {
-        let is_mounted = options.mounted.get();
-        let element = popup.get();
-        let was_trapping = is_trapping.get_value();
-        let traps = is_mounted && element.is_some();
-        if traps == was_trapping {
-            return;
-        }
-        is_trapping.set_value(traps);
-        if !traps {
-            let closed_with = options.closed_with.get_untracked();
-            let trapped = trapped_popup.get_value();
-            return_focus(options, focused_before, trapped, closed_with);
-            return;
-        }
-        let active = document().active_element();
-        focused_before.set_value(active);
-        trapped_popup.set_value(element);
-    });
+    follow_return(trap);
     trap
 }
 
@@ -454,6 +500,87 @@ fn hold_tab(popup: &Element, event: &Event) {
     event.stop_propagation();
 }
 
+impl FocusTrap {
+    /// Whether the focus is in the popup, in an element that counts as
+    /// inside it, or in a popup of its tree.
+    fn holds_focus(&self, popup: Option<&Element>, active: Option<&Element>) -> bool {
+        let in_popup = contains_element(popup, active);
+        if in_popup {
+            return true;
+        }
+        let Some(active) = active else {
+            return false;
+        };
+        let inside = self.inside_elements();
+        let is_inside = inside
+            .iter()
+            .any(|element| contains_element(Some(element), Some(active)));
+        if is_inside {
+            return true;
+        }
+        self.is_inside_tree(active)
+    }
+
+    /// Gives the focus back once the popup has left the page, as Base UI's
+    /// focus manager does as it unmounts: to the trigger, or to the element
+    /// focused before the popup opened, a microtask later. Focus that moved
+    /// out of the popup to an unrelated element stays there.
+    fn return_focus(&self, session: ReturnSession) {
+        let options = self.options;
+        let active = document().active_element();
+        let body = document().body();
+        let in_tree = self.holds_focus(session.popup.as_ref(), active.as_ref());
+        let returns = options.return_focus.try_get_untracked().unwrap_or(true);
+        let closed_with = options.closed_with.try_get_untracked().flatten();
+        let trigger = options.trigger.try_get_untracked().flatten();
+        let return_element =
+            return_element(trigger, session.focused_before, session.prefers_previous);
+        let prevents = self.read(|state| state.prevents_return);
+        self.change(|state| state.prevents_return = false);
+        if !returns {
+            return;
+        }
+        if prevents {
+            return;
+        }
+        queue_microtask(move || {
+            let Some(element) = return_element else {
+                return;
+            };
+            let Some(target) = first_tabbable_of(&element) else {
+                return;
+            };
+            let target_node: &web_sys::Node = target.as_ref();
+            let is_on_target = active
+                .as_ref()
+                .is_some_and(|active| target_node.is_same_node(Some(active.as_ref())));
+            let is_on_body = is_body(active.as_ref(), body.as_ref());
+            let is_elsewhere = !is_on_target && !is_on_body;
+            let moved_elsewhere = is_elsewhere && !in_tree;
+            if moved_elsewhere {
+                return;
+            }
+            let focus_options = FocusOptions::new();
+            focus_options.set_prevent_scroll(true);
+            let is_keyboard = closed_with == Some(InteractionType::Keyboard);
+            if is_keyboard {
+                let key = JsValue::from_str(FOCUS_VISIBLE);
+                let _ = Reflect::set(&focus_options, &key, &JsValue::TRUE);
+            }
+            let _ = target.focus_with_options(&focus_options);
+        });
+    }
+}
+
+/// Where the focus was as a popup came into the page.
+struct ReturnSession {
+    focused_before: Option<Element>,
+    popup: Option<Element>,
+    /// The popup opened from the code: the focus goes back to the element
+    /// focused before it rather than to the trigger.
+    prefers_previous: bool,
+}
+
 /// Moves the focus into the popup each time it opens while in the page, as
 /// Base UI's `initialFocus` effect does.
 fn focus_on_open(trap: FocusTrap) {
@@ -579,48 +706,47 @@ pub fn default_popup_focus(opened_with: Option<InteractionType>) -> InitialFocus
     }
 }
 
-/// Gives the focus back once the popup has left the page, as Base UI's
-/// `FloatingFocusManager` does on unmount: to the trigger, or to the element
-/// focused before it opened. Focus that moved out of the popup to another
-/// element stays there.
-fn return_focus(
-    options: FocusTrapOptions,
-    focused_before: StoredValue<Option<Element>, LocalStorage>,
-    popup: Option<Element>,
-    closed_with: Option<InteractionType>,
-) {
-    let trigger = options.trigger.get_untracked();
-    let before = focused_before.get_value();
-    let return_element = return_element(trigger, before);
-    let active = document().active_element();
-    let body = document().body();
-    let is_inside_popup = contains_element(popup.as_ref(), active.as_ref());
-    queue_microtask(move || {
-        let Some(element) = return_element else {
-            return;
-        };
-        let Some(target) = first_tabbable_of(&element) else {
-            return;
-        };
-        let target_node: &web_sys::Node = target.as_ref();
-        let is_on_target = active
-            .as_ref()
-            .is_some_and(|active| target_node.is_same_node(Some(active.as_ref())));
-        let is_on_body = is_body(active.as_ref(), body.as_ref());
-        let is_elsewhere = !is_on_target && !is_on_body;
-        let moved_elsewhere = is_elsewhere && !is_inside_popup;
-        if moved_elsewhere {
+/// Remembers where the focus was as the popup comes into the page, and
+/// gives it back once the popup has left, or once the focus manager goes
+/// away while the popup is in the page.
+fn follow_return(trap: FocusTrap) {
+    let options = trap.options;
+    let session = StoredValue::new_local(None::<ReturnSession>);
+    // Effects run after mount, and never on the server.
+    Effect::new(move |_| {
+        let is_mounted = options.mounted.get();
+        let element = options.popup.get();
+        let traps = is_mounted && element.is_some();
+        let was_trapping = session.with_value(Option::is_some);
+        if traps == was_trapping {
             return;
         }
-        let focus_options = FocusOptions::new();
-        focus_options.set_prevent_scroll(true);
-        let is_keyboard = closed_with == Some(InteractionType::Keyboard);
-        if is_keyboard {
-            let key = JsValue::from_str(FOCUS_VISIBLE);
-            let _ = Reflect::set(&focus_options, &key, &JsValue::TRUE);
+        if !traps {
+            end_session(trap, session);
+            return;
         }
-        let _ = target.focus_with_options(&focus_options);
+        let active = document().active_element();
+        remember_focused(active.clone());
+        let opened_with = options.opened_with.get_untracked();
+        let prefers_previous = opened_with.is_none();
+        let started = ReturnSession {
+            focused_before: active,
+            popup: element,
+            prefers_previous,
+        };
+        session.set_value(Some(started));
     });
+    on_cleanup(move || {
+        end_session(trap, session);
+    });
+}
+
+fn end_session(trap: FocusTrap, session: StoredValue<Option<ReturnSession>, LocalStorage>) {
+    let ended = session.try_update_value(Option::take).flatten();
+    let Some(ended) = ended else {
+        return;
+    };
+    trap.return_focus(ended);
 }
 
 fn contains_element(container: Option<&Element>, element: Option<&Element>) -> bool {
@@ -654,15 +780,23 @@ fn is_body(active: Option<&Element>, body: Option<&HtmlElement>) -> bool {
     body_node.is_same_node(Some(active.as_ref()))
 }
 
-/// The trigger when it is still in the page, or the element focused before
-/// the popup opened.
-fn return_element(trigger: Option<Element>, before: Option<Element>) -> Option<Element> {
+/// The trigger when it is still in the page, or else the element focused
+/// before the popup opened, the other way round for a popup opened from
+/// the code, or else the element focused last before a popup opened.
+fn return_element(
+    trigger: Option<Element>,
+    before: Option<Element>,
+    prefers_previous: bool,
+) -> Option<Element> {
     let connected_trigger = trigger.filter(is_in_page);
-    if connected_trigger.is_some() {
-        return connected_trigger;
-    }
     let previous = before.filter(is_in_page);
-    previous.filter(is_not_body)
+    let previous = previous.filter(is_not_body);
+    let chosen = if prefers_previous {
+        previous.or(connected_trigger)
+    } else {
+        connected_trigger.or(previous)
+    };
+    chosen.or_else(previously_focused)
 }
 
 fn is_in_page(element: &Element) -> bool {
@@ -670,7 +804,33 @@ fn is_in_page(element: &Element) -> bool {
 }
 
 fn is_not_body(element: &Element) -> bool {
-    element.tag_name() != "BODY"
+    element.tag_name() != BODY
+}
+
+/// Remembers an element focused before a popup opened, as Base UI's
+/// `addPreviouslyFocusedElement`, keeping the last ones still in the page.
+fn remember_focused(element: Option<Element>) {
+    PREVIOUSLY_FOCUSED.with_borrow_mut(|list| {
+        list.retain(is_in_page);
+        let Some(element) = element else {
+            return;
+        };
+        let is_body = element.tag_name() == BODY;
+        if is_body {
+            return;
+        }
+        list.push(element);
+        let overflow = list.len().saturating_sub(PREVIOUSLY_FOCUSED_LIMIT);
+        list.drain(..overflow);
+    });
+}
+
+/// The element focused last before a popup opened, still in the page.
+fn previously_focused() -> Option<Element> {
+    PREVIOUSLY_FOCUSED.with_borrow_mut(|list| {
+        list.retain(is_in_page);
+        list.last().cloned()
+    })
 }
 
 /// The element itself when the Tab key reaches it, or its first tabbable

@@ -367,6 +367,7 @@ fn follow_dialog(context: DialogContext) {
         opened_with: context.opened_with.into(),
         closed_with: context.closed_with.into(),
         initial_focus,
+        ..FocusTrapOptions::new()
     });
     provide_context(DialogTrap(trap));
     // The parent counts the dialogs open above it, as Base UI's
