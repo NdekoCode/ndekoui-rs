@@ -424,3 +424,6 @@ crates = ["ndekoui-dioxus"]
 # The agent run, whose model ships in ndekoui-dioxus.
 [agent-run]
 crates = ["ndekoui-dioxus"]
+
+[use-agent-run]
+crates = ["ndekoui-dioxus"]
