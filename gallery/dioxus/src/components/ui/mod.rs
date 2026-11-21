@@ -15,6 +15,8 @@ pub mod button;
 pub mod calendar;
 #[path = "../../../../../registry/dioxus/ui/card.rs"]
 pub mod card;
+#[path = "../../../../../registry/dioxus/ui/chat_code_block.rs"]
+pub mod chat_code_block;
 #[path = "../../../../../registry/dioxus/ui/chat_container.rs"]
 pub mod chat_container;
 #[path = "../../../../../registry/dioxus/ui/chat_feedback_bar.rs"]

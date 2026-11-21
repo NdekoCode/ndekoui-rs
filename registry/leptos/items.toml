@@ -464,3 +464,6 @@ crates = []
 
 [chat-feedback-bar]
 crates = ["ndekoui-leptos"]
+
+[chat-code-block]
+crates = ["ndekoui-leptos"]

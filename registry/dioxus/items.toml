@@ -463,3 +463,6 @@ crates = []
 
 [chat-feedback-bar]
 crates = ["ndekoui-dioxus"]
+
+[chat-code-block]
+crates = ["ndekoui-dioxus"]
