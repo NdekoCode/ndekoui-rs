@@ -1,0 +1,19 @@
+{
+  "name": "button_34",
+  "description": "Three joined outline toggles that can all be off.",
+  "componentDependencies": [
+    {
+      "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "toggle_group",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

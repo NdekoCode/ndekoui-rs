@@ -3363,6 +3363,29 @@
       ]
     },
     {
+      "name": "button-34",
+      "type": "registry:component",
+      "title": "Toggle group",
+      "description": "Three joined outline toggles that can all be off.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/toggle-group.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_34.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_34.rs",
+          "sha256": "545101d607ddf67155966d0e2608ba499059b9c9617b8e23f6ab5a450a7da0ec"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
       "name": "button-36",
       "type": "registry:component",
       "title": "Sign in with QR code",

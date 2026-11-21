@@ -1,0 +1,25 @@
+{
+  "name": "button-34",
+  "type": "registry:component",
+  "title": "Toggle group",
+  "description": "Three joined outline toggles that can all be off.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/toggle-group.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/button/button_34.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_34.rs",
+      "sha256": "545101d607ddf67155966d0e2608ba499059b9c9617b8e23f6ab5a450a7da0ec",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::toggle::ToggleVariant;\nuse crate::components::ui::toggle_group::{ToggleGroup, ToggleGroupItem};\n\nconst ITEM: &str = \"rounded-none first:rounded-s-md last:rounded-e-md focus-visible:z-10\";\n\n/// Three joined outline toggles that can all be off.\n#[component]\npub fn Button34() -> impl IntoView {\n    view! {\n        <ToggleGroup\n            variant=ToggleVariant::Outline\n            attr:aria-label=\"Text alignment\"\n            class=\"gap-0 -space-x-px\"\n        >\n            <ToggleGroupItem value=\"left\" class=ITEM>\"Left\"</ToggleGroupItem>\n            <ToggleGroupItem value=\"center\" class=ITEM>\"Center\"</ToggleGroupItem>\n            <ToggleGroupItem value=\"right\" class=ITEM>\"Right\"</ToggleGroupItem>\n        </ToggleGroup>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

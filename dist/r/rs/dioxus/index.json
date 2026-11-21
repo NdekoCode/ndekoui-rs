@@ -3375,6 +3375,29 @@
       ]
     },
     {
+      "name": "button-34",
+      "type": "registry:component",
+      "title": "Toggle group",
+      "description": "Three joined outline toggles that can all be off.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/toggle-group.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_34.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_34.rs",
+          "sha256": "7b3bf01b33a5a9a3b97b5ade19ecf61c3da25b8f365e17e98e17f28160a8a7ab"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
       "name": "button-36",
       "type": "registry:component",
       "title": "Sign in with QR code",
