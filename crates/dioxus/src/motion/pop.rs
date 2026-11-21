@@ -3,8 +3,11 @@
 //! script measures each row that starts leaving and pins it with a rule in
 //! a `style` element, as motion does, since the render owns the row's
 //! inline style. Dioxus web runs the script at once and writes the render
-//! to the page after it, so the script reads the row where it stood. In the
-//! next animation frame, the script moves the pin back by as much as
+//! to the page after it, so the script reads the row where it stood. The
+//! pin waits for the end of the render, so two lists that pop in the same
+//! render, side by side, both measure before either row leaves the flow,
+//! as motion measures every popping child before it changes the page. In
+//! the next animation frame, the script moves the pin back by as much as
 //! popping moved the row.
 
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -16,8 +19,10 @@ const MARK_SLOT: &str = "__MARK__";
 
 /// Pins the row marked `__MARK__` where it stands, out of the flow, with
 /// motion's default anchors: its left side, or its right one in a
-/// right-to-left page, and its top. A row that is not an HTML element, or
-/// has no size, as an inline one, stays in the flow.
+/// right-to-left page, and its top. It measures the row at once and pins it
+/// once the running render is done, unless the row came back meanwhile. A
+/// row that is not an HTML element, or has no size, as an inline one, stays
+/// in the flow.
 const POP_OUT: &str = r#"
 const mark = "__MARK__";
 const element = document.querySelector(`[data-ndekoui-pop="${mark}"]`);
@@ -105,24 +110,30 @@ if (!sheet) {
   sheet.setAttribute("data-ndekoui-pop-for", mark);
   document.head.appendChild(sheet);
 }
-sheet.textContent = ruleOf();
-requestAnimationFrame(() => {
-  const isStillThere = sheet.isConnected && element.isConnected;
-  if (!isStillThere) {
+const pin = () => {
+  if (!sheet.isConnected) {
     return;
   }
-  const [movedX, movedY] = pointOf();
-  const dx = x - movedX;
-  const dy = y - movedY;
-  const hasStayed = !dx && !dy;
-  if (hasStayed) {
-    return;
-  }
-  box.left += dx;
-  box.right -= dx;
-  box.top += dy;
   sheet.textContent = ruleOf();
-});
+  requestAnimationFrame(() => {
+    const isStillThere = sheet.isConnected && element.isConnected;
+    if (!isStillThere) {
+      return;
+    }
+    const [movedX, movedY] = pointOf();
+    const dx = x - movedX;
+    const dy = y - movedY;
+    const hasStayed = !dx && !dy;
+    if (hasStayed) {
+      return;
+    }
+    box.left += dx;
+    box.right -= dx;
+    box.top += dy;
+    sheet.textContent = ruleOf();
+  });
+};
+queueMicrotask(pin);
 "#;
 
 /// Puts the row marked `__MARK__` back in the flow.
