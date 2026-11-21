@@ -731,3 +731,6 @@ crates = []
 
 [input-19]
 crates = ["ndekoui-leptos"]
+
+[input-22]
+crates = []
