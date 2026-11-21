@@ -360,3 +360,6 @@ crates = ["ndekoui-dioxus"]
 
 [brand-logos]
 crates = ["ndekoui-dioxus"]
+
+[chat-prompt-suggestion]
+crates = ["ndekoui-dioxus"]

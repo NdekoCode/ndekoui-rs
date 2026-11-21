@@ -361,3 +361,6 @@ crates = ["ndekoui-leptos"]
 
 [brand-logos]
 crates = ["ndekoui-leptos"]
+
+[chat-prompt-suggestion]
+crates = ["ndekoui-leptos"]

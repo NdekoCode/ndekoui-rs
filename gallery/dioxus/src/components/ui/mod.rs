@@ -13,6 +13,8 @@ pub mod button;
 pub mod card;
 #[path = "../../../../../registry/dioxus/ui/chat_motion.rs"]
 pub mod chat_motion;
+#[path = "../../../../../registry/dioxus/ui/chat_prompt_suggestion.rs"]
+pub mod chat_prompt_suggestion;
 #[path = "../../../../../registry/dioxus/ui/chat_response_stream.rs"]
 pub mod chat_response_stream;
 #[path = "../../../../../registry/dioxus/ui/chip.rs"]
