@@ -120,7 +120,8 @@ pub fn Toggle(
         disabled: disabled_state,
     });
     let composite = group.map(ToggleGroupContext::composite);
-    let item = use_composite_item(composite, is_disabled);
+    // Only a tab or a radio takes Base UI's first tab stop, never a toggle.
+    let item = use_composite_item(composite, is_disabled, false);
 
     let state = ButtonState {
         disabled: is_disabled,
