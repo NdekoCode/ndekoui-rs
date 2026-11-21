@@ -74,10 +74,17 @@ const DISABLED_FIELDSET: &str = "fieldset[disabled]";
 const FIRST_LEGEND: &str = "legend:first-of-type";
 const VISIBILITY: &str = "visibility";
 const HIDDEN: &str = "hidden";
+/// The visibilities that hide an element, as Base UI's `isHiddenByStyles`.
+const HIDDEN_VISIBILITIES: [&str; 2] = ["hidden", "collapse"];
+const DISPLAY: &str = "display";
+/// The displays that draw no box of their own.
+const NO_BOX_DISPLAYS: [&str; 2] = ["none", "contents"];
+const CHECK_VISIBILITY: &str = "checkVisibility";
 const DISABLED: &str = "disabled";
 const FOCUS_VISIBLE: &str = "focusVisible";
 const TAB_INDEX_ATTRIBUTE: &str = "tabindex";
 const KEYDOWN: &str = "keydown";
+const FOCUS_IN: &str = "focusin";
 const FOCUS_OUT: &str = "focusout";
 const POINTER_DOWN: &str = "pointerdown";
 const POINTER_UP: &str = "pointerup";
@@ -160,6 +167,20 @@ pub enum InitialFocusTarget {
     Unchanged,
 }
 
+/// Where the focus goes when the focused element of a popup leaves the
+/// page, as Base UI's `restoreFocus`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum RestoreFocus {
+    /// Nowhere: the focus falls to the page's body, Base UI's `false`.
+    #[default]
+    Off,
+    /// The popup's element takes it, Base UI's `"popup"`.
+    Popup,
+    /// The popup's tabbable element focused last takes it, or else its last
+    /// tabbable element, or the popup, Base UI's `true`.
+    Tabbable,
+}
+
 /// What a popup's focus manager follows, as Base UI's
 /// `FloatingFocusManager` takes it.
 #[derive(Clone, Copy)]
@@ -191,6 +212,8 @@ pub struct FocusTrapOptions {
     /// Whether the focus goes back once the popup has left the page, as
     /// Base UI's `returnFocus`, read as it leaves.
     pub return_focus: Signal<bool>,
+    /// Where the focus goes when the focused element leaves the page.
+    pub restore_focus: RestoreFocus,
     /// Whether a non-modal popup closes when the focus leaves it, as Base
     /// UI's `closeOnFocusOut`.
     pub close_on_focus_out: bool,
@@ -230,6 +253,7 @@ impl FocusTrapOptions {
             modal: true,
             initial_focus: FocusOnOpen::FirstTabbable,
             return_focus: Signal::stored(true),
+            restore_focus: RestoreFocus::Off,
             close_on_focus_out: true,
             on_focus_out: None,
             previous_focusable: Signal::stored_local(None),
@@ -259,6 +283,8 @@ struct TrapState {
     /// The focus left the popup in its portal for an element that leaves
     /// it open.
     inside_tree: bool,
+    /// The popup's tabbable element focused last.
+    last_tabbable: Option<Element>,
     /// Ends the press under way after a task.
     pointer_timer: Option<TimeoutHandle>,
     /// Ends `inside_tree` after a task.
@@ -778,7 +804,8 @@ fn track_presses(trap: FocusTrap) {
 }
 
 /// Closes a non-modal popup when the focus leaves it for an unrelated
-/// element, as Base UI's focus manager does with `closeOnFocusOut`.
+/// element, and puts the focus back in a popup whose focused element left
+/// the page, as Base UI's focus manager does with `closeOnFocusOut`.
 fn follow_focus_out(trap: FocusTrap) {
     let options = trap.options;
     let listeners = StoredValue::new_local(Vec::<Listener>::new());
@@ -795,7 +822,7 @@ fn follow_focus_out(trap: FocusTrap) {
         let mut attached = Vec::new();
         if let Some(trigger) = trigger {
             let left = Listener::new(&trigger, FOCUS_OUT, BUBBLE, move |event| {
-                trap.focus_left(&event);
+                trap.focus_left(&event, true);
             });
             let pressed = Listener::new(&trigger, POINTER_DOWN, BUBBLE, move |_| {
                 trap.press_started();
@@ -804,9 +831,13 @@ fn follow_focus_out(trap: FocusTrap) {
             attached.push(pressed);
         }
         if let Some(popup) = element {
-            let left = Listener::new(&popup, FOCUS_OUT, BUBBLE, move |event| {
-                trap.focus_left(&event);
+            let entered = Listener::new(&popup, FOCUS_IN, BUBBLE, move |event| {
+                trap.focus_entered(&event);
             });
+            let left = Listener::new(&popup, FOCUS_OUT, BUBBLE, move |event| {
+                trap.focus_left(&event, false);
+            });
+            attached.push(entered);
             attached.push(left);
             let is_in_portal = portal_link_of(&popup).is_some();
             if is_in_portal {
@@ -870,6 +901,20 @@ impl FocusTrap {
             .any(|element| contains_element(Some(element), Some(target)))
     }
 
+    fn focus_entered(&self, event: &Event) {
+        let target = event.target();
+        let target = target.and_then(|target| target.dyn_into::<HtmlElement>().ok());
+        let Some(target) = target else {
+            return;
+        };
+        let is_tabbable = is_tabbable(&target);
+        if !is_tabbable {
+            return;
+        }
+        let element: Element = target.into();
+        self.change(|state| state.last_tabbable = Some(element));
+    }
+
     /// Marks a focus change out of the popup in its portal, unless a press
     /// outside caused it, as Base UI's `markInsideReactTree`: the portal's
     /// guards close the popup when the Tab key leaves it.
@@ -898,7 +943,7 @@ impl FocusTrap {
 
     /// The focus left the trigger or the popup, as Base UI's
     /// `handleFocusOutside` reads it a microtask later.
-    fn focus_left(&self, event: &Event) {
+    fn focus_left(&self, event: &Event, from_trigger: bool) {
         let Some(event) = event.dyn_ref::<FocusEvent>() else {
             return;
         };
@@ -915,12 +960,24 @@ impl FocusTrap {
         let trap = *self;
         let event = event.clone();
         queue_microtask(move || {
-            trap.after_focus_left(&event, related);
+            trap.after_focus_left(&event, related, target, from_trigger);
         });
     }
 
-    fn after_focus_left(&self, event: &FocusEvent, related: Option<Element>) {
+    fn after_focus_left(
+        &self,
+        event: &FocusEvent,
+        related: Option<Element>,
+        target: Option<Element>,
+        from_trigger: bool,
+    ) {
         let is_related = self.is_related(related.as_ref());
+        if !from_trigger {
+            let stops = self.restore_focus(target.as_ref());
+            if stops {
+                return;
+            }
+        }
         let was_inside_tree = self.read(|state| state.inside_tree);
         if was_inside_tree {
             self.change(|state| state.inside_tree = false);
@@ -1012,6 +1069,48 @@ impl FocusTrap {
         let next = self.options.next_focusable.get_untracked();
         guards.extend(next);
         contains_same(&guards, related)
+    }
+
+    /// Puts the focus back in the popup when the focused element left the
+    /// page, as Base UI's `restoreFocus`. Answers whether the focus manager
+    /// stops there, as it does once the popup itself has the focus.
+    fn restore_focus(&self, target: Option<&Element>) -> bool {
+        let restore = self.options.restore_focus;
+        if restore == RestoreFocus::Off {
+            return false;
+        }
+        let is_visible = is_element_visible(target);
+        if is_visible {
+            return false;
+        }
+        let active = document().active_element();
+        let body = document().body();
+        let is_on_body = is_body(active.as_ref(), body.as_ref());
+        if !is_on_body {
+            return false;
+        }
+        let Some(popup) = self.options.popup.get_untracked() else {
+            return false;
+        };
+        let popup_element = popup.dyn_ref::<HtmlElement>().cloned();
+        if let Some(popup_element) = popup_element.clone() {
+            let _ = popup_element.focus();
+            if restore == RestoreFocus::Popup {
+                // A press may remove the focused element as the browser
+                // moves the focus to it: focusing again a frame later wins.
+                request_animation_frame(move || {
+                    let _ = popup_element.focus();
+                });
+                return true;
+            }
+        }
+        let tabbable = tabbable_elements(&popup);
+        let last_focused = self.read(|state| state.last_tabbable.clone());
+        let still_tabbable = last_focused.and_then(|element| same_in(&tabbable, &element));
+        let last = tabbable.last().cloned();
+        let target = still_tabbable.or(last).or(popup_element);
+        focus_element(target);
+        false
     }
 
     /// Whether the focus is in the popup, in an element that counts as
@@ -1282,6 +1381,15 @@ fn is_same_element(first: Option<&Element>, second: Option<&Element>) -> bool {
     first.is_same_node(Some(second.as_ref()))
 }
 
+/// The element of `elements` that is `element`.
+fn same_in(elements: &[HtmlElement], element: &Element) -> Option<HtmlElement> {
+    let node: &web_sys::Node = element.as_ref();
+    let found = elements
+        .iter()
+        .find(|candidate| node.is_same_node(Some(candidate.as_ref())));
+    found.cloned()
+}
+
 fn related_element(event: &FocusEvent) -> Option<Element> {
     let related = event.related_target()?;
     related.dyn_into::<Element>().ok()
@@ -1296,6 +1404,36 @@ fn is_body(active: Option<&Element>, body: Option<&HtmlElement>) -> bool {
     };
     let body_node: &web_sys::Node = body.as_ref();
     body_node.is_same_node(Some(active.as_ref()))
+}
+
+/// Whether the element is in the page and shown, as Base UI's
+/// `isElementVisible` reads it.
+fn is_element_visible(element: Option<&Element>) -> bool {
+    let Some(element) = element else {
+        return false;
+    };
+    let is_connected = element.is_connected();
+    if !is_connected {
+        return false;
+    }
+    let style = window().get_computed_style(element).ok().flatten();
+    let Some(style) = style else {
+        return false;
+    };
+    let visibility = style.get_property_value(VISIBILITY).unwrap_or_default();
+    let is_hidden = HIDDEN_VISIBILITIES.contains(&visibility.as_str());
+    if is_hidden {
+        return false;
+    }
+    let key = JsValue::from_str(CHECK_VISIBILITY);
+    let check = Reflect::get(element, &key).ok();
+    let check = check.and_then(|check| check.dyn_into::<js_sys::Function>().ok());
+    if let Some(check) = check {
+        let answer = check.call0(element).ok();
+        return answer.is_some_and(|answer| answer.is_truthy());
+    }
+    let display = style.get_property_value(DISPLAY).unwrap_or_default();
+    !NO_BOX_DISPLAYS.contains(&display.as_str())
 }
 
 /// Whether the element is a text field with the `combobox` role, as Base
