@@ -163,6 +163,7 @@ use crate::components::stepper::stepper_17::Stepper17;
 use crate::components::switch::switch_01::Switch01;
 use crate::components::switch::switch_02::Switch02;
 use crate::components::switch::switch_03::Switch03;
+use crate::components::switch::switch_04::Switch04;
 use crate::components::table::table_01::Table01;
 use crate::components::table::table_02::Table02;
 use crate::components::table::table_03::Table03;
@@ -1462,6 +1463,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: switch_03,
     },
     ComponentPage {
+        category: "switch",
+        category_name: "Switch",
+        name: "switch-04",
+        title: "Disabled switch",
+        width: PreviewWidth::Compact,
+        demo: switch_04,
+    },
+    ComponentPage {
         category: "table",
         category_name: "Table",
         name: "table-01",
@@ -2437,6 +2446,10 @@ fn switch_02() -> AnyView {
 
 fn switch_03() -> AnyView {
     view! { <Switch03 /> }.into_any()
+}
+
+fn switch_04() -> AnyView {
+    view! { <Switch04 /> }.into_any()
 }
 
 fn table_01() -> AnyView {
