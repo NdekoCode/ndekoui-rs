@@ -883,3 +883,6 @@ crates = ["ndekoui-dioxus"]
 
 [tooltip]
 crates = ["ndekoui-dioxus"]
+
+[hover-card]
+crates = ["ndekoui-dioxus"]

@@ -29,6 +29,7 @@ mod data_display_demos;
 mod feedback_demos;
 mod field_demo;
 mod forms_demos;
+mod hover_card_demo;
 mod kit_group;
 mod kit_item;
 mod label_demo;
@@ -249,7 +250,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "hover-card",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: hover_card_demo::render,
             },
             KitUnit {
                 name: "dialog",

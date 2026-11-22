@@ -55,6 +55,8 @@ pub mod company_mark;
 pub mod copy_button;
 #[path = "../../../../../registry/leptos/ui/field.rs"]
 pub mod field;
+#[path = "../../../../../registry/leptos/ui/hover_card.rs"]
+pub mod hover_card;
 #[path = "../../../../../registry/leptos/ui/input.rs"]
 pub mod input;
 #[path = "../../../../../registry/leptos/ui/kbd.rs"]

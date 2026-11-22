@@ -55,6 +55,8 @@ pub mod company_mark;
 pub mod copy_button;
 #[path = "../../../../../registry/dioxus/ui/field.rs"]
 pub mod field;
+#[path = "../../../../../registry/dioxus/ui/hover_card.rs"]
+pub mod hover_card;
 #[path = "../../../../../registry/dioxus/ui/input.rs"]
 pub mod input;
 #[path = "../../../../../registry/dioxus/ui/kbd.rs"]
