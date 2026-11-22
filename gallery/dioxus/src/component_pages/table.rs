@@ -160,6 +160,7 @@ use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
 use crate::components::select::select_03::Select03;
+use crate::components::select::select_04::Select04;
 use crate::components::select::select_05::Select05;
 use crate::components::select::select_06::Select06;
 use crate::components::select::select_07::Select07;
@@ -1464,6 +1465,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Native select with icon",
         width: PreviewWidth::Compact,
         demo: select_03,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-04",
+        title: "Native select with hint",
+        width: PreviewWidth::Compact,
+        demo: select_04,
     },
     ComponentPage {
         category: "select",
@@ -2982,6 +2991,12 @@ fn select_02() -> Element {
 fn select_03() -> Element {
     rsx! {
         Select03 {}
+    }
+}
+
+fn select_04() -> Element {
+    rsx! {
+        Select04 {}
     }
 }
 
