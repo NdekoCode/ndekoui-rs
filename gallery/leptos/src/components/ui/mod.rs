@@ -3,6 +3,8 @@
 
 #[path = "../../../../../registry/leptos/ui/accordion.rs"]
 pub mod accordion;
+#[path = "../../../../../registry/leptos/ui/alert_dialog.rs"]
+pub mod alert_dialog;
 #[path = "../../../../../registry/leptos/ui/animated_size.rs"]
 pub mod animated_size;
 #[path = "../../../../../registry/leptos/ui/avatar.rs"]

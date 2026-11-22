@@ -14,6 +14,7 @@ pub mod collapsible;
 pub mod composite;
 pub mod date;
 pub mod day_picker;
+pub mod dialog;
 pub mod dismiss;
 pub mod field;
 pub mod focus_trap;

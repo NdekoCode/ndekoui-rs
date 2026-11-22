@@ -6,6 +6,7 @@
 
 mod accordion_demo;
 mod actions_demos;
+mod alert_dialog_demo;
 mod avatar_demo;
 mod brand_tile_demo;
 mod breadcrumb_demo;
@@ -257,7 +258,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "alert-dialog",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: alert_dialog_demo::render,
             },
             KitUnit {
                 name: "sheet",
