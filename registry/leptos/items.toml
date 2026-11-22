@@ -1065,3 +1065,6 @@ crates = ["ndekoui-leptos"]
 # The speech envelope, whose math ships in ndekoui-leptos.
 [speech-envelope]
 crates = ["ndekoui-leptos"]
+
+[call-status]
+crates = ["ndekoui-leptos"]
