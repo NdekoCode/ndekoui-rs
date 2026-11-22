@@ -52,6 +52,10 @@ pub fn Button(
     /// `tabindex`, in place of the one Base UI gives.
     #[prop(into, optional)]
     tabindex: MaybeProp<i32>,
+    /// `aria-disabled`, in place of the one Base UI gives, as an
+    /// `aria-disabled` on a render prop's element wins in React.
+    #[prop(into, optional)]
+    aria_disabled: MaybeProp<bool>,
     /// The classes of the element.
     #[prop(into, optional)]
     class: MaybeProp<String>,
@@ -101,7 +105,9 @@ pub fn Button(
     };
     let disabled_value = move || attributes.get().disabled;
     let aria_disabled_value = move || {
-        let value = attributes.get().aria_disabled;
+        let base = attributes.get().aria_disabled;
+        let caller = aria_disabled.get();
+        let value = caller.or(base);
         value.map(bool_text)
     };
     let data_disabled_value = move || {
