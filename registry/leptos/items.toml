@@ -1049,3 +1049,6 @@ crates = ["ndekoui-leptos"]
 
 [live-region]
 crates = []
+
+[dropdown-menu]
+crates = ["ndekoui-leptos"]

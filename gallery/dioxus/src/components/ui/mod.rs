@@ -55,6 +55,8 @@ pub mod company_mark;
 pub mod copy_button;
 #[path = "../../../../../registry/dioxus/ui/dialog.rs"]
 pub mod dialog;
+#[path = "../../../../../registry/dioxus/ui/dropdown_menu.rs"]
+pub mod dropdown_menu;
 #[path = "../../../../../registry/dioxus/ui/field.rs"]
 pub mod field;
 #[path = "../../../../../registry/dioxus/ui/hover_card.rs"]

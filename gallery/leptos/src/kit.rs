@@ -27,6 +27,7 @@ mod company_mark_demo;
 mod copy_button_demo;
 mod data_display_demos;
 mod dialog_demo;
+mod dropdown_menu_demo;
 mod feedback_demos;
 mod field_demo;
 mod forms_demos;
@@ -126,7 +127,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "dropdown-menu",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: dropdown_menu_demo::render,
             },
         ],
     },
