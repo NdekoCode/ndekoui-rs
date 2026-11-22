@@ -44,6 +44,8 @@
     "toggle",
     "toggle_group",
     "scroll_area",
+    "breadcrumb",
+    "select_native",
     "table",
     "stepper",
     "tree",

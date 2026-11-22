@@ -1133,6 +1133,65 @@
       ]
     },
     {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "Where the page sits, as links.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/breadcrumb.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/breadcrumb.rs",
+          "sha256": "3f37caf4ad5845a8b8452ed7bfe0875efece80689a8b2002d0194947561a41ff"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "select-native",
+      "type": "registry:ui",
+      "title": "Native Select",
+      "description": "The browser select on the control recipe.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/select_native.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/select_native.rs",
+          "sha256": "5927454c66275335457746c7f9e906c7808bacce7da3164becad417cb23c51dd"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "table",
       "type": "registry:ui",
       "title": "Table",

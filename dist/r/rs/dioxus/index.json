@@ -1133,6 +1133,65 @@
       ]
     },
     {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "Where the page sits, as links.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/breadcrumb.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/breadcrumb.rs",
+          "sha256": "c6ce0f12e419774cb6b9a3791fe7b20e545778fc20fbb2311bca2da59ddbdbc5"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "select-native",
+      "type": "registry:ui",
+      "title": "Native Select",
+      "description": "The browser select on the control recipe.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/select_native.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/select_native.rs",
+          "sha256": "0fbd6514523026d495b6231c4682de5f654df06930bf8c4004e893034c70560e"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "table",
       "type": "registry:ui",
       "title": "Table",

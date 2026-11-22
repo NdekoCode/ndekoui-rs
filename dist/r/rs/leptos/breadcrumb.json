@@ -1,0 +1,31 @@
+{
+  "name": "breadcrumb",
+  "type": "registry:ui",
+  "title": "Breadcrumb",
+  "description": "Where the page sits, as links.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/ui/breadcrumb.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/breadcrumb.rs",
+      "sha256": "3f37caf4ad5845a8b8452ed7bfe0875efece80689a8b2002d0194947561a41ff",
+      "content": "#![allow(dead_code, reason = \"a project uses only some of the parts\")]\n\nuse leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::{ChevronRightIcon, EllipsisIcon};\n\nconst DEFAULT_LABEL: &str = \"Breadcrumb\";\n\nconst LIST: &str =\n    \"text-muted-foreground flex flex-wrap items-center gap-1.5 text-[13px] break-words\";\n\nconst ITEM: &str = \"inline-flex items-center gap-1.5\";\n\nconst LINK: &str = \"rounded-sm outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50\";\n\nconst PAGE: &str = \"text-foreground font-medium\";\n\nconst SEPARATOR: &str = \"text-muted-foreground/70 [&>svg]:size-3.5\";\n\nconst ELLIPSIS: &str = \"flex size-5 items-center justify-center\";\n\n/// The classes of a part: its own, then the caller's.\nfn classes_of(\n    own: &'static str,\n    class: MaybeProp<String>,\n) -> impl Fn() -> String + Clone + Send + Sync + 'static {\n    move || {\n        let caller_class = class.get();\n        let caller_classes = caller_class.unwrap_or_default();\n        cn(&[own, &caller_classes])\n    }\n}\n\n/// The trail of pages above the current one, as a `nav` landmark named\n/// \"Breadcrumb\" unless `aria_label` names it otherwise. Each part takes its\n/// other attributes through `attr:`.\n#[component]\npub fn Breadcrumb(\n    #[prop(into, optional)] aria_label: MaybeProp<String>,\n    children: Children,\n) -> impl IntoView {\n    let label = move || {\n        let chosen_label = aria_label.get();\n        chosen_label.unwrap_or_else(|| DEFAULT_LABEL.to_string())\n    };\n    view! {\n        <nav aria-label=label data-slot=\"breadcrumb\">\n            {children()}\n        </nav>\n    }\n}\n\n/// The ordered list that holds the crumbs and their separators.\n#[component]\npub fn BreadcrumbList(\n    #[prop(into, optional)] class: MaybeProp<String>,\n    children: Children,\n) -> impl IntoView {\n    let classes = classes_of(LIST, class);\n    view! {\n        <ol data-slot=\"breadcrumb-list\" class=classes>\n            {children()}\n        </ol>\n    }\n}\n\n/// One crumb: a link, the current page or the ellipsis.\n#[component]\npub fn BreadcrumbItem(\n    #[prop(into, optional)] class: MaybeProp<String>,\n    children: Children,\n) -> impl IntoView {\n    let classes = classes_of(ITEM, class);\n    view! {\n        <li data-slot=\"breadcrumb-item\" class=classes>\n            {children()}\n        </li>\n    }\n}\n\n/// A link to a page above the current one.\n#[component]\npub fn BreadcrumbLink(\n    #[prop(into, optional)] href: MaybeProp<String>,\n    #[prop(into, optional)] class: MaybeProp<String>,\n    children: Children,\n) -> impl IntoView {\n    let classes = classes_of(LINK, class);\n    view! {\n        <a data-slot=\"breadcrumb-link\" class=classes href=move || href.get()>\n            {children()}\n        </a>\n    }\n}\n\n/// The current page, the last crumb, read as `aria-current=\"page\"`.\n#[component]\npub fn BreadcrumbPage(\n    #[prop(into, optional)] class: MaybeProp<String>,\n    children: Children,\n) -> impl IntoView {\n    let classes = classes_of(PAGE, class);\n    view! {\n        <span data-slot=\"breadcrumb-page\" aria-current=\"page\" class=classes>\n            {children()}\n        </span>\n    }\n}\n\n/// The mark between two crumbs, a chevron unless children replace it.\n/// Hidden from assistive technology.\n#[component]\npub fn BreadcrumbSeparator(\n    #[prop(into, optional)] class: MaybeProp<String>,\n    #[prop(optional)] children: Option<Children>,\n) -> impl IntoView {\n    let classes = classes_of(SEPARATOR, class);\n    let mark = match children {\n        Some(children) => children(),\n        None => view! { <ChevronRightIcon /> }.into_any(),\n    };\n    view! {\n        <li data-slot=\"breadcrumb-separator\" role=\"presentation\" aria-hidden=\"true\" class=classes>\n            {mark}\n        </li>\n    }\n}\n\n/// Stands for the levels a long trail leaves out. Hidden from assistive\n/// technology.\n#[component]\npub fn BreadcrumbEllipsis(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {\n    let classes = classes_of(ELLIPSIS, class);\n    view! {\n        <span data-slot=\"breadcrumb-ellipsis\" role=\"presentation\" aria-hidden=\"true\" class=classes>\n            <EllipsisIcon class=\"size-4\" />\n        </span>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}
