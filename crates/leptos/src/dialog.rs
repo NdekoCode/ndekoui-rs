@@ -816,8 +816,8 @@ pub fn DialogClose(
     }
 }
 
-/// How the person closed the dialog, from the event that closed it.
-fn closing_interaction(event: Option<&Event>) -> Option<InteractionType> {
+/// How the person closed a popup, from the event that closed it.
+pub(crate) fn closing_interaction(event: Option<&Event>) -> Option<InteractionType> {
     let event = event?;
     let pointer_type = pointer_type_of(event);
     let close_event = close_event_of(event, &pointer_type);
