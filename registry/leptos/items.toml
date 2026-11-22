@@ -1095,3 +1095,60 @@ crates = ["ndekoui-leptos"]
 
 [level-bars]
 crates = ["ndekoui-leptos"]
+
+[dropdown-01]
+crates = ["ndekoui-leptos"]
+
+[dropdown-02]
+crates = ["ndekoui-leptos"]
+
+[dropdown-03]
+crates = ["ndekoui-leptos"]
+
+[dropdown-04]
+crates = ["ndekoui-leptos"]
+
+[dropdown-05]
+crates = ["ndekoui-leptos"]
+
+[dropdown-06]
+crates = ["ndekoui-leptos"]
+
+[dropdown-10]
+crates = ["ndekoui-leptos"]
+
+[dropdown-11]
+crates = ["ndekoui-leptos"]
+
+[dropdown-12]
+crates = ["ndekoui-leptos"]
+
+[radio-01]
+crates = ["ndekoui-leptos"]
+
+[radio-02]
+crates = ["ndekoui-leptos"]
+
+[radio-03]
+crates = ["ndekoui-leptos"]
+
+[radio-04]
+crates = ["ndekoui-leptos"]
+
+[radio-08]
+crates = ["ndekoui-leptos"]
+
+[radio-11]
+crates = ["ndekoui-leptos"]
+
+[radio-12]
+crates = ["ndekoui-leptos"]
+
+[radio-13]
+crates = ["ndekoui-leptos"]
+
+[radio-14]
+crates = ["ndekoui-leptos"]
+
+[radio-18]
+crates = ["ndekoui-leptos"]

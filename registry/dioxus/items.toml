@@ -1094,3 +1094,60 @@ crates = ["ndekoui-dioxus"]
 
 [level-bars]
 crates = ["ndekoui-dioxus"]
+
+[dropdown-01]
+crates = ["ndekoui-dioxus"]
+
+[dropdown-02]
+crates = ["ndekoui-dioxus"]
+
+[dropdown-03]
+crates = ["ndekoui-dioxus"]
+
+[dropdown-04]
+crates = ["ndekoui-dioxus"]
+
+[dropdown-05]
+crates = ["ndekoui-dioxus"]
+
+[dropdown-06]
+crates = ["ndekoui-dioxus"]
+
+[dropdown-10]
+crates = ["ndekoui-dioxus"]
+
+[dropdown-11]
+crates = ["ndekoui-dioxus"]
+
+[dropdown-12]
+crates = ["ndekoui-dioxus"]
+
+[radio-01]
+crates = ["ndekoui-dioxus"]
+
+[radio-02]
+crates = ["ndekoui-dioxus"]
+
+[radio-03]
+crates = ["ndekoui-dioxus"]
+
+[radio-04]
+crates = ["ndekoui-dioxus"]
+
+[radio-08]
+crates = ["ndekoui-dioxus"]
+
+[radio-11]
+crates = ["ndekoui-dioxus"]
+
+[radio-12]
+crates = ["ndekoui-dioxus"]
+
+[radio-13]
+crates = ["ndekoui-dioxus"]
+
+[radio-14]
+crates = ["ndekoui-dioxus"]
+
+[radio-18]
+crates = ["ndekoui-dioxus"]

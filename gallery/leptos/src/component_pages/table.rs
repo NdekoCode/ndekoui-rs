@@ -158,6 +158,15 @@ use crate::components::checkbox::checkbox_17::Checkbox17;
 use crate::components::dialog::dialog_01::Dialog01;
 use crate::components::dialog::dialog_02::Dialog02;
 use crate::components::dialog::dialog_08::Dialog08;
+use crate::components::dropdown::dropdown_01::Dropdown01;
+use crate::components::dropdown::dropdown_02::Dropdown02;
+use crate::components::dropdown::dropdown_03::Dropdown03;
+use crate::components::dropdown::dropdown_04::Dropdown04;
+use crate::components::dropdown::dropdown_05::Dropdown05;
+use crate::components::dropdown::dropdown_06::Dropdown06;
+use crate::components::dropdown::dropdown_10::Dropdown10;
+use crate::components::dropdown::dropdown_11::Dropdown11;
+use crate::components::dropdown::dropdown_12::Dropdown12;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -184,6 +193,16 @@ use crate::components::input::input_32::Input32;
 use crate::components::input::input_53::Input53;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::pagination::pagination_02::Pagination02;
+use crate::components::radio::radio_01::Radio01;
+use crate::components::radio::radio_02::Radio02;
+use crate::components::radio::radio_03::Radio03;
+use crate::components::radio::radio_04::Radio04;
+use crate::components::radio::radio_08::Radio08;
+use crate::components::radio::radio_11::Radio11;
+use crate::components::radio::radio_12::Radio12;
+use crate::components::radio::radio_13::Radio13;
+use crate::components::radio::radio_14::Radio14;
+use crate::components::radio::radio_18::Radio18;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
 use crate::components::select::select_03::Select03;
@@ -1492,6 +1511,78 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: dialog_08,
     },
     ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-01",
+        title: "Basic menu",
+        width: PreviewWidth::Compact,
+        demo: dropdown_01,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-02",
+        title: "Menu as wide as its trigger",
+        width: PreviewWidth::Compact,
+        demo: dropdown_02,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-03",
+        title: "Menu with icons",
+        width: PreviewWidth::Compact,
+        demo: dropdown_03,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-04",
+        title: "Grouped menu",
+        width: PreviewWidth::Compact,
+        demo: dropdown_04,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-05",
+        title: "Menu with group labels",
+        width: PreviewWidth::Compact,
+        demo: dropdown_05,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-06",
+        title: "Checkbox menu",
+        width: PreviewWidth::Compact,
+        demo: dropdown_06,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-10",
+        title: "Account menu",
+        width: PreviewWidth::Compact,
+        demo: dropdown_10,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-11",
+        title: "Account menu with avatar",
+        width: PreviewWidth::Compact,
+        demo: dropdown_11,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-12",
+        title: "Avatar menu",
+        width: PreviewWidth::Compact,
+        demo: dropdown_12,
+    },
+    ComponentPage {
         category: "input",
         category_name: "Input",
         name: "input-01",
@@ -1698,6 +1789,86 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Previous and next with arrows",
         width: PreviewWidth::Wide,
         demo: pagination_02,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-01",
+        title: "Basic radio group",
+        width: PreviewWidth::Compact,
+        demo: radio_01,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-02",
+        title: "Coloured radio group",
+        width: PreviewWidth::Compact,
+        demo: radio_02,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-03",
+        title: "Disabled radio group",
+        width: PreviewWidth::Compact,
+        demo: radio_03,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-04",
+        title: "Radio group with descriptions",
+        width: PreviewWidth::Compact,
+        demo: radio_04,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-08",
+        title: "Radio cards",
+        width: PreviewWidth::Compact,
+        demo: radio_08,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-11",
+        title: "Radio tiles",
+        width: PreviewWidth::Compact,
+        demo: radio_11,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-12",
+        title: "Payment method tiles",
+        width: PreviewWidth::Compact,
+        demo: radio_12,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-13",
+        title: "Option tiles",
+        width: PreviewWidth::Compact,
+        demo: radio_13,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-14",
+        title: "Radio chips",
+        width: PreviewWidth::Compact,
+        demo: radio_14,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-18",
+        title: "Score scale",
+        width: PreviewWidth::Compact,
+        demo: radio_18,
     },
     ComponentPage {
         category: "select",
@@ -3049,6 +3220,42 @@ fn dialog_08() -> AnyView {
     view! { <Dialog08 /> }.into_any()
 }
 
+fn dropdown_01() -> AnyView {
+    view! { <Dropdown01 /> }.into_any()
+}
+
+fn dropdown_02() -> AnyView {
+    view! { <Dropdown02 /> }.into_any()
+}
+
+fn dropdown_03() -> AnyView {
+    view! { <Dropdown03 /> }.into_any()
+}
+
+fn dropdown_04() -> AnyView {
+    view! { <Dropdown04 /> }.into_any()
+}
+
+fn dropdown_05() -> AnyView {
+    view! { <Dropdown05 /> }.into_any()
+}
+
+fn dropdown_06() -> AnyView {
+    view! { <Dropdown06 /> }.into_any()
+}
+
+fn dropdown_10() -> AnyView {
+    view! { <Dropdown10 /> }.into_any()
+}
+
+fn dropdown_11() -> AnyView {
+    view! { <Dropdown11 /> }.into_any()
+}
+
+fn dropdown_12() -> AnyView {
+    view! { <Dropdown12 /> }.into_any()
+}
+
 fn input_01() -> AnyView {
     view! { <Input01 /> }.into_any()
 }
@@ -3151,6 +3358,46 @@ fn navbar_19() -> AnyView {
 
 fn pagination_02() -> AnyView {
     view! { <Pagination02 /> }.into_any()
+}
+
+fn radio_01() -> AnyView {
+    view! { <Radio01 /> }.into_any()
+}
+
+fn radio_02() -> AnyView {
+    view! { <Radio02 /> }.into_any()
+}
+
+fn radio_03() -> AnyView {
+    view! { <Radio03 /> }.into_any()
+}
+
+fn radio_04() -> AnyView {
+    view! { <Radio04 /> }.into_any()
+}
+
+fn radio_08() -> AnyView {
+    view! { <Radio08 /> }.into_any()
+}
+
+fn radio_11() -> AnyView {
+    view! { <Radio11 /> }.into_any()
+}
+
+fn radio_12() -> AnyView {
+    view! { <Radio12 /> }.into_any()
+}
+
+fn radio_13() -> AnyView {
+    view! { <Radio13 /> }.into_any()
+}
+
+fn radio_14() -> AnyView {
+    view! { <Radio14 /> }.into_any()
+}
+
+fn radio_18() -> AnyView {
+    view! { <Radio18 /> }.into_any()
 }
 
 fn select_01() -> AnyView {

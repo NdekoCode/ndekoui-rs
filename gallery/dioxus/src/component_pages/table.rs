@@ -158,6 +158,15 @@ use crate::components::checkbox::checkbox_17::Checkbox17;
 use crate::components::dialog::dialog_01::Dialog01;
 use crate::components::dialog::dialog_02::Dialog02;
 use crate::components::dialog::dialog_08::Dialog08;
+use crate::components::dropdown::dropdown_01::Dropdown01;
+use crate::components::dropdown::dropdown_02::Dropdown02;
+use crate::components::dropdown::dropdown_03::Dropdown03;
+use crate::components::dropdown::dropdown_04::Dropdown04;
+use crate::components::dropdown::dropdown_05::Dropdown05;
+use crate::components::dropdown::dropdown_06::Dropdown06;
+use crate::components::dropdown::dropdown_10::Dropdown10;
+use crate::components::dropdown::dropdown_11::Dropdown11;
+use crate::components::dropdown::dropdown_12::Dropdown12;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -184,6 +193,16 @@ use crate::components::input::input_32::Input32;
 use crate::components::input::input_53::Input53;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::pagination::pagination_02::Pagination02;
+use crate::components::radio::radio_01::Radio01;
+use crate::components::radio::radio_02::Radio02;
+use crate::components::radio::radio_03::Radio03;
+use crate::components::radio::radio_04::Radio04;
+use crate::components::radio::radio_08::Radio08;
+use crate::components::radio::radio_11::Radio11;
+use crate::components::radio::radio_12::Radio12;
+use crate::components::radio::radio_13::Radio13;
+use crate::components::radio::radio_14::Radio14;
+use crate::components::radio::radio_18::Radio18;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
 use crate::components::select::select_03::Select03;
@@ -1492,6 +1511,78 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: dialog_08,
     },
     ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-01",
+        title: "Basic menu",
+        width: PreviewWidth::Compact,
+        demo: dropdown_01,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-02",
+        title: "Menu as wide as its trigger",
+        width: PreviewWidth::Compact,
+        demo: dropdown_02,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-03",
+        title: "Menu with icons",
+        width: PreviewWidth::Compact,
+        demo: dropdown_03,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-04",
+        title: "Grouped menu",
+        width: PreviewWidth::Compact,
+        demo: dropdown_04,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-05",
+        title: "Menu with group labels",
+        width: PreviewWidth::Compact,
+        demo: dropdown_05,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-06",
+        title: "Checkbox menu",
+        width: PreviewWidth::Compact,
+        demo: dropdown_06,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-10",
+        title: "Account menu",
+        width: PreviewWidth::Compact,
+        demo: dropdown_10,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-11",
+        title: "Account menu with avatar",
+        width: PreviewWidth::Compact,
+        demo: dropdown_11,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-12",
+        title: "Avatar menu",
+        width: PreviewWidth::Compact,
+        demo: dropdown_12,
+    },
+    ComponentPage {
         category: "input",
         category_name: "Input",
         name: "input-01",
@@ -1698,6 +1789,86 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Previous and next with arrows",
         width: PreviewWidth::Wide,
         demo: pagination_02,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-01",
+        title: "Basic radio group",
+        width: PreviewWidth::Compact,
+        demo: radio_01,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-02",
+        title: "Coloured radio group",
+        width: PreviewWidth::Compact,
+        demo: radio_02,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-03",
+        title: "Disabled radio group",
+        width: PreviewWidth::Compact,
+        demo: radio_03,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-04",
+        title: "Radio group with descriptions",
+        width: PreviewWidth::Compact,
+        demo: radio_04,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-08",
+        title: "Radio cards",
+        width: PreviewWidth::Compact,
+        demo: radio_08,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-11",
+        title: "Radio tiles",
+        width: PreviewWidth::Compact,
+        demo: radio_11,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-12",
+        title: "Payment method tiles",
+        width: PreviewWidth::Compact,
+        demo: radio_12,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-13",
+        title: "Option tiles",
+        width: PreviewWidth::Compact,
+        demo: radio_13,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-14",
+        title: "Radio chips",
+        width: PreviewWidth::Compact,
+        demo: radio_14,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-18",
+        title: "Score scale",
+        width: PreviewWidth::Compact,
+        demo: radio_18,
     },
     ComponentPage {
         category: "select",
@@ -3351,6 +3522,60 @@ fn dialog_08() -> Element {
     }
 }
 
+fn dropdown_01() -> Element {
+    rsx! {
+        Dropdown01 {}
+    }
+}
+
+fn dropdown_02() -> Element {
+    rsx! {
+        Dropdown02 {}
+    }
+}
+
+fn dropdown_03() -> Element {
+    rsx! {
+        Dropdown03 {}
+    }
+}
+
+fn dropdown_04() -> Element {
+    rsx! {
+        Dropdown04 {}
+    }
+}
+
+fn dropdown_05() -> Element {
+    rsx! {
+        Dropdown05 {}
+    }
+}
+
+fn dropdown_06() -> Element {
+    rsx! {
+        Dropdown06 {}
+    }
+}
+
+fn dropdown_10() -> Element {
+    rsx! {
+        Dropdown10 {}
+    }
+}
+
+fn dropdown_11() -> Element {
+    rsx! {
+        Dropdown11 {}
+    }
+}
+
+fn dropdown_12() -> Element {
+    rsx! {
+        Dropdown12 {}
+    }
+}
+
 fn input_01() -> Element {
     rsx! {
         Input01 {}
@@ -3504,6 +3729,66 @@ fn navbar_19() -> Element {
 fn pagination_02() -> Element {
     rsx! {
         Pagination02 {}
+    }
+}
+
+fn radio_01() -> Element {
+    rsx! {
+        Radio01 {}
+    }
+}
+
+fn radio_02() -> Element {
+    rsx! {
+        Radio02 {}
+    }
+}
+
+fn radio_03() -> Element {
+    rsx! {
+        Radio03 {}
+    }
+}
+
+fn radio_04() -> Element {
+    rsx! {
+        Radio04 {}
+    }
+}
+
+fn radio_08() -> Element {
+    rsx! {
+        Radio08 {}
+    }
+}
+
+fn radio_11() -> Element {
+    rsx! {
+        Radio11 {}
+    }
+}
+
+fn radio_12() -> Element {
+    rsx! {
+        Radio12 {}
+    }
+}
+
+fn radio_13() -> Element {
+    rsx! {
+        Radio13 {}
+    }
+}
+
+fn radio_14() -> Element {
+    rsx! {
+        Radio14 {}
+    }
+}
+
+fn radio_18() -> Element {
+    rsx! {
+        Radio18 {}
     }
 }
 
