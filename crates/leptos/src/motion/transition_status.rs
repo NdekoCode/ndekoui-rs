@@ -25,8 +25,8 @@
 //!
 //! An element shown when the part is created draws at rest, unless the part
 //! asks for its entry. Shown later, it draws its starting look for the frame
-//! it first appears in, then drops it in a task posted after that frame, as
-//! React renders Base UI's next state. Hidden, it takes its ending look, at
+//! it first appears in, then drops it in the next frame callback, as Base
+//! UI sets its next state in `requestAnimationFrame`. Hidden, it takes its ending look, at
 //! once or a frame late.
 
 use js_sys::{Array, Promise, Reflect};
@@ -41,7 +41,6 @@ use wasm_bindgen_futures::JsFuture;
 use web_sys::{Element, MutationObserver, MutationObserverInit};
 
 use super::slide::method_of;
-use super::timeline::post_task;
 
 const STARTING_STYLE: &str = "data-starting-style";
 const GET_ANIMATIONS: &str = "getAnimations";
@@ -169,10 +168,11 @@ impl TransitionPresence {
         }
     }
 
-    /// Moves the step on in a task posted after the frame, as React renders
-    /// Base UI's next state once the frame is drawn.
+    /// Moves the step on inside the frame callback, as Base UI sets its next
+    /// state in `requestAnimationFrame`: the frame drawn after it shows the
+    /// new step, never one more frame of the old look.
     fn after_frame(self, number: u64, is_open: bool) {
-        post_task(move || self.draw_frame(number, is_open));
+        self.draw_frame(number, is_open);
     }
 
     fn draw_frame(self, number: u64, is_open: bool) {
