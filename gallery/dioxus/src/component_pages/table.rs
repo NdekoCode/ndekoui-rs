@@ -169,6 +169,7 @@ use crate::components::switch::switch_09::Switch09;
 use crate::components::switch::switch_11::Switch11;
 use crate::components::switch::switch_15::Switch15;
 use crate::components::switch::switch_16::Switch16;
+use crate::components::switch::switch_17::Switch17;
 use crate::components::table::table_01::Table01;
 use crate::components::table::table_02::Table02;
 use crate::components::table::table_03::Table03;
@@ -1516,6 +1517,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: switch_16,
     },
     ComponentPage {
+        category: "switch",
+        category_name: "Switch",
+        name: "switch-17",
+        title: "Integration switch",
+        width: PreviewWidth::Compact,
+        demo: switch_17,
+    },
+    ComponentPage {
         category: "table",
         category_name: "Table",
         name: "table-01",
@@ -2838,6 +2847,12 @@ fn switch_15() -> Element {
 fn switch_16() -> Element {
     rsx! {
         Switch16 {}
+    }
+}
+
+fn switch_17() -> Element {
+    rsx! {
+        Switch17 {}
     }
 }
 
