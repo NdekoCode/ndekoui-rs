@@ -48,15 +48,15 @@ struct ItemSetup {
 /// One item as the page shows it: the element and the state its
 /// attributes and indicators read.
 #[derive(Clone, Copy)]
-struct ItemParts {
-    node: NodeRef<html::Div>,
-    highlighted: Memo<bool>,
-    disabled: Signal<bool>,
+pub(super) struct ItemParts {
+    pub(super) node: NodeRef<html::Div>,
+    pub(super) highlighted: Memo<bool>,
+    pub(super) disabled: Signal<bool>,
 }
 
 /// Joins the item to its menu's list once the page has its element, and
 /// tells whether the menu highlights it.
-fn join_menu(context: MenuContext, disabled: Signal<bool>) -> ItemParts {
+pub(super) fn join_menu(context: MenuContext, disabled: Signal<bool>) -> ItemParts {
     let menu = context.menu;
     let number = NEXT_ITEM.fetch_add(1, Ordering::Relaxed);
     let node = NodeRef::<html::Div>::new();
@@ -83,7 +83,7 @@ fn join_menu(context: MenuContext, disabled: Signal<bool>) -> ItemParts {
 }
 
 /// The item's own element, once in the page.
-fn element_of(node: NodeRef<html::Div>) -> Option<HtmlElement> {
+pub(super) fn element_of(node: NodeRef<html::Div>) -> Option<HtmlElement> {
     let loaded = node.get_untracked()?;
     Some(loaded.into())
 }
@@ -190,6 +190,7 @@ fn draw_item(
             return;
         };
         navigation.item_mouse_move(element.as_ref(), &event);
+        menu.tree.item_hover(menu.node.id, element.as_ref());
     };
     let pointer_leave = move |event: ev::PointerEvent| {
         navigation.item_pointer_leave(&event);
@@ -242,7 +243,11 @@ fn run_press(
 
 /// A menu item's `keydown`: Enter and Space press it, unless Space is
 /// typed to find an item.
-fn item_key_down(element: ButtonElement, state: ButtonState, event: KeyEvent) -> KeyResponse {
+pub(super) fn item_key_down(
+    element: ButtonElement,
+    state: ButtonState,
+    event: KeyEvent,
+) -> KeyResponse {
     let composite = CompositeButtonState {
         disabled: state.disabled,
         focusable_when_disabled: Some(state.focusable_when_disabled),

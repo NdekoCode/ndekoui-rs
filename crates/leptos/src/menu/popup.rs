@@ -26,6 +26,8 @@ use crate::scroll_lock::use_scroll_lock;
 
 const MENU: &str = "menu";
 const PRESENTATION: &str = "presentation";
+/// The role of the element that owns a submenu's portal.
+const GROUP: &str = "group";
 const PRESENT: &str = "";
 /// The style that keeps a closing positioner from catching the pointer.
 const INERT_STYLE: &str = "pointer-events: none;";
@@ -39,11 +41,15 @@ const NO_TRANSITION_STYLE: &str = "transition: none;";
 pub fn MenuPortal(children: ChildrenFn) -> impl IntoView {
     let menu = use_menu().menu;
     let is_mounted = move || menu.transition.is_mounted();
+    let is_submenu = menu.level == MenuLevel::Submenu;
     view! {
         <Show when=is_mounted>
             {
                 let children = children.clone();
-                view! { <Portal>{children()}</Portal> }
+                if is_submenu {
+                    return view! { <Portal owner_role=GROUP>{children()}</Portal> }.into_any();
+                }
+                view! { <Portal>{children()}</Portal> }.into_any()
             }
         </Show>
     }
@@ -418,6 +424,14 @@ fn trap_options(context: MenuContext) -> FocusTrapOptions {
         let request = OpenRequest::close(OpenChangeReason::FocusOut, Some(event));
         menu.set_open(request);
     });
+    // The focus stays where it is after the pointer closed a submenu by
+    // leaving it.
+    let return_focus = Signal::derive(move || {
+        let state = menu.state.get();
+        state.reason != Some(OpenChangeReason::TriggerHover)
+    });
+    let tree = menu.tree;
+    let is_inside_tree = Callback::new(move |element: Element| tree.holds(&element));
     let mut options = FocusTrapOptions {
         open: menu.open,
         mounted,
@@ -427,11 +441,12 @@ fn trap_options(context: MenuContext) -> FocusTrapOptions {
         closed_with: menu.closed_with.into(),
         modal: false,
         initial_focus,
-        return_focus: Signal::stored(true),
+        return_focus,
         restore_focus: RestoreFocus::Tabbable,
         close_on_focus_out: true,
         on_focus_out: Some(on_focus_out),
         previous_focusable: menu.trigger.into(),
+        is_inside_tree: Some(is_inside_tree),
         ..FocusTrapOptions::new()
     };
     if is_root {

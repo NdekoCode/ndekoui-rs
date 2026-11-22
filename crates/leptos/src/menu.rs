@@ -27,8 +27,11 @@ use leptos::ev::FocusEvent;
 use leptos::html::Span;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsValue;
-use ndekoui_core::list_navigation::{ListClose, ListOptions};
-use ndekoui_core::menu::{MenuChange, MenuLevel, MenuOpenState, TreeNode, open_change};
+use ndekoui_core::list_navigation::{ListClose, ListOptions, ListOrientation};
+use ndekoui_core::menu::{
+    HoverReaction, ItemHover, MenuChange, MenuLevel, MenuOpenState, OpenNotice, TreeNode,
+    open_change, react_to_item_hover, react_to_notice,
+};
 use ndekoui_core::popup::{InteractionType, OpenChangeReason};
 use ndekoui_core::typeahead::MENU_RESET_MS;
 use web_sys::{Element, Event};
@@ -45,6 +48,7 @@ use crate::typeahead::{TypeaheadKeys, TypeaheadOptions, use_typeahead};
 
 mod item;
 mod popup;
+mod submenu;
 mod trigger;
 
 pub use item::{
@@ -52,6 +56,7 @@ pub use item::{
     MenuRadioGroup, MenuRadioItem, MenuRadioItemIndicator,
 };
 pub use popup::{MenuPopup, MenuPortal, MenuPositioner};
+pub use submenu::{MenuSubmenuRoot, MenuSubmenuTrigger};
 pub use trigger::MenuTrigger;
 
 const DETAIL: &str = "detail";
@@ -274,6 +279,96 @@ impl MenuTree {
             menu.set_open(request);
         }
     }
+
+    /// Tells every menu of the tree that `notice.node` opened or closed, as
+    /// Base UI's `menuopenchange` event: a submenu that opens closes its
+    /// open siblings and keeps its parent open under the pointer, a menu
+    /// that closes closes its submenus.
+    fn notify(self, notice: OpenNotice) {
+        let menus = self.menus.try_get_value().unwrap_or_default();
+        for menu in menus {
+            let reaction = react_to_notice(menu.node, notice);
+            if reaction.stops_hover_close {
+                menu.hover_enabled.set(false);
+            }
+            let Some(reason) = reaction.closes else {
+                continue;
+            };
+            let request = OpenRequest::close(reason, None);
+            menu.set_open(request);
+        }
+    }
+
+    /// The pointer moved over `item` of the menu numbered `menu_id`: the
+    /// open submenus of that menu opened from another item close, as Base
+    /// UI's `itemhover` event.
+    fn item_hover(self, menu_id: u32, item: &Element) {
+        let menus = self.menus.try_get_value().unwrap_or_default();
+        for menu in menus {
+            let is_open = menu.open.get_untracked();
+            let trigger = menu.trigger.get_untracked();
+            let is_trigger = is_same(trigger.as_ref(), Some(item));
+            let hover = ItemHover {
+                menu: menu_id,
+                is_other_item: !is_trigger,
+            };
+            let reaction = react_to_item_hover(menu.node, is_open, hover, 0, false);
+            let closes = reaction == HoverReaction::Close;
+            if closes {
+                let request = OpenRequest::close(OpenChangeReason::SiblingOpen, None);
+                menu.set_open(request);
+            }
+        }
+    }
+
+    /// Whether a submenu opened from the menu numbered `node_id` is open.
+    fn has_open_child(self, node_id: u32) -> bool {
+        let menus = self.menus.try_get_value().unwrap_or_default();
+        menus.iter().any(|menu| {
+            let is_child = menu.node.parent == Some(node_id);
+            is_child && menu.open.get()
+        })
+    }
+
+    /// Whether `element` is inside a popup or a trigger of the tree, which
+    /// keeps the focus inside the tree.
+    fn holds(self, element: &Element) -> bool {
+        let menus = self.menus.try_get_value().unwrap_or_default();
+        menus.iter().any(|menu| {
+            let positioner = menu.positioner.get_untracked();
+            let trigger = menu.trigger.get_untracked();
+            let in_positioner = holds(positioner.as_ref(), element);
+            let in_trigger = holds(trigger.as_ref(), element);
+            in_positioner || in_trigger
+        })
+    }
+
+    /// Whether `element` is inside the popup of a submenu opened, directly
+    /// or not, from the menu numbered `node_id`: a press there is no press
+    /// outside that menu.
+    fn holds_below(self, node_id: u32, element: &Element) -> bool {
+        let menus = self.menus.try_get_value().unwrap_or_default();
+        menus.iter().any(|menu| {
+            let is_below = is_descendant(&menus, menu.node, node_id);
+            let positioner = menu.positioner.get_untracked();
+            let in_positioner = holds(positioner.as_ref(), element);
+            is_below && in_positioner
+        })
+    }
+}
+
+/// Whether the menu `node` was opened, directly or not, from the menu
+/// numbered `ancestor`.
+fn is_descendant(menus: &[Menu], node: TreeNode, ancestor: u32) -> bool {
+    let mut parent = node.parent;
+    while let Some(id) = parent {
+        if id == ancestor {
+            return true;
+        }
+        let found = menus.iter().find(|menu| menu.node.id == id);
+        parent = found.and_then(|menu| menu.node.parent);
+    }
+    false
 }
 
 /// What the parts of one menu share: its state, and the navigation and
@@ -407,12 +502,18 @@ fn start_menu(settings: MenuSettings, tree: MenuTree, parent: Option<u32>) -> Me
     }
 }
 
+/// The axis of the menu a submenu opens from: Base UI reads it from the
+/// parent menu's list navigation, which lies vertically. A submenu's arrow
+/// across it, `ArrowRight`, opens the submenu on its first item.
+const PARENT_MENU_ORIENTATION: ListOrientation = ListOrientation::Vertical;
+
 /// The list navigation of a menu's items, as Base UI's `MenuRoot` sets
 /// up `useListNavigation`.
 fn navigation_options(menu: Menu, settings: &MenuSettings) -> ListNavigationOptions {
     let list = ListOptions {
         loops: settings.loop_focus,
         nested: settings.level == MenuLevel::Submenu,
+        parent_orientation: PARENT_MENU_ORIENTATION,
         ..ListOptions::default()
     };
     let on_navigate = Callback::new(move |(index, _event): (Option<usize>, Option<Event>)| {
@@ -520,12 +621,30 @@ fn follow_menu(menu: Menu) {
         let request = OpenRequest::close(reason, Some(event));
         menu.set_open(request);
     });
+    let tree = menu.tree;
+    let node_id = menu.node.id;
+    let escape_key = Signal::derive(move || !tree.has_open_child(node_id));
+    let is_inside_tree = Callback::new(move |element: Element| tree.holds_below(node_id, &element));
     use_dismiss(DismissOptions {
         open: listens,
         popup: menu.positioner.into(),
+        escape_key,
         is_trigger: Some(is_trigger),
+        is_inside_tree: Some(is_inside_tree),
         on_dismiss: Some(on_dismiss),
         ..DismissOptions::new()
+    });
+    // The tree hears each change, as Base UI's positioner emits
+    // `menuopenchange`.
+    Effect::new(move |_| {
+        let is_open = menu.open.get();
+        let state = menu.state.get_untracked();
+        let notice = OpenNotice {
+            open: is_open,
+            node: menu.node,
+            reason: state.reason,
+        };
+        tree.notify(notice);
     });
     // A closed menu forgets what opened it, and lets the pointer close it
     // again.
