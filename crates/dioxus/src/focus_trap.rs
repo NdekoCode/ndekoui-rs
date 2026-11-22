@@ -68,6 +68,8 @@ return isWebKit && isApple;
 const GUARD_STYLE: &str = "clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;padding:0;width:1px;height:1px;margin:0;position:fixed;top:0;left:0";
 /// The `data-type` of a guard inside the popup's portal.
 const INSIDE: &str = "inside";
+/// The `data-type` of a guard where a portal stands.
+const OUTSIDE: &str = "outside";
 const TRUE: &str = "true";
 const BUTTON: &str = "button";
 const POPUP: &str = "popup";
@@ -436,14 +438,20 @@ async fn listen(mut script: Eval) {
     }
 }
 
-/// A hidden element the Tab key reaches at one end of a modal popup, as
-/// Base UI's `FocusGuard` inside the popup's portal. Draw one before the
-/// popup's element and one after it; the focus trap's script finds them
-/// there. On Apple's systems in WebKit, where VoiceOver's cursor focuses
-/// only buttons, it takes the `button` role once it is in the page, so the
-/// cursor meets it too.
+/// A hidden element the Tab key reaches at one end of a popup, as Base UI's
+/// `FocusGuard`. Draw one before the popup's element and one after it, in
+/// its portal; the focus trap's script finds them there. A non-modal popup
+/// has them only when it is drawn in a portal. The portal draws its own,
+/// `outside`, where it stands. On Apple's systems in WebKit, where
+/// VoiceOver's cursor focuses only buttons, it takes the `button` role once
+/// it is in the page, so the cursor meets it too.
 #[component]
-pub fn FocusGuard() -> Element {
+pub fn FocusGuard(
+    /// Whether the guard stands where a portal sits, outside the popup, as
+    /// Base UI's `data-type="outside"` guards do.
+    #[props(default)]
+    outside: bool,
+) -> Element {
     let mut role = use_signal(|| None::<&'static str>);
     // Effects run once the page has the render, and never on the server.
     use_effect(move || {
@@ -458,9 +466,10 @@ pub fn FocusGuard() -> Element {
     let has_role = role().is_some();
     let hides = !has_role;
     let aria_hidden = hides.then_some(TRUE);
+    let data_type = guard_type(outside);
     rsx! {
         span {
-            "data-type": INSIDE,
+            "data-type": data_type,
             style: GUARD_STYLE,
             "aria-hidden": aria_hidden,
             tabindex: 0,
@@ -468,4 +477,11 @@ pub fn FocusGuard() -> Element {
             "data-base-ui-focus-guard": "",
         }
     }
+}
+
+fn guard_type(outside: bool) -> &'static str {
+    if outside {
+        return OUTSIDE;
+    }
+    INSIDE
 }
