@@ -1,0 +1,34 @@
+{
+  "name": "tooltip-11",
+  "type": "registry:component",
+  "title": "Person hover card",
+  "description": "A name that previews the bio and mutual friends.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/hover-card.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/tooltip/tooltip_11.rs",
+      "type": "registry:component",
+      "target": "src/components/tooltip/tooltip_11.rs",
+      "sha256": "8a3020a046100ef63440cae89a7077976b6a1db7959ddb9c06291a24014124be",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\n\nuse crate::components::lib::recipes::FOCUS_RING;\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::hover_card::{HoverCard, HoverCardContent, HoverCardTrigger};\n\nstruct MutualFriend {\n    name: &'static str,\n}\n\nconst MUTUAL_FRIENDS: [MutualFriend; 3] = [\n    MutualFriend { name: \"Ada Brooks\" },\n    MutualFriend { name: \"Leo Martin\" },\n    MutualFriend { name: \"Zoe Hart\" },\n];\n\nfn mutual_friends_label_of(count: i32) -> String {\n    if count == 1 {\n        return \"1 mutual friend\".to_string();\n    }\n    format!(\"{count} mutual friends\")\n}\n\nfn friend_of(friend: &MutualFriend) -> impl IntoView + use<> {\n    let seed = friend.name;\n    view! { <Avatar class=\"ring-popover size-5 ring-2\" seed=seed /> }\n}\n\n/// A name that previews the bio and mutual friends.\n#[component]\npub fn Tooltip11() -> impl IntoView {\n    let mutual_friends = move || {\n        let mutual_friends = MUTUAL_FRIENDS.iter().map(friend_of);\n        mutual_friends.collect_view()\n    };\n    let class = cn(&[\n        \"rounded-sm text-sm font-medium underline-offset-4 hover:underline\",\n        FOCUS_RING,\n    ]);\n    let text = mutual_friends_label_of(MUTUAL_FRIENDS.len() as i32);\n    view! {\n        <div class=\"flex items-center gap-3\">\n            <Avatar class=\"size-10\" attr:aria-hidden=\"true\" seed=\"Keith Kennedy\" />\n            <div class=\"flex flex-col gap-0.5\">\n                <HoverCard>\n                    <HoverCardTrigger attr:href=\"#\" class=class>\"Keith Kennedy\"</HoverCardTrigger>\n                    <HoverCardContent class=\"flex flex-col gap-3\">\n                        <div class=\"flex items-center gap-3\">\n                            <Avatar class=\"size-10\" attr:aria-hidden=\"true\" seed=\"Keith Kennedy\" />\n                            <div class=\"flex flex-col gap-0.5\">\n                                <p class=\"text-sm font-medium\">\"Keith Kennedy\"</p>\n                                <p class=\"text-muted-foreground text-xs\">\"@k.kennedy\"</p>\n                            </div>\n                        </div>\n                        <p class=\"text-muted-foreground\">\n                            \"Designer at\"\n                            {\" \"}\n                            <strong class=\"text-foreground font-medium\">\"Lumen Studio\"</strong>\n                            \". Draws interfaces for teams who ship every week.\"\n                        </p>\n                        <div class=\"flex items-center gap-2\">\n                            <div class=\"flex -space-x-1.5\" aria-hidden=\"true\">{mutual_friends}</div>\n                            <span class=\"text-muted-foreground text-xs\">{text.clone()}</span>\n                        </div>\n                    </HoverCardContent>\n                </HoverCard>\n                <span class=\"text-muted-foreground text-xs\">\"@k.kennedy\"</span>\n            </div>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tooltip"
+  ]
+}

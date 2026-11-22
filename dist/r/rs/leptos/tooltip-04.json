@@ -1,0 +1,27 @@
+{
+  "name": "tooltip-04",
+  "type": "registry:component",
+  "title": "Hover card with a title",
+  "description": "A term in a sentence that opens its definition on hover.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/hover-card.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/tooltip/tooltip_04.rs",
+      "type": "registry:component",
+      "target": "src/components/tooltip/tooltip_04.rs",
+      "sha256": "fa0f46afbeae3075a6660df7ec27ee7dad99c4933a386acc2ee3969ff3ac253d",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::hover_card::{HoverCard, HoverCardContent, HoverCardTrigger};\n\nconst LINK: &str = \"text-primary-ink rounded-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25\";\n\n/// A term in a sentence that opens its definition on hover.\n#[component]\npub fn Tooltip04() -> impl IntoView {\n    view! {\n        <p class=\"text-muted-foreground max-w-xs text-[13px]\">\n            \"The Team plan bills\"\n            {\" \"}\n            <HoverCard>\n                <HoverCardTrigger attr:href=\"#\" class=LINK>\"by build minute\"</HoverCardTrigger>\n                <HoverCardContent class=\"flex flex-col gap-1 p-3\">\n                    <p class=\"font-medium\">\"Build minutes\"</p>\n                    <p class=\"text-muted-foreground text-xs\">\n                        \"Each build is billed for the minutes it runs, rounded up to the next minute. Time spent in the queue is free.\"\n                    </p>\n                </HoverCardContent>\n            </HoverCard>\n            \", with the first 400 included every month.\"\n        </p>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tooltip"
+  ]
+}

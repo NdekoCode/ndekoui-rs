@@ -1,0 +1,34 @@
+{
+  "name": "tooltip-12",
+  "type": "registry:component",
+  "title": "Article hover card",
+  "description": "A cover link that previews the article with an arrow.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/hover-card.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/tooltip/tooltip_12.rs",
+      "type": "registry:component",
+      "target": "src/components/tooltip/tooltip_12.rs",
+      "sha256": "36446631100c9321bfbe55bbbbaf1a7858083bdafa65d064e8b5e623c39322f8",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::BookOpenIcon;\n\nuse crate::components::lib::recipes::FOCUS_RING;\nuse crate::components::ui::hover_card::{HoverCard, HoverCardContent, HoverCardTrigger};\n\n/// A cover link that previews the article with an arrow.\n#[component]\npub fn Tooltip12() -> Element {\n    let class = cn(&[\n        \"bg-foreground/[0.04] hairline-ring ring-border flex size-16 items-center justify-center rounded-lg\",\n        FOCUS_RING,\n    ]);\n    rsx! {\n        HoverCard {\n            HoverCardTrigger {\n                href: \"#\",\n                aria_label: \"Building a design system with tokens and hairlines\",\n                class,\n                span { class: \"gem-plate flex size-8 items-center justify-center rounded-lg [--gem:var(--primary)]\",\n                    BookOpenIcon { class: \"size-4\" }\n                }\n            }\n            HoverCardContent { show_arrow: true, class: \"flex w-72 flex-col gap-3\",\n                div { class: \"flex flex-col gap-1\",\n                    p { class: \"text-sm font-medium text-balance\",\n                        \"Building a design system with tokens and hairlines\"\n                    }\n                    p { class: \"text-muted-foreground\",\n                        \"How to set up colour tokens, one-pixel lines and floating surfaces that read the same in light and dark themes.\"\n                    }\n                }\n                p { class: \"text-muted-foreground flex items-center gap-2 text-xs\",\n                    span { \"8 min read\" }\n                    span { aria_hidden: \"true\", \"·\" }\n                    span { \"Updated 2 days ago\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tooltip"
+  ]
+}

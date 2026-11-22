@@ -1,0 +1,28 @@
+{
+  "name": "tooltip-08",
+  "type": "registry:component",
+  "title": "Hover card with stats",
+  "description": "A deployment link that previews its status and figures.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/chip.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/hover-card.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/tooltip/tooltip_08.rs",
+      "type": "registry:component",
+      "target": "src/components/tooltip/tooltip_08.rs",
+      "sha256": "896fa2c7efd15f79b66af6842de70b1474d13f8622683dfda56b29ad5f8dbdc9",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::chip::Chip;\nuse crate::components::ui::hover_card::{HoverCard, HoverCardContent, HoverCardTrigger};\n\nconst LINK: &str = \"inline-flex items-center gap-2 rounded-sm text-[13px] font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25\";\n\nstruct Stat {\n    label: &'static str,\n    value: &'static str,\n}\n\nconst STATS: [Stat; 3] = [\n    Stat {\n        label: \"Code coverage\",\n        value: \"94.3%\",\n    },\n    Stat {\n        label: \"Last deploy\",\n        value: \"Today at 15:42\",\n    },\n    Stat {\n        label: \"Performance score\",\n        value: \"98/100\",\n    },\n];\n\nfn stat_of(stat: &Stat) -> impl IntoView + use<> {\n    view! {\n        <div class=\"grid gap-0.5\">\n            <dt class=\"text-muted-foreground\">{stat.label}</dt>\n            <dd class=\"font-medium tabular-nums\">{stat.value}</dd>\n        </div>\n    }\n}\n\n/// A deployment link that previews its status and figures.\n#[component]\npub fn Tooltip08() -> impl IntoView {\n    let stats = move || {\n        let stats = STATS.iter().map(stat_of);\n        stats.collect_view()\n    };\n    view! {\n        <HoverCard>\n            <HoverCardTrigger attr:href=\"#\" class=LINK>\n                <span class=\"bg-success size-2 rounded-full\" aria-hidden=\"true\" />\n                \"Production\"\n                <span class=\"text-muted-foreground font-normal tabular-nums\">\"4f2a9c1\"</span>\n            </HoverCardTrigger>\n            <HoverCardContent class=\"w-56 p-3\">\n                <dl class=\"grid gap-3 text-xs\">\n                    <div class=\"grid justify-items-start gap-1\">\n                        <dt class=\"text-muted-foreground\">\"Status\"</dt>\n                        <dd>\n                            <Chip color=\"var(--success)\">\"Completed\"</Chip>\n                        </dd>\n                    </div>\n                    {stats}\n                </dl>\n            </HoverCardContent>\n        </HoverCard>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tooltip"
+  ]
+}

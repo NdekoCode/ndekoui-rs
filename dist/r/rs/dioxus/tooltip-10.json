@@ -1,0 +1,34 @@
+{
+  "name": "tooltip-10",
+  "type": "registry:component",
+  "title": "Profile hover card",
+  "description": "An avatar link that previews the profile behind it.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/hover-card.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/tooltip/tooltip_10.rs",
+      "type": "registry:component",
+      "target": "src/components/tooltip/tooltip_10.rs",
+      "sha256": "8774a7dad845c12bd4b98845c7e4c973788499a00aed6fabc4210ac6912c7f3e",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nuse crate::components::lib::recipes::FOCUS_RING;\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::hover_card::{HoverCard, HoverCardContent, HoverCardTrigger};\n\n/// An avatar link that previews the profile behind it.\n#[component]\npub fn Tooltip10() -> Element {\n    let class = cn(&[\"flex rounded-full\", FOCUS_RING]);\n    rsx! {\n        HoverCard {\n            HoverCardTrigger { href: \"#\", aria_label: \"Lumen Studio profile\", class,\n                Avatar { class: \"size-10\", seed: \"Lumen Studio\" }\n            }\n            HoverCardContent { class: \"flex w-72 items-start gap-3\",\n                Avatar {\n                    class: \"size-10\",\n                    aria_hidden: \"true\",\n                    seed: \"Lumen Studio\",\n                }\n                div { class: \"flex flex-col gap-1\",\n                    p { class: \"text-sm font-medium\", \"@lumen_studio\" }\n                    p { class: \"text-muted-foreground\",\n                        \"Interface kits for small teams who ship every week.\"\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tooltip"
+  ]
+}

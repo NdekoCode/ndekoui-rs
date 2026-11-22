@@ -1,0 +1,34 @@
+{
+  "name": "tooltip-11",
+  "type": "registry:component",
+  "title": "Person hover card",
+  "description": "A name that previews the bio and mutual friends.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/hover-card.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/tooltip/tooltip_11.rs",
+      "type": "registry:component",
+      "target": "src/components/tooltip/tooltip_11.rs",
+      "sha256": "3b3ebcee7d67d5353093a583bdcee6409aa560c67833b088d04eaa870bf1daa8",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nuse crate::components::lib::recipes::FOCUS_RING;\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::hover_card::{HoverCard, HoverCardContent, HoverCardTrigger};\n\nstruct MutualFriend {\n    name: &'static str,\n}\n\nconst MUTUAL_FRIENDS: [MutualFriend; 3] = [\n    MutualFriend { name: \"Ada Brooks\" },\n    MutualFriend { name: \"Leo Martin\" },\n    MutualFriend { name: \"Zoe Hart\" },\n];\n\nfn mutual_friends_label_of(count: i32) -> String {\n    if count == 1 {\n        return \"1 mutual friend\".to_string();\n    }\n    format!(\"{count} mutual friends\")\n}\n\n/// A name that previews the bio and mutual friends.\n#[component]\npub fn Tooltip11() -> Element {\n    let class = cn(&[\n        \"rounded-sm text-sm font-medium underline-offset-4 hover:underline\",\n        FOCUS_RING,\n    ]);\n    let text = mutual_friends_label_of(MUTUAL_FRIENDS.len() as i32);\n    rsx! {\n        div { class: \"flex items-center gap-3\",\n            Avatar {\n                class: \"size-10\",\n                aria_hidden: \"true\",\n                seed: \"Keith Kennedy\",\n            }\n            div { class: \"flex flex-col gap-0.5\",\n                HoverCard {\n                    HoverCardTrigger { href: \"#\", class, \"Keith Kennedy\" }\n                    HoverCardContent { class: \"flex flex-col gap-3\",\n                        div { class: \"flex items-center gap-3\",\n                            Avatar {\n                                class: \"size-10\",\n                                aria_hidden: \"true\",\n                                seed: \"Keith Kennedy\",\n                            }\n                            div { class: \"flex flex-col gap-0.5\",\n                                p { class: \"text-sm font-medium\", \"Keith Kennedy\" }\n                                p { class: \"text-muted-foreground text-xs\", \"@k.kennedy\" }\n                            }\n                        }\n                        p { class: \"text-muted-foreground\",\n                            \"Designer at\"\n                            {\" \"}\n                            strong { class: \"text-foreground font-medium\", \"Lumen Studio\" }\n                            \". Draws interfaces for teams who ship every week.\"\n                        }\n                        div { class: \"flex items-center gap-2\",\n                            div {\n                                class: \"flex -space-x-1.5\",\n                                aria_hidden: \"true\",\n                                for friend in MUTUAL_FRIENDS.iter() {\n                                    Avatar {\n                                        key: \"{friend.name}\",\n                                        class: \"ring-popover size-5 ring-2\",\n                                        seed: \"{friend.name}\",\n                                    }\n                                }\n                            }\n                            span { class: \"text-muted-foreground text-xs\", {text} }\n                        }\n                    }\n                }\n                span { class: \"text-muted-foreground text-xs\", \"@k.kennedy\" }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tooltip"
+  ]
+}

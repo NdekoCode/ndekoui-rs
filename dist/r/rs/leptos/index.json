@@ -6731,6 +6731,37 @@
       ]
     },
     {
+      "name": "select-14",
+      "type": "registry:component",
+      "title": "Native select with inset label",
+      "description": "The label lives inside the field, above the value.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_14.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_14.rs",
+          "sha256": "dbef2c5530d97d15a1b1bbe329b3ccb0de426870adec0f5b866b2eb5efb675b1"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
       "name": "select-48",
       "type": "registry:component",
       "title": "Native multiple select",
@@ -8803,6 +8834,217 @@
           "type": "registry:component",
           "target": "src/components/tooltip/tooltip_02.rs",
           "sha256": "48f168b88a45de0f2e6b6ba3f0e8bb87f69a70b8cf0f65d3392fd045da5a545f"
+        }
+      ],
+      "categories": [
+        "components",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "tooltip-04",
+      "type": "registry:component",
+      "title": "Hover card with a title",
+      "description": "A term in a sentence that opens its definition on hover.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/hover-card.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tooltip/tooltip_04.rs",
+          "type": "registry:component",
+          "target": "src/components/tooltip/tooltip_04.rs",
+          "sha256": "fa0f46afbeae3075a6660df7ec27ee7dad99c4933a386acc2ee3969ff3ac253d"
+        }
+      ],
+      "categories": [
+        "components",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "tooltip-05",
+      "type": "registry:component",
+      "title": "Hover card with an icon",
+      "description": "A link that previews a short notice led by an icon.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/hover-card.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tooltip/tooltip_05.rs",
+          "type": "registry:component",
+          "target": "src/components/tooltip/tooltip_05.rs",
+          "sha256": "870c4288e720de51cff3e4d5c49f9e015b7d2e2532217dd7673d35b17fa7237f"
+        }
+      ],
+      "categories": [
+        "components",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "tooltip-06",
+      "type": "registry:component",
+      "title": "Hover card with a cover",
+      "description": "A changelog link that previews a cover, a title and a summary.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/hover-card.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tooltip/tooltip_06.rs",
+          "type": "registry:component",
+          "target": "src/components/tooltip/tooltip_06.rs",
+          "sha256": "cd85f58bc8d56280cd52e0116cbf73536b00c73e4ee1e9b696e7b884652a72cb"
+        }
+      ],
+      "categories": [
+        "components",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "tooltip-08",
+      "type": "registry:component",
+      "title": "Hover card with stats",
+      "description": "A deployment link that previews its status and figures.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/chip.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/hover-card.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tooltip/tooltip_08.rs",
+          "type": "registry:component",
+          "target": "src/components/tooltip/tooltip_08.rs",
+          "sha256": "896fa2c7efd15f79b66af6842de70b1474d13f8622683dfda56b29ad5f8dbdc9"
+        }
+      ],
+      "categories": [
+        "components",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "tooltip-10",
+      "type": "registry:component",
+      "title": "Profile hover card",
+      "description": "An avatar link that previews the profile behind it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/hover-card.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tooltip/tooltip_10.rs",
+          "type": "registry:component",
+          "target": "src/components/tooltip/tooltip_10.rs",
+          "sha256": "5f41b409e20e1af23313362c33290aa9bb65aa71f977906fcc8ac5b276c53134"
+        }
+      ],
+      "categories": [
+        "components",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "tooltip-11",
+      "type": "registry:component",
+      "title": "Person hover card",
+      "description": "A name that previews the bio and mutual friends.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/hover-card.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tooltip/tooltip_11.rs",
+          "type": "registry:component",
+          "target": "src/components/tooltip/tooltip_11.rs",
+          "sha256": "8a3020a046100ef63440cae89a7077976b6a1db7959ddb9c06291a24014124be"
+        }
+      ],
+      "categories": [
+        "components",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "tooltip-12",
+      "type": "registry:component",
+      "title": "Article hover card",
+      "description": "A cover link that previews the article with an arrow.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/hover-card.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tooltip/tooltip_12.rs",
+          "type": "registry:component",
+          "target": "src/components/tooltip/tooltip_12.rs",
+          "sha256": "83262e7491da2cc622df0c1bbaa48edcd3325d865c8ba371181e316c69d725b1"
         }
       ],
       "categories": [

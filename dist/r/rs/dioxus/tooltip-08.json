@@ -1,0 +1,28 @@
+{
+  "name": "tooltip-08",
+  "type": "registry:component",
+  "title": "Hover card with stats",
+  "description": "A deployment link that previews its status and figures.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/chip.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/hover-card.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/tooltip/tooltip_08.rs",
+      "type": "registry:component",
+      "target": "src/components/tooltip/tooltip_08.rs",
+      "sha256": "5df8850ad8d52c9e92d012385bf038536abd4bbe3e375a1784d8314dba863dfb",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::chip::Chip;\nuse crate::components::ui::hover_card::{HoverCard, HoverCardContent, HoverCardTrigger};\n\nconst LINK: &str = \"inline-flex items-center gap-2 rounded-sm text-[13px] font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25\";\n\nstruct Stat {\n    label: &'static str,\n    value: &'static str,\n}\n\nconst STATS: [Stat; 3] = [\n    Stat {\n        label: \"Code coverage\",\n        value: \"94.3%\",\n    },\n    Stat {\n        label: \"Last deploy\",\n        value: \"Today at 15:42\",\n    },\n    Stat {\n        label: \"Performance score\",\n        value: \"98/100\",\n    },\n];\n\n/// A deployment link that previews its status and figures.\n#[component]\npub fn Tooltip08() -> Element {\n    rsx! {\n        HoverCard {\n            HoverCardTrigger { href: \"#\", class: LINK,\n                span {\n                    class: \"bg-success size-2 rounded-full\",\n                    aria_hidden: \"true\",\n                }\n                \"Production\"\n                span { class: \"text-muted-foreground font-normal tabular-nums\", \"4f2a9c1\" }\n            }\n            HoverCardContent { class: \"w-56 p-3\",\n                dl { class: \"grid gap-3 text-xs\",\n                    div { class: \"grid justify-items-start gap-1\",\n                        dt { class: \"text-muted-foreground\", \"Status\" }\n                        dd {\n                            Chip { color: \"var(--success)\", \"Completed\" }\n                        }\n                    }\n                    for stat in STATS.iter() {\n                        div { key: \"{stat.label}\", class: \"grid gap-0.5\",\n                            dt { class: \"text-muted-foreground\", \"{stat.label}\" }\n                            dd { class: \"font-medium tabular-nums\", \"{stat.value}\" }\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tooltip"
+  ]
+}

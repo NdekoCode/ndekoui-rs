@@ -6743,6 +6743,37 @@
       ]
     },
     {
+      "name": "select-14",
+      "type": "registry:component",
+      "title": "Native select with inset label",
+      "description": "The label lives inside the field, above the value.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_14.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_14.rs",
+          "sha256": "0844825b0e0777a5dda82cef9623e88d6060bb90821615b8952bd90790e5e230"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
       "name": "select-48",
       "type": "registry:component",
       "title": "Native multiple select",
@@ -8815,6 +8846,217 @@
           "type": "registry:component",
           "target": "src/components/tooltip/tooltip_02.rs",
           "sha256": "ebd2ca6c80201abcac220816894cd164b3fa4399cf16a445d8f7ccc89ce709e9"
+        }
+      ],
+      "categories": [
+        "components",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "tooltip-04",
+      "type": "registry:component",
+      "title": "Hover card with a title",
+      "description": "A term in a sentence that opens its definition on hover.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/hover-card.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tooltip/tooltip_04.rs",
+          "type": "registry:component",
+          "target": "src/components/tooltip/tooltip_04.rs",
+          "sha256": "d0ee155d7553aa25dfa11df966f4324e94845dca6e86c695b3c875ed6f59a6d2"
+        }
+      ],
+      "categories": [
+        "components",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "tooltip-05",
+      "type": "registry:component",
+      "title": "Hover card with an icon",
+      "description": "A link that previews a short notice led by an icon.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/hover-card.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tooltip/tooltip_05.rs",
+          "type": "registry:component",
+          "target": "src/components/tooltip/tooltip_05.rs",
+          "sha256": "88dc6f3855f7c6e0664367d5f19eed8ce9a8da9e78d1b4a3de7d737e9d4b42e3"
+        }
+      ],
+      "categories": [
+        "components",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "tooltip-06",
+      "type": "registry:component",
+      "title": "Hover card with a cover",
+      "description": "A changelog link that previews a cover, a title and a summary.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/hover-card.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tooltip/tooltip_06.rs",
+          "type": "registry:component",
+          "target": "src/components/tooltip/tooltip_06.rs",
+          "sha256": "84eb53260fac4b33fdf547fc1470d3c786a041e34b0eac1895d67177af90ad80"
+        }
+      ],
+      "categories": [
+        "components",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "tooltip-08",
+      "type": "registry:component",
+      "title": "Hover card with stats",
+      "description": "A deployment link that previews its status and figures.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/chip.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/hover-card.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tooltip/tooltip_08.rs",
+          "type": "registry:component",
+          "target": "src/components/tooltip/tooltip_08.rs",
+          "sha256": "5df8850ad8d52c9e92d012385bf038536abd4bbe3e375a1784d8314dba863dfb"
+        }
+      ],
+      "categories": [
+        "components",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "tooltip-10",
+      "type": "registry:component",
+      "title": "Profile hover card",
+      "description": "An avatar link that previews the profile behind it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/hover-card.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tooltip/tooltip_10.rs",
+          "type": "registry:component",
+          "target": "src/components/tooltip/tooltip_10.rs",
+          "sha256": "8774a7dad845c12bd4b98845c7e4c973788499a00aed6fabc4210ac6912c7f3e"
+        }
+      ],
+      "categories": [
+        "components",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "tooltip-11",
+      "type": "registry:component",
+      "title": "Person hover card",
+      "description": "A name that previews the bio and mutual friends.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/hover-card.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tooltip/tooltip_11.rs",
+          "type": "registry:component",
+          "target": "src/components/tooltip/tooltip_11.rs",
+          "sha256": "3b3ebcee7d67d5353093a583bdcee6409aa560c67833b088d04eaa870bf1daa8"
+        }
+      ],
+      "categories": [
+        "components",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "tooltip-12",
+      "type": "registry:component",
+      "title": "Article hover card",
+      "description": "A cover link that previews the article with an arrow.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/hover-card.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tooltip/tooltip_12.rs",
+          "type": "registry:component",
+          "target": "src/components/tooltip/tooltip_12.rs",
+          "sha256": "36446631100c9321bfbe55bbbbaf1a7858083bdafa65d064e8b5e623c39322f8"
         }
       ],
       "categories": [
