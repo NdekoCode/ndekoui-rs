@@ -18,6 +18,7 @@ use web_sys::{Element, HtmlElement};
 
 use super::{MenuContext, use_menu};
 use crate::button::{KeyReading, bool_text, handle_key, handle_press, presence};
+use crate::click::{Modifiers, click_as_mouse};
 use crate::id::use_id;
 use crate::motion::use_transition_status;
 
@@ -195,6 +196,20 @@ fn draw_item(
     let pointer_leave = move |event: ev::PointerEvent| {
         navigation.item_pointer_leave(&event);
     };
+    let role = setup.role;
+    let mouse_up = move |event: ev::MouseEvent| {
+        let is_regular = role == MENU_ITEM;
+        let allows_release = menu.tree.allow_mouse_up.get_value();
+        let presses = is_regular && allows_release;
+        if !presses {
+            return;
+        }
+        let Some(element) = element_of(node) else {
+            return;
+        };
+        let modifiers = Modifiers::of_mouse(&event);
+        click_as_mouse(element.as_ref(), modifiers);
+    };
     view! {
         <div
             node_ref=node
@@ -214,6 +229,7 @@ fn draw_item(
             on:focus=focus
             on:mousemove=mouse_move
             on:pointerleave=pointer_leave
+            on:mouseup=mouse_up
         >
             {children()}
         </div>
