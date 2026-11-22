@@ -162,6 +162,7 @@ use crate::components::dropdown::dropdown_01::Dropdown01;
 use crate::components::dropdown::dropdown_02::Dropdown02;
 use crate::components::dropdown::dropdown_03::Dropdown03;
 use crate::components::dropdown::dropdown_04::Dropdown04;
+use crate::components::dropdown::dropdown_05::Dropdown05;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -1526,6 +1527,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Grouped menu",
         width: PreviewWidth::Compact,
         demo: dropdown_04,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-05",
+        title: "Menu with group labels",
+        width: PreviewWidth::Compact,
+        demo: dropdown_05,
     },
     ComponentPage {
         category: "input",
@@ -3099,6 +3108,10 @@ fn dropdown_03() -> AnyView {
 
 fn dropdown_04() -> AnyView {
     view! { <Dropdown04 /> }.into_any()
+}
+
+fn dropdown_05() -> AnyView {
+    view! { <Dropdown05 /> }.into_any()
 }
 
 fn input_01() -> AnyView {
