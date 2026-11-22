@@ -48,7 +48,8 @@ pub fn Button48() -> Element {
                             })
                         }
                     }
-                    "Sign in with {provider.name}"
+                    "Sign in with "
+                    "{provider.name}"
                 }
             }
         }

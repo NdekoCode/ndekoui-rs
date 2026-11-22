@@ -23,7 +23,10 @@ pub fn Button44() -> Element {
                     span { class: "flex", aria_hidden: "true",
                         MotionNumber { value: star_count_value }
                     }
-                    span { class: "sr-only", "{star_count} stars" }
+                    span { class: "sr-only",
+                        "{star_count}"
+                        " stars"
+                    }
                 }
             }
         }

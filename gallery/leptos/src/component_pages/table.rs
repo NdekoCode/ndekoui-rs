@@ -129,6 +129,7 @@ use crate::components::button::button_45::Button45;
 use crate::components::button::button_46::Button46;
 use crate::components::button::button_47::Button47;
 use crate::components::button::button_48::Button48;
+use crate::components::button::button_49::Button49;
 use crate::components::button::button_50::Button50;
 use crate::components::button::button_53::Button53;
 use crate::components::button::button_54::Button54;
@@ -209,6 +210,7 @@ use crate::components::switch::switch_02::Switch02;
 use crate::components::switch::switch_03::Switch03;
 use crate::components::switch::switch_04::Switch04;
 use crate::components::switch::switch_05::Switch05;
+use crate::components::switch::switch_08::Switch08;
 use crate::components::switch::switch_09::Switch09;
 use crate::components::switch::switch_11::Switch11;
 use crate::components::switch::switch_15::Switch15;
@@ -1252,6 +1254,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "button",
         category_name: "Button",
+        name: "button-49",
+        title: "Show more button",
+        width: PreviewWidth::Compact,
+        demo: button_49,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
         name: "button-50",
         title: "Back link",
         width: PreviewWidth::Compact,
@@ -1888,6 +1898,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Square switch",
         width: PreviewWidth::Compact,
         demo: switch_05,
+    },
+    ComponentPage {
+        category: "switch",
+        category_name: "Switch",
+        name: "switch-08",
+        title: "Switch with state label",
+        width: PreviewWidth::Compact,
+        demo: switch_08,
     },
     ComponentPage {
         category: "switch",
@@ -2843,6 +2861,10 @@ fn button_48() -> AnyView {
     view! { <Button48 /> }.into_any()
 }
 
+fn button_49() -> AnyView {
+    view! { <Button49 /> }.into_any()
+}
+
 fn button_50() -> AnyView {
     view! { <Button50 /> }.into_any()
 }
@@ -3161,6 +3183,10 @@ fn switch_04() -> AnyView {
 
 fn switch_05() -> AnyView {
     view! { <Switch05 /> }.into_any()
+}
+
+fn switch_08() -> AnyView {
+    view! { <Switch08 /> }.into_any()
 }
 
 fn switch_09() -> AnyView {
