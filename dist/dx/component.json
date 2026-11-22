@@ -45,6 +45,7 @@
     "collapsible",
     "toggle",
     "toggle_group",
+    "progress",
     "scroll_area",
     "hover_card",
     "breadcrumb",
