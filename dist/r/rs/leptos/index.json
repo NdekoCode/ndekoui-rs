@@ -1112,6 +1112,37 @@
       ]
     },
     {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "A dialog docked to an edge, floating 8px from it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/sheet.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/sheet.rs",
+          "sha256": "58c0cafa999f7d0f277eca251df2a67d9ca37659ed0e902f681a9eddfea64b72"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",

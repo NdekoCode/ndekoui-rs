@@ -1112,6 +1112,37 @@
       ]
     },
     {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "A dialog docked to an edge, floating 8px from it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/sheet.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/sheet.rs",
+          "sha256": "258fad9a9fb45e04da204e78d6c27f2a23891f528607a1bf2b5bfd28af90fdac"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",

@@ -43,6 +43,7 @@
     "animated_size",
     "dialog",
     "alert_dialog",
+    "sheet",
     "tabs",
     "accordion",
     "collapsible",
