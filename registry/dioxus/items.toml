@@ -880,3 +880,6 @@ crates = ["ndekoui-dioxus"]
 
 [alert-dialog]
 crates = ["ndekoui-dioxus"]
+
+[select-02]
+crates = ["ndekoui-dioxus"]
