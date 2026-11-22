@@ -1015,6 +1015,10 @@ for (;;) {
     setOpen(message.open);
     continue;
   }
+  if (message.t === "skipReturn") {
+    preventsReturn = true;
+    continue;
+  }
   if (message.t === "tabbable") {
     const request = requests.get(message.request);
     requests.delete(message.request);

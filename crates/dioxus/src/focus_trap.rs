@@ -7,7 +7,8 @@
 //! draws where it stands (`Portal { guards: true }`), and closes when the
 //! focus leaves it (`on_focus_out`). Either way, the popup's first tabbable
 //! element takes the focus as it opens, and the focus goes back to the
-//! trigger once it has left the page.
+//! trigger once it has left the page, unless the owner called
+//! `skip_return_focus`.
 //!
 //! ```ignore
 //! use_focus_trap(FocusTrapOptions {
@@ -228,6 +229,7 @@ enum PageMessage {
     Options { options: PageOptions, open: bool },
     Tabbable { request: u64, positions: Vec<usize> },
     Close { keyboard: bool },
+    SkipReturn,
 }
 
 /// What the page says about one candidate.
@@ -251,9 +253,10 @@ enum ScriptMessage {
     FocusOut,
 }
 
-/// The script of one popup, while it keeps the focus.
+/// The focus manager of one popup, which the owner tells when the focus
+/// stays where it is.
 #[derive(Clone, Copy)]
-struct FocusTrap {
+pub struct FocusTrap {
     script: CopyValue<Option<Eval>>,
     /// The popup the script follows.
     followed: CopyValue<Option<String>>,
@@ -263,7 +266,7 @@ struct FocusTrap {
 
 /// Keeps the focus in the popup that `options` describe while it is in the
 /// page, and gives it back once the popup has left.
-pub fn use_focus_trap(options: FocusTrapOptions) {
+pub fn use_focus_trap(options: FocusTrapOptions) -> FocusTrap {
     let script = use_hook(|| CopyValue::new(None));
     let followed = use_hook(|| CopyValue::new(None));
     let mut on_focus_out = use_hook(|| CopyValue::new(None));
@@ -286,6 +289,7 @@ pub fn use_focus_trap(options: FocusTrapOptions) {
     );
     use_effect(follow);
     use_drop(move || trap.stop(None));
+    trap
 }
 
 /// The popup to follow: its id while it is in the page.
@@ -353,6 +357,13 @@ fn restore_focus_name(restore: RestoreFocus) -> &'static str {
 }
 
 impl FocusTrap {
+    /// Keeps the focus where it is once the popup has left the page, as
+    /// Base UI's `preventReturnFocus`: for a popup closed by a press on one
+    /// of its items, or by a hover leaving its trigger.
+    pub fn skip_return_focus(&self) {
+        self.send(&PageMessage::SkipReturn);
+    }
+
     fn follow(
         self,
         session: Option<String>,
