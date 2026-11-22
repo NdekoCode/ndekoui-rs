@@ -14,6 +14,7 @@ use crate::components::accordion::accordion_07::Accordion07;
 use crate::components::accordion::accordion_09::Accordion09;
 use crate::components::accordion::accordion_11::Accordion11;
 use crate::components::accordion::accordion_13::Accordion13;
+use crate::components::accordion::accordion_15::Accordion15;
 use crate::components::alert::alert_01::Alert01;
 use crate::components::alert::alert_02::Alert02;
 use crate::components::alert::alert_03::Alert03;
@@ -263,6 +264,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Accordion of cards with leading chevron",
         width: PreviewWidth::Wide,
         demo: accordion_13,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-15",
+        title: "Accordion in one card",
+        width: PreviewWidth::Wide,
+        demo: accordion_15,
     },
     ComponentPage {
         category: "alert",
@@ -1809,6 +1818,12 @@ fn accordion_11() -> Element {
 fn accordion_13() -> Element {
     rsx! {
         Accordion13 {}
+    }
+}
+
+fn accordion_15() -> Element {
+    rsx! {
+        Accordion15 {}
     }
 }
 
