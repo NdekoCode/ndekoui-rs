@@ -4,3 +4,5 @@
 
 #[path = "../../../../../registry/dioxus/components/accordion/accordion_01.rs"]
 pub mod accordion_01;
+#[path = "../../../../../registry/dioxus/components/accordion/accordion_03.rs"]
+pub mod accordion_03;

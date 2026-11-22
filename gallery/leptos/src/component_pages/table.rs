@@ -8,6 +8,7 @@ use leptos::prelude::*;
 
 use super::ComponentPage;
 use crate::components::accordion::accordion_01::Accordion01;
+use crate::components::accordion::accordion_03::Accordion03;
 use crate::components::alert::alert_01::Alert01;
 use crate::components::alert::alert_02::Alert02;
 use crate::components::alert::alert_03::Alert03;
@@ -209,6 +210,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Accordion with chevron",
         width: PreviewWidth::Wide,
         demo: accordion_01,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-03",
+        title: "Accordion with leading chevron",
+        width: PreviewWidth::Wide,
+        demo: accordion_03,
     },
     ComponentPage {
         category: "alert",
@@ -1718,6 +1727,10 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
 
 fn accordion_01() -> AnyView {
     view! { <Accordion01 /> }.into_any()
+}
+
+fn accordion_03() -> AnyView {
+    view! { <Accordion03 /> }.into_any()
 }
 
 fn alert_01() -> AnyView {
