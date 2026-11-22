@@ -6,3 +6,17 @@
 pub mod tooltip_01;
 #[path = "../../../../../registry/dioxus/components/tooltip/tooltip_02.rs"]
 pub mod tooltip_02;
+#[path = "../../../../../registry/dioxus/components/tooltip/tooltip_04.rs"]
+pub mod tooltip_04;
+#[path = "../../../../../registry/dioxus/components/tooltip/tooltip_05.rs"]
+pub mod tooltip_05;
+#[path = "../../../../../registry/dioxus/components/tooltip/tooltip_06.rs"]
+pub mod tooltip_06;
+#[path = "../../../../../registry/dioxus/components/tooltip/tooltip_08.rs"]
+pub mod tooltip_08;
+#[path = "../../../../../registry/dioxus/components/tooltip/tooltip_10.rs"]
+pub mod tooltip_10;
+#[path = "../../../../../registry/dioxus/components/tooltip/tooltip_11.rs"]
+pub mod tooltip_11;
+#[path = "../../../../../registry/dioxus/components/tooltip/tooltip_12.rs"]
+pub mod tooltip_12;

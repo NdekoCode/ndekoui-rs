@@ -178,6 +178,7 @@ use crate::components::select::select_09::Select09;
 use crate::components::select::select_10::Select10;
 use crate::components::select::select_11::Select11;
 use crate::components::select::select_13::Select13;
+use crate::components::select::select_14::Select14;
 use crate::components::select::select_48::Select48;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
@@ -249,6 +250,13 @@ use crate::components::textarea::textarea_18::Textarea18;
 use crate::components::textarea::textarea_19::Textarea19;
 use crate::components::tooltip::tooltip_01::Tooltip01;
 use crate::components::tooltip::tooltip_02::Tooltip02;
+use crate::components::tooltip::tooltip_04::Tooltip04;
+use crate::components::tooltip::tooltip_05::Tooltip05;
+use crate::components::tooltip::tooltip_06::Tooltip06;
+use crate::components::tooltip::tooltip_08::Tooltip08;
+use crate::components::tooltip::tooltip_10::Tooltip10;
+use crate::components::tooltip::tooltip_11::Tooltip11;
+use crate::components::tooltip::tooltip_12::Tooltip12;
 use crate::kit::PreviewWidth;
 
 /// Every ported component's page, in catalogue order. Each field keeps a
@@ -1626,6 +1634,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "select",
         category_name: "Select",
+        name: "select-14",
+        title: "Native select with inset label",
+        width: PreviewWidth::Compact,
+        demo: select_14,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
         name: "select-48",
         title: "Native multiple select",
         width: PreviewWidth::Compact,
@@ -2190,6 +2206,62 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Dark tooltip",
         width: PreviewWidth::Compact,
         demo: tooltip_02,
+    },
+    ComponentPage {
+        category: "tooltip",
+        category_name: "Tooltip",
+        name: "tooltip-04",
+        title: "Hover card with a title",
+        width: PreviewWidth::Compact,
+        demo: tooltip_04,
+    },
+    ComponentPage {
+        category: "tooltip",
+        category_name: "Tooltip",
+        name: "tooltip-05",
+        title: "Hover card with an icon",
+        width: PreviewWidth::Compact,
+        demo: tooltip_05,
+    },
+    ComponentPage {
+        category: "tooltip",
+        category_name: "Tooltip",
+        name: "tooltip-06",
+        title: "Hover card with a cover",
+        width: PreviewWidth::Compact,
+        demo: tooltip_06,
+    },
+    ComponentPage {
+        category: "tooltip",
+        category_name: "Tooltip",
+        name: "tooltip-08",
+        title: "Hover card with stats",
+        width: PreviewWidth::Compact,
+        demo: tooltip_08,
+    },
+    ComponentPage {
+        category: "tooltip",
+        category_name: "Tooltip",
+        name: "tooltip-10",
+        title: "Profile hover card",
+        width: PreviewWidth::Compact,
+        demo: tooltip_10,
+    },
+    ComponentPage {
+        category: "tooltip",
+        category_name: "Tooltip",
+        name: "tooltip-11",
+        title: "Person hover card",
+        width: PreviewWidth::Compact,
+        demo: tooltip_11,
+    },
+    ComponentPage {
+        category: "tooltip",
+        category_name: "Tooltip",
+        name: "tooltip-12",
+        title: "Article hover card",
+        width: PreviewWidth::Compact,
+        demo: tooltip_12,
     },
 ];
 
@@ -2877,6 +2949,10 @@ fn select_13() -> AnyView {
     view! { <Select13 /> }.into_any()
 }
 
+fn select_14() -> AnyView {
+    view! { <Select14 /> }.into_any()
+}
+
 fn select_48() -> AnyView {
     view! { <Select48 /> }.into_any()
 }
@@ -3159,4 +3235,32 @@ fn tooltip_01() -> AnyView {
 
 fn tooltip_02() -> AnyView {
     view! { <Tooltip02 /> }.into_any()
+}
+
+fn tooltip_04() -> AnyView {
+    view! { <Tooltip04 /> }.into_any()
+}
+
+fn tooltip_05() -> AnyView {
+    view! { <Tooltip05 /> }.into_any()
+}
+
+fn tooltip_06() -> AnyView {
+    view! { <Tooltip06 /> }.into_any()
+}
+
+fn tooltip_08() -> AnyView {
+    view! { <Tooltip08 /> }.into_any()
+}
+
+fn tooltip_10() -> AnyView {
+    view! { <Tooltip10 /> }.into_any()
+}
+
+fn tooltip_11() -> AnyView {
+    view! { <Tooltip11 /> }.into_any()
+}
+
+fn tooltip_12() -> AnyView {
+    view! { <Tooltip12 /> }.into_any()
 }
