@@ -26,6 +26,7 @@ mod collapsible_demo;
 mod company_mark_demo;
 mod copy_button_demo;
 mod data_display_demos;
+mod dialog_demo;
 mod feedback_demos;
 mod field_demo;
 mod forms_demos;
@@ -257,7 +258,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "dialog",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: dialog_demo::render,
             },
             KitUnit {
                 name: "alert-dialog",

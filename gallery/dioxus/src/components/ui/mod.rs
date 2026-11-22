@@ -53,6 +53,8 @@ pub mod collapsible;
 pub mod company_mark;
 #[path = "../../../../../registry/dioxus/ui/copy_button.rs"]
 pub mod copy_button;
+#[path = "../../../../../registry/dioxus/ui/dialog.rs"]
+pub mod dialog;
 #[path = "../../../../../registry/dioxus/ui/field.rs"]
 pub mod field;
 #[path = "../../../../../registry/dioxus/ui/hover_card.rs"]

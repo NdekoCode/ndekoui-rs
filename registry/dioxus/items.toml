@@ -1039,3 +1039,6 @@ crates = ["ndekoui-dioxus"]
 
 [switch-10]
 crates = ["ndekoui-dioxus"]
+
+[dialog]
+crates = ["ndekoui-dioxus"]
