@@ -650,3 +650,6 @@ crates = ["ndekoui-leptos"]
 
 [field]
 crates = ["ndekoui-leptos"]
+
+[switch]
+crates = ["ndekoui-leptos"]

@@ -71,6 +71,8 @@ pub mod status_orb;
 pub mod stepper;
 #[path = "../../../../../registry/dioxus/ui/streamed_text.rs"]
 pub mod streamed_text;
+#[path = "../../../../../registry/dioxus/ui/switch.rs"]
+pub mod switch;
 #[path = "../../../../../registry/dioxus/ui/table.rs"]
 pub mod table;
 #[path = "../../../../../registry/dioxus/ui/tabs.rs"]

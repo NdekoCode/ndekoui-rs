@@ -71,6 +71,8 @@ pub mod status_orb;
 pub mod stepper;
 #[path = "../../../../../registry/leptos/ui/streamed_text.rs"]
 pub mod streamed_text;
+#[path = "../../../../../registry/leptos/ui/switch.rs"]
+pub mod switch;
 #[path = "../../../../../registry/leptos/ui/table.rs"]
 pub mod table;
 #[path = "../../../../../registry/leptos/ui/tabs.rs"]
