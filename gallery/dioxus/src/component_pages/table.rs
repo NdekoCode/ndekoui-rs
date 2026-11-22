@@ -77,6 +77,7 @@ use crate::components::banner::banner_04::Banner04;
 use crate::components::banner::banner_11::Banner11;
 use crate::components::breadcrumb::breadcrumb_03::Breadcrumb03;
 use crate::components::breadcrumb::breadcrumb_04::Breadcrumb04;
+use crate::components::breadcrumb::breadcrumb_05::Breadcrumb05;
 use crate::components::button::button_01::Button01;
 use crate::components::button::button_02::Button02;
 use crate::components::button::button_03::Button03;
@@ -805,6 +806,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Breadcrumb with icons",
         width: PreviewWidth::Wide,
         demo: breadcrumb_04,
+    },
+    ComponentPage {
+        category: "breadcrumb",
+        category_name: "Breadcrumb",
+        name: "breadcrumb-05",
+        title: "Slash separators",
+        width: PreviewWidth::Wide,
+        demo: breadcrumb_05,
     },
     ComponentPage {
         category: "button",
@@ -2529,6 +2538,12 @@ fn breadcrumb_03() -> Element {
 fn breadcrumb_04() -> Element {
     rsx! {
         Breadcrumb04 {}
+    }
+}
+
+fn breadcrumb_05() -> Element {
+    rsx! {
+        Breadcrumb05 {}
     }
 }
 

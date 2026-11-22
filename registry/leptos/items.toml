@@ -938,3 +938,6 @@ crates = ["ndekoui-leptos"]
 
 [breadcrumb-04]
 crates = ["ndekoui-leptos"]
+
+[breadcrumb-05]
+crates = ["ndekoui-leptos"]
