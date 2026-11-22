@@ -165,6 +165,7 @@ use crate::components::select::select_05::Select05;
 use crate::components::select::select_06::Select06;
 use crate::components::select::select_07::Select07;
 use crate::components::select::select_08::Select08;
+use crate::components::select::select_09::Select09;
 use crate::components::select::select_10::Select10;
 use crate::components::select::select_11::Select11;
 use crate::components::select::select_13::Select13;
@@ -1506,6 +1507,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Disabled native select",
         width: PreviewWidth::Compact,
         demo: select_08,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-09",
+        title: "Required native select",
+        width: PreviewWidth::Compact,
+        demo: select_09,
     },
     ComponentPage {
         category: "select",
@@ -3030,6 +3039,12 @@ fn select_07() -> Element {
 fn select_08() -> Element {
     rsx! {
         Select08 {}
+    }
+}
+
+fn select_09() -> Element {
+    rsx! {
+        Select09 {}
     }
 }
 

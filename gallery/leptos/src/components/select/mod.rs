@@ -18,6 +18,8 @@ pub mod select_06;
 pub mod select_07;
 #[path = "../../../../../registry/leptos/components/select/select_08.rs"]
 pub mod select_08;
+#[path = "../../../../../registry/leptos/components/select/select_09.rs"]
+pub mod select_09;
 #[path = "../../../../../registry/leptos/components/select/select_10.rs"]
 pub mod select_10;
 #[path = "../../../../../registry/leptos/components/select/select_11.rs"]
