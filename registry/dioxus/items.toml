@@ -880,3 +880,9 @@ crates = ["ndekoui-dioxus"]
 
 [alert-dialog]
 crates = ["ndekoui-dioxus"]
+
+[tooltip]
+crates = ["ndekoui-dioxus"]
+
+[hover-card]
+crates = ["ndekoui-dioxus"]

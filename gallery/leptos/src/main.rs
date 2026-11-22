@@ -23,6 +23,7 @@ use leptos::prelude::*;
 
 use crate::bundle_pages::{BundleViewPage, bundle_page_at};
 use crate::component_pages::{ComponentViewPage, component_page_at};
+use crate::components::ui::tooltip::TooltipProvider;
 use crate::docs::{DocsExample, docs_anchor_path_of, docs_example_at, motion_item_name_of};
 use crate::item_presentation::ItemPresentation;
 use crate::kit::page::KitPage;
@@ -101,7 +102,8 @@ fn page_at(path: &str) -> AnyView {
     view! { <NotFound /> }.into_any()
 }
 
-/// The page the address asks for, in the frame every page shares.
+/// The page the address asks for, in the frame every page shares, whose
+/// tooltips follow one another as in ndekoui's `BareShell`.
 #[component]
 fn App() -> impl IntoView {
     provide_theme();
@@ -110,7 +112,9 @@ fn App() -> impl IntoView {
     let page = page_at(&path);
     view! {
         <div class="isolate min-h-screen">
-            <div class=BARE_SHELL>{page}</div>
+            <TooltipProvider>
+                <div class=BARE_SHELL>{page}</div>
+            </TooltipProvider>
         </div>
     }
 }

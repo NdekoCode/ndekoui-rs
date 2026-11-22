@@ -55,6 +55,8 @@ pub mod company_mark;
 pub mod copy_button;
 #[path = "../../../../../registry/dioxus/ui/field.rs"]
 pub mod field;
+#[path = "../../../../../registry/dioxus/ui/hover_card.rs"]
+pub mod hover_card;
 #[path = "../../../../../registry/dioxus/ui/input.rs"]
 pub mod input;
 #[path = "../../../../../registry/dioxus/ui/kbd.rs"]
@@ -93,5 +95,7 @@ pub mod textarea;
 pub mod toggle;
 #[path = "../../../../../registry/dioxus/ui/toggle_group.rs"]
 pub mod toggle_group;
+#[path = "../../../../../registry/dioxus/ui/tooltip.rs"]
+pub mod tooltip;
 #[path = "../../../../../registry/dioxus/ui/tree.rs"]
 pub mod tree;

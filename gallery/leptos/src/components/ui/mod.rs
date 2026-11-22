@@ -55,6 +55,8 @@ pub mod company_mark;
 pub mod copy_button;
 #[path = "../../../../../registry/leptos/ui/field.rs"]
 pub mod field;
+#[path = "../../../../../registry/leptos/ui/hover_card.rs"]
+pub mod hover_card;
 #[path = "../../../../../registry/leptos/ui/input.rs"]
 pub mod input;
 #[path = "../../../../../registry/leptos/ui/kbd.rs"]
@@ -93,5 +95,7 @@ pub mod textarea;
 pub mod toggle;
 #[path = "../../../../../registry/leptos/ui/toggle_group.rs"]
 pub mod toggle_group;
+#[path = "../../../../../registry/leptos/ui/tooltip.rs"]
+pub mod tooltip;
 #[path = "../../../../../registry/leptos/ui/tree.rs"]
 pub mod tree;

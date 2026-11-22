@@ -29,6 +29,7 @@ mod data_display_demos;
 mod feedback_demos;
 mod field_demo;
 mod forms_demos;
+mod hover_card_demo;
 mod kit_group;
 mod kit_item;
 mod label_demo;
@@ -47,6 +48,7 @@ mod table_demo;
 mod tabs_demo;
 mod toggle_demo;
 mod toggle_group_demo;
+mod tooltip_demo;
 mod tree_demo;
 
 use dioxus::prelude::*;
@@ -238,7 +240,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "tooltip",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: tooltip_demo::render,
             },
             KitUnit {
                 name: "popover",
@@ -248,7 +250,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "hover-card",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: hover_card_demo::render,
             },
             KitUnit {
                 name: "dialog",

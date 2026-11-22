@@ -881,3 +881,9 @@ crates = ["ndekoui-leptos"]
 
 [alert-dialog]
 crates = ["ndekoui-leptos"]
+
+[tooltip]
+crates = ["ndekoui-leptos"]
+
+[hover-card]
+crates = ["ndekoui-leptos"]
