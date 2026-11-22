@@ -15,6 +15,7 @@ pub mod date;
 pub mod day_picker;
 pub mod dismiss;
 pub mod field;
+pub mod focus_open;
 pub mod highlight;
 pub mod hover_intent;
 mod js;
