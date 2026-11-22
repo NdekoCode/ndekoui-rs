@@ -1042,3 +1042,6 @@ crates = ["ndekoui-dioxus"]
 
 [input-27]
 crates = ["ndekoui-dioxus"]
+
+[dialog]
+crates = ["ndekoui-dioxus"]
