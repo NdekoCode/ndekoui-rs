@@ -4,3 +4,5 @@
 
 #[path = "../../../../../registry/leptos/components/tooltip/tooltip_01.rs"]
 pub mod tooltip_01;
+#[path = "../../../../../registry/leptos/components/tooltip/tooltip_02.rs"]
+pub mod tooltip_02;
