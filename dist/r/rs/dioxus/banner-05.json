@@ -1,0 +1,36 @@
+{
+  "name": "banner-05",
+  "type": "registry:component",
+  "title": "Dismissible feature banner",
+  "description": "A feature banner that folds away when dismissed.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/banner/banner_05.rs",
+      "type": "registry:component",
+      "target": "src/components/banner/banner_05.rs",
+      "sha256": "3ce3d786cf9725d53f6c071cf496deeeed12165e6a4108c8c34738beaa85c808",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::{ArrowRightIcon, EclipseIcon, XIcon};\nuse ndekoui_dioxus::motion::{\n    CubicBezier, Length, PresenceMotion, Target, Transition, use_presence,\n};\nuse ndekoui_dioxus::use_prefers_reduced_motion;\n\nuse crate::components::lib::recipes::FOCUS_RING;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\nconst COLLAPSE_TRANSITION: Transition =\n    Transition::tween(0.2, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst DISMISS_TRANSITION: Transition =\n    Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst COLLAPSE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        height: Some(Length::Auto),\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: COLLAPSE_TRANSITION,\n    delay: 0.0,\n    exit_transition: DISMISS_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: COLLAPSE_TRANSITION,\n    delay: 0.0,\n    exit_transition: DISMISS_TRANSITION,\n    exit_delay: 0.0,\n};\n\nfn collapse_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    COLLAPSE_VARIANTS\n}\n\n/// A feature banner that folds away when dismissed.\n#[component]\npub fn Banner05() -> Element {\n    let mut is_visible = use_signal(|| true);\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let collapse_variants = collapse_variants_of(should_reduce_motion());\n    let presence = use_presence(is_visible(), collapse_variants);\n    let class = cn(&[\n        \"group text-primary-ink inline-flex w-fit items-center gap-1 rounded-sm text-[13px] leading-5 font-medium whitespace-nowrap\",\n        FOCUS_RING,\n    ]);\n    let dismiss = move |_| is_visible.set(false);\n    rsx! {\n        if presence.is_mounted() {\n            div {\n                class: \"bg-primary/[0.06] hairline-ring ring-primary/15 dark:bg-primary/10 @container w-full overflow-hidden rounded-xl\",\n                style: presence.style(),\n                \"data-ndekoui-presence\": presence.mark(),\n                onmounted: move |event| presence.on_mounted(event),\n                div { class: \"flex gap-2 px-4 py-3\",\n                    div { class: \"flex grow gap-3\",\n                        StatusOrb {\n                            tone: StatusOrbTone::Brand,\n                            size: StatusOrbSize::Sm,\n                            glyph: rsx! {\n                                EclipseIcon { stroke_width: 2.25 }\n                            },\n                        }\n                        div { class: \"flex grow flex-col justify-between gap-2 py-0.5 @xl:flex-row\",\n                            p { class: \"text-[13px] leading-5\",\n                                \"Saved views are here: keep your filters and reopen them in one click.\"\n                            }\n                            a { href: \"#\", class,\n                                \"Learn more\"\n                                ArrowRightIcon { class: \"size-4 opacity-60 transition-transform group-hover:translate-x-0.5\" }\n                            }\n                        }\n                    }\n                    Button {\n                        variant: ButtonVariant::Ghost,\n                        size: ButtonSize::IconSm,\n                        class: \"-my-0.5 -me-2\",\n                        aria_label: \"Dismiss banner\",\n                        onclick: dismiss,\n                        XIcon { class: \"opacity-60\" }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "banner"
+  ]
+}

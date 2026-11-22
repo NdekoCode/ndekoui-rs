@@ -3695,6 +3695,70 @@
       ]
     },
     {
+      "name": "badge-12",
+      "type": "registry:component",
+      "title": "Removable badge",
+      "description": "A badge with a cross that removes it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/badge/badge_12.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_12.rs",
+          "sha256": "3f9aab4752f72697b5294da22b464b1350243ffe3941971332cfe83d2239eb82"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "badge-13",
+      "type": "registry:component",
+      "title": "Removable tag",
+      "description": "A taller outline tag with a roomy remove button.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/badge/badge_13.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_13.rs",
+          "sha256": "a327f080faabc7433cc0bb29add74a1f895436c8d8a1cc2a8b179b4c4b2b2ad6"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
       "name": "banner-01",
       "type": "registry:component",
       "title": "Cookie consent",
@@ -3806,6 +3870,168 @@
           "type": "registry:component",
           "target": "src/components/banner/banner_04.rs",
           "sha256": "acab9ff7a344a8402811de20c3af1ddbec9ac6d7bf8a507b3bf7e301e4a9de08"
+        }
+      ],
+      "categories": [
+        "components",
+        "banner"
+      ]
+    },
+    {
+      "name": "banner-05",
+      "type": "registry:component",
+      "title": "Dismissible feature banner",
+      "description": "A feature banner that folds away when dismissed.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/banner/banner_05.rs",
+          "type": "registry:component",
+          "target": "src/components/banner/banner_05.rs",
+          "sha256": "c3d7c6501d3958ae8286ed9211c9ce42d8956b1901fcf1258f1d4c859c636e24"
+        }
+      ],
+      "categories": [
+        "components",
+        "banner"
+      ]
+    },
+    {
+      "name": "banner-06",
+      "type": "registry:component",
+      "title": "Banner with actions",
+      "description": "A download and a learn more button, with a dismiss cross.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/banner/banner_06.rs",
+          "type": "registry:component",
+          "target": "src/components/banner/banner_06.rs",
+          "sha256": "1290fa1ad0bdf441ebc473b5f8ed1dbd8fce7c6e1fa44db62665cffac25d4ea1"
+        }
+      ],
+      "categories": [
+        "components",
+        "banner"
+      ]
+    },
+    {
+      "name": "banner-07",
+      "type": "registry:component",
+      "title": "Banner with action and link",
+      "description": "A download button next to a learn more link.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/banner/banner_07.rs",
+          "type": "registry:component",
+          "target": "src/components/banner/banner_07.rs",
+          "sha256": "9122b7005278928015c25dc5644581e288df2b187dbfbe4d70e5990211691ba9"
+        }
+      ],
+      "categories": [
+        "components",
+        "banner"
+      ]
+    },
+    {
+      "name": "banner-08",
+      "type": "registry:component",
+      "title": "Centred banner with action",
+      "description": "A centred message and one button, with a dismiss cross.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/banner/banner_08.rs",
+          "type": "registry:component",
+          "target": "src/components/banner/banner_08.rs",
+          "sha256": "219d868582557236ffb50a9efda4307298896ac5b04b7a671ccfac835dd14c2b"
+        }
+      ],
+      "categories": [
+        "components",
+        "banner"
+      ]
+    },
+    {
+      "name": "banner-09",
+      "type": "registry:component",
+      "title": "Feature launch banner",
+      "description": "A title, a short pitch and a button to try the feature.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/banner/banner_09.rs",
+          "type": "registry:component",
+          "target": "src/components/banner/banner_09.rs",
+          "sha256": "f16d5693d2b5d4e3df4c3039c03f1f5a845bc8c4615dfb605ed48bd678dfb5ed"
         }
       ],
       "categories": [
@@ -4603,6 +4829,38 @@
           "type": "registry:component",
           "target": "src/components/button/button_23.rs",
           "sha256": "5359179098c7e8a683aa004fbb10c25ff3b4303e0816731d67c3364a7bbdd428"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-25",
+      "type": "registry:component",
+      "title": "Notifications button",
+      "description": "A bell with an unread count that clears when clicked.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_25.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_25.rs",
+          "sha256": "60b199fd3a777448faf668a256e844ac8562b9e312e4b7ffa7d8f26edbe07613"
         }
       ],
       "categories": [

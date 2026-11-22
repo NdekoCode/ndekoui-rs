@@ -1,0 +1,34 @@
+{
+  "name": "badge-13",
+  "type": "registry:component",
+  "title": "Removable tag",
+  "description": "A taller outline tag with a roomy remove button.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/badge/badge_13.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_13.rs",
+      "sha256": "1cc985d56f96781063949debe16830eb92a66fd6bf47e2d6248215c1982fcc23",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::XIcon;\nuse ndekoui_dioxus::motion::{CubicBezier, PresenceMotion, Target, Transition, use_presence};\nuse ndekoui_dioxus::use_prefers_reduced_motion;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nconst REMOVE_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst REMOVE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        scale: Some(0.6),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        scale: Some(1.0),\n        blur: Some(0.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        scale: Some(0.6),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    transition: REMOVE_TRANSITION,\n    delay: 0.0,\n    exit_transition: REMOVE_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: REMOVE_TRANSITION,\n    delay: 0.0,\n    exit_transition: REMOVE_TRANSITION,\n    exit_delay: 0.0,\n};\n\nfn remove_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    REMOVE_VARIANTS\n}\n\n/// A taller outline tag with a roomy remove button.\n#[component]\npub fn Badge13() -> Element {\n    let mut is_shown = use_signal(|| true);\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let remove_variants = remove_variants_of(should_reduce_motion());\n    let presence = use_presence(is_shown(), remove_variants);\n    let remove = move |_| is_shown.set(false);\n    rsx! {\n        if presence.is_mounted() {\n            span {\n                class: \"inline-flex\",\n                style: presence.style(),\n                \"data-ndekoui-presence\": presence.mark(),\n                onmounted: move |event| presence.on_mounted(event),\n                Badge {\n                    variant: BadgeVariant::Outline,\n                    class: \"h-7 gap-0 ps-2 pe-0\",\n                    \"Research\"\n                    Button {\n                        variant: ButtonVariant::Ghost,\n                        size: ButtonSize::IconSm,\n                        class: \"text-muted-foreground hover:text-foreground rounded-[inherit]\",\n                        aria_label: \"Remove Research tag\",\n                        onclick: remove,\n                        XIcon { class: \"size-3.5\" }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

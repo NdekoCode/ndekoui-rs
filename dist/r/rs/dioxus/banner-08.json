@@ -1,0 +1,34 @@
+{
+  "name": "banner-08",
+  "type": "registry:component",
+  "title": "Centred banner with action",
+  "description": "A centred message and one button, with a dismiss cross.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/banner/banner_08.rs",
+      "type": "registry:component",
+      "target": "src/components/banner/banner_08.rs",
+      "sha256": "c2bd0561e1329fe9fcb82d51aff6501668eb6a86748efe0e91dd99d0c23ac615",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{EclipseIcon, XIcon};\nuse ndekoui_dioxus::motion::{\n    CubicBezier, Length, PresenceMotion, Target, Transition, use_presence,\n};\nuse ndekoui_dioxus::use_prefers_reduced_motion;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\nconst COLLAPSE_TRANSITION: Transition =\n    Transition::tween(0.2, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst DISMISS_TRANSITION: Transition =\n    Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst COLLAPSE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        height: Some(Length::Auto),\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: COLLAPSE_TRANSITION,\n    delay: 0.0,\n    exit_transition: DISMISS_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: COLLAPSE_TRANSITION,\n    delay: 0.0,\n    exit_transition: DISMISS_TRANSITION,\n    exit_delay: 0.0,\n};\n\nfn collapse_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    COLLAPSE_VARIANTS\n}\n\n/// A centred message and one button, with a dismiss cross.\n#[component]\npub fn Banner08() -> Element {\n    let mut is_visible = use_signal(|| true);\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let collapse_variants = collapse_variants_of(should_reduce_motion());\n    let presence = use_presence(is_visible(), collapse_variants);\n    let dismiss = move |_| is_visible.set(false);\n    rsx! {\n        if presence.is_mounted() {\n            div {\n                class: \"bg-primary/[0.06] hairline-ring ring-primary/15 dark:bg-primary/10 @container w-full overflow-hidden rounded-xl\",\n                style: presence.style(),\n                \"data-ndekoui-presence\": presence.mark(),\n                onmounted: move |event| presence.on_mounted(event),\n                div { class: \"flex gap-2 px-4 py-3 @xl:items-center @xl:py-2\",\n                    div { class: \"flex grow gap-3 @xl:items-center @xl:justify-center\",\n                        StatusOrb {\n                            tone: StatusOrbTone::Brand,\n                            size: StatusOrbSize::Sm,\n                            glyph: rsx! {\n                                EclipseIcon { stroke_width: 2.25 }\n                            },\n                        }\n                        div { class: \"flex flex-col justify-between gap-3 @xl:flex-row @xl:items-center\",\n                            p { class: \"py-0.5 text-[13px] leading-5\",\n                                \"Saved views are live. Keep your filters and reopen them in one click.\"\n                            }\n                            div { class: \"flex flex-wrap gap-2\",\n                                Button { size: ButtonSize::Sm, \"Learn more\" }\n                            }\n                        }\n                    }\n                    Button {\n                        variant: ButtonVariant::Ghost,\n                        size: ButtonSize::IconSm,\n                        class: \"-my-0.5 -me-2 @xl:my-0\",\n                        aria_label: \"Dismiss banner\",\n                        onclick: dismiss,\n                        XIcon { class: \"opacity-60\" }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "banner"
+  ]
+}

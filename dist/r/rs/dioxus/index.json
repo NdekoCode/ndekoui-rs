@@ -3707,6 +3707,70 @@
       ]
     },
     {
+      "name": "badge-12",
+      "type": "registry:component",
+      "title": "Removable badge",
+      "description": "A badge with a cross that removes it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/badge/badge_12.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_12.rs",
+          "sha256": "bd3a1caf44de815a8d65af41e753be6e2c0f9872961cf44a91316d27c2a2dc1b"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
+      "name": "badge-13",
+      "type": "registry:component",
+      "title": "Removable tag",
+      "description": "A taller outline tag with a roomy remove button.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/badge/badge_13.rs",
+          "type": "registry:component",
+          "target": "src/components/badge/badge_13.rs",
+          "sha256": "1cc985d56f96781063949debe16830eb92a66fd6bf47e2d6248215c1982fcc23"
+        }
+      ],
+      "categories": [
+        "components",
+        "badge"
+      ]
+    },
+    {
       "name": "banner-01",
       "type": "registry:component",
       "title": "Cookie consent",
@@ -3818,6 +3882,168 @@
           "type": "registry:component",
           "target": "src/components/banner/banner_04.rs",
           "sha256": "d0bac38e3653ab7bb98545b31811fb357509c4839e9c1fa9141b95a3be97391f"
+        }
+      ],
+      "categories": [
+        "components",
+        "banner"
+      ]
+    },
+    {
+      "name": "banner-05",
+      "type": "registry:component",
+      "title": "Dismissible feature banner",
+      "description": "A feature banner that folds away when dismissed.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/banner/banner_05.rs",
+          "type": "registry:component",
+          "target": "src/components/banner/banner_05.rs",
+          "sha256": "3ce3d786cf9725d53f6c071cf496deeeed12165e6a4108c8c34738beaa85c808"
+        }
+      ],
+      "categories": [
+        "components",
+        "banner"
+      ]
+    },
+    {
+      "name": "banner-06",
+      "type": "registry:component",
+      "title": "Banner with actions",
+      "description": "A download and a learn more button, with a dismiss cross.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/banner/banner_06.rs",
+          "type": "registry:component",
+          "target": "src/components/banner/banner_06.rs",
+          "sha256": "1db9b5a87f1fa2478bf4a2311b06c2ac822b6a5649b8451bb556b307870612c2"
+        }
+      ],
+      "categories": [
+        "components",
+        "banner"
+      ]
+    },
+    {
+      "name": "banner-07",
+      "type": "registry:component",
+      "title": "Banner with action and link",
+      "description": "A download button next to a learn more link.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/banner/banner_07.rs",
+          "type": "registry:component",
+          "target": "src/components/banner/banner_07.rs",
+          "sha256": "9dd2a14a72ea19ebdae56ecf56e97c057c2b9a2b7025903f511d2cfd3920348a"
+        }
+      ],
+      "categories": [
+        "components",
+        "banner"
+      ]
+    },
+    {
+      "name": "banner-08",
+      "type": "registry:component",
+      "title": "Centred banner with action",
+      "description": "A centred message and one button, with a dismiss cross.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/banner/banner_08.rs",
+          "type": "registry:component",
+          "target": "src/components/banner/banner_08.rs",
+          "sha256": "c2bd0561e1329fe9fcb82d51aff6501668eb6a86748efe0e91dd99d0c23ac615"
+        }
+      ],
+      "categories": [
+        "components",
+        "banner"
+      ]
+    },
+    {
+      "name": "banner-09",
+      "type": "registry:component",
+      "title": "Feature launch banner",
+      "description": "A title, a short pitch and a button to try the feature.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/banner/banner_09.rs",
+          "type": "registry:component",
+          "target": "src/components/banner/banner_09.rs",
+          "sha256": "8933122e2c1022a6f2ced4e7812b2ad9985b2bd673d1ca1cf5dd916eb25d1b8e"
         }
       ],
       "categories": [
@@ -4615,6 +4841,38 @@
           "type": "registry:component",
           "target": "src/components/button/button_23.rs",
           "sha256": "751f82b8442646ac0fe790495f83d8299f4be9cf6bce1d0c6fffc852ba8d69f5"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-25",
+      "type": "registry:component",
+      "title": "Notifications button",
+      "description": "A bell with an unread count that clears when clicked.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_25.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_25.rs",
+          "sha256": "a668be63f34c667739831ab24b78ec3286e9bff39bfa18da94c97d13f227c4dc"
         }
       ],
       "categories": [

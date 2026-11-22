@@ -1,0 +1,34 @@
+{
+  "name": "banner-09",
+  "type": "registry:component",
+  "title": "Feature launch banner",
+  "description": "A title, a short pitch and a button to try the feature.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/banner/banner_09.rs",
+      "type": "registry:component",
+      "target": "src/components/banner/banner_09.rs",
+      "sha256": "f16d5693d2b5d4e3df4c3039c03f1f5a845bc8c4615dfb605ed48bd678dfb5ed",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::{RocketIcon, XIcon};\nuse ndekoui_leptos::motion::{\n    CubicBezier, Length, PresenceMotion, Target, Transition, use_presence,\n};\nuse ndekoui_leptos::use_prefers_reduced_motion;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};\n\nconst COLLAPSE_TRANSITION: Transition =\n    Transition::tween(0.2, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst DISMISS_TRANSITION: Transition =\n    Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst COLLAPSE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        height: Some(Length::Auto),\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: COLLAPSE_TRANSITION,\n    delay: 0.0,\n    exit_transition: DISMISS_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: COLLAPSE_TRANSITION,\n    delay: 0.0,\n    exit_transition: DISMISS_TRANSITION,\n    exit_delay: 0.0,\n};\n\nfn collapse_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    COLLAPSE_VARIANTS\n}\n\n/// A title, a short pitch and a button to try the feature.\n#[component]\npub fn Banner09() -> impl IntoView {\n    let is_visible = RwSignal::new(true);\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let collapse_variants = move || collapse_variants_of(should_reduce_motion.get());\n    let presence = use_presence(\n        Signal::derive(move || is_visible.get()),\n        Signal::derive(collapse_variants),\n    );\n    let dismiss = move |_| is_visible.set(false);\n    view! {\n        <Show when=move || presence.is_mounted()>\n            <div\n                class=\"bg-primary/[0.06] hairline-ring ring-primary/15 dark:bg-primary/10 @container w-full overflow-hidden rounded-xl\"\n                style=move || presence.style()\n                node_ref=presence.node()\n            >\n                <div class=\"flex gap-2 px-4 py-3 @xl:items-center\">\n                    <div class=\"flex grow gap-3 @xl:items-center\">\n                        <StatusOrb\n                            tone=StatusOrbTone::Brand\n                            glyph=|| view! { <RocketIcon stroke_width=2.25 /> }\n                            class=\"m-1\"\n                        />\n                        <div\n                            class=\"flex grow flex-col justify-between gap-3 @xl:flex-row @xl:items-center\"\n                        >\n                            <div class=\"flex flex-col gap-0.5 text-[13px]\">\n                                <p class=\"font-medium\">\"Automations are here\"</p>\n                                <p class=\"text-muted-foreground\">\n                                    \"Move tasks, notify people and close stale work on a schedule. Try it and tell us what you think.\"\n                                </p>\n                            </div>\n                            <div class=\"flex flex-wrap gap-2\">\n                                <Button size=ButtonSize::Sm>\"Try automations\"</Button>\n                            </div>\n                        </div>\n                    </div>\n                    <Button\n                        variant=ButtonVariant::Ghost\n                        size=ButtonSize::IconSm\n                        class=\"-me-2 @xl:-my-0.5\"\n                        attr:aria-label=\"Dismiss banner\"\n                        on_click=dismiss\n                    >\n                        <XIcon class=\"opacity-60\" />\n                    </Button>\n                </div>\n            </div>\n        </Show>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "banner"
+  ]
+}
