@@ -45,6 +45,7 @@ pub mod toggle;
 pub mod toggle_group;
 pub mod tooltip;
 pub mod tree;
+pub mod trigger_focus_guards;
 pub mod typeahead;
 pub mod visibility;
 
