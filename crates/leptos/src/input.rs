@@ -71,6 +71,10 @@ pub fn Input(
     /// The classes of the element.
     #[prop(into, optional)]
     class: MaybeProp<String>,
+    /// The element's reference, for a caller that reaches the `<input>`,
+    /// say to focus it.
+    #[prop(optional)]
+    node_ref: Option<NodeRef<html::Input>>,
 ) -> impl IntoView {
     let field = FieldContext::around();
     let labelable = Labelable::around();
@@ -93,7 +97,7 @@ pub fn Input(
         labelable.described_by(own.as_deref())
     };
     let starting_value = starting_value_of(value, default_value);
-    let node = NodeRef::<html::Input>::new();
+    let node = node_ref.unwrap_or_default();
     Effect::new(move |_| follow_value(node, value));
     if let Some(field) = field {
         join_field(field, node, value);
