@@ -1058,3 +1058,6 @@ crates = ["ndekoui-leptos"]
 
 [segments]
 crates = ["ndekoui-leptos"]
+
+[drawn-check]
+crates = ["ndekoui-leptos"]

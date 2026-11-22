@@ -1057,3 +1057,6 @@ crates = ["ndekoui-dioxus"]
 
 [segments]
 crates = ["ndekoui-dioxus"]
+
+[drawn-check]
+crates = ["ndekoui-dioxus"]
