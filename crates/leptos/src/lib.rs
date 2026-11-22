@@ -31,6 +31,7 @@ pub mod motion;
 pub mod object_url;
 pub mod portal;
 pub mod position;
+pub mod preview_card;
 pub mod scroll_area;
 pub mod scroll_lock;
 pub mod separator;
