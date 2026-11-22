@@ -163,7 +163,9 @@ impl Composite {
         self.entries.update(|entries| {
             entries.retain(|held| held.number != number);
             entries.push(entry);
-            entries.sort_by(|first, second| page_order(&first.element, &second.element));
+            entries.sort_by(|first, second| {
+                page_order(first.element.as_ref(), second.element.as_ref())
+            });
         });
     }
 
@@ -289,8 +291,8 @@ fn modifiers_of(event: &KeyboardEvent) -> Modifiers {
     }
 }
 
-/// Whether `first` comes before `second` in the page.
-fn page_order(first: &HtmlElement, second: &HtmlElement) -> PageOrder {
+/// The order of two nodes in the page.
+pub(crate) fn page_order(first: &Node, second: &Node) -> PageOrder {
     let position = first.compare_document_position(second);
     let following = position & Node::DOCUMENT_POSITION_FOLLOWING;
     let second_follows = following != 0;
