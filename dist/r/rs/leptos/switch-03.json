@@ -1,0 +1,32 @@
+{
+  "name": "switch-03",
+  "type": "registry:component",
+  "title": "Coloured switch",
+  "description": "A switch that turns the success hue when it is on.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/switch.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/switch/switch_03.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_03.rs",
+      "sha256": "1a0d7e5a41ff8c065aeb8306eadcebbc02289592452eb97aa068a2e707716bc4",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\n/// A switch that turns the success hue when it is on.\n#[component]\npub fn Switch03() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div\n            class=\"inline-flex items-center gap-2 [--primary:var(--success)] [--ring:var(--success)]\"\n        >\n            <Switch id=id.clone() default_checked=true />\n            <Label attr:r#for=id.clone() class=\"sr-only\">\"Accept new orders\"</Label>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

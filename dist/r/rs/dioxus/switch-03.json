@@ -1,0 +1,32 @@
+{
+  "name": "switch-03",
+  "type": "registry:component",
+  "title": "Coloured switch",
+  "description": "A switch that turns the success hue when it is on.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/switch/switch_03.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_03.rs",
+      "sha256": "572f2bc1ba3480c2373f9d17dfa3df621fe123b9d98fd1c6a975a65daf3e3a4e",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\n/// A switch that turns the success hue when it is on.\n#[component]\npub fn Switch03() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"inline-flex items-center gap-2 [--primary:var(--success)] [--ring:var(--success)]\",\n            Switch { id: \"{id}\", default_checked: true }\n            Label { r#for: \"{id}\", class: \"sr-only\", \"Accept new orders\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

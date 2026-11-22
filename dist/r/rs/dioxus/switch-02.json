@@ -1,0 +1,32 @@
+{
+  "name": "switch-02",
+  "type": "registry:component",
+  "title": "Small switch",
+  "description": "A smaller track and thumb for dense rows.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/switch/switch_02.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_02.rs",
+      "sha256": "b523573ca129a0d5d43cc4968bedd577efd4cd8e60ab6ac868404e55607dc664",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\nconst SMALL_SWITCH: &str = concat!(\n    \"h-4 w-6 \",\n    \"[&_[data-slot=switch-thumb]]:size-3 \",\n    \"[&_[data-slot=switch-thumb][data-checked]]:translate-x-2 \",\n    \"active:[&_[data-slot=switch-thumb]]:w-4 \",\n    \"active:[&_[data-slot=switch-thumb][data-checked]]:translate-x-1\",\n);\n\n/// A smaller track and thumb for dense rows.\n#[component]\npub fn Switch02() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"inline-flex items-center gap-2\",\n            Switch { id: \"{id}\", class: SMALL_SWITCH }\n            Label { r#for: \"{id}\", class: \"sr-only\", \"Compact mode\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

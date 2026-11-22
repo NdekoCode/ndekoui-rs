@@ -1,0 +1,32 @@
+{
+  "name": "switch-01",
+  "type": "registry:component",
+  "title": "Basic switch",
+  "description": "A switch named for screen readers only.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/switch/switch_01.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_01.rs",
+      "sha256": "911f45c077f51b81bc2b27cd83772d98810871e97d1a5fca10ed591dd0cca951",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\n/// A switch named for screen readers only.\n#[component]\npub fn Switch01() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"inline-flex items-center gap-2\",\n            Switch { id: \"{id}\" }\n            Label { r#for: \"{id}\", class: \"sr-only\", \"Enable notifications\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

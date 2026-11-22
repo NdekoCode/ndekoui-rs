@@ -1,0 +1,33 @@
+{
+  "name": "switch-11",
+  "type": "registry:component",
+  "title": "Switch between icons",
+  "description": "A sun and a moon on each side of a dark mode switch.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/switch.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/switch/switch_11.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_11.rs",
+      "sha256": "733c5995fd2cb7cb35e9c88cae3199da3eb4806e15a94ecc994936103801b259",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::{MoonIcon, SunIcon};\n\nuse crate::components::ui::switch::Switch;\n\nconst SIDE_ICON: &str = \"flex cursor-pointer transition-colors duration-150\";\n\nfn side_tone_of(is_active: bool) -> &'static str {\n    if is_active {\n        return \"text-foreground\";\n    }\n    \"text-muted-foreground\"\n}\n\n/// A sun and a moon on each side of a dark mode switch.\n#[component]\npub fn Switch11() -> impl IntoView {\n    let is_dark = RwSignal::new(false);\n    let light_tone = move || side_tone_of(!is_dark.get());\n    let dark_tone = move || side_tone_of(is_dark.get());\n    let checked = Signal::derive(move || is_dark.get());\n    let choose_light = move |_| is_dark.set(false);\n    let choose_dark = move |_| is_dark.set(true);\n    view! {\n        <div class=\"inline-flex items-center gap-2\">\n            <span\n                aria-hidden=\"true\"\n                class=move || cn(&[SIDE_ICON, light_tone()])\n                on:click=choose_light\n            >\n                <SunIcon />\n            </span>\n            <Switch\n                checked=checked\n                on_checked_change=move |value: bool| is_dark.set(value)\n                attr:aria-label=\"Dark mode\"\n            />\n            <span\n                aria-hidden=\"true\"\n                class=move || cn(&[SIDE_ICON, dark_tone()])\n                on:click=choose_dark\n            >\n                <MoonIcon />\n            </span>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

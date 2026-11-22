@@ -1,0 +1,33 @@
+{
+  "name": "switch-11",
+  "type": "registry:component",
+  "title": "Switch between icons",
+  "description": "A sun and a moon on each side of a dark mode switch.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/switch/switch_11.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_11.rs",
+      "sha256": "ec5632f7f6a8cf53f05b528f16921e0cd1f95f5716e119caba9ba9d4034a99d8",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::{MoonIcon, SunIcon};\n\nuse crate::components::ui::switch::Switch;\n\nconst SIDE_ICON: &str = \"flex cursor-pointer transition-colors duration-150\";\n\nfn side_tone_of(is_active: bool) -> &'static str {\n    if is_active {\n        return \"text-foreground\";\n    }\n    \"text-muted-foreground\"\n}\n\n/// A sun and a moon on each side of a dark mode switch.\n#[component]\npub fn Switch11() -> Element {\n    let mut is_dark = use_signal(|| false);\n    let light_tone = side_tone_of(!is_dark());\n    let dark_tone = side_tone_of(is_dark());\n    let class = cn(&[SIDE_ICON, light_tone]);\n    let checked = is_dark();\n    let class_2 = cn(&[SIDE_ICON, dark_tone]);\n    let choose_light = move |_| is_dark.set(false);\n    let choose_dark = move |_| is_dark.set(true);\n    rsx! {\n        div { class: \"inline-flex items-center gap-2\",\n            span { aria_hidden: \"true\", class, onclick: choose_light, SunIcon {\n            } }\n            Switch {\n                checked,\n                on_checked_change: move |value: bool| is_dark.set(value),\n                aria_label: \"Dark mode\",\n            }\n            span { aria_hidden: \"true\", class: class_2, onclick: choose_dark, MoonIcon {\n            } }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

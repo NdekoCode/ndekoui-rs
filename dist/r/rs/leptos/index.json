@@ -6000,6 +6000,307 @@
       ]
     },
     {
+      "name": "switch-01",
+      "type": "registry:component",
+      "title": "Basic switch",
+      "description": "A switch named for screen readers only.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/switch.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/switch/switch_01.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_01.rs",
+          "sha256": "dc70aab792647a69bf625e1f835db640822ceada4d45f15c59c8d03cc6599613"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-02",
+      "type": "registry:component",
+      "title": "Small switch",
+      "description": "A smaller track and thumb for dense rows.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/switch.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/switch/switch_02.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_02.rs",
+          "sha256": "f2b26a301768691a269fd0d679a54d79e4311b66696995267da4a816f816d7f7"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-03",
+      "type": "registry:component",
+      "title": "Coloured switch",
+      "description": "A switch that turns the success hue when it is on.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/switch.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/switch/switch_03.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_03.rs",
+          "sha256": "1a0d7e5a41ff8c065aeb8306eadcebbc02289592452eb97aa068a2e707716bc4"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-04",
+      "type": "registry:component",
+      "title": "Disabled switch",
+      "description": "A dimmed switch that cannot be changed.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/switch.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/switch/switch_04.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_04.rs",
+          "sha256": "7cfaf54d9e0e4838b702f6c8d0c748dd86f52255ea4eb0399be041f3a745cc01"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-05",
+      "type": "registry:component",
+      "title": "Square switch",
+      "description": "A switch with a rounded square track and thumb.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/switch.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/switch/switch_05.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_05.rs",
+          "sha256": "998a975db4e7b7939b6dea60aa0fbad5c862997ff2ed87b046e41e5e46469242"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-09",
+      "type": "registry:component",
+      "title": "Switch between labels",
+      "description": "Off and On on each side, the current one in full ink.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/switch.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/switch/switch_09.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_09.rs",
+          "sha256": "1cbfd6e4ec0c9907158756ad6daa65cbbb542028d431bf2dc94956452483dc16"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-11",
+      "type": "registry:component",
+      "title": "Switch between icons",
+      "description": "A sun and a moon on each side of a dark mode switch.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/switch.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/switch/switch_11.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_11.rs",
+          "sha256": "733c5995fd2cb7cb35e9c88cae3199da3eb4806e15a94ecc994936103801b259"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-15",
+      "type": "registry:component",
+      "title": "Switch card",
+      "description": "A setting card that you switch as a whole and that takes a primary hairline.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/switch.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/switch/switch_15.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_15.rs",
+          "sha256": "cfcbf3bf8880c16e6638c420688b8c51929dd74193de2a412dd9fb260ea11358"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-16",
+      "type": "registry:component",
+      "title": "Payment card switch",
+      "description": "A switch card for a saved card, led by its brand mark.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/switch.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/switch/switch_16.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_16.rs",
+          "sha256": "92a807bf996e2db2d5fbe8dda5b3d406626b4233f1a1828100b38b5ac3535551"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-17",
+      "type": "registry:component",
+      "title": "Integration switch",
+      "description": "A switch card for an integration, led by its logo on a key cap.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/switch.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/switch/switch_17.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_17.rs",
+          "sha256": "10de34ca90e209728508752e0c11e4aeee38e16179741c9bbc38685017d6556c"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
       "name": "table-01",
       "type": "registry:component",
       "title": "Basic table",

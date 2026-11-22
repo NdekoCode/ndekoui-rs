@@ -6012,6 +6012,307 @@
       ]
     },
     {
+      "name": "switch-01",
+      "type": "registry:component",
+      "title": "Basic switch",
+      "description": "A switch named for screen readers only.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/switch/switch_01.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_01.rs",
+          "sha256": "911f45c077f51b81bc2b27cd83772d98810871e97d1a5fca10ed591dd0cca951"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-02",
+      "type": "registry:component",
+      "title": "Small switch",
+      "description": "A smaller track and thumb for dense rows.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/switch/switch_02.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_02.rs",
+          "sha256": "b523573ca129a0d5d43cc4968bedd577efd4cd8e60ab6ac868404e55607dc664"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-03",
+      "type": "registry:component",
+      "title": "Coloured switch",
+      "description": "A switch that turns the success hue when it is on.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/switch/switch_03.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_03.rs",
+          "sha256": "572f2bc1ba3480c2373f9d17dfa3df621fe123b9d98fd1c6a975a65daf3e3a4e"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-04",
+      "type": "registry:component",
+      "title": "Disabled switch",
+      "description": "A dimmed switch that cannot be changed.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/switch/switch_04.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_04.rs",
+          "sha256": "6d945e7cda19e64c5d786d4ec5e978999cda1206c038d05ee4cefb8a47774f3c"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-05",
+      "type": "registry:component",
+      "title": "Square switch",
+      "description": "A switch with a rounded square track and thumb.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/switch/switch_05.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_05.rs",
+          "sha256": "d29276def1096058dbc8fc539462c4a61487c522a09405f72cd1cc1a4b765b99"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-09",
+      "type": "registry:component",
+      "title": "Switch between labels",
+      "description": "Off and On on each side, the current one in full ink.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/switch/switch_09.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_09.rs",
+          "sha256": "cfc437fa6a9302078e11e816dd73d1b7d65db1b843934c7d32d038801758540e"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-11",
+      "type": "registry:component",
+      "title": "Switch between icons",
+      "description": "A sun and a moon on each side of a dark mode switch.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/switch/switch_11.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_11.rs",
+          "sha256": "ec5632f7f6a8cf53f05b528f16921e0cd1f95f5716e119caba9ba9d4034a99d8"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-15",
+      "type": "registry:component",
+      "title": "Switch card",
+      "description": "A setting card that you switch as a whole and that takes a primary hairline.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/switch/switch_15.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_15.rs",
+          "sha256": "f58c3f240ca6a8cafe98e051714890f965aa6eaa15a1e161395cc0b5158f8d62"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-16",
+      "type": "registry:component",
+      "title": "Payment card switch",
+      "description": "A switch card for a saved card, led by its brand mark.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/switch/switch_16.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_16.rs",
+          "sha256": "ad2fa53dddef585df6132acf263631a9e3edc64cc5aa9f1a6084ba197ed49080"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-17",
+      "type": "registry:component",
+      "title": "Integration switch",
+      "description": "A switch card for an integration, led by its logo on a key cap.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/switch/switch_17.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_17.rs",
+          "sha256": "f603ec535217bb76f84f8757b5c4bb75c08d39cc702e944c45f2aa4c8e8a3791"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
       "name": "table-01",
       "type": "registry:component",
       "title": "Basic table",

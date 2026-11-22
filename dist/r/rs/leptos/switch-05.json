@@ -1,0 +1,32 @@
+{
+  "name": "switch-05",
+  "type": "registry:component",
+  "title": "Square switch",
+  "description": "A switch with a rounded square track and thumb.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/switch.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/switch/switch_05.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_05.rs",
+      "sha256": "998a975db4e7b7939b6dea60aa0fbad5c862997ff2ed87b046e41e5e46469242",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\nconst SQUARE_SWITCH: &str = \"rounded-sm [&_[data-slot=switch-thumb]]:rounded-[4px]\";\n\n/// A switch with a rounded square track and thumb.\n#[component]\npub fn Switch05() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"inline-flex items-center gap-2\">\n            <Switch id=id.clone() class=SQUARE_SWITCH />\n            <Label attr:r#for=id.clone() class=\"sr-only\">\"Snap to grid\"</Label>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

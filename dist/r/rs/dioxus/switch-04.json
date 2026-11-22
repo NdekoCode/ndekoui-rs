@@ -1,0 +1,32 @@
+{
+  "name": "switch-04",
+  "type": "registry:component",
+  "title": "Disabled switch",
+  "description": "A dimmed switch that cannot be changed.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/switch/switch_04.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_04.rs",
+      "sha256": "6d945e7cda19e64c5d786d4ec5e978999cda1206c038d05ee4cefb8a47774f3c",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\n/// A dimmed switch that cannot be changed.\n#[component]\npub fn Switch04() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"inline-flex items-center gap-2\",\n            Switch { id: \"{id}\", disabled: true }\n            Label { r#for: \"{id}\", class: \"sr-only\", \"Single sign-on\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

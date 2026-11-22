@@ -1,0 +1,32 @@
+{
+  "name": "switch-05",
+  "type": "registry:component",
+  "title": "Square switch",
+  "description": "A switch with a rounded square track and thumb.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/switch/switch_05.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_05.rs",
+      "sha256": "d29276def1096058dbc8fc539462c4a61487c522a09405f72cd1cc1a4b765b99",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\nconst SQUARE_SWITCH: &str = \"rounded-sm [&_[data-slot=switch-thumb]]:rounded-[4px]\";\n\n/// A switch with a rounded square track and thumb.\n#[component]\npub fn Switch05() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"inline-flex items-center gap-2\",\n            Switch { id: \"{id}\", class: SQUARE_SWITCH }\n            Label { r#for: \"{id}\", class: \"sr-only\", \"Snap to grid\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

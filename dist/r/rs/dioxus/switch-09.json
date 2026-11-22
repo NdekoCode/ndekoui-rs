@@ -1,0 +1,32 @@
+{
+  "name": "switch-09",
+  "type": "registry:component",
+  "title": "Switch between labels",
+  "description": "Off and On on each side, the current one in full ink.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/switch/switch_09.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_09.rs",
+      "sha256": "cfc437fa6a9302078e11e816dd73d1b7d65db1b843934c7d32d038801758540e",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nuse crate::components::ui::switch::Switch;\n\nconst SIDE_LABEL: &str = \"cursor-pointer text-[13px] font-medium transition-colors duration-150\";\n\nfn side_tone_of(is_active: bool) -> &'static str {\n    if is_active {\n        return \"text-foreground\";\n    }\n    \"text-muted-foreground\"\n}\n\n/// Off and On on each side, the current one in full ink.\n#[component]\npub fn Switch09() -> Element {\n    let mut is_on = use_signal(|| false);\n    let off_tone = side_tone_of(!is_on());\n    let on_tone = side_tone_of(is_on());\n    let class = cn(&[SIDE_LABEL, off_tone]);\n    let checked = is_on();\n    let class_2 = cn(&[SIDE_LABEL, on_tone]);\n    let turn_off = move |_| is_on.set(false);\n    let turn_on = move |_| is_on.set(true);\n    rsx! {\n        div { class: \"inline-flex items-center gap-2\",\n            span { aria_hidden: \"true\", class, onclick: turn_off, \"Off\" }\n            Switch {\n                checked,\n                on_checked_change: move |value: bool| is_on.set(value),\n                aria_label: \"Email notifications\",\n            }\n            span { aria_hidden: \"true\", class: class_2, onclick: turn_on, \"On\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}
