@@ -320,7 +320,7 @@ An item is finished only when every check passes, and `parity.json` records each
 - **lint**: `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings` for the host, and `cargo clippy --workspace --exclude xtask --exclude cargo-ndekoui --target wasm32-unknown-unknown -- -D warnings`, since `xtask` and `cargo-ndekoui` only run on the developer's machine;
 - **unit tests**: `crates/core` has a test for every state machine and keyboard map;
 - **builds**: both galleries; each Dioxus item also for desktop with `dx build`; the Leptos Tauri starter once per phase;
-- **side by side**: the React full page on ui.ndekocode.dev and the Rust full page of each flavour, at 1440px and 375px, light and dark, at rest and with every layer open; any visible difference is a defect, except font rendering by another engine;
+- **side by side**: the React full page, served by a local server of ndekoui's site build (never ui.ndekocode.dev, the production site), and the Rust full page of each flavour, at 1440px and 375px, light and dark, at rest and with every layer open; any visible difference is a defect, except font rendering by another engine;
 - **motion**: the same frames at the same moments, the same direction and easing, durations within 20ms, nothing that jumps, and with reduced motion the movement drops while the fades stay;
 - **engines**: Chromium and WebKit, since Tauri and Dioxus show the app with WebKit on macOS and Linux and with WebView2 on Windows;
 - **keyboard**: the same keys do the same things as on the React item, focus is visible and never lost, and an axe-core pass shows no new violation;

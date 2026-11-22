@@ -12,7 +12,7 @@ The Rust blocks of this guide pass `cargo fmt --check` and `cargo clippy -D warn
    - its files under `registry/ndeko/<kind>/` and its entry in `registry.json`;
    - the primitives, hooks and helpers it imports;
    - its demo.
-2. Open its page and its full page on ui.ndekocode.dev, and play every interaction. That page is the reference for the look and the motion.
+2. Open its page and its full page on a local server of ndekoui's site build (`next start` in a copy of the build, at `http://127.0.0.1:<port>`), and play every interaction. That page is the reference for the look and the motion. Never load ui.ndekocode.dev: it is the production site, on a host plan with a monthly request cap.
 3. When a piece it needs is missing in ndekoui-rs (a primitive, a hook, a motion recipe, a helper), port that piece first, as its own unit.
 
 ## Files and names
