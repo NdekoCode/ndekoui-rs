@@ -1,0 +1,27 @@
+{
+  "name": "use-pagination",
+  "type": "registry:hook",
+  "title": "Use pagination",
+  "description": "The use-pagination hook used by ndekoui components.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/dioxus/hooks/use_pagination.rs",
+      "type": "registry:hook",
+      "target": "src/components/hooks/use_pagination.rs",
+      "sha256": "70a6af6d5060ff9345f34e8a9bf5d5c67f14b04f2a8fa24a134a4a07febeebe9",
+      "content": "//! The pages a pagination shows, as ndekoui's `usePagination`: a window of\n//! page numbers around the current page, with an ellipsis on the side where\n//! pages are left out.\n\n#![allow(dead_code, reason = \"a project calls it where it draws one\")]\n\nuse ndekoui_dioxus::pagination::page_window;\n\npub use ndekoui_dioxus::pagination::PageWindow;\n\n/// The window of `pagination_items_to_display` pages around `current_page`\n/// among `total_pages`. A plain computation, so a component calls it on\n/// each render, as ndekoui does. Pages count from 1.\npub fn use_pagination(\n    current_page: i64,\n    total_pages: i64,\n    pagination_items_to_display: i64,\n) -> PageWindow {\n    page_window(current_page, total_pages, pagination_items_to_display)\n}\n"
+    }
+  ],
+  "categories": [
+    "hooks"
+  ]
+}

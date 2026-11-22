@@ -1250,6 +1250,36 @@
       ]
     },
     {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Pages as pill links, the current one outlined.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/pagination.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/pagination.rs",
+          "sha256": "93fbe2d7cf227811b1631a7041e0774972143d59df5104f695dc0b9a60271014"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "select-native",
       "type": "registry:ui",
       "title": "Native Select",
@@ -1936,6 +1966,31 @@
           "type": "registry:hook",
           "target": "src/components/hooks/use_agent_run.rs",
           "sha256": "8ca8c4d0d51876525534a3346738cb8e241a725fbe238ba48c8e1f4dcf765c89"
+        }
+      ],
+      "categories": [
+        "hooks"
+      ]
+    },
+    {
+      "name": "use-pagination",
+      "type": "registry:hook",
+      "title": "Use pagination",
+      "description": "The use-pagination hook used by ndekoui components.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/leptos/hooks/use_pagination.rs",
+          "type": "registry:hook",
+          "target": "src/components/hooks/use_pagination.rs",
+          "sha256": "66f2a7320c08b98fa422bd5076d80cb347aab2bbee4ad60b30a06a25ce8edd55"
         }
       ],
       "categories": [
