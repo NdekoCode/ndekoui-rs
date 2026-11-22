@@ -79,6 +79,7 @@ use crate::components::banner::banner_02::Banner02;
 use crate::components::banner::banner_03::Banner03;
 use crate::components::banner::banner_04::Banner04;
 use crate::components::banner::banner_05::Banner05;
+use crate::components::banner::banner_06::Banner06;
 use crate::components::banner::banner_11::Banner11;
 use crate::components::breadcrumb::breadcrumb_03::Breadcrumb03;
 use crate::components::breadcrumb::breadcrumb_04::Breadcrumb04;
@@ -843,6 +844,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Dismissible feature banner",
         width: PreviewWidth::Full,
         demo: banner_05,
+    },
+    ComponentPage {
+        category: "banner",
+        category_name: "Banner",
+        name: "banner-06",
+        title: "Banner with actions",
+        width: PreviewWidth::Full,
+        demo: banner_06,
     },
     ComponentPage {
         category: "banner",
@@ -2739,6 +2748,12 @@ fn banner_04() -> Element {
 fn banner_05() -> Element {
     rsx! {
         Banner05 {}
+    }
+}
+
+fn banner_06() -> Element {
+    rsx! {
+        Banner06 {}
     }
 }
 
