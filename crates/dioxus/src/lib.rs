@@ -51,5 +51,6 @@ pub use ndekoui_core::json;
 pub use ndekoui_core::markdown;
 pub use ndekoui_core::mesh;
 pub use ndekoui_core::number_format;
+pub use ndekoui_core::pagination;
 pub use ndekoui_core::seeded;
 pub use ndekoui_core::text_stream;
