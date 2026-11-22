@@ -164,6 +164,7 @@ use crate::components::dropdown::dropdown_03::Dropdown03;
 use crate::components::dropdown::dropdown_04::Dropdown04;
 use crate::components::dropdown::dropdown_05::Dropdown05;
 use crate::components::dropdown::dropdown_06::Dropdown06;
+use crate::components::dropdown::dropdown_10::Dropdown10;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -1544,6 +1545,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Checkbox menu",
         width: PreviewWidth::Compact,
         demo: dropdown_06,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-10",
+        title: "Account menu",
+        width: PreviewWidth::Compact,
+        demo: dropdown_10,
     },
     ComponentPage {
         category: "input",
@@ -3438,6 +3447,12 @@ fn dropdown_05() -> Element {
 fn dropdown_06() -> Element {
     rsx! {
         Dropdown06 {}
+    }
+}
+
+fn dropdown_10() -> Element {
+    rsx! {
+        Dropdown10 {}
     }
 }
 
