@@ -50,6 +50,7 @@ mod scroll_area_demo;
 mod segments_demo;
 mod select_native_demo;
 mod selected_mark_demo;
+mod sheet_demo;
 mod status_orb_demo;
 mod stepper_demo;
 mod switch_demo;
@@ -260,7 +261,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "sheet",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: sheet_demo::render,
             },
             KitUnit {
                 name: "command",

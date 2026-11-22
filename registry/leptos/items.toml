@@ -1076,3 +1076,6 @@ crates = ["ndekoui-leptos"]
 
 [dropdown-menu]
 crates = ["ndekoui-leptos"]
+
+[sheet]
+crates = ["ndekoui-leptos"]
