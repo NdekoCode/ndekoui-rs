@@ -6917,6 +6917,38 @@
       ]
     },
     {
+      "name": "input-24",
+      "type": "registry:component",
+      "title": "Input with clear button",
+      "description": "A clear button that appears with a value and empties the field.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_24.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_24.rs",
+          "sha256": "584a25b294ec7aeeca098a980a4f291c74bcfe3eb1b0c7d83e1c1dcb414158fe"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
       "name": "input-25",
       "type": "registry:component",
       "title": "Search with shortcut",
