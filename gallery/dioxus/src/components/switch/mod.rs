@@ -4,3 +4,5 @@
 
 #[path = "../../../../../registry/dioxus/components/switch/switch_01.rs"]
 pub mod switch_01;
+#[path = "../../../../../registry/dioxus/components/switch/switch_02.rs"]
+pub mod switch_02;
