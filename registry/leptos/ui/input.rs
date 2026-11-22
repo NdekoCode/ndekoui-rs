@@ -11,7 +11,8 @@ const SEARCH_INPUT: &str = "[&::-webkit-search-cancel-button]:appearance-none [&
 /// A text field on the shared control recipe, in three sizes. Its other
 /// attributes, such as `type` and `placeholder`, reach the `<input>` through
 /// `attr:`, and its events through `on:`. Inside a field, the field's
-/// messages follow `aria_describedby` in its `aria-describedby`.
+/// messages follow `aria_describedby` in its `aria-describedby`. `node_ref`
+/// reaches the `<input>`, say to focus it.
 #[component]
 pub fn Input(
     #[prop(into, optional)] size: Signal<ControlSize>,
@@ -22,6 +23,7 @@ pub fn Input(
     #[prop(into, optional)] value: MaybeProp<String>,
     #[prop(into, optional)] on_value_change: Option<Callback<String>>,
     #[prop(into, optional)] aria_describedby: MaybeProp<String>,
+    #[prop(optional)] node_ref: Option<NodeRef<leptos::html::Input>>,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {
         let chosen_size = size.get();
@@ -46,6 +48,7 @@ pub fn Input(
             value=value
             nostrip:on_value_change=on_value_change
             aria_describedby=aria_describedby
+            nostrip:node_ref=node_ref
             attr:data-slot="input"
         />
     }
