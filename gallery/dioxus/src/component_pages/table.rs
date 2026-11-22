@@ -7,6 +7,7 @@
 use dioxus::prelude::*;
 
 use super::ComponentPage;
+use crate::components::accordion::accordion_01::Accordion01;
 use crate::components::alert::alert_01::Alert01;
 use crate::components::alert::alert_02::Alert02;
 use crate::components::alert::alert_03::Alert03;
@@ -201,6 +202,14 @@ use crate::kit::PreviewWidth;
 /// line of its own.
 #[rustfmt::skip]
 pub const COMPONENT_PAGES: &[ComponentPage] = &[
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-01",
+        title: "Accordion with chevron",
+        width: PreviewWidth::Wide,
+        demo: accordion_01,
+    },
     ComponentPage {
         category: "alert",
         category_name: "Alert",
@@ -1706,6 +1715,12 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: textarea_19,
     },
 ];
+
+fn accordion_01() -> Element {
+    rsx! {
+        Accordion01 {}
+    }
+}
 
 fn alert_01() -> Element {
     rsx! {

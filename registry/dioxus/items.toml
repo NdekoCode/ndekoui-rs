@@ -778,3 +778,6 @@ crates = []
 
 [stepper-08]
 crates = ["ndekoui-dioxus"]
+
+[accordion-01]
+crates = []
