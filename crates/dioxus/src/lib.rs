@@ -30,6 +30,7 @@ pub mod scroll_area;
 pub mod scroll_lock;
 pub mod separator;
 pub mod stick_to_bottom;
+pub mod switch;
 pub mod tabs;
 pub mod time;
 pub mod toggle;

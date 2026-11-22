@@ -35,6 +35,7 @@ pub mod scroll_lock;
 pub mod separator;
 mod spread;
 pub mod stick_to_bottom;
+pub mod switch;
 pub mod tabs;
 pub mod time;
 pub mod toggle;

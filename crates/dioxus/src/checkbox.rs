@@ -17,7 +17,7 @@ use dioxus::prelude::*;
 use ndekoui_core::checkable::{CheckableControl, CheckableState};
 
 use crate::checkable::{
-    has_own_name, hidden_input_style, key_down_on_control, key_up_on_control, label_of_input,
+    hidden_input_style, key_down_on_control, key_up_on_control, tell_change, use_labelled_by,
 };
 use crate::id::use_id;
 use crate::motion::use_transition_status;
@@ -97,20 +97,7 @@ pub fn Checkbox(
     let state = use_memo(use_reactive((&current,), |(current,)| current));
     use_context_provider(|| CheckboxContext { state });
     let mut span_mounted = use_signal(|| None::<Rc<MountedData>>);
-    let mut labelled_by = use_signal(|| None::<String>);
-    let is_named = has_own_name(&attributes);
-    let label_source = input_id.clone();
-    // Effects run once the page has the render, and never on the server.
-    use_effect(move || {
-        if is_named {
-            return;
-        }
-        let source = label_source.clone();
-        spawn(async move {
-            let found = label_of_input(source).await;
-            labelled_by.set(found);
-        });
-    });
+    let labelled_by = use_labelled_by(input_id.clone(), &attributes);
 
     let input_style = hidden_input_style(name.is_some());
     let click = move |event: MouseEvent| {
@@ -236,11 +223,4 @@ pub fn CheckboxIndicator(
             }
         }
     }
-}
-
-fn tell_change(handler: Option<EventHandler<bool>>, next: bool) {
-    let Some(handler) = handler else {
-        return;
-    };
-    handler.call(next);
 }

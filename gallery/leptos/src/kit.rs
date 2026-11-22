@@ -39,6 +39,7 @@ mod scroll_area_demo;
 mod selected_mark_demo;
 mod status_orb_demo;
 mod stepper_demo;
+mod switch_demo;
 mod table_demo;
 mod tabs_demo;
 mod toggle_demo;
@@ -178,7 +179,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "switch",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: switch_demo::render,
             },
             KitUnit {
                 name: "slider",

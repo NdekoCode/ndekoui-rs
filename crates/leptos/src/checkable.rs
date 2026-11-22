@@ -3,6 +3,8 @@
 //! for a form, as Base UI 1.9.0 draws them.
 
 use js_sys::Reflect;
+use leptos::html;
+use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos::wasm_bindgen::{JsCast, JsValue};
 use ndekoui_core::button::KeyEvent;
@@ -14,6 +16,7 @@ use web_sys::{
 };
 
 use crate::click::{Modifiers, click_with_modifiers};
+use crate::labelable::label_by_input_label;
 
 /// Base UI's `visuallyHidden`: the input stays out of sight in a corner of
 /// the viewport, so focusing it scrolls nothing.
@@ -121,6 +124,33 @@ pub(crate) fn changed_checked(
     }
     let next = input.checked();
     Some(next)
+}
+
+/// Names the control by its label once both elements are in the page.
+pub(crate) fn name_by_label(span: NodeRef<html::Span>, input: NodeRef<html::Input>) {
+    let Some(control) = span.get() else {
+        return;
+    };
+    let Some(hidden) = input.get() else {
+        return;
+    };
+    label_by_input_label(&control, &hidden);
+}
+
+/// Runs the caller's handler, if any, with the control's new state.
+pub(crate) fn tell_change(handler: Option<Callback<bool>>, next: bool) {
+    let Some(handler) = handler else {
+        return;
+    };
+    handler.run(next);
+}
+
+/// Shows the control's state on the hidden input, which the browser ticked
+/// or cleared on its own, as React does for a controlled input: a caller
+/// that holds the state and keeps it puts the input back.
+pub(crate) fn show_state(input: &HtmlInputElement, is_checked: Signal<bool>) {
+    let shown = is_checked.get_untracked();
+    input.set_checked(shown);
 }
 
 /// Whether the event started on the element itself. The target is compared

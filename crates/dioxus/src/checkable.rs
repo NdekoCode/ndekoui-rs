@@ -126,9 +126,40 @@ pub(crate) fn key_up_on_control(state: CheckableState, event: &KeyboardEvent) {
     }
 }
 
+/// The id of the `<label>` of the hidden input `input_id`, which names the
+/// span through `aria-labelledby`, unless the caller's `attributes` name it
+/// already: a hook.
+pub(crate) fn use_labelled_by(
+    input_id: String,
+    attributes: &[Attribute],
+) -> Signal<Option<String>> {
+    let mut labelled_by = use_signal(|| None::<String>);
+    let is_named = has_own_name(attributes);
+    // Effects run once the page has the render, and never on the server.
+    use_effect(move || {
+        if is_named {
+            return;
+        }
+        let source = input_id.clone();
+        spawn(async move {
+            let found = label_of_input(source).await;
+            labelled_by.set(found);
+        });
+    });
+    labelled_by
+}
+
+/// Runs the caller's handler, if any, with the control's new state.
+pub(crate) fn tell_change(handler: Option<EventHandler<bool>>, next: bool) {
+    let Some(handler) = handler else {
+        return;
+    };
+    handler.call(next);
+}
+
 /// Whether the caller names the control: an `aria-labelledby`, or an
 /// `aria-label` with text, which wins over any label.
-pub(crate) fn has_own_name(attributes: &[Attribute]) -> bool {
+fn has_own_name(attributes: &[Attribute]) -> bool {
     attributes.iter().any(names_control)
 }
 
@@ -149,7 +180,7 @@ fn names_control(attribute: &Attribute) -> bool {
 
 /// The id of the label of the input `input_id`, which names the span
 /// through `aria-labelledby`. A renderer without scripts gives none.
-pub(crate) async fn label_of_input(input_id: String) -> Option<String> {
+async fn label_of_input(input_id: String) -> Option<String> {
     let finding = document::eval(LABEL_OF_INPUT);
     let sent = finding.send(input_id);
     sent.ok()?;
