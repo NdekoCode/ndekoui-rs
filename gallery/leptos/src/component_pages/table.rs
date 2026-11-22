@@ -253,6 +253,7 @@ use crate::components::tooltip::tooltip_04::Tooltip04;
 use crate::components::tooltip::tooltip_05::Tooltip05;
 use crate::components::tooltip::tooltip_06::Tooltip06;
 use crate::components::tooltip::tooltip_08::Tooltip08;
+use crate::components::tooltip::tooltip_10::Tooltip10;
 use crate::kit::PreviewWidth;
 
 /// Every ported component's page, in catalogue order. Each field keeps a
@@ -2227,6 +2228,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         width: PreviewWidth::Compact,
         demo: tooltip_08,
     },
+    ComponentPage {
+        category: "tooltip",
+        category_name: "Tooltip",
+        name: "tooltip-10",
+        title: "Profile hover card",
+        width: PreviewWidth::Compact,
+        demo: tooltip_10,
+    },
 ];
 
 fn accordion_01() -> AnyView {
@@ -3211,4 +3220,8 @@ fn tooltip_06() -> AnyView {
 
 fn tooltip_08() -> AnyView {
     view! { <Tooltip08 /> }.into_any()
+}
+
+fn tooltip_10() -> AnyView {
+    view! { <Tooltip10 /> }.into_any()
 }
