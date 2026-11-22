@@ -1028,3 +1028,6 @@ crates = ["ndekoui-leptos"]
 
 [switch-08]
 crates = ["ndekoui-leptos"]
+
+[radio-group]
+crates = ["ndekoui-leptos"]

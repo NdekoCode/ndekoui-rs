@@ -40,6 +40,7 @@ mod morph_button_demo;
 pub mod page;
 mod pagination_demo;
 mod progress_demo;
+mod radio_group_demo;
 mod scroll_area_demo;
 mod select_native_demo;
 mod selected_mark_demo;
@@ -181,7 +182,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "radio-group",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: radio_group_demo::render,
             },
             KitUnit {
                 name: "switch",
