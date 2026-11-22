@@ -11,6 +11,7 @@ pub mod breadcrumb;
 pub mod button;
 pub mod checkbox;
 pub mod core;
+pub mod dialog;
 pub mod hooks;
 pub mod input;
 pub mod lib;
