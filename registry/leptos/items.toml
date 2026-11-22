@@ -863,3 +863,6 @@ crates = ["ndekoui-leptos"]
 
 [accordion-12]
 crates = ["ndekoui-leptos"]
+
+[accordion-14]
+crates = ["ndekoui-leptos"]
