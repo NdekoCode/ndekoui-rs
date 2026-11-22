@@ -16,3 +16,5 @@ pub mod dropdown_05;
 pub mod dropdown_06;
 #[path = "../../../../../registry/dioxus/components/dropdown/dropdown_10.rs"]
 pub mod dropdown_10;
+#[path = "../../../../../registry/dioxus/components/dropdown/dropdown_11.rs"]
+pub mod dropdown_11;
