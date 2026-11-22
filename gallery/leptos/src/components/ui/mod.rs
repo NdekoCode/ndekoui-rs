@@ -11,6 +11,8 @@ pub mod avatar;
 pub mod badge;
 #[path = "../../../../../registry/leptos/ui/brand_tile.rs"]
 pub mod brand_tile;
+#[path = "../../../../../registry/leptos/ui/breadcrumb.rs"]
+pub mod breadcrumb;
 #[path = "../../../../../registry/leptos/ui/button.rs"]
 pub mod button;
 #[path = "../../../../../registry/leptos/ui/calendar.rs"]

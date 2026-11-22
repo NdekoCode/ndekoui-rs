@@ -483,6 +483,9 @@ crates = ["ndekoui-leptos"]
 [chat-markdown]
 crates = ["ndekoui-leptos"]
 
+[breadcrumb]
+crates = ["ndekoui-leptos"]
+
 [stepper]
 crates = ["ndekoui-leptos"]
 
