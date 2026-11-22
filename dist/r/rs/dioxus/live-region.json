@@ -1,0 +1,25 @@
+{
+  "name": "live-region",
+  "type": "registry:ui",
+  "title": "Live Region",
+  "description": "A polite, visually hidden line that tells screen readers what just changed.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/live_region.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/live_region.rs",
+      "sha256": "a8fbcb166d705e9567bc1f1c5e426776290eed4fdec2dc61f86cd29ced299433",
+      "content": "use dioxus::prelude::*;\n\n/// A line only screen readers hear: each new `message` is read out once,\n/// whole, without moving focus.\n#[component]\npub fn LiveRegion(\n    /// What screen readers say.\n    #[props(into)]\n    message: String,\n) -> Element {\n    rsx! {\n        p { \"aria-live\": \"polite\", \"aria-atomic\": \"true\", class: \"sr-only\", \"{message}\" }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "ai"
+  ]
+}

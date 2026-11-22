@@ -1,6 +1,8 @@
 //! The easings, springs and presence presets the AI pieces share, each with
 //! its reduced-motion fallback.
 
+#![allow(dead_code, reason = "a project uses only some of the presets")]
+
 use ndekoui_dioxus::motion::{CubicBezier, Length, PresenceMotion, Target, Transition};
 
 pub const EASE_OUT_STRONG: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);

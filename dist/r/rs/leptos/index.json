@@ -392,7 +392,7 @@
           "path": "registry/leptos/lib/motion_presets.rs",
           "type": "registry:lib",
           "target": "src/components/lib/motion_presets.rs",
-          "sha256": "601925f77c92a7e0a2551f92c1e38fc0589f4f780c2ef6783c26ef98d10916c1"
+          "sha256": "940ddfbc97f23da4cb6ba7cdebc8d659122b92832f6b35c67b480c205f7fe4f1"
         }
       ],
       "categories": [
@@ -984,6 +984,38 @@
           "type": "registry:ui",
           "target": "src/components/ui/animated_size.rs",
           "sha256": "becd2e590b1d25534035313ea63d29a882d5d79086895dd27642d44d5542c2d0"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A modal dialog that fades and scales in and resizes with its content.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/dialog.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/dialog.rs",
+          "sha256": "525ce642e3cf6d37b0d2e232ff15fde10c3db2934969b35ba2e21ce0e75b2acd"
         }
       ],
       "categories": [
@@ -1853,6 +1885,29 @@
           "type": "registry:ui",
           "target": "src/components/ui/morph_button.rs",
           "sha256": "4b5053a569a06c6c09c4ab915ff77667d7024563ccea49df6eafe5396370d615"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
+      "name": "live-region",
+      "type": "registry:ui",
+      "title": "Live Region",
+      "description": "A polite, visually hidden line that tells screen readers what just changed.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/live_region.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/live_region.rs",
+          "sha256": "4487d2235ea2918542abf4755608107a56c05ff3464109812ba6ec8fba38e1a2"
         }
       ],
       "categories": [
@@ -6711,6 +6766,38 @@
           "type": "registry:component",
           "target": "src/components/input/input_26.rs",
           "sha256": "8217323a9cfed831047d639881d6d55f082ad72c9c5161d0f4722ac2a04ad093"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-27",
+      "type": "registry:component",
+      "title": "Search with loader",
+      "description": "The search icon turns into a spinner while results load.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_27.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_27.rs",
+          "sha256": "f469fa1eb06e61e9be791dcefc229bf7425cc2094e9dcc15009bf5cc816048bc"
         }
       ],
       "categories": [
