@@ -47,6 +47,7 @@ mod table_demo;
 mod tabs_demo;
 mod toggle_demo;
 mod toggle_group_demo;
+mod tooltip_demo;
 mod tree_demo;
 
 use leptos::prelude::*;
@@ -224,7 +225,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "tooltip",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: tooltip_demo::render,
             },
             KitUnit {
                 name: "popover",

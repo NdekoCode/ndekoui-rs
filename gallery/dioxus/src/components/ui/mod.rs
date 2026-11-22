@@ -93,5 +93,7 @@ pub mod textarea;
 pub mod toggle;
 #[path = "../../../../../registry/dioxus/ui/toggle_group.rs"]
 pub mod toggle_group;
+#[path = "../../../../../registry/dioxus/ui/tooltip.rs"]
+pub mod tooltip;
 #[path = "../../../../../registry/dioxus/ui/tree.rs"]
 pub mod tree;

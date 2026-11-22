@@ -93,5 +93,7 @@ pub mod textarea;
 pub mod toggle;
 #[path = "../../../../../registry/leptos/ui/toggle_group.rs"]
 pub mod toggle_group;
+#[path = "../../../../../registry/leptos/ui/tooltip.rs"]
+pub mod tooltip;
 #[path = "../../../../../registry/leptos/ui/tree.rs"]
 pub mod tree;
