@@ -83,6 +83,8 @@ pub mod select_native;
 pub mod selected_mark;
 #[path = "../../../../../registry/leptos/ui/separator.rs"]
 pub mod separator;
+#[path = "../../../../../registry/leptos/ui/sheet.rs"]
+pub mod sheet;
 #[path = "../../../../../registry/leptos/ui/skeleton.rs"]
 pub mod skeleton;
 #[path = "../../../../../registry/leptos/ui/status_orb.rs"]

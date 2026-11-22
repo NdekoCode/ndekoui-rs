@@ -83,6 +83,8 @@ pub mod select_native;
 pub mod selected_mark;
 #[path = "../../../../../registry/dioxus/ui/separator.rs"]
 pub mod separator;
+#[path = "../../../../../registry/dioxus/ui/sheet.rs"]
+pub mod sheet;
 #[path = "../../../../../registry/dioxus/ui/skeleton.rs"]
 pub mod skeleton;
 #[path = "../../../../../registry/dioxus/ui/status_orb.rs"]

@@ -1047,5 +1047,8 @@ crates = ["ndekoui-leptos"]
 [dialog]
 crates = ["ndekoui-leptos"]
 
+[sheet]
+crates = ["ndekoui-leptos"]
+
 [live-region]
 crates = []
