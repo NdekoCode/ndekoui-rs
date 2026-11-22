@@ -27,6 +27,7 @@ pub mod input;
 pub mod internal_backdrop;
 mod labelable;
 pub mod list_navigation;
+pub mod menu;
 pub mod motion;
 pub mod object_url;
 pub mod portal;
