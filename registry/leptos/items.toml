@@ -1055,3 +1055,6 @@ crates = ["ndekoui-leptos"]
 
 [live-duration]
 crates = ["ndekoui-leptos"]
+
+[segments]
+crates = ["ndekoui-leptos"]

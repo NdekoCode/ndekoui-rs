@@ -1054,3 +1054,6 @@ crates = ["ndekoui-dioxus"]
 
 [live-duration]
 crates = ["ndekoui-dioxus"]
+
+[segments]
+crates = ["ndekoui-dioxus"]

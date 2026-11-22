@@ -45,6 +45,7 @@ mod pagination_demo;
 mod progress_demo;
 mod replay_button_demo;
 mod scroll_area_demo;
+mod segments_demo;
 mod select_native_demo;
 mod selected_mark_demo;
 mod status_orb_demo;
@@ -559,7 +560,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "segments",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: segments_demo::render,
             },
             KitUnit {
                 name: "json-view",
