@@ -1045,3 +1045,6 @@ crates = ["ndekoui-dioxus"]
 
 [dialog]
 crates = ["ndekoui-dioxus"]
+
+[live-region]
+crates = []
