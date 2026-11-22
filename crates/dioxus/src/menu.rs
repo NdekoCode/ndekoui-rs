@@ -51,8 +51,10 @@ use crate::position::{Anchor, use_anchor};
 use crate::scroll_lock::use_scroll_lock;
 use crate::typeahead::{TypeaheadEntry, TypeaheadKeys, TypeaheadOptions, use_typeahead};
 
+mod popup;
 mod trigger;
 
+pub use popup::{MenuPopup, MenuPortal, MenuPositioner};
 pub use trigger::MenuTrigger;
 
 /// The attribute that holds an item's mark.
