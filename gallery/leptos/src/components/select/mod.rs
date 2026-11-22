@@ -4,3 +4,5 @@
 
 #[path = "../../../../../registry/leptos/components/select/select_02.rs"]
 pub mod select_02;
+#[path = "../../../../../registry/leptos/components/select/select_48.rs"]
+pub mod select_48;
