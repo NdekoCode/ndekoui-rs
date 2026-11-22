@@ -1,3 +1,5 @@
+#![allow(dead_code, reason = "a project uses only some of the parts")]
+
 use leptos::prelude::*;
 use ndekoui_leptos::Orientation;
 use ndekoui_leptos::cn;
