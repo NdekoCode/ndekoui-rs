@@ -196,6 +196,7 @@ use crate::components::pagination::pagination_02::Pagination02;
 use crate::components::radio::radio_01::Radio01;
 use crate::components::radio::radio_02::Radio02;
 use crate::components::radio::radio_03::Radio03;
+use crate::components::radio::radio_04::Radio04;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
 use crate::components::select::select_03::Select03;
@@ -1806,6 +1807,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Disabled radio group",
         width: PreviewWidth::Compact,
         demo: radio_03,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-04",
+        title: "Radio group with descriptions",
+        width: PreviewWidth::Compact,
+        demo: radio_04,
     },
     ComponentPage {
         category: "select",
@@ -3684,6 +3693,12 @@ fn radio_02() -> Element {
 fn radio_03() -> Element {
     rsx! {
         Radio03 {}
+    }
+}
+
+fn radio_04() -> Element {
+    rsx! {
+        Radio04 {}
     }
 }
 

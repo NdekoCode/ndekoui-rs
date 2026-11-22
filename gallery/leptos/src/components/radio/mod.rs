@@ -8,3 +8,5 @@ pub mod radio_01;
 pub mod radio_02;
 #[path = "../../../../../registry/leptos/components/radio/radio_03.rs"]
 pub mod radio_03;
+#[path = "../../../../../registry/leptos/components/radio/radio_04.rs"]
+pub mod radio_04;
