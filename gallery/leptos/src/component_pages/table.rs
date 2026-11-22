@@ -166,6 +166,7 @@ use crate::components::dropdown::dropdown_05::Dropdown05;
 use crate::components::dropdown::dropdown_06::Dropdown06;
 use crate::components::dropdown::dropdown_10::Dropdown10;
 use crate::components::dropdown::dropdown_11::Dropdown11;
+use crate::components::dropdown::dropdown_12::Dropdown12;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -1562,6 +1563,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Account menu with avatar",
         width: PreviewWidth::Compact,
         demo: dropdown_11,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-12",
+        title: "Avatar menu",
+        width: PreviewWidth::Compact,
+        demo: dropdown_12,
     },
     ComponentPage {
         category: "input",
@@ -3151,6 +3160,10 @@ fn dropdown_10() -> AnyView {
 
 fn dropdown_11() -> AnyView {
     view! { <Dropdown11 /> }.into_any()
+}
+
+fn dropdown_12() -> AnyView {
+    view! { <Dropdown12 /> }.into_any()
 }
 
 fn input_01() -> AnyView {
