@@ -6,3 +6,5 @@
 pub mod radio_01;
 #[path = "../../../../../registry/dioxus/components/radio/radio_02.rs"]
 pub mod radio_02;
+#[path = "../../../../../registry/dioxus/components/radio/radio_03.rs"]
+pub mod radio_03;
