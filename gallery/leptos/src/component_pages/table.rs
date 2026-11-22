@@ -129,6 +129,7 @@ use crate::components::button::button_45::Button45;
 use crate::components::button::button_46::Button46;
 use crate::components::button::button_47::Button47;
 use crate::components::button::button_48::Button48;
+use crate::components::button::button_49::Button49;
 use crate::components::button::button_50::Button50;
 use crate::components::button::button_53::Button53;
 use crate::components::button::button_54::Button54;
@@ -1248,6 +1249,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Social sign in with aligned icons",
         width: PreviewWidth::Compact,
         demo: button_48,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-49",
+        title: "Show more button",
+        width: PreviewWidth::Compact,
+        demo: button_49,
     },
     ComponentPage {
         category: "button",
@@ -2841,6 +2850,10 @@ fn button_47() -> AnyView {
 
 fn button_48() -> AnyView {
     view! { <Button48 /> }.into_any()
+}
+
+fn button_49() -> AnyView {
+    view! { <Button49 /> }.into_any()
 }
 
 fn button_50() -> AnyView {
