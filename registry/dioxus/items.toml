@@ -808,3 +808,6 @@ crates = []
 
 [accordion-17]
 crates = []
+
+[breadcrumb]
+crates = ["ndekoui-dioxus"]

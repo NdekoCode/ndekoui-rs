@@ -11,6 +11,8 @@ pub mod avatar;
 pub mod badge;
 #[path = "../../../../../registry/dioxus/ui/brand_tile.rs"]
 pub mod brand_tile;
+#[path = "../../../../../registry/dioxus/ui/breadcrumb.rs"]
+pub mod breadcrumb;
 #[path = "../../../../../registry/dioxus/ui/button.rs"]
 pub mod button;
 #[path = "../../../../../registry/dioxus/ui/calendar.rs"]
