@@ -845,3 +845,36 @@ crates = ["ndekoui-leptos"]
 
 [switch-17]
 crates = ["ndekoui-leptos"]
+
+[accordion-02]
+crates = ["ndekoui-leptos"]
+
+[accordion-04]
+crates = ["ndekoui-leptos"]
+
+[accordion-06]
+crates = ["ndekoui-leptos"]
+
+[accordion-08]
+crates = ["ndekoui-leptos"]
+
+[accordion-10]
+crates = ["ndekoui-leptos"]
+
+[accordion-12]
+crates = ["ndekoui-leptos"]
+
+[accordion-14]
+crates = ["ndekoui-leptos"]
+
+[accordion-16]
+crates = ["ndekoui-leptos"]
+
+[accordion-18]
+crates = ["ndekoui-leptos"]
+
+[checkbox-15]
+crates = ["ndekoui-leptos"]
+
+[checkbox-16]
+crates = ["ndekoui-leptos"]

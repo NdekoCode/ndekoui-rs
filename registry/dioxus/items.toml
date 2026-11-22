@@ -844,3 +844,36 @@ crates = ["ndekoui-dioxus"]
 
 [switch-17]
 crates = ["ndekoui-dioxus"]
+
+[accordion-02]
+crates = ["ndekoui-dioxus"]
+
+[accordion-04]
+crates = ["ndekoui-dioxus"]
+
+[accordion-06]
+crates = ["ndekoui-dioxus"]
+
+[accordion-08]
+crates = ["ndekoui-dioxus"]
+
+[accordion-10]
+crates = ["ndekoui-dioxus"]
+
+[accordion-12]
+crates = ["ndekoui-dioxus"]
+
+[accordion-14]
+crates = ["ndekoui-dioxus"]
+
+[accordion-16]
+crates = ["ndekoui-dioxus"]
+
+[accordion-18]
+crates = ["ndekoui-dioxus"]
+
+[checkbox-15]
+crates = ["ndekoui-dioxus"]
+
+[checkbox-16]
+crates = ["ndekoui-dioxus"]

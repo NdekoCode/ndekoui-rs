@@ -8,14 +8,23 @@ use dioxus::prelude::*;
 
 use super::ComponentPage;
 use crate::components::accordion::accordion_01::Accordion01;
+use crate::components::accordion::accordion_02::Accordion02;
 use crate::components::accordion::accordion_03::Accordion03;
+use crate::components::accordion::accordion_04::Accordion04;
 use crate::components::accordion::accordion_05::Accordion05;
+use crate::components::accordion::accordion_06::Accordion06;
 use crate::components::accordion::accordion_07::Accordion07;
+use crate::components::accordion::accordion_08::Accordion08;
 use crate::components::accordion::accordion_09::Accordion09;
+use crate::components::accordion::accordion_10::Accordion10;
 use crate::components::accordion::accordion_11::Accordion11;
+use crate::components::accordion::accordion_12::Accordion12;
 use crate::components::accordion::accordion_13::Accordion13;
+use crate::components::accordion::accordion_14::Accordion14;
 use crate::components::accordion::accordion_15::Accordion15;
+use crate::components::accordion::accordion_16::Accordion16;
 use crate::components::accordion::accordion_17::Accordion17;
+use crate::components::accordion::accordion_18::Accordion18;
 use crate::components::alert::alert_01::Alert01;
 use crate::components::alert::alert_02::Alert02;
 use crate::components::alert::alert_03::Alert03;
@@ -124,6 +133,8 @@ use crate::components::checkbox::checkbox_10::Checkbox10;
 use crate::components::checkbox::checkbox_11::Checkbox11;
 use crate::components::checkbox::checkbox_13::Checkbox13;
 use crate::components::checkbox::checkbox_14::Checkbox14;
+use crate::components::checkbox::checkbox_15::Checkbox15;
+use crate::components::checkbox::checkbox_16::Checkbox16;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -231,10 +242,26 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "accordion",
         category_name: "Accordion",
+        name: "accordion-02",
+        title: "Accordion with plus and minus",
+        width: PreviewWidth::Wide,
+        demo: accordion_02,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
         name: "accordion-03",
         title: "Accordion with leading chevron",
         width: PreviewWidth::Wide,
         demo: accordion_03,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-04",
+        title: "Accordion with leading plus",
+        width: PreviewWidth::Wide,
+        demo: accordion_04,
     },
     ComponentPage {
         category: "accordion",
@@ -247,10 +274,26 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "accordion",
         category_name: "Accordion",
+        name: "accordion-06",
+        title: "Accordion with icons and plus",
+        width: PreviewWidth::Wide,
+        demo: accordion_06,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
         name: "accordion-07",
         title: "Accordion with descriptions",
         width: PreviewWidth::Wide,
         demo: accordion_07,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-08",
+        title: "Accordion with descriptions and plus",
+        width: PreviewWidth::Wide,
+        demo: accordion_08,
     },
     ComponentPage {
         category: "accordion",
@@ -263,10 +306,26 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "accordion",
         category_name: "Accordion",
+        name: "accordion-10",
+        title: "Accordion with icon tiles and plus",
+        width: PreviewWidth::Wide,
+        demo: accordion_10,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
         name: "accordion-11",
         title: "Accordion of cards",
         width: PreviewWidth::Wide,
         demo: accordion_11,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-12",
+        title: "Accordion of cards with plus",
+        width: PreviewWidth::Wide,
+        demo: accordion_12,
     },
     ComponentPage {
         category: "accordion",
@@ -279,6 +338,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "accordion",
         category_name: "Accordion",
+        name: "accordion-14",
+        title: "Accordion of cards with leading plus",
+        width: PreviewWidth::Wide,
+        demo: accordion_14,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
         name: "accordion-15",
         title: "Accordion in one card",
         width: PreviewWidth::Wide,
@@ -287,10 +354,26 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "accordion",
         category_name: "Accordion",
+        name: "accordion-16",
+        title: "Accordion in one card with plus",
+        width: PreviewWidth::Wide,
+        demo: accordion_16,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
         name: "accordion-17",
         title: "Accordion in one card with leading chevron",
         width: PreviewWidth::Wide,
         demo: accordion_17,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-18",
+        title: "Accordion in one card with leading plus",
+        width: PreviewWidth::Wide,
+        demo: accordion_18,
     },
     ComponentPage {
         category: "alert",
@@ -1157,6 +1240,22 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: checkbox_14,
     },
     ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-15",
+        title: "Payment card checkbox",
+        width: PreviewWidth::Compact,
+        demo: checkbox_15,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-16",
+        title: "Integration checkbox",
+        width: PreviewWidth::Compact,
+        demo: checkbox_16,
+    },
+    ComponentPage {
         category: "input",
         category_name: "Input",
         name: "input-01",
@@ -1884,9 +1983,21 @@ fn accordion_01() -> Element {
     }
 }
 
+fn accordion_02() -> Element {
+    rsx! {
+        Accordion02 {}
+    }
+}
+
 fn accordion_03() -> Element {
     rsx! {
         Accordion03 {}
+    }
+}
+
+fn accordion_04() -> Element {
+    rsx! {
+        Accordion04 {}
     }
 }
 
@@ -1896,9 +2007,21 @@ fn accordion_05() -> Element {
     }
 }
 
+fn accordion_06() -> Element {
+    rsx! {
+        Accordion06 {}
+    }
+}
+
 fn accordion_07() -> Element {
     rsx! {
         Accordion07 {}
+    }
+}
+
+fn accordion_08() -> Element {
+    rsx! {
+        Accordion08 {}
     }
 }
 
@@ -1908,9 +2031,21 @@ fn accordion_09() -> Element {
     }
 }
 
+fn accordion_10() -> Element {
+    rsx! {
+        Accordion10 {}
+    }
+}
+
 fn accordion_11() -> Element {
     rsx! {
         Accordion11 {}
+    }
+}
+
+fn accordion_12() -> Element {
+    rsx! {
+        Accordion12 {}
     }
 }
 
@@ -1920,15 +2055,33 @@ fn accordion_13() -> Element {
     }
 }
 
+fn accordion_14() -> Element {
+    rsx! {
+        Accordion14 {}
+    }
+}
+
 fn accordion_15() -> Element {
     rsx! {
         Accordion15 {}
     }
 }
 
+fn accordion_16() -> Element {
+    rsx! {
+        Accordion16 {}
+    }
+}
+
 fn accordion_17() -> Element {
     rsx! {
         Accordion17 {}
+    }
+}
+
+fn accordion_18() -> Element {
+    rsx! {
+        Accordion18 {}
     }
 }
 
@@ -2577,6 +2730,18 @@ fn checkbox_13() -> Element {
 fn checkbox_14() -> Element {
     rsx! {
         Checkbox14 {}
+    }
+}
+
+fn checkbox_15() -> Element {
+    rsx! {
+        Checkbox15 {}
+    }
+}
+
+fn checkbox_16() -> Element {
+    rsx! {
+        Checkbox16 {}
     }
 }
 
