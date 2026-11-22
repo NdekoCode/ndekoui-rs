@@ -4,3 +4,5 @@
 
 #[path = "../../../../../registry/leptos/components/breadcrumb/breadcrumb_03.rs"]
 pub mod breadcrumb_03;
+#[path = "../../../../../registry/leptos/components/breadcrumb/breadcrumb_04.rs"]
+pub mod breadcrumb_04;
