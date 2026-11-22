@@ -36,3 +36,5 @@ pub mod accordion_15;
 pub mod accordion_16;
 #[path = "../../../../../registry/leptos/components/accordion/accordion_17.rs"]
 pub mod accordion_17;
+#[path = "../../../../../registry/leptos/components/accordion/accordion_18.rs"]
+pub mod accordion_18;
