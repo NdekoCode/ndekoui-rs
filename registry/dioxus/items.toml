@@ -559,3 +559,6 @@ crates = ["ndekoui-dioxus"]
 
 [stepper-17]
 crates = ["ndekoui-dioxus"]
+
+[alert-dialog]
+crates = ["ndekoui-dioxus"]
