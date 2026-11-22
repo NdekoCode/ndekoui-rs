@@ -4971,6 +4971,38 @@
       ]
     },
     {
+      "name": "button-29",
+      "type": "registry:component",
+      "title": "Volume stepper",
+      "description": "Minus and plus buttons around a level whose digit and speaker icon follow each step.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-number.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_29.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_29.rs",
+          "sha256": "3fba2bcfb238df9bf6891303d252567b99e3bca9c4e71ffb295c7cc19d185140"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
       "name": "button-31",
       "type": "registry:component",
       "title": "Flip buttons",
@@ -5653,6 +5685,37 @@
           "type": "registry:component",
           "target": "src/components/button/button_62.rs",
           "sha256": "20dcb46ebf1b3a17099b2faaa9c63a1b2708f740e3c0b8737c3beb01f632843d"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-63",
+      "type": "registry:component",
+      "title": "Copy install command",
+      "description": "A command in a monospace pill that copies itself and swaps its icon for a check.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_63.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_63.rs",
+          "sha256": "7666988e534e0c0035a8be99713a82a09ac566f0c35112731816368fda6b711d"
         }
       ],
       "categories": [
@@ -6572,6 +6635,38 @@
           "type": "registry:component",
           "target": "src/components/input/input_22.rs",
           "sha256": "d4a94ce5e46913b0324c92bbdfc23b7e99b9d9204b11a9ba1f77b460d6e5832a"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-23",
+      "type": "registry:component",
+      "title": "Password with show toggle",
+      "description": "An eye button reveals or hides the password and swaps its icon.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_23.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_23.rs",
+          "sha256": "20eb9909c3d3bd5da1081859ad4fe7cfa4f657c1c2cf6b3c2884b66f16056631"
         }
       ],
       "categories": [
@@ -7778,6 +7873,38 @@
           "type": "registry:component",
           "target": "src/components/switch/switch_09.rs",
           "sha256": "cfc437fa6a9302078e11e816dd73d1b7d65db1b843934c7d32d038801758540e"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-10",
+      "type": "registry:component",
+      "title": "Switch with icon",
+      "description": "A dark mode switch whose icon swaps the sun for the moon.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/switch/switch_10.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_10.rs",
+          "sha256": "1f508f8c6f568fe8d4a2b10bc1469d8be16d25ed368697c88b4b05f4b5b55603"
         }
       ],
       "categories": [

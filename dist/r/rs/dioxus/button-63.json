@@ -1,0 +1,33 @@
+{
+  "name": "button-63",
+  "type": "registry:component",
+  "title": "Copy install command",
+  "description": "A command in a monospace pill that copies itself and swaps its icon for a check.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_63.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_63.rs",
+      "sha256": "7666988e534e0c0035a8be99713a82a09ac566f0c35112731816368fda6b711d",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::clipboard::write_text;\nuse ndekoui_dioxus::effect::{on_cleanup, start_timeout, use_cleanup_effect};\nuse ndekoui_dioxus::icons::{CheckIcon, CopyIcon};\nuse ndekoui_dioxus::motion::{\n    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,\n};\nuse ndekoui_dioxus::use_prefers_reduced_motion;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\nconst INSTALL_COMMAND: &str = \"pnpm add @fernwick/sdk\";\n\nconst COPY_LABEL: &str = \"Copy pnpm add @fernwick/sdk\";\n\nconst COPIED_RESET_MS: u64 = 1600;\n\nconst SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst ICON_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        scale: Some(0.6),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        scale: Some(1.0),\n        blur: Some(0.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        scale: Some(0.6),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nfn icon_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    ICON_VARIANTS\n}\n\nfn copy_glyph_of(is_copied: bool) -> &'static str {\n    if is_copied {\n        return \"copied\";\n    }\n    \"copy\"\n}\n\nfn copy_glyph_icon(key: &str) -> Element {\n    match key {\n        \"copied\" => rsx! {\n            CheckIcon { class: \"text-success-foreground\" }\n        },\n        _ => rsx! {\n            CopyIcon { class: \"text-muted-foreground\" }\n        },\n    }\n}\n\nfn text_when(is_shown: bool, text: &'static str) -> &'static str {\n    if is_shown {\n        return text;\n    }\n    \"\"\n}\n\n/// A command in a monospace pill that copies itself and swaps its icon for a\n/// check.\n#[component]\npub fn Button63() -> Element {\n    let mut is_copied = use_signal(|| false);\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let icon_variants = icon_variants_of(should_reduce_motion());\n    let glyph = copy_glyph_of(is_copied());\n    let swap = use_swap(&glyph, |glyph: &&'static str| *glyph);\n    let swap_rows = swap.rows();\n    let text = text_when(is_copied(), \"Install command copied\");\n    let copy_command = move |_| {\n        spawn(async move {\n            let has_written = write_text(INSTALL_COMMAND.to_string()).await;\n            if !has_written {\n                is_copied.set(false);\n                return;\n            }\n            is_copied.set(true);\n        });\n    };\n    use_cleanup_effect(move || {\n        if !is_copied() {\n            return;\n        }\n        let timeout = start_timeout(move || is_copied.set(false), COPIED_RESET_MS);\n        on_cleanup(move || timeout.clear());\n    });\n    rsx! {\n        Button {\n            variant: ButtonVariant::Outline,\n            class: \"gap-3 pe-3 font-mono text-xs\",\n            aria_label: COPY_LABEL,\n            onclick: copy_command,\n            \"{INSTALL_COMMAND}\"\n            span { class: \"relative flex\",\n                for row in swap_rows {\n                    SwapRow {\n                        key: \"{row.key}\",\n                        glyph: row.item,\n                        presence: row.presence,\n                        motion: icon_variants,\n                    }\n                }\n            }\n        }\n        span { class: \"sr-only\", role: \"status\", {text} }\n    }\n}\n\n/// One value of the swap, entering and leaving its place.\n#[component]\nfn SwapRow(glyph: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {\n    let presence = use_row_presence(presence, motion);\n    rsx! {\n        span {\n            class: \"flex\",\n            style: presence.style(),\n            \"data-ndekoui-pop\": presence.pop_id(),\n            \"data-ndekoui-presence\": presence.mark(),\n            onmounted: move |event| presence.on_mounted(event),\n            {copy_glyph_icon(glyph)}\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

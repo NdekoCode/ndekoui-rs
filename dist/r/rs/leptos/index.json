@@ -4959,6 +4959,38 @@
       ]
     },
     {
+      "name": "button-29",
+      "type": "registry:component",
+      "title": "Volume stepper",
+      "description": "Minus and plus buttons around a level whose digit and speaker icon follow each step.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-number.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_29.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_29.rs",
+          "sha256": "e8a2dcb044c0e232f6cd86e249f4fdb2bdefcfb15e8ac890ff34115801396754"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
       "name": "button-31",
       "type": "registry:component",
       "title": "Flip buttons",
@@ -5641,6 +5673,37 @@
           "type": "registry:component",
           "target": "src/components/button/button_62.rs",
           "sha256": "b95c5b6398ceefbd8bd0cf28bf7aab1b6be6f2651a91c07c4ba547d583dd0f7e"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-63",
+      "type": "registry:component",
+      "title": "Copy install command",
+      "description": "A command in a monospace pill that copies itself and swaps its icon for a check.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_63.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_63.rs",
+          "sha256": "be88c45348ce286ad9f9b5c64cc1097aa268e50c0ca8e0ca0f92f23795663b25"
         }
       ],
       "categories": [
@@ -6560,6 +6623,38 @@
           "type": "registry:component",
           "target": "src/components/input/input_22.rs",
           "sha256": "b4e3196cfe581d96c43e2d65d3bb0c127fb454663b7c77ff4f17badf5a52ac3a"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-23",
+      "type": "registry:component",
+      "title": "Password with show toggle",
+      "description": "An eye button reveals or hides the password and swaps its icon.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_23.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_23.rs",
+          "sha256": "09724af45e2f31432d471d35174c5f180be31d6e94b7a342f6eb9c4d1ef2dd13"
         }
       ],
       "categories": [
@@ -7766,6 +7861,38 @@
           "type": "registry:component",
           "target": "src/components/switch/switch_09.rs",
           "sha256": "1cbfd6e4ec0c9907158756ad6daa65cbbb542028d431bf2dc94956452483dc16"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-10",
+      "type": "registry:component",
+      "title": "Switch with icon",
+      "description": "A dark mode switch whose icon swaps the sun for the moon.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/switch.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/switch/switch_10.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_10.rs",
+          "sha256": "1d0d0cd07626e556d1ec356d0d93fb51a0e24eeeb22b0c1cb60877d16adc1201"
         }
       ],
       "categories": [
