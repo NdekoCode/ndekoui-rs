@@ -1,12 +1,15 @@
 //! Whether the page shows, as `document.visibilityState` reads it, so the
-//! parts that play on their own can hold while nobody sees them.
+//! parts that play on their own can hold while nobody sees them, and
+//! whether an element has been on screen, for what plays once it is seen.
 
 use std::cell::OnceCell;
 
+use js_sys::Array;
 use leptos::prelude::*;
+use leptos::tachys::html::element::ElementType;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
-use web_sys::Document;
+use web_sys::{Document, Element, IntersectionObserver, IntersectionObserverEntry};
 
 thread_local! {
     /// Whether the page shows, as the page last told it, once a component
@@ -72,4 +75,77 @@ fn follow_visibility() -> ArcRwSignal<bool> {
 fn is_shown(page: &Document) -> bool {
     let is_hidden = page.hidden();
     !is_hidden
+}
+
+/// What the observer of `use_seen` calls with the entries it reports.
+type EntriesCallback = Closure<dyn FnMut(Array, IntersectionObserver)>;
+
+/// Watches an element until it first shows. Dropping it stops watching.
+struct SeenWatch {
+    observer: IntersectionObserver,
+    _on_entries: EntriesCallback,
+}
+
+impl SeenWatch {
+    /// Watches `element`, and sets `is_seen` once any part of it is on
+    /// screen.
+    fn start(element: &Element, is_seen: RwSignal<bool>) -> Option<Self> {
+        let on_entries =
+            EntriesCallback::new(move |entries: Array, observer: IntersectionObserver| {
+                let has_shown = entries.iter().any(|entry| {
+                    let entry: IntersectionObserverEntry = entry.unchecked_into();
+                    entry.is_intersecting()
+                });
+                if !has_shown {
+                    return;
+                }
+                observer.disconnect();
+                is_seen.try_set(true);
+            });
+        let callback = on_entries.as_ref().unchecked_ref();
+        let observer = IntersectionObserver::new(callback).ok()?;
+        observer.observe(element);
+        let watch = Self {
+            observer,
+            _on_entries: on_entries,
+        };
+        Some(watch)
+    }
+}
+
+impl Drop for SeenWatch {
+    fn drop(&mut self) {
+        self.observer.disconnect();
+    }
+}
+
+/// Whether the element `node` holds has been on screen: `false` until any
+/// part of it first enters the window, then `true` for good, as motion's
+/// `whileInView` with `viewport={{ once: true }}` reads it. It is `false`
+/// while the page is first drawn, as on the server.
+pub fn use_seen<E>(node: NodeRef<E>) -> Signal<bool>
+where
+    E: ElementType,
+    E::Output: JsCast + Clone + 'static,
+{
+    let is_seen = RwSignal::new(false);
+    let watch = StoredValue::new_local(None::<SeenWatch>);
+    // Effects run after mount, and never on the server.
+    Effect::new(move |_| {
+        let Some(loaded) = node.get() else {
+            return;
+        };
+        let has_been_seen = is_seen.get_untracked();
+        if has_been_seen {
+            return;
+        }
+        let element: &Element = loaded.unchecked_ref();
+        let started = SeenWatch::start(element, is_seen);
+        watch.set_value(started);
+    });
+    on_cleanup(move || {
+        let stopped = watch.try_update_value(Option::take);
+        drop(stopped);
+    });
+    is_seen.into()
 }
