@@ -846,6 +846,34 @@
       ]
     },
     {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "A switch whose thumb stretches while pressed.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/switch.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/switch.rs",
+          "sha256": "2491bce3a8bc1146a1c35dc62ad06c7f3cd1c2dbcd833fbde112d10a1246a9b7"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "selected-mark",
       "type": "registry:ui",
       "title": "Selected Mark",
