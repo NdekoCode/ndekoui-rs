@@ -932,3 +932,36 @@ crates = ["ndekoui-leptos"]
 
 [pagination]
 crates = ["ndekoui-leptos"]
+
+[breadcrumb-03]
+crates = ["ndekoui-leptos"]
+
+[breadcrumb-04]
+crates = ["ndekoui-leptos"]
+
+[breadcrumb-05]
+crates = ["ndekoui-leptos"]
+
+[breadcrumb-06]
+crates = ["ndekoui-leptos"]
+
+[breadcrumb-07]
+crates = ["ndekoui-leptos"]
+
+[checkbox-17]
+crates = ["ndekoui-leptos"]
+
+[dialog-01]
+crates = []
+
+[dialog-02]
+crates = ["ndekoui-leptos"]
+
+[button-22]
+crates = ["ndekoui-leptos"]
+
+[tooltip-01]
+crates = []
+
+[tooltip-02]
+crates = []

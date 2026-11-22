@@ -931,3 +931,36 @@ crates = ["ndekoui-dioxus"]
 
 [pagination]
 crates = ["ndekoui-dioxus"]
+
+[breadcrumb-03]
+crates = ["ndekoui-dioxus"]
+
+[breadcrumb-04]
+crates = ["ndekoui-dioxus"]
+
+[breadcrumb-05]
+crates = ["ndekoui-dioxus"]
+
+[breadcrumb-06]
+crates = ["ndekoui-dioxus"]
+
+[breadcrumb-07]
+crates = ["ndekoui-dioxus"]
+
+[checkbox-17]
+crates = ["ndekoui-dioxus"]
+
+[dialog-01]
+crates = []
+
+[dialog-02]
+crates = ["ndekoui-dioxus"]
+
+[button-22]
+crates = ["ndekoui-dioxus"]
+
+[tooltip-01]
+crates = []
+
+[tooltip-02]
+crates = []

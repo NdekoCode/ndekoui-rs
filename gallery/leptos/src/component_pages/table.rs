@@ -75,6 +75,11 @@ use crate::components::banner::banner_02::Banner02;
 use crate::components::banner::banner_03::Banner03;
 use crate::components::banner::banner_04::Banner04;
 use crate::components::banner::banner_11::Banner11;
+use crate::components::breadcrumb::breadcrumb_03::Breadcrumb03;
+use crate::components::breadcrumb::breadcrumb_04::Breadcrumb04;
+use crate::components::breadcrumb::breadcrumb_05::Breadcrumb05;
+use crate::components::breadcrumb::breadcrumb_06::Breadcrumb06;
+use crate::components::breadcrumb::breadcrumb_07::Breadcrumb07;
 use crate::components::button::button_01::Button01;
 use crate::components::button::button_02::Button02;
 use crate::components::button::button_03::Button03;
@@ -95,6 +100,7 @@ use crate::components::button::button_18::Button18;
 use crate::components::button::button_19::Button19;
 use crate::components::button::button_20::Button20;
 use crate::components::button::button_21::Button21;
+use crate::components::button::button_22::Button22;
 use crate::components::button::button_23::Button23;
 use crate::components::button::button_27::Button27;
 use crate::components::button::button_28::Button28;
@@ -135,6 +141,9 @@ use crate::components::checkbox::checkbox_13::Checkbox13;
 use crate::components::checkbox::checkbox_14::Checkbox14;
 use crate::components::checkbox::checkbox_15::Checkbox15;
 use crate::components::checkbox::checkbox_16::Checkbox16;
+use crate::components::checkbox::checkbox_17::Checkbox17;
+use crate::components::dialog::dialog_01::Dialog01;
+use crate::components::dialog::dialog_02::Dialog02;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -238,6 +247,8 @@ use crate::components::textarea::textarea_15::Textarea15;
 use crate::components::textarea::textarea_17::Textarea17;
 use crate::components::textarea::textarea_18::Textarea18;
 use crate::components::textarea::textarea_19::Textarea19;
+use crate::components::tooltip::tooltip_01::Tooltip01;
+use crate::components::tooltip::tooltip_02::Tooltip02;
 use crate::kit::PreviewWidth;
 
 /// Every ported component's page, in catalogue order. Each field keeps a
@@ -789,6 +800,46 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: banner_11,
     },
     ComponentPage {
+        category: "breadcrumb",
+        category_name: "Breadcrumb",
+        name: "breadcrumb-03",
+        title: "Breadcrumb with home icon",
+        width: PreviewWidth::Wide,
+        demo: breadcrumb_03,
+    },
+    ComponentPage {
+        category: "breadcrumb",
+        category_name: "Breadcrumb",
+        name: "breadcrumb-04",
+        title: "Breadcrumb with icons",
+        width: PreviewWidth::Wide,
+        demo: breadcrumb_04,
+    },
+    ComponentPage {
+        category: "breadcrumb",
+        category_name: "Breadcrumb",
+        name: "breadcrumb-05",
+        title: "Slash separators",
+        width: PreviewWidth::Wide,
+        demo: breadcrumb_05,
+    },
+    ComponentPage {
+        category: "breadcrumb",
+        category_name: "Breadcrumb",
+        name: "breadcrumb-06",
+        title: "Dot separators",
+        width: PreviewWidth::Wide,
+        demo: breadcrumb_06,
+    },
+    ComponentPage {
+        category: "breadcrumb",
+        category_name: "Breadcrumb",
+        name: "breadcrumb-07",
+        title: "Breadcrumb bar",
+        width: PreviewWidth::Wide,
+        demo: breadcrumb_07,
+    },
+    ComponentPage {
         category: "button",
         category_name: "Button",
         name: "button-01",
@@ -947,6 +998,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Expand button",
         width: PreviewWidth::Compact,
         demo: button_21,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-22",
+        title: "Icon button with tooltip",
+        width: PreviewWidth::Compact,
+        demo: button_22,
     },
     ComponentPage {
         category: "button",
@@ -1267,6 +1326,30 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Integration checkbox",
         width: PreviewWidth::Compact,
         demo: checkbox_16,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-17",
+        title: "Checkbox tiles",
+        width: PreviewWidth::Compact,
+        demo: checkbox_17,
+    },
+    ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
+        name: "dialog-01",
+        title: "Confirmation dialog",
+        width: PreviewWidth::Compact,
+        demo: dialog_01,
+    },
+    ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
+        name: "dialog-02",
+        title: "Destructive confirmation",
+        width: PreviewWidth::Compact,
+        demo: dialog_02,
     },
     ComponentPage {
         category: "input",
@@ -2092,6 +2175,22 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         width: PreviewWidth::Compact,
         demo: textarea_19,
     },
+    ComponentPage {
+        category: "tooltip",
+        category_name: "Tooltip",
+        name: "tooltip-01",
+        title: "Basic tooltip",
+        width: PreviewWidth::Compact,
+        demo: tooltip_01,
+    },
+    ComponentPage {
+        category: "tooltip",
+        category_name: "Tooltip",
+        name: "tooltip-02",
+        title: "Dark tooltip",
+        width: PreviewWidth::Compact,
+        demo: tooltip_02,
+    },
 ];
 
 fn accordion_01() -> AnyView {
@@ -2366,6 +2465,26 @@ fn banner_11() -> AnyView {
     view! { <Banner11 /> }.into_any()
 }
 
+fn breadcrumb_03() -> AnyView {
+    view! { <Breadcrumb03 /> }.into_any()
+}
+
+fn breadcrumb_04() -> AnyView {
+    view! { <Breadcrumb04 /> }.into_any()
+}
+
+fn breadcrumb_05() -> AnyView {
+    view! { <Breadcrumb05 /> }.into_any()
+}
+
+fn breadcrumb_06() -> AnyView {
+    view! { <Breadcrumb06 /> }.into_any()
+}
+
+fn breadcrumb_07() -> AnyView {
+    view! { <Breadcrumb07 /> }.into_any()
+}
+
 fn button_01() -> AnyView {
     view! { <Button01 /> }.into_any()
 }
@@ -2444,6 +2563,10 @@ fn button_20() -> AnyView {
 
 fn button_21() -> AnyView {
     view! { <Button21 /> }.into_any()
+}
+
+fn button_22() -> AnyView {
+    view! { <Button22 /> }.into_any()
 }
 
 fn button_23() -> AnyView {
@@ -2604,6 +2727,18 @@ fn checkbox_15() -> AnyView {
 
 fn checkbox_16() -> AnyView {
     view! { <Checkbox16 /> }.into_any()
+}
+
+fn checkbox_17() -> AnyView {
+    view! { <Checkbox17 /> }.into_any()
+}
+
+fn dialog_01() -> AnyView {
+    view! { <Dialog01 /> }.into_any()
+}
+
+fn dialog_02() -> AnyView {
+    view! { <Dialog02 /> }.into_any()
 }
 
 fn input_01() -> AnyView {
@@ -3016,4 +3151,12 @@ fn textarea_18() -> AnyView {
 
 fn textarea_19() -> AnyView {
     view! { <Textarea19 /> }.into_any()
+}
+
+fn tooltip_01() -> AnyView {
+    view! { <Tooltip01 /> }.into_any()
+}
+
+fn tooltip_02() -> AnyView {
+    view! { <Tooltip02 /> }.into_any()
 }
