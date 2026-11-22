@@ -13,5 +13,7 @@ pub mod motion_presets;
 pub mod recipes;
 #[path = "../../../../../registry/leptos/lib/seeded.rs"]
 pub mod seeded;
+#[path = "../../../../../registry/leptos/lib/speech_envelope.rs"]
+pub mod speech_envelope;
 #[path = "../../../../../registry/leptos/lib/words.rs"]
 pub mod words;
