@@ -1,8 +1,12 @@
-//! Base UI's focus trap for a modal popup, for Dioxus, as its
-//! `FloatingFocusManager` keeps the focus: two hidden guards around the
-//! popup send the Tab key back to its other end, the popup's first tabbable
-//! element takes the focus as it opens, the rest of the page is hidden from
-//! assistive technology while it is open, and the focus goes back to the
+//! Base UI's focus manager for a popup, for Dioxus, as its
+//! `FloatingFocusManager` keeps the focus. Around a modal popup, two hidden
+//! guards send the Tab key back to its other end and the rest of the page
+//! is hidden from assistive technology while it is open. A non-modal popup
+//! drawn in a portal lets the Tab key go from its trigger into it and from
+//! it to the element after the trigger, through the guards its portal
+//! draws where it stands (`Portal { guards: true }`), and closes when the
+//! focus leaves it (`on_focus_out`). Either way, the popup's first tabbable
+//! element takes the focus as it opens, and the focus goes back to the
 //! trigger once it has left the page.
 //!
 //! ```ignore
@@ -149,8 +153,19 @@ pub struct FocusTrapOptions {
     /// Where the focus goes when the focused element leaves the page.
     pub restore_focus: RestoreFocus,
     /// Whether the trap follows the focus leaving the popup, as Base UI's
-    /// `closeOnFocusOut`: for a modal popup, whether it restores the focus.
+    /// `closeOnFocusOut`: a non-modal popup closes when the focus leaves
+    /// it, and a popup restores the focus when its focused element leaves
+    /// the page.
     pub close_on_focus_out: bool,
+    /// Whether the focus stays in the popup while the rest of the page is
+    /// hidden from assistive technology, as Base UI's `modal`. The Tab key
+    /// leaves a non-modal popup drawn in a portal through the guards the
+    /// portal draws where it stands (`Portal { guards: true }`).
+    pub modal: bool,
+    /// Runs when the focus leaves a non-modal popup for an unrelated
+    /// element: the owner closes the popup with
+    /// `OpenChangeReason::FocusOut`.
+    pub on_focus_out: Option<Callback<()>>,
 }
 
 impl FocusTrapOptions {
@@ -168,6 +183,8 @@ impl FocusTrapOptions {
             return_focus: true,
             restore_focus: RestoreFocus::Off,
             close_on_focus_out: true,
+            modal: true,
+            on_focus_out: None,
         }
     }
 }
@@ -200,6 +217,7 @@ struct PageOptions {
     return_focus: bool,
     restore_focus: &'static str,
     close_on_focus_out: bool,
+    modal: bool,
     candidates: &'static str,
 }
 
@@ -230,6 +248,7 @@ enum ScriptMessage {
         request: u64,
         candidates: Vec<CandidateFacts>,
     },
+    FocusOut,
 }
 
 /// The script of one popup, while it keeps the focus.
@@ -238,6 +257,8 @@ struct FocusTrap {
     script: CopyValue<Option<Eval>>,
     /// The popup the script follows.
     followed: CopyValue<Option<String>>,
+    /// Runs when the focus leaves a non-modal popup.
+    on_focus_out: CopyValue<Option<Callback<()>>>,
 }
 
 /// Keeps the focus in the popup that `options` describe while it is in the
@@ -245,7 +266,13 @@ struct FocusTrap {
 pub fn use_focus_trap(options: FocusTrapOptions) {
     let script = use_hook(|| CopyValue::new(None));
     let followed = use_hook(|| CopyValue::new(None));
-    let trap = FocusTrap { script, followed };
+    let mut on_focus_out = use_hook(|| CopyValue::new(None));
+    on_focus_out.set(options.on_focus_out);
+    let trap = FocusTrap {
+        script,
+        followed,
+        on_focus_out,
+    };
     let session = session_of(&options);
     let page = page_options_of(&options);
     let is_open = options.open;
@@ -283,6 +310,7 @@ fn page_options_of(options: &FocusTrapOptions) -> PageOptions {
         return_focus: options.return_focus,
         restore_focus,
         close_on_focus_out: options.close_on_focus_out,
+        modal: options.modal,
         candidates: CANDIDATE_SELECTOR,
     }
 }
@@ -365,7 +393,7 @@ impl FocusTrap {
         followed.set(Some(popup_id.to_string()));
         // The script keeps asking after the component goes away, as it
         // gives the focus back.
-        spawn_forever(listen(script));
+        spawn_forever(listen(script, self.on_focus_out));
     }
 
     fn send(self, message: &PageMessage) {
@@ -397,14 +425,22 @@ impl FocusTrap {
     }
 }
 
-/// The answer to the script's question.
-fn reply_to(message: ScriptMessage) -> PageMessage {
-    let ScriptMessage::Tabbable {
-        request,
-        candidates,
-    } = message;
-    let positions = positions_of(&candidates);
+/// The answer to the script's question about tabbable elements.
+fn tabbable_reply(request: u64, candidates: &[CandidateFacts]) -> PageMessage {
+    let positions = positions_of(candidates);
     PageMessage::Tabbable { request, positions }
+}
+
+/// Tells the owner the focus left the popup, while the owner is there.
+fn report_focus_out(on_focus_out: CopyValue<Option<Callback<()>>>) {
+    let handler = on_focus_out.try_peek();
+    let Ok(handler) = handler else {
+        return;
+    };
+    let Some(handler) = *handler else {
+        return;
+    };
+    handler.call(());
 }
 
 /// The positions of the candidates the Tab key reaches, in order.
@@ -424,14 +460,18 @@ fn positions_of(facts: &[CandidateFacts]) -> Vec<usize> {
 
 /// Answers the script's questions until it ends, the last one after the
 /// popup has left the page.
-async fn listen(mut script: Eval) {
+async fn listen(mut script: Eval, on_focus_out: CopyValue<Option<Callback<()>>>) {
     loop {
         let received = script.recv::<ScriptMessage>().await;
         match received {
-            Ok(message) => {
-                let reply = reply_to(message);
+            Ok(ScriptMessage::Tabbable {
+                request,
+                candidates,
+            }) => {
+                let reply = tabbable_reply(request, &candidates);
                 let _ = script.send(&reply);
             }
+            Ok(ScriptMessage::FocusOut) => report_focus_out(on_focus_out),
             Err(EvalError::Finished | EvalError::Unsupported) => return,
             Err(_) => continue,
         }

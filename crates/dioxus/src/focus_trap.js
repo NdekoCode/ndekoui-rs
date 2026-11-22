@@ -1,7 +1,10 @@
-// Base UI 1.9.0's focus trap for a modal popup, run on the page for Rust,
-// as its FloatingFocusManager keeps the focus. While the popup is open, the
+// Base UI 1.9.0's focus manager for a popup, run on the page for Rust, as
+// its FloatingFocusManager keeps the focus. While a modal popup is open, the
 // rest of the page is hidden from assistive technology and marked inert,
 // and the guards around the popup send the Tab key back to its other end.
+// A non-modal popup drawn in a portal lets the Tab key out through the
+// guards its portal draws where it stands, and closes when the focus
+// leaves it.
 // As it opens, its first tabbable element takes the focus; once it has left
 // the page, the focus goes back to the trigger. The script reads each
 // candidate element from the page; Rust says which ones the Tab key
@@ -35,6 +38,22 @@ const requests = new Map();
 let nextRequest = 0;
 let unmark = null;
 let lastTabbable = null;
+const outsideType = "outside";
+const portalSelector = "[data-base-ui-portal]";
+const clickTriggerSelector = "[data-base-ui-click-trigger]";
+const tabIndexCopy = "data-tabindex";
+// The focus stays where it is once the popup has left the page.
+let preventsReturn = false;
+// A press on the trigger, or on a click trigger, is under way.
+let isPointerDown = false;
+let pointerTimer = null;
+// The press under way started outside the popup.
+let pointerDownOutside = false;
+// The focus left the popup in its portal for an element that leaves it
+// open.
+let insideTree = false;
+let blurTimer = null;
+const cleanups = [];
 
 // Focuses `element` in the next frame, in place of any focus queued
 // before, when `shouldFocus` still agrees then.
@@ -220,7 +239,10 @@ function hideOthers() {
   const liveRegions = [...document.body.querySelectorAll("[aria-live]")];
   const keptForHiding = [popup, ...nestedPortals, ...guards, ...liveRegions];
   const keptForMarking = [popup, ...nestedPortals];
-  const hidden = others(keptForHiding);
+  let hidden = [];
+  if (options.modal) {
+    hidden = others(keptForHiding);
+  }
   const marked = others(keptForMarking);
   for (const element of hidden) {
     const count = increment(marks.hidden, element);
@@ -459,8 +481,15 @@ function focusInitial(before) {
   });
 }
 
-// A guard took the focus: the Tab key goes on at the popup's other end.
-function guardFocused(isBefore) {
+// A guard took the focus. In a modal popup, the Tab key goes on at the
+// popup's other end. In a non-modal one, it goes from the popup to the
+// guard its portal draws on that side, and from outside the portal into
+// the popup.
+function guardFocused(isBefore, event) {
+  if (!options.modal) {
+    nonModalGuardFocused(isBefore, event);
+    return;
+  }
   askTabbable(candidatesOf(popup), (tabbable) => {
     let target = tabbable[0];
     if (isBefore) {
@@ -474,16 +503,309 @@ function listenToGuards() {
   const before = popup.previousElementSibling;
   const after = popup.nextElementSibling;
   if (isGuard(before)) {
-    before.addEventListener("focusin", () => guardFocused(true));
+    before.addEventListener("focusin", (event) => guardFocused(true, event));
   }
   if (isGuard(after)) {
-    after.addEventListener("focusin", () => guardFocused(false));
+    after.addEventListener("focusin", (event) => guardFocused(false, event));
   }
+}
+
+function nonModalGuardFocused(isBefore, event) {
+  const node = portalNode();
+  if (!node) {
+    return;
+  }
+  const fromOutside = isOutsideEvent(event, node);
+  const trigger = connectedTrigger();
+  if (isBefore) {
+    preventsReturn = false;
+    if (fromOutside) {
+      tabbableBesideFocus(true, trigger, focusElement);
+      return;
+    }
+    const guards = outsideGuards();
+    focusElement(guards.before);
+    return;
+  }
+  if (options.closeOnFocusOut) {
+    preventsReturn = true;
+  }
+  if (fromOutside) {
+    tabbableBesideFocus(false, trigger, focusElement);
+    return;
+  }
+  const guards = outsideGuards();
+  focusElement(guards.after);
+}
+
+// A guard the portal draws where it stands took the focus: from outside
+// the portal's node, the focus goes into the popup; from the popup, it
+// goes on beside the guard, and the popup closes on its way out.
+function outsideGuardFocused(event) {
+  if (options.modal) {
+    return;
+  }
+  const guards = outsideGuards();
+  const target = event.target;
+  const isBefore = target === guards.before;
+  const isAfter = target === guards.after;
+  const isOutsideGuard = isBefore || isAfter;
+  if (!isOutsideGuard) {
+    return;
+  }
+  const node = portalNode();
+  if (!node) {
+    return;
+  }
+  const fromOutside = isOutsideEvent(event, node);
+  if (fromOutside) {
+    const inside = insideGuard(isBefore);
+    focusElement(inside);
+    return;
+  }
+  const trigger = connectedTrigger();
+  if (isBefore) {
+    tabbableBesideFocus(false, trigger, focusElement);
+    return;
+  }
+  tabbableBesideFocus(true, trigger, focusElement);
+  if (options.closeOnFocusOut) {
+    dioxus.send({ m: "focusOut" });
+  }
+}
+
+// The node of the portal the popup is drawn in.
+function portalNode() {
+  return popup.closest(portalSelector);
+}
+
+// The two guards the popup's portal draws where it stands, around the
+// element that owns its node.
+function outsideGuards() {
+  const none = { before: null, after: null };
+  const node = portalNode();
+  if (!node) {
+    return none;
+  }
+  const ownerSelector = `[aria-owns="${CSS.escape(node.id)}"]`;
+  const owner = document.querySelector(ownerSelector);
+  if (!owner) {
+    return none;
+  }
+  const before = owner.previousElementSibling;
+  const after = owner.nextElementSibling;
+  return { before: outsideGuardOrNull(before), after: outsideGuardOrNull(after) };
+}
+
+function outsideGuardOrNull(element) {
+  const isGuardElement = isGuard(element);
+  if (!isGuardElement) {
+    return null;
+  }
+  const isOutside = element.dataset.type === outsideType;
+  if (!isOutside) {
+    return null;
+  }
+  return element;
+}
+
+// The guard drawn just before or just after the popup's element.
+function insideGuard(isBefore) {
+  let sibling = popup.nextElementSibling;
+  if (isBefore) {
+    sibling = popup.previousElementSibling;
+  }
+  const isGuardElement = isGuard(sibling);
+  if (!isGuardElement) {
+    return null;
+  }
+  return sibling;
+}
+
+// Whether a focus event comes from, or goes to, an element outside
+// `container`, as Base UI's isOutsideEvent reads it.
+function isOutsideEvent(event, container) {
+  const related = event.relatedTarget;
+  if (related === null) {
+    return true;
+  }
+  return !container.contains(related);
+}
+
+function focusElement(element) {
+  if (!element) {
+    return;
+  }
+  element.focus();
+}
+
+// The element the Tab key reaches from the focused one in the whole page,
+// or `reference` at either end, as Base UI's getNextTabbable and
+// getPreviousTabbable find it.
+function tabbableBesideFocus(forward, reference, then) {
+  askTabbable(candidatesOf(document.body), (tabbable) => {
+    const position = tabbable.indexOf(document.activeElement);
+    const isInList = position >= 0;
+    let next = tabbable.length - 1;
+    if (forward) {
+      next = 0;
+    }
+    if (isInList && forward) {
+      next = position + 1;
+    }
+    if (isInList && !forward) {
+      next = position - 1;
+    }
+    const found = tabbable[next];
+    then(found ?? reference);
+  });
+}
+
+// Takes the node's elements out of the Tab order once the focus leaves
+// it, and puts them back once the focus comes in, as Base UI's portal
+// does for a non-modal popup.
+function focusCrossedPortal(event) {
+  const node = portalNode();
+  if (!node) {
+    return;
+  }
+  const hasRelated = event.relatedTarget !== null;
+  if (!hasRelated) {
+    return;
+  }
+  const crossesNode = isOutsideEvent(event, node);
+  if (!crossesNode) {
+    return;
+  }
+  const isFocusIn = event.type === "focusin";
+  if (isFocusIn) {
+    enableFocusInside(node);
+    return;
+  }
+  disableFocusInside(node);
+}
+
+// Keeps each tabbable element's tab index in data-tabindex and takes it
+// out of the Tab order, as Base UI's disableFocusInside.
+function disableFocusInside(node) {
+  askTabbable(candidatesOf(node), (tabbable) => {
+    for (const element of tabbable) {
+      const kept = element.getAttribute("tabindex") ?? "";
+      element.setAttribute(tabIndexCopy, kept);
+      element.setAttribute("tabindex", "-1");
+    }
+  });
+}
+
+// Gives the elements their tab index back, as Base UI's enableFocusInside.
+function enableFocusInside(node) {
+  const kept = node.querySelectorAll(`[${tabIndexCopy}]`);
+  for (const element of kept) {
+    const value = element.getAttribute(tabIndexCopy);
+    element.removeAttribute(tabIndexCopy);
+    if (value === "") {
+      element.removeAttribute("tabindex");
+      continue;
+    }
+    element.setAttribute("tabindex", value);
+  }
+}
+
+// Marks a press under way, until the next task, as Base UI's
+// pointerDownTimeout.
+function pressStarted() {
+  isPointerDown = true;
+  clearTimeout(pointerTimer);
+  pointerTimer = setTimeout(() => {
+    isPointerDown = false;
+  }, 0);
+}
+
+// Whether a press lands on the popup, its trigger or its portal.
+function holdsPress(target) {
+  if (!(target instanceof Node)) {
+    return false;
+  }
+  const inPopup = popup.contains(target);
+  const trigger = connectedTrigger();
+  const onTrigger = trigger !== null && trigger.contains(target);
+  const node = portalNode();
+  const inPortal = node !== null && node.contains(target);
+  return inPopup || onTrigger || inPortal;
+}
+
+function pointerPressed(event) {
+  const target = event.target;
+  const isInside = holdsPress(target);
+  pointerDownOutside = !isInside;
+  if (!(target instanceof Element)) {
+    return;
+  }
+  const clickTrigger = target.closest(clickTriggerSelector);
+  if (clickTrigger) {
+    pressStarted();
+  }
+}
+
+function pressEnded() {
+  pointerDownOutside = false;
+}
+
+// Marks a focus change out of the popup in its portal, unless a press
+// outside caused it, as Base UI's markInsideReactTree: the portal's guards
+// close the popup when the Tab key leaves it.
+function markInsideTree() {
+  if (pointerDownOutside) {
+    return;
+  }
+  insideTree = true;
+  clearTimeout(blurTimer);
+  blurTimer = setTimeout(() => {
+    insideTree = false;
+  }, 0);
+}
+
+// Whether the focus moved to an element that leaves the popup open: the
+// trigger, the popup, an element that holds it, its portal, or one of its
+// guards.
+function isRelated(related) {
+  if (related === null) {
+    return false;
+  }
+  const trigger = connectedTrigger();
+  const onTrigger = trigger !== null && trigger.contains(related);
+  const inPopup = popup.contains(related);
+  const holdsPopup = related.contains(popup);
+  const node = portalNode();
+  const inPortal = node !== null && node.contains(related);
+  const isNear = onTrigger || inPopup || holdsPopup || inPortal;
+  if (isNear) {
+    return true;
+  }
+  return isRelatedGuard(related);
+}
+
+function isRelatedGuard(related) {
+  const isGuardElement = isGuard(related);
+  if (!isGuardElement) {
+    return false;
+  }
+  const outside = outsideGuards();
+  const guards = [insideGuard(true), insideGuard(false), outside.before, outside.after];
+  return guards.includes(related);
+}
+
+function listenTo(target, kind, handler, capture) {
+  target.addEventListener(kind, handler, capture);
+  cleanups.push(() => target.removeEventListener(kind, handler, capture));
 }
 
 // Keeps the Tab key in a popup where it reaches nothing, as Base UI's
 // modal focus manager does.
 function holdTab(event) {
+  if (!options.modal) {
+    return;
+  }
   if (event.key !== "Tab") {
     return;
   }
@@ -512,42 +834,78 @@ function focusEntered(event) {
   }
 }
 
-// The focus left an element of the popup, read a microtask later as Base
-// UI's handleFocusOutside does.
-function focusLeft(event) {
+// The focus left the trigger or an element of the popup, read a microtask
+// later as Base UI's handleFocusOutside does.
+function focusLeft(event, fromTrigger) {
   const target = event.target;
-  const wentNowhere = event.relatedTarget === null;
+  const related = event.relatedTarget;
+  const wentNowhere = related === null;
   const wasInPopup = popup.contains(target);
-  const remembers = wentNowhere && wasInPopup;
+  const remembers = options.modal && wentNowhere && wasInPopup;
   if (remembers) {
     rememberFocused(target);
   }
-  queueMicrotask(() => restoreFocus(target));
+  queueMicrotask(() => afterFocusLeft(related, target, fromTrigger));
+}
+
+// Puts the focus back in a popup whose focused element left the page, and
+// closes a non-modal popup when the focus went to an unrelated element.
+function afterFocusLeft(related, target, fromTrigger) {
+  const isRelatedTarget = isRelated(related);
+  if (!fromTrigger) {
+    const stops = restoreFocus(target);
+    if (stops) {
+      return;
+    }
+  }
+  if (insideTree) {
+    insideTree = false;
+    return;
+  }
+  if (options.modal) {
+    return;
+  }
+  if (related === null) {
+    return;
+  }
+  if (isRelatedTarget) {
+    return;
+  }
+  if (isPointerDown) {
+    return;
+  }
+  const wentBack = related === previouslyFocused();
+  if (wentBack) {
+    return;
+  }
+  preventsReturn = true;
+  dioxus.send({ m: "focusOut" });
 }
 
 // The focused element left the page and the focus fell to <body>: the
 // popup takes it, or its tabbable element focused last, as Base UI's
-// restoreFocus says.
+// restoreFocus says. Answers whether the focus manager stops there, as it
+// does once the popup itself has the focus.
 function restoreFocus(target) {
   const restore = options.restoreFocus;
   if (restore === "off") {
-    return;
+    return false;
   }
   const isVisible = isElementVisible(target);
   if (isVisible) {
-    return;
+    return false;
   }
   const active = document.activeElement;
   const isOnBody = active === null || active === document.body;
   if (!isOnBody) {
-    return;
+    return false;
   }
   popup.focus();
   if (restore === "popup") {
     // A press may remove the focused element as the browser moves the
     // focus to it: focusing again a frame later wins.
     requestAnimationFrame(() => popup.focus());
-    return;
+    return true;
   }
   askTabbable(candidatesOf(popup), (tabbable) => {
     const isStillTabbable = tabbable.includes(lastTabbable);
@@ -557,6 +915,7 @@ function restoreFocus(target) {
     }
     target.focus();
   });
+  return false;
 }
 
 function connectedTrigger() {
@@ -621,10 +980,31 @@ function returnFocus(element, keyboard) {
 
 rememberFocused(focusedBefore);
 listenToGuards();
-document.addEventListener("keydown", holdTab);
+listenTo(document, "keydown", holdTab, false);
+listenTo(document, "pointerdown", pointerPressed, true);
+listenTo(document, "pointerup", pressEnded, true);
+listenTo(document, "pointercancel", pressEnded, true);
+listenTo(document, "focusin", outsideGuardFocused, true);
 if (options.closeOnFocusOut) {
-  popup.addEventListener("focusin", focusEntered);
-  popup.addEventListener("focusout", focusLeft);
+  listenTo(popup, "focusin", focusEntered, false);
+  listenTo(popup, "focusout", (event) => focusLeft(event, false), false);
+  const trigger = connectedTrigger();
+  if (trigger) {
+    listenTo(trigger, "focusout", (event) => focusLeft(event, true), false);
+    listenTo(trigger, "pointerdown", pressStarted, false);
+  }
+  const node = portalNode();
+  if (node) {
+    listenTo(popup, "focusout", markInsideTree, true);
+  }
+}
+if (!options.modal) {
+  const node = portalNode();
+  if (node) {
+    listenTo(node, "focusin", focusCrossedPortal, true);
+    listenTo(node, "focusout", focusCrossedPortal, true);
+    enableFocusInside(node);
+  }
 }
 setOpen(first.open);
 let isClosing = false;
@@ -650,10 +1030,17 @@ for (;;) {
   }
   // The popup has left the page.
   setOpen(false);
-  document.removeEventListener("keydown", holdTab);
-  popup.removeEventListener("focusin", focusEntered);
-  popup.removeEventListener("focusout", focusLeft);
+  for (const cleanup of cleanups) {
+    cleanup();
+  }
+  clearTimeout(pointerTimer);
+  clearTimeout(blurTimer);
+  const prevents = preventsReturn;
+  preventsReturn = false;
   if (!options.returnFocus) {
+    return;
+  }
+  if (prevents) {
     return;
   }
   const element = returnElement();
