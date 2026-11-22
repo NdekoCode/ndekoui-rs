@@ -2,6 +2,7 @@
 
 use std::time::Duration;
 
+use leptos::attribute_interceptor::AttributeInterceptor;
 use leptos::ev;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
@@ -12,6 +13,7 @@ use web_sys::{Element, Event, EventTarget, FocusEvent, KeyboardEvent, MouseEvent
 use super::{MenuContext, OpenRequest, holds, is_same, use_menu};
 use crate::button::{Button, bool_text};
 use crate::dialog::{click_interaction, interaction_of};
+use crate::focus_trap::FocusGuard;
 use crate::id::use_id;
 use crate::list_navigation::{is_typeable, is_virtual_pointer};
 use crate::listener::listen_once;
@@ -72,7 +74,7 @@ pub fn MenuTrigger(
     /// Whether the trigger ignores the user.
     #[prop(into, optional)]
     disabled: Signal<bool>,
-    children: Children,
+    children: ChildrenFn,
 ) -> impl IntoView {
     let context = use_menu();
     let menu = context.menu;
@@ -135,27 +137,47 @@ pub fn MenuTrigger(
         trigger.clear_mouse_up_timer();
         let _ = menu.trigger.try_set(None);
     });
+    let guards = context.guards;
+    // The interceptor takes its content as a closure that may run again.
+    let children = StoredValue::new(children);
+    let before_guard = move || {
+        let is_open = menu.open.get();
+        is_open.then(|| {
+            view! { <FocusGuard on_focus=guards.before_focus() node_ref=guards.before_node()/> }
+        })
+    };
+    let after_guard = move || {
+        let is_open = menu.open.get();
+        is_open.then(|| {
+            view! { <FocusGuard on_focus=guards.after_focus() node_ref=guards.after_node()/> }
+        })
+    };
     view! {
-        <Button
-            class=class
-            disabled=is_disabled
-            on_click=on_click
-            on_mouse_down=on_mouse_down
-            on_pointer_down=on_pointer_down
-            on_key_down=on_key_down
-            attr:id=id
-            attr:aria-haspopup=MENU
-            attr:aria-expanded=expanded
-            attr:aria-controls=controls
-            attr:data-popup-open=popup_open
-            attr:data-pressed=popup_open
-            on:focus=focus
-            on:pointerenter=pointer_enter
-            on:mousemove=mouse_move
-            on:focusout=focus_out
-        >
-            {children()}
-        </Button>
+        <AttributeInterceptor let:attrs>
+            {before_guard}
+            <Button
+                class=class
+                disabled=is_disabled
+                on_click=on_click
+                on_mouse_down=on_mouse_down
+                on_pointer_down=on_pointer_down
+                on_key_down=on_key_down
+                attr:id=id.clone()
+                attr:aria-haspopup=MENU
+                attr:aria-expanded=expanded
+                attr:aria-controls=controls
+                attr:data-popup-open=popup_open
+                attr:data-pressed={popup_open}
+                {..attrs}
+                on:focus=focus
+                on:pointerenter=pointer_enter
+                on:mousemove=mouse_move
+                on:focusout=focus_out
+            >
+                {children.with_value(|children| children())}
+            </Button>
+            {after_guard}
+        </AttributeInterceptor>
     }
 }
 

@@ -23,6 +23,8 @@
 //! page, the trigger left uncovered, so a press outside closes it.
 
 use leptos::context::Provider;
+use leptos::ev::FocusEvent;
+use leptos::html::Span;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsValue;
 use ndekoui_core::list_navigation::{ListClose, ListOptions};
@@ -31,10 +33,14 @@ use ndekoui_core::popup::{InteractionType, OpenChangeReason};
 use ndekoui_core::typeahead::MENU_RESET_MS;
 use web_sys::{Element, Event};
 
+use crate::dialog::closing_interaction;
 use crate::dismiss::{DismissOptions, use_dismiss};
 use crate::id::use_id;
 use crate::list_navigation::{ListNavigation, ListNavigationOptions, use_list_navigation};
 use crate::motion::{TransitionPresence, use_transition_status};
+use crate::trigger_focus_guards::{
+    TriggerFocusGuards, TriggerFocusGuardsOptions, use_trigger_focus_guards,
+};
 use crate::typeahead::{TypeaheadKeys, TypeaheadOptions, use_typeahead};
 
 mod item;
@@ -76,12 +82,18 @@ struct Menu {
     transition: TransitionPresence,
     /// What opened the menu, Base UI's `openMethod`.
     open_method: RwSignal<Option<InteractionType>>,
+    /// What closed the menu: the focus goes back to the trigger with its
+    /// ring after a close from the keyboard.
+    closed_with: RwSignal<Option<InteractionType>>,
     /// The type of the event that opened the menu, Floating UI's
     /// `openEvent`, which a press on the trigger reads.
     open_event: StoredValue<Option<String>>,
     trigger: ElementSignal,
     positioner: ElementSignal,
     popup: ElementSignal,
+    /// The guard at the start of the popup, which the Tab key enters the
+    /// popup through from the trigger.
+    content_guard: NodeRef<Span>,
     items: RwSignal<Vec<ItemEntry>, LocalStorage>,
     /// The items' elements, in page order.
     item_elements: Signal<Vec<Element>, LocalStorage>,
@@ -152,6 +164,11 @@ impl Menu {
         let opening_event = request.event.as_ref().map(Event::type_);
         let open_event = opening_event.filter(|_| request.open);
         self.open_event.set_value(open_event);
+        let is_closing = !request.open;
+        if is_closing {
+            let closed_with = closing_interaction(request.event.as_ref());
+            self.closed_with.set(closed_with);
+        }
         self.state.set(next);
         self.own_open.set(request.open);
     }
@@ -266,6 +283,8 @@ struct MenuContext {
     menu: Menu,
     navigation: ListNavigation,
     typeahead: TypeaheadKeys,
+    /// The guards around the trigger while the menu is open.
+    guards: TriggerFocusGuards,
 }
 
 /// The menu of the part, which must be drawn inside a root.
@@ -358,10 +377,12 @@ fn start_menu(settings: MenuSettings, tree: MenuTree, parent: Option<u32>) -> Me
         disabled: settings.disabled,
         transition,
         open_method: RwSignal::new(None),
+        closed_with: RwSignal::new(None),
         open_event: StoredValue::new(None),
         trigger: RwSignal::new_local(None),
         positioner: RwSignal::new_local(None),
         popup: RwSignal::new_local(None),
+        content_guard: NodeRef::new(),
         items,
         item_elements,
         active: RwSignal::new(None),
@@ -376,11 +397,13 @@ fn start_menu(settings: MenuSettings, tree: MenuTree, parent: Option<u32>) -> Me
     on_cleanup(move || tree.leave(node.id));
     let navigation = use_list_navigation(navigation_options(menu, &settings));
     let typeahead = use_typeahead(typeahead_options(menu));
+    let guards = use_trigger_focus_guards(guard_options(menu));
     follow_menu(menu);
     MenuContext {
         menu,
         navigation,
         typeahead,
+        guards,
     }
 }
 
@@ -458,6 +481,27 @@ fn typeahead_options(menu: Menu) -> TypeaheadOptions {
         popup: menu.positioner.into(),
         on_match,
         on_typing: Some(on_typing),
+    }
+}
+
+/// The guards around a menu's trigger, as Base UI's `MenuTrigger` sets up
+/// `useTriggerFocusGuards`.
+fn guard_options(menu: Menu) -> TriggerFocusGuardsOptions {
+    let content_guard = menu.content_guard;
+    let content_guard = Signal::derive_local(move || {
+        let span = content_guard.get()?;
+        Some(span.into())
+    });
+    let on_close = Callback::new(move |event: FocusEvent| {
+        let event: Event = event.into();
+        let request = OpenRequest::close(OpenChangeReason::FocusOut, Some(event));
+        menu.set_open(request);
+    });
+    TriggerFocusGuardsOptions {
+        trigger: menu.trigger.into(),
+        positioner: menu.positioner.into(),
+        content_guard,
+        on_close,
     }
 }
 

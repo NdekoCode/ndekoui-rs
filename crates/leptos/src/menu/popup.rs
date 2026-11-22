@@ -1,6 +1,7 @@
 //! The popup of a menu, as Base UI's `Menu.Portal`, `Menu.Positioner` and
 //! `Menu.Popup`.
 
+use leptos::attribute_interceptor::AttributeInterceptor;
 use leptos::context::Provider;
 use leptos::ev;
 use leptos::prelude::*;
@@ -8,11 +9,12 @@ use leptos::tachys::html::element::ElementType;
 use leptos::tachys::html::node_ref::NodeRefContainer;
 use leptos::wasm_bindgen::JsCast;
 use ndekoui_core::menu::{MenuLevel, draws_backdrop, locks_scroll, touch_open_locks_scroll};
-use ndekoui_core::popup::{InteractionType, closed_attribute, open_attribute};
-use web_sys::Element;
+use ndekoui_core::popup::{InteractionType, OpenChangeReason, closed_attribute, open_attribute};
+use web_sys::{Element, Event};
 
-use super::{ElementSignal, Menu, use_menu};
+use super::{ElementSignal, Menu, MenuContext, OpenRequest, use_menu};
 use crate::button::presence;
+use crate::focus_trap::{FocusGuard, FocusOnOpen, FocusTrapOptions, RestoreFocus, use_focus_trap};
 use crate::internal_backdrop::InternalBackdrop;
 use crate::motion::TransitionPresence;
 use crate::portal::Portal;
@@ -302,7 +304,7 @@ pub fn MenuPopup(
     /// The popup's classes.
     #[prop(into, optional)]
     class: MaybeProp<String>,
-    children: Children,
+    children: ChildrenFn,
 ) -> impl IntoView {
     let context = use_menu();
     let menu = context.menu;
@@ -356,34 +358,101 @@ pub fn MenuPopup(
     on_cleanup(move || {
         let _ = menu.popup.try_set(None);
     });
+    let trap = use_focus_trap(trap_options(context));
+    let before_guard = move || {
+        let draws = trap.draws_guards();
+        draws.then(|| {
+            view! { <FocusGuard on_focus=trap.before_guard() node_ref=menu.content_guard/> }
+        })
+    };
+    let after_guard = move || {
+        let draws = trap.draws_guards();
+        draws.then(|| view! { <FocusGuard on_focus=trap.after_guard()/> })
+    };
     view! {
-        <div
-            node_ref=node
-            id=id
-            role=MENU
-            tabindex=-1
-            data-base-ui-focusable=PRESENT
-            aria-labelledby=labelled_by
-            style=style
-            class=move || class.get()
-            data-open=open
-            data-closed=closed
-            data-side=side_name
-            data-align=align_name
-            data-nested=nested
-            data-instant=instant
-            data-starting-style=starting
-            data-ending-style=ending
-            data-rootownerid=root_id
-            on:keydown=key_down
-            on:focusout=focus_out
-            on:pointermove=pointer_move
-            on:mousemove=mouse_move
-            on:click=click
-        >
-            {children()}
-        </div>
+        <AttributeInterceptor let:attrs>
+            {before_guard}
+            <div
+                node_ref=node
+                id=id.clone()
+                role=MENU
+                tabindex=-1
+                {..attrs}
+                data-base-ui-focusable=PRESENT
+                aria-labelledby=labelled_by
+                style=style
+                class=move || class.get()
+                data-open=open
+                data-closed=closed
+                data-side=side_name
+                data-align=align_name
+                data-nested=nested
+                data-instant=instant
+                data-starting-style=starting
+                data-ending-style=ending
+                data-rootownerid=root_id.clone()
+                on:keydown=key_down
+                on:focusout=focus_out
+                on:pointermove=pointer_move
+                on:mousemove=mouse_move
+                on:click=click
+            >
+                {children()}
+            </div>
+            {after_guard}
+        </AttributeInterceptor>
     }
+}
+
+/// The focus of a menu's popup, as Base UI's `MenuPopup` sets up
+/// `FloatingFocusManager`: a root menu takes the focus as it opens and
+/// lets the Tab key out through its trigger's guards.
+fn trap_options(context: MenuContext) -> FocusTrapOptions {
+    let menu = context.menu;
+    let guards = context.guards;
+    let mounted = Signal::derive(move || menu.transition.is_mounted());
+    let is_root = menu.level == MenuLevel::Root;
+    let initial_focus = initial_focus_of(is_root);
+    let on_focus_out = Callback::new(move |event: ev::FocusEvent| {
+        let event: Event = event.into();
+        let request = OpenRequest::close(OpenChangeReason::FocusOut, Some(event));
+        menu.set_open(request);
+    });
+    let mut options = FocusTrapOptions {
+        open: menu.open,
+        mounted,
+        popup: menu.popup.into(),
+        trigger: menu.trigger.into(),
+        opened_with: menu.open_method.into(),
+        closed_with: menu.closed_with.into(),
+        modal: false,
+        initial_focus,
+        return_focus: Signal::stored(true),
+        restore_focus: RestoreFocus::Tabbable,
+        close_on_focus_out: true,
+        on_focus_out: Some(on_focus_out),
+        previous_focusable: menu.trigger.into(),
+        ..FocusTrapOptions::new()
+    };
+    if is_root {
+        let before_trigger = guards.before_element();
+        let inside_elements = Callback::new(move |()| {
+            let guard = before_trigger.get_untracked();
+            guard.into_iter().collect()
+        });
+        options.inside_elements = Some(inside_elements);
+        options.next_focusable = guards.after_element();
+    }
+    options
+}
+
+/// Where the focus goes as a menu opens: a root menu's first item or
+/// popup, while a submenu leaves it where it is.
+fn initial_focus_of(is_root: bool) -> FocusOnOpen {
+    if is_root {
+        return FocusOnOpen::FirstTabbable;
+    }
+    FocusOnOpen::Unchanged
 }
 
 /// The pointer moving over the popup: it may now open submenus, and a
