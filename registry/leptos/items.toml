@@ -1052,3 +1052,6 @@ crates = []
 
 [dialog-08]
 crates = ["ndekoui-leptos"]
+
+[pagination-02]
+crates = ["ndekoui-leptos"]

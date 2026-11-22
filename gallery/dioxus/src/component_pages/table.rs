@@ -182,6 +182,7 @@ use crate::components::input::input_31::Input31;
 use crate::components::input::input_32::Input32;
 use crate::components::input::input_53::Input53;
 use crate::components::navbar::navbar_19::Navbar19;
+use crate::components::pagination::pagination_02::Pagination02;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
 use crate::components::select::select_03::Select03;
@@ -1680,6 +1681,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Document navbar",
         width: PreviewWidth::Full,
         demo: navbar_19,
+    },
+    ComponentPage {
+        category: "pagination",
+        category_name: "Pagination",
+        name: "pagination-02",
+        title: "Previous and next with arrows",
+        width: PreviewWidth::Wide,
+        demo: pagination_02,
     },
     ComponentPage {
         category: "select",
@@ -3474,6 +3483,12 @@ fn input_53() -> Element {
 fn navbar_19() -> Element {
     rsx! {
         Navbar19 {}
+    }
+}
+
+fn pagination_02() -> Element {
+    rsx! {
+        Pagination02 {}
     }
 }
 

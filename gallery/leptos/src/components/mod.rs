@@ -16,6 +16,7 @@ pub mod hooks;
 pub mod input;
 pub mod lib;
 pub mod navbar;
+pub mod pagination;
 pub mod select;
 pub mod stepper;
 pub mod switch;
