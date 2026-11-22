@@ -18,6 +18,7 @@ pub mod dialog;
 pub mod dismiss;
 pub mod field;
 pub mod focus_trap;
+pub mod focus_open;
 pub mod hover_intent;
 pub mod icons;
 mod id;
