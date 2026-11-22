@@ -990,6 +990,37 @@
       ]
     },
     {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown Menu",
+      "description": "Action menus with 32px rows, checkable items and submenus.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/selected-mark.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/dropdown_menu.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/dropdown_menu.rs",
+          "sha256": "cdc85b0b689acb2083c3c884d47be01962998bcce7cb6b858a5acc97a383a2cb"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "animated-size",
       "type": "registry:ui",
       "title": "Animated Size",

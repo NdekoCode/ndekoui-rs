@@ -990,6 +990,37 @@
       ]
     },
     {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown Menu",
+      "description": "Action menus with 32px rows, checkable items and submenus.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/selected-mark.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/dropdown_menu.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/dropdown_menu.rs",
+          "sha256": "c533b0d69e81e37cc1999f6049cf30ec0f05dd43509ba127a5d965fc3204fc5c"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "animated-size",
       "type": "registry:ui",
       "title": "Animated Size",
