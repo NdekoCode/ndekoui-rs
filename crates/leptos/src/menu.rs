@@ -35,8 +35,10 @@ use crate::list_navigation::{ListNavigation, ListNavigationOptions, use_list_nav
 use crate::motion::{TransitionPresence, use_transition_status};
 use crate::typeahead::{TypeaheadKeys, TypeaheadOptions, use_typeahead};
 
+mod popup;
 mod trigger;
 
+pub use popup::{MenuPopup, MenuPortal, MenuPositioner};
 pub use trigger::MenuTrigger;
 
 const DETAIL: &str = "detail";
@@ -54,6 +56,8 @@ struct Menu {
     on_open_change: Option<Callback<bool>>,
     /// Why the menu last opened or closed, and how the change plays.
     state: RwSignal<MenuOpenState>,
+    level: MenuLevel,
+    modal: bool,
     disabled: Signal<bool>,
     transition: TransitionPresence,
     /// What opened the menu, Base UI's `openMethod`.
@@ -238,6 +242,7 @@ struct MenuSettings {
     open: MaybeProp<bool>,
     default_open: bool,
     on_open_change: Option<Callback<bool>>,
+    modal: bool,
     disabled: Signal<bool>,
     loop_focus: bool,
     highlight_item_on_hover: bool,
@@ -257,6 +262,10 @@ pub fn MenuRoot(
     /// Runs when the menu opens or closes.
     #[prop(into, optional)]
     on_open_change: Option<Callback<bool>>,
+    /// Whether the open menu locks the page's scroll and catches the
+    /// presses outside it.
+    #[prop(optional, default = true)]
+    modal: bool,
     /// Whether the menu ignores the user.
     #[prop(into, optional)]
     disabled: Signal<bool>,
@@ -273,6 +282,7 @@ pub fn MenuRoot(
         open,
         default_open,
         on_open_change,
+        modal,
         disabled,
         loop_focus,
         highlight_item_on_hover,
@@ -301,6 +311,8 @@ fn start_menu(settings: MenuSettings, tree: MenuTree, parent: Option<u32>) -> Me
         own_open,
         on_open_change: settings.on_open_change,
         state: RwSignal::new(MenuOpenState::default()),
+        level: settings.level,
+        modal: settings.modal,
         disabled: settings.disabled,
         transition,
         open_method: RwSignal::new(None),
