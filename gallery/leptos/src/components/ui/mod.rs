@@ -55,6 +55,8 @@ pub mod company_mark;
 pub mod copy_button;
 #[path = "../../../../../registry/leptos/ui/dialog.rs"]
 pub mod dialog;
+#[path = "../../../../../registry/leptos/ui/drawn_check.rs"]
+pub mod drawn_check;
 #[path = "../../../../../registry/leptos/ui/field.rs"]
 pub mod field;
 #[path = "../../../../../registry/leptos/ui/hover_card.rs"]
@@ -65,6 +67,8 @@ pub mod input;
 pub mod kbd;
 #[path = "../../../../../registry/leptos/ui/label.rs"]
 pub mod label;
+#[path = "../../../../../registry/leptos/ui/live_duration.rs"]
+pub mod live_duration;
 #[path = "../../../../../registry/leptos/ui/live_region.rs"]
 pub mod live_region;
 #[path = "../../../../../registry/leptos/ui/mesh_tile.rs"]
@@ -75,8 +79,12 @@ pub mod morph_button;
 pub mod pagination;
 #[path = "../../../../../registry/leptos/ui/progress.rs"]
 pub mod progress;
+#[path = "../../../../../registry/leptos/ui/replay_button.rs"]
+pub mod replay_button;
 #[path = "../../../../../registry/leptos/ui/scroll_area.rs"]
 pub mod scroll_area;
+#[path = "../../../../../registry/leptos/ui/segments.rs"]
+pub mod segments;
 #[path = "../../../../../registry/leptos/ui/select_native.rs"]
 pub mod select_native;
 #[path = "../../../../../registry/leptos/ui/selected_mark.rs"]

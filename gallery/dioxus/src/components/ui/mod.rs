@@ -55,6 +55,8 @@ pub mod company_mark;
 pub mod copy_button;
 #[path = "../../../../../registry/dioxus/ui/dialog.rs"]
 pub mod dialog;
+#[path = "../../../../../registry/dioxus/ui/drawn_check.rs"]
+pub mod drawn_check;
 #[path = "../../../../../registry/dioxus/ui/field.rs"]
 pub mod field;
 #[path = "../../../../../registry/dioxus/ui/hover_card.rs"]
@@ -65,6 +67,8 @@ pub mod input;
 pub mod kbd;
 #[path = "../../../../../registry/dioxus/ui/label.rs"]
 pub mod label;
+#[path = "../../../../../registry/dioxus/ui/live_duration.rs"]
+pub mod live_duration;
 #[path = "../../../../../registry/dioxus/ui/live_region.rs"]
 pub mod live_region;
 #[path = "../../../../../registry/dioxus/ui/mesh_tile.rs"]
@@ -75,8 +79,12 @@ pub mod morph_button;
 pub mod pagination;
 #[path = "../../../../../registry/dioxus/ui/progress.rs"]
 pub mod progress;
+#[path = "../../../../../registry/dioxus/ui/replay_button.rs"]
+pub mod replay_button;
 #[path = "../../../../../registry/dioxus/ui/scroll_area.rs"]
 pub mod scroll_area;
+#[path = "../../../../../registry/dioxus/ui/segments.rs"]
+pub mod segments;
 #[path = "../../../../../registry/dioxus/ui/select_native.rs"]
 pub mod select_native;
 #[path = "../../../../../registry/dioxus/ui/selected_mark.rs"]

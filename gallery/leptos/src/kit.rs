@@ -36,13 +36,16 @@ mod kit_item;
 mod label_demo;
 mod layout_demos;
 mod layout_live;
+mod live_duration_demo;
 mod live_region_demo;
 mod mesh_tile_demo;
 mod morph_button_demo;
 pub mod page;
 mod pagination_demo;
 mod progress_demo;
+mod replay_button_demo;
 mod scroll_area_demo;
+mod segments_demo;
 mod select_native_demo;
 mod selected_mark_demo;
 mod status_orb_demo;
@@ -552,12 +555,12 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "live-duration",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: live_duration_demo::render,
             },
             KitUnit {
                 name: "segments",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: segments_demo::render,
             },
             KitUnit {
                 name: "json-view",
@@ -572,7 +575,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "replay-button",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: replay_button_demo::render,
             },
             KitUnit {
                 name: "level-bars",
