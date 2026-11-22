@@ -1078,3 +1078,6 @@ crates = ["ndekoui-dioxus"]
 
 [sheet]
 crates = ["ndekoui-dioxus"]
+
+[navigation-menu]
+crates = ["ndekoui-dioxus"]

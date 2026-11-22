@@ -77,6 +77,8 @@ pub mod live_region;
 pub mod mesh_tile;
 #[path = "../../../../../registry/leptos/ui/morph_button.rs"]
 pub mod morph_button;
+#[path = "../../../../../registry/leptos/ui/navigation_menu.rs"]
+pub mod navigation_menu;
 #[path = "../../../../../registry/leptos/ui/pagination.rs"]
 pub mod pagination;
 #[path = "../../../../../registry/leptos/ui/progress.rs"]
