@@ -160,6 +160,7 @@ use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
 use crate::components::select::select_03::Select03;
+use crate::components::select::select_05::Select05;
 use crate::components::select::select_06::Select06;
 use crate::components::select::select_07::Select07;
 use crate::components::select::select_10::Select10;
@@ -1466,6 +1467,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "select",
         category_name: "Select",
+        name: "select-05",
+        title: "Native select with brand outline",
+        width: PreviewWidth::Compact,
+        demo: select_05,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
         name: "select-06",
         title: "Native select with error",
         width: PreviewWidth::Compact,
@@ -2659,6 +2668,10 @@ fn select_02() -> AnyView {
 
 fn select_03() -> AnyView {
     view! { <Select03 /> }.into_any()
+}
+
+fn select_05() -> AnyView {
+    view! { <Select05 /> }.into_any()
 }
 
 fn select_06() -> AnyView {

@@ -8,6 +8,8 @@ pub mod select_01;
 pub mod select_02;
 #[path = "../../../../../registry/dioxus/components/select/select_03.rs"]
 pub mod select_03;
+#[path = "../../../../../registry/dioxus/components/select/select_05.rs"]
+pub mod select_05;
 #[path = "../../../../../registry/dioxus/components/select/select_06.rs"]
 pub mod select_06;
 #[path = "../../../../../registry/dioxus/components/select/select_07.rs"]
