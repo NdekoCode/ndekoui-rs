@@ -7,6 +7,7 @@ pub mod avatar;
 pub mod badge;
 pub mod banner;
 pub mod blocks;
+pub mod breadcrumb;
 pub mod button;
 pub mod checkbox;
 pub mod core;
