@@ -26,6 +26,7 @@ use crate::components::accordion::accordion_16::Accordion16;
 use crate::components::accordion::accordion_17::Accordion17;
 use crate::components::accordion::accordion_18::Accordion18;
 use crate::components::accordion::accordion_19::Accordion19;
+use crate::components::accordion::accordion_20::Accordion20;
 use crate::components::alert::alert_01::Alert01;
 use crate::components::alert::alert_02::Alert02;
 use crate::components::alert::alert_03::Alert03;
@@ -415,6 +416,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Nested accordion",
         width: PreviewWidth::Wide,
         demo: accordion_19,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-20",
+        title: "Nested accordion with icons",
+        width: PreviewWidth::Wide,
+        demo: accordion_20,
     },
     ComponentPage {
         category: "alert",
@@ -2385,6 +2394,12 @@ fn accordion_18() -> Element {
 fn accordion_19() -> Element {
     rsx! {
         Accordion19 {}
+    }
+}
+
+fn accordion_20() -> Element {
+    rsx! {
+        Accordion20 {}
     }
 }
 
