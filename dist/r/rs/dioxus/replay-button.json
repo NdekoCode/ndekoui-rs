@@ -1,0 +1,35 @@
+{
+  "name": "replay-button",
+  "type": "registry:ui",
+  "title": "Replay Button",
+  "description": "A Replay button that rises in once a demo run has ended.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/replay_button.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/replay_button.rs",
+      "sha256": "32f47f5dba6f0d2d359e1f4fc4ba578aad46db2115531265b0a037c0eaeb8ac6",
+      "content": "//! A quiet button that plays a finished run again: it rises in once the run\n//! is over and leaves when the replay starts.\n\nuse dioxus::prelude::*;\nuse ndekoui_dioxus::icons::RotateCcwIcon;\nuse ndekoui_dioxus::motion::use_presence;\nuse ndekoui_dioxus::use_prefers_reduced_motion;\n\nuse crate::components::lib::motion_presets::rise_presence_of;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nconst LABEL: &str = \"Replay the run\";\n\n/// Shown while `is_shown`, it calls `on_replay` when pressed. It rises in\n/// and sinks out; with reduced motion it only fades.\n#[component]\npub fn ReplayButton(\n    is_shown: bool,\n    on_replay: EventHandler<()>,\n    /// What the button says.\n    #[props(into, default = String::from(LABEL))]\n    label: String,\n) -> Element {\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let motion = rise_presence_of(should_reduce_motion());\n    let presence = use_presence(is_shown, motion);\n\n    rsx! {\n        if presence.is_mounted() {\n            span {\n                class: \"inline-flex\",\n                style: presence.style(),\n                \"data-ndekoui-presence\": presence.mark(),\n                onmounted: move |event| presence.on_mounted(event),\n                Button {\n                    r#type: \"button\",\n                    variant: ButtonVariant::Ghost,\n                    size: ButtonSize::Sm,\n                    onclick: move |_| on_replay.call(()),\n                    class: \"text-muted-foreground\",\n                    RotateCcwIcon {}\n                    \"{label}\"\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "ai"
+  ]
+}

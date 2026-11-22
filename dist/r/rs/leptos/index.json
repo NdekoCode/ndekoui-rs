@@ -874,6 +874,34 @@
       ]
     },
     {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio Group",
+      "description": "Native radio semantics, drawn on the theme.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/radio_group.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/radio_group.rs",
+          "sha256": "a5b24165d0bd141582de286add7088e14242e58e3d0a855843a2f03e62cc7345"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "selected-mark",
       "type": "registry:ui",
       "title": "Selected Mark",
@@ -1916,6 +1944,100 @@
       ]
     },
     {
+      "name": "live-duration",
+      "type": "registry:ui",
+      "title": "Live Duration",
+      "description": "A duration that ticks while its work runs and freezes when it ends, re-rendering only itself.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/agent-run.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-agent-run.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/live_duration.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/live_duration.rs",
+          "sha256": "cfe369e18e4020addc9378a5dbe9186ca29fc62cc64b38895be94a44d068f210"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
+      "name": "segments",
+      "type": "registry:ui",
+      "title": "Segments",
+      "description": "A segmented switch whose thumb travels to the picked option.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/toggle-group.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/segments.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/segments.rs",
+          "sha256": "fd5b54e5920519c9efc5e5a9e1a7ea5bbb45faace88c789ecd2b97d409e027b0"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
+      "name": "replay-button",
+      "type": "registry:ui",
+      "title": "Replay Button",
+      "description": "A Replay button that rises in once a demo run has ended.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/replay_button.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/replay_button.rs",
+          "sha256": "07dbcc17162899a6275eea34b9c7c9694f3ce1433aabee1108fb0903498f2db9"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
       "name": "brand-tile",
       "type": "registry:ui",
       "title": "Brand Tile",
@@ -1962,6 +2084,37 @@
           "type": "registry:ui",
           "target": "src/components/ui/streamed_text.rs",
           "sha256": "eb4227fd1e8c70c828c7174cfbce2a779f0e9a23c1977b7749f727eb61a3a117"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
+      "name": "drawn-check",
+      "type": "registry:ui",
+      "title": "Drawn Check",
+      "description": "A check on a small chip that draws its stroke when it lands, after a short pop, and leaves faster than it came; reduced motion shows it drawn.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/drawn_check.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/drawn_check.rs",
+          "sha256": "7ab6eb68d9c3750f999c1652db6493cec6b343b0074beb5f53d8ae5db19486f9"
         }
       ],
       "categories": [

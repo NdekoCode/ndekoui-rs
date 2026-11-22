@@ -1,0 +1,35 @@
+{
+  "name": "replay-button",
+  "type": "registry:ui",
+  "title": "Replay Button",
+  "description": "A Replay button that rises in once a demo run has ended.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/ui/replay_button.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/replay_button.rs",
+      "sha256": "07dbcc17162899a6275eea34b9c7c9694f3ce1433aabee1108fb0903498f2db9",
+      "content": "//! A quiet button that plays a finished run again: it rises in once the run\n//! is over and leaves when the replay starts.\n\nuse leptos::prelude::*;\nuse ndekoui_leptos::icons::RotateCcwIcon;\nuse ndekoui_leptos::motion::use_presence;\nuse ndekoui_leptos::use_prefers_reduced_motion;\n\nuse crate::components::lib::motion_presets::rise_presence_of;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nconst LABEL: &str = \"Replay the run\";\n\n/// Shown while `is_shown`, it calls `on_replay` when pressed. It rises in\n/// and sinks out; with reduced motion it only fades.\n#[component]\npub fn ReplayButton(\n    #[prop(into)] is_shown: Signal<bool>,\n    #[prop(into)] on_replay: Callback<()>,\n    /// What the button says.\n    #[prop(into, default = String::from(LABEL).into())]\n    label: Signal<String>,\n) -> impl IntoView {\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let motion = Signal::derive(move || rise_presence_of(should_reduce_motion.get()));\n    let presence = use_presence(is_shown, motion);\n    let replay = move |_| on_replay.run(());\n\n    view! {\n        <Show when=move || presence.is_mounted()>\n            <span class=\"inline-flex\" style=move || presence.style() node_ref=presence.node()>\n                <Button\n                    r#type=\"button\"\n                    variant=ButtonVariant::Ghost\n                    size=ButtonSize::Sm\n                    on_click=replay\n                    class=\"text-muted-foreground\"\n                >\n                    <RotateCcwIcon />\n                    {label}\n                </Button>\n            </span>\n        </Show>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "ai"
+  ]
+}

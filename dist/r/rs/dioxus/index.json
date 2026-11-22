@@ -874,6 +874,34 @@
       ]
     },
     {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio Group",
+      "description": "Native radio semantics, drawn on the theme.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/radio_group.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/radio_group.rs",
+          "sha256": "a7ccbf5517d464908b61f5d17e407e25ee12a4ad30f5b63670d06e8381ae93fd"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "selected-mark",
       "type": "registry:ui",
       "title": "Selected Mark",
@@ -1916,6 +1944,100 @@
       ]
     },
     {
+      "name": "live-duration",
+      "type": "registry:ui",
+      "title": "Live Duration",
+      "description": "A duration that ticks while its work runs and freezes when it ends, re-rendering only itself.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/agent-run.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-agent-run.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/live_duration.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/live_duration.rs",
+          "sha256": "364e734035e1c77ed0a3e131e27a0484eca1b6f004a542c83fdc915d83676098"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
+      "name": "segments",
+      "type": "registry:ui",
+      "title": "Segments",
+      "description": "A segmented switch whose thumb travels to the picked option.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/toggle-group.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/segments.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/segments.rs",
+          "sha256": "b4d35947793bf0be0c791c4179cb9f52bc6b107b7b0d148ea16afc3bb8f0bb93"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
+      "name": "replay-button",
+      "type": "registry:ui",
+      "title": "Replay Button",
+      "description": "A Replay button that rises in once a demo run has ended.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/replay_button.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/replay_button.rs",
+          "sha256": "32f47f5dba6f0d2d359e1f4fc4ba578aad46db2115531265b0a037c0eaeb8ac6"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
       "name": "brand-tile",
       "type": "registry:ui",
       "title": "Brand Tile",
@@ -1968,6 +2090,37 @@
           "type": "registry:ui",
           "target": "src/components/ui/streamed_text.rs",
           "sha256": "4185bda6dcc5e0bb6b8f5429a501910f65cc74f1a4fd8754a9c2551ea4475293"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
+      "name": "drawn-check",
+      "type": "registry:ui",
+      "title": "Drawn Check",
+      "description": "A check on a small chip that draws its stroke when it lands, after a short pop, and leaves faster than it came; reduced motion shows it drawn.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/drawn_check.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/drawn_check.rs",
+          "sha256": "378dadeebd24fc82eacd6189a9bd10704331a90057af41afe33e374b5c840a06"
         }
       ],
       "categories": [
