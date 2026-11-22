@@ -12,3 +12,5 @@ pub mod switch_03;
 pub mod switch_04;
 #[path = "../../../../../registry/dioxus/components/switch/switch_05.rs"]
 pub mod switch_05;
+#[path = "../../../../../registry/dioxus/components/switch/switch_09.rs"]
+pub mod switch_09;
