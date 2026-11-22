@@ -133,6 +133,7 @@ use crate::components::checkbox::checkbox_10::Checkbox10;
 use crate::components::checkbox::checkbox_11::Checkbox11;
 use crate::components::checkbox::checkbox_13::Checkbox13;
 use crate::components::checkbox::checkbox_14::Checkbox14;
+use crate::components::checkbox::checkbox_15::Checkbox15;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -1236,6 +1237,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Checkbox card",
         width: PreviewWidth::Compact,
         demo: checkbox_14,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-15",
+        title: "Payment card checkbox",
+        width: PreviewWidth::Compact,
+        demo: checkbox_15,
     },
     ComponentPage {
         category: "input",
@@ -2461,6 +2470,10 @@ fn checkbox_13() -> AnyView {
 
 fn checkbox_14() -> AnyView {
     view! { <Checkbox14 /> }.into_any()
+}
+
+fn checkbox_15() -> AnyView {
+    view! { <Checkbox15 /> }.into_any()
 }
 
 fn input_01() -> AnyView {
