@@ -44,6 +44,7 @@ mod live_duration_demo;
 mod live_region_demo;
 mod mesh_tile_demo;
 mod morph_button_demo;
+mod navigation_menu_demo;
 pub mod page;
 mod pagination_demo;
 mod progress_demo;
@@ -295,7 +296,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "navigation-menu",
                 width: PreviewWidth::Full,
-                demo: not_ported,
+                demo: navigation_menu_demo::render,
             },
             KitUnit {
                 name: "stepper",

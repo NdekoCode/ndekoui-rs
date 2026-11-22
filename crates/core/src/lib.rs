@@ -28,6 +28,7 @@ pub mod menu;
 mod merge;
 pub mod mesh;
 pub mod motion;
+pub mod navigation_menu;
 pub mod number_format;
 mod orientation;
 pub mod pagination;
