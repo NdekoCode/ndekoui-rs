@@ -933,6 +933,35 @@
       ]
     },
     {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A small bubble with an arrow, after a short pause.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/tooltip.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/tooltip.rs",
+          "sha256": "36d4d74e91e528e6ffdbab8c4a7140e40af3b5f083063f0f3aaa2ce00458983d"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "animated-size",
       "type": "registry:ui",
       "title": "Animated Size",
@@ -1156,6 +1185,35 @@
           "type": "registry:ui",
           "target": "src/components/ui/scroll_area.rs",
           "sha256": "fbbe7f443e096d5772d1d539f76119e828bf3faeb85510867691afd58c8b55aa"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "Hover Card",
+      "description": "A raised card that previews a link after a short pause.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/hover_card.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/hover_card.rs",
+          "sha256": "4d278a1686583f00d494aa8105d9f1596836e2d70c8de2e32ee1ed65abe9cbfd"
         }
       ],
       "categories": [
