@@ -97,6 +97,9 @@ pub fn Input(
         labelable.described_by(own.as_deref())
     };
     let starting_value = starting_value_of(value, default_value);
+    // React sets the property before the attribute, on a field still
+    // empty, so the change puts the caret after the value.
+    let starting_property = starting_value.clone();
     let node = node_ref.unwrap_or_default();
     Effect::new(move |_| follow_value(node, value));
     if let Some(field) = field {
@@ -171,6 +174,7 @@ pub fn Input(
             aria-labelledby=labelled_by
             aria-describedby=described_by
             aria-invalid=move || state.get().aria_invalid(false)
+            prop:value=starting_property
             value=starting_value
             on:input=change_value
             on:focus=focus
