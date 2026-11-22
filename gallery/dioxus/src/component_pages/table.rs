@@ -160,6 +160,16 @@ use crate::components::stepper::stepper_13::Stepper13;
 use crate::components::stepper::stepper_14::Stepper14;
 use crate::components::stepper::stepper_16::Stepper16;
 use crate::components::stepper::stepper_17::Stepper17;
+use crate::components::switch::switch_01::Switch01;
+use crate::components::switch::switch_02::Switch02;
+use crate::components::switch::switch_03::Switch03;
+use crate::components::switch::switch_04::Switch04;
+use crate::components::switch::switch_05::Switch05;
+use crate::components::switch::switch_09::Switch09;
+use crate::components::switch::switch_11::Switch11;
+use crate::components::switch::switch_15::Switch15;
+use crate::components::switch::switch_16::Switch16;
+use crate::components::switch::switch_17::Switch17;
 use crate::components::table::table_01::Table01;
 use crate::components::table::table_02::Table02;
 use crate::components::table::table_03::Table03;
@@ -1435,6 +1445,86 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: stepper_17,
     },
     ComponentPage {
+        category: "switch",
+        category_name: "Switch",
+        name: "switch-01",
+        title: "Basic switch",
+        width: PreviewWidth::Compact,
+        demo: switch_01,
+    },
+    ComponentPage {
+        category: "switch",
+        category_name: "Switch",
+        name: "switch-02",
+        title: "Small switch",
+        width: PreviewWidth::Compact,
+        demo: switch_02,
+    },
+    ComponentPage {
+        category: "switch",
+        category_name: "Switch",
+        name: "switch-03",
+        title: "Coloured switch",
+        width: PreviewWidth::Compact,
+        demo: switch_03,
+    },
+    ComponentPage {
+        category: "switch",
+        category_name: "Switch",
+        name: "switch-04",
+        title: "Disabled switch",
+        width: PreviewWidth::Compact,
+        demo: switch_04,
+    },
+    ComponentPage {
+        category: "switch",
+        category_name: "Switch",
+        name: "switch-05",
+        title: "Square switch",
+        width: PreviewWidth::Compact,
+        demo: switch_05,
+    },
+    ComponentPage {
+        category: "switch",
+        category_name: "Switch",
+        name: "switch-09",
+        title: "Switch between labels",
+        width: PreviewWidth::Compact,
+        demo: switch_09,
+    },
+    ComponentPage {
+        category: "switch",
+        category_name: "Switch",
+        name: "switch-11",
+        title: "Switch between icons",
+        width: PreviewWidth::Compact,
+        demo: switch_11,
+    },
+    ComponentPage {
+        category: "switch",
+        category_name: "Switch",
+        name: "switch-15",
+        title: "Switch card",
+        width: PreviewWidth::Compact,
+        demo: switch_15,
+    },
+    ComponentPage {
+        category: "switch",
+        category_name: "Switch",
+        name: "switch-16",
+        title: "Payment card switch",
+        width: PreviewWidth::Compact,
+        demo: switch_16,
+    },
+    ComponentPage {
+        category: "switch",
+        category_name: "Switch",
+        name: "switch-17",
+        title: "Integration switch",
+        width: PreviewWidth::Compact,
+        demo: switch_17,
+    },
+    ComponentPage {
         category: "table",
         category_name: "Table",
         name: "table-01",
@@ -2703,6 +2793,66 @@ fn stepper_16() -> Element {
 fn stepper_17() -> Element {
     rsx! {
         Stepper17 {}
+    }
+}
+
+fn switch_01() -> Element {
+    rsx! {
+        Switch01 {}
+    }
+}
+
+fn switch_02() -> Element {
+    rsx! {
+        Switch02 {}
+    }
+}
+
+fn switch_03() -> Element {
+    rsx! {
+        Switch03 {}
+    }
+}
+
+fn switch_04() -> Element {
+    rsx! {
+        Switch04 {}
+    }
+}
+
+fn switch_05() -> Element {
+    rsx! {
+        Switch05 {}
+    }
+}
+
+fn switch_09() -> Element {
+    rsx! {
+        Switch09 {}
+    }
+}
+
+fn switch_11() -> Element {
+    rsx! {
+        Switch11 {}
+    }
+}
+
+fn switch_15() -> Element {
+    rsx! {
+        Switch15 {}
+    }
+}
+
+fn switch_16() -> Element {
+    rsx! {
+        Switch16 {}
+    }
+}
+
+fn switch_17() -> Element {
+    rsx! {
+        Switch17 {}
     }
 }
 

@@ -814,3 +814,33 @@ crates = ["ndekoui-dioxus"]
 
 [select-native]
 crates = ["ndekoui-dioxus"]
+
+[switch-01]
+crates = ["ndekoui-dioxus"]
+
+[switch-02]
+crates = ["ndekoui-dioxus"]
+
+[switch-03]
+crates = ["ndekoui-dioxus"]
+
+[switch-04]
+crates = ["ndekoui-dioxus"]
+
+[switch-05]
+crates = ["ndekoui-dioxus"]
+
+[switch-09]
+crates = ["ndekoui-dioxus"]
+
+[switch-11]
+crates = ["ndekoui-dioxus"]
+
+[switch-15]
+crates = ["ndekoui-dioxus"]
+
+[switch-16]
+crates = ["ndekoui-dioxus"]
+
+[switch-17]
+crates = ["ndekoui-dioxus"]
