@@ -157,6 +157,19 @@ use crate::components::input::input_31::Input31;
 use crate::components::input::input_32::Input32;
 use crate::components::input::input_53::Input53;
 use crate::components::navbar::navbar_19::Navbar19;
+use crate::components::select::select_01::Select01;
+use crate::components::select::select_02::Select02;
+use crate::components::select::select_03::Select03;
+use crate::components::select::select_04::Select04;
+use crate::components::select::select_05::Select05;
+use crate::components::select::select_06::Select06;
+use crate::components::select::select_07::Select07;
+use crate::components::select::select_08::Select08;
+use crate::components::select::select_09::Select09;
+use crate::components::select::select_10::Select10;
+use crate::components::select::select_11::Select11;
+use crate::components::select::select_13::Select13;
+use crate::components::select::select_48::Select48;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
 use crate::components::stepper::stepper_03::Stepper03;
@@ -1432,6 +1445,110 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: navbar_19,
     },
     ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-01",
+        title: "Native select",
+        width: PreviewWidth::Compact,
+        demo: select_01,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-02",
+        title: "Native select with placeholder",
+        width: PreviewWidth::Compact,
+        demo: select_02,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-03",
+        title: "Native select with icon",
+        width: PreviewWidth::Compact,
+        demo: select_03,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-04",
+        title: "Native select with hint",
+        width: PreviewWidth::Compact,
+        demo: select_04,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-05",
+        title: "Native select with brand outline",
+        width: PreviewWidth::Compact,
+        demo: select_05,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-06",
+        title: "Native select with error",
+        width: PreviewWidth::Compact,
+        demo: select_06,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-07",
+        title: "Filled native select",
+        width: PreviewWidth::Compact,
+        demo: select_07,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-08",
+        title: "Disabled native select",
+        width: PreviewWidth::Compact,
+        demo: select_08,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-09",
+        title: "Required native select",
+        width: PreviewWidth::Compact,
+        demo: select_09,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-10",
+        title: "Auto-width native select",
+        width: PreviewWidth::Compact,
+        demo: select_10,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-11",
+        title: "Native select with groups",
+        width: PreviewWidth::Compact,
+        demo: select_11,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-13",
+        title: "Native select with floating label",
+        width: PreviewWidth::Compact,
+        demo: select_13,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-48",
+        title: "Native multiple select",
+        width: PreviewWidth::Compact,
+        demo: select_48,
+    },
+    ComponentPage {
         category: "stepper",
         category_name: "Stepper",
         name: "stepper-01",
@@ -2575,6 +2692,58 @@ fn input_53() -> AnyView {
 
 fn navbar_19() -> AnyView {
     view! { <Navbar19 /> }.into_any()
+}
+
+fn select_01() -> AnyView {
+    view! { <Select01 /> }.into_any()
+}
+
+fn select_02() -> AnyView {
+    view! { <Select02 /> }.into_any()
+}
+
+fn select_03() -> AnyView {
+    view! { <Select03 /> }.into_any()
+}
+
+fn select_04() -> AnyView {
+    view! { <Select04 /> }.into_any()
+}
+
+fn select_05() -> AnyView {
+    view! { <Select05 /> }.into_any()
+}
+
+fn select_06() -> AnyView {
+    view! { <Select06 /> }.into_any()
+}
+
+fn select_07() -> AnyView {
+    view! { <Select07 /> }.into_any()
+}
+
+fn select_08() -> AnyView {
+    view! { <Select08 /> }.into_any()
+}
+
+fn select_09() -> AnyView {
+    view! { <Select09 /> }.into_any()
+}
+
+fn select_10() -> AnyView {
+    view! { <Select10 /> }.into_any()
+}
+
+fn select_11() -> AnyView {
+    view! { <Select11 /> }.into_any()
+}
+
+fn select_13() -> AnyView {
+    view! { <Select13 /> }.into_any()
+}
+
+fn select_48() -> AnyView {
+    view! { <Select48 /> }.into_any()
 }
 
 fn stepper_01() -> AnyView {

@@ -886,3 +886,42 @@ crates = ["ndekoui-dioxus"]
 
 [hover-card]
 crates = ["ndekoui-dioxus"]
+
+[select-02]
+crates = ["ndekoui-dioxus"]
+
+[select-48]
+crates = ["ndekoui-dioxus"]
+
+[select-11]
+crates = ["ndekoui-dioxus"]
+
+[select-03]
+crates = ["ndekoui-dioxus"]
+
+[select-01]
+crates = ["ndekoui-dioxus"]
+
+[select-10]
+crates = ["ndekoui-dioxus"]
+
+[select-06]
+crates = ["ndekoui-dioxus"]
+
+[select-07]
+crates = ["ndekoui-dioxus"]
+
+[select-05]
+crates = ["ndekoui-dioxus"]
+
+[select-08]
+crates = ["ndekoui-dioxus"]
+
+[select-04]
+crates = ["ndekoui-dioxus"]
+
+[select-13]
+crates = ["ndekoui-dioxus"]
+
+[select-09]
+crates = ["ndekoui-dioxus"]
