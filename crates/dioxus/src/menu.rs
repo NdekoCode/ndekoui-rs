@@ -51,9 +51,14 @@ use crate::position::{Anchor, use_anchor};
 use crate::scroll_lock::use_scroll_lock;
 use crate::typeahead::{TypeaheadEntry, TypeaheadKeys, TypeaheadOptions, use_typeahead};
 
+mod item;
 mod popup;
 mod trigger;
 
+pub use item::{
+    MenuCheckboxItem, MenuCheckboxItemIndicator, MenuGroup, MenuGroupLabel, MenuItem,
+    MenuRadioGroup, MenuRadioItem, MenuRadioItemIndicator,
+};
 pub use popup::{MenuPopup, MenuPortal, MenuPositioner};
 pub use trigger::MenuTrigger;
 
@@ -305,6 +310,18 @@ impl Menu {
         mounted.unwrap_or_default()
     }
 
+    /// The place of an item among the items.
+    fn index_of(self, mark: &str) -> Option<usize> {
+        let items = self.items.read();
+        items.iter().position(|item| item.mark == mark)
+    }
+
+    /// The place of an item among the items, read without following them.
+    fn index_of_now(self, mark: &str) -> Option<usize> {
+        let items = self.items.peek();
+        items.iter().position(|item| item.mark == mark)
+    }
+
     /// Highlights the item at `index`, unless it is highlighted already.
     fn highlight(self, index: Option<usize>) {
         let current = self.active.try_peek().map(|active| *active);
@@ -316,6 +333,21 @@ impl Menu {
         }
         let mut active = self.active;
         active.set(index);
+    }
+
+    /// The mark of the item numbered `item`.
+    fn item_mark(self, item: u64) -> String {
+        let menu = self.number;
+        format!("{menu}-{item}")
+    }
+
+    /// An item joined or left.
+    fn items_changed(self) {
+        let mut changes = self.item_changes;
+        let Ok(count) = changes.try_peek().map(|count| *count) else {
+            return;
+        };
+        let _ = changes.try_write().map(|mut held| *held = count + 1);
     }
 
     /// Reads the items from the page.
