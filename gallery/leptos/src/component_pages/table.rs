@@ -168,6 +168,7 @@ use crate::components::switch::switch_05::Switch05;
 use crate::components::switch::switch_09::Switch09;
 use crate::components::switch::switch_11::Switch11;
 use crate::components::switch::switch_15::Switch15;
+use crate::components::switch::switch_16::Switch16;
 use crate::components::table::table_01::Table01;
 use crate::components::table::table_02::Table02;
 use crate::components::table::table_03::Table03;
@@ -1507,6 +1508,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: switch_15,
     },
     ComponentPage {
+        category: "switch",
+        category_name: "Switch",
+        name: "switch-16",
+        title: "Payment card switch",
+        width: PreviewWidth::Compact,
+        demo: switch_16,
+    },
+    ComponentPage {
         category: "table",
         category_name: "Table",
         name: "table-01",
@@ -2502,6 +2511,10 @@ fn switch_11() -> AnyView {
 
 fn switch_15() -> AnyView {
     view! { <Switch15 /> }.into_any()
+}
+
+fn switch_16() -> AnyView {
+    view! { <Switch16 /> }.into_any()
 }
 
 fn table_01() -> AnyView {
