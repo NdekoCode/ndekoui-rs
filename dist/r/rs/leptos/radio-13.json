@@ -1,0 +1,31 @@
+{
+  "name": "radio-13",
+  "type": "registry:component",
+  "title": "Option tiles",
+  "description": "A grid of CPU sizes where the largest one is not available.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/radio/radio_13.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_13.rs",
+      "sha256": "3f55d66e68b3790f919e3d1829702f0b4d848c5a939dbd61af739bb506205105",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\nstruct CoreOption {\n    value: &'static str,\n    label: &'static str,\n    disabled: Option<bool>,\n}\n\nconst CORE_OPTIONS: &[CoreOption] = &[\n    CoreOption {\n        value: \"2\",\n        label: \"2 CPU\",\n        disabled: None,\n    },\n    CoreOption {\n        value: \"4\",\n        label: \"4 CPU\",\n        disabled: None,\n    },\n    CoreOption {\n        value: \"6\",\n        label: \"6 CPU\",\n        disabled: None,\n    },\n    CoreOption {\n        value: \"8\",\n        label: \"8 CPU\",\n        disabled: None,\n    },\n    CoreOption {\n        value: \"12\",\n        label: \"12 CPU\",\n        disabled: None,\n    },\n    CoreOption {\n        value: \"16\",\n        label: \"16 CPU\",\n        disabled: Some(true),\n    },\n];\n\nconst CORE_TILE: &str = concat!(\n    \"relative flex cursor-pointer flex-col items-center rounded-lg bg-card px-2 py-3 text-center shadow-[0_1px_2px_rgb(0_0_0/0.04)] hairline-ring ring-border transition-[box-shadow] duration-150 \",\n    \"has-data-checked:shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_16px_-8px_color-mix(in_oklab,var(--primary)_35%,transparent)] has-data-checked:ring-primary/45 \",\n    \"has-focus-visible:ring-[3px] has-focus-visible:ring-ring/25 \",\n    \"has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50\",\n);\n\nfn option_of(option: &'static CoreOption) -> impl IntoView + use<> {\n    let value = option.value;\n    view! {\n        <label class=CORE_TILE>\n            <RadioGroupItem\n                value=value\n                disabled=option.disabled.unwrap_or_default()\n                class=\"sr-only\"\n            />\n            <span class=\"text-foreground text-[13px] leading-none font-medium tabular-nums\">\n                {option.label}\n            </span>\n        </label>\n    }\n}\n\n/// A grid of CPU sizes where the largest one is not available.\n#[component]\npub fn Radio13() -> impl IntoView {\n    let caption_id = use_id();\n    let core_options = move || {\n        let core_options = CORE_OPTIONS.iter().map(option_of);\n        core_options.collect_view()\n    };\n    view! {\n        <div class=\"flex w-full flex-col gap-3\">\n            <span\n                id=caption_id.clone()\n                class=\"text-foreground text-[13px] leading-none font-medium\"\n            >\n                \"CPU cores\"\n            </span>\n            <RadioGroup\n                default_value=\"2\"\n                attr:aria-labelledby=caption_id.clone()\n                class=\"grid-cols-3 gap-2\"\n            >\n                {core_options}\n            </RadioGroup>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "radio-02",
+  "type": "registry:component",
+  "title": "Coloured radio group",
+  "description": "A radio group whose picked option takes the info hue.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/radio/radio_02.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_02.rs",
+      "sha256": "11aa457bf963c4da0d90574b26c709cb80c1bc67f1615f4b16a57248d3d06a59",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\nstruct DensityOption {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst DENSITY_OPTIONS: [DensityOption; 3] = [\n    DensityOption {\n        value: \"comfortable\",\n        label: \"Comfortable\",\n    },\n    DensityOption {\n        value: \"compact\",\n        label: \"Compact\",\n    },\n    DensityOption {\n        value: \"spacious\",\n        label: \"Spacious\",\n    },\n];\n\nfn option_of(option: &'static DensityOption, id: String) -> impl IntoView + use<> {\n    let item_id = format!(\"{id}-{}\", option.value);\n    let value = option.value;\n    let text = option.label;\n    view! {\n        <div class=\"flex items-center gap-2\">\n            <RadioGroupItem value=value id=item_id.clone() />\n            <Label attr:r#for=item_id.clone()>{text}</Label>\n        </div>\n    }\n}\n\n/// A radio group whose picked option takes the info hue.\n#[component]\npub fn Radio02() -> impl IntoView {\n    let id = use_id();\n    let density_options = {\n        let id = id.clone();\n        move || {\n            let density_options = DENSITY_OPTIONS\n                .iter()\n                .map(|entry| option_of(entry, id.clone()));\n            density_options.collect_view()\n        }\n    };\n    view! {\n        <RadioGroup\n            default_value=\"comfortable\"\n            attr:aria-label=\"Row density\"\n            class=\"[--primary:var(--info)] [--ring:var(--info)]\"\n        >\n            {density_options}\n        </RadioGroup>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

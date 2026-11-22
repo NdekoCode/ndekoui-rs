@@ -1,0 +1,33 @@
+{
+  "name": "radio-11",
+  "type": "registry:component",
+  "title": "Radio tiles",
+  "description": "A two-column grid of tool tiles where one is picked.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/radio/radio_11.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_11.rs",
+      "sha256": "0b739dd371348d16b8e0abe6b5b29bbce8e8e3f1841810ee199d84d8d5436381",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{BrushIcon, EraserIcon, Icon, IconProps, ScissorsIcon, SwatchBookIcon};\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\nstruct Tool {\n    value: &'static str,\n    label: &'static str,\n    icon: Icon,\n}\n\nconst TOOLS: &[Tool] = &[\n    Tool {\n        value: \"palette\",\n        label: \"Palette\",\n        icon: SwatchBookIcon,\n    },\n    Tool {\n        value: \"brush\",\n        label: \"Brush\",\n        icon: BrushIcon,\n    },\n    Tool {\n        value: \"eraser\",\n        label: \"Eraser\",\n        icon: EraserIcon,\n    },\n    Tool {\n        value: \"cut\",\n        label: \"Cut\",\n        icon: ScissorsIcon,\n    },\n];\n\nconst CHOICE_CARD: &str = concat!(\n    \"relative flex flex-col gap-4 rounded-xl bg-card p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)] hairline-ring ring-border transition-[box-shadow] duration-150 \",\n    \"has-data-checked:shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_16px_-8px_color-mix(in_oklab,var(--primary)_35%,transparent)] has-data-checked:ring-primary/45\",\n);\n\n/// A two-column grid of tool tiles where one is picked.\n#[component]\npub fn Radio11() -> Element {\n    let id = use_id();\n    rsx! {\n        RadioGroup {\n            default_value: \"palette\",\n            aria_label: \"Tool\",\n            class: \"w-full grid-cols-2\",\n            {\n                TOOLS\n                    .iter()\n                    .map(|tool| {\n                        let item_id = format!(\"{id}-{}\", tool.value);\n                        rsx! {\n                            div { key: \"{tool.value}\", class: CHOICE_CARD,\n                                div { class: \"flex justify-between gap-2\",\n                                    RadioGroupItem {\n                                        value: \"{tool.value}\",\n                                        id: \"{item_id}\",\n                                        class: \"order-1 after:absolute after:inset-0\",\n                                    }\n                                    {\n                                        (tool\n                                            .icon)(IconProps {\n                                            class: Some(\"text-muted-foreground size-4\".to_string()),\n                                            ..Default::default()\n                                        })\n                                    }\n                                }\n                                Label { r#for: \"{item_id}\", \"{tool.label}\" }\n                            }\n                        }\n                    })\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "dropdown-06",
+  "type": "registry:component",
+  "title": "Checkbox menu",
+  "description": "Options that toggle on and off while the menu stays open.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/dropdown/dropdown_06.rs",
+      "type": "registry:component",
+      "target": "src/components/dropdown/dropdown_06.rs",
+      "sha256": "c35e2557589b4078d5a1422a3c136bdb3fb49e986ec3689210a3716f29b0fdb8",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::ChevronDownIcon;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger,\n};\n\n/// Options that toggle on and off while the menu stays open.\n#[component]\npub fn Dropdown06() -> impl IntoView {\n    let has_nextjs = RwSignal::new(false);\n    let has_sveltekit = RwSignal::new(true);\n    let has_remix = RwSignal::new(false);\n    let has_astro = RwSignal::new(false);\n    let class = cn(&[&button_variants(\n        ButtonVariant::Outline,\n        ButtonSize::Default,\n    )]);\n    let checked = Signal::derive(move || has_nextjs.get());\n    let checked_2 = Signal::derive(move || has_sveltekit.get());\n    let checked_3 = Signal::derive(move || has_remix.get());\n    let checked_4 = Signal::derive(move || has_astro.get());\n    view! {\n        <DropdownMenu>\n            <DropdownMenuTrigger class=class>\n                \"Frameworks\"\n                <ChevronDownIcon class=\"-me-1 opacity-60\" />\n            </DropdownMenuTrigger>\n            <DropdownMenuContent>\n                <DropdownMenuCheckboxItem\n                    checked=checked\n                    on_checked_change=move |value: bool| has_nextjs.set(value)\n                >\n                    \"Next.js\"\n                </DropdownMenuCheckboxItem>\n                <DropdownMenuCheckboxItem\n                    checked=checked_2\n                    on_checked_change=move |value: bool| has_sveltekit.set(value)\n                >\n                    \"SvelteKit\"\n                </DropdownMenuCheckboxItem>\n                <DropdownMenuCheckboxItem\n                    checked=checked_3\n                    on_checked_change=move |value: bool| has_remix.set(value)\n                    disabled=true\n                >\n                    \"Remix\"\n                </DropdownMenuCheckboxItem>\n                <DropdownMenuCheckboxItem\n                    checked=checked_4\n                    on_checked_change=move |value: bool| has_astro.set(value)\n                >\n                    \"Astro\"\n                </DropdownMenuCheckboxItem>\n            </DropdownMenuContent>\n        </DropdownMenu>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dropdown"
+  ]
+}

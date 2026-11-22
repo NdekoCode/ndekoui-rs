@@ -1,0 +1,33 @@
+{
+  "name": "radio-12",
+  "type": "registry:component",
+  "title": "Payment method tiles",
+  "description": "Three centred tiles with an icon and a name for the payment method.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/radio/radio_12.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_12.rs",
+      "sha256": "939502e191dcfec6bbf37c8629ad881bb8a049cad53cdd88d786ac557b8668eb",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{AppleBrandIcon, CreditCardIcon, Icon, IconProps, PaypalBrandIcon};\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\nstruct PaymentMethod {\n    value: &'static str,\n    label: &'static str,\n    icon: Icon,\n}\n\nconst PAYMENT_METHODS: &[PaymentMethod] = &[\n    PaymentMethod {\n        value: \"card\",\n        label: \"Card\",\n        icon: CreditCardIcon,\n    },\n    PaymentMethod {\n        value: \"paypal\",\n        label: \"PayPal\",\n        icon: PaypalBrandIcon,\n    },\n    PaymentMethod {\n        value: \"apple-pay\",\n        label: \"Apple Pay\",\n        icon: AppleBrandIcon,\n    },\n];\n\nconst METHOD_TILE: &str = concat!(\n    \"relative flex cursor-pointer flex-col items-center gap-3 rounded-lg bg-card px-2 py-3 text-center shadow-[0_1px_2px_rgb(0_0_0/0.04)] hairline-ring ring-border transition-[box-shadow] duration-150 \",\n    \"has-data-checked:shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_16px_-8px_color-mix(in_oklab,var(--primary)_35%,transparent)] has-data-checked:ring-primary/45 \",\n    \"has-focus-visible:ring-[3px] has-focus-visible:ring-ring/25\",\n);\n\n/// Three centred tiles with an icon and a name for the payment method.\n#[component]\npub fn Radio12() -> Element {\n    let id = use_id();\n    rsx! {\n        RadioGroup {\n            default_value: \"card\",\n            aria_label: \"Payment method\",\n            class: \"grid-cols-3 gap-2\",\n            {\n                PAYMENT_METHODS\n                    .iter()\n                    .map(|method| {\n                        let item_id = format!(\"{id}-{}\", method.value);\n                        rsx! {\n                            div { key: \"{method.value}\", class: METHOD_TILE,\n                                RadioGroupItem { value: \"{method.value}\", id: \"{item_id}\", class: \"sr-only\" }\n                                {\n                                    (method\n                                        .icon)(IconProps {\n                                        class: Some(\"text-muted-foreground size-5\".to_string()),\n                                        ..Default::default()\n                                    })\n                                }\n                                Label {\n                                    r#for: \"{item_id}\",\n                                    class: \"cursor-pointer text-xs after:absolute after:inset-0\",\n                                    \"{method.label}\"\n                                }\n                            }\n                        }\n                    })\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

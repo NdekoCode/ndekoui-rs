@@ -1,0 +1,32 @@
+{
+  "name": "radio-02",
+  "type": "registry:component",
+  "title": "Coloured radio group",
+  "description": "A radio group whose picked option takes the info hue.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/radio/radio_02.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_02.rs",
+      "sha256": "01152fa6329774458a221044e75867ce0bf343742b6fcd5b551b4566af1f6909",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\nstruct DensityOption {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst DENSITY_OPTIONS: [DensityOption; 3] = [\n    DensityOption {\n        value: \"comfortable\",\n        label: \"Comfortable\",\n    },\n    DensityOption {\n        value: \"compact\",\n        label: \"Compact\",\n    },\n    DensityOption {\n        value: \"spacious\",\n        label: \"Spacious\",\n    },\n];\n\n/// A radio group whose picked option takes the info hue.\n#[component]\npub fn Radio02() -> Element {\n    let id = use_id();\n    rsx! {\n        RadioGroup {\n            default_value: \"comfortable\",\n            aria_label: \"Row density\",\n            class: \"[--primary:var(--info)] [--ring:var(--info)]\",\n            {\n                DENSITY_OPTIONS\n                    .iter()\n                    .map(|option| {\n                        let item_id = format!(\"{id}-{}\", option.value);\n                        rsx! {\n                            div { key: \"{option.value}\", class: \"flex items-center gap-2\",\n                                RadioGroupItem { value: \"{option.value}\", id: \"{item_id}\" }\n                                Label { r#for: \"{item_id}\", \"{option.label}\" }\n                            }\n                        }\n                    })\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

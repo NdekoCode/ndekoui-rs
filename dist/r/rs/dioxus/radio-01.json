@@ -1,0 +1,32 @@
+{
+  "name": "radio-01",
+  "type": "registry:component",
+  "title": "Basic radio group",
+  "description": "Three options stacked, one of them always picked.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/radio/radio_01.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_01.rs",
+      "sha256": "3b26cbecbc2b80f138a71e5bc796d9aeee9a6fd41e2fe80c6d868bad534410a9",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\nstruct VisibilityOption {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst VISIBILITY_OPTIONS: [VisibilityOption; 3] = [\n    VisibilityOption {\n        value: \"everyone\",\n        label: \"Everyone\",\n    },\n    VisibilityOption {\n        value: \"members\",\n        label: \"Members only\",\n    },\n    VisibilityOption {\n        value: \"private\",\n        label: \"Only me\",\n    },\n];\n\n/// Three options stacked, one of them always picked.\n#[component]\npub fn Radio01() -> Element {\n    let id = use_id();\n    rsx! {\n        RadioGroup { default_value: \"everyone\", aria_label: \"Project visibility\",\n            {\n                VISIBILITY_OPTIONS\n                    .iter()\n                    .map(|option| {\n                        let item_id = format!(\"{id}-{}\", option.value);\n                        rsx! {\n                            div { key: \"{option.value}\", class: \"flex items-center gap-2\",\n                                RadioGroupItem { value: \"{option.value}\", id: \"{item_id}\" }\n                                Label { r#for: \"{item_id}\", \"{option.label}\" }\n                            }\n                        }\n                    })\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

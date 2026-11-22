@@ -6713,6 +6713,287 @@
       ]
     },
     {
+      "name": "dropdown-01",
+      "type": "registry:component",
+      "title": "Basic menu",
+      "description": "A ghost icon button that opens four plain actions.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dropdown/dropdown_01.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_01.rs",
+          "sha256": "35bfeb23df501ae1a50024e422c72bc9448cee99afe556ee04fd202cc668bb55"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-02",
+      "type": "registry:component",
+      "title": "Menu as wide as its trigger",
+      "description": "The menu takes at least the width of the button that opens it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dropdown/dropdown_02.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_02.rs",
+          "sha256": "d1ab9adb6aebdedf4e815139ef9d11e84d8c41b61317e18953570929754b444c"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-03",
+      "type": "registry:component",
+      "title": "Menu with icons",
+      "description": "Each action leads with a muted icon.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dropdown/dropdown_03.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_03.rs",
+          "sha256": "57f9fc743b614ec82a5d1d0e65b3bea2e27011816730eca9cbfedae73291094e"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-04",
+      "type": "registry:component",
+      "title": "Grouped menu",
+      "description": "Actions in groups split by hairlines, delete last on its own.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dropdown/dropdown_04.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_04.rs",
+          "sha256": "76b0cc9f60a848d82a9cf6df6787bf0dea54602229a7b7bb6d79fe41b61c35ac"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-05",
+      "type": "registry:component",
+      "title": "Menu with group labels",
+      "description": "Each group of actions opens with a short label.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dropdown/dropdown_05.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_05.rs",
+          "sha256": "b1eb2cfcad3fdaac8d7413679037fe177bdc7f24e75739a9322de0bb1c9eaac2"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-06",
+      "type": "registry:component",
+      "title": "Checkbox menu",
+      "description": "Options that toggle on and off while the menu stays open.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dropdown/dropdown_06.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_06.rs",
+          "sha256": "a9bba41b65159fde4cdd3d9748f805944b64244a00fe76c6ed3d80cafe9eddc5"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-10",
+      "type": "registry:component",
+      "title": "Account menu",
+      "description": "Shows who is signed in above the account actions.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dropdown/dropdown_10.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_10.rs",
+          "sha256": "27bfcc8b0b03befac944650413bdd7719a2c39eaebab11fb06d19dcc404e0d38"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-11",
+      "type": "registry:component",
+      "title": "Account menu with avatar",
+      "description": "A header with avatar, name and email over icon actions.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dropdown/dropdown_11.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_11.rs",
+          "sha256": "a13fefe02d7e6e7077cca47b4bb7445710c8b3b78f81107a286740bb186a5333"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-12",
+      "type": "registry:component",
+      "title": "Avatar menu",
+      "description": "The avatar itself opens the account menu.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dropdown/dropdown_12.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_12.rs",
+          "sha256": "b485c177186fff89c804a7aeffa324c6e2511639663b6a1cc75e7474a12aae08"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
       "name": "input-01",
       "type": "registry:component",
       "title": "Simple input",
@@ -7403,6 +7684,306 @@
       "categories": [
         "components",
         "pagination"
+      ]
+    },
+    {
+      "name": "radio-01",
+      "type": "registry:component",
+      "title": "Basic radio group",
+      "description": "Three options stacked, one of them always picked.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/radio/radio_01.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_01.rs",
+          "sha256": "3b26cbecbc2b80f138a71e5bc796d9aeee9a6fd41e2fe80c6d868bad534410a9"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-02",
+      "type": "registry:component",
+      "title": "Coloured radio group",
+      "description": "A radio group whose picked option takes the info hue.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/radio/radio_02.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_02.rs",
+          "sha256": "01152fa6329774458a221044e75867ce0bf343742b6fcd5b551b4566af1f6909"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-03",
+      "type": "registry:component",
+      "title": "Disabled radio group",
+      "description": "A radio group and its labels dimmed because they cannot be changed.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/radio/radio_03.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_03.rs",
+          "sha256": "0e495604a067351054deb453730c2fa4c564b98318265db6e6f1a3d3de8f2e69"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-04",
+      "type": "registry:component",
+      "title": "Radio group with descriptions",
+      "description": "Each option has a quiet sublabel and a line of help.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/radio/radio_04.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_04.rs",
+          "sha256": "bea3401b27825d3f6865332dc56fc414855730cc77f9b25243daf303e33e91de"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-08",
+      "type": "registry:component",
+      "title": "Radio cards",
+      "description": "Two plan cards where the picked one takes a primary hairline.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/radio/radio_08.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_08.rs",
+          "sha256": "0490e996bfcd4cbb749424f2d6f914fc04b796d01496d934cbc84462a2c7166b"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-11",
+      "type": "registry:component",
+      "title": "Radio tiles",
+      "description": "A two-column grid of tool tiles where one is picked.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/radio/radio_11.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_11.rs",
+          "sha256": "0b739dd371348d16b8e0abe6b5b29bbce8e8e3f1841810ee199d84d8d5436381"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-12",
+      "type": "registry:component",
+      "title": "Payment method tiles",
+      "description": "Three centred tiles with an icon and a name for the payment method.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/radio/radio_12.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_12.rs",
+          "sha256": "939502e191dcfec6bbf37c8629ad881bb8a049cad53cdd88d786ac557b8668eb"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-13",
+      "type": "registry:component",
+      "title": "Option tiles",
+      "description": "A grid of CPU sizes where the largest one is not available.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/radio/radio_13.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_13.rs",
+          "sha256": "21e68a3cab1f7ee6ca52528666662fc32c1af30526832d6dda43bd71be3c76fb"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-14",
+      "type": "registry:component",
+      "title": "Radio chips",
+      "description": "Small cards in a row for picking a server location.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/radio/radio_14.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_14.rs",
+          "sha256": "cb2982141522819e810c6c54cab0f45ded44740496d7bb54932478a75f764832"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-18",
+      "type": "registry:component",
+      "title": "Score scale",
+      "description": "A joined scale from 0 to 5 with its two ends named below.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/radio/radio_18.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_18.rs",
+          "sha256": "b211407a49282e1d006bd6a58598ba7278f814a17025eb6f7fa30127b801e7f9"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
       ]
     },
     {

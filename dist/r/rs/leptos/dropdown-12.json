@@ -1,0 +1,34 @@
+{
+  "name": "dropdown-12",
+  "type": "registry:component",
+  "title": "Avatar menu",
+  "description": "The avatar itself opens the account menu.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/dropdown/dropdown_12.rs",
+      "type": "registry:component",
+      "target": "src/components/dropdown/dropdown_12.rs",
+      "sha256": "f9bf28d0017b347e6221af6f29b9a0d9a567b30bf871af2ab9c525c1aeca90ce",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::{\n    BoltIcon, BookOpenIcon, ChevronDownIcon, Layers2Icon, LogOutIcon, PinIcon, UserPenIcon,\n};\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel,\n    DropdownMenuSeparator, DropdownMenuTrigger,\n};\n\n/// The avatar itself opens the account menu.\n#[component]\npub fn Dropdown12() -> impl IntoView {\n    let class = cn(&[\n        &button_variants(ButtonVariant::Ghost, ButtonSize::Default),\n        \"h-auto p-0 hover:bg-transparent data-popup-open:bg-transparent\",\n    ]);\n    view! {\n        <DropdownMenu>\n            <DropdownMenuTrigger class=class attr:aria-label=\"Open account menu\">\n                <Avatar seed=\"Keith Kennedy\" />\n                <ChevronDownIcon class=\"opacity-60\" />\n            </DropdownMenuTrigger>\n            <DropdownMenuContent class=\"max-w-64\">\n                <DropdownMenuLabel class=\"flex min-w-0 flex-col gap-0.5\">\n                    <span class=\"text-foreground truncate text-[13px]\">\"Keith Kennedy\"</span>\n                    <span class=\"truncate font-normal\">\"keith.kennedy@example.com\"</span>\n                </DropdownMenuLabel>\n                <DropdownMenuSeparator />\n                <DropdownMenuGroup>\n                    <DropdownMenuItem>\n                        <BoltIcon />\n                        \"Preferences\"\n                    </DropdownMenuItem>\n                    <DropdownMenuItem>\n                        <Layers2Icon />\n                        \"Workspaces\"\n                    </DropdownMenuItem>\n                    <DropdownMenuItem>\n                        <BookOpenIcon />\n                        \"Documentation\"\n                    </DropdownMenuItem>\n                </DropdownMenuGroup>\n                <DropdownMenuSeparator />\n                <DropdownMenuGroup>\n                    <DropdownMenuItem>\n                        <PinIcon />\n                        \"Pinned items\"\n                    </DropdownMenuItem>\n                    <DropdownMenuItem>\n                        <UserPenIcon />\n                        \"Edit profile\"\n                    </DropdownMenuItem>\n                </DropdownMenuGroup>\n                <DropdownMenuSeparator />\n                <DropdownMenuItem>\n                    <LogOutIcon />\n                    \"Log out\"\n                </DropdownMenuItem>\n            </DropdownMenuContent>\n        </DropdownMenu>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dropdown"
+  ]
+}

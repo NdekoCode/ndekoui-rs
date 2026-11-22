@@ -1,0 +1,32 @@
+{
+  "name": "radio-03",
+  "type": "registry:component",
+  "title": "Disabled radio group",
+  "description": "A radio group and its labels dimmed because they cannot be changed.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/radio/radio_03.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_03.rs",
+      "sha256": "0e495604a067351054deb453730c2fa4c564b98318265db6e6f1a3d3de8f2e69",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\nstruct BillingOption {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst BILLING_OPTIONS: [BillingOption; 3] = [\n    BillingOption {\n        value: \"monthly\",\n        label: \"Monthly\",\n    },\n    BillingOption {\n        value: \"quarterly\",\n        label: \"Quarterly\",\n    },\n    BillingOption {\n        value: \"yearly\",\n        label: \"Yearly\",\n    },\n];\n\n/// A radio group and its labels dimmed because they cannot be changed.\n#[component]\npub fn Radio03() -> Element {\n    let id = use_id();\n    rsx! {\n        RadioGroup {\n            default_value: \"quarterly\",\n            disabled: true,\n            aria_label: \"Billing cycle\",\n            class: \"group\",\n            {\n                BILLING_OPTIONS\n                    .iter()\n                    .map(|option| {\n                        let item_id = format!(\"{id}-{}\", option.value);\n                        rsx! {\n                            div { key: \"{option.value}\", class: \"flex items-center gap-2\",\n                                RadioGroupItem { value: \"{option.value}\", id: \"{item_id}\" }\n                                Label { r#for: \"{item_id}\", \"{option.label}\" }\n                            }\n                        }\n                    })\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

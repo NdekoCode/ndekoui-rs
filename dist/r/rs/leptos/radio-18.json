@@ -1,0 +1,31 @@
+{
+  "name": "radio-18",
+  "type": "registry:component",
+  "title": "Score scale",
+  "description": "A joined scale from 0 to 5 with its two ends named below.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/radio/radio_18.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_18.rs",
+      "sha256": "cc6da3afa174e80bd4d98c1375ec8abac9e8a513428c1692450cbde37a22d0c0",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\nconst SCORES: [&str; 6] = [\"0\", \"1\", \"2\", \"3\", \"4\", \"5\"];\n\nconst SCORE_SEGMENT: &str = concat!(\n    \"relative flex h-8 flex-1 cursor-pointer items-center justify-center bg-card text-[13px] font-medium text-foreground tabular-nums shadow-[0_1px_2px_rgb(0_0_0/0.05)] hairline-ring ring-foreground/12 transition-[box-shadow,color] duration-150 \",\n    \"first:rounded-s-full last:rounded-e-full \",\n    \"has-data-checked:z-10 has-data-checked:text-primary-ink has-data-checked:ring-primary/45 \",\n    \"has-focus-visible:z-10 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/25\",\n);\n\nfn score_of(score: &'static str) -> impl IntoView + use<> {\n    view! {\n        <label class=SCORE_SEGMENT>\n            <RadioGroupItem value=score class=\"sr-only\" />\n            {score}\n        </label>\n    }\n}\n\n/// A joined scale from 0 to 5 with its two ends named below.\n#[component]\npub fn Radio18() -> impl IntoView {\n    let caption_id = use_id();\n    let scores = move || {\n        let scores = SCORES.into_iter().map(score_of);\n        scores.collect_view()\n    };\n    view! {\n        <div class=\"flex w-full flex-col gap-3\">\n            <span\n                id=caption_id.clone()\n                class=\"text-foreground text-[13px] leading-none font-medium\"\n            >\n                \"How likely are you to recommend us?\"\n            </span>\n            <RadioGroup attr:aria-labelledby=caption_id.clone() class=\"flex gap-0 -space-x-px\">\n                {scores}\n            </RadioGroup>\n            <div class=\"text-muted-foreground flex justify-between text-xs\">\n                <span>\"Not likely\"</span>\n                <span>\"Very likely\"</span>\n            </div>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

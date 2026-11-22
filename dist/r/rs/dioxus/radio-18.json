@@ -1,0 +1,31 @@
+{
+  "name": "radio-18",
+  "type": "registry:component",
+  "title": "Score scale",
+  "description": "A joined scale from 0 to 5 with its two ends named below.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/radio/radio_18.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_18.rs",
+      "sha256": "b211407a49282e1d006bd6a58598ba7278f814a17025eb6f7fa30127b801e7f9",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\nconst SCORES: [&str; 6] = [\"0\", \"1\", \"2\", \"3\", \"4\", \"5\"];\n\nconst SCORE_SEGMENT: &str = concat!(\n    \"relative flex h-8 flex-1 cursor-pointer items-center justify-center bg-card text-[13px] font-medium text-foreground tabular-nums shadow-[0_1px_2px_rgb(0_0_0/0.05)] hairline-ring ring-foreground/12 transition-[box-shadow,color] duration-150 \",\n    \"first:rounded-s-full last:rounded-e-full \",\n    \"has-data-checked:z-10 has-data-checked:text-primary-ink has-data-checked:ring-primary/45 \",\n    \"has-focus-visible:z-10 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/25\",\n);\n\n/// A joined scale from 0 to 5 with its two ends named below.\n#[component]\npub fn Radio18() -> Element {\n    let caption_id = use_id();\n    rsx! {\n        div { class: \"flex w-full flex-col gap-3\",\n            span {\n                id: \"{caption_id}\",\n                class: \"text-foreground text-[13px] leading-none font-medium\",\n                \"How likely are you to recommend us?\"\n            }\n            RadioGroup {\n                aria_labelledby: \"{caption_id}\",\n                class: \"flex gap-0 -space-x-px\",\n                for score in SCORES.into_iter() {\n                    label { key: \"{score}\", class: SCORE_SEGMENT,\n                        RadioGroupItem { value: \"{score}\", class: \"sr-only\" }\n                        \"{score}\"\n                    }\n                }\n            }\n            div { class: \"text-muted-foreground flex justify-between text-xs\",\n                span { \"Not likely\" }\n                span { \"Very likely\" }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

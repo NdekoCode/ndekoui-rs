@@ -1,0 +1,33 @@
+{
+  "name": "radio-12",
+  "type": "registry:component",
+  "title": "Payment method tiles",
+  "description": "Three centred tiles with an icon and a name for the payment method.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/radio/radio_12.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_12.rs",
+      "sha256": "0fe84a4dabc561417e1bda180314ff60299f5634090c805cc9db9028f8f18a44",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::{AppleBrandIcon, CreditCardIcon, Icon, IconProps, PaypalBrandIcon};\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\nstruct PaymentMethod {\n    value: &'static str,\n    label: &'static str,\n    icon: Icon,\n}\n\nconst PAYMENT_METHODS: &[PaymentMethod] = &[\n    PaymentMethod {\n        value: \"card\",\n        label: \"Card\",\n        icon: CreditCardIcon,\n    },\n    PaymentMethod {\n        value: \"paypal\",\n        label: \"PayPal\",\n        icon: PaypalBrandIcon,\n    },\n    PaymentMethod {\n        value: \"apple-pay\",\n        label: \"Apple Pay\",\n        icon: AppleBrandIcon,\n    },\n];\n\nconst METHOD_TILE: &str = concat!(\n    \"relative flex cursor-pointer flex-col items-center gap-3 rounded-lg bg-card px-2 py-3 text-center shadow-[0_1px_2px_rgb(0_0_0/0.04)] hairline-ring ring-border transition-[box-shadow] duration-150 \",\n    \"has-data-checked:shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_16px_-8px_color-mix(in_oklab,var(--primary)_35%,transparent)] has-data-checked:ring-primary/45 \",\n    \"has-focus-visible:ring-[3px] has-focus-visible:ring-ring/25\",\n);\n\nfn method_of(method: &'static PaymentMethod, id: String) -> impl IntoView + use<> {\n    let item_id = format!(\"{id}-{}\", method.value);\n    let value = method.value;\n    let glyph = (method.icon)(\n        IconProps::builder()\n            .class(\"text-muted-foreground size-5\")\n            .build(),\n    );\n    let text = method.label;\n    view! {\n        <div class=METHOD_TILE>\n            <RadioGroupItem value=value id=item_id.clone() class=\"sr-only\" />\n            {glyph}\n            <Label\n                attr:r#for=item_id.clone()\n                class=\"cursor-pointer text-xs after:absolute after:inset-0\"\n            >\n                {text}\n            </Label>\n        </div>\n    }\n}\n\n/// Three centred tiles with an icon and a name for the payment method.\n#[component]\npub fn Radio12() -> impl IntoView {\n    let id = use_id();\n    let payment_methods = {\n        let id = id.clone();\n        move || {\n            let payment_methods = PAYMENT_METHODS\n                .iter()\n                .map(|entry| method_of(entry, id.clone()));\n            payment_methods.collect_view()\n        }\n    };\n    view! {\n        <RadioGroup default_value=\"card\" attr:aria-label=\"Payment method\" class=\"grid-cols-3 gap-2\">\n            {payment_methods}\n        </RadioGroup>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

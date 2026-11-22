@@ -1,0 +1,33 @@
+{
+  "name": "dropdown-10",
+  "type": "registry:component",
+  "title": "Account menu",
+  "description": "Shows who is signed in above the account actions.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/dropdown/dropdown_10.rs",
+      "type": "registry:component",
+      "target": "src/components/dropdown/dropdown_10.rs",
+      "sha256": "27bfcc8b0b03befac944650413bdd7719a2c39eaebab11fb06d19dcc404e0d38",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::CircleUserRoundIcon;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel,\n    DropdownMenuSeparator, DropdownMenuTrigger,\n};\n\n/// Shows who is signed in above the account actions.\n#[component]\npub fn Dropdown10() -> Element {\n    let class = cn(&[&button_variants(ButtonVariant::Outline, ButtonSize::Icon)]);\n    rsx! {\n        DropdownMenu {\n            DropdownMenuTrigger { class, aria_label: \"Open account menu\", CircleUserRoundIcon {\n            } }\n            DropdownMenuContent { class: \"max-w-64\",\n                DropdownMenuLabel { class: \"flex flex-col gap-0.5\",\n                    \"Signed in as\"\n                    span { class: \"text-foreground truncate font-normal\", \"keith.kennedy@example.com\" }\n                }\n                DropdownMenuSeparator {\n                }\n                DropdownMenuGroup {\n                    DropdownMenuItem { \"Profile\" }\n                    DropdownMenuItem { \"Settings\" }\n                    DropdownMenuItem { \"Billing\" }\n                }\n                DropdownMenuSeparator {\n                }\n                DropdownMenuItem { \"Log out\" }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dropdown"
+  ]
+}

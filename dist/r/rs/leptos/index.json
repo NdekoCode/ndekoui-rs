@@ -6701,6 +6701,287 @@
       ]
     },
     {
+      "name": "dropdown-01",
+      "type": "registry:component",
+      "title": "Basic menu",
+      "description": "A ghost icon button that opens four plain actions.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dropdown/dropdown_01.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_01.rs",
+          "sha256": "e4787e6fad304c30361e3d23fd6e7f08a246209d46bd39bb9626b32c40bdba06"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-02",
+      "type": "registry:component",
+      "title": "Menu as wide as its trigger",
+      "description": "The menu takes at least the width of the button that opens it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dropdown/dropdown_02.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_02.rs",
+          "sha256": "e8088250bef2a8bb8ea0cacc1bbbaf7124cf781a85e520a43ae1e5cbe9e8d764"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-03",
+      "type": "registry:component",
+      "title": "Menu with icons",
+      "description": "Each action leads with a muted icon.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dropdown/dropdown_03.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_03.rs",
+          "sha256": "b9a25fbfeb5293ebf4938e05e4c9ad8caf7e5e461401d9472bed86f6f4b1d1fa"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-04",
+      "type": "registry:component",
+      "title": "Grouped menu",
+      "description": "Actions in groups split by hairlines, delete last on its own.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dropdown/dropdown_04.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_04.rs",
+          "sha256": "622ec1cacd9aa28998c34c405641d715bb63ab53a0afe65e2932dfd35d59f64b"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-05",
+      "type": "registry:component",
+      "title": "Menu with group labels",
+      "description": "Each group of actions opens with a short label.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dropdown/dropdown_05.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_05.rs",
+          "sha256": "929ab7f7b2ca90b8b0b3fa419dac49c85a8ce0640aa4c7a05d6962edda241342"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-06",
+      "type": "registry:component",
+      "title": "Checkbox menu",
+      "description": "Options that toggle on and off while the menu stays open.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dropdown/dropdown_06.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_06.rs",
+          "sha256": "c35e2557589b4078d5a1422a3c136bdb3fb49e986ec3689210a3716f29b0fdb8"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-10",
+      "type": "registry:component",
+      "title": "Account menu",
+      "description": "Shows who is signed in above the account actions.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dropdown/dropdown_10.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_10.rs",
+          "sha256": "8e9e284f5cc10648423b4c184bedc26e2238f1456a9a9102638922ff1908783c"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-11",
+      "type": "registry:component",
+      "title": "Account menu with avatar",
+      "description": "A header with avatar, name and email over icon actions.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dropdown/dropdown_11.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_11.rs",
+          "sha256": "bfc9c3e6284c93381f77aa04dabad11a7d6ba619b646be2f9b4b1d9b08a9e088"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-12",
+      "type": "registry:component",
+      "title": "Avatar menu",
+      "description": "The avatar itself opens the account menu.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dropdown/dropdown_12.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_12.rs",
+          "sha256": "f9bf28d0017b347e6221af6f29b9a0d9a567b30bf871af2ab9c525c1aeca90ce"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
       "name": "input-01",
       "type": "registry:component",
       "title": "Simple input",
@@ -7391,6 +7672,306 @@
       "categories": [
         "components",
         "pagination"
+      ]
+    },
+    {
+      "name": "radio-01",
+      "type": "registry:component",
+      "title": "Basic radio group",
+      "description": "Three options stacked, one of them always picked.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/radio/radio_01.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_01.rs",
+          "sha256": "3d13f7197486d049c027606d5053edc5a54afe76d3ec5b5701253b76f853aeb1"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-02",
+      "type": "registry:component",
+      "title": "Coloured radio group",
+      "description": "A radio group whose picked option takes the info hue.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/radio/radio_02.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_02.rs",
+          "sha256": "11aa457bf963c4da0d90574b26c709cb80c1bc67f1615f4b16a57248d3d06a59"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-03",
+      "type": "registry:component",
+      "title": "Disabled radio group",
+      "description": "A radio group and its labels dimmed because they cannot be changed.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/radio/radio_03.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_03.rs",
+          "sha256": "20643cbd62f71bf29ba8783a40654fe8c3218999cf582c34b82ff451593ec807"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-04",
+      "type": "registry:component",
+      "title": "Radio group with descriptions",
+      "description": "Each option has a quiet sublabel and a line of help.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/radio/radio_04.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_04.rs",
+          "sha256": "fcf8dd2bcbab91123eedf2803c8271dd05df042878161ba4ef9f9f5f053912b3"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-08",
+      "type": "registry:component",
+      "title": "Radio cards",
+      "description": "Two plan cards where the picked one takes a primary hairline.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/radio/radio_08.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_08.rs",
+          "sha256": "eb8488d27f3d9d91cce508f1a28bef0c668f6205aa6ac22c9b36762dd2c2b8e5"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-11",
+      "type": "registry:component",
+      "title": "Radio tiles",
+      "description": "A two-column grid of tool tiles where one is picked.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/radio/radio_11.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_11.rs",
+          "sha256": "5ee43927b114ee57bc4b09f519cc3f89fef7007d5291589cd3a4887db489baad"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-12",
+      "type": "registry:component",
+      "title": "Payment method tiles",
+      "description": "Three centred tiles with an icon and a name for the payment method.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/radio/radio_12.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_12.rs",
+          "sha256": "0fe84a4dabc561417e1bda180314ff60299f5634090c805cc9db9028f8f18a44"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-13",
+      "type": "registry:component",
+      "title": "Option tiles",
+      "description": "A grid of CPU sizes where the largest one is not available.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/radio/radio_13.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_13.rs",
+          "sha256": "3f55d66e68b3790f919e3d1829702f0b4d848c5a939dbd61af739bb506205105"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-14",
+      "type": "registry:component",
+      "title": "Radio chips",
+      "description": "Small cards in a row for picking a server location.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/radio/radio_14.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_14.rs",
+          "sha256": "e85f2e99be40c9b047639b2b87dc42c1149089a5193d0f4bfbafb8b3ac3c225d"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-18",
+      "type": "registry:component",
+      "title": "Score scale",
+      "description": "A joined scale from 0 to 5 with its two ends named below.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/radio/radio_18.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_18.rs",
+          "sha256": "cc6da3afa174e80bd4d98c1375ec8abac9e8a513428c1692450cbde37a22d0c0"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
       ]
     },
     {

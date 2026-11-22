@@ -1,0 +1,32 @@
+{
+  "name": "radio-14",
+  "type": "registry:component",
+  "title": "Radio chips",
+  "description": "Small cards in a row for picking a server location.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/radio/radio_14.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_14.rs",
+      "sha256": "cb2982141522819e810c6c54cab0f45ded44740496d7bb54932478a75f764832",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\nstruct Location {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst LOCATIONS: [Location; 3] = [\n    Location {\n        value: \"usa\",\n        label: \"USA\",\n    },\n    Location {\n        value: \"uk\",\n        label: \"UK\",\n    },\n    Location {\n        value: \"france\",\n        label: \"France\",\n    },\n];\n\nconst LOCATION_CHIP: &str = concat!(\n    \"relative flex items-center gap-2 rounded-lg bg-card p-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)] hairline-ring ring-border transition-[box-shadow] duration-150 \",\n    \"has-data-checked:shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_16px_-8px_color-mix(in_oklab,var(--primary)_35%,transparent)] has-data-checked:ring-primary/45\",\n);\n\n/// Small cards in a row for picking a server location.\n#[component]\npub fn Radio14() -> Element {\n    let id = use_id();\n    let caption_id = format!(\"{id}-caption\");\n    rsx! {\n        div { class: \"flex flex-col gap-3\",\n            span {\n                id: \"{caption_id}\",\n                class: \"text-foreground text-[13px] leading-none font-medium\",\n                \"Server location\"\n            }\n            RadioGroup {\n                default_value: \"usa\",\n                aria_labelledby: \"{caption_id}\",\n                class: \"flex flex-wrap gap-2\",\n                {\n                    LOCATIONS\n                        .iter()\n                        .map(|location| {\n                            let item_id = format!(\"{id}-{}\", location.value);\n                            rsx! {\n                                div { key: \"{location.value}\", class: LOCATION_CHIP,\n                                    RadioGroupItem {\n                                        value: \"{location.value}\",\n                                        id: \"{item_id}\",\n                                        class: \"after:absolute after:inset-0\",\n                                    }\n                                    Label { r#for: \"{item_id}\", \"{location.label}\" }\n                                }\n                            }\n                        })\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

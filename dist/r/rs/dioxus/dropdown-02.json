@@ -1,0 +1,33 @@
+{
+  "name": "dropdown-02",
+  "type": "registry:component",
+  "title": "Menu as wide as its trigger",
+  "description": "The menu takes at least the width of the button that opens it.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/dropdown/dropdown_02.rs",
+      "type": "registry:component",
+      "target": "src/components/dropdown/dropdown_02.rs",
+      "sha256": "d1ab9adb6aebdedf4e815139ef9d11e84d8c41b61317e18953570929754b444c",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::ChevronDownIcon;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,\n};\n\n/// The menu takes at least the width of the button that opens it.\n#[component]\npub fn Dropdown02() -> Element {\n    let class = cn(&[&button_variants(\n        ButtonVariant::Outline,\n        ButtonSize::Default,\n    )]);\n    rsx! {\n        DropdownMenu {\n            DropdownMenuTrigger { class,\n                \"Export 1,284 contacts\"\n                ChevronDownIcon { class: \"-me-1 opacity-60\" }\n            }\n            DropdownMenuContent { class: \"min-w-(--anchor-width)\",\n                DropdownMenuItem { \"CSV file\" }\n                DropdownMenuItem { \"Excel workbook\" }\n                DropdownMenuItem { \"vCard file\" }\n                DropdownMenuItem { \"Plain text\" }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dropdown"
+  ]
+}

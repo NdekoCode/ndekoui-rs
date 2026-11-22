@@ -1,0 +1,33 @@
+{
+  "name": "dropdown-04",
+  "type": "registry:component",
+  "title": "Grouped menu",
+  "description": "Actions in groups split by hairlines, delete last on its own.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/dropdown/dropdown_04.rs",
+      "type": "registry:component",
+      "target": "src/components/dropdown/dropdown_04.rs",
+      "sha256": "622ec1cacd9aa28998c34c405641d715bb63ab53a0afe65e2932dfd35d59f64b",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::{\n    BoltIcon, ChevronDownIcon, CopyPlusIcon, FilesIcon, Layers2Icon, TrashIcon,\n};\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,\n    DropdownMenuItemVariant, DropdownMenuSeparator, DropdownMenuTrigger,\n};\n\n/// Actions in groups split by hairlines, delete last on its own.\n#[component]\npub fn Dropdown04() -> impl IntoView {\n    let class = cn(&[&button_variants(\n        ButtonVariant::Outline,\n        ButtonSize::Default,\n    )]);\n    view! {\n        <DropdownMenu>\n            <DropdownMenuTrigger class=class>\n                \"Frame options\"\n                <ChevronDownIcon class=\"-me-1 opacity-60\" />\n            </DropdownMenuTrigger>\n            <DropdownMenuContent>\n                <DropdownMenuGroup>\n                    <DropdownMenuItem>\n                        <CopyPlusIcon />\n                        \"Copy\"\n                    </DropdownMenuItem>\n                    <DropdownMenuItem>\n                        <BoltIcon />\n                        \"Edit\"\n                    </DropdownMenuItem>\n                </DropdownMenuGroup>\n                <DropdownMenuSeparator />\n                <DropdownMenuGroup>\n                    <DropdownMenuItem>\n                        <Layers2Icon />\n                        \"Group\"\n                    </DropdownMenuItem>\n                    <DropdownMenuItem>\n                        <FilesIcon />\n                        \"Clone\"\n                    </DropdownMenuItem>\n                </DropdownMenuGroup>\n                <DropdownMenuSeparator />\n                <DropdownMenuItem variant=DropdownMenuItemVariant::Destructive>\n                    <TrashIcon />\n                    \"Delete\"\n                </DropdownMenuItem>\n            </DropdownMenuContent>\n        </DropdownMenu>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dropdown"
+  ]
+}
