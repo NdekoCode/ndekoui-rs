@@ -35,7 +35,8 @@ pub use options::{
     FallbackAxisSide, Measures, POPUP_COLLISION_AVOIDANCE, PositionerOptions, SideAvoidance,
 };
 pub use output::{
-    AdaptiveSides, ArrowPosition, Position, PositionerVars, UNPLACED_POSITIONER_STYLE,
+    AdaptiveSides, ArrowPosition, Position, PositionerVars, UNPLACED_POSITIONER_OPACITY,
+    UNPLACED_POSITIONER_PLACE, UNPLACED_POSITIONER_STYLE,
 };
 pub use placement::{Align, PhysicalSide, Placement, Side};
 pub use run::{PositionRun, RunStep, place};

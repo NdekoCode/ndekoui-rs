@@ -7,9 +7,23 @@ use crate::js::{js_number, js_round};
 /// Base UI's `will-change: transform` starts from this pixel ratio.
 const WILL_CHANGE_RATIO: f64 = 1.5;
 
+/// Where Base UI draws the positioner before its first placement.
+macro_rules! unplaced_place {
+    () => {
+        "position: fixed; top: 0px; left: 0px; --available-width: 100vw; --available-height: 100vh;"
+    };
+}
+
 /// The positioner's inline style before its first placement: Base UI
 /// draws it fixed at the top left corner, see-through.
-pub const UNPLACED_POSITIONER_STYLE: &str = "position: fixed; top: 0px; left: 0px; --available-width: 100vw; --available-height: 100vh; opacity: 0;";
+pub const UNPLACED_POSITIONER_STYLE: &str = concat!(unplaced_place!(), " opacity: 0;");
+
+/// [`UNPLACED_POSITIONER_STYLE`] without its `opacity`, for a renderer that
+/// sets the opacity on its own.
+pub const UNPLACED_POSITIONER_PLACE: &str = unplaced_place!();
+
+/// The positioner's opacity before its first placement.
+pub const UNPLACED_POSITIONER_OPACITY: &str = "0";
 
 /// The variables Base UI's positioner sets on itself while it places the
 /// popup.
@@ -62,15 +76,23 @@ impl ArrowPosition {
     /// The arrow's inline style, as Base UI writes it.
     pub fn style(&self) -> String {
         let mut style = String::from("position: absolute;");
-        if let Some(y) = self.y {
-            let top = pixels(y);
+        if let Some(top) = self.top() {
             style.push_str(&format!(" top: {top};"));
         }
-        if let Some(x) = self.x {
-            let left = pixels(x);
+        if let Some(left) = self.left() {
             style.push_str(&format!(" left: {left};"));
         }
         style
+    }
+
+    /// The arrow's `top`, for a popup beside the anchor.
+    pub fn top(&self) -> Option<String> {
+        self.y.map(pixels)
+    }
+
+    /// The arrow's `left`, for a popup above or below the anchor.
+    pub fn left(&self) -> Option<String> {
+        self.x.map(pixels)
     }
 
     /// Whether the arrow sits off the popup's centre: Base UI's
