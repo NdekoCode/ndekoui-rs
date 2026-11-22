@@ -2556,6 +2556,70 @@
       ]
     },
     {
+      "name": "accordion-19",
+      "type": "registry:component",
+      "title": "Nested accordion",
+      "description": "Each question opens on follow-up questions that open on their own.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/collapsible.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/accordion/accordion_19.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_19.rs",
+          "sha256": "0496d2d3f3474ee8f3b9c80cca7281158e45347034c1bef9bce6d41de86ff1e6"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-20",
+      "type": "registry:component",
+      "title": "Nested accordion with icons",
+      "description": "Questions and follow-up questions, each with its own icon.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/collapsible.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/accordion/accordion_20.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_20.rs",
+          "sha256": "21fbb35aca4a25a22cb6afa6204167cf331d6c1594452c21bd30b85fbca426de"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
       "name": "alert-01",
       "type": "registry:component",
       "title": "Warning alert",
