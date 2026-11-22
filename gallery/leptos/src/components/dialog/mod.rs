@@ -4,3 +4,5 @@
 
 #[path = "../../../../../registry/leptos/components/dialog/dialog_01.rs"]
 pub mod dialog_01;
+#[path = "../../../../../registry/leptos/components/dialog/dialog_02.rs"]
+pub mod dialog_02;

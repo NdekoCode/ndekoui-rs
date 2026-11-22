@@ -142,6 +142,7 @@ use crate::components::checkbox::checkbox_15::Checkbox15;
 use crate::components::checkbox::checkbox_16::Checkbox16;
 use crate::components::checkbox::checkbox_17::Checkbox17;
 use crate::components::dialog::dialog_01::Dialog01;
+use crate::components::dialog::dialog_02::Dialog02;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -1330,6 +1331,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Confirmation dialog",
         width: PreviewWidth::Compact,
         demo: dialog_01,
+    },
+    ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
+        name: "dialog-02",
+        title: "Destructive confirmation",
+        width: PreviewWidth::Compact,
+        demo: dialog_02,
     },
     ComponentPage {
         category: "input",
@@ -2964,6 +2973,12 @@ fn checkbox_17() -> Element {
 fn dialog_01() -> Element {
     rsx! {
         Dialog01 {}
+    }
+}
+
+fn dialog_02() -> Element {
+    rsx! {
+        Dialog02 {}
     }
 }
 

@@ -952,3 +952,6 @@ crates = ["ndekoui-dioxus"]
 
 [dialog-01]
 crates = []
+
+[dialog-02]
+crates = ["ndekoui-dioxus"]
