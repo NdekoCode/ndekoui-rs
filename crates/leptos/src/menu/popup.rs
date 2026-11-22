@@ -365,14 +365,19 @@ pub fn MenuPopup(
         let _ = menu.popup.try_set(None);
     });
     let trap = use_focus_trap(trap_options(context));
+    // The popup always stands in `MenuPortal`, so its guards come with it,
+    // as Base UI draws them: waiting for the trap to find the portal drew
+    // them a frame after the first item took the focus, and a Tab pressed
+    // in that frame left the page.
+    let draws_guards = move || menu.transition.is_mounted();
     let before_guard = move || {
-        let draws = trap.draws_guards();
+        let draws = draws_guards();
         draws.then(|| {
             view! { <FocusGuard on_focus=trap.before_guard() node_ref=menu.content_guard/> }
         })
     };
     let after_guard = move || {
-        let draws = trap.draws_guards();
+        let draws = draws_guards();
         draws.then(|| view! { <FocusGuard on_focus=trap.after_guard()/> })
     };
     view! {

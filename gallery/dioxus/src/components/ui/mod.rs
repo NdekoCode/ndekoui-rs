@@ -57,6 +57,8 @@ pub mod copy_button;
 pub mod dialog;
 #[path = "../../../../../registry/dioxus/ui/drawn_check.rs"]
 pub mod drawn_check;
+#[path = "../../../../../registry/dioxus/ui/dropdown_menu.rs"]
+pub mod dropdown_menu;
 #[path = "../../../../../registry/dioxus/ui/field.rs"]
 pub mod field;
 #[path = "../../../../../registry/dioxus/ui/hover_card.rs"]

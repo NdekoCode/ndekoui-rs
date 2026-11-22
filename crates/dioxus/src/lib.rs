@@ -24,7 +24,10 @@ pub mod hover_intent;
 pub mod icons;
 mod id;
 pub mod input;
+pub mod internal_backdrop;
 mod labelable;
+pub mod list_navigation;
+pub mod menu;
 pub mod motion;
 pub mod object_url;
 pub mod portal;
@@ -43,6 +46,7 @@ pub mod toggle;
 pub mod toggle_group;
 pub mod tooltip;
 pub mod tree;
+pub mod typeahead;
 pub mod visibility;
 
 pub use id::use_id;

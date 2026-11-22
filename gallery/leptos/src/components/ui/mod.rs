@@ -57,6 +57,8 @@ pub mod copy_button;
 pub mod dialog;
 #[path = "../../../../../registry/leptos/ui/drawn_check.rs"]
 pub mod drawn_check;
+#[path = "../../../../../registry/leptos/ui/dropdown_menu.rs"]
+pub mod dropdown_menu;
 #[path = "../../../../../registry/leptos/ui/field.rs"]
 pub mod field;
 #[path = "../../../../../registry/leptos/ui/hover_card.rs"]
