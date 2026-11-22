@@ -1061,3 +1061,6 @@ crates = ["ndekoui-leptos"]
 
 [drawn-check]
 crates = ["ndekoui-leptos"]
+
+[radio-group]
+crates = ["ndekoui-leptos"]
