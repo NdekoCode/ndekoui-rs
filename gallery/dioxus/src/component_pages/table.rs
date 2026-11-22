@@ -72,10 +72,17 @@ use crate::components::badge::badge_07::Badge07;
 use crate::components::badge::badge_08::Badge08;
 use crate::components::badge::badge_09::Badge09;
 use crate::components::badge::badge_10::Badge10;
+use crate::components::badge::badge_12::Badge12;
+use crate::components::badge::badge_13::Badge13;
 use crate::components::banner::banner_01::Banner01;
 use crate::components::banner::banner_02::Banner02;
 use crate::components::banner::banner_03::Banner03;
 use crate::components::banner::banner_04::Banner04;
+use crate::components::banner::banner_05::Banner05;
+use crate::components::banner::banner_06::Banner06;
+use crate::components::banner::banner_07::Banner07;
+use crate::components::banner::banner_08::Banner08;
+use crate::components::banner::banner_09::Banner09;
 use crate::components::banner::banner_11::Banner11;
 use crate::components::breadcrumb::breadcrumb_03::Breadcrumb03;
 use crate::components::breadcrumb::breadcrumb_04::Breadcrumb04;
@@ -104,6 +111,7 @@ use crate::components::button::button_20::Button20;
 use crate::components::button::button_21::Button21;
 use crate::components::button::button_22::Button22;
 use crate::components::button::button_23::Button23;
+use crate::components::button::button_25::Button25;
 use crate::components::button::button_27::Button27;
 use crate::components::button::button_28::Button28;
 use crate::components::button::button_31::Button31;
@@ -786,6 +794,22 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: badge_10,
     },
     ComponentPage {
+        category: "badge",
+        category_name: "Badge",
+        name: "badge-12",
+        title: "Removable badge",
+        width: PreviewWidth::Compact,
+        demo: badge_12,
+    },
+    ComponentPage {
+        category: "badge",
+        category_name: "Badge",
+        name: "badge-13",
+        title: "Removable tag",
+        width: PreviewWidth::Compact,
+        demo: badge_13,
+    },
+    ComponentPage {
         category: "banner",
         category_name: "Banner",
         name: "banner-01",
@@ -816,6 +840,46 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Feature banner",
         width: PreviewWidth::Full,
         demo: banner_04,
+    },
+    ComponentPage {
+        category: "banner",
+        category_name: "Banner",
+        name: "banner-05",
+        title: "Dismissible feature banner",
+        width: PreviewWidth::Full,
+        demo: banner_05,
+    },
+    ComponentPage {
+        category: "banner",
+        category_name: "Banner",
+        name: "banner-06",
+        title: "Banner with actions",
+        width: PreviewWidth::Full,
+        demo: banner_06,
+    },
+    ComponentPage {
+        category: "banner",
+        category_name: "Banner",
+        name: "banner-07",
+        title: "Banner with action and link",
+        width: PreviewWidth::Full,
+        demo: banner_07,
+    },
+    ComponentPage {
+        category: "banner",
+        category_name: "Banner",
+        name: "banner-08",
+        title: "Centred banner with action",
+        width: PreviewWidth::Full,
+        demo: banner_08,
+    },
+    ComponentPage {
+        category: "banner",
+        category_name: "Banner",
+        name: "banner-09",
+        title: "Feature launch banner",
+        width: PreviewWidth::Full,
+        demo: banner_09,
     },
     ComponentPage {
         category: "banner",
@@ -1040,6 +1104,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Menu button",
         width: PreviewWidth::Compact,
         demo: button_23,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-25",
+        title: "Notifications button",
+        width: PreviewWidth::Compact,
+        demo: button_25,
     },
     ComponentPage {
         category: "button",
@@ -2673,6 +2745,18 @@ fn badge_10() -> Element {
     }
 }
 
+fn badge_12() -> Element {
+    rsx! {
+        Badge12 {}
+    }
+}
+
+fn badge_13() -> Element {
+    rsx! {
+        Badge13 {}
+    }
+}
+
 fn banner_01() -> Element {
     rsx! {
         Banner01 {}
@@ -2694,6 +2778,36 @@ fn banner_03() -> Element {
 fn banner_04() -> Element {
     rsx! {
         Banner04 {}
+    }
+}
+
+fn banner_05() -> Element {
+    rsx! {
+        Banner05 {}
+    }
+}
+
+fn banner_06() -> Element {
+    rsx! {
+        Banner06 {}
+    }
+}
+
+fn banner_07() -> Element {
+    rsx! {
+        Banner07 {}
+    }
+}
+
+fn banner_08() -> Element {
+    rsx! {
+        Banner08 {}
+    }
+}
+
+fn banner_09() -> Element {
+    rsx! {
+        Banner09 {}
     }
 }
 
@@ -2862,6 +2976,12 @@ fn button_22() -> Element {
 fn button_23() -> Element {
     rsx! {
         Button23 {}
+    }
+}
+
+fn button_25() -> Element {
+    rsx! {
+        Button25 {}
     }
 }
 

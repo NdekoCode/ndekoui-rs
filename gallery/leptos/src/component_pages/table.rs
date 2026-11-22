@@ -72,10 +72,17 @@ use crate::components::badge::badge_07::Badge07;
 use crate::components::badge::badge_08::Badge08;
 use crate::components::badge::badge_09::Badge09;
 use crate::components::badge::badge_10::Badge10;
+use crate::components::badge::badge_12::Badge12;
+use crate::components::badge::badge_13::Badge13;
 use crate::components::banner::banner_01::Banner01;
 use crate::components::banner::banner_02::Banner02;
 use crate::components::banner::banner_03::Banner03;
 use crate::components::banner::banner_04::Banner04;
+use crate::components::banner::banner_05::Banner05;
+use crate::components::banner::banner_06::Banner06;
+use crate::components::banner::banner_07::Banner07;
+use crate::components::banner::banner_08::Banner08;
+use crate::components::banner::banner_09::Banner09;
 use crate::components::banner::banner_11::Banner11;
 use crate::components::breadcrumb::breadcrumb_03::Breadcrumb03;
 use crate::components::breadcrumb::breadcrumb_04::Breadcrumb04;
@@ -104,6 +111,7 @@ use crate::components::button::button_20::Button20;
 use crate::components::button::button_21::Button21;
 use crate::components::button::button_22::Button22;
 use crate::components::button::button_23::Button23;
+use crate::components::button::button_25::Button25;
 use crate::components::button::button_27::Button27;
 use crate::components::button::button_28::Button28;
 use crate::components::button::button_31::Button31;
@@ -786,6 +794,22 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: badge_10,
     },
     ComponentPage {
+        category: "badge",
+        category_name: "Badge",
+        name: "badge-12",
+        title: "Removable badge",
+        width: PreviewWidth::Compact,
+        demo: badge_12,
+    },
+    ComponentPage {
+        category: "badge",
+        category_name: "Badge",
+        name: "badge-13",
+        title: "Removable tag",
+        width: PreviewWidth::Compact,
+        demo: badge_13,
+    },
+    ComponentPage {
         category: "banner",
         category_name: "Banner",
         name: "banner-01",
@@ -816,6 +840,46 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Feature banner",
         width: PreviewWidth::Full,
         demo: banner_04,
+    },
+    ComponentPage {
+        category: "banner",
+        category_name: "Banner",
+        name: "banner-05",
+        title: "Dismissible feature banner",
+        width: PreviewWidth::Full,
+        demo: banner_05,
+    },
+    ComponentPage {
+        category: "banner",
+        category_name: "Banner",
+        name: "banner-06",
+        title: "Banner with actions",
+        width: PreviewWidth::Full,
+        demo: banner_06,
+    },
+    ComponentPage {
+        category: "banner",
+        category_name: "Banner",
+        name: "banner-07",
+        title: "Banner with action and link",
+        width: PreviewWidth::Full,
+        demo: banner_07,
+    },
+    ComponentPage {
+        category: "banner",
+        category_name: "Banner",
+        name: "banner-08",
+        title: "Centred banner with action",
+        width: PreviewWidth::Full,
+        demo: banner_08,
+    },
+    ComponentPage {
+        category: "banner",
+        category_name: "Banner",
+        name: "banner-09",
+        title: "Feature launch banner",
+        width: PreviewWidth::Full,
+        demo: banner_09,
     },
     ComponentPage {
         category: "banner",
@@ -1040,6 +1104,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Menu button",
         width: PreviewWidth::Compact,
         demo: button_23,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-25",
+        title: "Notifications button",
+        width: PreviewWidth::Compact,
+        demo: button_25,
     },
     ComponentPage {
         category: "button",
@@ -2543,6 +2615,14 @@ fn badge_10() -> AnyView {
     view! { <Badge10 /> }.into_any()
 }
 
+fn badge_12() -> AnyView {
+    view! { <Badge12 /> }.into_any()
+}
+
+fn badge_13() -> AnyView {
+    view! { <Badge13 /> }.into_any()
+}
+
 fn banner_01() -> AnyView {
     view! { <Banner01 /> }.into_any()
 }
@@ -2557,6 +2637,26 @@ fn banner_03() -> AnyView {
 
 fn banner_04() -> AnyView {
     view! { <Banner04 /> }.into_any()
+}
+
+fn banner_05() -> AnyView {
+    view! { <Banner05 /> }.into_any()
+}
+
+fn banner_06() -> AnyView {
+    view! { <Banner06 /> }.into_any()
+}
+
+fn banner_07() -> AnyView {
+    view! { <Banner07 /> }.into_any()
+}
+
+fn banner_08() -> AnyView {
+    view! { <Banner08 /> }.into_any()
+}
+
+fn banner_09() -> AnyView {
+    view! { <Banner09 /> }.into_any()
 }
 
 fn banner_11() -> AnyView {
@@ -2669,6 +2769,10 @@ fn button_22() -> AnyView {
 
 fn button_23() -> AnyView {
     view! { <Button23 /> }.into_any()
+}
+
+fn button_25() -> AnyView {
+    view! { <Button25 /> }.into_any()
 }
 
 fn button_27() -> AnyView {

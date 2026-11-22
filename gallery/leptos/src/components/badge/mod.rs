@@ -22,3 +22,7 @@ pub mod badge_08;
 pub mod badge_09;
 #[path = "../../../../../registry/leptos/components/badge/badge_10.rs"]
 pub mod badge_10;
+#[path = "../../../../../registry/leptos/components/badge/badge_12.rs"]
+pub mod badge_12;
+#[path = "../../../../../registry/leptos/components/badge/badge_13.rs"]
+pub mod badge_13;

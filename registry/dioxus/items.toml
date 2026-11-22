@@ -994,3 +994,27 @@ crates = ["ndekoui-dioxus"]
 
 [accordion-20]
 crates = ["ndekoui-dioxus"]
+
+[badge-12]
+crates = ["ndekoui-dioxus"]
+
+[badge-13]
+crates = ["ndekoui-dioxus"]
+
+[banner-05]
+crates = ["ndekoui-dioxus"]
+
+[banner-06]
+crates = ["ndekoui-dioxus"]
+
+[banner-07]
+crates = ["ndekoui-dioxus"]
+
+[banner-08]
+crates = ["ndekoui-dioxus"]
+
+[banner-09]
+crates = ["ndekoui-dioxus"]
+
+[button-25]
+crates = ["ndekoui-dioxus"]
