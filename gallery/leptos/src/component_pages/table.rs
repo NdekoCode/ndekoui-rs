@@ -7,6 +7,15 @@
 use leptos::prelude::*;
 
 use super::ComponentPage;
+use crate::components::accordion::accordion_01::Accordion01;
+use crate::components::accordion::accordion_03::Accordion03;
+use crate::components::accordion::accordion_05::Accordion05;
+use crate::components::accordion::accordion_07::Accordion07;
+use crate::components::accordion::accordion_09::Accordion09;
+use crate::components::accordion::accordion_11::Accordion11;
+use crate::components::accordion::accordion_13::Accordion13;
+use crate::components::accordion::accordion_15::Accordion15;
+use crate::components::accordion::accordion_17::Accordion17;
 use crate::components::alert::alert_01::Alert01;
 use crate::components::alert::alert_02::Alert02;
 use crate::components::alert::alert_03::Alert03;
@@ -201,6 +210,78 @@ use crate::kit::PreviewWidth;
 /// line of its own.
 #[rustfmt::skip]
 pub const COMPONENT_PAGES: &[ComponentPage] = &[
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-01",
+        title: "Accordion with chevron",
+        width: PreviewWidth::Wide,
+        demo: accordion_01,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-03",
+        title: "Accordion with leading chevron",
+        width: PreviewWidth::Wide,
+        demo: accordion_03,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-05",
+        title: "Accordion with icons",
+        width: PreviewWidth::Wide,
+        demo: accordion_05,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-07",
+        title: "Accordion with descriptions",
+        width: PreviewWidth::Wide,
+        demo: accordion_07,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-09",
+        title: "Accordion with icon tiles",
+        width: PreviewWidth::Wide,
+        demo: accordion_09,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-11",
+        title: "Accordion of cards",
+        width: PreviewWidth::Wide,
+        demo: accordion_11,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-13",
+        title: "Accordion of cards with leading chevron",
+        width: PreviewWidth::Wide,
+        demo: accordion_13,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-15",
+        title: "Accordion in one card",
+        width: PreviewWidth::Wide,
+        demo: accordion_15,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-17",
+        title: "Accordion in one card with leading chevron",
+        width: PreviewWidth::Wide,
+        demo: accordion_17,
+    },
     ComponentPage {
         category: "alert",
         category_name: "Alert",
@@ -1706,6 +1787,42 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: textarea_19,
     },
 ];
+
+fn accordion_01() -> AnyView {
+    view! { <Accordion01 /> }.into_any()
+}
+
+fn accordion_03() -> AnyView {
+    view! { <Accordion03 /> }.into_any()
+}
+
+fn accordion_05() -> AnyView {
+    view! { <Accordion05 /> }.into_any()
+}
+
+fn accordion_07() -> AnyView {
+    view! { <Accordion07 /> }.into_any()
+}
+
+fn accordion_09() -> AnyView {
+    view! { <Accordion09 /> }.into_any()
+}
+
+fn accordion_11() -> AnyView {
+    view! { <Accordion11 /> }.into_any()
+}
+
+fn accordion_13() -> AnyView {
+    view! { <Accordion13 /> }.into_any()
+}
+
+fn accordion_15() -> AnyView {
+    view! { <Accordion15 /> }.into_any()
+}
+
+fn accordion_17() -> AnyView {
+    view! { <Accordion17 /> }.into_any()
+}
 
 fn alert_01() -> AnyView {
     view! { <Alert01 /> }.into_any()

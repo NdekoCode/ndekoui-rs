@@ -1,0 +1,22 @@
+//! The components of the `accordion` category, read from the registry itself,
+//! so the gallery shows the very code that `cargo ndekoui add` copies into a
+//! project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/leptos/components/accordion/accordion_01.rs"]
+pub mod accordion_01;
+#[path = "../../../../../registry/leptos/components/accordion/accordion_03.rs"]
+pub mod accordion_03;
+#[path = "../../../../../registry/leptos/components/accordion/accordion_05.rs"]
+pub mod accordion_05;
+#[path = "../../../../../registry/leptos/components/accordion/accordion_07.rs"]
+pub mod accordion_07;
+#[path = "../../../../../registry/leptos/components/accordion/accordion_09.rs"]
+pub mod accordion_09;
+#[path = "../../../../../registry/leptos/components/accordion/accordion_11.rs"]
+pub mod accordion_11;
+#[path = "../../../../../registry/leptos/components/accordion/accordion_13.rs"]
+pub mod accordion_13;
+#[path = "../../../../../registry/leptos/components/accordion/accordion_15.rs"]
+pub mod accordion_15;
+#[path = "../../../../../registry/leptos/components/accordion/accordion_17.rs"]
+pub mod accordion_17;

@@ -781,3 +781,30 @@ crates = ["ndekoui-dioxus"]
 
 [switch]
 crates = ["ndekoui-dioxus"]
+
+[accordion-01]
+crates = []
+
+[accordion-03]
+crates = []
+
+[accordion-05]
+crates = ["ndekoui-dioxus"]
+
+[accordion-07]
+crates = []
+
+[accordion-09]
+crates = ["ndekoui-dioxus"]
+
+[accordion-11]
+crates = []
+
+[accordion-13]
+crates = []
+
+[accordion-15]
+crates = []
+
+[accordion-17]
+crates = []
