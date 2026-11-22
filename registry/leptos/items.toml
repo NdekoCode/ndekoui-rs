@@ -794,3 +794,6 @@ crates = []
 
 [accordion-09]
 crates = ["ndekoui-leptos"]
+
+[accordion-11]
+crates = []

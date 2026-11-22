@@ -12,6 +12,7 @@ use crate::components::accordion::accordion_03::Accordion03;
 use crate::components::accordion::accordion_05::Accordion05;
 use crate::components::accordion::accordion_07::Accordion07;
 use crate::components::accordion::accordion_09::Accordion09;
+use crate::components::accordion::accordion_11::Accordion11;
 use crate::components::alert::alert_01::Alert01;
 use crate::components::alert::alert_02::Alert02;
 use crate::components::alert::alert_03::Alert03;
@@ -245,6 +246,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Accordion with icon tiles",
         width: PreviewWidth::Wide,
         demo: accordion_09,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-11",
+        title: "Accordion of cards",
+        width: PreviewWidth::Wide,
+        demo: accordion_11,
     },
     ComponentPage {
         category: "alert",
@@ -1770,6 +1779,10 @@ fn accordion_07() -> AnyView {
 
 fn accordion_09() -> AnyView {
     view! { <Accordion09 /> }.into_any()
+}
+
+fn accordion_11() -> AnyView {
+    view! { <Accordion11 /> }.into_any()
 }
 
 fn alert_01() -> AnyView {
