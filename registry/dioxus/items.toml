@@ -1033,3 +1033,6 @@ crates = ["ndekoui-dioxus"]
 
 [button-63]
 crates = ["ndekoui-dioxus"]
+
+[input-23]
+crates = ["ndekoui-dioxus"]
