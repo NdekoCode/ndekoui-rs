@@ -12,6 +12,7 @@ pub mod button;
 pub mod checkbox;
 pub mod core;
 pub mod dialog;
+pub mod dropdown;
 pub mod hooks;
 pub mod input;
 pub mod lib;
