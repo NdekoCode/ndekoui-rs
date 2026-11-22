@@ -1,0 +1,32 @@
+{
+  "name": "select-48",
+  "type": "registry:component",
+  "title": "Native multiple select",
+  "description": "A browser list where several options can be picked.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/select/select_48.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_48.rs",
+      "sha256": "6d449c9738bc301918c516247481d7650aa0ffd820d7096644c89dbb39ead753",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n/// A browser list where several options can be picked.\n#[component]\npub fn Select48() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Frameworks\" }\n            SelectNative { id: \"{id}\", multiple: true,\n                option { value: \"react\", selected: true, \"React\" }\n                option { value: \"nextjs\", \"Next.js\" }\n                option { value: \"astro\", selected: true, \"Astro\" }\n                option { value: \"gatsby\", \"Gatsby\" }\n                option { value: \"vue\", \"Vue\" }\n                option { value: \"angular\", \"Angular\" }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

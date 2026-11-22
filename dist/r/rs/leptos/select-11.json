@@ -1,0 +1,32 @@
+{
+  "name": "select-11",
+  "type": "registry:component",
+  "title": "Native select with groups",
+  "description": "Options gathered under frontend and backend headings.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/select-native.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/select/select_11.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_11.rs",
+      "sha256": "b3c0adc095a7e2c9e539ecec82acc6b2f3e42a7918393f4646c42adb918b6b4b",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n/// Options gathered under frontend and backend headings.\n#[component]\npub fn Select11() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Technology\"</Label>\n            <SelectNative attr:id=id.clone()>\n                <optgroup label=\"Frontend\">\n                    <option value=\"react\">\"React\"</option>\n                    <option value=\"vue\">\"Vue\"</option>\n                    <option value=\"angular\">\"Angular\"</option>\n                </optgroup>\n                <optgroup label=\"Backend\">\n                    <option value=\"nodejs\">\"Node.js\"</option>\n                    <option value=\"python\">\"Python\"</option>\n                    <option value=\"java\">\"Java\"</option>\n                </optgroup>\n            </SelectNative>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

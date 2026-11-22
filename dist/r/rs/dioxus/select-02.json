@@ -1,0 +1,32 @@
+{
+  "name": "select-02",
+  "type": "registry:component",
+  "title": "Native select with placeholder",
+  "description": "A disabled first option asks for a choice until one is made.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/select/select_02.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_02.rs",
+      "sha256": "cd06d495bfd03c5f218a1db34228a9e2124a23b09c79d0c440e21b25d54d2037",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n/// A disabled first option asks for a choice until one is made.\n#[component]\npub fn Select02() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Team size\" }\n            SelectNative { id: \"{id}\",\n                option { value: \"\", disabled: true, selected: true, \"Pick a team size\" }\n                option { value: \"small\", \"1 to 5 people\" }\n                option { value: \"medium\", \"6 to 10 people\" }\n                option { value: \"large\", \"More than 10 people\" }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

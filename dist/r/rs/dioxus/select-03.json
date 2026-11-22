@@ -1,0 +1,33 @@
+{
+  "name": "select-03",
+  "type": "registry:component",
+  "title": "Native select with icon",
+  "description": "A clock icon sits at the start of the field.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/select/select_03.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_03.rs",
+      "sha256": "ac113edbd1d14b35290bb39f0dbd7a4ac003ee91e639c48640162db09161dd77",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ClockIcon;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n/// A clock icon sits at the start of the field.\n#[component]\npub fn Select03() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Shift\" }\n            div { class: \"group relative\",\n                SelectNative { id: \"{id}\", class: \"ps-8\",\n                    option { value: \"morning\", \"6:00 AM to 2:00 PM\" }\n                    option { value: \"afternoon\", \"2:00 PM to 10:00 PM\" }\n                    option { value: \"night\", \"10:00 PM to 6:00 AM\" }\n                }\n                span { class: \"text-muted-foreground pointer-events-none absolute inset-y-0 start-0 flex items-center ps-2.5 group-has-disabled:opacity-50\",\n                    ClockIcon { class: \"size-4\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

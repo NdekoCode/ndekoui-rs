@@ -6047,6 +6047,397 @@
       ]
     },
     {
+      "name": "select-01",
+      "type": "registry:component",
+      "title": "Native select",
+      "description": "A browser select on the field recipe, with a label.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_01.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_01.rs",
+          "sha256": "07ccbe78a6833ffd5215244ac26d9d3117a739188a90703229941d4e52a767d5"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-02",
+      "type": "registry:component",
+      "title": "Native select with placeholder",
+      "description": "A disabled first option asks for a choice until one is made.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_02.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_02.rs",
+          "sha256": "0eb0f39f565a76e8e271f8c9c45b63f59dd087a420579b3d7baeca4314e4313b"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-03",
+      "type": "registry:component",
+      "title": "Native select with icon",
+      "description": "A clock icon sits at the start of the field.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_03.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_03.rs",
+          "sha256": "431eee4a80af5df25eb86069cf474b6936cf875ee19bf6f077094ea849235ede"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-04",
+      "type": "registry:component",
+      "title": "Native select with hint",
+      "description": "A line of help under the field, linked to it for screen readers.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_04.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_04.rs",
+          "sha256": "b1dfdf87ad39c864a9dd81565487f26d27905856c1e9c7801fde2d9629aec297"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-05",
+      "type": "registry:component",
+      "title": "Native select with brand outline",
+      "description": "The hairline and the focus halo take the brand colour.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_05.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_05.rs",
+          "sha256": "0a28d3f2d19849f60aabc217a6c1b4f60f1ae78c947d84817a40bd63f495d137"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-06",
+      "type": "registry:component",
+      "title": "Native select with error",
+      "description": "An invalid field with the message that says how to fix it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_06.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_06.rs",
+          "sha256": "f9bfbc64459e4caf7e0dbe3502fe63afa84129c5d19310fd7d92856634edde07"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-07",
+      "type": "registry:component",
+      "title": "Filled native select",
+      "description": "A grey fill without a hairline, for dense forms.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_07.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_07.rs",
+          "sha256": "853dd1452519c9d15cf41f94816eea56b15d8ea68262c1d167955db1095c0a2a"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-08",
+      "type": "registry:component",
+      "title": "Disabled native select",
+      "description": "A field and its label dimmed while the choice is locked.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_08.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_08.rs",
+          "sha256": "20660389c6ece8e3ad8b78019e4edd65d58a35b1cc7f4109d628f33cd9520f11"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-09",
+      "type": "registry:component",
+      "title": "Required native select",
+      "description": "An asterisk after the label marks a field the form needs.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_09.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_09.rs",
+          "sha256": "c91e714989ddacebb3bc1bd619b624ee49a5c68f6150bd607a7603bc5b48b7fd"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-10",
+      "type": "registry:component",
+      "title": "Auto-width native select",
+      "description": "The field is as wide as its longest option.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_10.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_10.rs",
+          "sha256": "22550b6ef236db07cfc0d8d23805338c7643ff6fe6dbb3616f9666cbb2f9c2df"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-11",
+      "type": "registry:component",
+      "title": "Native select with groups",
+      "description": "Options gathered under frontend and backend headings.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_11.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_11.rs",
+          "sha256": "b3c0adc095a7e2c9e539ecec82acc6b2f3e42a7918393f4646c42adb918b6b4b"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-13",
+      "type": "registry:component",
+      "title": "Native select with floating label",
+      "description": "The label sits on the top edge of the field.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_13.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_13.rs",
+          "sha256": "862a42ba6a33632f19efe11f062505e91a1483a5d03a366066b565c203a46857"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-48",
+      "type": "registry:component",
+      "title": "Native multiple select",
+      "description": "A browser list where several options can be picked.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_48.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_48.rs",
+          "sha256": "98ac61a5e1d1ec66ebcf254045ad60ca4622d83beb43150f0ff1f15652f04b84"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
       "name": "stepper-01",
       "type": "registry:component",
       "title": "Numbered stepper",

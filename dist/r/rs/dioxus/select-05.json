@@ -1,0 +1,32 @@
+{
+  "name": "select-05",
+  "type": "registry:component",
+  "title": "Native select with brand outline",
+  "description": "The hairline and the focus halo take the brand colour.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/select/select_05.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_05.rs",
+      "sha256": "9906e0dce9d871152faef54e35cf52e56d6430ff99b84619a48ab630b7ee1b93",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n/// The hairline and the focus halo take the brand colour.\n#[component]\npub fn Select05() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Framework\" }\n            SelectNative {\n                id: \"{id}\",\n                class: \"ring-primary/40 focus-visible:border-primary/60 focus-visible:ring-primary/25 dark:ring-primary/45 dark:focus-visible:border-primary/60\",\n                option { value: \"react\", \"React\" }\n                option { value: \"nextjs\", \"Next.js\" }\n                option { value: \"astro\", \"Astro\" }\n                option { value: \"gatsby\", \"Gatsby\" }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

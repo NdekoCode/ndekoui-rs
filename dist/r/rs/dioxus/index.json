@@ -6059,6 +6059,397 @@
       ]
     },
     {
+      "name": "select-01",
+      "type": "registry:component",
+      "title": "Native select",
+      "description": "A browser select on the field recipe, with a label.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_01.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_01.rs",
+          "sha256": "82d7ad60493d1b1a08e889765415f245913a2007e1daec60819792c7e4b0b39f"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-02",
+      "type": "registry:component",
+      "title": "Native select with placeholder",
+      "description": "A disabled first option asks for a choice until one is made.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_02.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_02.rs",
+          "sha256": "cd06d495bfd03c5f218a1db34228a9e2124a23b09c79d0c440e21b25d54d2037"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-03",
+      "type": "registry:component",
+      "title": "Native select with icon",
+      "description": "A clock icon sits at the start of the field.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_03.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_03.rs",
+          "sha256": "ac113edbd1d14b35290bb39f0dbd7a4ac003ee91e639c48640162db09161dd77"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-04",
+      "type": "registry:component",
+      "title": "Native select with hint",
+      "description": "A line of help under the field, linked to it for screen readers.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_04.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_04.rs",
+          "sha256": "def180570cf06b349d0723879be8dda8667891ccfa9d3920fddf3de5cfb7ec45"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-05",
+      "type": "registry:component",
+      "title": "Native select with brand outline",
+      "description": "The hairline and the focus halo take the brand colour.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_05.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_05.rs",
+          "sha256": "9906e0dce9d871152faef54e35cf52e56d6430ff99b84619a48ab630b7ee1b93"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-06",
+      "type": "registry:component",
+      "title": "Native select with error",
+      "description": "An invalid field with the message that says how to fix it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_06.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_06.rs",
+          "sha256": "cdef81368d23b0c1ba55e8ef764aba4633384b84d526ab90383298862d5c46d5"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-07",
+      "type": "registry:component",
+      "title": "Filled native select",
+      "description": "A grey fill without a hairline, for dense forms.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_07.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_07.rs",
+          "sha256": "f0b70f4ee90d33ee0944cafbe27c85fc63e8ad33b420768947ef96ce48959a2d"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-08",
+      "type": "registry:component",
+      "title": "Disabled native select",
+      "description": "A field and its label dimmed while the choice is locked.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_08.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_08.rs",
+          "sha256": "736f3dd6d51163a3cb3ded13b4496608e38713d047f58d9c95c606882fe44d68"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-09",
+      "type": "registry:component",
+      "title": "Required native select",
+      "description": "An asterisk after the label marks a field the form needs.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_09.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_09.rs",
+          "sha256": "f042550d2cd34f070d3550c7e1ca95234cf09064b5ce90b88a2ebb4b9270150b"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-10",
+      "type": "registry:component",
+      "title": "Auto-width native select",
+      "description": "The field is as wide as its longest option.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_10.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_10.rs",
+          "sha256": "a4bb7fa982da4309b28b2b8d477051b4736bf58b222851c5b1c2d94bfca5c996"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-11",
+      "type": "registry:component",
+      "title": "Native select with groups",
+      "description": "Options gathered under frontend and backend headings.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_11.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_11.rs",
+          "sha256": "9437776a7b027cf98033d9ebfb445556094bb84fdead71cef33d7f25d1b6a602"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-13",
+      "type": "registry:component",
+      "title": "Native select with floating label",
+      "description": "The label sits on the top edge of the field.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_13.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_13.rs",
+          "sha256": "fab97d192305f17ab1d4865e2c628532103c2f247c721f8f1c21b69e4d439a9b"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-48",
+      "type": "registry:component",
+      "title": "Native multiple select",
+      "description": "A browser list where several options can be picked.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_48.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_48.rs",
+          "sha256": "6d449c9738bc301918c516247481d7650aa0ffd820d7096644c89dbb39ead753"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
       "name": "stepper-01",
       "type": "registry:component",
       "title": "Numbered stepper",

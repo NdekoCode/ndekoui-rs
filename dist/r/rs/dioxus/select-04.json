@@ -1,0 +1,32 @@
+{
+  "name": "select-04",
+  "type": "registry:component",
+  "title": "Native select with hint",
+  "description": "A line of help under the field, linked to it for screen readers.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/select/select_04.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_04.rs",
+      "sha256": "def180570cf06b349d0723879be8dda8667891ccfa9d3920fddf3de5cfb7ec45",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n/// A line of help under the field, linked to it for screen readers.\n#[component]\npub fn Select04() -> Element {\n    let id = use_id();\n    let hint_id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Framework\" }\n            SelectNative { id: \"{id}\", aria_describedby: \"{hint_id}\",\n                option { value: \"react\", \"React\" }\n                option { value: \"nextjs\", \"Next.js\" }\n                option { value: \"astro\", \"Astro\" }\n                option { value: \"gatsby\", \"Gatsby\" }\n            }\n            p { id: \"{hint_id}\", class: \"text-muted-foreground text-xs\",\n                \"We set up the starter project with this framework.\"\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

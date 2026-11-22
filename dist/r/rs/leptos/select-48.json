@@ -1,0 +1,32 @@
+{
+  "name": "select-48",
+  "type": "registry:component",
+  "title": "Native multiple select",
+  "description": "A browser list where several options can be picked.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/select-native.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/select/select_48.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_48.rs",
+      "sha256": "98ac61a5e1d1ec66ebcf254045ad60ca4622d83beb43150f0ff1f15652f04b84",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n/// A browser list where several options can be picked.\n#[component]\npub fn Select48() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Frameworks\"</Label>\n            <SelectNative attr:id=id.clone() multiple=true>\n                <option value=\"react\" selected=true>\"React\"</option>\n                <option value=\"nextjs\">\"Next.js\"</option>\n                <option value=\"astro\" selected=true>\"Astro\"</option>\n                <option value=\"gatsby\">\"Gatsby\"</option>\n                <option value=\"vue\">\"Vue\"</option>\n                <option value=\"angular\">\"Angular\"</option>\n            </SelectNative>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

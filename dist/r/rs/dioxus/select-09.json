@@ -1,0 +1,32 @@
+{
+  "name": "select-09",
+  "type": "registry:component",
+  "title": "Required native select",
+  "description": "An asterisk after the label marks a field the form needs.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/select/select_09.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_09.rs",
+      "sha256": "f042550d2cd34f070d3550c7e1ca95234cf09064b5ce90b88a2ebb4b9270150b",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n/// An asterisk after the label marks a field the form needs.\n#[component]\npub fn Select09() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", class: \"gap-1\",\n                \"Framework\"\n                span { class: \"text-destructive-ink\", aria_hidden: \"true\", \"*\" }\n            }\n            SelectNative { id: \"{id}\", required: true,\n                option { value: \"react\", \"React\" }\n                option { value: \"nextjs\", \"Next.js\" }\n                option { value: \"astro\", \"Astro\" }\n                option { value: \"gatsby\", \"Gatsby\" }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

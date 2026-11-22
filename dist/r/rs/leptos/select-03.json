@@ -1,0 +1,33 @@
+{
+  "name": "select-03",
+  "type": "registry:component",
+  "title": "Native select with icon",
+  "description": "A clock icon sits at the start of the field.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/select-native.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/select/select_03.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_03.rs",
+      "sha256": "431eee4a80af5df25eb86069cf474b6936cf875ee19bf6f077094ea849235ede",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::ClockIcon;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n/// A clock icon sits at the start of the field.\n#[component]\npub fn Select03() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Shift\"</Label>\n            <div class=\"group relative\">\n                <SelectNative attr:id=id.clone() class=\"ps-8\">\n                    <option value=\"morning\">\"6:00 AM to 2:00 PM\"</option>\n                    <option value=\"afternoon\">\"2:00 PM to 10:00 PM\"</option>\n                    <option value=\"night\">\"10:00 PM to 6:00 AM\"</option>\n                </SelectNative>\n                <span\n                    class=\"text-muted-foreground pointer-events-none absolute inset-y-0 start-0 flex items-center ps-2.5 group-has-disabled:opacity-50\"\n                >\n                    <ClockIcon class=\"size-4\" />\n                </span>\n            </div>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

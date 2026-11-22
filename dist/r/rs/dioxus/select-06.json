@@ -1,0 +1,32 @@
+{
+  "name": "select-06",
+  "type": "registry:component",
+  "title": "Native select with error",
+  "description": "An invalid field with the message that says how to fix it.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/select/select_06.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_06.rs",
+      "sha256": "cdef81368d23b0c1ba55e8ef764aba4633384b84d526ab90383298862d5c46d5",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n/// An invalid field with the message that says how to fix it.\n#[component]\npub fn Select06() -> Element {\n    let id = use_id();\n    let error_id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Framework\" }\n            SelectNative {\n                id: \"{id}\",\n                aria_invalid: \"true\",\n                aria_describedby: \"{error_id}\",\n                option { value: \"react\", \"React\" }\n                option { value: \"nextjs\", \"Next.js\" }\n                option { value: \"astro\", \"Astro\" }\n                option { value: \"gatsby\", selected: true, \"Gatsby\" }\n            }\n            p { id: \"{error_id}\", class: \"text-destructive-ink text-xs\",\n                \"Gatsby is not available on the free plan. Pick another framework.\"\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}
