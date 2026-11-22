@@ -238,6 +238,10 @@ function hideOthers() {
   const guards = guardsOf(popup);
   const liveRegions = [...document.body.querySelectorAll("[aria-live]")];
   const keptForHiding = [popup, ...nestedPortals, ...guards, ...liveRegions];
+  const inside = insideElements();
+  keptForHiding.push(...inside);
+  const neighbours = focusableNeighbours();
+  keptForHiding.push(...neighbours);
   const keptForMarking = [popup, ...nestedPortals];
   let hidden = [];
   if (options.modal) {
@@ -414,6 +418,58 @@ function setOpen(open) {
   }
 }
 
+// The elements of the ids the page lists that are in the page.
+function elementsOfIds(ids) {
+  const found = [];
+  for (const id of ids) {
+    const element = document.getElementById(id);
+    if (element) {
+      found.push(element);
+    }
+  }
+  return found;
+}
+
+// Whether one of the elements holds the node.
+function holdsNode(elements, node) {
+  for (const element of elements) {
+    const holds = element.contains(node);
+    if (holds) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// The elements outside the popup that count as inside it, as Base UI's
+// getInsideElements.
+function insideElements() {
+  return elementsOfIds(options.insideIds);
+}
+
+// Whether the node is in an element that counts as inside the popup.
+function isInsideElements(node) {
+  const inside = insideElements();
+  return holdsNode(inside, node);
+}
+
+// Whether the node belongs to a popup of the popup's tree, or to one of
+// their triggers, as Base UI's floating tree tells.
+function isInsideTree(node) {
+  const tree = elementsOfIds(options.treeIds);
+  return holdsNode(tree, node);
+}
+
+// The elements the Tab key reaches from the popup's ends in place of its
+// portal's guards, as Base UI's previousFocusableElement and
+// nextFocusableElement.
+function focusableNeighbours() {
+  const previous = elementOfId(options.previousFocusableId);
+  const next = elementOfId(options.nextFocusableId);
+  const neighbours = [previous, next];
+  return neighbours.filter((element) => element !== null);
+}
+
 function elementOfId(id) {
   if (id === null) {
     return null;
@@ -524,7 +580,8 @@ function nonModalGuardFocused(isBefore, event) {
       return;
     }
     const guards = outsideGuards();
-    focusElement(guards.before);
+    const previous = elementOfId(options.previousFocusableId);
+    focusElement(previous ?? guards.before);
     return;
   }
   if (options.closeOnFocusOut) {
@@ -535,7 +592,8 @@ function nonModalGuardFocused(isBefore, event) {
     return;
   }
   const guards = outsideGuards();
-  focusElement(guards.after);
+  const next = elementOfId(options.nextFocusableId);
+  focusElement(next ?? guards.after);
 }
 
 // A guard the portal draws where it stands took the focus: from outside
@@ -721,7 +779,8 @@ function pressStarted() {
   }, 0);
 }
 
-// Whether a press lands on the popup, its trigger or its portal.
+// Whether a press lands on the popup, its trigger, its portal or an
+// element that counts as inside it.
 function holdsPress(target) {
   if (!(target instanceof Node)) {
     return false;
@@ -731,7 +790,11 @@ function holdsPress(target) {
   const onTrigger = trigger !== null && trigger.contains(target);
   const node = portalNode();
   const inPortal = node !== null && node.contains(target);
-  return inPopup || onTrigger || inPortal;
+  const isNear = inPopup || onTrigger || inPortal;
+  if (isNear) {
+    return true;
+  }
+  return isInsideElements(target);
 }
 
 function pointerPressed(event) {
@@ -766,8 +829,8 @@ function markInsideTree() {
 }
 
 // Whether the focus moved to an element that leaves the popup open: the
-// trigger, the popup, an element that holds it, its portal, or one of its
-// guards.
+// trigger, the popup, an element that holds it, its portal, an element
+// that counts as inside it, one of its guards, or a popup of its tree.
 function isRelated(related) {
   if (related === null) {
     return false;
@@ -782,7 +845,15 @@ function isRelated(related) {
   if (isNear) {
     return true;
   }
-  return isRelatedGuard(related);
+  const isInside = isInsideElements(related);
+  if (isInside) {
+    return true;
+  }
+  const isGuardElement = isRelatedGuard(related);
+  if (isGuardElement) {
+    return true;
+  }
+  return isInsideTree(related);
 }
 
 function isRelatedGuard(related) {
@@ -792,6 +863,8 @@ function isRelatedGuard(related) {
   }
   const outside = outsideGuards();
   const guards = [insideGuard(true), insideGuard(false), outside.before, outside.after];
+  const neighbours = focusableNeighbours();
+  guards.push(...neighbours);
   return guards.includes(related);
 }
 
@@ -954,6 +1027,20 @@ function returnElement() {
   return chosen ?? previouslyFocused();
 }
 
+// Whether the focus is in the popup, in an element that counts as inside
+// it, or in a popup of its tree.
+function holdsFocus(active) {
+  const inPopup = popup.contains(active);
+  if (inPopup) {
+    return true;
+  }
+  const isInside = isInsideElements(active);
+  if (isInside) {
+    return true;
+  }
+  return isInsideTree(active);
+}
+
 // Gives the focus back once the popup has left the page, as Base UI's
 // FloatingFocusManager does on unmount: to the element's first tabbable
 // element, a microtask later. Focus that moved out of the popup to another
@@ -961,7 +1048,7 @@ function returnElement() {
 function returnFocus(element, keyboard) {
   const active = document.activeElement;
   const isOnBody = active === null || active === document.body;
-  const isInsidePopup = active !== null && popup.contains(active);
+  const isInsidePopup = active !== null && holdsFocus(active);
   queueMicrotask(() => {
     const elements = [element, ...candidatesOf(element)];
     askTabbable(elements, (tabbable) => {

@@ -167,6 +167,23 @@ pub struct FocusTrapOptions {
     /// element: the owner closes the popup with
     /// `OpenChangeReason::FocusOut`.
     pub on_focus_out: Option<Callback<()>>,
+    /// The id of the element Shift+Tab reaches from the popup's first
+    /// element, in place of the guard before the portal, as Base UI's
+    /// `previousFocusableElement`.
+    pub previous_focusable_id: Option<String>,
+    /// The id of the element Tab reaches from the popup's last element, in
+    /// place of the guard after the portal, as Base UI's
+    /// `nextFocusableElement`.
+    pub next_focusable_id: Option<String>,
+    /// The ids of elements outside the popup that count as inside it, as
+    /// Base UI's `getInsideElements`.
+    pub inside_ids: Vec<String>,
+    /// The ids of the elements of the popup's tree: the popups opened from
+    /// this one, the popup this one was opened from, and their triggers, as
+    /// Base UI's floating tree tells. The focus moving into one leaves the
+    /// popup open, and the focus in one counts as inside the popup when it
+    /// leaves the page.
+    pub tree_ids: Vec<String>,
 }
 
 impl FocusTrapOptions {
@@ -186,6 +203,10 @@ impl FocusTrapOptions {
             close_on_focus_out: true,
             modal: true,
             on_focus_out: None,
+            previous_focusable_id: None,
+            next_focusable_id: None,
+            inside_ids: Vec::new(),
+            tree_ids: Vec::new(),
         }
     }
 }
@@ -220,6 +241,10 @@ struct PageOptions {
     close_on_focus_out: bool,
     modal: bool,
     candidates: &'static str,
+    previous_focusable_id: Option<String>,
+    next_focusable_id: Option<String>,
+    inside_ids: Vec<String>,
+    tree_ids: Vec<String>,
 }
 
 /// What Rust sends the script.
@@ -316,6 +341,10 @@ fn page_options_of(options: &FocusTrapOptions) -> PageOptions {
         close_on_focus_out: options.close_on_focus_out,
         modal: options.modal,
         candidates: CANDIDATE_SELECTOR,
+        previous_focusable_id: options.previous_focusable_id.clone(),
+        next_focusable_id: options.next_focusable_id.clone(),
+        inside_ids: options.inside_ids.clone(),
+        tree_ids: options.tree_ids.clone(),
     }
 }
 
