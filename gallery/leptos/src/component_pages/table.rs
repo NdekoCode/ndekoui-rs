@@ -175,6 +175,7 @@ use crate::components::input::input_22::Input22;
 use crate::components::input::input_23::Input23;
 use crate::components::input::input_25::Input25;
 use crate::components::input::input_26::Input26;
+use crate::components::input::input_27::Input27;
 use crate::components::input::input_30::Input30;
 use crate::components::input::input_31::Input31;
 use crate::components::input::input_32::Input32;
@@ -1622,6 +1623,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Search with icon and button",
         width: PreviewWidth::Compact,
         demo: input_26,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-27",
+        title: "Search with loader",
+        width: PreviewWidth::Compact,
+        demo: input_27,
     },
     ComponentPage {
         category: "input",
@@ -3079,6 +3088,10 @@ fn input_25() -> AnyView {
 
 fn input_26() -> AnyView {
     view! { <Input26 /> }.into_any()
+}
+
+fn input_27() -> AnyView {
+    view! { <Input27 /> }.into_any()
 }
 
 fn input_30() -> AnyView {
