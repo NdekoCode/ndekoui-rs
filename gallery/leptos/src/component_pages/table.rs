@@ -201,6 +201,7 @@ use crate::components::radio::radio_08::Radio08;
 use crate::components::radio::radio_11::Radio11;
 use crate::components::radio::radio_12::Radio12;
 use crate::components::radio::radio_13::Radio13;
+use crate::components::radio::radio_14::Radio14;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
 use crate::components::select::select_03::Select03;
@@ -1853,6 +1854,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: radio_13,
     },
     ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-14",
+        title: "Radio chips",
+        width: PreviewWidth::Compact,
+        demo: radio_14,
+    },
+    ComponentPage {
         category: "select",
         category_name: "Select",
         name: "select-01",
@@ -3372,6 +3381,10 @@ fn radio_12() -> AnyView {
 
 fn radio_13() -> AnyView {
     view! { <Radio13 /> }.into_any()
+}
+
+fn radio_14() -> AnyView {
+    view! { <Radio14 /> }.into_any()
 }
 
 fn select_01() -> AnyView {
