@@ -2185,6 +2185,37 @@
       ]
     },
     {
+      "name": "inline-sheet",
+      "type": "registry:ui",
+      "title": "Inline Sheet",
+      "description": "A sheet from the bottom or the start, or a centred dialog, drawn inside its container instead of over the page: a backdrop and Escape close it, and a bottom sheet can be pulled down by its grip.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/inline_sheet.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/inline_sheet.rs",
+          "sha256": "d63a1a301232f1bdc73e7f80d16365295dfe0c60800b451c2a1cfe448c6f19ad"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
       "name": "motion-word-roll",
       "type": "registry:component",
       "title": "Word roll",

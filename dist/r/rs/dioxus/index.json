@@ -2191,6 +2191,37 @@
       ]
     },
     {
+      "name": "inline-sheet",
+      "type": "registry:ui",
+      "title": "Inline Sheet",
+      "description": "A sheet from the bottom or the start, or a centred dialog, drawn inside its container instead of over the page: a backdrop and Escape close it, and a bottom sheet can be pulled down by its grip.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/inline_sheet.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/inline_sheet.rs",
+          "sha256": "22b1a7184e4351e8cde0c6f83e665de5292299a6ba44295fcb48ad842a3ddb9d"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
       "name": "motion-word-roll",
       "type": "registry:component",
       "title": "Word roll",

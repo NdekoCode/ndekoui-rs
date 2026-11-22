@@ -79,6 +79,7 @@
     "brand_tile",
     "streamed_text",
     "drawn_check",
+    "inline_sheet",
     "motion_word_roll",
     "motion_number",
     "use_agent_run",
