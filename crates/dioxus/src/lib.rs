@@ -37,6 +37,7 @@ pub mod tabs;
 pub mod time;
 pub mod toggle;
 pub mod toggle_group;
+pub mod tooltip;
 pub mod tree;
 pub mod visibility;
 
