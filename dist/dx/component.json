@@ -57,6 +57,7 @@
     "pagination",
     "select_native",
     "table",
+    "navigation_menu",
     "stepper",
     "tree",
     "calendar",
