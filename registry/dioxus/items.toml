@@ -1048,3 +1048,6 @@ crates = ["ndekoui-dioxus"]
 
 [live-region]
 crates = []
+
+[replay-button]
+crates = ["ndekoui-dioxus"]

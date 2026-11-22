@@ -42,6 +42,7 @@ mod morph_button_demo;
 pub mod page;
 mod pagination_demo;
 mod progress_demo;
+mod replay_button_demo;
 mod scroll_area_demo;
 mod select_native_demo;
 mod selected_mark_demo;
@@ -586,7 +587,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "replay-button",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: replay_button_demo::render,
             },
             KitUnit {
                 name: "level-bars",

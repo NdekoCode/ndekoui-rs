@@ -75,6 +75,8 @@ pub mod morph_button;
 pub mod pagination;
 #[path = "../../../../../registry/dioxus/ui/progress.rs"]
 pub mod progress;
+#[path = "../../../../../registry/dioxus/ui/replay_button.rs"]
+pub mod replay_button;
 #[path = "../../../../../registry/dioxus/ui/scroll_area.rs"]
 pub mod scroll_area;
 #[path = "../../../../../registry/dioxus/ui/select_native.rs"]

@@ -75,6 +75,8 @@ pub mod morph_button;
 pub mod pagination;
 #[path = "../../../../../registry/leptos/ui/progress.rs"]
 pub mod progress;
+#[path = "../../../../../registry/leptos/ui/replay_button.rs"]
+pub mod replay_button;
 #[path = "../../../../../registry/leptos/ui/scroll_area.rs"]
 pub mod scroll_area;
 #[path = "../../../../../registry/leptos/ui/select_native.rs"]
