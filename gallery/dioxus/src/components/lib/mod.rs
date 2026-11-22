@@ -7,6 +7,8 @@ pub mod agent_run;
 pub mod brand_logos;
 #[path = "../../../../../registry/dioxus/lib/mesh.rs"]
 pub mod mesh;
+#[path = "../../../../../registry/dioxus/lib/motion_presets.rs"]
+pub mod motion_presets;
 #[path = "../../../../../registry/dioxus/lib/recipes.rs"]
 pub mod recipes;
 #[path = "../../../../../registry/dioxus/lib/seeded.rs"]
