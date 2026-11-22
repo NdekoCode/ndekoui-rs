@@ -57,7 +57,10 @@ pub fn Button28() -> Element {
                 span { class: "flex", aria_hidden: "true",
                     MotionNumber { value: score_value }
                 }
-                span { class: "sr-only", "Score {score}" }
+                span { class: "sr-only",
+                    "Score "
+                    "{score}"
+                }
             }
             Button {
                 size: ButtonSize::Icon,

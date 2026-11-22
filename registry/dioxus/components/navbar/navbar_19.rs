@@ -116,7 +116,8 @@ pub fn Navbar19() -> Element {
                                 size: ButtonSize::Icon,
                                 aria_label,
                                 class: "text-muted-foreground hover:text-foreground text-xs tabular-nums",
-                                "+{HIDDEN_COLLABORATORS}"
+                                "+"
+                                "{HIDDEN_COLLABORATORS}"
                             }
                         }
                     }

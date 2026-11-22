@@ -26,7 +26,10 @@ pub fn Button43() -> Element {
                 span { class: "flex", aria_hidden: "true",
                     MotionNumber { value: like_count_value }
                 }
-                span { class: "sr-only", "{like_count} likes" }
+                span { class: "sr-only",
+                    "{like_count}"
+                    " likes"
+                }
             }
         }
     }
