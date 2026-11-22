@@ -1041,7 +1041,7 @@
           "path": "registry/leptos/ui/tabs.rs",
           "type": "registry:ui",
           "target": "src/components/ui/tabs.rs",
-          "sha256": "4293debd621ec71b7b7fbc188cb77384c185482918c5e42cede88027cbbd64a2"
+          "sha256": "4b27115ca312ba7bddf8d38113d67d0eddf60172682606b12693bb2453cc373b"
         }
       ],
       "categories": [

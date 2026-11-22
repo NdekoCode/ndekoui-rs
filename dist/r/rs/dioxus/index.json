@@ -1041,7 +1041,7 @@
           "path": "registry/dioxus/ui/tabs.rs",
           "type": "registry:ui",
           "target": "src/components/ui/tabs.rs",
-          "sha256": "9d6ced6fb4d1dde08a6bd4733b83afe70a3cfbaf34025fed59159280bfad605c"
+          "sha256": "e17a0b4cbaef74f0f807479f5dc23bc73c75a22ae3c61c75d4cf6991f402e76d"
         }
       ],
       "categories": [
