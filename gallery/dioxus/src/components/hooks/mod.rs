@@ -3,5 +3,7 @@
 
 #[path = "../../../../../registry/dioxus/hooks/use_agent_run.rs"]
 pub mod use_agent_run;
+#[path = "../../../../../registry/dioxus/hooks/use_pagination.rs"]
+pub mod use_pagination;
 #[path = "../../../../../registry/dioxus/hooks/use_timeouts.rs"]
 pub mod use_timeouts;

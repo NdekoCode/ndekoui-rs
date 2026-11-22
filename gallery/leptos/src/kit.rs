@@ -38,6 +38,7 @@ mod layout_live;
 mod mesh_tile_demo;
 mod morph_button_demo;
 pub mod page;
+mod pagination_demo;
 mod scroll_area_demo;
 mod select_native_demo;
 mod selected_mark_demo;
@@ -283,7 +284,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "pagination",
                 width: PreviewWidth::Wide,
-                demo: not_ported,
+                demo: pagination_demo::render,
             },
             KitUnit {
                 name: "breadcrumb",
