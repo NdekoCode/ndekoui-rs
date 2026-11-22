@@ -18,6 +18,7 @@ pub mod field;
 pub mod focus_open;
 pub mod highlight;
 pub mod hover_intent;
+pub mod instant_type;
 mod js;
 pub mod json;
 pub mod list_index;
