@@ -157,6 +157,7 @@ use crate::components::input::input_31::Input31;
 use crate::components::input::input_32::Input32;
 use crate::components::input::input_53::Input53;
 use crate::components::navbar::navbar_19::Navbar19;
+use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
 use crate::components::select::select_03::Select03;
 use crate::components::select::select_11::Select11;
@@ -1434,6 +1435,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Document navbar",
         width: PreviewWidth::Full,
         demo: navbar_19,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-01",
+        title: "Native select",
+        width: PreviewWidth::Compact,
+        demo: select_01,
     },
     ComponentPage {
         category: "select",
@@ -2910,6 +2919,12 @@ fn input_53() -> Element {
 fn navbar_19() -> Element {
     rsx! {
         Navbar19 {}
+    }
+}
+
+fn select_01() -> Element {
+    rsx! {
+        Select01 {}
     }
 }
 
