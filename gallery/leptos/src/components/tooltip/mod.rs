@@ -10,3 +10,5 @@ pub mod tooltip_02;
 pub mod tooltip_04;
 #[path = "../../../../../registry/leptos/components/tooltip/tooltip_05.rs"]
 pub mod tooltip_05;
+#[path = "../../../../../registry/leptos/components/tooltip/tooltip_06.rs"]
+pub mod tooltip_06;

@@ -970,3 +970,6 @@ crates = []
 
 [tooltip-05]
 crates = ["ndekoui-dioxus"]
+
+[tooltip-06]
+crates = ["ndekoui-dioxus"]

@@ -251,6 +251,7 @@ use crate::components::tooltip::tooltip_01::Tooltip01;
 use crate::components::tooltip::tooltip_02::Tooltip02;
 use crate::components::tooltip::tooltip_04::Tooltip04;
 use crate::components::tooltip::tooltip_05::Tooltip05;
+use crate::components::tooltip::tooltip_06::Tooltip06;
 use crate::kit::PreviewWidth;
 
 /// Every ported component's page, in catalogue order. Each field keeps a
@@ -2209,6 +2210,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         width: PreviewWidth::Compact,
         demo: tooltip_05,
     },
+    ComponentPage {
+        category: "tooltip",
+        category_name: "Tooltip",
+        name: "tooltip-06",
+        title: "Hover card with a cover",
+        width: PreviewWidth::Compact,
+        demo: tooltip_06,
+    },
 ];
 
 fn accordion_01() -> AnyView {
@@ -3185,4 +3194,8 @@ fn tooltip_04() -> AnyView {
 
 fn tooltip_05() -> AnyView {
     view! { <Tooltip05 /> }.into_any()
+}
+
+fn tooltip_06() -> AnyView {
+    view! { <Tooltip06 /> }.into_any()
 }

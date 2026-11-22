@@ -971,3 +971,6 @@ crates = []
 
 [tooltip-05]
 crates = ["ndekoui-leptos"]
+
+[tooltip-06]
+crates = ["ndekoui-leptos"]
