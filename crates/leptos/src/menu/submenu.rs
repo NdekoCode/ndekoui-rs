@@ -235,9 +235,11 @@ pub fn MenuSubmenuTrigger(
             .navigation
             .item_focus(element.as_ref(), event.as_ref());
     };
+    // The browser blurs the trigger as a closing menu takes it out of the
+    // page, after its state is gone.
     let blur = move |_| {
-        let is_highlighted = highlighted.get_untracked();
-        if is_highlighted {
+        let is_highlighted = highlighted.try_get_untracked();
+        if is_highlighted == Some(true) {
             parent.menu.highlight(None);
         }
     };
