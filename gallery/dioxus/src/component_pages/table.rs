@@ -111,6 +111,7 @@ use crate::components::button::button_20::Button20;
 use crate::components::button::button_21::Button21;
 use crate::components::button::button_22::Button22;
 use crate::components::button::button_23::Button23;
+use crate::components::button::button_25::Button25;
 use crate::components::button::button_27::Button27;
 use crate::components::button::button_28::Button28;
 use crate::components::button::button_31::Button31;
@@ -1103,6 +1104,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Menu button",
         width: PreviewWidth::Compact,
         demo: button_23,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-25",
+        title: "Notifications button",
+        width: PreviewWidth::Compact,
+        demo: button_25,
     },
     ComponentPage {
         category: "button",
@@ -2967,6 +2976,12 @@ fn button_22() -> Element {
 fn button_23() -> Element {
     rsx! {
         Button23 {}
+    }
+}
+
+fn button_25() -> Element {
+    rsx! {
+        Button25 {}
     }
 }
 
