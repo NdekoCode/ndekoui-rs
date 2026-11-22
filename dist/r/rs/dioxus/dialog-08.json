@@ -1,0 +1,36 @@
+{
+  "name": "dialog-08",
+  "type": "registry:component",
+  "title": "Typed confirmation",
+  "description": "Deleting a project asks for its name before the button turns on.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/dialog.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/dialog/dialog_08.rs",
+      "type": "registry:component",
+      "target": "src/components/dialog/dialog_08.rs",
+      "sha256": "6219ab740b586e67636a8726f795ba26e5880cc61714c685e585bedd2b2f3355",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::Trash2Icon;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dialog::{\n    Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,\n    DialogTrigger,\n};\nuse crate::components::ui::input::Input;\nuse crate::components::ui::label::Label;\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};\n\nconst PROJECT_NAME: &str = \"Atlas Redesign\";\n\n/// Deleting a project asks for its name before the button turns on.\n#[component]\npub fn Dialog08() -> Element {\n    let mut typed_name = use_signal(|| \"\".to_string());\n    let id = use_id();\n    let is_confirmed = typed_name() == PROJECT_NAME;\n    let class = button_variants(ButtonVariant::Outline, ButtonSize::Default);\n    let class_2 = cn(&[\n        &button_variants(ButtonVariant::Outline, ButtonSize::Lg),\n        \"flex-1\",\n    ]);\n    let disabled = !is_confirmed;\n    let class_3 = cn(&[\n        &button_variants(ButtonVariant::Destructive, ButtonSize::Lg),\n        \"flex-1\",\n    ]);\n    let clear_on_open = move |open: bool| {\n        if open {\n            typed_name.set(\"\".to_string());\n        }\n    };\n    let update_typed_name = move |value: String| typed_name.set(value.clone());\n    rsx! {\n        Dialog { on_open_change: clear_on_open,\n            DialogTrigger { class, \"Delete project\" }\n            DialogContent { class: \"max-w-md\",\n                div { class: \"flex flex-col items-center gap-4\",\n                    StatusOrb {\n                        tone: StatusOrbTone::Error,\n                        glyph: rsx! {\n                            Trash2Icon { stroke_width: 2.25 }\n                        },\n                    }\n                    DialogHeader { class: \"px-8 text-center\",\n                        DialogTitle {\n                            \"Delete \"\n                            \"{PROJECT_NAME}\"\n                            \"?\"\n                        }\n                        DialogDescription {\n                            \"The project, its 48 tasks and every file attached to them are removed for good. To confirm, type\"\n                            {\" \"}\n                            span { class: \"text-foreground font-medium\", \"{PROJECT_NAME}\" }\n                            \".\"\n                        }\n                    }\n                }\n                div { class: \"grid gap-2\",\n                    Label { r#for: \"{id}\", \"Project name\" }\n                    Input {\n                        id: \"{id}\",\n                        autocomplete: \"off\",\n                        placeholder: PROJECT_NAME,\n                        value: \"{typed_name()}\",\n                        on_value_change: update_typed_name,\n                    }\n                }\n                DialogFooter {\n                    DialogClose { class: class_2, \"Cancel\" }\n                    DialogClose { disabled, class: class_3, \"Delete project\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dialog"
+  ]
+}

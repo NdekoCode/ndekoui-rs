@@ -6457,6 +6457,40 @@
       ]
     },
     {
+      "name": "dialog-08",
+      "type": "registry:component",
+      "title": "Typed confirmation",
+      "description": "Deleting a project asks for its name before the button turns on.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dialog.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dialog/dialog_08.rs",
+          "type": "registry:component",
+          "target": "src/components/dialog/dialog_08.rs",
+          "sha256": "0550533b97ee9d472b5bffb0bf3e5de515e76e0230ab960bec7d9605740e6715"
+        }
+      ],
+      "categories": [
+        "components",
+        "dialog"
+      ]
+    },
+    {
       "name": "input-01",
       "type": "registry:component",
       "title": "Simple input",
@@ -7084,6 +7118,37 @@
       "categories": [
         "components",
         "navbar"
+      ]
+    },
+    {
+      "name": "pagination-02",
+      "type": "registry:component",
+      "title": "Previous and next with arrows",
+      "description": "Ghost pills whose arrow leans towards the page they open.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/pagination.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/pagination/pagination_02.rs",
+          "type": "registry:component",
+          "target": "src/components/pagination/pagination_02.rs",
+          "sha256": "deca57a2b07d8d302905b2acfc2f68562bf188645a78112b3042ca4dc26e8973"
+        }
+      ],
+      "categories": [
+        "components",
+        "pagination"
       ]
     },
     {

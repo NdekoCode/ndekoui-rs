@@ -1,0 +1,33 @@
+{
+  "name": "pagination-02",
+  "type": "registry:component",
+  "title": "Previous and next with arrows",
+  "description": "Ghost pills whose arrow leans towards the page they open.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/pagination.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/pagination/pagination_02.rs",
+      "type": "registry:component",
+      "target": "src/components/pagination/pagination_02.rs",
+      "sha256": "790ad65bc0ef1b2da6e082a98d939d32f9fb317b3773cf752a3d4ae3710fc42a",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{ArrowLeftIcon, ArrowRightIcon};\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::pagination::{Pagination, PaginationContent, PaginationItem};\n\nconst FIRST_PAGE: i32 = 1;\n\nconst TOTAL_PAGES: i32 = 10;\n\n/// Ghost pills whose arrow leans towards the page they open.\n#[component]\npub fn Pagination02() -> Element {\n    let mut current_page = use_signal(|| FIRST_PAGE);\n    let is_first_page = current_page() == FIRST_PAGE;\n    let is_last_page = current_page() == TOTAL_PAGES;\n    let go_to_previous_page = move |_| {\n        current_page.with_mut(|current| {\n            let previous_page = *current - 1;\n            *current = FIRST_PAGE.max(previous_page);\n        });\n    };\n    let go_to_next_page = move |_| {\n        current_page.with_mut(|current| {\n            let next_page = *current + 1;\n            *current = TOTAL_PAGES.min(next_page);\n        });\n    };\n    rsx! {\n        Pagination {\n            PaginationContent { class: \"w-full justify-between gap-3\",\n                PaginationItem {\n                    Button {\n                        variant: ButtonVariant::Ghost,\n                        class: \"rounded-full ps-2.5\",\n                        disabled: is_first_page,\n                        onclick: go_to_previous_page,\n                        ArrowLeftIcon { class: \"opacity-60 transition-transform duration-150 group-hover/button:-translate-x-0.5\" }\n                        \"Previous\"\n                    }\n                }\n                PaginationItem {\n                    Button {\n                        variant: ButtonVariant::Ghost,\n                        class: \"rounded-full pe-2.5\",\n                        disabled: is_last_page,\n                        onclick: go_to_next_page,\n                        \"Next\"\n                        ArrowRightIcon { class: \"opacity-60 transition-transform duration-150 group-hover/button:translate-x-0.5\" }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "pagination"
+  ]
+}
