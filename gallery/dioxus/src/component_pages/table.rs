@@ -159,6 +159,7 @@ use crate::components::dialog::dialog_01::Dialog01;
 use crate::components::dialog::dialog_02::Dialog02;
 use crate::components::dialog::dialog_08::Dialog08;
 use crate::components::dropdown::dropdown_01::Dropdown01;
+use crate::components::dropdown::dropdown_02::Dropdown02;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -1499,6 +1500,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Basic menu",
         width: PreviewWidth::Compact,
         demo: dropdown_01,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-02",
+        title: "Menu as wide as its trigger",
+        width: PreviewWidth::Compact,
+        demo: dropdown_02,
     },
     ComponentPage {
         category: "input",
@@ -3363,6 +3372,12 @@ fn dialog_08() -> Element {
 fn dropdown_01() -> Element {
     rsx! {
         Dropdown01 {}
+    }
+}
+
+fn dropdown_02() -> Element {
+    rsx! {
+        Dropdown02 {}
     }
 }
 
