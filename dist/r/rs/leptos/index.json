@@ -1833,6 +1833,227 @@
       ]
     },
     {
+      "name": "accordion-01",
+      "type": "registry:component",
+      "title": "Accordion with chevron",
+      "description": "Questions that open one at a time, with a chevron that turns.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/accordion/accordion_01.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_01.rs",
+          "sha256": "cdf9530a0a50094d85d52c7787a2fc7c4ac58f8b47bec59722c441112b52cfc9"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-03",
+      "type": "registry:component",
+      "title": "Accordion with leading chevron",
+      "description": "The chevron sits before the question and the answer lines up with the text.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/accordion/accordion_03.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_03.rs",
+          "sha256": "dfd2a07d2d15238477bd21f39d9f93e18abc16d548357a0dc19347311f45ce6d"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-05",
+      "type": "registry:component",
+      "title": "Accordion with icons",
+      "description": "An icon in front of each question and a chevron at the end.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/accordion/accordion_05.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_05.rs",
+          "sha256": "e1e72ab3e2842a6a0d39160d20c6d696a76392d0c0c05c67f458f2fcf8c93996"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-07",
+      "type": "registry:component",
+      "title": "Accordion with descriptions",
+      "description": "Settings sections with a one-line description under each title.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/accordion/accordion_07.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_07.rs",
+          "sha256": "1b5ae74ec98014d53df1f410a55a3932332b5ae3e88876bdfa84093673f1b144"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-09",
+      "type": "registry:component",
+      "title": "Accordion with icon tiles",
+      "description": "Settings sections led by an icon tile, a title and a description.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/accordion/accordion_09.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_09.rs",
+          "sha256": "7018d7490d19cc25fd0cbb746d75f19091e9cbef4b203be83e37e5fbebe2af6c"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-11",
+      "type": "registry:component",
+      "title": "Accordion of cards",
+      "description": "Each question on its own card, with a chevron.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/accordion/accordion_11.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_11.rs",
+          "sha256": "883d03cebfcc1baf76dca21c1a053b623a29dcea3628257dd75415e979da5953"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-13",
+      "type": "registry:component",
+      "title": "Accordion of cards with leading chevron",
+      "description": "Each question on its own card, the chevron before the text.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/accordion/accordion_13.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_13.rs",
+          "sha256": "9bd71ed800c41fad6a10350af2402e4a79510baab866b479701a497d57a6c11b"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-15",
+      "type": "registry:component",
+      "title": "Accordion in one card",
+      "description": "Questions stacked as rows of a single card, with a chevron.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/accordion/accordion_15.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_15.rs",
+          "sha256": "52fcadaf132468dd2f8233e2d15c0583ddbbf91ce5baeba1675174033604cf77"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-17",
+      "type": "registry:component",
+      "title": "Accordion in one card with leading chevron",
+      "description": "Rows of a single card with the chevron before each question.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/accordion/accordion_17.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_17.rs",
+          "sha256": "189640f184d4fbd5833ba1a429a0404c6bd23b4535942ba3857efe150180fbbe"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
       "name": "alert-01",
       "type": "registry:component",
       "title": "Warning alert",

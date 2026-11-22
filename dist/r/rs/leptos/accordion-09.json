@@ -1,0 +1,32 @@
+{
+  "name": "accordion-09",
+  "type": "registry:component",
+  "title": "Accordion with icon tiles",
+  "description": "Settings sections led by an icon tile, a title and a description.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/accordion/accordion_09.rs",
+      "type": "registry:component",
+      "target": "src/components/accordion/accordion_09.rs",
+      "sha256": "7018d7490d19cc25fd0cbb746d75f19091e9cbef4b203be83e37e5fbebe2af6c",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::{BellIcon, Icon, IconProps, LifeBuoyIcon, Link2Icon, ShieldCheckIcon};\n\nuse crate::components::ui::accordion::{\n    Accordion, AccordionContent, AccordionItem, AccordionTrigger,\n};\n\nstruct Section {\n    value: &'static str,\n    icon: Icon,\n    title: &'static str,\n    description: &'static str,\n    content: &'static str,\n}\n\nconst SECTIONS: [Section; 4] = [\n    Section {\n        value: \"accounts\",\n        icon: Link2Icon,\n        title: \"Connected accounts\",\n        description: \"Manage your linked social and work accounts\",\n        content: \"Connect a Google, GitHub or Microsoft account to sign in with one click and bring your preferences along. You can revoke access to any connected account at any time.\",\n    },\n    Section {\n        value: \"notifications\",\n        icon: BellIcon,\n        title: \"Notifications\",\n        description: \"Choose which updates reach you\",\n        content: \"Pick the updates you want: security alerts, billing updates, product announcements, usage reports and scheduled maintenance. Each one can arrive by email, SMS or push notification.\",\n    },\n    Section {\n        value: \"two-step\",\n        icon: ShieldCheckIcon,\n        title: \"2-step verification\",\n        description: \"Add an extra layer of security to your account\",\n        content: \"Ask for a second step at sign-in: an authenticator app, a code sent by SMS or a security key. An authenticator app is the most secure choice.\",\n    },\n    Section {\n        value: \"support\",\n        icon: LifeBuoyIcon,\n        title: \"Contact support\",\n        description: \"Reach the team by chat or email\",\n        content: \"For billing questions, technical issues or anything else, start a live chat, write to support@example.com or book a call with the technical team.\",\n    },\n];\n\nfn section_of(section: &Section) -> impl IntoView + use<> {\n    let value = section.value;\n    let glyph = (section.icon)(\n        IconProps::builder()\n            .class(\"text-muted-foreground size-4\")\n            .build(),\n    );\n    let text = section.title;\n    let text_2 = section.description;\n    let text_3 = section.content;\n    view! {\n        <AccordionItem value=value>\n            <AccordionTrigger>\n                <span class=\"flex items-center gap-3\">\n                    <span\n                        class=\"keycap-3d flex size-9 shrink-0 items-center justify-center rounded-lg\"\n                    >\n                        {glyph}\n                    </span>\n                    <span class=\"flex flex-col gap-0.5\">\n                        <span>{text}</span>\n                        <span class=\"text-muted-foreground text-xs font-normal\">{text_2}</span>\n                    </span>\n                </span>\n            </AccordionTrigger>\n            <AccordionContent class=\"ps-12\">{text_3}</AccordionContent>\n        </AccordionItem>\n    }\n}\n\n/// Settings sections led by an icon tile, a title and a description.\n#[component]\npub fn Accordion09() -> impl IntoView {\n    let sections = move || {\n        let sections = SECTIONS.iter().map(section_of);\n        sections.collect_view()\n    };\n    let default_value = vec![\"two-step\".to_string()];\n    view! { <Accordion default_value=default_value>{sections}</Accordion> }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "accordion"
+  ]
+}

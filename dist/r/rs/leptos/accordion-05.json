@@ -1,0 +1,32 @@
+{
+  "name": "accordion-05",
+  "type": "registry:component",
+  "title": "Accordion with icons",
+  "description": "An icon in front of each question and a chevron at the end.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/accordion/accordion_05.rs",
+      "type": "registry:component",
+      "target": "src/components/accordion/accordion_05.rs",
+      "sha256": "e1e72ab3e2842a6a0d39160d20c6d696a76392d0c0c05c67f458f2fcf8c93996",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::{BoxIcon, CreditCardIcon, DownloadIcon, EyeIcon, Icon, IconProps};\n\nuse crate::components::ui::accordion::{\n    Accordion, AccordionContent, AccordionItem, AccordionTrigger,\n};\n\nstruct Question {\n    value: &'static str,\n    icon: Icon,\n    title: &'static str,\n    content: &'static str,\n}\n\nconst QUESTIONS: [Question; 4] = [\n    Question {\n        value: \"free-plan\",\n        icon: BoxIcon,\n        title: \"What is included in the free plan?\",\n        content: \"Three projects, unlimited tasks and 30 days of activity history. Invite as many teammates as you need; billing starts only when you create a fourth project.\",\n    },\n    Question {\n        value: \"change-plan\",\n        icon: CreditCardIcon,\n        title: \"Can I change my plan later?\",\n        content: \"Yes. An upgrade applies right away and the difference is prorated on the next invoice. A downgrade takes effect at the end of the current billing period.\",\n    },\n    Question {\n        value: \"export\",\n        icon: DownloadIcon,\n        title: \"How do I export my data?\",\n        content: \"Open Settings, then Export. You receive a ZIP archive with every project as a CSV file and every attachment in its original format, usually within a few minutes.\",\n    },\n    Question {\n        value: \"access\",\n        icon: EyeIcon,\n        title: \"Who can see my projects?\",\n        content: \"Only the members you invite. Each project keeps its own access list, and a guest sees only the projects they were added to.\",\n    },\n];\n\nfn question_of(question: &Question) -> impl IntoView + use<> {\n    let value = question.value;\n    let glyph = (question.icon)(\n        IconProps::builder()\n            .class(\"text-muted-foreground size-4 shrink-0\")\n            .build(),\n    );\n    let text = question.title;\n    let text_2 = question.content;\n    view! {\n        <AccordionItem value=value>\n            <AccordionTrigger>\n                <span class=\"flex items-center gap-3\">{glyph} {text}</span>\n            </AccordionTrigger>\n            <AccordionContent class=\"ps-7\">{text_2}</AccordionContent>\n        </AccordionItem>\n    }\n}\n\n/// An icon in front of each question and a chevron at the end.\n#[component]\npub fn Accordion05() -> impl IntoView {\n    let questions = move || {\n        let questions = QUESTIONS.iter().map(question_of);\n        questions.collect_view()\n    };\n    let default_value = vec![\"export\".to_string()];\n    view! { <Accordion default_value=default_value>{questions}</Accordion> }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "accordion"
+  ]
+}

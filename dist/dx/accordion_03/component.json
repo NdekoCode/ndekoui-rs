@@ -1,0 +1,19 @@
+{
+  "name": "accordion_03",
+  "description": "The chevron sits before the question and the answer lines up with the text.",
+  "componentDependencies": [
+    {
+      "name": "accordion",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "accordion_07",
+  "description": "Settings sections with a one-line description under each title.",
+  "componentDependencies": [
+    {
+      "name": "accordion",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

@@ -1845,6 +1845,227 @@
       ]
     },
     {
+      "name": "accordion-01",
+      "type": "registry:component",
+      "title": "Accordion with chevron",
+      "description": "Questions that open one at a time, with a chevron that turns.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/accordion/accordion_01.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_01.rs",
+          "sha256": "e90ff9490f6deeaac955e5ddf2f084a28c7109d46d82a239387aa313eb496859"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-03",
+      "type": "registry:component",
+      "title": "Accordion with leading chevron",
+      "description": "The chevron sits before the question and the answer lines up with the text.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/accordion/accordion_03.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_03.rs",
+          "sha256": "991918db7e0430f8f0fac49815972ee63097fe0c5cbf5b4149858562ec39aea9"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-05",
+      "type": "registry:component",
+      "title": "Accordion with icons",
+      "description": "An icon in front of each question and a chevron at the end.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/accordion/accordion_05.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_05.rs",
+          "sha256": "d5d4e025e5cf21bcbda13ce58d4a97d1770ffc8b6b73843d8b06f7d04065c119"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-07",
+      "type": "registry:component",
+      "title": "Accordion with descriptions",
+      "description": "Settings sections with a one-line description under each title.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/accordion/accordion_07.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_07.rs",
+          "sha256": "5d68f51d3a9e9d84621c595e870b77a358389d7c73221a1a45951c4ec6887ab5"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-09",
+      "type": "registry:component",
+      "title": "Accordion with icon tiles",
+      "description": "Settings sections led by an icon tile, a title and a description.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/accordion/accordion_09.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_09.rs",
+          "sha256": "77855f4eb5d95e55bfe521e2587872f1213a953782845a42fca9716b67bfdd10"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-11",
+      "type": "registry:component",
+      "title": "Accordion of cards",
+      "description": "Each question on its own card, with a chevron.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/accordion/accordion_11.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_11.rs",
+          "sha256": "23ae6104dc4c4578a4f29443b234b2c3b3fd7f905b9897347c1e80ac1d4b9f22"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-13",
+      "type": "registry:component",
+      "title": "Accordion of cards with leading chevron",
+      "description": "Each question on its own card, the chevron before the text.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/accordion/accordion_13.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_13.rs",
+          "sha256": "c077c4d74cc4ae8eecea2ada49c3bc1f08388c624eff4a58eef70e33b7758b69"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-15",
+      "type": "registry:component",
+      "title": "Accordion in one card",
+      "description": "Questions stacked as rows of a single card, with a chevron.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/accordion/accordion_15.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_15.rs",
+          "sha256": "ed9d45f7fac338ab0a9368350542fcc01f7bfb30f562488aabcde25d5507195b"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-17",
+      "type": "registry:component",
+      "title": "Accordion in one card with leading chevron",
+      "description": "Rows of a single card with the chevron before each question.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/accordion/accordion_17.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_17.rs",
+          "sha256": "0c1fbdd48595f696bfa6659d9982a4e837fe1c0310e49b5a0c9445125f836ede"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
       "name": "alert-01",
       "type": "registry:component",
       "title": "Warning alert",

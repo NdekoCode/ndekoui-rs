@@ -1,0 +1,25 @@
+{
+  "name": "accordion-11",
+  "type": "registry:component",
+  "title": "Accordion of cards",
+  "description": "Each question on its own card, with a chevron.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/accordion/accordion_11.rs",
+      "type": "registry:component",
+      "target": "src/components/accordion/accordion_11.rs",
+      "sha256": "883d03cebfcc1baf76dca21c1a053b623a29dcea3628257dd75415e979da5953",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::accordion::{\n    Accordion, AccordionContent, AccordionItem, AccordionTrigger,\n};\n\nstruct Question {\n    value: &'static str,\n    title: &'static str,\n    content: &'static str,\n}\n\nconst QUESTIONS: [Question; 4] = [\n    Question {\n        value: \"free-plan\",\n        title: \"What is included in the free plan?\",\n        content: \"Three projects, unlimited tasks and 30 days of activity history. Invite as many teammates as you need; billing starts only when you create a fourth project.\",\n    },\n    Question {\n        value: \"change-plan\",\n        title: \"Can I change my plan later?\",\n        content: \"Yes. An upgrade applies right away and the difference is prorated on the next invoice. A downgrade takes effect at the end of the current billing period.\",\n    },\n    Question {\n        value: \"export\",\n        title: \"How do I export my data?\",\n        content: \"Open Settings, then Export. You receive a ZIP archive with every project as a CSV file and every attachment in its original format, usually within a few minutes.\",\n    },\n    Question {\n        value: \"access\",\n        title: \"Who can see my projects?\",\n        content: \"Only the members you invite. Each project keeps its own access list, and a guest sees only the projects they were added to.\",\n    },\n];\n\nconst CARD_ITEM: &str = concat!(\n    \"rounded-xl border-b-0 bg-card px-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)] hairline-ring ring-border outline-none \",\n    \"has-focus-visible:ring-[3px] has-focus-visible:ring-ring/25\",\n);\n\nfn question_of(question: &Question) -> impl IntoView + use<> {\n    let value = question.value;\n    let text = question.title;\n    let text_2 = question.content;\n    view! {\n        <AccordionItem value=value class=CARD_ITEM>\n            <AccordionTrigger class=\"focus-visible:ring-0\">{text}</AccordionTrigger>\n            <AccordionContent>{text_2}</AccordionContent>\n        </AccordionItem>\n    }\n}\n\n/// Each question on its own card, with a chevron.\n#[component]\npub fn Accordion11() -> impl IntoView {\n    let questions = move || {\n        let questions = QUESTIONS.iter().map(question_of);\n        questions.collect_view()\n    };\n    let default_value = vec![\"export\".to_string()];\n    view! { <Accordion default_value=default_value class=\"gap-2\">{questions}</Accordion> }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "accordion"
+  ]
+}

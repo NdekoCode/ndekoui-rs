@@ -1,0 +1,25 @@
+{
+  "name": "accordion-13",
+  "type": "registry:component",
+  "title": "Accordion of cards with leading chevron",
+  "description": "Each question on its own card, the chevron before the text.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/accordion/accordion_13.rs",
+      "type": "registry:component",
+      "target": "src/components/accordion/accordion_13.rs",
+      "sha256": "c077c4d74cc4ae8eecea2ada49c3bc1f08388c624eff4a58eef70e33b7758b69",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::accordion::{\n    Accordion, AccordionContent, AccordionItem, AccordionTrigger,\n};\n\nstruct Question {\n    value: &'static str,\n    title: &'static str,\n    content: &'static str,\n}\n\nconst QUESTIONS: [Question; 4] = [\n    Question {\n        value: \"free-plan\",\n        title: \"What is included in the free plan?\",\n        content: \"Three projects, unlimited tasks and 30 days of activity history. Invite as many teammates as you need; billing starts only when you create a fourth project.\",\n    },\n    Question {\n        value: \"change-plan\",\n        title: \"Can I change my plan later?\",\n        content: \"Yes. An upgrade applies right away and the difference is prorated on the next invoice. A downgrade takes effect at the end of the current billing period.\",\n    },\n    Question {\n        value: \"export\",\n        title: \"How do I export my data?\",\n        content: \"Open Settings, then Export. You receive a ZIP archive with every project as a CSV file and every attachment in its original format, usually within a few minutes.\",\n    },\n    Question {\n        value: \"access\",\n        title: \"Who can see my projects?\",\n        content: \"Only the members you invite. Each project keeps its own access list, and a guest sees only the projects they were added to.\",\n    },\n];\n\nconst CARD_ITEM: &str = concat!(\n    \"rounded-xl border-b-0 bg-card px-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)] hairline-ring ring-border outline-none \",\n    \"has-focus-visible:ring-[3px] has-focus-visible:ring-ring/25\",\n);\n\n/// Each question on its own card, the chevron before the text.\n#[component]\npub fn Accordion13() -> Element {\n    let default_value = vec![\"export\".to_string()];\n    rsx! {\n        Accordion { default_value, class: \"gap-2\",\n            for question in QUESTIONS.iter() {\n                AccordionItem {\n                    key: \"{question.value}\",\n                    value: \"{question.value}\",\n                    class: CARD_ITEM,\n                    AccordionTrigger { class: \"justify-start gap-3 focus-visible:ring-0 [&>svg]:-order-1\",\n                        \"{question.title}\"\n                    }\n                    AccordionContent { class: \"ps-7\", \"{question.content}\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "accordion"
+  ]
+}

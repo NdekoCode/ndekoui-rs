@@ -1,0 +1,32 @@
+{
+  "name": "accordion-05",
+  "type": "registry:component",
+  "title": "Accordion with icons",
+  "description": "An icon in front of each question and a chevron at the end.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/accordion/accordion_05.rs",
+      "type": "registry:component",
+      "target": "src/components/accordion/accordion_05.rs",
+      "sha256": "d5d4e025e5cf21bcbda13ce58d4a97d1770ffc8b6b73843d8b06f7d04065c119",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{BoxIcon, CreditCardIcon, DownloadIcon, EyeIcon, Icon, IconProps};\n\nuse crate::components::ui::accordion::{\n    Accordion, AccordionContent, AccordionItem, AccordionTrigger,\n};\n\nstruct Question {\n    value: &'static str,\n    icon: Icon,\n    title: &'static str,\n    content: &'static str,\n}\n\nconst QUESTIONS: [Question; 4] = [\n    Question {\n        value: \"free-plan\",\n        icon: BoxIcon,\n        title: \"What is included in the free plan?\",\n        content: \"Three projects, unlimited tasks and 30 days of activity history. Invite as many teammates as you need; billing starts only when you create a fourth project.\",\n    },\n    Question {\n        value: \"change-plan\",\n        icon: CreditCardIcon,\n        title: \"Can I change my plan later?\",\n        content: \"Yes. An upgrade applies right away and the difference is prorated on the next invoice. A downgrade takes effect at the end of the current billing period.\",\n    },\n    Question {\n        value: \"export\",\n        icon: DownloadIcon,\n        title: \"How do I export my data?\",\n        content: \"Open Settings, then Export. You receive a ZIP archive with every project as a CSV file and every attachment in its original format, usually within a few minutes.\",\n    },\n    Question {\n        value: \"access\",\n        icon: EyeIcon,\n        title: \"Who can see my projects?\",\n        content: \"Only the members you invite. Each project keeps its own access list, and a guest sees only the projects they were added to.\",\n    },\n];\n\n/// An icon in front of each question and a chevron at the end.\n#[component]\npub fn Accordion05() -> Element {\n    let default_value = vec![\"export\".to_string()];\n    rsx! {\n        Accordion { default_value,\n            for question in QUESTIONS.iter() {\n                AccordionItem { key: \"{question.value}\", value: \"{question.value}\",\n                    AccordionTrigger {\n                        span { class: \"flex items-center gap-3\",\n                            {\n                                (question\n                                    .icon)(IconProps {\n                                    class: Some(\"text-muted-foreground size-4 shrink-0\".to_string()),\n                                    ..Default::default()\n                                })\n                            }\n                            \"{question.title}\"\n                        }\n                    }\n                    AccordionContent { class: \"ps-7\", \"{question.content}\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "accordion"
+  ]
+}
