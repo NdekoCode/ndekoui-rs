@@ -1,3 +1,5 @@
+#![allow(dead_code, reason = "a project uses only some of the parts")]
+
 use dioxus::prelude::*;
 use ndekoui_dioxus::Orientation;
 use ndekoui_dioxus::cn;
