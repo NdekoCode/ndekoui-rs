@@ -962,6 +962,36 @@
       ]
     },
     {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "Alert Dialog",
+      "description": "A dialog that asks to confirm a consequence.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/alert_dialog.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/alert_dialog.rs",
+          "sha256": "9e8632ed8d4625384bf82195b9edc35bc3a893d78422a142f60dff9259a2b45c"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",

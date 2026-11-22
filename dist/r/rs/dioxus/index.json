@@ -962,6 +962,36 @@
       ]
     },
     {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "Alert Dialog",
+      "description": "A dialog that asks to confirm a consequence.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/alert_dialog.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/alert_dialog.rs",
+          "sha256": "a7239f917f3790ceba0b9e5a48187154299f9c561f3e212e29fa89fec6ca54d1"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
