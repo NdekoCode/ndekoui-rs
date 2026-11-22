@@ -907,3 +907,6 @@ crates = ["ndekoui-dioxus"]
 
 [select-05]
 crates = ["ndekoui-dioxus"]
+
+[select-08]
+crates = ["ndekoui-dioxus"]

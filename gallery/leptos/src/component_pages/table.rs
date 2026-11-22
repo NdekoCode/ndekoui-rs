@@ -163,6 +163,7 @@ use crate::components::select::select_03::Select03;
 use crate::components::select::select_05::Select05;
 use crate::components::select::select_06::Select06;
 use crate::components::select::select_07::Select07;
+use crate::components::select::select_08::Select08;
 use crate::components::select::select_10::Select10;
 use crate::components::select::select_11::Select11;
 use crate::components::select::select_48::Select48;
@@ -1491,6 +1492,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "select",
         category_name: "Select",
+        name: "select-08",
+        title: "Disabled native select",
+        width: PreviewWidth::Compact,
+        demo: select_08,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
         name: "select-10",
         title: "Auto-width native select",
         width: PreviewWidth::Compact,
@@ -2680,6 +2689,10 @@ fn select_06() -> AnyView {
 
 fn select_07() -> AnyView {
     view! { <Select07 /> }.into_any()
+}
+
+fn select_08() -> AnyView {
+    view! { <Select08 /> }.into_any()
 }
 
 fn select_10() -> AnyView {
