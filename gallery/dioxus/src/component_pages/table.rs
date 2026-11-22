@@ -194,6 +194,7 @@ use crate::components::input::input_53::Input53;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::pagination::pagination_02::Pagination02;
 use crate::components::radio::radio_01::Radio01;
+use crate::components::radio::radio_02::Radio02;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
 use crate::components::select::select_03::Select03;
@@ -1788,6 +1789,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Basic radio group",
         width: PreviewWidth::Compact,
         demo: radio_01,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-02",
+        title: "Coloured radio group",
+        width: PreviewWidth::Compact,
+        demo: radio_02,
     },
     ComponentPage {
         category: "select",
@@ -3654,6 +3663,12 @@ fn pagination_02() -> Element {
 fn radio_01() -> Element {
     rsx! {
         Radio01 {}
+    }
+}
+
+fn radio_02() -> Element {
+    rsx! {
+        Radio02 {}
     }
 }
 

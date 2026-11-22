@@ -4,3 +4,5 @@
 
 #[path = "../../../../../registry/dioxus/components/radio/radio_01.rs"]
 pub mod radio_01;
+#[path = "../../../../../registry/dioxus/components/radio/radio_02.rs"]
+pub mod radio_02;
