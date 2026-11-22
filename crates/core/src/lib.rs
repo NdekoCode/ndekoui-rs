@@ -30,6 +30,7 @@ pub mod mesh;
 pub mod motion;
 pub mod number_format;
 mod orientation;
+pub mod pagination;
 pub mod popup;
 pub mod position;
 pub mod scroll_area;
