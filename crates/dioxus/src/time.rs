@@ -1,8 +1,8 @@
-//! The page's clock and timer. The clock reads `Date.now()` on the web and
-//! the system's clock elsewhere. The timer runs with `document::eval`:
-//! where Dioxus runs Rust outside the webview, the browser's timer is out
-//! of reach from Rust, so the page keeps time on the web, on the desktop
-//! and on mobile alike.
+//! The page's clock, timer and frames. The clock reads `Date.now()` on the
+//! web and the system's clock elsewhere. The timer and the frames run with
+//! `document::eval`: where Dioxus runs Rust outside the webview, the
+//! browser's timer is out of reach from Rust, so the page keeps time on the
+//! web, on the desktop and on mobile alike.
 
 use dioxus::document::Eval;
 use dioxus::prelude::*;
@@ -81,5 +81,49 @@ impl Drop for Ticker {
         // Any message stops the interval, and a page already gone has
         // nothing left to stop.
         let _ = self.timer.send(false);
+    }
+}
+
+/// Sends, as each of the page's frames starts, how long the frames have run
+/// in milliseconds, until it receives anything.
+const FRAMES: &str = r#"
+const startedAt = performance.now();
+let frame = 0;
+function draw(now) {
+  dioxus.send(now - startedAt);
+  frame = requestAnimationFrame(draw);
+}
+frame = requestAnimationFrame(draw);
+await dioxus.recv();
+cancelAnimationFrame(frame);
+"#;
+
+/// The page's frames, as `requestAnimationFrame` gives them, for what
+/// follows the screen's own pace. Dropping them stops asking for frames.
+pub struct Frames {
+    frames: Eval,
+}
+
+impl Frames {
+    /// Starts asking the page for frames.
+    pub fn start() -> Self {
+        let frames = document::eval(FRAMES);
+        Self { frames }
+    }
+
+    /// Waits for the next frame, or takes one that came while nothing
+    /// waited. It returns how long the frames had run when it started, in
+    /// milliseconds, or `None` once the page has stopped sending frames.
+    pub async fn next(&mut self) -> Option<f64> {
+        let received = self.frames.recv::<f64>().await;
+        received.ok()
+    }
+}
+
+impl Drop for Frames {
+    fn drop(&mut self) {
+        // Any message stops the frames, and a page already gone has nothing
+        // left to stop.
+        let _ = self.frames.send(false);
     }
 }
