@@ -1051,3 +1051,6 @@ crates = []
 
 [replay-button]
 crates = ["ndekoui-dioxus"]
+
+[live-duration]
+crates = ["ndekoui-dioxus"]

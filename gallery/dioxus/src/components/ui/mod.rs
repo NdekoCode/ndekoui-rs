@@ -65,6 +65,8 @@ pub mod input;
 pub mod kbd;
 #[path = "../../../../../registry/dioxus/ui/label.rs"]
 pub mod label;
+#[path = "../../../../../registry/dioxus/ui/live_duration.rs"]
+pub mod live_duration;
 #[path = "../../../../../registry/dioxus/ui/live_region.rs"]
 pub mod live_region;
 #[path = "../../../../../registry/dioxus/ui/mesh_tile.rs"]
