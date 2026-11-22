@@ -28,15 +28,22 @@
 //!         "data-ndekoui-positioner": anchored.positioner_mark(),
 //!         onmounted: move |event| anchored.on_positioner_mounted(event),
 //!         style: anchored.positioner_style(),
+//!         opacity: anchored.positioner_opacity(),
 //!         "data-side": anchored.side().as_str(),
 //!         div {
 //!             "data-ndekoui-arrow": anchored.arrow_mark(),
 //!             onmounted: move |event| anchored.on_arrow_mounted(event),
 //!             style: anchored.arrow_style(),
+//!             top: anchored.arrow_top(),
+//!             left: anchored.arrow_left(),
 //!         }
 //!     }
 //! }
 //! ```
+//!
+//! Dioxus keeps the inline properties a new `style` leaves out, so a
+//! property that comes and goes is an attribute of its own, which Dioxus
+//! takes off when it is `None`.
 //!
 //! An element that anchors two popups carries both marks in its
 //! `data-ndekoui-anchor`, apart by a space.
@@ -53,14 +60,15 @@ pub use ndekoui_core::position::{
 use ndekoui_core::position::{
     ArrowMeasures, Frame, Measures, PositionRun, PositionerVars, Rect, RunStep, Size,
 };
+use ndekoui_core::position::{UNPLACED_POSITIONER_OPACITY, UNPLACED_POSITIONER_PLACE};
 use serde::{Deserialize, Serialize};
 
 /// The script that measures the page and watches it.
 const SCRIPT: &str = include_str!("position.js");
 /// Where the script takes the positioner's mark.
 const MARK_SLOT: &str = "__MARK__";
-/// The arrow's style before the first placement: Base UI's arrow sits at
-/// the positioner's corner until then.
+/// The arrow's inline style, its place aside: Base UI's arrow sits at the
+/// positioner's corner until the first placement.
 const UNPLACED_ARROW_STYLE: &str = "position: absolute;";
 
 /// The number of the next anchor, for its mark.
@@ -156,21 +164,42 @@ impl AnchorPosition {
     }
 
     /// The positioner's inline style: unplaced until the first placement.
+    /// Its opacity comes apart, from [`Self::positioner_opacity`].
     pub fn positioner_style(&self) -> String {
         let position = self.position.read();
         match position.as_ref() {
             Some(placed) => placed.positioner_style(),
-            None => UNPLACED_POSITIONER_STYLE.to_string(),
+            None => UNPLACED_POSITIONER_PLACE.to_string(),
         }
     }
 
-    /// The arrow's inline style.
-    pub fn arrow_style(&self) -> String {
-        let position = self.position.read();
-        match position.as_ref() {
-            Some(placed) => placed.arrow.style(),
-            None => UNPLACED_ARROW_STYLE.to_string(),
+    /// The positioner's `opacity`: see-through until the first placement.
+    pub fn positioner_opacity(&self) -> Option<&'static str> {
+        let is_placed = self.position.read().is_some();
+        if is_placed {
+            return None;
         }
+        Some(UNPLACED_POSITIONER_OPACITY)
+    }
+
+    /// The arrow's inline style. Its `top` and `left` come apart, from
+    /// [`Self::arrow_top`] and [`Self::arrow_left`].
+    pub fn arrow_style(&self) -> String {
+        UNPLACED_ARROW_STYLE.to_string()
+    }
+
+    /// The arrow's `top`, for a popup beside the anchor.
+    pub fn arrow_top(&self) -> Option<String> {
+        let position = self.position.read();
+        let placed = position.as_ref()?;
+        placed.arrow.top()
+    }
+
+    /// The arrow's `left`, for a popup above or below the anchor.
+    pub fn arrow_left(&self) -> Option<String> {
+        let position = self.position.read();
+        let placed = position.as_ref()?;
+        placed.arrow.left()
     }
 
     /// The side Base UI reports in `data-side`: the one asked for until the
