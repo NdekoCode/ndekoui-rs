@@ -16,5 +16,7 @@ pub mod banner_05;
 pub mod banner_06;
 #[path = "../../../../../registry/dioxus/components/banner/banner_07.rs"]
 pub mod banner_07;
+#[path = "../../../../../registry/dioxus/components/banner/banner_08.rs"]
+pub mod banner_08;
 #[path = "../../../../../registry/dioxus/components/banner/banner_11.rs"]
 pub mod banner_11;
