@@ -1070,3 +1070,6 @@ crates = ["ndekoui-leptos"]
 
 [pagination-02]
 crates = ["ndekoui-leptos"]
+
+[input-24]
+crates = ["ndekoui-leptos"]

@@ -34,6 +34,8 @@ pub mod input_19;
 pub mod input_22;
 #[path = "../../../../../registry/leptos/components/input/input_23.rs"]
 pub mod input_23;
+#[path = "../../../../../registry/leptos/components/input/input_24.rs"]
+pub mod input_24;
 #[path = "../../../../../registry/leptos/components/input/input_25.rs"]
 pub mod input_25;
 #[path = "../../../../../registry/leptos/components/input/input_26.rs"]

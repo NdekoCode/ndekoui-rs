@@ -174,6 +174,7 @@ use crate::components::input::input_13::Input13;
 use crate::components::input::input_19::Input19;
 use crate::components::input::input_22::Input22;
 use crate::components::input::input_23::Input23;
+use crate::components::input::input_24::Input24;
 use crate::components::input::input_25::Input25;
 use crate::components::input::input_26::Input26;
 use crate::components::input::input_27::Input27;
@@ -1617,6 +1618,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Password with show toggle",
         width: PreviewWidth::Compact,
         demo: input_23,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-24",
+        title: "Input with clear button",
+        width: PreviewWidth::Compact,
+        demo: input_24,
     },
     ComponentPage {
         category: "input",
@@ -3102,6 +3111,10 @@ fn input_22() -> AnyView {
 
 fn input_23() -> AnyView {
     view! { <Input23 /> }.into_any()
+}
+
+fn input_24() -> AnyView {
+    view! { <Input24 /> }.into_any()
 }
 
 fn input_25() -> AnyView {
