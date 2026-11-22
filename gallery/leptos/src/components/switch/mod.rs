@@ -12,6 +12,8 @@ pub mod switch_03;
 pub mod switch_04;
 #[path = "../../../../../registry/leptos/components/switch/switch_05.rs"]
 pub mod switch_05;
+#[path = "../../../../../registry/leptos/components/switch/switch_08.rs"]
+pub mod switch_08;
 #[path = "../../../../../registry/leptos/components/switch/switch_09.rs"]
 pub mod switch_09;
 #[path = "../../../../../registry/leptos/components/switch/switch_11.rs"]

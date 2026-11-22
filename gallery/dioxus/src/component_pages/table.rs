@@ -210,6 +210,7 @@ use crate::components::switch::switch_02::Switch02;
 use crate::components::switch::switch_03::Switch03;
 use crate::components::switch::switch_04::Switch04;
 use crate::components::switch::switch_05::Switch05;
+use crate::components::switch::switch_08::Switch08;
 use crate::components::switch::switch_09::Switch09;
 use crate::components::switch::switch_11::Switch11;
 use crate::components::switch::switch_15::Switch15;
@@ -1901,6 +1902,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "switch",
         category_name: "Switch",
+        name: "switch-08",
+        title: "Switch with state label",
+        width: PreviewWidth::Compact,
+        demo: switch_08,
+    },
+    ComponentPage {
+        category: "switch",
+        category_name: "Switch",
         name: "switch-09",
         title: "Switch between labels",
         width: PreviewWidth::Compact,
@@ -3579,6 +3588,12 @@ fn switch_04() -> Element {
 fn switch_05() -> Element {
     rsx! {
         Switch05 {}
+    }
+}
+
+fn switch_08() -> Element {
+    rsx! {
+        Switch08 {}
     }
 }
 
