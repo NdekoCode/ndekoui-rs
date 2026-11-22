@@ -967,3 +967,6 @@ crates = []
 
 [tooltip-04]
 crates = []
+
+[tooltip-05]
+crates = ["ndekoui-dioxus"]
