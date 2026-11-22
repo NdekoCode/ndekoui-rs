@@ -78,6 +78,7 @@ use crate::components::banner::banner_11::Banner11;
 use crate::components::breadcrumb::breadcrumb_03::Breadcrumb03;
 use crate::components::breadcrumb::breadcrumb_04::Breadcrumb04;
 use crate::components::breadcrumb::breadcrumb_05::Breadcrumb05;
+use crate::components::breadcrumb::breadcrumb_06::Breadcrumb06;
 use crate::components::button::button_01::Button01;
 use crate::components::button::button_02::Button02;
 use crate::components::button::button_03::Button03;
@@ -814,6 +815,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Slash separators",
         width: PreviewWidth::Wide,
         demo: breadcrumb_05,
+    },
+    ComponentPage {
+        category: "breadcrumb",
+        category_name: "Breadcrumb",
+        name: "breadcrumb-06",
+        title: "Dot separators",
+        width: PreviewWidth::Wide,
+        demo: breadcrumb_06,
     },
     ComponentPage {
         category: "button",
@@ -2403,6 +2412,10 @@ fn breadcrumb_04() -> AnyView {
 
 fn breadcrumb_05() -> AnyView {
     view! { <Breadcrumb05 /> }.into_any()
+}
+
+fn breadcrumb_06() -> AnyView {
+    view! { <Breadcrumb06 /> }.into_any()
 }
 
 fn button_01() -> AnyView {

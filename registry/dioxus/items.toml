@@ -940,3 +940,6 @@ crates = ["ndekoui-dioxus"]
 
 [breadcrumb-05]
 crates = ["ndekoui-dioxus"]
+
+[breadcrumb-06]
+crates = ["ndekoui-dioxus"]
