@@ -65,6 +65,8 @@ pub mod mesh_tile;
 pub mod morph_button;
 #[path = "../../../../../registry/leptos/ui/scroll_area.rs"]
 pub mod scroll_area;
+#[path = "../../../../../registry/leptos/ui/select_native.rs"]
+pub mod select_native;
 #[path = "../../../../../registry/leptos/ui/selected_mark.rs"]
 pub mod selected_mark;
 #[path = "../../../../../registry/leptos/ui/separator.rs"]

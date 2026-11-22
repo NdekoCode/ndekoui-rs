@@ -812,3 +812,6 @@ crates = []
 
 [breadcrumb]
 crates = ["ndekoui-leptos"]
+
+[select-native]
+crates = ["ndekoui-leptos"]
