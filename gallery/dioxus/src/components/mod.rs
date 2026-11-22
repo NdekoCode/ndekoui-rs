@@ -22,4 +22,5 @@ pub mod switch;
 pub mod table;
 pub mod tabs;
 pub mod textarea;
+pub mod tooltip;
 pub mod ui;

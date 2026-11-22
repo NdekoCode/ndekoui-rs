@@ -247,6 +247,7 @@ use crate::components::textarea::textarea_15::Textarea15;
 use crate::components::textarea::textarea_17::Textarea17;
 use crate::components::textarea::textarea_18::Textarea18;
 use crate::components::textarea::textarea_19::Textarea19;
+use crate::components::tooltip::tooltip_01::Tooltip01;
 use crate::kit::PreviewWidth;
 
 /// Every ported component's page, in catalogue order. Each field keeps a
@@ -2173,6 +2174,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         width: PreviewWidth::Compact,
         demo: textarea_19,
     },
+    ComponentPage {
+        category: "tooltip",
+        category_name: "Tooltip",
+        name: "tooltip-01",
+        title: "Basic tooltip",
+        width: PreviewWidth::Compact,
+        demo: tooltip_01,
+    },
 ];
 
 fn accordion_01() -> Element {
@@ -3612,5 +3621,11 @@ fn textarea_18() -> Element {
 fn textarea_19() -> Element {
     rsx! {
         Textarea19 {}
+    }
+}
+
+fn tooltip_01() -> Element {
+    rsx! {
+        Tooltip01 {}
     }
 }
