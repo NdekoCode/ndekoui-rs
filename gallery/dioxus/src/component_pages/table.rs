@@ -114,6 +114,7 @@ use crate::components::button::button_23::Button23;
 use crate::components::button::button_25::Button25;
 use crate::components::button::button_27::Button27;
 use crate::components::button::button_28::Button28;
+use crate::components::button::button_29::Button29;
 use crate::components::button::button_31::Button31;
 use crate::components::button::button_33::Button33;
 use crate::components::button::button_34::Button34;
@@ -1130,6 +1131,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Primary vote buttons",
         width: PreviewWidth::Compact,
         demo: button_28,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-29",
+        title: "Volume stepper",
+        width: PreviewWidth::Compact,
+        demo: button_29,
     },
     ComponentPage {
         category: "button",
@@ -3012,6 +3021,12 @@ fn button_27() -> Element {
 fn button_28() -> Element {
     rsx! {
         Button28 {}
+    }
+}
+
+fn button_29() -> Element {
+    rsx! {
+        Button29 {}
     }
 }
 
