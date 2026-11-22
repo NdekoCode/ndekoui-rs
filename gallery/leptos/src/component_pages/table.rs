@@ -100,6 +100,7 @@ use crate::components::button::button_18::Button18;
 use crate::components::button::button_19::Button19;
 use crate::components::button::button_20::Button20;
 use crate::components::button::button_21::Button21;
+use crate::components::button::button_22::Button22;
 use crate::components::button::button_23::Button23;
 use crate::components::button::button_27::Button27;
 use crate::components::button::button_28::Button28;
@@ -995,6 +996,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Expand button",
         width: PreviewWidth::Compact,
         demo: button_21,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-22",
+        title: "Icon button with tooltip",
+        width: PreviewWidth::Compact,
+        demo: button_22,
     },
     ComponentPage {
         category: "button",
@@ -2536,6 +2545,10 @@ fn button_20() -> AnyView {
 
 fn button_21() -> AnyView {
     view! { <Button21 /> }.into_any()
+}
+
+fn button_22() -> AnyView {
+    view! { <Button22 /> }.into_any()
 }
 
 fn button_23() -> AnyView {

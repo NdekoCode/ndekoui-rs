@@ -956,3 +956,6 @@ crates = []
 
 [dialog-02]
 crates = ["ndekoui-leptos"]
+
+[button-22]
+crates = ["ndekoui-leptos"]
