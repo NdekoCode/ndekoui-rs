@@ -10,6 +10,7 @@ use super::ComponentPage;
 use crate::components::accordion::accordion_01::Accordion01;
 use crate::components::accordion::accordion_02::Accordion02;
 use crate::components::accordion::accordion_03::Accordion03;
+use crate::components::accordion::accordion_04::Accordion04;
 use crate::components::accordion::accordion_05::Accordion05;
 use crate::components::accordion::accordion_07::Accordion07;
 use crate::components::accordion::accordion_09::Accordion09;
@@ -244,6 +245,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Accordion with leading chevron",
         width: PreviewWidth::Wide,
         demo: accordion_03,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-04",
+        title: "Accordion with leading plus",
+        width: PreviewWidth::Wide,
+        demo: accordion_04,
     },
     ComponentPage {
         category: "accordion",
@@ -1897,6 +1906,10 @@ fn accordion_02() -> AnyView {
 
 fn accordion_03() -> AnyView {
     view! { <Accordion03 /> }.into_any()
+}
+
+fn accordion_04() -> AnyView {
+    view! { <Accordion04 /> }.into_any()
 }
 
 fn accordion_05() -> AnyView {
