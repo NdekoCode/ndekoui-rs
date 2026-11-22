@@ -71,6 +71,8 @@ pub mod json_view;
 pub mod kbd;
 #[path = "../../../../../registry/leptos/ui/label.rs"]
 pub mod label;
+#[path = "../../../../../registry/leptos/ui/level_bars.rs"]
+pub mod level_bars;
 #[path = "../../../../../registry/leptos/ui/live_duration.rs"]
 pub mod live_duration;
 #[path = "../../../../../registry/leptos/ui/live_region.rs"]

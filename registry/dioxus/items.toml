@@ -1070,3 +1070,6 @@ crates = ["ndekoui-dioxus"]
 
 [json-view]
 crates = ["ndekoui-dioxus"]
+
+[level-bars]
+crates = ["ndekoui-dioxus"]
