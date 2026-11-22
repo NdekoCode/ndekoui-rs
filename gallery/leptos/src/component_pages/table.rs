@@ -167,6 +167,7 @@ use crate::components::select::select_07::Select07;
 use crate::components::select::select_08::Select08;
 use crate::components::select::select_10::Select10;
 use crate::components::select::select_11::Select11;
+use crate::components::select::select_13::Select13;
 use crate::components::select::select_48::Select48;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
@@ -1525,6 +1526,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "select",
         category_name: "Select",
+        name: "select-13",
+        title: "Native select with floating label",
+        width: PreviewWidth::Compact,
+        demo: select_13,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
         name: "select-48",
         title: "Native multiple select",
         width: PreviewWidth::Compact,
@@ -2714,6 +2723,10 @@ fn select_10() -> AnyView {
 
 fn select_11() -> AnyView {
     view! { <Select11 /> }.into_any()
+}
+
+fn select_13() -> AnyView {
+    view! { <Select13 /> }.into_any()
 }
 
 fn select_48() -> AnyView {
