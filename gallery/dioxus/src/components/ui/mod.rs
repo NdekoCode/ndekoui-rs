@@ -59,6 +59,8 @@ pub mod dialog;
 pub mod field;
 #[path = "../../../../../registry/dioxus/ui/hover_card.rs"]
 pub mod hover_card;
+#[path = "../../../../../registry/dioxus/ui/inline_sheet.rs"]
+pub mod inline_sheet;
 #[path = "../../../../../registry/dioxus/ui/input.rs"]
 pub mod input;
 #[path = "../../../../../registry/dioxus/ui/kbd.rs"]

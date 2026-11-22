@@ -1050,5 +1050,8 @@ crates = ["ndekoui-leptos"]
 [sheet]
 crates = ["ndekoui-leptos"]
 
+[inline-sheet]
+crates = ["ndekoui-leptos"]
+
 [live-region]
 crates = []

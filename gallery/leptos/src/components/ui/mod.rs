@@ -59,6 +59,8 @@ pub mod dialog;
 pub mod field;
 #[path = "../../../../../registry/leptos/ui/hover_card.rs"]
 pub mod hover_card;
+#[path = "../../../../../registry/leptos/ui/inline_sheet.rs"]
+pub mod inline_sheet;
 #[path = "../../../../../registry/leptos/ui/input.rs"]
 pub mod input;
 #[path = "../../../../../registry/leptos/ui/kbd.rs"]
