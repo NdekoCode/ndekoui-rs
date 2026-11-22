@@ -1,0 +1,26 @@
+{
+  "name": "tooltip-02",
+  "type": "registry:component",
+  "title": "Dark tooltip",
+  "description": "A tooltip that stays dark in both themes.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/tooltip.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/tooltip/tooltip_02.rs",
+      "type": "registry:component",
+      "target": "src/components/tooltip/tooltip_02.rs",
+      "sha256": "ebd2ca6c80201abcac220816894cd164b3fa4399cf16a445d8f7ccc89ce709e9",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipTrigger};\n\n/// A tooltip that stays dark in both themes.\n#[component]\npub fn Tooltip02() -> Element {\n    let number_value = 0u32;\n    let class = button_variants(ButtonVariant::Outline, ButtonSize::Sm);\n    rsx! {\n        Tooltip {\n            TooltipTrigger { delay: number_value, class, \"Sync\" }\n            TooltipContent { class: \"dark\", \"Last synced 4 minutes ago\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tooltip"
+  ]
+}

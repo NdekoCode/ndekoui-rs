@@ -1,0 +1,32 @@
+{
+  "name": "breadcrumb-06",
+  "type": "registry:component",
+  "title": "Dot separators",
+  "description": "A trail separated by middle dots.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/breadcrumb.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/breadcrumb/breadcrumb_06.rs",
+      "type": "registry:component",
+      "target": "src/components/breadcrumb/breadcrumb_06.rs",
+      "sha256": "9830bb6be32f060fccf8af1ece5556c4512567f4e6253729c82114992c08c004",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::HomeIcon;\n\nuse crate::components::ui::breadcrumb::{\n    Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,\n};\n\n/// A trail separated by middle dots.\n#[component]\npub fn Breadcrumb06() -> Element {\n    rsx! {\n        Breadcrumb {\n            BreadcrumbList {\n                BreadcrumbItem {\n                    BreadcrumbLink { href: \"#\", aria_label: \"Home\",\n                        HomeIcon { class: \"size-4\" }\n                    }\n                }\n                BreadcrumbSeparator { \"·\" }\n                BreadcrumbItem {\n                    BreadcrumbLink { href: \"#\", \"Components\" }\n                }\n                BreadcrumbSeparator { \"·\" }\n                BreadcrumbItem {\n                    BreadcrumbPage { \"Breadcrumb\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "breadcrumb"
+  ]
+}

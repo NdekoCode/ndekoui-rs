@@ -3782,6 +3782,156 @@
       ]
     },
     {
+      "name": "breadcrumb-03",
+      "type": "registry:component",
+      "title": "Breadcrumb with home icon",
+      "description": "A trail that starts with a home icon instead of a word.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/breadcrumb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/breadcrumb/breadcrumb_03.rs",
+          "type": "registry:component",
+          "target": "src/components/breadcrumb/breadcrumb_03.rs",
+          "sha256": "4979fa875c398087dc147eb447f7c80af68da3376645f78063c391fb699f3393"
+        }
+      ],
+      "categories": [
+        "components",
+        "breadcrumb"
+      ]
+    },
+    {
+      "name": "breadcrumb-04",
+      "type": "registry:component",
+      "title": "Breadcrumb with icons",
+      "description": "Each parent page carries an icon before its name.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/breadcrumb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/breadcrumb/breadcrumb_04.rs",
+          "type": "registry:component",
+          "target": "src/components/breadcrumb/breadcrumb_04.rs",
+          "sha256": "f039355db913936b6f201faa8919206ce1af6663486c8c3407fd67ea677c131b"
+        }
+      ],
+      "categories": [
+        "components",
+        "breadcrumb"
+      ]
+    },
+    {
+      "name": "breadcrumb-05",
+      "type": "registry:component",
+      "title": "Slash separators",
+      "description": "A trail separated by slashes, as in a file path.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/breadcrumb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/breadcrumb/breadcrumb_05.rs",
+          "type": "registry:component",
+          "target": "src/components/breadcrumb/breadcrumb_05.rs",
+          "sha256": "d1e2bc1e6b02d6cf583bbbb034b77df403147ed9d8a79ea8c3388409fc9a8ab8"
+        }
+      ],
+      "categories": [
+        "components",
+        "breadcrumb"
+      ]
+    },
+    {
+      "name": "breadcrumb-06",
+      "type": "registry:component",
+      "title": "Dot separators",
+      "description": "A trail separated by middle dots.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/breadcrumb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/breadcrumb/breadcrumb_06.rs",
+          "type": "registry:component",
+          "target": "src/components/breadcrumb/breadcrumb_06.rs",
+          "sha256": "98de124ae5a18bd685fdfd01222f1d785e221b1f16ed98329617fbabebb204a0"
+        }
+      ],
+      "categories": [
+        "components",
+        "breadcrumb"
+      ]
+    },
+    {
+      "name": "breadcrumb-07",
+      "type": "registry:component",
+      "title": "Breadcrumb bar",
+      "description": "The trail on a small card with a hairline ring.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/breadcrumb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/breadcrumb/breadcrumb_07.rs",
+          "type": "registry:component",
+          "target": "src/components/breadcrumb/breadcrumb_07.rs",
+          "sha256": "e816758439fe7118f62f0d3136833db90cea67d6d6d0548e91cd4a1b54c23702"
+        }
+      ],
+      "categories": [
+        "components",
+        "breadcrumb"
+      ]
+    },
+    {
       "name": "button-01",
       "type": "registry:component",
       "title": "Primary button",
@@ -4335,6 +4485,37 @@
           "type": "registry:component",
           "target": "src/components/button/button_21.rs",
           "sha256": "0d6f39a598d30a2d272b4503bb9832d6308ce40726dc5aa5420b1259350f15e1"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-22",
+      "type": "registry:component",
+      "title": "Icon button with tooltip",
+      "description": "A round add button that names itself in a tooltip.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_22.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_22.rs",
+          "sha256": "2692ddc066ce2ef3b2cef70ef419451b1e7b0799700d97b5975e43e07daddb66"
         }
       ],
       "categories": [
@@ -5533,6 +5714,93 @@
       "categories": [
         "components",
         "checkbox"
+      ]
+    },
+    {
+      "name": "checkbox-17",
+      "type": "registry:component",
+      "title": "Checkbox tiles",
+      "description": "A two-column grid of tool tiles that can each be checked.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/checkbox/checkbox_17.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_17.rs",
+          "sha256": "d9810565044052ab35c34af9807f1739f84f68acf05aa683d73553ba008d9280"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
+      "name": "dialog-01",
+      "type": "registry:component",
+      "title": "Confirmation dialog",
+      "description": "An alert dialog that asks before an invoice goes out.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/alert-dialog.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dialog/dialog_01.rs",
+          "type": "registry:component",
+          "target": "src/components/dialog/dialog_01.rs",
+          "sha256": "e86787688bc954f092f92bb963d23a45343107f0832dd644b4fe7d4859e44855"
+        }
+      ],
+      "categories": [
+        "components",
+        "dialog"
+      ]
+    },
+    {
+      "name": "dialog-02",
+      "type": "registry:component",
+      "title": "Destructive confirmation",
+      "description": "An alert dialog with an error orb that names what gets deleted.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/alert-dialog.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dialog/dialog_02.rs",
+          "type": "registry:component",
+          "target": "src/components/dialog/dialog_02.rs",
+          "sha256": "93bae47d603d233cedee6c86a552ca9158dc39eb1f7a2ec19a5b5b1e5aea95b3"
+        }
+      ],
+      "categories": [
+        "components",
+        "dialog"
       ]
     },
     {
@@ -8492,6 +8760,54 @@
       "categories": [
         "components",
         "textarea"
+      ]
+    },
+    {
+      "name": "tooltip-01",
+      "type": "registry:component",
+      "title": "Basic tooltip",
+      "description": "A short hint that says what the button does not show.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tooltip/tooltip_01.rs",
+          "type": "registry:component",
+          "target": "src/components/tooltip/tooltip_01.rs",
+          "sha256": "dfd9a657730dcf5183a3d2de16a1fedf267ef46132562be71230a2166410e1e2"
+        }
+      ],
+      "categories": [
+        "components",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "tooltip-02",
+      "type": "registry:component",
+      "title": "Dark tooltip",
+      "description": "A tooltip that stays dark in both themes.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tooltip/tooltip_02.rs",
+          "type": "registry:component",
+          "target": "src/components/tooltip/tooltip_02.rs",
+          "sha256": "48f168b88a45de0f2e6b6ba3f0e8bb87f69a70b8cf0f65d3392fd045da5a545f"
+        }
+      ],
+      "categories": [
+        "components",
+        "tooltip"
       ]
     },
     {

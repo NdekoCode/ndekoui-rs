@@ -3794,6 +3794,156 @@
       ]
     },
     {
+      "name": "breadcrumb-03",
+      "type": "registry:component",
+      "title": "Breadcrumb with home icon",
+      "description": "A trail that starts with a home icon instead of a word.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/breadcrumb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/breadcrumb/breadcrumb_03.rs",
+          "type": "registry:component",
+          "target": "src/components/breadcrumb/breadcrumb_03.rs",
+          "sha256": "b336ac95d4f3fd1733a1dfa282aa19e8fa565c6813a7d26116eaa35104c2a826"
+        }
+      ],
+      "categories": [
+        "components",
+        "breadcrumb"
+      ]
+    },
+    {
+      "name": "breadcrumb-04",
+      "type": "registry:component",
+      "title": "Breadcrumb with icons",
+      "description": "Each parent page carries an icon before its name.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/breadcrumb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/breadcrumb/breadcrumb_04.rs",
+          "type": "registry:component",
+          "target": "src/components/breadcrumb/breadcrumb_04.rs",
+          "sha256": "4f15f9acb879a268eef39eadaf1a3edf3f21e4c2e6adf3f18d753f6466b168be"
+        }
+      ],
+      "categories": [
+        "components",
+        "breadcrumb"
+      ]
+    },
+    {
+      "name": "breadcrumb-05",
+      "type": "registry:component",
+      "title": "Slash separators",
+      "description": "A trail separated by slashes, as in a file path.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/breadcrumb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/breadcrumb/breadcrumb_05.rs",
+          "type": "registry:component",
+          "target": "src/components/breadcrumb/breadcrumb_05.rs",
+          "sha256": "ff77df95e67d0e82cdc6b9a93bda3e48b725d6216f3d6dbd37dfc7622406265c"
+        }
+      ],
+      "categories": [
+        "components",
+        "breadcrumb"
+      ]
+    },
+    {
+      "name": "breadcrumb-06",
+      "type": "registry:component",
+      "title": "Dot separators",
+      "description": "A trail separated by middle dots.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/breadcrumb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/breadcrumb/breadcrumb_06.rs",
+          "type": "registry:component",
+          "target": "src/components/breadcrumb/breadcrumb_06.rs",
+          "sha256": "9830bb6be32f060fccf8af1ece5556c4512567f4e6253729c82114992c08c004"
+        }
+      ],
+      "categories": [
+        "components",
+        "breadcrumb"
+      ]
+    },
+    {
+      "name": "breadcrumb-07",
+      "type": "registry:component",
+      "title": "Breadcrumb bar",
+      "description": "The trail on a small card with a hairline ring.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/breadcrumb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/breadcrumb/breadcrumb_07.rs",
+          "type": "registry:component",
+          "target": "src/components/breadcrumb/breadcrumb_07.rs",
+          "sha256": "9eb6588eadcdf7241cfff09fb8720c3479b6f1509cc8bef329ba11f3d83b9944"
+        }
+      ],
+      "categories": [
+        "components",
+        "breadcrumb"
+      ]
+    },
+    {
       "name": "button-01",
       "type": "registry:component",
       "title": "Primary button",
@@ -4347,6 +4497,37 @@
           "type": "registry:component",
           "target": "src/components/button/button_21.rs",
           "sha256": "75960a5f4f1f84aeef777b6750aff17112f0526f8ecc24c23d715a5793b29ca5"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-22",
+      "type": "registry:component",
+      "title": "Icon button with tooltip",
+      "description": "A round add button that names itself in a tooltip.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_22.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_22.rs",
+          "sha256": "725c594f2b91186489ef06740f62f61f3137c3b7e2e5586c685ddba93ce616d4"
         }
       ],
       "categories": [
@@ -5545,6 +5726,93 @@
       "categories": [
         "components",
         "checkbox"
+      ]
+    },
+    {
+      "name": "checkbox-17",
+      "type": "registry:component",
+      "title": "Checkbox tiles",
+      "description": "A two-column grid of tool tiles that can each be checked.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/checkbox/checkbox_17.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_17.rs",
+          "sha256": "a480dc3a1135e12acdeec38e09f48b9c93a0d733ed658aaca842be2641a8a900"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
+      "name": "dialog-01",
+      "type": "registry:component",
+      "title": "Confirmation dialog",
+      "description": "An alert dialog that asks before an invoice goes out.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/alert-dialog.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dialog/dialog_01.rs",
+          "type": "registry:component",
+          "target": "src/components/dialog/dialog_01.rs",
+          "sha256": "4e8937ac23ecfdeceebd994dbea1aa17ecfa14983f83e003a0b4580422057b54"
+        }
+      ],
+      "categories": [
+        "components",
+        "dialog"
+      ]
+    },
+    {
+      "name": "dialog-02",
+      "type": "registry:component",
+      "title": "Destructive confirmation",
+      "description": "An alert dialog with an error orb that names what gets deleted.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/alert-dialog.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dialog/dialog_02.rs",
+          "type": "registry:component",
+          "target": "src/components/dialog/dialog_02.rs",
+          "sha256": "4b1f4dedf2c26aaed11509bdfcb3fad60686af9512c45c67c06dc6f3aca22386"
+        }
+      ],
+      "categories": [
+        "components",
+        "dialog"
       ]
     },
     {
@@ -8504,6 +8772,54 @@
       "categories": [
         "components",
         "textarea"
+      ]
+    },
+    {
+      "name": "tooltip-01",
+      "type": "registry:component",
+      "title": "Basic tooltip",
+      "description": "A short hint that says what the button does not show.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tooltip/tooltip_01.rs",
+          "type": "registry:component",
+          "target": "src/components/tooltip/tooltip_01.rs",
+          "sha256": "59f99f1a69692762a07e33d8fd517af984e72d15b07a34d731d7d2efbfb347d5"
+        }
+      ],
+      "categories": [
+        "components",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "tooltip-02",
+      "type": "registry:component",
+      "title": "Dark tooltip",
+      "description": "A tooltip that stays dark in both themes.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tooltip/tooltip_02.rs",
+          "type": "registry:component",
+          "target": "src/components/tooltip/tooltip_02.rs",
+          "sha256": "ebd2ca6c80201abcac220816894cd164b3fa4399cf16a445d8f7ccc89ce709e9"
+        }
+      ],
+      "categories": [
+        "components",
+        "tooltip"
       ]
     },
     {

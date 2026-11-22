@@ -1,0 +1,33 @@
+{
+  "name": "button-22",
+  "type": "registry:component",
+  "title": "Icon button with tooltip",
+  "description": "A round add button that names itself in a tooltip.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/tooltip.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/button/button_22.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_22.rs",
+      "sha256": "2692ddc066ce2ef3b2cef70ef419451b1e7b0799700d97b5975e43e07daddb66",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::PlusIcon;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipTrigger};\n\n/// A round add button that names itself in a tooltip.\n#[component]\npub fn Button22() -> impl IntoView {\n    let number_value = 0u32;\n    let class = button_variants(ButtonVariant::Outline, ButtonSize::Icon);\n    view! {\n        <Tooltip>\n            <TooltipTrigger delay=number_value class=class attr:aria-label=\"Add item\">\n                <PlusIcon />\n            </TooltipTrigger>\n            <TooltipContent>\"Add item\"</TooltipContent>\n        </Tooltip>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

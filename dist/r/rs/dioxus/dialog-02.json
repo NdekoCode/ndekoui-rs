@@ -1,0 +1,34 @@
+{
+  "name": "dialog-02",
+  "type": "registry:component",
+  "title": "Destructive confirmation",
+  "description": "An alert dialog with an error orb that names what gets deleted.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/alert-dialog.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/dialog/dialog_02.rs",
+      "type": "registry:component",
+      "target": "src/components/dialog/dialog_02.rs",
+      "sha256": "4b1f4dedf2c26aaed11509bdfcb3fad60686af9512c45c67c06dc6f3aca22386",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::Trash2Icon;\n\nuse crate::components::ui::alert_dialog::{\n    AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,\n    AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,\n};\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};\n\n/// An alert dialog with an error orb that names what gets deleted.\n#[component]\npub fn Dialog02() -> Element {\n    let class = button_variants(ButtonVariant::Outline, ButtonSize::Default);\n    rsx! {\n        AlertDialog {\n            AlertDialogTrigger { class, \"Delete account\" }\n            AlertDialogContent {\n                div { class: \"flex flex-col gap-4 max-sm:items-center max-sm:text-center sm:flex-row\",\n                    StatusOrb {\n                        tone: StatusOrbTone::Error,\n                        glyph: rsx! {\n                            Trash2Icon { stroke_width: 2.25 }\n                        },\n                    }\n                    AlertDialogHeader {\n                        AlertDialogTitle { \"Delete your account?\" }\n                        AlertDialogDescription {\n                            \"Your profile, your 3 workspaces and every file you uploaded are removed for good. This cannot be undone.\"\n                        }\n                    }\n                }\n                AlertDialogFooter {\n                    AlertDialogCancel { \"Cancel\" }\n                    AlertDialogAction { variant: ButtonVariant::Destructive, \"Delete account\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dialog"
+  ]
+}

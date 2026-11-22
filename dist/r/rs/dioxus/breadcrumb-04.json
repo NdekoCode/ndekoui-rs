@@ -1,0 +1,32 @@
+{
+  "name": "breadcrumb-04",
+  "type": "registry:component",
+  "title": "Breadcrumb with icons",
+  "description": "Each parent page carries an icon before its name.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/breadcrumb.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/breadcrumb/breadcrumb_04.rs",
+      "type": "registry:component",
+      "target": "src/components/breadcrumb/breadcrumb_04.rs",
+      "sha256": "4f15f9acb879a268eef39eadaf1a3edf3f21e4c2e6adf3f18d753f6466b168be",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{ComponentIcon, HomeIcon};\n\nuse crate::components::ui::breadcrumb::{\n    Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,\n};\n\n/// Each parent page carries an icon before its name.\n#[component]\npub fn Breadcrumb04() -> Element {\n    rsx! {\n        Breadcrumb {\n            BreadcrumbList {\n                BreadcrumbItem {\n                    BreadcrumbLink { href: \"#\", class: \"inline-flex items-center gap-1.5\",\n                        HomeIcon { class: \"size-4\" }\n                        \"Home\"\n                    }\n                }\n                BreadcrumbSeparator {\n                }\n                BreadcrumbItem {\n                    BreadcrumbLink { href: \"#\", class: \"inline-flex items-center gap-1.5\",\n                        ComponentIcon { class: \"size-4\" }\n                        \"Components\"\n                    }\n                }\n                BreadcrumbSeparator {\n                }\n                BreadcrumbItem {\n                    BreadcrumbPage { \"Breadcrumb\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "breadcrumb"
+  ]
+}

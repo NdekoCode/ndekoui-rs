@@ -1,0 +1,26 @@
+{
+  "name": "tooltip-01",
+  "type": "registry:component",
+  "title": "Basic tooltip",
+  "description": "A short hint that says what the button does not show.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/tooltip.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/tooltip/tooltip_01.rs",
+      "type": "registry:component",
+      "target": "src/components/tooltip/tooltip_01.rs",
+      "sha256": "59f99f1a69692762a07e33d8fd517af984e72d15b07a34d731d7d2efbfb347d5",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipTrigger};\n\n/// A short hint that says what the button does not show.\n#[component]\npub fn Tooltip01() -> Element {\n    let number_value = 0u32;\n    let class = button_variants(ButtonVariant::Outline, ButtonSize::Sm);\n    rsx! {\n        Tooltip {\n            TooltipTrigger { delay: number_value, class, \"Publish\" }\n            TooltipContent { \"Anyone with the link can view it\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tooltip"
+  ]
+}

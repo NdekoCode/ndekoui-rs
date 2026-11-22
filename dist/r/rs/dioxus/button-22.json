@@ -1,0 +1,33 @@
+{
+  "name": "button-22",
+  "type": "registry:component",
+  "title": "Icon button with tooltip",
+  "description": "A round add button that names itself in a tooltip.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/tooltip.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_22.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_22.rs",
+      "sha256": "725c594f2b91186489ef06740f62f61f3137c3b7e2e5586c685ddba93ce616d4",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::PlusIcon;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipTrigger};\n\n/// A round add button that names itself in a tooltip.\n#[component]\npub fn Button22() -> Element {\n    let number_value = 0u32;\n    let class = button_variants(ButtonVariant::Outline, ButtonSize::Icon);\n    rsx! {\n        Tooltip {\n            TooltipTrigger { delay: number_value, class, aria_label: \"Add item\", PlusIcon {\n            } }\n            TooltipContent { \"Add item\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

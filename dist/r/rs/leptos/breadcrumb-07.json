@@ -1,0 +1,32 @@
+{
+  "name": "breadcrumb-07",
+  "type": "registry:component",
+  "title": "Breadcrumb bar",
+  "description": "The trail on a small card with a hairline ring.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/breadcrumb.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/breadcrumb/breadcrumb_07.rs",
+      "type": "registry:component",
+      "target": "src/components/breadcrumb/breadcrumb_07.rs",
+      "sha256": "e816758439fe7118f62f0d3136833db90cea67d6d6d0548e91cd4a1b54c23702",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::HomeIcon;\n\nuse crate::components::ui::breadcrumb::{\n    Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,\n};\n\n/// The trail on a small card with a hairline ring.\n#[component]\npub fn Breadcrumb07() -> impl IntoView {\n    view! {\n        <Breadcrumb>\n            <BreadcrumbList\n                class=\"bg-card hairline-ring ring-border rounded-lg px-3 py-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\"\n            >\n                <BreadcrumbItem>\n                    <BreadcrumbLink href=\"#\" attr:aria-label=\"Home\">\n                        <HomeIcon class=\"size-4\" />\n                    </BreadcrumbLink>\n                </BreadcrumbItem>\n                <BreadcrumbSeparator />\n                <BreadcrumbItem>\n                    <BreadcrumbLink href=\"#\">\"Components\"</BreadcrumbLink>\n                </BreadcrumbItem>\n                <BreadcrumbSeparator />\n                <BreadcrumbItem>\n                    <BreadcrumbPage>\"Breadcrumb\"</BreadcrumbPage>\n                </BreadcrumbItem>\n            </BreadcrumbList>\n        </Breadcrumb>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "breadcrumb"
+  ]
+}

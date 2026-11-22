@@ -1,0 +1,26 @@
+{
+  "name": "dialog-01",
+  "type": "registry:component",
+  "title": "Confirmation dialog",
+  "description": "An alert dialog that asks before an invoice goes out.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/alert-dialog.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/dialog/dialog_01.rs",
+      "type": "registry:component",
+      "target": "src/components/dialog/dialog_01.rs",
+      "sha256": "e86787688bc954f092f92bb963d23a45343107f0832dd644b4fe7d4859e44855",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::alert_dialog::{\n    AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,\n    AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,\n};\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\n\n/// An alert dialog that asks before an invoice goes out.\n#[component]\npub fn Dialog01() -> impl IntoView {\n    let class = button_variants(ButtonVariant::Outline, ButtonSize::Default);\n    view! {\n        <AlertDialog>\n            <AlertDialogTrigger class=class>\"Send invoice\"</AlertDialogTrigger>\n            <AlertDialogContent>\n                <AlertDialogHeader>\n                    <AlertDialogTitle>\"Send invoice INV-2041?\"</AlertDialogTitle>\n                    <AlertDialogDescription>\n                        \"Fernhill Studio receives it by email and can pay online right away. You can still edit it until it is paid.\"\n                    </AlertDialogDescription>\n                </AlertDialogHeader>\n                <AlertDialogFooter>\n                    <AlertDialogCancel>\"Cancel\"</AlertDialogCancel>\n                    <AlertDialogAction>\"Send invoice\"</AlertDialogAction>\n                </AlertDialogFooter>\n            </AlertDialogContent>\n        </AlertDialog>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dialog"
+  ]
+}

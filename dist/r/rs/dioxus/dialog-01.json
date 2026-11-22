@@ -1,0 +1,26 @@
+{
+  "name": "dialog-01",
+  "type": "registry:component",
+  "title": "Confirmation dialog",
+  "description": "An alert dialog that asks before an invoice goes out.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/alert-dialog.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/dialog/dialog_01.rs",
+      "type": "registry:component",
+      "target": "src/components/dialog/dialog_01.rs",
+      "sha256": "4e8937ac23ecfdeceebd994dbea1aa17ecfa14983f83e003a0b4580422057b54",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::alert_dialog::{\n    AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,\n    AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,\n};\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\n\n/// An alert dialog that asks before an invoice goes out.\n#[component]\npub fn Dialog01() -> Element {\n    let class = button_variants(ButtonVariant::Outline, ButtonSize::Default);\n    rsx! {\n        AlertDialog {\n            AlertDialogTrigger { class, \"Send invoice\" }\n            AlertDialogContent {\n                AlertDialogHeader {\n                    AlertDialogTitle { \"Send invoice INV-2041?\" }\n                    AlertDialogDescription {\n                        \"Fernhill Studio receives it by email and can pay online right away. You can still edit it until it is paid.\"\n                    }\n                }\n                AlertDialogFooter {\n                    AlertDialogCancel { \"Cancel\" }\n                    AlertDialogAction { \"Send invoice\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dialog"
+  ]
+}

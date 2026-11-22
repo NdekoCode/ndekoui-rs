@@ -1,0 +1,32 @@
+{
+  "name": "breadcrumb-04",
+  "type": "registry:component",
+  "title": "Breadcrumb with icons",
+  "description": "Each parent page carries an icon before its name.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/breadcrumb.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/breadcrumb/breadcrumb_04.rs",
+      "type": "registry:component",
+      "target": "src/components/breadcrumb/breadcrumb_04.rs",
+      "sha256": "f039355db913936b6f201faa8919206ce1af6663486c8c3407fd67ea677c131b",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::{ComponentIcon, HomeIcon};\n\nuse crate::components::ui::breadcrumb::{\n    Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,\n};\n\n/// Each parent page carries an icon before its name.\n#[component]\npub fn Breadcrumb04() -> impl IntoView {\n    view! {\n        <Breadcrumb>\n            <BreadcrumbList>\n                <BreadcrumbItem>\n                    <BreadcrumbLink href=\"#\" class=\"inline-flex items-center gap-1.5\">\n                        <HomeIcon class=\"size-4\" />\n                        \"Home\"\n                    </BreadcrumbLink>\n                </BreadcrumbItem>\n                <BreadcrumbSeparator />\n                <BreadcrumbItem>\n                    <BreadcrumbLink href=\"#\" class=\"inline-flex items-center gap-1.5\">\n                        <ComponentIcon class=\"size-4\" />\n                        \"Components\"\n                    </BreadcrumbLink>\n                </BreadcrumbItem>\n                <BreadcrumbSeparator />\n                <BreadcrumbItem>\n                    <BreadcrumbPage>\"Breadcrumb\"</BreadcrumbPage>\n                </BreadcrumbItem>\n            </BreadcrumbList>\n        </Breadcrumb>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "breadcrumb"
+  ]
+}

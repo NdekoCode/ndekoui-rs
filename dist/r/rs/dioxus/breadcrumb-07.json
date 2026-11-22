@@ -1,0 +1,32 @@
+{
+  "name": "breadcrumb-07",
+  "type": "registry:component",
+  "title": "Breadcrumb bar",
+  "description": "The trail on a small card with a hairline ring.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/breadcrumb.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/breadcrumb/breadcrumb_07.rs",
+      "type": "registry:component",
+      "target": "src/components/breadcrumb/breadcrumb_07.rs",
+      "sha256": "9eb6588eadcdf7241cfff09fb8720c3479b6f1509cc8bef329ba11f3d83b9944",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::HomeIcon;\n\nuse crate::components::ui::breadcrumb::{\n    Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,\n};\n\n/// The trail on a small card with a hairline ring.\n#[component]\npub fn Breadcrumb07() -> Element {\n    rsx! {\n        Breadcrumb {\n            BreadcrumbList { class: \"bg-card hairline-ring ring-border rounded-lg px-3 py-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\",\n                BreadcrumbItem {\n                    BreadcrumbLink { href: \"#\", aria_label: \"Home\",\n                        HomeIcon { class: \"size-4\" }\n                    }\n                }\n                BreadcrumbSeparator {\n                }\n                BreadcrumbItem {\n                    BreadcrumbLink { href: \"#\", \"Components\" }\n                }\n                BreadcrumbSeparator {\n                }\n                BreadcrumbItem {\n                    BreadcrumbPage { \"Breadcrumb\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "breadcrumb"
+  ]
+}
