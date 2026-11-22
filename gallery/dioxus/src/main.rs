@@ -25,6 +25,7 @@ use web_sys as _;
 
 use crate::bundle_pages::{bundle_page_at, bundle_view_page};
 use crate::component_pages::{component_page_at, component_view_page};
+use crate::components::ui::tooltip::TooltipProvider;
 use crate::docs::{DocsExample, docs_anchor_path_of, docs_example_at, motion_item_name_of};
 use crate::item_presentation::ItemPresentation;
 use crate::kit::page::KitPage;
@@ -110,9 +111,10 @@ fn page_at(path: &str) -> Element {
     }
 }
 
-/// The page the address asks for, in the frame every page shares. The
-/// address is read from Dioxus's history, which leaves out the folder the
-/// gallery is served from, if any.
+/// The page the address asks for, in the frame every page shares, whose
+/// tooltips follow one another as in ndekoui's `BareShell`. The address is
+/// read from Dioxus's history, which leaves out the folder the gallery is
+/// served from, if any.
 #[component]
 fn App() -> Element {
     use_theme_provider();
@@ -121,7 +123,9 @@ fn App() -> Element {
     let page = page_at(path);
     rsx! {
         div { class: "isolate min-h-screen",
-            div { class: BARE_SHELL, {page} }
+            TooltipProvider {
+                div { class: BARE_SHELL, {page} }
+            }
         }
     }
 }
