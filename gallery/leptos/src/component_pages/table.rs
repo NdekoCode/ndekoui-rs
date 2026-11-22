@@ -138,6 +138,7 @@ use crate::components::button::button_55::Button55;
 use crate::components::button::button_56::Button56;
 use crate::components::button::button_57::Button57;
 use crate::components::button::button_62::Button62;
+use crate::components::button::button_63::Button63;
 use crate::components::checkbox::checkbox_01::Checkbox01;
 use crate::components::checkbox::checkbox_02::Checkbox02;
 use crate::components::checkbox::checkbox_03::Checkbox03;
@@ -1323,6 +1324,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Watch with rolling digits",
         width: PreviewWidth::Compact,
         demo: button_62,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-63",
+        title: "Copy install command",
+        width: PreviewWidth::Compact,
+        demo: button_63,
     },
     ComponentPage {
         category: "checkbox",
@@ -2904,6 +2913,10 @@ fn button_57() -> AnyView {
 
 fn button_62() -> AnyView {
     view! { <Button62 /> }.into_any()
+}
+
+fn button_63() -> AnyView {
+    view! { <Button63 /> }.into_any()
 }
 
 fn checkbox_01() -> AnyView {

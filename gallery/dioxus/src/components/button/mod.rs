@@ -100,3 +100,5 @@ pub mod button_56;
 pub mod button_57;
 #[path = "../../../../../registry/dioxus/components/button/button_62.rs"]
 pub mod button_62;
+#[path = "../../../../../registry/dioxus/components/button/button_63.rs"]
+pub mod button_63;
