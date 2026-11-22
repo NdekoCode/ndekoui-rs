@@ -1,0 +1,27 @@
+{
+  "name": "speech-envelope",
+  "type": "registry:lib",
+  "title": "Speech envelope",
+  "description": "A simulated voice level that rises and falls like speech, the same for the same time and seed.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/leptos/lib/speech_envelope.rs",
+      "type": "registry:lib",
+      "target": "src/components/lib/speech_envelope.rs",
+      "sha256": "ec65dcfac7e81713e69662d937f71748bacaec46b57014b02a25d8dfae98ad5b",
+      "content": "//! A voice's loudness drawn from a few waves, for bars that look like\n//! someone speaking, and a steady number for an index, so drawn shapes never\n//! flicker between renders. The math ships in `ndekoui-leptos`.\n//!\n//! ```ignore\n//! use crate::components::lib::speech_envelope::{noise_at, speech_level_at};\n//!\n//! let level = speech_level_at(elapsed_ms, 0.0);\n//! let jitter = noise_at(3.0, 0.0);\n//! ```\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_leptos::speech_envelope::{noise_at, speech_level_at};\n"
+    }
+  ],
+  "categories": [
+    "foundations"
+  ]
+}

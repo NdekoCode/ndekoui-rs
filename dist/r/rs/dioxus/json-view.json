@@ -1,0 +1,31 @@
+{
+  "name": "json-view",
+  "type": "registry:ui",
+  "title": "JSON View",
+  "description": "Arguments and results shown as small highlighted JSON.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/json_view.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/json_view.rs",
+      "sha256": "6a6d9b3b5ae585aee59dea419b7e7f862cf93607346c6df6bff5aec3e19f7712",
+      "content": "//! A value printed as `JSON.stringify(value, null, 2)` writes it, each piece\n//! tinted by what it is: keys, strings, numbers, literals and marks.\n\nuse dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::json::{JsonTokenKind, JsonValue};\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_dioxus::json::{json_text_of, json_tokens_of};\n\nconst JSON_VIEW: &str = \"bg-foreground/[0.03] dark:bg-foreground/[0.05] overflow-x-auto rounded-lg p-2.5 font-mono text-xs leading-relaxed\";\n\n/// `TOKEN_CLASS`: the tint of each kind of piece.\nconst fn token_class_of(kind: JsonTokenKind) -> &'static str {\n    match kind {\n        JsonTokenKind::Key => \"text-foreground\",\n        JsonTokenKind::String => \"text-primary-ink\",\n        JsonTokenKind::Number => \"text-muted-foreground\",\n        JsonTokenKind::Literal => \"text-muted-foreground\",\n        JsonTokenKind::Mark => \"text-muted-foreground/60\",\n        JsonTokenKind::Space => \"\",\n    }\n}\n\n/// `value` as JSON, tinted piece by piece. No value prints nothing.\n#[component]\npub fn JsonView(value: Option<JsonValue>, #[props(into)] class: Option<String>) -> Element {\n    let source = json_text_of(value.as_ref());\n    let tokens = json_tokens_of(&source);\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[JSON_VIEW, &caller_classes]);\n\n    rsx! {\n        pre { class: classes,\n            code {\n                for (index, token) in tokens.into_iter().enumerate() {\n                    span { key: \"{index}\", class: token_class_of(token.kind), \"{token.text}\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "ai"
+  ]
+}

@@ -400,6 +400,31 @@
       ]
     },
     {
+      "name": "speech-envelope",
+      "type": "registry:lib",
+      "title": "Speech envelope",
+      "description": "A simulated voice level that rises and falls like speech, the same for the same time and seed.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/leptos/lib/speech_envelope.rs",
+          "type": "registry:lib",
+          "target": "src/components/lib/speech_envelope.rs",
+          "sha256": "ec65dcfac7e81713e69662d937f71748bacaec46b57014b02a25d8dfae98ad5b"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
       "name": "words",
       "type": "registry:lib",
       "title": "Words",
@@ -2067,6 +2092,67 @@
       ]
     },
     {
+      "name": "json-view",
+      "type": "registry:ui",
+      "title": "JSON View",
+      "description": "Arguments and results shown as small highlighted JSON.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/json_view.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/json_view.rs",
+          "sha256": "8a50a1b08d63bb0e35b463b96d88078eac06a5bd39c89e7e8dd42194a1d52e34"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
+      "name": "call-status",
+      "type": "registry:ui",
+      "title": "Call Status",
+      "description": "The mark of a tool call (queued, running, waiting, done, failed) that swaps when the state changes.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/agent-run.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/chat-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/call_status.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/call_status.rs",
+          "sha256": "dcea80c550ebf740411df4a738e96f2ff89c7118a16e5c1c2bbf96e50141179d"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
       "name": "replay-button",
       "type": "registry:ui",
       "title": "Replay Button",
@@ -2092,6 +2178,37 @@
           "type": "registry:ui",
           "target": "src/components/ui/replay_button.rs",
           "sha256": "07dbcc17162899a6275eea34b9c7c9694f3ce1433aabee1108fb0903498f2db9"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
+      "name": "level-bars",
+      "type": "registry:ui",
+      "title": "Level Bars",
+      "description": "Bars that rise and fall with a voice while someone speaks and settle when it goes quiet.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/speech-envelope.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/level_bars.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/level_bars.rs",
+          "sha256": "ce8d733ce8de4f9bba32e2b5143e6c4898d9f2d60a58d8a8bb5af7e5c5f2d785"
         }
       ],
       "categories": [

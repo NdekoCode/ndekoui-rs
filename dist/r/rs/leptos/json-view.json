@@ -1,0 +1,31 @@
+{
+  "name": "json-view",
+  "type": "registry:ui",
+  "title": "JSON View",
+  "description": "Arguments and results shown as small highlighted JSON.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/ui/json_view.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/json_view.rs",
+      "sha256": "8a50a1b08d63bb0e35b463b96d88078eac06a5bd39c89e7e8dd42194a1d52e34",
+      "content": "//! A value printed as `JSON.stringify(value, null, 2)` writes it, each piece\n//! tinted by what it is: keys, strings, numbers, literals and marks.\n\nuse leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::json::{JsonToken, JsonTokenKind, JsonValue};\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_leptos::json::{json_text_of, json_tokens_of};\n\nconst JSON_VIEW: &str = \"bg-foreground/[0.03] dark:bg-foreground/[0.05] overflow-x-auto rounded-lg p-2.5 font-mono text-xs leading-relaxed\";\n\n/// `TOKEN_CLASS`: the tint of each kind of piece.\nconst fn token_class_of(kind: JsonTokenKind) -> &'static str {\n    match kind {\n        JsonTokenKind::Key => \"text-foreground\",\n        JsonTokenKind::String => \"text-primary-ink\",\n        JsonTokenKind::Number => \"text-muted-foreground\",\n        JsonTokenKind::Literal => \"text-muted-foreground\",\n        JsonTokenKind::Mark => \"text-muted-foreground/60\",\n        JsonTokenKind::Space => \"\",\n    }\n}\n\nfn token_view(token: JsonToken) -> impl IntoView {\n    let class = token_class_of(token.kind);\n    view! { <span class=class>{token.text}</span> }\n}\n\n/// The pieces of `value`'s text, each in its tinted span.\nfn tokens_view(value: Option<JsonValue>) -> impl IntoView {\n    let source = json_text_of(value.as_ref());\n    let tokens = json_tokens_of(&source);\n    let spans = tokens.into_iter().map(token_view);\n    spans.collect_view()\n}\n\n/// `value` as JSON, tinted piece by piece. No value prints nothing.\n#[component]\npub fn JsonView(\n    #[prop(into)] value: MaybeProp<JsonValue>,\n    #[prop(into, optional)] class: MaybeProp<String>,\n) -> impl IntoView {\n    let classes = move || {\n        let caller_class = class.get();\n        let caller_classes = caller_class.unwrap_or_default();\n        cn(&[JSON_VIEW, &caller_classes])\n    };\n\n    view! {\n        <pre class=classes>\n            <code>{move || tokens_view(value.get())}</code>\n        </pre>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "ai"
+  ]
+}

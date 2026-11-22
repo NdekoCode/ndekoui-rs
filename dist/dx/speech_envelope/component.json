@@ -1,0 +1,15 @@
+{
+  "name": "speech_envelope",
+  "description": "A simulated voice level that rises and falls like speech, the same for the same time and seed.",
+  "cargoDependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "default_features": true,
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "name": "call-status",
+  "type": "registry:ui",
+  "title": "Call Status",
+  "description": "The mark of a tool call (queued, running, waiting, done, failed) that swaps when the state changes.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/agent-run.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/chat-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/ui/call_status.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/call_status.rs",
+      "sha256": "dcea80c550ebf740411df4a738e96f2ff89c7118a16e5c1c2bbf96e50141179d",
+      "content": "//! Where a tool call stands, as a small mark that swaps its glyph as the\n//! call moves on, and the word screen readers hear for it.\n\nuse leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::{CircleCheckIcon, CircleXIcon, HandIcon, LoaderIcon};\n\nuse crate::components::lib::agent_run::CallStatus;\nuse crate::components::ui::chat_motion::Swap;\n\nconst CALL_STATUS_MARK: &str = \"inline-flex size-4 shrink-0\";\n\n/// `CALL_STATUS_WORD`: what a status reads as.\npub const fn call_status_word_of(status: CallStatus) -> &'static str {\n    match status {\n        CallStatus::Queued => \"Queued\",\n        CallStatus::Running => \"Running\",\n        CallStatus::Waiting => \"Waiting on you\",\n        CallStatus::Done => \"Done\",\n        CallStatus::Failed => \"Failed\",\n    }\n}\n\nfn glyph_of(status: CallStatus) -> AnyView {\n    match status {\n        CallStatus::Queued => view! {\n            <span class=\"flex size-4 items-center justify-center\">\n                <span class=\"bg-muted-foreground/50 size-1.5 rounded-full\"></span>\n            </span>\n        }\n        .into_any(),\n        CallStatus::Running => {\n            view! { <LoaderIcon class=\"text-muted-foreground size-4 animate-spin\" /> }.into_any()\n        }\n        CallStatus::Waiting => {\n            view! { <HandIcon class=\"text-warning-foreground size-4\" /> }.into_any()\n        }\n        CallStatus::Done => {\n            view! { <CircleCheckIcon class=\"text-success-foreground size-4\" /> }.into_any()\n        }\n        CallStatus::Failed => {\n            view! { <CircleXIcon class=\"text-destructive-ink size-4\" /> }.into_any()\n        }\n    }\n}\n\n/// The mark of a call's `status`: its glyph swaps as the status changes,\n/// and screen readers hear the status's word.\n#[component]\npub fn CallStatusMark(\n    #[prop(into)] status: Signal<CallStatus>,\n    #[prop(into, optional)] class: MaybeProp<String>,\n) -> impl IntoView {\n    let classes = move || {\n        let caller_class = class.get();\n        let caller_classes = caller_class.unwrap_or_default();\n        cn(&[CALL_STATUS_MARK, &caller_classes])\n    };\n    let swap_key = Signal::derive(move || {\n        let current = status.get();\n        current.name().to_string()\n    });\n    let word = move || call_status_word_of(status.get());\n\n    view! {\n        <span class=classes>\n            <Swap swap_key=swap_key class=\"size-4\">\n                {move || glyph_of(status.get())}\n            </Swap>\n            <span class=\"sr-only\">{word}</span>\n        </span>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "ai"
+  ]
+}
