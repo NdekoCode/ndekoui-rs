@@ -26,7 +26,8 @@
 //!
 //! An element shown when the part is created draws at rest, unless the part
 //! asks for its entry. Shown later, it draws its starting look for the frame
-//! it first appears in, then drops it in a task posted after that frame.
+//! it first appears in, then drops it in the next frame callback, as Base
+//! UI sets its next state in `requestAnimationFrame`.
 //! Hidden, it takes its ending look, at once or a frame late. A script finds
 //! the element by its mark and answers once its finite animations have
 //! finished: a script keeps the time, since Dioxus desktop and mobile run
@@ -44,15 +45,21 @@ const MARK_SLOT: &str = "__MARK__";
 /// Where the script takes whether the change shows the element.
 const OPEN_SLOT: &str = "__OPEN__";
 
-/// Answers in a task posted after the next frame, as React renders Base
-/// UI's next state once the frame is drawn.
+/// Answers in the next frame callback, as Base UI sets its next state in
+/// `requestAnimationFrame`. Shown (`__OPEN__` is `true`), the element marked
+/// `__MARK__` drops its starting look inside that callback, since the
+/// answer reaches the state only after the frame is drawn; the state then
+/// catches up.
 const WAIT_FOR_FRAME: &str = r#"
-await new Promise((resolve) => requestAnimationFrame(resolve));
-await new Promise((resolve) => {
-  const channel = new MessageChannel();
-  channel.port1.onmessage = resolve;
-  channel.port2.postMessage(null);
-});
+await new Promise((resolve) => requestAnimationFrame(() => {
+  if (__OPEN__) {
+    const element = document.querySelector(`[data-ndekoui-transition="__MARK__"]`);
+    if (element) {
+      element.removeAttribute("data-starting-style");
+    }
+  }
+  resolve();
+}));
 return true;
 "#;
 
@@ -221,7 +228,11 @@ impl TransitionPresence {
     /// Moves the step on after the frame. The next state never waits for
     /// another frame.
     async fn wait_for_frame(self, is_open: bool) {
-        let waiting = document::eval(WAIT_FOR_FRAME);
+        let mark = self.number.to_string();
+        let open = is_open.to_string();
+        let marked = WAIT_FOR_FRAME.replace(MARK_SLOT, &mark);
+        let script = marked.replace(OPEN_SLOT, &open);
+        let waiting = document::eval(&script);
         let _ = waiting.join::<bool>().await;
         let current = *self.state.peek();
         let next = current.frame_drawn(is_open);
