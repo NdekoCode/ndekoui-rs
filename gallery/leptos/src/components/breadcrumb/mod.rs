@@ -10,3 +10,5 @@ pub mod breadcrumb_04;
 pub mod breadcrumb_05;
 #[path = "../../../../../registry/leptos/components/breadcrumb/breadcrumb_06.rs"]
 pub mod breadcrumb_06;
+#[path = "../../../../../registry/leptos/components/breadcrumb/breadcrumb_07.rs"]
+pub mod breadcrumb_07;
