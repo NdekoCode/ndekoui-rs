@@ -6,6 +6,7 @@
 //! rsx! { ButtonPrimitive { onclick: move |_| save(), "Save" } }
 //! ```
 
+use dioxus::core::AttributeValue;
 use dioxus::prelude::*;
 use ndekoui_core::button::{
     ButtonElement, ButtonState, KeyEvent, KeyResponse, PressEvent, PressResponse,
@@ -19,6 +20,19 @@ const FALSE: &str = "false";
 const PRESENT: &str = "";
 
 pub(crate) type KeyRule = fn(ButtonElement, ButtonState, KeyEvent) -> KeyResponse;
+
+/// Whether the caller gives its own `aria-disabled`, which wins over Base
+/// UI's, as an `aria-disabled` on a render prop's element wins in React.
+fn sets_aria_disabled(attributes: &[Attribute]) -> bool {
+    attributes.iter().any(gives_aria_disabled)
+}
+
+/// Whether `attribute` is an `aria-disabled` with a value.
+fn gives_aria_disabled(attribute: &Attribute) -> bool {
+    let is_aria_disabled = attribute.name == "aria-disabled";
+    let has_value = !matches!(attribute.value, AttributeValue::None);
+    is_aria_disabled && has_value
+}
 
 /// Base UI's `Button`: a `<button>`, or an `<a>` when `href` is given, as
 /// Base UI draws `nativeButton={false} render={<a href />}`.
@@ -87,7 +101,11 @@ pub fn Button(
     let type_value = caller_or(r#type, base.button_type);
     let role_value = caller_or(role, base.role);
     let tab_index_value = tabindex.unwrap_or(base.tab_index);
-    let aria_disabled_value = base.aria_disabled.map(bool_text);
+    let caller_sets_aria_disabled = sets_aria_disabled(&attributes);
+    let mut aria_disabled_value = base.aria_disabled.map(bool_text);
+    if caller_sets_aria_disabled {
+        aria_disabled_value = None;
+    }
     let data_disabled_value = presence(base.data_disabled);
 
     let click = move |event: MouseEvent| {
