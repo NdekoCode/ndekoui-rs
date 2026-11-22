@@ -114,6 +114,7 @@ use crate::components::button::button_23::Button23;
 use crate::components::button::button_25::Button25;
 use crate::components::button::button_27::Button27;
 use crate::components::button::button_28::Button28;
+use crate::components::button::button_29::Button29;
 use crate::components::button::button_31::Button31;
 use crate::components::button::button_33::Button33;
 use crate::components::button::button_34::Button34;
@@ -137,6 +138,7 @@ use crate::components::button::button_55::Button55;
 use crate::components::button::button_56::Button56;
 use crate::components::button::button_57::Button57;
 use crate::components::button::button_62::Button62;
+use crate::components::button::button_63::Button63;
 use crate::components::checkbox::checkbox_01::Checkbox01;
 use crate::components::checkbox::checkbox_02::Checkbox02;
 use crate::components::checkbox::checkbox_03::Checkbox03;
@@ -170,6 +172,7 @@ use crate::components::input::input_12::Input12;
 use crate::components::input::input_13::Input13;
 use crate::components::input::input_19::Input19;
 use crate::components::input::input_22::Input22;
+use crate::components::input::input_23::Input23;
 use crate::components::input::input_25::Input25;
 use crate::components::input::input_26::Input26;
 use crate::components::input::input_30::Input30;
@@ -212,6 +215,7 @@ use crate::components::switch::switch_04::Switch04;
 use crate::components::switch::switch_05::Switch05;
 use crate::components::switch::switch_08::Switch08;
 use crate::components::switch::switch_09::Switch09;
+use crate::components::switch::switch_10::Switch10;
 use crate::components::switch::switch_11::Switch11;
 use crate::components::switch::switch_15::Switch15;
 use crate::components::switch::switch_16::Switch16;
@@ -1134,6 +1138,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "button",
         category_name: "Button",
+        name: "button-29",
+        title: "Volume stepper",
+        width: PreviewWidth::Compact,
+        demo: button_29,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
         name: "button-31",
         title: "Flip buttons",
         width: PreviewWidth::Compact,
@@ -1314,6 +1326,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Watch with rolling digits",
         width: PreviewWidth::Compact,
         demo: button_62,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-63",
+        title: "Copy install command",
+        width: PreviewWidth::Compact,
+        demo: button_63,
     },
     ComponentPage {
         category: "checkbox",
@@ -1578,6 +1598,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Input with button",
         width: PreviewWidth::Compact,
         demo: input_22,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-23",
+        title: "Password with show toggle",
+        width: PreviewWidth::Compact,
+        demo: input_23,
     },
     ComponentPage {
         category: "input",
@@ -1914,6 +1942,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Switch between labels",
         width: PreviewWidth::Compact,
         demo: switch_09,
+    },
+    ComponentPage {
+        category: "switch",
+        category_name: "Switch",
+        name: "switch-10",
+        title: "Switch with icon",
+        width: PreviewWidth::Compact,
+        demo: switch_10,
     },
     ComponentPage {
         category: "switch",
@@ -3015,6 +3051,12 @@ fn button_28() -> Element {
     }
 }
 
+fn button_29() -> Element {
+    rsx! {
+        Button29 {}
+    }
+}
+
 fn button_31() -> Element {
     rsx! {
         Button31 {}
@@ -3150,6 +3192,12 @@ fn button_57() -> Element {
 fn button_62() -> Element {
     rsx! {
         Button62 {}
+    }
+}
+
+fn button_63() -> Element {
+    rsx! {
+        Button63 {}
     }
 }
 
@@ -3348,6 +3396,12 @@ fn input_19() -> Element {
 fn input_22() -> Element {
     rsx! {
         Input22 {}
+    }
+}
+
+fn input_23() -> Element {
+    rsx! {
+        Input23 {}
     }
 }
 
@@ -3600,6 +3654,12 @@ fn switch_08() -> Element {
 fn switch_09() -> Element {
     rsx! {
         Switch09 {}
+    }
+}
+
+fn switch_10() -> Element {
+    rsx! {
+        Switch10 {}
     }
 }
 
