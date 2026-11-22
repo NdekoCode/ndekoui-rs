@@ -71,14 +71,21 @@ pub fn MenuPositioner(
     let options = positioner_options(menu.level, side, side_offset, align, align_offset);
     let anchored = use_anchor_position(options, Some(menu.anchor));
     use_context_provider(|| Placement { anchored });
+    let hover = menu.hover.cloned();
     use_drop(move || {
         let mut in_page = menu.positioner_in_page;
         let _ = in_page.try_write().map(|mut held| *held = false);
+        if let Some(hover) = hover {
+            hover.set_popup(None);
+        }
     });
     let mounted = move |event: MountedEvent| {
         anchored.on_positioner_mounted(event);
         let mut in_page = menu.positioner_in_page;
         in_page.set(true);
+        if let Some(hover) = hover {
+            hover.set_popup(Some(&anchored));
+        }
     };
     let is_open = menu.is_open();
     let state = (menu.state)();
@@ -256,10 +263,20 @@ pub fn MenuPopup(
     }
 }
 
-/// A key on the popup: the navigation and the typeahead take it.
+/// A key on the popup: the navigation and the typeahead take it. A key
+/// they leave goes on to the parent menu's popup, which reads it as coming
+/// from outside its own popup, as a React portal's key would.
 fn popup_key_down(context: MenuContext, event: &KeyboardEvent) {
-    context.navigation.popup_key_down(event, false);
-    context.typeahead.key_down(event);
+    let menu = context.menu;
+    let from_submenu = menu.tree.take_nested_key();
+    let navigation_stops = context.navigation.popup_key_down(event, from_submenu);
+    let typeahead_stops = context.typeahead.key_down(event);
+    let stops = navigation_stops || typeahead_stops;
+    let is_submenu = menu.level == MenuLevel::Submenu;
+    let goes_up = is_submenu && !stops;
+    if goes_up {
+        menu.tree.pass_key_up();
+    }
 }
 
 /// The pointer moving over the popup: it may now open submenus, and a

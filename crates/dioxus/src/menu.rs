@@ -33,8 +33,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use dioxus::prelude::*;
 use ndekoui_core::list_navigation::{ListClose, ListOptions, ListOrientation};
 use ndekoui_core::menu::{
-    MenuChange, MenuLevel, MenuOpenState, OpenNotice, TreeNode, locks_scroll, open_change,
-    react_to_notice,
+    HoverReaction, ItemHover, MenuChange, MenuLevel, MenuOpenState, OpenNotice, TreeNode,
+    locks_scroll, open_change, react_to_item_hover, react_to_notice,
 };
 use ndekoui_core::popup::{CloseEvent, InteractionType, OpenChangeReason, close_interaction};
 use ndekoui_core::typeahead::MENU_RESET_MS;
@@ -42,6 +42,7 @@ use serde::Deserialize;
 
 use crate::dismiss::{DismissOptions, Dismissal, use_dismiss};
 use crate::focus_trap::{FocusOnOpen, FocusTrapOptions, RestoreFocus, use_focus_trap};
+use crate::hover_intent::Hover;
 use crate::id::use_id;
 use crate::list_navigation::{
     ListItem, ListNavigation, ListNavigationOptions, use_list_navigation,
@@ -53,6 +54,7 @@ use crate::typeahead::{TypeaheadEntry, TypeaheadKeys, TypeaheadOptions, use_type
 
 mod item;
 mod popup;
+mod submenu;
 mod trigger;
 
 pub use item::{
@@ -60,6 +62,7 @@ pub use item::{
     MenuRadioGroup, MenuRadioItem, MenuRadioItemIndicator,
 };
 pub use popup::{MenuPopup, MenuPortal, MenuPositioner};
+pub use submenu::{MenuSubmenuRoot, MenuSubmenuTrigger};
 pub use trigger::MenuTrigger;
 
 /// The attribute that holds an item's mark.
@@ -220,6 +223,8 @@ struct Menu {
     open_event: CopyValue<Option<&'static str>>,
     /// The id of the trigger, once it is in the page.
     trigger_id: Signal<Option<String>>,
+    /// The item number of a submenu's trigger, among its parent's items.
+    trigger_item: CopyValue<Option<u64>>,
     /// The element the positioner anchors to: the trigger.
     anchor: Anchor,
     positioner_id: CopyValue<String>,
@@ -241,6 +246,8 @@ struct Menu {
     /// Whether the pointer leaving the popup may close it, until the
     /// pointer moves inside a submenu.
     hover_enabled: Signal<bool>,
+    /// A submenu's hover, which its positioner reports to.
+    hover: CopyValue<Option<Hover>>,
     tree: MenuTree,
     node: TreeNode,
 }
@@ -405,6 +412,9 @@ struct MenuTree {
     allow_mouse_up: CopyValue<bool>,
     /// The id the popups of the tree carry in `data-rootownerid`.
     root_id: CopyValue<String>,
+    /// Whether the key a popup's handler takes bubbled from a submenu's
+    /// popup, as a React portal's events bubble.
+    nested_key: CopyValue<bool>,
 }
 
 impl MenuTree {
@@ -414,6 +424,7 @@ impl MenuTree {
             next_node: CopyValue::new(0),
             allow_mouse_up: CopyValue::new(false),
             root_id: CopyValue::new(root_id),
+            nested_key: CopyValue::new(false),
         }
     }
 
@@ -474,12 +485,44 @@ impl MenuTree {
         }
     }
 
+    /// The pointer moved over the item numbered `item` of the menu numbered
+    /// `menu_id`: the open submenus of that menu opened from another item
+    /// close, as Base UI's `itemhover` event.
+    fn item_hover(self, menu_id: u32, item: u64) {
+        for menu in self.all() {
+            let is_open = menu.is_open_now();
+            let trigger_item = menu.trigger_item.cloned();
+            let is_trigger = trigger_item == Some(item);
+            let hover = ItemHover {
+                menu: menu_id,
+                is_other_item: !is_trigger,
+            };
+            let reaction = react_to_item_hover(menu.node, is_open, hover, 0, false);
+            let closes = reaction == HoverReaction::Close;
+            if closes {
+                let request =
+                    OpenRequest::close(OpenChangeReason::SiblingOpen, EventFacts::default());
+                menu.set_open(request);
+            }
+        }
+    }
+
     /// Whether a submenu opened from the menu numbered `node_id` is open.
     fn has_open_child(self, node_id: u32) -> bool {
         let menus = self.all();
         menus.iter().any(|menu| {
             let is_child = menu.node.parent == Some(node_id);
             is_child && menu.is_open()
+        })
+    }
+
+    /// Whether a submenu opened from the menu numbered `node_id` is open,
+    /// read without following the menus.
+    fn has_open_child_now(self, node_id: u32) -> bool {
+        let menus = self.all();
+        menus.iter().any(|menu| {
+            let is_child = menu.node.parent == Some(node_id);
+            is_child && menu.is_open_now()
         })
     }
 
@@ -500,6 +543,21 @@ impl MenuTree {
             ids.push(id);
         }
         ids
+    }
+
+    /// Takes the note that the key a popup's handler sees bubbled from a
+    /// submenu's popup.
+    fn take_nested_key(self) -> bool {
+        let mut nested_key = self.nested_key;
+        let nested = nested_key.cloned();
+        nested_key.set(false);
+        nested
+    }
+
+    /// Notes that the key goes on to the popup of the parent menu.
+    fn pass_key_up(self) {
+        let mut nested_key = self.nested_key;
+        nested_key.set(true);
     }
 }
 
@@ -621,6 +679,7 @@ fn start_menu(settings: MenuSettings, tree: MenuTree, parent: Option<u32>) -> Me
             closed_with: Signal::new(None),
             open_event: CopyValue::new(None),
             trigger_id: Signal::new(None),
+            trigger_item: CopyValue::new(None),
             anchor,
             positioner_id: CopyValue::new(positioner_id),
             positioner_in_page: Signal::new(false),
@@ -632,6 +691,7 @@ fn start_menu(settings: MenuSettings, tree: MenuTree, parent: Option<u32>) -> Me
             typing: CopyValue::new(false),
             allow_mouse_enter: Signal::new(false),
             hover_enabled: Signal::new(true),
+            hover: CopyValue::new(None),
             tree,
             node,
         };

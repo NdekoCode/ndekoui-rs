@@ -44,6 +44,8 @@ static NEXT_ITEM: AtomicU64 = AtomicU64::new(0);
 /// and indicators read.
 #[derive(Clone, Copy)]
 pub(super) struct ItemParts {
+    /// The item's number, which its mark ends with.
+    pub(super) number: u64,
     pub(super) mark: CopyValue<String>,
     pub(super) highlighted: Memo<bool>,
     pub(super) disabled: Memo<bool>,
@@ -64,6 +66,7 @@ pub(super) fn join_menu(context: MenuContext, disabled: Memo<bool>) -> ItemParts
         index.is_some() && index == active
     });
     ItemParts {
+        number,
         mark,
         highlighted,
         disabled,
@@ -117,6 +120,7 @@ fn draw_item(
         last_pointer: CopyValue::new(String::new()),
     });
     let mark = parts.mark;
+    let number = parts.number;
     let is_disabled = (parts.disabled)();
     let is_highlighted = (parts.highlighted)();
     let state = ButtonState {
@@ -205,6 +209,7 @@ fn draw_item(
         if let Some(index) = index {
             navigation.item_mouse_move(index);
         }
+        menu.tree.item_hover(menu.node.id, number);
     };
     let pointer_enter = move |_event: PointerEvent| navigation.item_pointer_enter();
     let pointer_leave = move |event: PointerEvent| {
