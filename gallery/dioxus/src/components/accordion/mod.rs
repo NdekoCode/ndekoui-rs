@@ -20,6 +20,8 @@ pub mod accordion_07;
 pub mod accordion_08;
 #[path = "../../../../../registry/dioxus/components/accordion/accordion_09.rs"]
 pub mod accordion_09;
+#[path = "../../../../../registry/dioxus/components/accordion/accordion_10.rs"]
+pub mod accordion_10;
 #[path = "../../../../../registry/dioxus/components/accordion/accordion_11.rs"]
 pub mod accordion_11;
 #[path = "../../../../../registry/dioxus/components/accordion/accordion_13.rs"]

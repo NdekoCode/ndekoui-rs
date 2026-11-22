@@ -857,3 +857,6 @@ crates = ["ndekoui-leptos"]
 
 [accordion-08]
 crates = ["ndekoui-leptos"]
+
+[accordion-10]
+crates = ["ndekoui-leptos"]

@@ -16,6 +16,7 @@ use crate::components::accordion::accordion_06::Accordion06;
 use crate::components::accordion::accordion_07::Accordion07;
 use crate::components::accordion::accordion_08::Accordion08;
 use crate::components::accordion::accordion_09::Accordion09;
+use crate::components::accordion::accordion_10::Accordion10;
 use crate::components::accordion::accordion_11::Accordion11;
 use crate::components::accordion::accordion_13::Accordion13;
 use crate::components::accordion::accordion_15::Accordion15;
@@ -295,6 +296,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Accordion with icon tiles",
         width: PreviewWidth::Wide,
         demo: accordion_09,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-10",
+        title: "Accordion with icon tiles and plus",
+        width: PreviewWidth::Wide,
+        demo: accordion_10,
     },
     ComponentPage {
         category: "accordion",
@@ -1965,6 +1974,12 @@ fn accordion_08() -> Element {
 fn accordion_09() -> Element {
     rsx! {
         Accordion09 {}
+    }
+}
+
+fn accordion_10() -> Element {
+    rsx! {
+        Accordion10 {}
     }
 }
 
