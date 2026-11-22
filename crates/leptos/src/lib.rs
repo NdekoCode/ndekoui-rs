@@ -27,6 +27,7 @@ pub mod internal_backdrop;
 mod labelable;
 pub mod list_navigation;
 mod listener;
+pub mod menu;
 pub mod motion;
 pub mod object_url;
 pub mod portal;
@@ -44,6 +45,7 @@ pub mod toggle;
 pub mod toggle_group;
 pub mod tooltip;
 pub mod tree;
+pub mod trigger_focus_guards;
 pub mod typeahead;
 pub mod visibility;
 

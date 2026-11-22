@@ -547,7 +547,10 @@ pub fn DialogTrigger(
 
 /// The interaction a trigger's click reports, as Base UI's
 /// `useEnhancedClickHandler` reads it.
-fn click_interaction(event: &ev::MouseEvent, last_pointer: StoredValue<String>) -> String {
+pub(crate) fn click_interaction(
+    event: &ev::MouseEvent,
+    last_pointer: StoredValue<String>,
+) -> String {
     let detail = event.detail();
     let is_from_key = detail == 0;
     if is_from_key {
@@ -572,7 +575,9 @@ fn set_open_method(context: DialogContext, interaction: &str) {
     context.opened_with.set(opened_with);
 }
 
-fn interaction_of(name: &str) -> Option<InteractionType> {
+/// The interaction a trigger's click or pointer names: `keyboard`, or a
+/// pointer type.
+pub(crate) fn interaction_of(name: &str) -> Option<InteractionType> {
     let is_keyboard = name == KEYBOARD;
     if is_keyboard {
         return Some(InteractionType::Keyboard);
@@ -811,8 +816,8 @@ pub fn DialogClose(
     }
 }
 
-/// How the person closed the dialog, from the event that closed it.
-fn closing_interaction(event: Option<&Event>) -> Option<InteractionType> {
+/// How the person closed a popup, from the event that closed it.
+pub(crate) fn closing_interaction(event: Option<&Event>) -> Option<InteractionType> {
     let event = event?;
     let pointer_type = pointer_type_of(event);
     let close_event = close_event_of(event, &pointer_type);
