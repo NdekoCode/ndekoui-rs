@@ -814,3 +814,6 @@ crates = ["ndekoui-dioxus"]
 
 [select-native]
 crates = ["ndekoui-dioxus"]
+
+[switch-01]
+crates = ["ndekoui-dioxus"]

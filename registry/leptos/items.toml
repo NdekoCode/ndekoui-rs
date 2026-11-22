@@ -815,3 +815,6 @@ crates = ["ndekoui-leptos"]
 
 [select-native]
 crates = ["ndekoui-leptos"]
+
+[switch-01]
+crates = ["ndekoui-leptos"]
