@@ -1927,6 +1927,38 @@
       ]
     },
     {
+      "name": "accordion-02",
+      "type": "registry:component",
+      "title": "Accordion with plus and minus",
+      "description": "A plus that folds into a minus when its answer opens.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/accordion/accordion_02.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_02.rs",
+          "sha256": "d13ec91c3033b292137d25266d2d867699ee7eebb5d67a1cf1cb8859ebe52d81"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
       "name": "accordion-03",
       "type": "registry:component",
       "title": "Accordion with leading chevron",
@@ -1942,6 +1974,38 @@
           "type": "registry:component",
           "target": "src/components/accordion/accordion_03.rs",
           "sha256": "991918db7e0430f8f0fac49815972ee63097fe0c5cbf5b4149858562ec39aea9"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-04",
+      "type": "registry:component",
+      "title": "Accordion with leading plus",
+      "description": "A plus before each question that folds into a minus when it opens.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/accordion/accordion_04.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_04.rs",
+          "sha256": "829a212d53ca0cd607a072cf838976f59cad844f0d58b90876dd2532a79b9411"
         }
       ],
       "categories": [
@@ -1980,6 +2044,38 @@
       ]
     },
     {
+      "name": "accordion-06",
+      "type": "registry:component",
+      "title": "Accordion with icons and plus",
+      "description": "An icon in front of each question and a plus that becomes a minus.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/accordion/accordion_06.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_06.rs",
+          "sha256": "00d31a51866f34d199547b6b2b632f32110b0c917e4924a620a8848fe2111c28"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
       "name": "accordion-07",
       "type": "registry:component",
       "title": "Accordion with descriptions",
@@ -1995,6 +2091,38 @@
           "type": "registry:component",
           "target": "src/components/accordion/accordion_07.rs",
           "sha256": "5d68f51d3a9e9d84621c595e870b77a358389d7c73221a1a45951c4ec6887ab5"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-08",
+      "type": "registry:component",
+      "title": "Accordion with descriptions and plus",
+      "description": "Settings sections with a description and a plus that becomes a minus.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/accordion/accordion_08.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_08.rs",
+          "sha256": "c18c06ef058b22c3a4c36c8cd60193a7f5c7ec77449c6966710fef93cb36c52b"
         }
       ],
       "categories": [
@@ -2033,6 +2161,38 @@
       ]
     },
     {
+      "name": "accordion-10",
+      "type": "registry:component",
+      "title": "Accordion with icon tiles and plus",
+      "description": "Settings sections led by an icon tile, closed with a plus that becomes a minus.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/accordion/accordion_10.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_10.rs",
+          "sha256": "011b942cd1cef6ab3a304e9642278da7b48f37a2c408d11bd34f45a7392b618e"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
       "name": "accordion-11",
       "type": "registry:component",
       "title": "Accordion of cards",
@@ -2048,6 +2208,38 @@
           "type": "registry:component",
           "target": "src/components/accordion/accordion_11.rs",
           "sha256": "23ae6104dc4c4578a4f29443b234b2c3b3fd7f905b9897347c1e80ac1d4b9f22"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-12",
+      "type": "registry:component",
+      "title": "Accordion of cards with plus",
+      "description": "Each question on its own card, with a plus that becomes a minus.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/accordion/accordion_12.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_12.rs",
+          "sha256": "b8d0982ed1cdbcb805bc500f134fbb87e9e191b3b2a0d2529f81f7a8e2071115"
         }
       ],
       "categories": [
@@ -2079,6 +2271,38 @@
       ]
     },
     {
+      "name": "accordion-14",
+      "type": "registry:component",
+      "title": "Accordion of cards with leading plus",
+      "description": "Each question on its own card, the plus before the text.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/accordion/accordion_14.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_14.rs",
+          "sha256": "18d4a20f81ba8423467b987138ee2a22411d3eafa87e7c7d5c9bf4de8527b412"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
       "name": "accordion-15",
       "type": "registry:component",
       "title": "Accordion in one card",
@@ -2102,6 +2326,38 @@
       ]
     },
     {
+      "name": "accordion-16",
+      "type": "registry:component",
+      "title": "Accordion in one card with plus",
+      "description": "Questions stacked as rows of a single card, with a plus that becomes a minus.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/accordion/accordion_16.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_16.rs",
+          "sha256": "57e27da4b5a36956177524c5222b1cf6d11a491c96a497758a93355c4eda25b9"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
       "name": "accordion-17",
       "type": "registry:component",
       "title": "Accordion in one card with leading chevron",
@@ -2117,6 +2373,38 @@
           "type": "registry:component",
           "target": "src/components/accordion/accordion_17.rs",
           "sha256": "0c1fbdd48595f696bfa6659d9982a4e837fe1c0310e49b5a0c9445125f836ede"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-18",
+      "type": "registry:component",
+      "title": "Accordion in one card with leading plus",
+      "description": "Rows of a single card with the plus before each question.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/accordion/accordion_18.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_18.rs",
+          "sha256": "accf8a5556357eb0aae789d1076e7c8f58b2c9111205ab87c0a3495b561b5e45"
         }
       ],
       "categories": [
@@ -5049,6 +5337,66 @@
           "type": "registry:component",
           "target": "src/components/checkbox/checkbox_14.rs",
           "sha256": "4ac4c3021e137dd1c20c23f6a0ddb44dbf195788c9ad75191dd5e6ae9bee5a08"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
+      "name": "checkbox-15",
+      "type": "registry:component",
+      "title": "Payment card checkbox",
+      "description": "A checkbox card for a saved card, led by its brand mark.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/checkbox/checkbox_15.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_15.rs",
+          "sha256": "20521a973a9b89b948d1c01f6ba4209a0a80c5573d65ae1a83309e5ce3a87e02"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
+      "name": "checkbox-16",
+      "type": "registry:component",
+      "title": "Integration checkbox",
+      "description": "A checkbox card for an integration, led by its logo on a key cap.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/checkbox/checkbox_16.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_16.rs",
+          "sha256": "2af9bee2e55601372aa72a332bf9db9ec567e83e8de63d9c74d8599e54e41426"
         }
       ],
       "categories": [

@@ -1915,6 +1915,38 @@
       ]
     },
     {
+      "name": "accordion-02",
+      "type": "registry:component",
+      "title": "Accordion with plus and minus",
+      "description": "A plus that folds into a minus when its answer opens.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/accordion/accordion_02.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_02.rs",
+          "sha256": "28672309b0a55d1765689bc6401b7c2d3854a3b106106cf0eba7acb2e2e9cd49"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
       "name": "accordion-03",
       "type": "registry:component",
       "title": "Accordion with leading chevron",
@@ -1930,6 +1962,38 @@
           "type": "registry:component",
           "target": "src/components/accordion/accordion_03.rs",
           "sha256": "dfd2a07d2d15238477bd21f39d9f93e18abc16d548357a0dc19347311f45ce6d"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-04",
+      "type": "registry:component",
+      "title": "Accordion with leading plus",
+      "description": "A plus before each question that folds into a minus when it opens.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/accordion/accordion_04.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_04.rs",
+          "sha256": "2ab50cc1a28c05a2f090b6451ae82be38c158dcb10aa7fc41626044fe035585c"
         }
       ],
       "categories": [
@@ -1968,6 +2032,38 @@
       ]
     },
     {
+      "name": "accordion-06",
+      "type": "registry:component",
+      "title": "Accordion with icons and plus",
+      "description": "An icon in front of each question and a plus that becomes a minus.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/accordion/accordion_06.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_06.rs",
+          "sha256": "4ccb4e929317f11d79fcae91fdd751b962b0a6a52056c489c540c7a915126c6d"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
       "name": "accordion-07",
       "type": "registry:component",
       "title": "Accordion with descriptions",
@@ -1983,6 +2079,38 @@
           "type": "registry:component",
           "target": "src/components/accordion/accordion_07.rs",
           "sha256": "1b5ae74ec98014d53df1f410a55a3932332b5ae3e88876bdfa84093673f1b144"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-08",
+      "type": "registry:component",
+      "title": "Accordion with descriptions and plus",
+      "description": "Settings sections with a description and a plus that becomes a minus.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/accordion/accordion_08.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_08.rs",
+          "sha256": "fdd209dbd117078918eeafd8b4ed255286a7c5b0fd7433100c6efc9e223c7740"
         }
       ],
       "categories": [
@@ -2021,6 +2149,38 @@
       ]
     },
     {
+      "name": "accordion-10",
+      "type": "registry:component",
+      "title": "Accordion with icon tiles and plus",
+      "description": "Settings sections led by an icon tile, closed with a plus that becomes a minus.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/accordion/accordion_10.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_10.rs",
+          "sha256": "390db3d26f5041b6b512f0e37d8fee72a7557bd858c5417b7de0a5c8c4c75386"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
       "name": "accordion-11",
       "type": "registry:component",
       "title": "Accordion of cards",
@@ -2036,6 +2196,38 @@
           "type": "registry:component",
           "target": "src/components/accordion/accordion_11.rs",
           "sha256": "883d03cebfcc1baf76dca21c1a053b623a29dcea3628257dd75415e979da5953"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-12",
+      "type": "registry:component",
+      "title": "Accordion of cards with plus",
+      "description": "Each question on its own card, with a plus that becomes a minus.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/accordion/accordion_12.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_12.rs",
+          "sha256": "60e1d44d9e72c8809889853f39c79460dbd8adcb0fce2e6fbc0c07b07f53dc6c"
         }
       ],
       "categories": [
@@ -2067,6 +2259,38 @@
       ]
     },
     {
+      "name": "accordion-14",
+      "type": "registry:component",
+      "title": "Accordion of cards with leading plus",
+      "description": "Each question on its own card, the plus before the text.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/accordion/accordion_14.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_14.rs",
+          "sha256": "b37fa9a012f3361aa23724b254b8db745019def7e256e5b36fdee51d2be6483d"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
       "name": "accordion-15",
       "type": "registry:component",
       "title": "Accordion in one card",
@@ -2090,6 +2314,38 @@
       ]
     },
     {
+      "name": "accordion-16",
+      "type": "registry:component",
+      "title": "Accordion in one card with plus",
+      "description": "Questions stacked as rows of a single card, with a plus that becomes a minus.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/accordion/accordion_16.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_16.rs",
+          "sha256": "5eaf2584b83ac82e352d207d72ef28cc2807ba904363e09e6111df8c959f785d"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
       "name": "accordion-17",
       "type": "registry:component",
       "title": "Accordion in one card with leading chevron",
@@ -2105,6 +2361,38 @@
           "type": "registry:component",
           "target": "src/components/accordion/accordion_17.rs",
           "sha256": "189640f184d4fbd5833ba1a429a0404c6bd23b4535942ba3857efe150180fbbe"
+        }
+      ],
+      "categories": [
+        "components",
+        "accordion"
+      ]
+    },
+    {
+      "name": "accordion-18",
+      "type": "registry:component",
+      "title": "Accordion in one card with leading plus",
+      "description": "Rows of a single card with the plus before each question.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/accordion/accordion_18.rs",
+          "type": "registry:component",
+          "target": "src/components/accordion/accordion_18.rs",
+          "sha256": "255330e24626c7dc52af8f44bbf84f1f367bfc0bc1d212eb8c731d449f19523a"
         }
       ],
       "categories": [
@@ -5037,6 +5325,66 @@
           "type": "registry:component",
           "target": "src/components/checkbox/checkbox_14.rs",
           "sha256": "3fd706120401fbe7ac2a4cba86061a66bfc8fa2c527b0ba5af8e67b1cee61a3a"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
+      "name": "checkbox-15",
+      "type": "registry:component",
+      "title": "Payment card checkbox",
+      "description": "A checkbox card for a saved card, led by its brand mark.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/checkbox/checkbox_15.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_15.rs",
+          "sha256": "56f8eb40ec072379a835126dfa45c888cde7f1adb0ddfb16a5420f07e96eb55f"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
+      "name": "checkbox-16",
+      "type": "registry:component",
+      "title": "Integration checkbox",
+      "description": "A checkbox card for an integration, led by its logo on a key cap.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/checkbox/checkbox_16.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_16.rs",
+          "sha256": "cbeee9a2aaac985dce7c674b9e5242f4fc84f3006d9fe1e70d9f5817e5b3088e"
         }
       ],
       "categories": [

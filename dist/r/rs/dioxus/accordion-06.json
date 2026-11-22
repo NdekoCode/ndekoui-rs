@@ -1,0 +1,34 @@
+{
+  "name": "accordion-06",
+  "type": "registry:component",
+  "title": "Accordion with icons and plus",
+  "description": "An icon in front of each question and a plus that becomes a minus.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/accordion/accordion_06.rs",
+      "type": "registry:component",
+      "target": "src/components/accordion/accordion_06.rs",
+      "sha256": "00d31a51866f34d199547b6b2b632f32110b0c917e4924a620a8848fe2111c28",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::accordion::{\n    AccordionHeader as AccordionHeaderPrimitive, AccordionTrigger as AccordionTriggerPrimitive,\n};\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::{\n    BoxIcon, CreditCardIcon, DownloadIcon, EyeIcon, Icon, IconProps, PlusIcon,\n};\n\nuse crate::components::ui::accordion::{Accordion, AccordionContent, AccordionItem};\n\nstruct Question {\n    value: &'static str,\n    icon: Icon,\n    title: &'static str,\n    content: &'static str,\n}\n\nconst QUESTIONS: [Question; 4] = [\n    Question {\n        value: \"free-plan\",\n        icon: BoxIcon,\n        title: \"What is included in the free plan?\",\n        content: \"Three projects, unlimited tasks and 30 days of activity history. Invite as many teammates as you need; billing starts only when you create a fourth project.\",\n    },\n    Question {\n        value: \"change-plan\",\n        icon: CreditCardIcon,\n        title: \"Can I change my plan later?\",\n        content: \"Yes. An upgrade applies right away and the difference is prorated on the next invoice. A downgrade takes effect at the end of the current billing period.\",\n    },\n    Question {\n        value: \"export\",\n        icon: DownloadIcon,\n        title: \"How do I export my data?\",\n        content: \"Open Settings, then Export. You receive a ZIP archive with every project as a CSV file and every attachment in its original format, usually within a few minutes.\",\n    },\n    Question {\n        value: \"access\",\n        icon: EyeIcon,\n        title: \"Who can see my projects?\",\n        content: \"Only the members you invite. Each project keeps its own access list, and a guest sees only the projects they were added to.\",\n    },\n];\n\nconst TRIGGER: &str = concat!(\n    \"group/accordion-trigger flex flex-1 cursor-pointer items-center justify-between gap-4 rounded-md py-3 text-left text-[13px] font-medium text-foreground transition-colors \",\n    \"data-disabled:pointer-events-none data-disabled:opacity-50 \",\n    \"focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25\",\n);\n\nconst PLUS_MINUS: &str = concat!(\n    \"size-4 shrink-0 text-muted-foreground transition-[rotate] duration-200 ease-(--ease-out-strong) group-data-panel-open/accordion-trigger:rotate-180 \",\n    \"[&>path:first-child]:origin-center [&>path:first-child]:transition-[rotate,opacity] [&>path:first-child]:duration-200 [&>path:first-child]:ease-(--ease-out-strong) \",\n    \"group-data-panel-open/accordion-trigger:[&>path:first-child]:rotate-90 group-data-panel-open/accordion-trigger:[&>path:first-child]:opacity-0\",\n);\n\n#[component]\nfn PlusMinusTrigger(#[props(into)] class: Option<String>, children: Element) -> Element {\n    let caller_classes = class.unwrap_or_default();\n    let class = cn(&[TRIGGER, &caller_classes]);\n    rsx! {\n        AccordionHeaderPrimitive { class: \"flex\",\n            AccordionTriggerPrimitive { class,\n                {children}\n                PlusIcon { class: PLUS_MINUS }\n            }\n        }\n    }\n}\n\n/// An icon in front of each question and a plus that becomes a minus.\n#[component]\npub fn Accordion06() -> Element {\n    let default_value = vec![\"export\".to_string()];\n    rsx! {\n        Accordion { default_value,\n            for question in QUESTIONS.iter() {\n                AccordionItem { key: \"{question.value}\", value: \"{question.value}\",\n                    PlusMinusTrigger {\n                        span { class: \"flex items-center gap-3\",\n                            {\n                                (question\n                                    .icon)(IconProps {\n                                    class: Some(\"text-muted-foreground size-4 shrink-0\".to_string()),\n                                    ..Default::default()\n                                })\n                            }\n                            \"{question.title}\"\n                        }\n                    }\n                    AccordionContent { class: \"ps-7\", \"{question.content}\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "accordion"
+  ]
+}
