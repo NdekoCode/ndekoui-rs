@@ -1,0 +1,71 @@
+use dioxus::prelude::*;
+use ndekoui_dioxus::icons::{BoxIcon, HouseIcon, PanelsTopLeftIcon};
+
+use crate::components::animated_size::AnimatedSize;
+use crate::components::badge::Badge;
+use crate::components::scroll_area::ScrollArea;
+use crate::components::tabs::{Tabs, TabsList, TabsListVariant, TabsPanel, TabsTab};
+
+struct Panel {
+    value: &'static str,
+    content: &'static str,
+}
+
+const PANELS: [Panel; 3] = [
+    Panel {
+        value: "overview",
+        content: "Open tasks, recent activity and the next deadlines.",
+    },
+    Panel {
+        value: "projects",
+        content: "Three active projects, sorted by their latest update.",
+    },
+    Panel {
+        value: "packages",
+        content: "Packages published from this workspace, with their latest version.",
+    },
+];
+
+const DIMMED_WHEN_INACTIVE: &str =
+    "opacity-50 transition-opacity group-data-active/tab:opacity-100";
+
+const COUNT: &str = concat!(
+    "keycap-3d inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] px-1 text-[11px] font-medium tabular-nums text-muted-foreground ",
+    "opacity-50 transition-opacity group-data-active/tab:opacity-100",
+);
+
+/// Icons, a count and a New badge that dim on inactive tabs.
+#[component]
+pub fn Tabs08() -> Element {
+    rsx! {
+        Tabs { default_value: "overview", class: "w-full min-w-0",
+            ScrollArea {
+                TabsList { variant: TabsListVariant::Segmented, class: "mb-2.5",
+                    TabsTab { value: "overview",
+                        HouseIcon { class: "-ms-0.5 opacity-60" }
+                        "Overview"
+                    }
+                    TabsTab { value: "projects", class: "group/tab",
+                        PanelsTopLeftIcon { class: "-ms-0.5 opacity-60" }
+                        "Projects"
+                        span { class: COUNT, "3" }
+                    }
+                    TabsTab { value: "packages", class: "group/tab",
+                        BoxIcon { class: "-ms-0.5 opacity-60" }
+                        "Packages"
+                        Badge { class: DIMMED_WHEN_INACTIVE, "New" }
+                    }
+                }
+            }
+            AnimatedSize {
+                for panel in PANELS.iter() {
+                    TabsPanel { key: "{panel.value}", value: "{panel.value}",
+                        p { class: "text-muted-foreground px-4 pb-4 text-center text-xs",
+                            "{panel.content}"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

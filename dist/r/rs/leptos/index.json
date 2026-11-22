@@ -5372,6 +5372,30 @@
       ]
     },
     {
+      "name": "stepper-04",
+      "type": "registry:component",
+      "title": "Controlled stepper",
+      "description": "Previous and next buttons move through the steps.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/stepper.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/stepper/stepper_04.rs",
+          "type": "registry:component",
+          "target": "src/components/stepper/stepper_04.rs",
+          "sha256": "cb26910186aa50cafff35cd62efad4f5b5dc2fe03656230a6829e36cecc40b6f"
+        }
+      ],
+      "categories": [
+        "components",
+        "stepper"
+      ]
+    },
+    {
       "name": "stepper-06",
       "type": "registry:component",
       "title": "Mixed stepper",
@@ -5425,6 +5449,38 @@
           "type": "registry:component",
           "target": "src/components/stepper/stepper_07.rs",
           "sha256": "5a78143ca104081abf39282b67ac3fff4025254d996d40dd3c079b2ffa76d9cc"
+        }
+      ],
+      "categories": [
+        "components",
+        "stepper"
+      ]
+    },
+    {
+      "name": "stepper-08",
+      "type": "registry:component",
+      "title": "Paginated stepper",
+      "description": "Progress bars between two arrow buttons.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/stepper.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/stepper/stepper_08.rs",
+          "type": "registry:component",
+          "target": "src/components/stepper/stepper_08.rs",
+          "sha256": "956ffa9f5d4a3fd92bdddcefd791fcaa11e4de3fcdacad9a5d5a897487e86984"
         }
       ],
       "categories": [
@@ -6060,6 +6116,168 @@
           "type": "registry:component",
           "target": "src/components/tabs/tabs_07.rs",
           "sha256": "13d4cade7ef649ae511ab4a2dbe9600329478ae04a6de46e60d53f47cc762a3f"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-08",
+      "type": "registry:component",
+      "title": "Segmented tabs with icons and badges",
+      "description": "Icons, a count and a New badge that dim on inactive tabs.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/scroll-area.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tabs/tabs_08.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_08.rs",
+          "sha256": "2880991700fd1185093b547900e6f4929a0ab90e75394b8036a1135f9469a23d"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-09",
+      "type": "registry:component",
+      "title": "Pill tabs with icons",
+      "description": "A primary pill slides between tabs that carry an icon.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/scroll-area.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tabs/tabs_09.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_09.rs",
+          "sha256": "1bb209744d89deaee450921d58655bb57fd0996235a3c0d305f4aeba92f5904f"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-10",
+      "type": "registry:component",
+      "title": "Grouped tabs with icons",
+      "description": "An outlined pill of tabs with icons, the active segment tinted.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/scroll-area.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tabs/tabs_10.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_10.rs",
+          "sha256": "6e83910bb502adf8e6eb1be44d9eeb2db3a0888b4e13a92f078ec6a2beaa78b3"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-11",
+      "type": "registry:component",
+      "title": "Folder tabs with icons",
+      "description": "Folder tabs with an icon before each label.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/scroll-area.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tabs/tabs_11.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_11.rs",
+          "sha256": "6d71065d35e4a571b886fb61c553c57d538c44d50fb6febe815792798260d725"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-12",
+      "type": "registry:component",
+      "title": "Scrolling underline tabs",
+      "description": "Six tabs with icons, a count and a badge that scroll sideways when space runs out.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/scroll-area.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tabs/tabs_12.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_12.rs",
+          "sha256": "d35840c57b3e3d35699e3e379f5cfb4bc02bb5ec0580fdc3e48b998efcdb217a"
         }
       ],
       "categories": [

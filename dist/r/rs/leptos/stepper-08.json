@@ -1,0 +1,34 @@
+{
+  "name": "stepper-08",
+  "type": "registry:component",
+  "title": "Paginated stepper",
+  "description": "Progress bars between two arrow buttons.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/stepper.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/stepper/stepper_08.rs",
+      "type": "registry:component",
+      "target": "src/components/stepper/stepper_08.rs",
+      "sha256": "956ffa9f5d4a3fd92bdddcefd791fcaa11e4de3fcdacad9a5d5a897487e86984",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::{ChevronLeftIcon, ChevronRightIcon};\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::stepper::{Stepper, StepperIndicator, StepperItem};\n\nconst STEPS: [usize; 4] = [1, 2, 3, 4];\n\nconst FIRST_STEP: i32 = 1;\n\nconst BAR: &str = concat!(\n    \"bg-foreground/10 data-[state=active]:bg-foreground/10 data-[state=completed]:bg-foreground/10 w-full \",\n    \"after:bg-primary after:absolute after:inset-0 after:origin-left after:scale-x-0 after:rounded-[inherit] after:transition-[scale] after:duration-200 after:ease-out-strong rtl:after:origin-right \",\n    \"data-[state=active]:after:scale-x-100 data-[state=active]:after:duration-300 data-[state=completed]:after:scale-x-100 data-[state=completed]:after:duration-300\",\n);\n\nfn step_of(step: usize) -> impl IntoView + use<> {\n    let class = cn(&[BAR, \"h-1\"]);\n    view! {\n        <StepperItem step=step class=\"flex-1\">\n            <StepperIndicator class=class>\n                <span class=\"sr-only\">{step}</span>\n            </StepperIndicator>\n        </StepperItem>\n    }\n}\n\n/// Progress bars between two arrow buttons.\n#[component]\npub fn Stepper08() -> impl IntoView {\n    let current_step = RwSignal::new(2);\n    let is_first_step = move || current_step.get() as i32 == FIRST_STEP;\n    let is_last_step = move || current_step.get() == STEPS.len();\n    let steps = move || {\n        let steps = STEPS.into_iter().map(step_of);\n        steps.collect_view()\n    };\n    let disabled = Signal::derive(is_first_step);\n    let current_step_value = Signal::derive(move || current_step.get());\n    let disabled_2 = Signal::derive(is_last_step);\n    let go_to_previous_step = move |_| current_step.update(|current| *current -= 1);\n    let go_to_next_step = move |_| current_step.update(|current| *current += 1);\n    view! {\n        <div class=\"mx-auto flex w-full max-w-xl items-center gap-2\">\n            <Button\n                variant=ButtonVariant::Ghost\n                size=ButtonSize::Icon\n                on_click=go_to_previous_step\n                disabled=disabled\n                focusable_when_disabled=true\n                attr:aria-label=\"Previous step\"\n            >\n                <ChevronLeftIcon />\n            </Button>\n            <Stepper\n                value=current_step_value\n                on_value_change=move |value: usize| current_step.set(value)\n                class=\"gap-1\"\n            >\n                {steps}\n            </Stepper>\n            <Button\n                variant=ButtonVariant::Ghost\n                size=ButtonSize::Icon\n                on_click=go_to_next_step\n                disabled=disabled_2\n                focusable_when_disabled=true\n                attr:aria-label=\"Next step\"\n            >\n                <ChevronRightIcon />\n            </Button>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "stepper"
+  ]
+}

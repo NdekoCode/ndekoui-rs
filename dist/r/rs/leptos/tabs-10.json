@@ -1,0 +1,34 @@
+{
+  "name": "tabs-10",
+  "type": "registry:component",
+  "title": "Grouped tabs with icons",
+  "description": "An outlined pill of tabs with icons, the active segment tinted.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/scroll-area.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/tabs/tabs_10.rs",
+      "type": "registry:component",
+      "target": "src/components/tabs/tabs_10.rs",
+      "sha256": "6e83910bb502adf8e6eb1be44d9eeb2db3a0888b4e13a92f078ec6a2beaa78b3",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::{BoxIcon, HouseIcon, Icon, IconProps, PanelsTopLeftIcon};\nuse ndekoui_leptos::tabs::{\n    TabsIndicator as TabsIndicatorPrimitive, TabsList as TabsListPrimitive,\n};\n\nuse crate::components::ui::animated_size::AnimatedSize;\nuse crate::components::ui::scroll_area::ScrollArea;\nuse crate::components::ui::tabs::{Tabs, TabsPanel, TabsTab};\n\nstruct Tab {\n    value: &'static str,\n    label: &'static str,\n    icon: Icon,\n    content: &'static str,\n}\n\nconst TABS: [Tab; 3] = [\n    Tab {\n        value: \"overview\",\n        label: \"Overview\",\n        icon: HouseIcon,\n        content: \"Open tasks, recent activity and the next deadlines.\",\n    },\n    Tab {\n        value: \"projects\",\n        label: \"Projects\",\n        icon: PanelsTopLeftIcon,\n        content: \"Three active projects, sorted by their latest update.\",\n    },\n    Tab {\n        value: \"packages\",\n        label: \"Packages\",\n        icon: BoxIcon,\n        content: \"Packages published from this workspace, with their latest version.\",\n    },\n];\n\nconst LIST: &str = concat!(\n    \"relative mb-2.5 inline-flex h-8 overflow-hidden rounded-full bg-card shadow-[0_1px_2px_rgb(0_0_0/0.05)] hairline-ring ring-foreground/12 \",\n    \"dark:bg-foreground/[0.04] dark:ring-foreground/15\",\n);\n\nconst INDICATOR: &str = \"pointer-events-none absolute inset-y-0 left-0 w-(--active-tab-width) translate-x-(--active-tab-left) bg-foreground/[0.06] transition-[translate,width] duration-200 ease-(--ease-out-strong)\";\n\nconst SEGMENT: &str = concat!(\n    \"h-full px-3.5 first-of-type:rounded-s-full last-of-type:rounded-e-full focus-visible:ring-inset \",\n    \"not-first-of-type:hairline-l border-foreground/12 dark:border-foreground/15\",\n);\n\nfn tab_of(tab: &Tab) -> impl IntoView + use<> {\n    let value = tab.value;\n    let glyph = (tab.icon)(IconProps::builder().class(\"-ms-0.5 opacity-60\").build());\n    let text = tab.label;\n    view! { <TabsTab value=value class=SEGMENT>{glyph} {text}</TabsTab> }\n}\n\nfn tab_of_2(tab: &Tab) -> impl IntoView + use<> {\n    let value = tab.value;\n    let text = tab.content;\n    view! {\n        <TabsPanel value=value>\n            <p class=\"text-muted-foreground px-4 pb-4 text-center text-xs\">{text}</p>\n        </TabsPanel>\n    }\n}\n\n/// An outlined pill of tabs with icons, the active segment tinted.\n#[component]\npub fn Tabs10() -> impl IntoView {\n    let tabs = move || {\n        let tabs = TABS.iter().map(tab_of);\n        tabs.collect_view()\n    };\n    let tabs_2 = move || {\n        let tabs_2 = TABS.iter().map(tab_of_2);\n        tabs_2.collect_view()\n    };\n    view! {\n        <Tabs default_value=\"overview\" class=\"w-full min-w-0\">\n            <ScrollArea>\n                <TabsListPrimitive class=LIST>\n                    {tabs}\n                    <TabsIndicatorPrimitive class=INDICATOR />\n                </TabsListPrimitive>\n            </ScrollArea>\n            <AnimatedSize>{tabs_2}</AnimatedSize>\n        </Tabs>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tabs"
+  ]
+}

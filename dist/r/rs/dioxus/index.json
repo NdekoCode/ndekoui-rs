@@ -5384,6 +5384,30 @@
       ]
     },
     {
+      "name": "stepper-04",
+      "type": "registry:component",
+      "title": "Controlled stepper",
+      "description": "Previous and next buttons move through the steps.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/stepper.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/stepper/stepper_04.rs",
+          "type": "registry:component",
+          "target": "src/components/stepper/stepper_04.rs",
+          "sha256": "510730f31695f385745f1b3383a66d5eab5b3164d3cb9612be8a48fc333bd7db"
+        }
+      ],
+      "categories": [
+        "components",
+        "stepper"
+      ]
+    },
+    {
       "name": "stepper-06",
       "type": "registry:component",
       "title": "Mixed stepper",
@@ -5437,6 +5461,38 @@
           "type": "registry:component",
           "target": "src/components/stepper/stepper_07.rs",
           "sha256": "bb16f38dd0fd919ca0d545bdadd757cf5d562c2b861b06f2dd5c5ea01ccaa9d9"
+        }
+      ],
+      "categories": [
+        "components",
+        "stepper"
+      ]
+    },
+    {
+      "name": "stepper-08",
+      "type": "registry:component",
+      "title": "Paginated stepper",
+      "description": "Progress bars between two arrow buttons.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/stepper.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/stepper/stepper_08.rs",
+          "type": "registry:component",
+          "target": "src/components/stepper/stepper_08.rs",
+          "sha256": "c9026f95b655be78d26070f522c3b34a5afb4c3940a0a1c13c1b50aef7ecf082"
         }
       ],
       "categories": [
@@ -6072,6 +6128,168 @@
           "type": "registry:component",
           "target": "src/components/tabs/tabs_07.rs",
           "sha256": "cce077821ade92bfb7edd5d2e499afda11c25e19389de4f348a57d110a27184b"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-08",
+      "type": "registry:component",
+      "title": "Segmented tabs with icons and badges",
+      "description": "Icons, a count and a New badge that dim on inactive tabs.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/scroll-area.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tabs/tabs_08.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_08.rs",
+          "sha256": "c0e517785183ab8fa522f3939e34a7222caef3ae684f8064111b85c4f2d3a3f3"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-09",
+      "type": "registry:component",
+      "title": "Pill tabs with icons",
+      "description": "A primary pill slides between tabs that carry an icon.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/scroll-area.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tabs/tabs_09.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_09.rs",
+          "sha256": "0a479dcfa2a806fcdd836cec344dcfc042367a16f12477aff413e90a8b63c9a4"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-10",
+      "type": "registry:component",
+      "title": "Grouped tabs with icons",
+      "description": "An outlined pill of tabs with icons, the active segment tinted.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/scroll-area.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tabs/tabs_10.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_10.rs",
+          "sha256": "dc069084a00116691ec38804814f3f1d8cff69e5b6ee843547ef6e7024f79656"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-11",
+      "type": "registry:component",
+      "title": "Folder tabs with icons",
+      "description": "Folder tabs with an icon before each label.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/scroll-area.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tabs/tabs_11.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_11.rs",
+          "sha256": "a77ebe2e596257a64fcb5e9d52d2312cb2dae807caced279e0d472e4710231e5"
+        }
+      ],
+      "categories": [
+        "components",
+        "tabs"
+      ]
+    },
+    {
+      "name": "tabs-12",
+      "type": "registry:component",
+      "title": "Scrolling underline tabs",
+      "description": "Six tabs with icons, a count and a badge that scroll sideways when space runs out.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/scroll-area.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tabs/tabs_12.rs",
+          "type": "registry:component",
+          "target": "src/components/tabs/tabs_12.rs",
+          "sha256": "274abab6ee80740f48ba38d06e78f40aa2bef3810b4a86ec423b4c31b62b3cba"
         }
       ],
       "categories": [
