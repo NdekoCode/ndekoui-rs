@@ -19,6 +19,8 @@ pub mod breadcrumb;
 pub mod button;
 #[path = "../../../../../registry/dioxus/ui/calendar.rs"]
 pub mod calendar;
+#[path = "../../../../../registry/dioxus/ui/call_status.rs"]
+pub mod call_status;
 #[path = "../../../../../registry/dioxus/ui/card.rs"]
 pub mod card;
 #[path = "../../../../../registry/dioxus/ui/chat_code_block.rs"]
@@ -67,10 +69,14 @@ pub mod hover_card;
 pub mod inline_sheet;
 #[path = "../../../../../registry/dioxus/ui/input.rs"]
 pub mod input;
+#[path = "../../../../../registry/dioxus/ui/json_view.rs"]
+pub mod json_view;
 #[path = "../../../../../registry/dioxus/ui/kbd.rs"]
 pub mod kbd;
 #[path = "../../../../../registry/dioxus/ui/label.rs"]
 pub mod label;
+#[path = "../../../../../registry/dioxus/ui/level_bars.rs"]
+pub mod level_bars;
 #[path = "../../../../../registry/dioxus/ui/live_duration.rs"]
 pub mod live_duration;
 #[path = "../../../../../registry/dioxus/ui/live_region.rs"]

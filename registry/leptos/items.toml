@@ -1082,3 +1082,16 @@ crates = ["ndekoui-leptos"]
 
 [inline-sheet]
 crates = ["ndekoui-leptos"]
+
+# The speech envelope, whose math ships in ndekoui-leptos.
+[speech-envelope]
+crates = ["ndekoui-leptos"]
+
+[call-status]
+crates = ["ndekoui-leptos"]
+
+[json-view]
+crates = ["ndekoui-leptos"]
+
+[level-bars]
+crates = ["ndekoui-leptos"]

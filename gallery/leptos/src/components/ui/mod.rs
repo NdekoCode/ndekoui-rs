@@ -19,6 +19,8 @@ pub mod breadcrumb;
 pub mod button;
 #[path = "../../../../../registry/leptos/ui/calendar.rs"]
 pub mod calendar;
+#[path = "../../../../../registry/leptos/ui/call_status.rs"]
+pub mod call_status;
 #[path = "../../../../../registry/leptos/ui/card.rs"]
 pub mod card;
 #[path = "../../../../../registry/leptos/ui/chat_code_block.rs"]
@@ -67,10 +69,14 @@ pub mod hover_card;
 pub mod inline_sheet;
 #[path = "../../../../../registry/leptos/ui/input.rs"]
 pub mod input;
+#[path = "../../../../../registry/leptos/ui/json_view.rs"]
+pub mod json_view;
 #[path = "../../../../../registry/leptos/ui/kbd.rs"]
 pub mod kbd;
 #[path = "../../../../../registry/leptos/ui/label.rs"]
 pub mod label;
+#[path = "../../../../../registry/leptos/ui/level_bars.rs"]
+pub mod level_bars;
 #[path = "../../../../../registry/leptos/ui/live_duration.rs"]
 pub mod live_duration;
 #[path = "../../../../../registry/leptos/ui/live_region.rs"]

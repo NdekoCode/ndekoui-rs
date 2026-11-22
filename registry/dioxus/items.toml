@@ -1081,3 +1081,16 @@ crates = ["ndekoui-dioxus"]
 
 [inline-sheet]
 crates = ["ndekoui-dioxus"]
+
+# The speech envelope, whose math ships in ndekoui-dioxus.
+[speech-envelope]
+crates = ["ndekoui-dioxus"]
+
+[call-status]
+crates = ["ndekoui-dioxus"]
+
+[json-view]
+crates = ["ndekoui-dioxus"]
+
+[level-bars]
+crates = ["ndekoui-dioxus"]

@@ -11,6 +11,7 @@ mod avatar_demo;
 mod brand_tile_demo;
 mod breadcrumb_demo;
 mod calendar_demo;
+mod call_status_demo;
 mod chat_code_block_demo;
 mod chat_feedback_bar_demo;
 mod chat_image_demo;
@@ -32,11 +33,13 @@ mod feedback_demos;
 mod field_demo;
 mod forms_demos;
 mod hover_card_demo;
+mod json_view_demo;
 mod kit_group;
 mod kit_item;
 mod label_demo;
 mod layout_demos;
 mod layout_live;
+mod level_bars_demo;
 mod live_duration_demo;
 mod live_region_demo;
 mod mesh_tile_demo;
@@ -568,12 +571,12 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "json-view",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: json_view_demo::render,
             },
             KitUnit {
                 name: "call-status",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: call_status_demo::render,
             },
             KitUnit {
                 name: "replay-button",
@@ -583,7 +586,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "level-bars",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: level_bars_demo::render,
             },
             KitUnit {
                 name: "brand-tile",
