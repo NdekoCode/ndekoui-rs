@@ -12,3 +12,5 @@ pub mod tooltip_04;
 pub mod tooltip_05;
 #[path = "../../../../../registry/dioxus/components/tooltip/tooltip_06.rs"]
 pub mod tooltip_06;
+#[path = "../../../../../registry/dioxus/components/tooltip/tooltip_08.rs"]
+pub mod tooltip_08;
