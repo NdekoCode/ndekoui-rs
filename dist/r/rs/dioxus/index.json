@@ -4931,7 +4931,7 @@
           "path": "registry/dioxus/components/button/button_27.rs",
           "type": "registry:component",
           "target": "src/components/button/button_27.rs",
-          "sha256": "e3bf52b988053b7a26754c57e39e8de8e8bf1d19ea541107a5e3b284d2e47fd7"
+          "sha256": "9dcfe68f422c5ec27001820d00e3722214b7dcf7d04d26d889bda5da425151fa"
         }
       ],
       "categories": [
@@ -4962,7 +4962,7 @@
           "path": "registry/dioxus/components/button/button_28.rs",
           "type": "registry:component",
           "target": "src/components/button/button_28.rs",
-          "sha256": "8f7a11869616c27743db480756ce4edcffbc370ca161bfc3ee1b4ce5d613242a"
+          "sha256": "dbd2fabcc01f6d2f08aac4307117ba23e14de75b711685aa79a1f89eaf402728"
         }
       ],
       "categories": [
@@ -5256,7 +5256,7 @@
           "path": "registry/dioxus/components/button/button_43.rs",
           "type": "registry:component",
           "target": "src/components/button/button_43.rs",
-          "sha256": "60111fb129c21c1237fdbe1360210f2a4c6c4a5e6bb90789beaf1efad6e616b7"
+          "sha256": "6a89621601de5f07902735a2cd4d364bc41a704a8d0280b66691a1ee2c0ef695"
         }
       ],
       "categories": [
@@ -5287,7 +5287,7 @@
           "path": "registry/dioxus/components/button/button_44.rs",
           "type": "registry:component",
           "target": "src/components/button/button_44.rs",
-          "sha256": "8477346df35f57f80afcab7ede46d24b36efe85c56f70a77fcf047be621bbd1b"
+          "sha256": "e6fdbed322d6d5b77ecab06d6094e16d2fcedf2f511c9ff7b22953dd0951b870"
         }
       ],
       "categories": [
@@ -5377,7 +5377,7 @@
           "path": "registry/dioxus/components/button/button_47.rs",
           "type": "registry:component",
           "target": "src/components/button/button_47.rs",
-          "sha256": "d7e984a501aaf70f4f7cce1ce176eed708a33aadf9644e696f02bc309979fdc5"
+          "sha256": "54cb41c33f613bf28bcd5c475a043a4c1f65428275c568659fc269ef24d877a3"
         }
       ],
       "categories": [
@@ -5407,7 +5407,39 @@
           "path": "registry/dioxus/components/button/button_48.rs",
           "type": "registry:component",
           "target": "src/components/button/button_48.rs",
-          "sha256": "19743a5826aa84039d87bb700e515970868c3489da4de781f3ac7036d7d3fe51"
+          "sha256": "b313ea8003d39085863fa3db889b701de5e2bf5fe8c6a0e5efac15f406bb4be2"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
+      "name": "button-49",
+      "type": "registry:component",
+      "title": "Show more button",
+      "description": "Switches between show more and show less, and turns its chevron.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_49.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_49.rs",
+          "sha256": "b7abd3da2e85a7311cf6c1e52f1bf35f395e2e7a3a4aac919154cf17f591e3b8"
         }
       ],
       "categories": [
@@ -6723,7 +6755,7 @@
           "path": "registry/dioxus/components/navbar/navbar_19.rs",
           "type": "registry:component",
           "target": "src/components/navbar/navbar_19.rs",
-          "sha256": "7a9fad0bca29a7758585a87f04b60432526ab3a9509f56f33bf5a09b1db96db3"
+          "sha256": "87e9537a9ba8ecfcfac084a86e032ac464ab902d8b734089d83f521acc33ab83"
         }
       ],
       "categories": [
@@ -7685,6 +7717,37 @@
           "type": "registry:component",
           "target": "src/components/switch/switch_05.rs",
           "sha256": "d29276def1096058dbc8fc539462c4a61487c522a09405f72cd1cc1a4b765b99"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-08",
+      "type": "registry:component",
+      "title": "Switch with state label",
+      "description": "A switch whose On and Off label swaps as it changes.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/switch/switch_08.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_08.rs",
+          "sha256": "5cb6bb77d1722561b232dba32dacfa6b7e8804fb8d00cac082b1636d6b03bb04"
         }
       ],
       "categories": [

@@ -53,7 +53,10 @@ pub fn Button27() -> Element {
                 span { class: "flex", aria_hidden: "true",
                     MotionNumber { value: score_value }
                 }
-                span { class: "sr-only", "Score {score}" }
+                span { class: "sr-only",
+                    "Score "
+                    "{score}"
+                }
             }
             Button {
                 variant: ButtonVariant::Outline,

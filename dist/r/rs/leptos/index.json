@@ -5404,6 +5404,38 @@
       ]
     },
     {
+      "name": "button-49",
+      "type": "registry:component",
+      "title": "Show more button",
+      "description": "Switches between show more and show less, and turns its chevron.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_49.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_49.rs",
+          "sha256": "d700fcc229db4307546e836c0c33426a8e023d2ff7bb7570089633dba5155fcc"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
       "name": "button-50",
       "type": "registry:component",
       "title": "Back link",
@@ -7673,6 +7705,37 @@
           "type": "registry:component",
           "target": "src/components/switch/switch_05.rs",
           "sha256": "998a975db4e7b7939b6dea60aa0fbad5c862997ff2ed87b046e41e5e46469242"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-08",
+      "type": "registry:component",
+      "title": "Switch with state label",
+      "description": "A switch whose On and Off label swaps as it changes.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/switch.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/switch/switch_08.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_08.rs",
+          "sha256": "7d0a74c92679366f3f925db19c6663ab894a9fa4726249bb8e320afc19da5f4f"
         }
       ],
       "categories": [

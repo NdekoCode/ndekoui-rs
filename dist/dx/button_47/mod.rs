@@ -43,7 +43,8 @@ pub fn Button47() -> Element {
                             ..Default::default()
                         })
                     }
-                    "Sign in with {provider.name}"
+                    "Sign in with "
+                    "{provider.name}"
                 }
             }
         }
