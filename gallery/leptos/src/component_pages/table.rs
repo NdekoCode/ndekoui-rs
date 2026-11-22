@@ -18,6 +18,7 @@ use crate::components::accordion::accordion_08::Accordion08;
 use crate::components::accordion::accordion_09::Accordion09;
 use crate::components::accordion::accordion_10::Accordion10;
 use crate::components::accordion::accordion_11::Accordion11;
+use crate::components::accordion::accordion_12::Accordion12;
 use crate::components::accordion::accordion_13::Accordion13;
 use crate::components::accordion::accordion_15::Accordion15;
 use crate::components::accordion::accordion_17::Accordion17;
@@ -312,6 +313,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Accordion of cards",
         width: PreviewWidth::Wide,
         demo: accordion_11,
+    },
+    ComponentPage {
+        category: "accordion",
+        category_name: "Accordion",
+        name: "accordion-12",
+        title: "Accordion of cards with plus",
+        width: PreviewWidth::Wide,
+        demo: accordion_12,
     },
     ComponentPage {
         category: "accordion",
@@ -1965,6 +1974,10 @@ fn accordion_10() -> AnyView {
 
 fn accordion_11() -> AnyView {
     view! { <Accordion11 /> }.into_any()
+}
+
+fn accordion_12() -> AnyView {
+    view! { <Accordion12 /> }.into_any()
 }
 
 fn accordion_13() -> AnyView {
