@@ -998,3 +998,6 @@ crates = ["ndekoui-leptos"]
 
 [badge-12]
 crates = ["ndekoui-leptos"]
+
+[badge-13]
+crates = ["ndekoui-leptos"]
