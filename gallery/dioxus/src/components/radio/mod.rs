@@ -14,3 +14,5 @@ pub mod radio_04;
 pub mod radio_08;
 #[path = "../../../../../registry/dioxus/components/radio/radio_11.rs"]
 pub mod radio_11;
+#[path = "../../../../../registry/dioxus/components/radio/radio_12.rs"]
+pub mod radio_12;

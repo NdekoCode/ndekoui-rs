@@ -199,6 +199,7 @@ use crate::components::radio::radio_03::Radio03;
 use crate::components::radio::radio_04::Radio04;
 use crate::components::radio::radio_08::Radio08;
 use crate::components::radio::radio_11::Radio11;
+use crate::components::radio::radio_12::Radio12;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
 use crate::components::select::select_03::Select03;
@@ -1835,6 +1836,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: radio_11,
     },
     ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-12",
+        title: "Payment method tiles",
+        width: PreviewWidth::Compact,
+        demo: radio_12,
+    },
+    ComponentPage {
         category: "select",
         category_name: "Select",
         name: "select-01",
@@ -3346,6 +3355,10 @@ fn radio_08() -> AnyView {
 
 fn radio_11() -> AnyView {
     view! { <Radio11 /> }.into_any()
+}
+
+fn radio_12() -> AnyView {
+    view! { <Radio12 /> }.into_any()
 }
 
 fn select_01() -> AnyView {
