@@ -140,6 +140,7 @@ use crate::components::checkbox::checkbox_13::Checkbox13;
 use crate::components::checkbox::checkbox_14::Checkbox14;
 use crate::components::checkbox::checkbox_15::Checkbox15;
 use crate::components::checkbox::checkbox_16::Checkbox16;
+use crate::components::checkbox::checkbox_17::Checkbox17;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -1312,6 +1313,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Integration checkbox",
         width: PreviewWidth::Compact,
         demo: checkbox_16,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-17",
+        title: "Checkbox tiles",
+        width: PreviewWidth::Compact,
+        demo: checkbox_17,
     },
     ComponentPage {
         category: "input",
@@ -2934,6 +2943,12 @@ fn checkbox_15() -> Element {
 fn checkbox_16() -> Element {
     rsx! {
         Checkbox16 {}
+    }
+}
+
+fn checkbox_17() -> Element {
+    rsx! {
+        Checkbox17 {}
     }
 }
 
