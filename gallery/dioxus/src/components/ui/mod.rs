@@ -69,6 +69,8 @@ pub mod mesh_tile;
 pub mod morph_button;
 #[path = "../../../../../registry/dioxus/ui/pagination.rs"]
 pub mod pagination;
+#[path = "../../../../../registry/dioxus/ui/progress.rs"]
+pub mod progress;
 #[path = "../../../../../registry/dioxus/ui/scroll_area.rs"]
 pub mod scroll_area;
 #[path = "../../../../../registry/dioxus/ui/select_native.rs"]

@@ -39,6 +39,7 @@ mod mesh_tile_demo;
 mod morph_button_demo;
 pub mod page;
 mod pagination_demo;
+mod progress_demo;
 mod scroll_area_demo;
 mod select_native_demo;
 mod selected_mark_demo;
@@ -373,7 +374,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "progress",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: progress_demo::render,
             },
             KitUnit {
                 name: "skeleton",

@@ -931,3 +931,6 @@ crates = ["ndekoui-dioxus"]
 
 [pagination]
 crates = ["ndekoui-dioxus"]
+
+[progress]
+crates = ["ndekoui-dioxus"]
