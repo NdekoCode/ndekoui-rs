@@ -1,0 +1,476 @@
+//! Base UI 1.9.0's Menu for Leptos: a root that holds the open state, a
+//! trigger, a portal, a positioner and a popup, drawn with Base UI's
+//! attributes.
+//!
+//! ```ignore
+//! view! {
+//!     <MenuRoot>
+//!         <MenuTrigger>"Actions"</MenuTrigger>
+//!         <MenuPortal>
+//!             <MenuPositioner side_offset=6.0>
+//!                 <MenuPopup>"…"</MenuPopup>
+//!             </MenuPositioner>
+//!         </MenuPortal>
+//!     </MenuRoot>
+//! }
+//! ```
+//!
+//! A press on the trigger opens the menu. The arrow keys, Home, End
+//! and typed characters move the highlight, which the focus follows. A
+//! modal menu locks the page's scroll and lays a transparent layer over the
+//! page, the trigger left uncovered, so a press outside closes it.
+
+use leptos::context::Provider;
+use leptos::prelude::*;
+use leptos::wasm_bindgen::JsValue;
+use ndekoui_core::list_navigation::{ListClose, ListOptions};
+use ndekoui_core::menu::{MenuChange, MenuLevel, MenuOpenState, TreeNode, open_change};
+use ndekoui_core::popup::{InteractionType, OpenChangeReason};
+use ndekoui_core::typeahead::MENU_RESET_MS;
+use web_sys::{Element, Event};
+
+use crate::dismiss::{DismissOptions, use_dismiss};
+use crate::id::use_id;
+use crate::list_navigation::{ListNavigation, ListNavigationOptions, use_list_navigation};
+use crate::motion::{TransitionPresence, use_transition_status};
+use crate::typeahead::{TypeaheadKeys, TypeaheadOptions, use_typeahead};
+
+mod trigger;
+
+pub use trigger::MenuTrigger;
+
+const DETAIL: &str = "detail";
+
+/// An element a part loads into the menu's state.
+type ElementSignal = RwSignal<Option<Element>, LocalStorage>;
+
+/// One menu's state, which its parts read and change.
+#[derive(Clone, Copy)]
+struct Menu {
+    /// Whether the menu is open.
+    open: Signal<bool>,
+    /// The open state the menu keeps when the caller does not control it.
+    own_open: RwSignal<bool>,
+    on_open_change: Option<Callback<bool>>,
+    /// Why the menu last opened or closed, and how the change plays.
+    state: RwSignal<MenuOpenState>,
+    disabled: Signal<bool>,
+    transition: TransitionPresence,
+    /// What opened the menu, Base UI's `openMethod`.
+    open_method: RwSignal<Option<InteractionType>>,
+    /// The type of the event that opened the menu, Floating UI's
+    /// `openEvent`, which a press on the trigger reads.
+    open_event: StoredValue<Option<String>>,
+    trigger: ElementSignal,
+    positioner: ElementSignal,
+    popup: ElementSignal,
+    /// The items' elements, in page order.
+    item_elements: Signal<Vec<Element>, LocalStorage>,
+    /// The highlighted item, by its place among the items.
+    active: RwSignal<Option<usize>>,
+    /// Whether the user is typing, so Space types rather than presses.
+    typing: StoredValue<bool>,
+    /// Whether the pointer moved over the trigger or the popup since the
+    /// menu opened.
+    allow_mouse_enter: RwSignal<bool>,
+    /// Whether the pointer leaving the popup may close it, until the
+    /// pointer moves inside a submenu.
+    hover_enabled: RwSignal<bool>,
+    popup_id: StoredValue<String>,
+    tree: MenuTree,
+    node: TreeNode,
+}
+
+/// A change of the open state, with what caused it.
+struct OpenRequest {
+    open: bool,
+    reason: Option<OpenChangeReason>,
+    event: Option<Event>,
+    /// The trigger the change comes from.
+    trigger: Option<Element>,
+}
+
+impl OpenRequest {
+    /// A close for `reason`, from `event`.
+    fn close(reason: OpenChangeReason, event: Option<Event>) -> Self {
+        Self {
+            open: false,
+            reason: Some(reason),
+            event,
+            trigger: None,
+        }
+    }
+}
+
+impl Menu {
+    /// Opens or closes the menu, as Base UI's `MenuRoot` sets its state:
+    /// a close of a closed menu and the same change again from its trigger
+    /// change nothing.
+    fn set_open(self, request: OpenRequest) {
+        let Some(current_open) = self.open.try_get_untracked() else {
+            return;
+        };
+        let current_state = self.state.get_untracked();
+        let current = MenuOpenState {
+            open: current_open,
+            ..current_state
+        };
+        let active_trigger = self.active_trigger();
+        let from_active_trigger = is_same(request.trigger.as_ref(), active_trigger.as_ref());
+        let click_count = request.event.as_ref().and_then(click_count_of);
+        let change = MenuChange {
+            open: request.open,
+            reason: request.reason,
+            click_count,
+            from_active_trigger,
+        };
+        let Some(next) = open_change(current, change) else {
+            return;
+        };
+        if let Some(on_open_change) = self.on_open_change {
+            on_open_change.run(request.open);
+        }
+        let opening_event = request.event.as_ref().map(Event::type_);
+        let open_event = opening_event.filter(|_| request.open);
+        self.open_event.set_value(open_event);
+        self.state.set(next);
+        self.own_open.set(request.open);
+    }
+
+    /// The trigger that opened the menu, while the menu is in the page, as
+    /// Base UI's `activeTriggerElement`.
+    fn active_trigger(self) -> Option<Element> {
+        let transition = self.transition;
+        let is_mounted = untrack(move || transition.is_mounted());
+        if !is_mounted {
+            return None;
+        }
+        self.trigger.get_untracked()
+    }
+
+    /// Highlights the item at `index`, unless it is highlighted already.
+    fn highlight(self, index: Option<usize>) {
+        let current = self.active.get_untracked();
+        if current == index {
+            return;
+        }
+        self.active.set(index);
+    }
+
+    /// Takes the type of the event that opened the menu, for a press that
+    /// asks whether a press opened it.
+    fn opening_event(self) -> Option<String> {
+        let event = self.open_event.try_get_value();
+        event.flatten()
+    }
+}
+
+/// The menus a root and its submenus form, which close together, as Base
+/// UI's floating tree.
+#[derive(Clone, Copy)]
+struct MenuTree {
+    menus: StoredValue<Vec<Menu>>,
+    /// The number the next menu of the tree takes.
+    next_node: StoredValue<u32>,
+    /// Whether a mouse button released over an item presses it: a press
+    /// held on the root's trigger, then dragged to the item.
+    allow_mouse_up: StoredValue<bool>,
+    /// The id the popups of the tree carry in `data-rootownerid`.
+    root_id: StoredValue<String>,
+}
+
+impl MenuTree {
+    fn new() -> Self {
+        let root_id = use_id();
+        Self {
+            menus: StoredValue::new(Vec::new()),
+            next_node: StoredValue::new(0),
+            allow_mouse_up: StoredValue::new(false),
+            root_id: StoredValue::new(root_id),
+        }
+    }
+
+    /// Numbers a new menu of the tree, opened from the menu `parent`.
+    fn place(self, parent: Option<u32>) -> TreeNode {
+        let id = self.next_node.get_value();
+        self.next_node.set_value(id + 1);
+        TreeNode { id, parent }
+    }
+
+    fn join(self, menu: Menu) {
+        self.menus.update_value(|menus| menus.push(menu));
+    }
+
+    fn leave(self, node: u32) {
+        let _ = self.menus.try_update_value(|menus| {
+            menus.retain(|menu| menu.node.id != node);
+        });
+    }
+
+    /// Closes every menu of the tree, as an item press or a release away
+    /// from the trigger closes them.
+    fn close(self, reason: OpenChangeReason, event: Option<Event>) {
+        let menus = self.menus.try_get_value().unwrap_or_default();
+        for menu in menus {
+            let request = OpenRequest::close(reason, event.clone());
+            menu.set_open(request);
+        }
+    }
+}
+
+/// What the parts of one menu share: its state, and the navigation and
+/// typeahead that follow its items.
+#[derive(Clone, Copy)]
+struct MenuContext {
+    menu: Menu,
+    navigation: ListNavigation,
+    typeahead: TypeaheadKeys,
+}
+
+/// The menu of the part, which must be drawn inside a root.
+fn use_menu() -> MenuContext {
+    let context = use_context::<MenuContext>();
+    context.expect("a menu part is drawn inside MenuRoot")
+}
+
+/// What a root reads once, as it starts.
+struct MenuSettings {
+    open: MaybeProp<bool>,
+    default_open: bool,
+    on_open_change: Option<Callback<bool>>,
+    disabled: Signal<bool>,
+    loop_focus: bool,
+    highlight_item_on_hover: bool,
+    level: MenuLevel,
+}
+
+/// Groups the parts of a menu, as Base UI's `Menu.Root`. It draws no
+/// element.
+#[component]
+pub fn MenuRoot(
+    /// Whether the menu is open, for a menu the caller controls.
+    #[prop(into, optional)]
+    open: MaybeProp<bool>,
+    /// Whether the menu starts open, for a menu it controls itself.
+    #[prop(optional)]
+    default_open: bool,
+    /// Runs when the menu opens or closes.
+    #[prop(into, optional)]
+    on_open_change: Option<Callback<bool>>,
+    /// Whether the menu ignores the user.
+    #[prop(into, optional)]
+    disabled: Signal<bool>,
+    /// Whether the arrow keys wrap from the last item to the first and
+    /// back.
+    #[prop(optional, default = true)]
+    loop_focus: bool,
+    /// Whether the pointer highlights the item under it.
+    #[prop(optional, default = true)]
+    highlight_item_on_hover: bool,
+    children: Children,
+) -> impl IntoView {
+    let settings = MenuSettings {
+        open,
+        default_open,
+        on_open_change,
+        disabled,
+        loop_focus,
+        highlight_item_on_hover,
+        level: MenuLevel::Root,
+    };
+    let tree = MenuTree::new();
+    let context = start_menu(settings, tree, None);
+    view! { <Provider value=context>{children()}</Provider> }
+}
+
+/// Starts one menu of `tree`, opened from the menu `parent`.
+fn start_menu(settings: MenuSettings, tree: MenuTree, parent: Option<u32>) -> MenuContext {
+    let own_open = RwSignal::new(settings.default_open);
+    let controlled = settings.open;
+    let open = Signal::derive(move || {
+        let given = controlled.get();
+        given.unwrap_or_else(|| own_open.get())
+    });
+    let transition = use_transition_status(open);
+    // No item joins the list until the items come.
+    let item_elements = Signal::derive_local(Vec::new);
+    let popup_id = use_id();
+    let node = tree.place(parent);
+    let menu = Menu {
+        open,
+        own_open,
+        on_open_change: settings.on_open_change,
+        state: RwSignal::new(MenuOpenState::default()),
+        disabled: settings.disabled,
+        transition,
+        open_method: RwSignal::new(None),
+        open_event: StoredValue::new(None),
+        trigger: RwSignal::new_local(None),
+        positioner: RwSignal::new_local(None),
+        popup: RwSignal::new_local(None),
+        item_elements,
+        active: RwSignal::new(None),
+        typing: StoredValue::new(false),
+        allow_mouse_enter: RwSignal::new(false),
+        hover_enabled: RwSignal::new(true),
+        popup_id: StoredValue::new(popup_id),
+        tree,
+        node,
+    };
+    tree.join(menu);
+    on_cleanup(move || tree.leave(node.id));
+    let navigation = use_list_navigation(navigation_options(menu, &settings));
+    let typeahead = use_typeahead(typeahead_options(menu));
+    follow_menu(menu);
+    MenuContext {
+        menu,
+        navigation,
+        typeahead,
+    }
+}
+
+/// The list navigation of a menu's items, as Base UI's `MenuRoot` sets
+/// up `useListNavigation`.
+fn navigation_options(menu: Menu, settings: &MenuSettings) -> ListNavigationOptions {
+    let list = ListOptions {
+        loops: settings.loop_focus,
+        nested: settings.level == MenuLevel::Submenu,
+        ..ListOptions::default()
+    };
+    let on_navigate = Callback::new(move |(index, _event): (Option<usize>, Option<Event>)| {
+        menu.highlight(index);
+    });
+    let on_open = Callback::new(move |event: Event| {
+        let trigger = menu.trigger.get_untracked();
+        menu.set_open(OpenRequest {
+            open: true,
+            reason: Some(OpenChangeReason::ListNavigation),
+            event: Some(event),
+            trigger,
+        });
+    });
+    let on_close = Callback::new(move |(close, event): (ListClose, Event)| {
+        let reason = list_close_reason(close);
+        let request = OpenRequest::close(reason, Some(event));
+        menu.set_open(request);
+    });
+    ListNavigationOptions {
+        open: menu.open,
+        popup: menu.popup.into(),
+        trigger: menu.trigger.into(),
+        items: menu.item_elements,
+        active: menu.active.into(),
+        selected: Signal::stored(None),
+        settings: Signal::stored(list),
+        highlights_on_hover: Signal::stored(settings.highlight_item_on_hover),
+        resets_on_pointer_leave: Signal::stored(true),
+        disabled: settings.disabled,
+        on_navigate,
+        on_open,
+        on_close,
+        return_focus: menu.trigger.into(),
+    }
+}
+
+fn list_close_reason(close: ListClose) -> OpenChangeReason {
+    match close {
+        ListClose::Navigation => OpenChangeReason::ListNavigation,
+        ListClose::FocusOut => OpenChangeReason::FocusOut,
+    }
+}
+
+/// The typeahead of a menu's items, as Base UI's `MenuRoot` sets up
+/// `useTypeahead`.
+fn typeahead_options(menu: Menu) -> TypeaheadOptions {
+    let on_match = Callback::new(move |(index, _event): (usize, Event)| {
+        let is_open = menu.open.get_untracked();
+        if !is_open {
+            return;
+        }
+        menu.highlight(Some(index));
+    });
+    let on_typing = Callback::new(move |typing: bool| {
+        menu.typing.set_value(typing);
+    });
+    TypeaheadOptions {
+        open: menu.open,
+        items: menu.item_elements,
+        active: menu.active.into(),
+        selected: Signal::stored(None),
+        reset_ms: MENU_RESET_MS,
+        disabled: menu.disabled,
+        trigger: menu.trigger.into(),
+        popup: menu.positioner.into(),
+        on_match,
+        on_typing: Some(on_typing),
+    }
+}
+
+/// The dismissal and the state a menu keeps as it opens and closes.
+fn follow_menu(menu: Menu) {
+    let listens = Signal::derive(move || {
+        let is_open = menu.open.get();
+        let is_disabled = menu.disabled.get();
+        is_open && !is_disabled
+    });
+    let is_trigger = Callback::new(move |element: Element| {
+        let trigger = menu.trigger.get_untracked();
+        holds(trigger.as_ref(), &element)
+    });
+    let on_dismiss = Callback::new(move |(reason, event): (OpenChangeReason, Event)| {
+        let request = OpenRequest::close(reason, Some(event));
+        menu.set_open(request);
+    });
+    use_dismiss(DismissOptions {
+        open: listens,
+        popup: menu.positioner.into(),
+        is_trigger: Some(is_trigger),
+        on_dismiss: Some(on_dismiss),
+        ..DismissOptions::new()
+    });
+    // A closed menu forgets what opened it, and lets the pointer close it
+    // again.
+    Effect::new(move |_| {
+        let is_open = menu.open.get();
+        if is_open {
+            return;
+        }
+        menu.open_method.set(None);
+        let hover_off = !menu.hover_enabled.get_untracked();
+        if hover_off {
+            menu.hover_enabled.set(true);
+        }
+    });
+    // A menu out of the page waits for the pointer to move again.
+    Effect::new(move |_| {
+        let is_mounted = menu.transition.is_mounted();
+        if is_mounted {
+            return;
+        }
+        menu.allow_mouse_enter.set(false);
+    });
+}
+
+/// The `detail` of an event that has one, as a click counts its presses.
+fn click_count_of(event: &Event) -> Option<i32> {
+    let key = JsValue::from_str(DETAIL);
+    let found = js_sys::Reflect::get(event, &key).ok()?;
+    let count = found.as_f64()?;
+    Some(count as i32)
+}
+
+/// Whether `element` is `container` or inside it.
+fn holds(container: Option<&Element>, element: &Element) -> bool {
+    let Some(container) = container else {
+        return false;
+    };
+    container.contains(Some(element.as_ref()))
+}
+
+fn is_same(first: Option<&Element>, second: Option<&Element>) -> bool {
+    let (Some(first), Some(second)) = (first, second) else {
+        return false;
+    };
+    let first: &web_sys::Node = first.as_ref();
+    first.is_same_node(Some(second.as_ref()))
+}

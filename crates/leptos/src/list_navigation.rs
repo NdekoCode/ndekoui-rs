@@ -751,7 +751,9 @@ pub(crate) fn is_element_visible(element: &Element) -> bool {
     !hides
 }
 
-fn is_typeable(element: &Element) -> bool {
+/// Whether `element` is an input the user types in, as Floating UI's
+/// `isTypeableElement` reads it.
+pub(crate) fn is_typeable(element: &Element) -> bool {
     let matches = element.matches(TYPEABLE_SELECTOR);
     matches.unwrap_or_default()
 }
@@ -798,7 +800,7 @@ fn is_virtual_click(event: &MouseEvent) -> bool {
 
 /// Whether a pointer event comes from a screen reader, as Floating UI's
 /// `isVirtualPointerEvent` reads it outside Android.
-fn is_virtual_pointer(event: &PointerEvent) -> bool {
+pub(crate) fn is_virtual_pointer(event: &PointerEvent) -> bool {
     let width = number_of(event.as_ref(), WIDTH);
     let height = number_of(event.as_ref(), HEIGHT);
     let has_no_size = width == 0.0 && height == 0.0;
