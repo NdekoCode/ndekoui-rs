@@ -928,3 +928,6 @@ crates = ["ndekoui-dioxus"]
 
 [use-pagination]
 crates = ["ndekoui-dioxus"]
+
+[pagination]
+crates = ["ndekoui-dioxus"]
