@@ -1021,3 +1021,6 @@ crates = ["ndekoui-dioxus"]
 
 [progress]
 crates = ["ndekoui-dioxus"]
+
+[live-region]
+crates = []

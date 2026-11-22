@@ -35,6 +35,7 @@ mod kit_item;
 mod label_demo;
 mod layout_demos;
 mod layout_live;
+mod live_region_demo;
 mod mesh_tile_demo;
 mod morph_button_demo;
 pub mod page;
@@ -595,7 +596,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "live-region",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: live_region_demo::render,
             },
         ],
     },

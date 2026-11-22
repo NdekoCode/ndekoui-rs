@@ -1022,3 +1022,6 @@ crates = ["ndekoui-leptos"]
 
 [progress]
 crates = ["ndekoui-leptos"]
+
+[live-region]
+crates = []

@@ -63,6 +63,8 @@ pub mod input;
 pub mod kbd;
 #[path = "../../../../../registry/leptos/ui/label.rs"]
 pub mod label;
+#[path = "../../../../../registry/leptos/ui/live_region.rs"]
+pub mod live_region;
 #[path = "../../../../../registry/leptos/ui/mesh_tile.rs"]
 pub mod mesh_tile;
 #[path = "../../../../../registry/leptos/ui/morph_button.rs"]
