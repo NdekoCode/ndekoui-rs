@@ -94,6 +94,10 @@ pub struct HoverOptions {
     /// A `mouseout` from a trigger cancels a pending open (Base UI's
     /// `guardStaleOpen`).
     pub guard_stale_open: bool,
+    /// The settings when an event arrives, for the trigger the pointer
+    /// entered last (else the popup's trigger), in place of `settings`: a
+    /// tooltip reads the delays of the trigger under the pointer.
+    pub settings_of: Option<Callback<Option<TriggerId>, HoverSettings>>,
 }
 
 impl HoverOptions {
@@ -120,6 +124,7 @@ impl HoverOptions {
             keeps_on_leave: None,
             move_opens: false,
             guard_stale_open: false,
+            settings_of: None,
         }
     }
 }
@@ -157,6 +162,8 @@ struct HoverState {
     was_enabled: bool,
     /// The popup the hover last followed.
     followed_popup: Option<u64>,
+    /// The trigger the pointer entered last.
+    entered: Option<TriggerId>,
 }
 
 impl HoverState {
@@ -169,6 +176,7 @@ impl HoverState {
             running: [false; 3],
             was_enabled: is_enabled,
             followed_popup: None,
+            entered: None,
         }
     }
 }
@@ -412,10 +420,16 @@ impl Hover {
         let Some(popup) = self.popup_state(&options) else {
             return;
         };
+        let Ok(state) = self.state.try_peek() else {
+            return;
+        };
+        let entered = state.entered;
+        drop(state);
+        let settings = settings_now(&options, entered, popup.trigger);
         let Ok(mut state) = self.state.try_write_unchecked() else {
             return;
         };
-        let actions = decide(&mut state.intent, options.settings, popup);
+        let actions = decide(&mut state.intent, settings, popup);
         drop(state);
         self.run(actions);
     }
@@ -589,6 +603,9 @@ impl Hover {
     }
 
     fn trigger_entered(self, trigger: TriggerId) {
+        if let Ok(mut state) = self.state.try_write_unchecked() {
+            state.entered = Some(trigger);
+        }
         self.decide(|intent, settings, popup| intent.trigger_entered(trigger, settings, popup));
     }
 
@@ -861,4 +878,19 @@ impl SideMessage {
         let side = Side::of_name(&self.name)?;
         Some(side.physical(self.rtl))
     }
+}
+
+/// The hover's settings when an event arrives: the popup's own reading
+/// for the trigger the pointer entered last, else its trigger, when it
+/// gives one.
+fn settings_now(
+    options: &HoverOptions,
+    entered: Option<TriggerId>,
+    active: Option<TriggerId>,
+) -> HoverSettings {
+    let Some(settings_of) = options.settings_of else {
+        return options.settings;
+    };
+    let trigger = entered.or(active);
+    settings_of.call(trigger)
 }
