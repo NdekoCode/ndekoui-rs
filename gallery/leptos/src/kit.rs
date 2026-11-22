@@ -36,6 +36,7 @@ mod mesh_tile_demo;
 mod morph_button_demo;
 pub mod page;
 mod scroll_area_demo;
+mod select_native_demo;
 mod selected_mark_demo;
 mod status_orb_demo;
 mod stepper_demo;
@@ -154,7 +155,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "select-native",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: select_native_demo::render,
             },
             KitUnit {
                 name: "combobox",

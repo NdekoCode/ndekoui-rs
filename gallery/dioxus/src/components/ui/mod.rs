@@ -63,6 +63,8 @@ pub mod mesh_tile;
 pub mod morph_button;
 #[path = "../../../../../registry/dioxus/ui/scroll_area.rs"]
 pub mod scroll_area;
+#[path = "../../../../../registry/dioxus/ui/select_native.rs"]
+pub mod select_native;
 #[path = "../../../../../registry/dioxus/ui/selected_mark.rs"]
 pub mod selected_mark;
 #[path = "../../../../../registry/dioxus/ui/separator.rs"]
