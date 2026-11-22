@@ -279,6 +279,7 @@ fn follow_dialog(context: DialogContext) {
             backdrop_ids: Some(backdrop_ids),
         },
         on_dismiss: Some(on_dismiss),
+        ..DismissOptions::new()
     });
     use_scroll_lock(is_open);
     let chosen = use_callback(default_popup_focus);

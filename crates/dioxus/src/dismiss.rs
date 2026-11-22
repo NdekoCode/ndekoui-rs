@@ -68,6 +68,10 @@ pub struct DismissOptions {
     pub popup_id: Option<String>,
     /// The ids of the popup's triggers: a press on one is not outside.
     pub trigger_ids: Vec<String>,
+    /// The ids of the elements of the popup's tree, such as the popups
+    /// opened from this one: a press in one is not outside, as Base UI's
+    /// floating tree tells.
+    pub tree_ids: Vec<String>,
     /// Whether Escape closes the popup, as Base UI's `escapeKey`: a dialog
     /// with another open above it leaves the key to that one.
     pub escape_key: bool,
@@ -88,6 +92,7 @@ impl DismissOptions {
             open: false,
             popup_id: None,
             trigger_ids: Vec::new(),
+            tree_ids: Vec::new(),
             escape_key: true,
             outside_press: true,
             outside_press_events: OutsidePressEvents::all(PressMode::Sloppy),
@@ -152,6 +157,7 @@ pub struct Dismissal {
 #[serde(rename_all = "camelCase")]
 struct PageOptions {
     trigger_ids: Vec<String>,
+    tree_ids: Vec<String>,
     escape_key: bool,
     outside_press: bool,
     filter: OutsidePressFilter,
@@ -270,6 +276,7 @@ fn session_of(options: &DismissOptions) -> Option<String> {
 fn page_options_of(options: &DismissOptions) -> PageOptions {
     PageOptions {
         trigger_ids: options.trigger_ids.clone(),
+        tree_ids: options.tree_ids.clone(),
         escape_key: options.escape_key,
         outside_press: options.outside_press,
         filter: options.filter.clone(),
