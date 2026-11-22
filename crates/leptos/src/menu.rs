@@ -1,6 +1,6 @@
 //! Base UI 1.9.0's Menu for Leptos: a root that holds the open state, a
-//! trigger, a portal, a positioner and a popup, drawn with Base UI's
-//! attributes.
+//! trigger, a portal, a positioner, a popup and the popup's items, drawn
+//! with Base UI's attributes.
 //!
 //! ```ignore
 //! view! {
@@ -8,7 +8,9 @@
 //!         <MenuTrigger>"Actions"</MenuTrigger>
 //!         <MenuPortal>
 //!             <MenuPositioner side_offset=6.0>
-//!                 <MenuPopup>"…"</MenuPopup>
+//!                 <MenuPopup>
+//!                     <MenuItem>"Rename"</MenuItem>
+//!                 </MenuPopup>
 //!             </MenuPositioner>
 //!         </MenuPortal>
 //!     </MenuRoot>
@@ -35,9 +37,14 @@ use crate::list_navigation::{ListNavigation, ListNavigationOptions, use_list_nav
 use crate::motion::{TransitionPresence, use_transition_status};
 use crate::typeahead::{TypeaheadKeys, TypeaheadOptions, use_typeahead};
 
+mod item;
 mod popup;
 mod trigger;
 
+pub use item::{
+    MenuCheckboxItem, MenuCheckboxItemIndicator, MenuGroup, MenuGroupLabel, MenuItem,
+    MenuRadioGroup, MenuRadioItem, MenuRadioItemIndicator,
+};
 pub use popup::{MenuPopup, MenuPortal, MenuPositioner};
 pub use trigger::MenuTrigger;
 
@@ -45,6 +52,13 @@ const DETAIL: &str = "detail";
 
 /// An element a part loads into the menu's state.
 type ElementSignal = RwSignal<Option<Element>, LocalStorage>;
+
+/// An item of the menu, once the page has its element.
+#[derive(Clone)]
+struct ItemEntry {
+    number: u64,
+    element: Element,
+}
 
 /// One menu's state, which its parts read and change.
 #[derive(Clone, Copy)]
@@ -68,6 +82,7 @@ struct Menu {
     trigger: ElementSignal,
     positioner: ElementSignal,
     popup: ElementSignal,
+    items: RwSignal<Vec<ItemEntry>, LocalStorage>,
     /// The items' elements, in page order.
     item_elements: Signal<Vec<Element>, LocalStorage>,
     /// The highlighted item, by its place among the items.
@@ -150,6 +165,28 @@ impl Menu {
             return None;
         }
         self.trigger.get_untracked()
+    }
+
+    /// Adds an item, or takes its new element, and keeps the page order.
+    fn join_item(self, number: u64, element: Element) {
+        let entry = ItemEntry { number, element };
+        self.items.update(|entries| {
+            entries.retain(|held| held.number != number);
+            entries.push(entry);
+            entries.sort_by(|first, second| page_order(&first.element, &second.element));
+        });
+    }
+
+    fn leave_item(self, number: u64) {
+        self.items.try_update(|entries| {
+            entries.retain(|held| held.number != number);
+        });
+    }
+
+    /// The place of an item among the items.
+    fn index_of(self, number: u64) -> Option<usize> {
+        self.items
+            .with(|entries| entries.iter().position(|entry| entry.number == number))
     }
 
     /// Highlights the item at `index`, unless it is highlighted already.
@@ -302,8 +339,13 @@ fn start_menu(settings: MenuSettings, tree: MenuTree, parent: Option<u32>) -> Me
         given.unwrap_or_else(|| own_open.get())
     });
     let transition = use_transition_status(open);
-    // No item joins the list until the items come.
-    let item_elements = Signal::derive_local(Vec::new);
+    let items: RwSignal<Vec<ItemEntry>, LocalStorage> = RwSignal::new_local(Vec::new());
+    let item_elements = Signal::derive_local(move || {
+        items.with(|entries| {
+            let elements = entries.iter().map(|entry| entry.element.clone());
+            elements.collect()
+        })
+    });
     let popup_id = use_id();
     let node = tree.place(parent);
     let menu = Menu {
@@ -320,6 +362,7 @@ fn start_menu(settings: MenuSettings, tree: MenuTree, parent: Option<u32>) -> Me
         trigger: RwSignal::new_local(None),
         positioner: RwSignal::new_local(None),
         popup: RwSignal::new_local(None),
+        items,
         item_elements,
         active: RwSignal::new(None),
         typing: StoredValue::new(false),
@@ -485,4 +528,9 @@ fn is_same(first: Option<&Element>, second: Option<&Element>) -> bool {
     };
     let first: &web_sys::Node = first.as_ref();
     first.is_same_node(Some(second.as_ref()))
+}
+
+/// Whether `first` comes before `second` in the page.
+fn page_order(first: &Element, second: &Element) -> std::cmp::Ordering {
+    crate::composite::page_order(first.as_ref(), second.as_ref())
 }
