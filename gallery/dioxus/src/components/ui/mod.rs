@@ -65,6 +65,8 @@ pub mod field;
 pub mod hover_card;
 #[path = "../../../../../registry/dioxus/ui/input.rs"]
 pub mod input;
+#[path = "../../../../../registry/dioxus/ui/json_view.rs"]
+pub mod json_view;
 #[path = "../../../../../registry/dioxus/ui/kbd.rs"]
 pub mod kbd;
 #[path = "../../../../../registry/dioxus/ui/label.rs"]

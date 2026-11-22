@@ -65,6 +65,8 @@ pub mod field;
 pub mod hover_card;
 #[path = "../../../../../registry/leptos/ui/input.rs"]
 pub mod input;
+#[path = "../../../../../registry/leptos/ui/json_view.rs"]
+pub mod json_view;
 #[path = "../../../../../registry/leptos/ui/kbd.rs"]
 pub mod kbd;
 #[path = "../../../../../registry/leptos/ui/label.rs"]

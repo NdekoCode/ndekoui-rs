@@ -32,6 +32,7 @@ mod feedback_demos;
 mod field_demo;
 mod forms_demos;
 mod hover_card_demo;
+mod json_view_demo;
 mod kit_group;
 mod kit_item;
 mod label_demo;
@@ -580,7 +581,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "json-view",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: json_view_demo::render,
             },
             KitUnit {
                 name: "call-status",

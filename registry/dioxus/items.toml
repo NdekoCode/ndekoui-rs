@@ -1067,3 +1067,6 @@ crates = ["ndekoui-dioxus"]
 
 [call-status]
 crates = ["ndekoui-dioxus"]
+
+[json-view]
+crates = ["ndekoui-dioxus"]
