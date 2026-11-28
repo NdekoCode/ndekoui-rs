@@ -21,6 +21,24 @@ fn starting_value_of(value: MaybeProp<String>, default_value: MaybeProp<String>)
     held.or_else(|| default_value.get_untracked())
 }
 
+/// Puts the caret after the starting value once the input is mounted.
+/// React sets the value as a property on a field still empty, which leaves
+/// the caret at the end; the attribute alone leaves it at the start, so a
+/// field focused later would show the start of a long value.
+fn put_caret_at_end(node: NodeRef<html::Input>) {
+    let Some(input) = node.get() else {
+        return;
+    };
+    let shown = input.value();
+    let units = shown.encode_utf16().count();
+    let Ok(end) = u32::try_from(units) else {
+        return;
+    };
+    // An input without a caret, such as `type="number"`, refuses it and
+    // keeps what it has.
+    let _ = input.set_selection_range(end, end);
+}
+
 /// Shows the caller's value once it changes, when the caller holds it.
 fn follow_value(node: NodeRef<html::Input>, value: MaybeProp<String>) {
     let Some(current) = value.get() else {
@@ -97,10 +115,8 @@ pub fn Input(
         labelable.described_by(own.as_deref())
     };
     let starting_value = starting_value_of(value, default_value);
-    // React sets the property before the attribute, on a field still
-    // empty, so the change puts the caret after the value.
-    let starting_property = starting_value.clone();
     let node = node_ref.unwrap_or_default();
+    Effect::new(move |_| put_caret_at_end(node));
     Effect::new(move |_| follow_value(node, value));
     if let Some(field) = field {
         join_field(field, node, value);
@@ -174,7 +190,6 @@ pub fn Input(
             aria-labelledby=labelled_by
             aria-describedby=described_by
             aria-invalid=move || state.get().aria_invalid(false)
-            prop:value=starting_property
             value=starting_value
             on:input=change_value
             on:focus=focus
