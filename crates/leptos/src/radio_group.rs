@@ -141,8 +141,12 @@ pub fn RadioGroup(
         }
         composite.key_down(&event);
     };
+    // Leptos disposes the group's values before its nodes leave the page,
+    // and Chromium blurs a focused radio as it leaves: this focus can move
+    // out after the group is gone.
     let focus_out = move |event: ev::FocusEvent| {
-        let Some(group) = group_node.get_untracked() else {
+        let group = group_node.try_get_untracked();
+        let Some(Some(group)) = group else {
             return;
         };
         let stays_inside = focus_stays_inside(&group, &event);

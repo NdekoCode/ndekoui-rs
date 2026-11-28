@@ -109,8 +109,17 @@ impl FieldContext {
     }
 
     /// Whether leaving the control validates the field.
+    ///
+    /// False once the field is gone: Leptos disposes a view's reactive
+    /// values before it takes the view's nodes out of the page, and
+    /// Chromium blurs a focused control as it leaves the page, so this blur
+    /// can come after the field's owner is gone (a dialog closing with the
+    /// focus in its form).
     pub(crate) fn validates_on_blur(self) -> bool {
-        let mode = self.validation_mode.get_untracked();
+        let mode = self.validation_mode.try_get_untracked();
+        let Some(mode) = mode else {
+            return false;
+        };
         mode.validates_on_blur()
     }
 

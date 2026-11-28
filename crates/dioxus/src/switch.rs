@@ -17,7 +17,8 @@ use dioxus::prelude::*;
 use ndekoui_core::checkable::{CheckableControl, CheckableState};
 
 use crate::checkable::{
-    hidden_input_style, key_down_on_control, key_up_on_control, tell_change, use_labelled_by,
+    hidden_input_style, key_down_on_control, key_up_on_control, tell_change, use_input_attributes,
+    use_labelled_by,
 };
 use crate::id::use_id;
 
@@ -93,6 +94,7 @@ pub fn Switch(
     use_context_provider(|| SwitchContext { state });
     let mut span_mounted = use_signal(|| None::<Rc<MountedData>>);
     let labelled_by = use_labelled_by(input_id.clone(), &attributes);
+    use_input_attributes(input_id.clone(), is_checked, disabled);
 
     let input_style = hidden_input_style(name.is_some());
     let click = move |event: MouseEvent| {

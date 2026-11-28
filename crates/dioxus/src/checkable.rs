@@ -70,6 +70,26 @@ if (!label.id) {
 return label.id;
 "#;
 
+/// Gives the hidden input whose id arrives the attributes React writes on
+/// it: `checked=""` when the control starts checked (React's
+/// `defaultChecked`, which `form.reset()` goes back to), and `disabled=""`
+/// where Dioxus writes `disabled="true"`.
+const INPUT_ATTRIBUTES: &str = r#"
+const [inputId, startsChecked, disabled] = await dioxus.recv();
+const input = document.getElementById(inputId);
+if (!input) {
+  return;
+}
+if (startsChecked) {
+  input.setAttribute("checked", "");
+}
+if (disabled) {
+  input.setAttribute("disabled", "");
+} else {
+  input.removeAttribute("disabled");
+}
+"#;
+
 /// The style of the hidden input.
 pub(crate) fn hidden_input_style(has_name: bool) -> &'static str {
     if has_name {
@@ -147,6 +167,23 @@ pub(crate) fn use_labelled_by(
         });
     });
     labelled_by
+}
+
+/// Writes the `checked` and `disabled` attributes of the hidden input
+/// `input_id` as React does, once the page has it and each time
+/// `disabled` changes: a hook. `checked` is read on the first render only,
+/// as React's `defaultChecked`; the input's `checked` property follows the
+/// state through Dioxus.
+pub(crate) fn use_input_attributes(input_id: String, checked: bool, disabled: bool) {
+    let starts_checked = use_hook(|| checked);
+    // Effects run once the page has the render, and never on the server.
+    use_effect(use_reactive(
+        (&input_id, &disabled),
+        move |(input_id, disabled)| {
+            let script = document::eval(INPUT_ATTRIBUTES);
+            let _ = script.send((input_id, starts_checked, disabled));
+        },
+    ));
 }
 
 /// Runs the caller's handler, if any, with the control's new state.
