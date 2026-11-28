@@ -44,7 +44,7 @@ use crate::motion::{TransitionPresence, use_transition_status};
 use crate::trigger_focus_guards::{
     TriggerFocusGuards, TriggerFocusGuardsOptions, use_trigger_focus_guards,
 };
-use crate::typeahead::{TypeaheadKeys, TypeaheadOptions, use_typeahead};
+use crate::typeahead::{ItemReach, TypeaheadKeys, TypeaheadOptions, use_typeahead};
 
 mod item;
 mod popup;
@@ -56,8 +56,13 @@ pub use item::{
     MenuRadioGroup, MenuRadioItem, MenuRadioItemIndicator,
 };
 pub use popup::{MenuPopup, MenuPortal, MenuPositioner};
+pub(crate) use popup::{NO_TRANSITION_STYLE, fills_viewport, positioner_style};
 pub use submenu::{MenuSubmenuRoot, MenuSubmenuTrigger};
 pub use trigger::MenuTrigger;
+pub(crate) use trigger::{
+    VIRTUAL, is_inside, is_mouse_like, is_mouse_within_bounds, is_press, is_press_or_key,
+    virtual_or,
+};
 
 const DETAIL: &str = "detail";
 
@@ -582,6 +587,7 @@ fn typeahead_options(menu: Menu) -> TypeaheadOptions {
         popup: menu.positioner.into(),
         on_match,
         on_typing: Some(on_typing),
+        reach: ItemReach::Shown,
     }
 }
 
@@ -678,14 +684,14 @@ fn click_count_of(event: &Event) -> Option<i32> {
 }
 
 /// Whether `element` is `container` or inside it.
-fn holds(container: Option<&Element>, element: &Element) -> bool {
+pub(crate) fn holds(container: Option<&Element>, element: &Element) -> bool {
     let Some(container) = container else {
         return false;
     };
     container.contains(Some(element.as_ref()))
 }
 
-fn is_same(first: Option<&Element>, second: Option<&Element>) -> bool {
+pub(crate) fn is_same(first: Option<&Element>, second: Option<&Element>) -> bool {
     let (Some(first), Some(second)) = (first, second) else {
         return false;
     };
@@ -694,6 +700,6 @@ fn is_same(first: Option<&Element>, second: Option<&Element>) -> bool {
 }
 
 /// Whether `first` comes before `second` in the page.
-fn page_order(first: &Element, second: &Element) -> std::cmp::Ordering {
+pub(crate) fn page_order(first: &Element, second: &Element) -> std::cmp::Ordering {
     crate::composite::page_order(first.as_ref(), second.as_ref())
 }

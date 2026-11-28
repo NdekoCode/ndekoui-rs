@@ -53,6 +53,7 @@ mod radio_group_demo;
 mod replay_button_demo;
 mod scroll_area_demo;
 mod segments_demo;
+mod select_demo;
 mod select_native_demo;
 mod selected_mark_demo;
 mod settle_demo;
@@ -186,7 +187,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "select",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: select_demo::render,
             },
             KitUnit {
                 name: "select-native",

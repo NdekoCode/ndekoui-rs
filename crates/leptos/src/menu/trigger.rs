@@ -24,7 +24,7 @@ const MOUSE: &str = "mouse";
 const PEN: &str = "pen";
 /// The press of a screen reader's virtual pointer, as Floating UI's
 /// `useClick` names it.
-const VIRTUAL: &str = "virtual";
+pub(crate) const VIRTUAL: &str = "virtual";
 const CLICK: &str = "click";
 const MOUSE_DOWN: &str = "mousedown";
 const KEY_DOWN: &str = "keydown";
@@ -434,23 +434,23 @@ impl Trigger {
 }
 
 /// Whether an event that opened the menu was a press, for a `mousedown`.
-fn is_press(event_type: &str) -> bool {
+pub(crate) fn is_press(event_type: &str) -> bool {
     event_type == CLICK || event_type == MOUSE_DOWN
 }
 
 /// Whether an event that opened the menu was a press or a key, for a
 /// `click`.
-fn is_press_or_key(event_type: &str) -> bool {
+pub(crate) fn is_press_or_key(event_type: &str) -> bool {
     let is_key = event_type == KEY_DOWN || event_type == KEY_UP;
     is_press(event_type) || is_key
 }
 
 /// A mouse or a pen, as Floating UI's strict `isMouseLikePointerType`.
-fn is_mouse_like(pointer_type: &str) -> bool {
+pub(crate) fn is_mouse_like(pointer_type: &str) -> bool {
     pointer_type == MOUSE || pointer_type == PEN
 }
 
-fn virtual_or(is_virtual: bool, pointer_type: String) -> String {
+pub(crate) fn virtual_or(is_virtual: bool, pointer_type: String) -> String {
     if is_virtual {
         return VIRTUAL.to_string();
     }
@@ -458,7 +458,7 @@ fn virtual_or(is_virtual: bool, pointer_type: String) -> String {
 }
 
 /// Whether `target` is `container` or inside it.
-fn is_inside(container: Option<&Element>, target: Option<&Element>) -> bool {
+pub(crate) fn is_inside(container: Option<&Element>, target: Option<&Element>) -> bool {
     let Some(target) = target else {
         return false;
     };
@@ -484,7 +484,7 @@ fn is_in_tree(target: Option<&Element>, root_id: &str) -> bool {
 /// Whether the pointer of `event` is over `element`, its pseudo-elements
 /// included, give or take a small drift, as Base UI's
 /// `isMouseWithinBounds`.
-fn is_mouse_within_bounds(event: &MouseEvent, element: &Element) -> bool {
+pub(crate) fn is_mouse_within_bounds(event: &MouseEvent, element: &Element) -> bool {
     let bounds = pseudo_element_bounds(element);
     let x = f64::from(event.client_x());
     let y = f64::from(event.client_y());

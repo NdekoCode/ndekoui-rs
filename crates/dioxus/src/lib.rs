@@ -39,6 +39,7 @@ pub mod progress;
 pub mod radio_group;
 pub mod scroll_area;
 pub mod scroll_lock;
+pub mod select;
 pub mod separator;
 pub mod slider;
 pub mod stick_to_bottom;

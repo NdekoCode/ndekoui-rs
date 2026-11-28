@@ -102,6 +102,8 @@ pub mod replay_button;
 pub mod scroll_area;
 #[path = "../../../../../registry/dioxus/ui/segments.rs"]
 pub mod segments;
+#[path = "../../../../../registry/dioxus/ui/select.rs"]
+pub mod select;
 #[path = "../../../../../registry/dioxus/ui/select_native.rs"]
 pub mod select_native;
 #[path = "../../../../../registry/dioxus/ui/selected_mark.rs"]

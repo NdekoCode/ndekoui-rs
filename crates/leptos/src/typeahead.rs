@@ -25,6 +25,21 @@ use web_sys::{Element, Event, FocusEvent, KeyboardEvent, Node};
 use crate::list_navigation::is_element_visible;
 
 const NATIVELY_DISABLED: &str = ":disabled";
+const DISABLED: &str = "disabled";
+const ARIA_DISABLED: &str = "aria-disabled";
+const TRUE: &str = "true";
+
+/// Which items the typing can reach.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ItemReach {
+    /// The items shown and not natively disabled, as a menu's.
+    #[default]
+    Shown,
+    /// The items without `disabled` or `aria-disabled="true"`, shown or
+    /// not, as Base UI's Select reads them with `isElementDisabled`: its
+    /// closed trigger types through the hidden items.
+    Enabled,
+}
 
 /// What a list's typeahead follows and how it reports.
 #[derive(Clone, Copy)]
@@ -51,6 +66,8 @@ pub struct TypeaheadOptions {
     /// Learns whether the user is typing, so Space types rather than
     /// presses an item.
     pub on_typing: Option<Callback<bool>>,
+    /// Which items the typing can reach.
+    pub reach: ItemReach,
 }
 
 /// The typeahead of one list: hand it the key presses and the focus
@@ -102,7 +119,8 @@ impl TypeaheadKeys {
         }
         let elements = self.options.items.get_untracked();
         let labels = labels_of(&elements);
-        let items = typeahead_items(&elements, &labels);
+        let reach = self.options.reach;
+        let items = typeahead_items(&elements, &labels, reach);
         let key = event.key();
         let press = TypeaheadKey {
             key: &key,
@@ -216,10 +234,11 @@ fn labels_of(elements: &[Element]) -> Vec<Option<String>> {
 fn typeahead_items<'a>(
     elements: &[Element],
     labels: &'a [Option<String>],
+    reach: ItemReach,
 ) -> Vec<TypeaheadItem<'a>> {
     let mut items = Vec::with_capacity(elements.len());
     for (element, label) in elements.iter().zip(labels) {
-        let available = is_available(element);
+        let available = is_available(element, reach);
         let item = TypeaheadItem {
             label: label.as_deref(),
             available,
@@ -229,10 +248,23 @@ fn typeahead_items<'a>(
     items
 }
 
-fn is_available(element: &Element) -> bool {
+fn is_available(element: &Element, reach: ItemReach) -> bool {
+    let reads_attributes = reach == ItemReach::Enabled;
+    if reads_attributes {
+        return !is_element_disabled(element);
+    }
     let is_shown = is_element_visible(element);
     let is_disabled = element.matches(NATIVELY_DISABLED).unwrap_or_default();
     is_shown && !is_disabled
+}
+
+/// Base UI's `isElementDisabled`: a `disabled` attribute or
+/// `aria-disabled="true"`.
+fn is_element_disabled(element: &Element) -> bool {
+    let has_disabled = element.has_attribute(DISABLED);
+    let aria_disabled = element.get_attribute(ARIA_DISABLED);
+    let is_aria_disabled = aria_disabled.as_deref() == Some(TRUE);
+    has_disabled || is_aria_disabled
 }
 
 fn holds(container: Option<&Element>, node: Option<&Node>) -> bool {

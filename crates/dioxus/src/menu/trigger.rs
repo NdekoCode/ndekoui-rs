@@ -19,7 +19,7 @@ const MENU: &str = "menu";
 const MOUSE: &str = "mouse";
 const PEN: &str = "pen";
 /// The pointer type a press from a screen reader's virtual pointer takes.
-const VIRTUAL: &str = "virtual";
+pub(crate) const VIRTUAL: &str = "virtual";
 const CLICK: &str = "click";
 const MOUSE_DOWN: &str = "mousedown";
 const KEY_DOWN: &str = "keydown";
@@ -30,7 +30,7 @@ const KEY_UP: &str = "keyup";
 const MOUSE_UP_DELAY_MS: u64 = 200;
 
 /// Waits for the next frame.
-const NEXT_FRAME: &str = r#"
+pub(crate) const NEXT_FRAME: &str = r#"
 await new Promise((resolve) => requestAnimationFrame(resolve));
 dioxus.send(true);
 "#;
@@ -39,7 +39,7 @@ dioxus.send(true);
 /// where it landed, as Base UI's `MenuTrigger` reads it: on the trigger,
 /// in the positioner, in a popup of the tree, and within the trigger's box,
 /// its pseudo-elements and a small drift included.
-const WATCH_RELEASE: &str = r#"
+pub(crate) const WATCH_RELEASE: &str = r#"
 const [triggerId, positionerId, rootId] = await dioxus.recv();
 const BOUNDARY_OFFSET = 5;
 function pseudoSize(element, pseudo) {
@@ -97,11 +97,11 @@ document.addEventListener(
 /// Where a release of the mouse button landed.
 #[derive(Clone, Copy, Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct ReleaseFacts {
-    on_trigger: bool,
-    in_positioner: bool,
-    in_tree: bool,
-    within_trigger_bounds: bool,
+pub(crate) struct ReleaseFacts {
+    pub(crate) on_trigger: bool,
+    pub(crate) in_positioner: bool,
+    pub(crate) in_tree: bool,
+    pub(crate) within_trigger_bounds: bool,
 }
 
 /// What the trigger keeps between the events of a press.
@@ -484,21 +484,21 @@ impl Trigger {
     }
 }
 
-fn is_press(event_type: &str) -> bool {
+pub(crate) fn is_press(event_type: &str) -> bool {
     event_type == CLICK || event_type == MOUSE_DOWN
 }
 
-fn is_press_or_key(event_type: &str) -> bool {
+pub(crate) fn is_press_or_key(event_type: &str) -> bool {
     let is_key = event_type == KEY_DOWN || event_type == KEY_UP;
     is_press(event_type) || is_key
 }
 
-fn is_mouse_like(pointer_type: &str) -> bool {
+pub(crate) fn is_mouse_like(pointer_type: &str) -> bool {
     pointer_type == MOUSE || pointer_type == PEN
 }
 
 /// The pointer type a press reports: `virtual` for a screen reader's.
-fn virtual_or(is_virtual: bool, pointer_type: String) -> String {
+pub(crate) fn virtual_or(is_virtual: bool, pointer_type: String) -> String {
     if is_virtual {
         return VIRTUAL.to_string();
     }

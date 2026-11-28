@@ -101,6 +101,8 @@ pub mod replay_button;
 pub mod scroll_area;
 #[path = "../../../../../registry/leptos/ui/segments.rs"]
 pub mod segments;
+#[path = "../../../../../registry/leptos/ui/select.rs"]
+pub mod select;
 #[path = "../../../../../registry/leptos/ui/select_native.rs"]
 pub mod select_native;
 #[path = "../../../../../registry/leptos/ui/selected_mark.rs"]
