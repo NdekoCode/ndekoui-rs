@@ -229,6 +229,7 @@ use crate::components::select::select_16::Select16;
 use crate::components::select::select_17::Select17;
 use crate::components::select::select_18::Select18;
 use crate::components::select::select_19::Select19;
+use crate::components::select::select_20::Select20;
 use crate::components::select::select_21::Select21;
 use crate::components::select::select_23::Select23;
 use crate::components::select::select_24::Select24;
@@ -2106,6 +2107,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Select with brand outline",
         width: PreviewWidth::Compact,
         demo: select_19,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-20",
+        title: "Select with error",
+        width: PreviewWidth::Compact,
+        demo: select_20,
     },
     ComponentPage {
         category: "select",
@@ -4206,6 +4215,12 @@ fn select_18() -> Element {
 fn select_19() -> Element {
     rsx! {
         Select19 {}
+    }
+}
+
+fn select_20() -> Element {
+    rsx! {
+        Select20 {}
     }
 }
 

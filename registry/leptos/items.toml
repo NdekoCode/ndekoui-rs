@@ -1317,3 +1317,6 @@ crates = ["ndekoui-leptos"]
 
 [chat-loader]
 crates = ["ndekoui-leptos"]
+
+[select-20]
+crates = []

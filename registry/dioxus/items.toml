@@ -1316,3 +1316,6 @@ crates = ["ndekoui-dioxus"]
 
 [chat-loader]
 crates = ["ndekoui-dioxus"]
+
+[select-20]
+crates = []
