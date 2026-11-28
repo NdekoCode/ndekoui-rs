@@ -1319,3 +1319,6 @@ crates = ["ndekoui-dioxus"]
 
 [select-20]
 crates = []
+
+[select-22]
+crates = []

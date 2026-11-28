@@ -231,6 +231,7 @@ use crate::components::select::select_18::Select18;
 use crate::components::select::select_19::Select19;
 use crate::components::select::select_20::Select20;
 use crate::components::select::select_21::Select21;
+use crate::components::select::select_22::Select22;
 use crate::components::select::select_23::Select23;
 use crate::components::select::select_24::Select24;
 use crate::components::select::select_27::Select27;
@@ -2123,6 +2124,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Filled select",
         width: PreviewWidth::Compact,
         demo: select_21,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-22",
+        title: "Disabled select",
+        width: PreviewWidth::Compact,
+        demo: select_22,
     },
     ComponentPage {
         category: "select",
@@ -4227,6 +4236,12 @@ fn select_20() -> Element {
 fn select_21() -> Element {
     rsx! {
         Select21 {}
+    }
+}
+
+fn select_22() -> Element {
+    rsx! {
+        Select22 {}
     }
 }
 
