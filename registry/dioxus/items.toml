@@ -1340,3 +1340,6 @@ crates = ["ndekoui-dioxus"]
 
 [sonner]
 crates = ["ndekoui-dioxus"]
+
+[chat-prompt-input]
+crates = ["ndekoui-dioxus"]
