@@ -2,5 +2,7 @@
 //! so the gallery shows the very code that `cargo ndekoui add` copies into a
 //! project. The translator's `pages.mjs` writes this file.
 
+#[path = "../../../../../registry/leptos/components/pagination/pagination_01.rs"]
+pub mod pagination_01;
 #[path = "../../../../../registry/leptos/components/pagination/pagination_02.rs"]
 pub mod pagination_02;

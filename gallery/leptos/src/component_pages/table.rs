@@ -193,6 +193,7 @@ use crate::components::input::input_31::Input31;
 use crate::components::input::input_32::Input32;
 use crate::components::input::input_53::Input53;
 use crate::components::navbar::navbar_19::Navbar19;
+use crate::components::pagination::pagination_01::Pagination01;
 use crate::components::pagination::pagination_02::Pagination02;
 use crate::components::radio::radio_01::Radio01;
 use crate::components::radio::radio_02::Radio02;
@@ -1795,6 +1796,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "pagination",
         category_name: "Pagination",
+        name: "pagination-01",
+        title: "Previous and next",
+        width: PreviewWidth::Wide,
+        demo: pagination_01,
+    },
+    ComponentPage {
+        category: "pagination",
+        category_name: "Pagination",
         name: "pagination-02",
         title: "Previous and next with arrows",
         width: PreviewWidth::Wide,
@@ -3376,6 +3385,10 @@ fn input_53() -> AnyView {
 
 fn navbar_19() -> AnyView {
     view! { <Navbar19 /> }.into_any()
+}
+
+fn pagination_01() -> AnyView {
+    view! { <Pagination01 /> }.into_any()
 }
 
 fn pagination_02() -> AnyView {
