@@ -17,6 +17,7 @@ mod chat_code_block_demo;
 mod chat_feedback_bar_demo;
 mod chat_file_upload_demo;
 mod chat_image_demo;
+mod chat_loader_demo;
 mod chat_markdown_demo;
 mod chat_message_demo;
 mod chat_motion_demo;
@@ -517,7 +518,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "chat-loader",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: chat_loader_demo::render,
             },
             KitUnit {
                 name: "chat-thinking-bar",

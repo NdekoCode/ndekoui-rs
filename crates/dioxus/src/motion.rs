@@ -5,11 +5,12 @@
 //! keyed list, popped out of the flow or not, the measure of an element's
 //! size as it changes, the indicator that travels between the choices of a
 //! group, the slide of children to their new places, the digit wheel of a
-//! motion number, drag with momentum, Base UI's transition status, and the
-//! reduced motion preference, as ndekoui's `usePrefersReducedMotion` gives
-//! it.
+//! motion number, drag with momentum, endless keyframe loops, Base UI's
+//! transition status, and the reduced motion preference, as ndekoui's
+//! `usePrefersReducedMotion` gives it.
 
 mod drag;
+mod keyframe_loop;
 mod pop;
 mod presence;
 mod presence_list;
@@ -23,6 +24,9 @@ use dioxus::core::spawn_forever;
 use dioxus::prelude::*;
 
 pub use drag::{Drag, DragArea, DragLimits, DragOptions, use_drag, use_drag_area};
+pub use keyframe_loop::{
+    EASE_IN_OUT, KeyframeLoop, KeyframeLoopMark, LoopTiming, LoopValue, use_keyframe_loop,
+};
 pub use ndekoui_core::motion::{
     BoxSides, CssTiming, CubicBezier, DragDirection, DragElastic, Length, MeasuredSize, NumberSlot,
     NumberSlotContent, NumberTrend, NumberTrendState, PanInfo, Point, PresenceMode, PresenceMotion,

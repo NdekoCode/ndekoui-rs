@@ -35,6 +35,8 @@ pub mod chat_feedback_bar;
 pub mod chat_file_upload;
 #[path = "../../../../../registry/leptos/ui/chat_image.rs"]
 pub mod chat_image;
+#[path = "../../../../../registry/leptos/ui/chat_loader.rs"]
+pub mod chat_loader;
 #[path = "../../../../../registry/leptos/ui/chat_markdown.rs"]
 pub mod chat_markdown;
 #[path = "../../../../../registry/leptos/ui/chat_message.rs"]
