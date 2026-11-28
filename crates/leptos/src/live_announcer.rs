@@ -10,6 +10,8 @@
 //! announce("December 2026", Politeness::Assertive, DEFAULT_TIMEOUT_MS);
 //! ```
 //!
+//! [`clear_announcer`] empties a log, as a new value replaces the last one.
+//!
 //! Ported from `react-aria` 3.53.1 (`LiveAnnouncer`), Apache License 2.0,
 //! Copyright 2019 Adobe. THIRD_PARTY_NOTICES.md holds the notice.
 
@@ -93,16 +95,27 @@ fn create_announcer() -> Option<Announcer> {
 }
 
 impl Announcer {
+    /// The log of `politeness`.
+    fn log(&self, politeness: Politeness) -> &Element {
+        match politeness {
+            Politeness::Assertive => &self.assertive_log,
+            Politeness::Polite => &self.polite_log,
+        }
+    }
+
+    /// Empties the log of `politeness`.
+    fn clear(&self, politeness: Politeness) {
+        let log = self.log(politeness);
+        log.set_inner_html("");
+    }
+
     /// Adds `message` to its log and takes it out after `timeout_ms`.
     fn announce(&self, message: &str, politeness: Politeness, timeout_ms: u64) {
         let Ok(entry) = document().create_element("div") else {
             return;
         };
         entry.set_text_content(Some(message));
-        let log = match politeness {
-            Politeness::Assertive => &self.assertive_log,
-            Politeness::Polite => &self.polite_log,
-        };
+        let log = self.log(politeness);
         let _ = log.append_child(&entry);
         let is_empty = message.is_empty();
         if is_empty {
@@ -142,4 +155,15 @@ pub fn announce(message: &str, politeness: Politeness, timeout_ms: u64) {
         });
     };
     set_timeout(first_message, Duration::from_millis(FIRST_MESSAGE_DELAY_MS));
+}
+
+/// Takes every message out of the log of `politeness`, as React Aria's
+/// `clearAnnouncer`. It does nothing before the first message made the
+/// logs.
+pub fn clear_announcer(politeness: Politeness) {
+    ANNOUNCER.with_borrow(|announcer| {
+        if let Some(announcer) = announcer {
+            announcer.clear(politeness);
+        }
+    });
 }
