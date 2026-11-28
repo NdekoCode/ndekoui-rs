@@ -271,6 +271,9 @@ crates = ["ndekoui-dioxus"]
 [mesh-tile]
 crates = ["ndekoui-dioxus"]
 
+[wash]
+crates = ["ndekoui-dioxus"]
+
 [chat-response-stream]
 crates = ["ndekoui-dioxus"]
 

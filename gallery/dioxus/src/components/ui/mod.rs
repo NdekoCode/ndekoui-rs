@@ -143,3 +143,7 @@ pub mod toggle_group;
 pub mod tooltip;
 #[path = "../../../../../registry/dioxus/ui/tree.rs"]
 pub mod tree;
+// WashShape::Cover waits for the blocks that pour a wash over a surface.
+#[allow(dead_code)]
+#[path = "../../../../../registry/dioxus/ui/wash.rs"]
+pub mod wash;

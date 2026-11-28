@@ -69,6 +69,7 @@ mod toggle_demo;
 mod toggle_group_demo;
 mod tooltip_demo;
 mod tree_demo;
+mod wash_demo;
 
 use leptos::prelude::*;
 
@@ -418,7 +419,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "wash",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: wash_demo::render,
             },
             KitUnit {
                 name: "separator",

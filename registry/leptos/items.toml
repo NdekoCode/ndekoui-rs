@@ -272,6 +272,9 @@ crates = ["ndekoui-leptos"]
 [mesh-tile]
 crates = ["ndekoui-leptos"]
 
+[wash]
+crates = ["ndekoui-leptos"]
+
 [chat-response-stream]
 crates = ["ndekoui-leptos"]
 
