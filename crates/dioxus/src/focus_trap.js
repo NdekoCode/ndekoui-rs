@@ -1109,9 +1109,17 @@ function returnFocus(element, keyboard) {
       }
       const isOnTarget = active === target;
       const stayedClose = isOnTarget || isOnBody || isInsidePopup;
-      if (stayedClose) {
-        target.focus({ preventScroll: true, focusVisible: keyboard });
+      if (!stayedClose) {
+        return;
       }
+      // Only a close from the keyboard forces the ring: otherwise the
+      // browser decides, as it does for Base UI, and WebKit keeps the
+      // ring after a key picked an item.
+      const options = { preventScroll: true };
+      if (keyboard) {
+        options.focusVisible = true;
+      }
+      target.focus(options);
     });
   });
 }
