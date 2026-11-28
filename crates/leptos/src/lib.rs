@@ -32,6 +32,7 @@ pub mod menu;
 pub mod motion;
 pub mod navigation_menu;
 pub mod object_url;
+pub mod popover;
 pub mod portal;
 pub mod position;
 pub mod preview_card;

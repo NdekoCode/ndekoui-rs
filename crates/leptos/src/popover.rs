@@ -1,0 +1,729 @@
+//! Base UI 1.9.0's Popover for Leptos: a root that holds the open state,
+//! triggers that open and close it on a press, a portal, a positioner, a
+//! popup, a title, a description and a close button, drawn with Base UI's
+//! attributes.
+//!
+//! ```ignore
+//! view! {
+//!     <PopoverRoot>
+//!         <PopoverTrigger>"Share"</PopoverTrigger>
+//!         <PopoverPortal>
+//!             <PopoverPositioner side=Side::Bottom side_offset=6.0>
+//!                 <PopoverPopup>
+//!                     <PopoverTitle>"Share this project"</PopoverTitle>
+//!                     <PopoverDescription>"Anyone with the link can view it."</PopoverDescription>
+//!                     <PopoverClose>"Done"</PopoverClose>
+//!                 </PopoverPopup>
+//!             </PopoverPositioner>
+//!         </PopoverPortal>
+//!     </PopoverRoot>
+//! }
+//! ```
+//!
+//! The popover is not modal: the page stays usable, the focus moves into
+//! the popup as it opens and goes back to the trigger as it closes, and the
+//! popup closes on Escape, on a press outside and when the focus leaves
+//! it. The popup enters with `data-starting-style`, leaves with
+//! `data-ending-style`, and says in `data-instant` when it shows or hides
+//! at once.
+
+use leptos::attribute_interceptor::AttributeInterceptor;
+use leptos::ev;
+use leptos::prelude::*;
+use leptos::tachys::html::element::ElementType;
+use leptos::tachys::html::node_ref::NodeRefContainer;
+use leptos::wasm_bindgen::JsCast;
+use ndekoui_core::dismiss::{OutsidePressEvents, PressMode};
+use ndekoui_core::instant_type::popover_after_open_change;
+use ndekoui_core::popup::{
+    CloseEvent, InteractionType, close_interaction, closed_attribute, is_virtual_click,
+    open_attribute,
+};
+use ndekoui_core::position::{PositionerOptions, Sides};
+use web_sys::{Element, Event, KeyboardEvent, MouseEvent, PointerEvent, TouchEvent};
+
+pub use ndekoui_core::instant_type::InstantType;
+pub use ndekoui_core::popup::OpenChangeReason;
+pub use ndekoui_core::position::{Align, Side};
+
+use crate::button::Button;
+use crate::dismiss::{DismissOptions, pointer_type_of, use_dismiss};
+use crate::focus_trap::{
+    FocusGuard, FocusOnOpen, FocusTrap, FocusTrapOptions, RestoreFocus, default_popup_focus,
+    use_focus_trap,
+};
+use crate::id::use_id;
+use crate::motion::{TransitionPresence, TransitionStatus, use_transition_status};
+use crate::portal::Portal;
+use crate::position::{AnchorPosition, use_anchor_position};
+
+const DIALOG: &str = "dialog";
+const PRESENT: &str = "";
+const PRESENTATION: &str = "presentation";
+const TRUE: &str = "true";
+const FALSE: &str = "false";
+const KEYBOARD: &str = "keyboard";
+const INERT_STYLE: &str = " pointer-events: none;";
+const NO_TRANSITION_STYLE: &str = " transition: none;";
+const DEFAULT_COLLISION_PADDING: f64 = 5.0;
+const DEFAULT_ARROW_PADDING: f64 = 5.0;
+
+/// An element a part loads into the popover's state.
+type ElementSignal = RwSignal<Option<Element>, LocalStorage>;
+
+/// The state every part of one popover reads, as Base UI's `PopoverStore`.
+#[derive(Clone, Copy)]
+pub struct PopoverContext {
+    open: Signal<bool>,
+    internal_open: RwSignal<bool>,
+    on_open_change: Option<Callback<(bool, OpenChangeReason)>>,
+    popup_id: StoredValue<String>,
+    title_id: RwSignal<Option<String>>,
+    description_id: RwSignal<Option<String>>,
+    popup: ElementSignal,
+    positioner: ElementSignal,
+    /// The trigger the popover belongs to while it is in the page.
+    active_trigger: ElementSignal,
+    triggers: StoredValue<Vec<Element>, LocalStorage>,
+    transition: TransitionPresence,
+    opened_with: RwSignal<Option<InteractionType>>,
+    closed_with: RwSignal<Option<InteractionType>>,
+    instant_type: RwSignal<Option<InstantType>>,
+    last_reason: RwSignal<Option<OpenChangeReason>>,
+}
+
+impl PopoverContext {
+    /// Whether the popover is open.
+    pub fn is_open(&self) -> bool {
+        self.open.get()
+    }
+
+    /// Opens or closes the popover for `reason`, from `trigger` when one
+    /// opens it, as Base UI's `PopoverStore.setOpen`: `on_open_change`
+    /// hears it first, then the state changes.
+    pub fn set_open(
+        &self,
+        next: bool,
+        reason: OpenChangeReason,
+        event: Option<&Event>,
+        trigger: Option<Element>,
+    ) {
+        if !next {
+            let closed_with = closing_interaction(event);
+            self.closed_with.set(closed_with);
+        }
+        if let Some(on_open_change) = self.on_open_change {
+            on_open_change.run((next, reason));
+        }
+        let is_keyboard_click = is_keyboard_click(event);
+        let instant_type = popover_after_open_change(next, reason, is_keyboard_click);
+        let has_trigger = trigger.is_some();
+        if has_trigger || next {
+            self.active_trigger.set(trigger);
+        }
+        self.last_reason.set(Some(reason));
+        self.internal_open.set(next);
+        self.instant_type.set(instant_type);
+    }
+
+    fn is_mounted(&self) -> bool {
+        self.transition.is_mounted()
+    }
+
+    fn is_starting(&self) -> bool {
+        let status = self.transition.status();
+        status == Some(TransitionStatus::Starting)
+    }
+
+    fn is_trigger(&self, element: &Element) -> bool {
+        let node: &web_sys::Node = element.as_ref();
+        self.triggers
+            .with_value(|triggers| triggers.iter().any(|trigger| trigger.contains(Some(node))))
+    }
+
+    /// The instant type the parts draw, as Base UI's selector: a move
+    /// between triggers means nothing once the popover is closed.
+    fn instant_name(&self) -> Option<&'static str> {
+        let instant_type = self.instant_type.get()?;
+        let is_trigger_change = instant_type == InstantType::TriggerChange;
+        let is_open = self.open.get();
+        let is_stale = is_trigger_change && !is_open;
+        if is_stale {
+            return None;
+        }
+        Some(instant_type.as_str())
+    }
+}
+
+/// The focus trap of one popover, for its popup's guards.
+#[derive(Clone, Copy)]
+struct PopoverTrap(FocusTrap);
+
+/// The root of the part, which must be drawn inside one.
+fn use_popover() -> PopoverContext {
+    let context = use_context::<PopoverContext>();
+    context.expect("a popover part is drawn inside PopoverRoot")
+}
+
+fn use_popover_trap() -> FocusTrap {
+    let trap = use_context::<PopoverTrap>();
+    let trap = trap.expect("a popover popup is drawn inside PopoverRoot");
+    trap.0
+}
+
+/// Groups the parts of a popover, as Base UI's `Popover.Root`. It draws no
+/// element.
+#[component]
+pub fn PopoverRoot(
+    /// Whether the popover is open, for a popover the caller controls.
+    #[prop(into, optional)]
+    open: MaybeProp<bool>,
+    /// Whether the popover starts open, for a popover it controls itself.
+    #[prop(optional)]
+    default_open: bool,
+    /// Runs when the popover opens or closes, with the reason.
+    #[prop(into, optional)]
+    on_open_change: Option<Callback<(bool, OpenChangeReason)>>,
+    children: Children,
+) -> impl IntoView {
+    let internal_open = RwSignal::new(default_open);
+    let is_open = Signal::derive(move || {
+        let controlled = open.get();
+        controlled.unwrap_or_else(|| internal_open.get())
+    });
+    let transition = use_transition_status(is_open);
+    let context = PopoverContext {
+        open: is_open,
+        internal_open,
+        on_open_change,
+        popup_id: StoredValue::new(use_id()),
+        title_id: RwSignal::new(None),
+        description_id: RwSignal::new(None),
+        popup: RwSignal::new_local(None),
+        positioner: RwSignal::new_local(None),
+        active_trigger: RwSignal::new_local(None),
+        triggers: StoredValue::new_local(Vec::new()),
+        transition,
+        opened_with: RwSignal::new(None),
+        closed_with: RwSignal::new(None),
+        instant_type: RwSignal::new(None),
+        last_reason: RwSignal::new(None),
+    };
+    provide_context(context);
+    follow_popover(context);
+    children()
+}
+
+/// The dismissal, the focus trap and the clean-up of one popover.
+fn follow_popover(context: PopoverContext) {
+    let positioner: Signal<Option<Element>, LocalStorage> = context.positioner.into();
+    let is_trigger = Callback::new(move |element: Element| context.is_trigger(&element));
+    let on_dismiss = Callback::new(move |(reason, event): (OpenChangeReason, Event)| {
+        context.set_open(false, reason, Some(&event), None);
+    });
+    let events = OutsidePressEvents {
+        mouse: PressMode::Intentional,
+        touch: PressMode::Sloppy,
+    };
+    use_dismiss(DismissOptions {
+        open: context.open,
+        popup: positioner,
+        escape_key: Signal::stored(true),
+        outside_press: Signal::stored(true),
+        outside_press_events: Signal::stored(events),
+        allows: None,
+        is_trigger: Some(is_trigger),
+        is_inside_tree: None,
+        on_dismiss: Some(on_dismiss),
+    });
+    let mounted = Signal::derive(move || {
+        let is_mounted = context.is_mounted();
+        let reason = context.last_reason.get();
+        let opened_by_hover = reason == Some(OpenChangeReason::TriggerHover);
+        is_mounted && !opened_by_hover
+    });
+    let initial_focus = FocusOnOpen::Chosen(Callback::new(default_popup_focus));
+    let on_focus_out = Callback::new(move |event: ev::FocusEvent| {
+        let event: &Event = event.as_ref();
+        context.set_open(false, OpenChangeReason::FocusOut, Some(event), None);
+    });
+    let trap = use_focus_trap(FocusTrapOptions {
+        open: context.open,
+        mounted,
+        popup: context.popup.into(),
+        trigger: context.active_trigger.into(),
+        opened_with: context.opened_with.into(),
+        closed_with: context.closed_with.into(),
+        modal: false,
+        initial_focus,
+        restore_focus: RestoreFocus::Popup,
+        close_on_focus_out: true,
+        on_focus_out: Some(on_focus_out),
+        previous_focusable: context.active_trigger.into(),
+        ..FocusTrapOptions::new()
+    });
+    provide_context(PopoverTrap(trap));
+    // Effects run after mount, and never on the server.
+    Effect::new(move |_| {
+        let is_open = context.open.get();
+        if !is_open {
+            context.opened_with.set(None);
+        }
+    });
+    Effect::new(move |_| {
+        let is_mounted = context.is_mounted();
+        if is_mounted {
+            return;
+        }
+        context.active_trigger.set(None);
+        context.popup.set(None);
+        context.positioner.set(None);
+    });
+}
+
+/// A button that opens and closes the popover, as Base UI's
+/// `Popover.Trigger`.
+#[component]
+pub fn PopoverTrigger(
+    /// The button's classes.
+    #[prop(into, optional)]
+    class: MaybeProp<String>,
+    /// Whether the button is disabled.
+    #[prop(into, optional)]
+    disabled: Signal<bool>,
+    children: Children,
+) -> impl IntoView {
+    let context = use_popover();
+    let id = use_id();
+    let node = RwSignal::new_local(None::<Element>);
+    let opened_here = Signal::derive(move || {
+        let is_open = context.open.get();
+        let trigger = context.active_trigger.get();
+        let element = node.get();
+        let is_active = is_same(trigger.as_ref(), element.as_ref());
+        is_open && is_active
+    });
+    let expanded = move || bool_text(opened_here.get());
+    let controls = move || {
+        let is_opened_here = opened_here.get();
+        if !is_opened_here {
+            return None;
+        }
+        let popup_id = context.popup_id.get_value();
+        Some(popup_id)
+    };
+    let popup_open = move || open_attribute(opened_here.get());
+    let pressed = move || {
+        let is_opened_here = opened_here.get();
+        let reason = context.last_reason.get();
+        let by_press = reason == Some(OpenChangeReason::TriggerPress);
+        let is_pressed = is_opened_here && by_press;
+        is_pressed.then_some(PRESENT)
+    };
+    let last_pointer = StoredValue::new(String::new());
+    let on_pointer_down = Callback::new(move |event: ev::PointerEvent| {
+        let pointer_type = event.pointer_type();
+        last_pointer.set_value(pointer_type);
+    });
+    let on_click = Callback::new(move |event: ev::MouseEvent| {
+        let interaction = click_interaction(&event, last_pointer);
+        let element = node.get_untracked();
+        let is_open = context.open.get_untracked();
+        let is_opened_here = opened_here.get_untracked();
+        // A press on the trigger that opened the popover closes it; a press
+        // on another trigger moves it there.
+        let closes = is_open && is_opened_here;
+        let event: &Event = event.as_ref();
+        if closes {
+            context.set_open(false, OpenChangeReason::TriggerPress, Some(event), None);
+            return;
+        }
+        let opened_with = interaction_of(&interaction);
+        context.opened_with.set(opened_with);
+        context.set_open(true, OpenChangeReason::TriggerPress, Some(event), element);
+    });
+    let trigger_id = id.clone();
+    // Effects run after mount, and never on the server.
+    Effect::new(move |_| {
+        let found = document().get_element_by_id(&trigger_id);
+        let Some(element) = found else {
+            return;
+        };
+        context.triggers.update_value(|triggers| {
+            triggers.push(element.clone());
+        });
+        node.set(Some(element));
+    });
+    on_cleanup(move || {
+        let element = node.try_get_untracked().flatten();
+        let Some(element) = element else {
+            return;
+        };
+        let _ = context.triggers.try_update_value(|triggers| {
+            triggers.retain(|trigger| !is_same(Some(trigger), Some(&element)));
+        });
+    });
+    view! {
+        <Button
+            class=class
+            disabled=disabled
+            on_click=on_click
+            on_pointer_down=on_pointer_down
+            attr:data-base-ui-click-trigger=PRESENT
+            attr:id=id
+            attr:aria-haspopup=DIALOG
+            attr:aria-expanded=expanded
+            attr:aria-controls=controls
+            attr:data-popup-open=popup_open
+            attr:data-pressed=pressed
+        >
+            {children()}
+        </Button>
+    }
+}
+
+/// Draws its children in a portal while the popover is in the page, as
+/// Base UI's `Popover.Portal`.
+#[component]
+pub fn PopoverPortal(children: ChildrenFn) -> impl IntoView {
+    let context = use_popover();
+    let is_mounted = move || context.is_mounted();
+    view! {
+        <Show when=is_mounted>
+            {
+                let children = children.clone();
+                view! { <Portal>{children()}</Portal> }
+            }
+        </Show>
+    }
+}
+
+/// The placement the popup reads.
+#[derive(Clone, Copy)]
+struct PositionerContext {
+    anchored: AnchorPosition,
+}
+
+fn use_positioner() -> PositionerContext {
+    let context = use_context::<PositionerContext>();
+    context.expect("a popover popup is drawn inside PopoverPositioner")
+}
+
+/// Places the popup against the trigger that opened it, as Base UI's
+/// `Popover.Positioner`.
+#[component]
+pub fn PopoverPositioner(
+    /// The side of the trigger the popup takes.
+    #[prop(into, default = Signal::stored(Side::Bottom))]
+    side: Signal<Side>,
+    /// Pixels between the trigger and the popup.
+    #[prop(into, optional)]
+    side_offset: Signal<f64>,
+    /// How the popup lines up with the trigger along that side.
+    #[prop(into, default = Signal::stored(Align::Center))]
+    align: Signal<Align>,
+    /// Pixels the popup moves along that side.
+    #[prop(into, optional)]
+    align_offset: Signal<f64>,
+    /// Pixels the popup keeps from the edges of the page.
+    #[prop(default = DEFAULT_COLLISION_PADDING)]
+    collision_padding: f64,
+    /// Whether the popup stays in view while its trigger scrolls out.
+    #[prop(optional)]
+    sticky: bool,
+    /// The positioner's classes.
+    #[prop(into, optional)]
+    class: MaybeProp<String>,
+    children: Children,
+) -> impl IntoView {
+    let context = use_popover();
+    let options = Signal::derive(move || PositionerOptions {
+        side: side.get(),
+        side_offset: side_offset.get(),
+        align: align.get(),
+        align_offset: align_offset.get(),
+        collision_padding: Sides::all(collision_padding),
+        sticky,
+        arrow_padding: DEFAULT_ARROW_PADDING,
+        ..PositionerOptions::default()
+    });
+    let anchored = use_anchor_position(options);
+    // Effects run after mount, and never on the server.
+    Effect::new(move |_| {
+        let anchor = context.active_trigger.get();
+        anchored.set_anchor(anchor);
+    });
+    Effect::new(move |_| {
+        let element = anchored.positioner();
+        context.positioner.set(element);
+    });
+    on_cleanup(move || {
+        context.positioner.try_set(None);
+    });
+    provide_context(PositionerContext { anchored });
+    let style = move || {
+        let mut style = anchored.positioner_style();
+        let is_open = context.open.get();
+        if !is_open {
+            style.push_str(INERT_STYLE);
+        }
+        let is_starting = context.is_starting();
+        if is_starting {
+            style.push_str(NO_TRANSITION_STYLE);
+        }
+        style
+    };
+    let open = move || open_attribute(context.open.get());
+    let closed = move || closed_attribute(context.open.get());
+    let side_name = move || anchored.side().as_str();
+    let align_name = move || anchored.align().as_str();
+    let anchor_hidden = move || presence_attribute(anchored.anchor_hidden());
+    let instant = move || context.instant_name();
+    view! {
+        <div
+            node_ref=anchored.positioner_node()
+            role=PRESENTATION
+            class=move || class.get()
+            style=style
+            data-open=open
+            data-closed=closed
+            data-side=side_name
+            data-align=align_name
+            data-anchor-hidden=anchor_hidden
+            data-instant=instant
+        >
+            {children()}
+        </div>
+    }
+}
+
+/// The popup's node: the popover's state and its transition both follow
+/// it.
+#[derive(Clone, Copy)]
+struct PopupNode {
+    element: ElementSignal,
+    transition: TransitionPresence,
+}
+
+impl<E: ElementType> NodeRefContainer<E> for PopupNode {
+    fn load(self, element: &Element) {
+        let loaded = element.clone();
+        self.element.set(Some(loaded));
+        let node = self.transition.node();
+        NodeRefContainer::<E>::load(node, element);
+    }
+}
+
+/// The container of the popover's contents, as Base UI's `Popover.Popup`:
+/// a dialog that takes the focus as it opens.
+#[component]
+pub fn PopoverPopup(
+    /// The popup's classes.
+    #[prop(into, optional)]
+    class: MaybeProp<String>,
+    children: ChildrenFn,
+) -> impl IntoView {
+    let context = use_popover();
+    let trap = use_popover_trap();
+    let anchored = use_positioner().anchored;
+    let id = context.popup_id.get_value();
+    let labelled_by = move || context.title_id.get();
+    let described_by = move || context.description_id.get();
+    let open = move || open_attribute(context.open.get());
+    let closed = move || closed_attribute(context.open.get());
+    let side_name = move || anchored.side().as_str();
+    let align_name = move || anchored.align().as_str();
+    let instant = move || context.instant_name();
+    let starting = move || context.transition.starting_style();
+    let ending = move || context.transition.ending_style();
+    let style = move || {
+        let is_starting = context.is_starting();
+        is_starting.then_some(NO_TRANSITION_STYLE.trim_start())
+    };
+    let popup_node = PopupNode {
+        element: context.popup,
+        transition: context.transition,
+    };
+    view! {
+        <AttributeInterceptor let:attrs>
+            <FocusGuard on_focus=trap.before_guard()/>
+            <div
+                node_ref=popup_node
+                id=id.clone()
+                role=DIALOG
+                tabindex=-1
+                {..attrs}
+                data-base-ui-focusable=PRESENT
+                aria-labelledby=labelled_by
+                aria-describedby=described_by
+                class=move || class.get()
+                style=style
+                data-open=open
+                data-closed=closed
+                data-side=side_name
+                data-align=align_name
+                data-instant=instant
+                data-starting-style=starting
+                data-ending-style=ending
+            >
+                {children()}
+            </div>
+            <FocusGuard on_focus=trap.after_guard()/>
+        </AttributeInterceptor>
+    }
+}
+
+/// A heading that labels the popover, as Base UI's `Popover.Title`.
+#[component]
+pub fn PopoverTitle(
+    /// The heading's classes.
+    #[prop(into, optional)]
+    class: MaybeProp<String>,
+    children: Children,
+) -> impl IntoView {
+    let context = use_popover();
+    let id = use_id();
+    context.title_id.set(Some(id.clone()));
+    on_cleanup(move || {
+        let _ = context.title_id.try_set(None);
+    });
+    view! {
+        <h2 id=id class=move || class.get()>
+            {children()}
+        </h2>
+    }
+}
+
+/// A paragraph that describes the popover, as Base UI's
+/// `Popover.Description`.
+#[component]
+pub fn PopoverDescription(
+    /// The paragraph's classes.
+    #[prop(into, optional)]
+    class: MaybeProp<String>,
+    children: Children,
+) -> impl IntoView {
+    let context = use_popover();
+    let id = use_id();
+    context.description_id.set(Some(id.clone()));
+    on_cleanup(move || {
+        let _ = context.description_id.try_set(None);
+    });
+    view! {
+        <p id=id class=move || class.get()>
+            {children()}
+        </p>
+    }
+}
+
+/// A button that closes the popover, as Base UI's `Popover.Close`.
+#[component]
+pub fn PopoverClose(
+    /// The button's classes.
+    #[prop(into, optional)]
+    class: MaybeProp<String>,
+    /// Whether the button is disabled.
+    #[prop(into, optional)]
+    disabled: Signal<bool>,
+    children: Children,
+) -> impl IntoView {
+    let context = use_popover();
+    let close = Callback::new(move |event: ev::MouseEvent| {
+        let event: &Event = event.as_ref();
+        context.set_open(false, OpenChangeReason::ClosePress, Some(event), None);
+    });
+    view! {
+        <Button class=class disabled=disabled on_click=close>
+            {children()}
+        </Button>
+    }
+}
+
+fn presence_attribute(is_set: bool) -> Option<&'static str> {
+    is_set.then_some(PRESENT)
+}
+
+/// Whether the event is a click a key made, whose `detail` is 0.
+fn is_keyboard_click(event: Option<&Event>) -> bool {
+    let mouse_event = event.and_then(|event| event.dyn_ref::<MouseEvent>());
+    let Some(mouse_event) = mouse_event else {
+        return false;
+    };
+    let is_click = mouse_event.type_() == "click";
+    let detail = mouse_event.detail();
+    is_click && detail == 0
+}
+
+/// The pointer a click came from, or `keyboard` for a click a key made.
+fn click_interaction(event: &ev::MouseEvent, last_pointer: StoredValue<String>) -> String {
+    let detail = event.detail();
+    let is_from_key = detail == 0;
+    if is_from_key {
+        return KEYBOARD.to_string();
+    }
+    let pointer_type = pointer_type_of(event.as_ref());
+    if !pointer_type.is_empty() {
+        return pointer_type;
+    }
+    let last = last_pointer.get_value();
+    last_pointer.set_value(String::new());
+    last
+}
+
+fn interaction_of(name: &str) -> Option<InteractionType> {
+    let is_keyboard = name == KEYBOARD;
+    if is_keyboard {
+        return Some(InteractionType::Keyboard);
+    }
+    InteractionType::of_pointer_type(name)
+}
+
+fn closing_interaction(event: Option<&Event>) -> Option<InteractionType> {
+    let event = event?;
+    let pointer_type = pointer_type_of(event);
+    let close_event = close_event_of(event, &pointer_type);
+    close_interaction(close_event, None)
+}
+
+fn close_event_of<'a>(event: &Event, pointer_type: &'a str) -> CloseEvent<'a> {
+    let is_key = event.is_instance_of::<KeyboardEvent>();
+    if is_key {
+        return CloseEvent::Key;
+    }
+    let is_focus = event.is_instance_of::<web_sys::FocusEvent>();
+    if is_focus {
+        return CloseEvent::Focus;
+    }
+    let is_touch = event.is_instance_of::<TouchEvent>();
+    if is_touch {
+        return CloseEvent::Touch;
+    }
+    let Some(mouse_event) = event.dyn_ref::<MouseEvent>() else {
+        return CloseEvent::Other;
+    };
+    let detail = mouse_event.detail();
+    let is_pointer = event.is_instance_of::<PointerEvent>();
+    if is_pointer {
+        let is_virtual = is_virtual_click(detail, pointer_type);
+        return CloseEvent::Pointer {
+            pointer_type,
+            is_virtual,
+        };
+    }
+    CloseEvent::Mouse { detail }
+}
+
+fn is_same(first: Option<&Element>, second: Option<&Element>) -> bool {
+    let (Some(first), Some(second)) = (first, second) else {
+        return false;
+    };
+    let first: &web_sys::Node = first.as_ref();
+    first.is_same_node(Some(second.as_ref()))
+}
+
+fn bool_text(value: bool) -> &'static str {
+    if value {
+        return TRUE;
+    }
+    FALSE
+}
