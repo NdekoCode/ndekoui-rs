@@ -15,6 +15,7 @@ pub mod combobox;
 pub mod command;
 pub mod composite;
 pub mod date;
+pub mod date_format;
 pub mod day_picker;
 pub mod demonstration;
 pub mod dismiss;
