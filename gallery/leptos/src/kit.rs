@@ -17,6 +17,7 @@ mod chat_feedback_bar_demo;
 mod chat_file_upload_demo;
 mod chat_image_demo;
 mod chat_markdown_demo;
+mod chat_message_demo;
 mod chat_motion_demo;
 mod chat_prompt_suggestion_demo;
 mod chat_response_stream_demo;
@@ -455,7 +456,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "chat-message",
                 width: PreviewWidth::Wide,
-                demo: not_ported,
+                demo: chat_message_demo::render,
             },
             KitUnit {
                 name: "chat-container",

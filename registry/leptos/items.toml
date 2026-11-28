@@ -1245,3 +1245,6 @@ crates = ["ndekoui-leptos"]
 
 [chat-file-upload]
 crates = ["ndekoui-leptos"]
+
+[chat-message]
+crates = ["ndekoui-leptos"]
