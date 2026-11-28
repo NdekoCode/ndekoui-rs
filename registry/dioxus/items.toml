@@ -1355,3 +1355,6 @@ crates = ["ndekoui-dioxus"]
 
 [datefield-rac]
 crates = ["ndekoui-dioxus"]
+
+[checkbox-tree]
+crates = ["ndekoui-dioxus"]

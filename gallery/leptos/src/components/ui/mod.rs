@@ -59,6 +59,8 @@ pub mod chat_thinking_bar;
 pub mod chat_tool;
 #[path = "../../../../../registry/leptos/ui/checkbox.rs"]
 pub mod checkbox;
+#[path = "../../../../../registry/leptos/ui/checkbox_tree.rs"]
+pub mod checkbox_tree;
 #[path = "../../../../../registry/leptos/ui/chip.rs"]
 pub mod chip;
 #[path = "../../../../../registry/leptos/ui/collapsible.rs"]
