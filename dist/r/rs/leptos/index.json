@@ -7426,6 +7426,127 @@
       ]
     },
     {
+      "name": "dialog-03",
+      "type": "registry:component",
+      "title": "Scrollable dialog",
+      "description": "A long FAQ that scrolls with the native scrollbar.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dialog.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dialog/dialog_03.rs",
+          "type": "registry:component",
+          "target": "src/components/dialog/dialog_03.rs",
+          "sha256": "060a2f666e139ac8ceb4dc1a814aee47ddc4584d8ace1f82b1cd723750cf97de"
+        }
+      ],
+      "categories": [
+        "components",
+        "dialog"
+      ]
+    },
+    {
+      "name": "dialog-04",
+      "type": "registry:component",
+      "title": "Scrollable dialog with custom scrollbar",
+      "description": "The same FAQ inside a scroll area with a thin scrollbar.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dialog.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/scroll-area.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dialog/dialog_04.rs",
+          "type": "registry:component",
+          "target": "src/components/dialog/dialog_04.rs",
+          "sha256": "0e0c13e9fa9bc18f952776259a99e8ca5ec15a72b49fd85148c5d2fb88ab653b"
+        }
+      ],
+      "categories": [
+        "components",
+        "dialog"
+      ]
+    },
+    {
+      "name": "dialog-05",
+      "type": "registry:component",
+      "title": "Dialog with fixed header",
+      "description": "The title stays in place while the questions scroll under it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dialog.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dialog/dialog_05.rs",
+          "type": "registry:component",
+          "target": "src/components/dialog/dialog_05.rs",
+          "sha256": "f15f8ca23149d5542d56f9d6027050c608ea830f7172b9d8e9b6218e9f566a09"
+        }
+      ],
+      "categories": [
+        "components",
+        "dialog"
+      ]
+    },
+    {
+      "name": "dialog-06",
+      "type": "registry:component",
+      "title": "Dialog with fixed footer",
+      "description": "The actions stay at the bottom while the questions scroll.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dialog.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dialog/dialog_06.rs",
+          "type": "registry:component",
+          "target": "src/components/dialog/dialog_06.rs",
+          "sha256": "78c9962e8a374b0585dd9a708d5d6a8cc8b19b8179aff1d014d580b7fca5cb49"
+        }
+      ],
+      "categories": [
+        "components",
+        "dialog"
+      ]
+    },
+    {
       "name": "dialog-08",
       "type": "registry:component",
       "title": "Typed confirmation",
@@ -9456,6 +9577,30 @@
       ]
     },
     {
+      "name": "select-20",
+      "type": "registry:component",
+      "title": "Select with error",
+      "description": "An invalid field with the message that says how to fix it.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_20.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_20.rs",
+          "sha256": "5290f7643c3a2f2b0fd3416f4dc11679ea563eebff7dca0afe0a47983e9c6b7d"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
       "name": "select-21",
       "type": "registry:component",
       "title": "Filled select",
@@ -9472,6 +9617,30 @@
           "type": "registry:component",
           "target": "src/components/select/select_21.rs",
           "sha256": "d15c150a7e91e844b9d8f0dd932ba255addf40190638409bf6660a8119daa258"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-22",
+      "type": "registry:component",
+      "title": "Disabled select",
+      "description": "A trigger and its label dimmed while the choice is locked.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_22.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_22.rs",
+          "sha256": "ea73e7471ecbae1f9ae003c275f36979ddbea7a77ffd79c867e90131ba44f7f4"
         }
       ],
       "categories": [

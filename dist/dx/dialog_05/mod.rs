@@ -1,0 +1,94 @@
+use dioxus::prelude::*;
+use ndekoui_dioxus::cn;
+
+use crate::components::button::{ButtonSize, ButtonVariant, button_variants};
+use crate::components::dialog::{
+    DescriptionElement, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter,
+    DialogHeader, DialogTitle, DialogTrigger,
+};
+
+struct FaqItem {
+    question: &'static str,
+    answer: &'static str,
+}
+
+const FAQ_ITEMS: [FaqItem; 9] = [
+    FaqItem {
+        question: "Creating an account",
+        answer: "Sign up with your work email and open the link we send you. You can also join with Google if your company uses it.",
+    },
+    FaqItem {
+        question: "Resetting your password",
+        answer: "Choose Forgot password on the sign-in page and follow the link in the email. The link works for 30 minutes.",
+    },
+    FaqItem {
+        question: "Plans and billing",
+        answer: "The Free plan covers up to 3 projects. The Team plan adds unlimited projects, guests and version history, billed per member each month.",
+    },
+    FaqItem {
+        question: "Getting help",
+        answer: "Write to support from the help menu at any time. We answer within one business day.",
+    },
+    FaqItem {
+        question: "Keeping your data safe",
+        answer: "Data is encrypted in transit and at rest. Admins can require single sign-on and see a log of every sign-in.",
+    },
+    FaqItem {
+        question: "Supported devices",
+        answer: "The web app runs in any current browser. Desktop apps exist for macOS and Windows, mobile apps for iOS and Android.",
+    },
+    FaqItem {
+        question: "Cancelling a subscription",
+        answer: "Cancel from Settings, then Billing. Your workspace stays on the paid plan until the end of the period you paid for.",
+    },
+    FaqItem {
+        question: "Payment methods",
+        answer: "We accept major credit cards, and bank transfers for yearly plans. Invoices go to the billing email every month.",
+    },
+    FaqItem {
+        question: "Exporting your work",
+        answer: "Export any project as CSV or JSON from its settings. Exports include tasks, comments and links to attachments.",
+    },
+];
+
+const SCROLL_BODY: &str = "flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pt-5 pb-6 [mask-image:linear-gradient(to_bottom,transparent,black_1.25rem,black_calc(100%_-_1.25rem),transparent)]";
+
+/// The title stays in place while the questions scroll under it.
+#[component]
+pub fn Dialog05() -> Element {
+    let class = cn(&[&button_variants(
+        ButtonVariant::Outline,
+        ButtonSize::Default,
+    )]);
+    let class_2 = cn(&[&button_variants(ButtonVariant::Default, ButtonSize::Lg)]);
+    rsx! {
+        Dialog {
+            DialogTrigger { class, "Open FAQ" }
+            DialogContent {
+                animate_size: false,
+                class: "h-[min(640px,80dvh)] overflow-hidden p-0",
+                content_class: "h-full gap-0",
+                DialogHeader { class: "px-6 pt-6 pr-12",
+                    DialogTitle { "Frequently asked questions" }
+                }
+                div { class: SCROLL_BODY,
+                    DialogDescription {
+                        element: DescriptionElement::Div,
+                        class: "flex flex-col gap-4 leading-relaxed",
+                        for item in FAQ_ITEMS.iter() {
+                            section {
+                                key: "{item.question}",
+                                class: "flex flex-col gap-1",
+                                h3 { class: "text-foreground font-medium", "{item.question}" }
+                                p { "{item.answer}" }
+                            }
+                        }
+                    }
+                    DialogFooter {
+                        DialogClose { class: class_2, "Close" }
+                    }
+                }
+            }
+        }
+    }
+}

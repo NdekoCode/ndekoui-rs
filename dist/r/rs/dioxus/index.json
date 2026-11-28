@@ -7438,6 +7438,127 @@
       ]
     },
     {
+      "name": "dialog-03",
+      "type": "registry:component",
+      "title": "Scrollable dialog",
+      "description": "A long FAQ that scrolls with the native scrollbar.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dialog.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dialog/dialog_03.rs",
+          "type": "registry:component",
+          "target": "src/components/dialog/dialog_03.rs",
+          "sha256": "857b249cfe084472f208e895a56b7333040ff6bd9d701b352966072c251a5cc3"
+        }
+      ],
+      "categories": [
+        "components",
+        "dialog"
+      ]
+    },
+    {
+      "name": "dialog-04",
+      "type": "registry:component",
+      "title": "Scrollable dialog with custom scrollbar",
+      "description": "The same FAQ inside a scroll area with a thin scrollbar.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dialog.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/scroll-area.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dialog/dialog_04.rs",
+          "type": "registry:component",
+          "target": "src/components/dialog/dialog_04.rs",
+          "sha256": "3e57a6dc351e607b6c7c3ba538bb71ad341641de7afa331b5a222319b3e712c3"
+        }
+      ],
+      "categories": [
+        "components",
+        "dialog"
+      ]
+    },
+    {
+      "name": "dialog-05",
+      "type": "registry:component",
+      "title": "Dialog with fixed header",
+      "description": "The title stays in place while the questions scroll under it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dialog.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dialog/dialog_05.rs",
+          "type": "registry:component",
+          "target": "src/components/dialog/dialog_05.rs",
+          "sha256": "8693ea845541834652b7a222f761bbb6d767dd6e5dfb564202c367c154bca292"
+        }
+      ],
+      "categories": [
+        "components",
+        "dialog"
+      ]
+    },
+    {
+      "name": "dialog-06",
+      "type": "registry:component",
+      "title": "Dialog with fixed footer",
+      "description": "The actions stay at the bottom while the questions scroll.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dialog.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dialog/dialog_06.rs",
+          "type": "registry:component",
+          "target": "src/components/dialog/dialog_06.rs",
+          "sha256": "3093bceca0803d6b02364ffffabe6f21cef93dc3ab1cd062b40844fb01e6105d"
+        }
+      ],
+      "categories": [
+        "components",
+        "dialog"
+      ]
+    },
+    {
       "name": "dialog-08",
       "type": "registry:component",
       "title": "Typed confirmation",
@@ -9468,6 +9589,30 @@
       ]
     },
     {
+      "name": "select-20",
+      "type": "registry:component",
+      "title": "Select with error",
+      "description": "An invalid field with the message that says how to fix it.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_20.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_20.rs",
+          "sha256": "3f1f1e4b5991bba9c0958eee6972e1c31704bfa4dd7ef337f243f7ad0581b544"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
       "name": "select-21",
       "type": "registry:component",
       "title": "Filled select",
@@ -9484,6 +9629,30 @@
           "type": "registry:component",
           "target": "src/components/select/select_21.rs",
           "sha256": "9b34b0ed38dbab7bda48de73e04ae518f156339238906933f048d02ad50ca08b"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-22",
+      "type": "registry:component",
+      "title": "Disabled select",
+      "description": "A trigger and its label dimmed while the choice is locked.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_22.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_22.rs",
+          "sha256": "5c61fe4d1bf51b046f5f62e2f1d4073cb32123d1801697ec80e1edddeb3a36d2"
         }
       ],
       "categories": [
