@@ -62,6 +62,7 @@ mod stepper_demo;
 mod switch_demo;
 mod table_demo;
 mod tabs_demo;
+mod timeline_demo;
 mod toggle_demo;
 mod toggle_group_demo;
 mod tooltip_demo;
@@ -375,7 +376,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "timeline",
                 width: PreviewWidth::Wide,
-                demo: not_ported,
+                demo: timeline_demo::render,
             },
             KitUnit {
                 name: "table",

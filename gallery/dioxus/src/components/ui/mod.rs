@@ -129,6 +129,8 @@ pub mod table;
 pub mod tabs;
 #[path = "../../../../../registry/dioxus/ui/textarea.rs"]
 pub mod textarea;
+#[path = "../../../../../registry/dioxus/ui/timeline.rs"]
+pub mod timeline;
 #[path = "../../../../../registry/dioxus/ui/toggle.rs"]
 pub mod toggle;
 #[path = "../../../../../registry/dioxus/ui/toggle_group.rs"]

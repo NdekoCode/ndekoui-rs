@@ -1172,3 +1172,6 @@ crates = []
 
 [settle]
 crates = ["ndekoui-dioxus"]
+
+[timeline]
+crates = ["ndekoui-dioxus"]
