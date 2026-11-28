@@ -1181,3 +1181,15 @@ crates = ["ndekoui-dioxus"]
 
 [demonstration]
 crates = ["ndekoui-dioxus"]
+
+[pagination-01]
+crates = []
+
+[pagination-03]
+crates = ["ndekoui-dioxus"]
+
+[pagination-04]
+crates = ["ndekoui-dioxus"]
+
+[pagination-05]
+crates = []
