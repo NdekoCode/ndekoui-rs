@@ -1338,3 +1338,6 @@ crates = ["ndekoui-leptos"]
 
 [chat-thinking-bar]
 crates = ["ndekoui-leptos"]
+
+[button-30]
+crates = ["ndekoui-leptos"]

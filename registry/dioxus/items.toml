@@ -1337,3 +1337,6 @@ crates = ["ndekoui-dioxus"]
 
 [chat-thinking-bar]
 crates = ["ndekoui-dioxus"]
+
+[button-30]
+crates = ["ndekoui-dioxus"]
