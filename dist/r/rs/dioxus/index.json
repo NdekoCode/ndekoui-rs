@@ -1997,6 +1997,36 @@
       ]
     },
     {
+      "name": "sonner",
+      "type": "registry:ui",
+      "title": "Toaster",
+      "description": "Toasts that carry a status orb, bottom right.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/sonner.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/sonner.rs",
+          "sha256": "3cfb54924792f0f168495c10678e260d7831c66e332e4ece3f0b31a97232a8b3"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "feedback"
+      ]
+    },
+    {
       "name": "chat-motion",
       "type": "registry:ui",
       "title": "Chat Motion",

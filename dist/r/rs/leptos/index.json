@@ -1997,6 +1997,36 @@
       ]
     },
     {
+      "name": "sonner",
+      "type": "registry:ui",
+      "title": "Toaster",
+      "description": "Toasts that carry a status orb, bottom right.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/sonner.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/sonner.rs",
+          "sha256": "f313bf1bb61b1c9476e82b65e3ebc71d799296cd6ba7ac9a13785e4c65df3e3e"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "feedback"
+      ]
+    },
+    {
       "name": "chat-motion",
       "type": "registry:ui",
       "title": "Chat Motion",
