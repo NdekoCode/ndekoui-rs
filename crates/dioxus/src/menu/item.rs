@@ -225,7 +225,7 @@ fn draw_item(
         let mut last_pointer = item_press.last_pointer;
         last_pointer.set(MOUSE.to_string());
         let held = mark.cloned();
-        click_as_mouse(&held, &event);
+        click_as_mouse(ITEM_ATTRIBUTE, &held, &event);
     };
     rsx! {
         div {
@@ -258,7 +258,7 @@ fn draw_item(
 
 /// Holds Space back while the user types, so it types rather than
 /// presses the item.
-pub(super) fn stop_typed_space(event: &KeyboardEvent, is_typing: bool) {
+pub(crate) fn stop_typed_space(event: &KeyboardEvent, is_typing: bool) {
     let key = event.key().to_string();
     let is_space = key == SPACE;
     let types_space = is_space && is_typing;
@@ -267,10 +267,11 @@ pub(super) fn stop_typed_space(event: &KeyboardEvent, is_typing: bool) {
     }
 }
 
-/// Clicks the item of `mark` as a mouse gesture would.
-fn click_as_mouse(mark: &str, event: &MouseEvent) {
+/// Clicks the item whose `attribute` holds `mark` as a mouse gesture
+/// would.
+pub(crate) fn click_as_mouse(attribute: &str, mark: &str, event: &MouseEvent) {
     let modifiers = event.modifiers();
-    let selector = format!("[{ITEM_ATTRIBUTE}=\"{mark}\"]");
+    let selector = format!("[{attribute}=\"{mark}\"]");
     let sent = (
         selector,
         modifiers.shift(),
@@ -284,7 +285,7 @@ fn click_as_mouse(mark: &str, event: &MouseEvent) {
 
 /// The keys of an item, as Base UI's composite button reads them: Enter
 /// and Space press it, while the typeahead lets Space type.
-pub(super) fn item_key_down(
+pub(crate) fn item_key_down(
     element: ButtonElement,
     state: ButtonState,
     event: KeyEvent,

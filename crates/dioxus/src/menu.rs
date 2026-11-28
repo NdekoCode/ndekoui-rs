@@ -61,9 +61,14 @@ pub use item::{
     MenuCheckboxItem, MenuCheckboxItemIndicator, MenuGroup, MenuGroupLabel, MenuItem,
     MenuRadioGroup, MenuRadioItem, MenuRadioItemIndicator,
 };
+pub(crate) use item::{click_as_mouse, item_key_down, stop_typed_space};
 pub use popup::{MenuPopup, MenuPortal, MenuPositioner};
 pub use submenu::{MenuSubmenuRoot, MenuSubmenuTrigger};
 pub use trigger::MenuTrigger;
+pub(crate) use trigger::{
+    NEXT_FRAME, ReleaseFacts, VIRTUAL, WATCH_RELEASE, is_mouse_like, is_press, is_press_or_key,
+    virtual_or,
+};
 
 /// The attribute that holds an item's mark.
 const ITEM_ATTRIBUTE: &str = "data-ndekoui-menu-item";
@@ -968,7 +973,7 @@ fn initial_focus_of(is_root: bool) -> FocusOnOpen {
 }
 
 /// The interaction of a press: its pointer, or a key when it has none.
-fn interaction_of(pointer_type: &str) -> Option<InteractionType> {
+pub(crate) fn interaction_of(pointer_type: &str) -> Option<InteractionType> {
     let is_from_key = pointer_type.is_empty();
     if is_from_key {
         return Some(InteractionType::Keyboard);
