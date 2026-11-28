@@ -11,6 +11,8 @@ pub mod use_character_limit;
 pub mod use_kept_height;
 #[path = "../../../../../registry/dioxus/hooks/use_pagination.rs"]
 pub mod use_pagination;
+#[path = "../../../../../registry/dioxus/hooks/use_session.rs"]
+pub mod use_session;
 #[path = "../../../../../registry/dioxus/hooks/use_slider_with_input.rs"]
 pub mod use_slider_with_input;
 #[path = "../../../../../registry/dioxus/hooks/use_timeouts.rs"]

@@ -1238,3 +1238,6 @@ crates = []
 
 [slider-22]
 crates = ["ndekoui-dioxus"]
+
+[use-session]
+crates = ["ndekoui-dioxus"]
