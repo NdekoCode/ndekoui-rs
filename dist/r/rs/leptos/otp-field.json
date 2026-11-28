@@ -1,0 +1,31 @@
+{
+  "name": "otp-field",
+  "type": "registry:ui",
+  "title": "OTP Field",
+  "description": "One box per character of a code.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/recipes.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/ui/otp_field.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/otp_field.rs",
+      "sha256": "b7889002fee463fc2b40c833008c78b4ac5a690c54ae48ec4e6bcf72a67eecef",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::otp_field::{\n    OtpField as OtpFieldPrimitive, OtpFieldInput as OtpFieldInputPrimitive,\n};\nuse ndekoui_leptos::separator::Separator as SeparatorPrimitive;\n\npub use ndekoui_leptos::otp_field::OtpValidation;\n\nuse crate::components::lib::recipes::CONTROL_RECIPE;\n\nconst OTP_FIELD: &str = \"flex items-center gap-2\";\n\nconst OTP_FIELD_INPUT: &str =\n    \"size-10 p-0 text-center text-base font-medium tabular-nums md:text-base\";\n\nconst OTP_FIELD_SEPARATOR: &str = \"bg-foreground/20 h-0.5 w-2 rounded-full\";\n\n/// A one-time code in a row of one-character slots. Typing moves on to the\n/// next slot, and a paste fills the slots from the one it lands in. Its\n/// other attributes reach the `<div>` around the slots through `attr:`.\n#[component]\npub fn OtpField(\n    length: usize,\n    #[prop(into, optional)] class: MaybeProp<String>,\n    #[prop(into, optional)] id: MaybeProp<String>,\n    #[prop(into, optional)] value: MaybeProp<String>,\n    #[prop(into, optional)] default_value: Option<String>,\n    #[prop(into, optional)] validation_type: Signal<OtpValidation>,\n    #[prop(into, optional)] normalize_value: Option<Callback<String, String>>,\n    #[prop(into, optional)] input_mode: MaybeProp<String>,\n    #[prop(into, optional)] autocomplete: MaybeProp<String>,\n    #[prop(into, optional)] mask: Signal<bool>,\n    #[prop(into, optional)] disabled: Signal<bool>,\n    #[prop(into, optional)] read_only: Signal<bool>,\n    #[prop(into, optional)] required: Signal<bool>,\n    #[prop(into, optional)] name: MaybeProp<String>,\n    #[prop(into, optional)] form: MaybeProp<String>,\n    #[prop(optional)] auto_submit: bool,\n    #[prop(into, optional)] on_value_change: Option<Callback<String>>,\n    #[prop(into, optional)] on_value_complete: Option<Callback<String>>,\n    #[prop(into, optional)] on_value_invalid: Option<Callback<String>>,\n    #[prop(into, optional)] aria_labelledby: MaybeProp<String>,\n    #[prop(into, optional)] aria_describedby: MaybeProp<String>,\n    children: Children,\n) -> impl IntoView {\n    let classes = Signal::derive(move || {\n        let caller_class = class.get();\n        let caller_classes = caller_class.unwrap_or_default();\n        cn(&[OTP_FIELD, &caller_classes])\n    });\n\n    view! {\n        <OtpFieldPrimitive\n            length=length\n            class=classes\n            id=id\n            value=value\n            nostrip:default_value=default_value\n            validation_type=validation_type\n            nostrip:normalize_value=normalize_value\n            input_mode=input_mode\n            autocomplete=autocomplete\n            mask=mask\n            disabled=disabled\n            read_only=read_only\n            required=required\n            name=name\n            form=form\n            auto_submit=auto_submit\n            nostrip:on_value_change=on_value_change\n            nostrip:on_value_complete=on_value_complete\n            nostrip:on_value_invalid=on_value_invalid\n            aria_labelledby=aria_labelledby\n            aria_describedby=aria_describedby\n            attr:data-slot=\"otp-field\"\n        >\n            {children()}\n        </OtpFieldPrimitive>\n    }\n}\n\n/// One slot of an OTP field, on the shared control recipe. Name every slot\n/// but the first, which the field's label names, with `aria_label`. Its\n/// other attributes reach the `<input>` through `attr:`.\n#[component]\npub fn OtpFieldInput(\n    #[prop(into, optional)] class: MaybeProp<String>,\n    #[prop(into, optional)] aria_label: MaybeProp<String>,\n    #[prop(into, optional)] aria_labelledby: MaybeProp<String>,\n) -> impl IntoView {\n    let classes = Signal::derive(move || {\n        let caller_class = class.get();\n        let caller_classes = caller_class.unwrap_or_default();\n        cn(&[CONTROL_RECIPE, OTP_FIELD_INPUT, &caller_classes])\n    });\n\n    view! {\n        <OtpFieldInputPrimitive\n            class=classes\n            aria_label=aria_label\n            aria_labelledby=aria_labelledby\n            attr:data-slot=\"otp-field-input\"\n        />\n    }\n}\n\n/// The short dash between two groups of slots. Its other attributes reach\n/// the `<div>` through `attr:`.\n#[component]\npub fn OtpFieldSeparator(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {\n    let classes = Signal::derive(move || {\n        let caller_class = class.get();\n        let caller_classes = caller_class.unwrap_or_default();\n        cn(&[OTP_FIELD_SEPARATOR, &caller_classes])\n    });\n\n    view! { <SeparatorPrimitive class=classes attr:data-slot=\"otp-field-separator\" /> }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

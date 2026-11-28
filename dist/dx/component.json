@@ -61,6 +61,7 @@
     "pagination",
     "select_native",
     "table",
+    "otp_field",
     "navigation_menu",
     "stepper",
     "timeline",

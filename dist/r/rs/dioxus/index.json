@@ -1628,6 +1628,35 @@
       ]
     },
     {
+      "name": "otp-field",
+      "type": "registry:ui",
+      "title": "OTP Field",
+      "description": "One box per character of a code.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/otp_field.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/otp_field.rs",
+          "sha256": "f7e7f4670ffe9b2ded0db9c6717d7bf95465a1cd51001dcf617591bae36f8d76"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "navigation-menu",
       "type": "registry:ui",
       "title": "Navigation Menu",

@@ -1,0 +1,31 @@
+{
+  "name": "otp-field",
+  "type": "registry:ui",
+  "title": "OTP Field",
+  "description": "One box per character of a code.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/otp_field.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/otp_field.rs",
+      "sha256": "f7e7f4670ffe9b2ded0db9c6717d7bf95465a1cd51001dcf617591bae36f8d76",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::otp_field::{\n    OtpField as OtpFieldPrimitive, OtpFieldInput as OtpFieldInputPrimitive,\n};\nuse ndekoui_dioxus::separator::Separator as SeparatorPrimitive;\n\npub use ndekoui_dioxus::otp_field::OtpValidation;\n\nuse crate::components::lib::recipes::CONTROL_RECIPE;\n\nconst OTP_FIELD: &str = \"flex items-center gap-2\";\n\nconst OTP_FIELD_INPUT: &str =\n    \"size-10 p-0 text-center text-base font-medium tabular-nums md:text-base\";\n\nconst OTP_FIELD_SEPARATOR: &str = \"bg-foreground/20 h-0.5 w-2 rounded-full\";\n\n/// A one-time code in a row of one-character slots. Typing moves on to the\n/// next slot, and Backspace back. Its other attributes reach the `<div>`\n/// around the slots through `attributes`.\n#[component]\npub fn OtpField(\n    length: usize,\n    #[props(into)] class: Option<String>,\n    #[props(into)] id: Option<String>,\n    #[props(into)] value: Option<String>,\n    #[props(into)] default_value: Option<String>,\n    #[props(default)] validation_type: OtpValidation,\n    normalize_value: Option<Callback<String, String>>,\n    #[props(into)] input_mode: Option<String>,\n    #[props(into)] autocomplete: Option<String>,\n    #[props(default)] mask: bool,\n    #[props(default)] disabled: bool,\n    #[props(default)] read_only: bool,\n    #[props(default)] required: bool,\n    #[props(into)] name: Option<String>,\n    #[props(into)] form: Option<String>,\n    #[props(default)] auto_submit: bool,\n    on_value_change: Option<EventHandler<String>>,\n    on_value_complete: Option<EventHandler<String>>,\n    on_value_invalid: Option<EventHandler<String>>,\n    #[props(into)] aria_labelledby: Option<String>,\n    #[props(into)] aria_describedby: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[OTP_FIELD, &caller_classes]);\n\n    rsx! {\n        OtpFieldPrimitive {\n            length,\n            class: classes,\n            id,\n            value,\n            default_value,\n            validation_type,\n            normalize_value,\n            input_mode,\n            autocomplete,\n            mask,\n            disabled,\n            read_only,\n            required,\n            name,\n            form,\n            auto_submit,\n            on_value_change,\n            on_value_complete,\n            on_value_invalid,\n            aria_labelledby,\n            aria_describedby,\n            attributes,\n            \"data-slot\": \"otp-field\",\n            {children}\n        }\n    }\n}\n\n/// One slot of an OTP field, on the shared control recipe. Name every slot\n/// but the first, which the field's label names, with `aria_label`. Its\n/// other attributes reach the `<input>` through `attributes`.\n#[component]\npub fn OtpFieldInput(\n    #[props(into)] class: Option<String>,\n    #[props(into)] aria_label: Option<String>,\n    #[props(into)] aria_labelledby: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n) -> Element {\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[CONTROL_RECIPE, OTP_FIELD_INPUT, &caller_classes]);\n\n    rsx! {\n        OtpFieldInputPrimitive {\n            class: classes,\n            aria_label,\n            aria_labelledby,\n            attributes,\n            \"data-slot\": \"otp-field-input\",\n        }\n    }\n}\n\n/// The short dash between two groups of slots. Its other attributes reach\n/// the `<div>` through `attributes`.\n#[component]\npub fn OtpFieldSeparator(\n    #[props(into)] class: Option<String>,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n) -> Element {\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[OTP_FIELD_SEPARATOR, &caller_classes]);\n\n    rsx! {\n        SeparatorPrimitive {\n            class: classes,\n            attributes,\n            \"data-slot\": \"otp-field-separator\",\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}
