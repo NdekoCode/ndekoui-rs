@@ -1196,3 +1196,6 @@ crates = []
 
 [select]
 crates = ["ndekoui-dioxus"]
+
+[use-kept-height]
+crates = ["ndekoui-dioxus"]
