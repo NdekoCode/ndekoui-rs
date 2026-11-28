@@ -7,9 +7,11 @@ use std::cell::OnceCell;
 use js_sys::Array;
 use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
-use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
-use web_sys::{Document, Element, IntersectionObserver, IntersectionObserverEntry};
+use leptos::wasm_bindgen::{JsCast, JsValue};
+use web_sys::{
+    Document, Element, IntersectionObserver, IntersectionObserverEntry, IntersectionObserverInit,
+};
 
 thread_local! {
     /// Whether the page shows, as the page last told it, once a component
@@ -148,4 +150,79 @@ where
         drop(stopped);
     });
     is_seen.into()
+}
+
+/// What the observer of `use_in_view` calls with the entries it reports.
+type ViewCallback = Closure<dyn FnMut(Array)>;
+
+/// Watches whether an element is on screen. Dropping it stops watching.
+struct ViewWatch {
+    observer: IntersectionObserver,
+    _on_entries: ViewCallback,
+}
+
+impl ViewWatch {
+    /// Watches `element`, and sets `is_in_view` each time the share of it
+    /// on screen crosses `amount`.
+    fn start(element: &Element, amount: f64, is_in_view: RwSignal<bool>) -> Option<Self> {
+        let on_entries = ViewCallback::new(move |entries: Array| {
+            let last = entries.iter().last();
+            let Some(last) = last else {
+                return;
+            };
+            let entry: IntersectionObserverEntry = last.unchecked_into();
+            let is_intersecting = entry.is_intersecting();
+            let current = is_in_view.try_get_untracked();
+            let is_same = current == Some(is_intersecting);
+            if is_same {
+                return;
+            }
+            is_in_view.try_set(is_intersecting);
+        });
+        let options = IntersectionObserverInit::new();
+        let threshold = JsValue::from_f64(amount);
+        options.set_threshold(&threshold);
+        let callback = on_entries.as_ref().unchecked_ref();
+        let observer = IntersectionObserver::new_with_options(callback, &options).ok()?;
+        observer.observe(element);
+        let watch = Self {
+            observer,
+            _on_entries: on_entries,
+        };
+        Some(watch)
+    }
+}
+
+impl Drop for ViewWatch {
+    fn drop(&mut self) {
+        self.observer.disconnect();
+    }
+}
+
+/// Whether at least `amount` of the element `node` holds is on screen, as
+/// motion's `useInView` with that `amount` reads it: `false` until it
+/// first shows, then it follows the element in and out of the window. It
+/// is `false` while the page is first drawn, as on the server.
+pub fn use_in_view<E>(node: NodeRef<E>, amount: f64) -> Signal<bool>
+where
+    E: ElementType,
+    E::Output: JsCast + Clone + 'static,
+{
+    let is_in_view = RwSignal::new(false);
+    let watch = StoredValue::new_local(None::<ViewWatch>);
+    // Effects run after mount, and never on the server.
+    Effect::new(move |_| {
+        let Some(loaded) = node.get() else {
+            return;
+        };
+        let element: &Element = loaded.unchecked_ref();
+        let started = ViewWatch::start(element, amount, is_in_view);
+        // Setting the new watch drops the last one, which stops it.
+        watch.set_value(started);
+    });
+    on_cleanup(move || {
+        let stopped = watch.try_update_value(Option::take);
+        drop(stopped);
+    });
+    is_in_view.into()
 }
