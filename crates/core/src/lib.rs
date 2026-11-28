@@ -13,6 +13,7 @@ pub mod collapsible;
 pub mod composite;
 pub mod date;
 pub mod day_picker;
+pub mod demonstration;
 pub mod dismiss;
 pub mod field;
 pub mod focus_open;
