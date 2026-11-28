@@ -158,6 +158,7 @@ use crate::components::checkbox::checkbox_17::Checkbox17;
 use crate::components::dialog::dialog_01::Dialog01;
 use crate::components::dialog::dialog_02::Dialog02;
 use crate::components::dialog::dialog_08::Dialog08;
+use crate::components::dialog::dialog_18::Dialog18;
 use crate::components::dropdown::dropdown_01::Dropdown01;
 use crate::components::dropdown::dropdown_02::Dropdown02;
 use crate::components::dropdown::dropdown_03::Dropdown03;
@@ -1509,6 +1510,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Typed confirmation",
         width: PreviewWidth::Compact,
         demo: dialog_08,
+    },
+    ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
+        name: "dialog-18",
+        title: "Plan dialog",
+        width: PreviewWidth::Compact,
+        demo: dialog_18,
     },
     ComponentPage {
         category: "dropdown",
@@ -3218,6 +3227,10 @@ fn dialog_02() -> AnyView {
 
 fn dialog_08() -> AnyView {
     view! { <Dialog08 /> }.into_any()
+}
+
+fn dialog_18() -> AnyView {
+    view! { <Dialog18 /> }.into_any()
 }
 
 fn dropdown_01() -> AnyView {
