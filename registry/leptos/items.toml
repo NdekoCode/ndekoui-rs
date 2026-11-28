@@ -1245,3 +1245,12 @@ crates = ["ndekoui-leptos"]
 
 [chat-file-upload]
 crates = ["ndekoui-leptos"]
+
+[run-session]
+crates = ["ndekoui-leptos"]
+
+[hatch]
+crates = ["ndekoui-leptos"]
+
+[media-clock]
+crates = ["ndekoui-leptos"]

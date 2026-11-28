@@ -1244,3 +1244,12 @@ crates = ["ndekoui-dioxus"]
 
 [chat-file-upload]
 crates = ["ndekoui-dioxus"]
+
+[run-session]
+crates = ["ndekoui-dioxus"]
+
+[hatch]
+crates = ["ndekoui-dioxus"]
+
+[media-clock]
+crates = ["ndekoui-dioxus"]
