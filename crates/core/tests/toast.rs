@@ -6,6 +6,7 @@ use ndekoui_core::toast::{
     offset_properties, region_label, remove_height, set_height, toast_duration, toast_offset,
     toast_style, toaster_style,
 };
+
 /// A toast as a flavour keeps it: an id and a title.
 #[derive(Clone, Debug, PartialEq)]
 struct Record {

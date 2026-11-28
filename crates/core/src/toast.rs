@@ -1080,3 +1080,145 @@ pub fn region_label(custom: Option<&str>, container: &str, hotkey: &[&str]) -> S
     let hotkey = hotkey_label(hotkey);
     format!("{container} {hotkey}")
 }
+
+/// The stylesheet the stacks need, which `sonner` adds at the end of the
+/// page's head, outside any layer, so it wins over the page's utility
+/// classes. Toasts here are always unstyled: the rules for sonner's own toast
+/// look are left out, but not those that reach unstyled toasts (the font,
+/// the focus ring, a dark stack's descriptions and close button, the loader).
+pub const TOASTER_STYLE: &str = concat!(
+    // A stack is a fixed list at its corner of the page, set in the
+    // system font.
+    "[data-sonner-toaster]{position:fixed;width:var(--width);",
+    "font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,",
+    "Roboto,Helvetica Neue,Arial,Noto Sans,sans-serif,Apple Color Emoji,",
+    "Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;",
+    "box-sizing:border-box;padding:0;margin:0;list-style:none;outline:none;",
+    "z-index:999999999;transition:transform 400ms ease}",
+    "[data-sonner-toaster][data-y-position=top]{top:var(--offset-top)}",
+    "[data-sonner-toaster][data-y-position=bottom]{bottom:var(--offset-bottom)}",
+    "[data-sonner-toaster][data-x-position=left]{left:var(--offset-left)}",
+    "[data-sonner-toaster][data-x-position=right]{right:var(--offset-right)}",
+    "[data-sonner-toaster][data-x-position=center]{left:50%;transform:translateX(-50%)}",
+    // A toast waits past its stack's edge, hidden, until it mounts; `--lift`
+    // points away from that edge.
+    "[data-sonner-toast]{--y:translateY(100%);",
+    "--lift-amount:calc(var(--lift) * var(--gap));z-index:var(--z-index);",
+    "position:absolute;opacity:0;transform:var(--y);touch-action:none;",
+    "transition:transform 400ms,opacity 400ms,height 400ms,box-shadow 200ms;",
+    "box-sizing:border-box;outline:none;overflow-wrap:anywhere}",
+    "[data-sonner-toast]>*{transition:opacity 400ms}",
+    "[data-sonner-toast]:focus-visible{",
+    "box-shadow:0px 4px 12px rgba(0,0,0,0.1),0 0 0 2px rgba(0,0,0,0.2)}",
+    "[data-sonner-toast][data-y-position=top]{top:0;--y:translateY(-100%);--lift:1;",
+    "--lift-amount:calc(1 * var(--gap))}",
+    "[data-sonner-toast][data-y-position=bottom]{bottom:0;--y:translateY(100%);",
+    "--lift:-1;--lift-amount:calc(var(--lift) * var(--gap))}",
+    "[data-sonner-toast][data-x-position=left]{left:0}",
+    "[data-sonner-toast][data-x-position=right]{right:0}",
+    // Mounted, it slides in. Collapsed, the toasts behind the front one
+    // shrink by a twentieth each and peek out past it, cut to its height.
+    // Open, each sits at its offset at its own height, with a strip over
+    // the gap above it that keeps the pointer on the stack.
+    "[data-sonner-toast][data-mounted=true]{--y:translateY(0);opacity:1}",
+    "[data-sonner-toast][data-expanded=false][data-front=false]{",
+    "--scale:var(--toasts-before) * 0.05 + 1;",
+    "--y:translateY(calc(var(--lift-amount) * var(--toasts-before))) ",
+    "scale(calc(-1 * var(--scale)));height:var(--front-toast-height)}",
+    "[data-sonner-toast][data-mounted=true][data-expanded=true]{",
+    "--y:translateY(calc(var(--lift) * var(--offset)));height:var(--initial-height)}",
+    "[data-sonner-toast][data-expanded=true]::after{content:'';position:absolute;",
+    "left:0;height:calc(var(--gap) + 1px);bottom:100%;width:100%}",
+    // Past the visible count, it hides; this comes after the mounted rule.
+    "[data-sonner-toast][data-visible=false]{opacity:0;pointer-events:none}",
+    // Dismissed, the front toast slides back out past its edge, one behind
+    // it leaves from its offset when open, or drops a little when collapsed;
+    // a taller hit area keeps the pointer from falling through meanwhile.
+    "[data-sonner-toast][data-removed=true][data-front=true][data-swipe-out=false]{",
+    "--y:translateY(calc(var(--lift) * -100%));opacity:0}",
+    "[data-sonner-toast][data-removed=true][data-front=false][data-swipe-out=false]",
+    "[data-expanded=true]{",
+    "--y:translateY(calc(var(--lift) * var(--offset) + var(--lift) * -100%));opacity:0}",
+    "[data-sonner-toast][data-removed=true][data-front=false][data-swipe-out=false]",
+    "[data-expanded=false]{--y:translateY(40%);opacity:0;",
+    "transition:transform 500ms,opacity 200ms}",
+    "[data-sonner-toast][data-swiping=false][data-removed=true]::before{content:'';",
+    "position:absolute;inset:0;transform:scaleY(2)}",
+    "[data-sonner-toast][data-removed=true][data-front=false]::before{",
+    "height:calc(var(--initial-height) + 20%)}",
+    // Swiping, it follows the pointer without easing, over a wide hit area;
+    // swiped, its text cannot be selected.
+    "[data-sonner-toast][data-swiping=true]{transform:var(--y) ",
+    "translateY(var(--swipe-amount-y,0px)) translateX(var(--swipe-amount-x,0px));",
+    "transition:none}",
+    "[data-sonner-toast][data-swiping=true]::before{content:'';position:absolute;",
+    "left:-100%;right:-100%;height:100%;z-index:-1}",
+    "[data-sonner-toast][data-y-position=top][data-swiping=true]::before{bottom:50%;",
+    "transform:scaleY(3) translateY(50%)}",
+    "[data-sonner-toast][data-y-position=bottom][data-swiping=true]::before{top:50%;",
+    "transform:scaleY(3) translateY(-50%)}",
+    "[data-sonner-toast][data-swiped=true]{-webkit-user-select:none;user-select:none}",
+    // Swiped out, it slides on off the page in the swipe's direction.
+    "[data-sonner-toast][data-swipe-out=true][data-y-position=bottom],",
+    "[data-sonner-toast][data-swipe-out=true][data-y-position=top]{",
+    "animation-duration:200ms;animation-timing-function:ease-out;",
+    "animation-fill-mode:forwards}",
+    "[data-sonner-toast][data-swipe-out=true][data-swipe-direction=left]{",
+    "animation-name:swipe-out-left}",
+    "[data-sonner-toast][data-swipe-out=true][data-swipe-direction=right]{",
+    "animation-name:swipe-out-right}",
+    "[data-sonner-toast][data-swipe-out=true][data-swipe-direction=up]{",
+    "animation-name:swipe-out-up}",
+    "[data-sonner-toast][data-swipe-out=true][data-swipe-direction=down]{",
+    "animation-name:swipe-out-down}",
+    "@keyframes swipe-out-left{",
+    "from{transform:var(--y) translateX(var(--swipe-amount-x));opacity:1}",
+    "to{transform:var(--y) translateX(calc(var(--swipe-amount-x) - 100%));opacity:0}}",
+    "@keyframes swipe-out-right{",
+    "from{transform:var(--y) translateX(var(--swipe-amount-x));opacity:1}",
+    "to{transform:var(--y) translateX(calc(var(--swipe-amount-x) + 100%));opacity:0}}",
+    "@keyframes swipe-out-up{",
+    "from{transform:var(--y) translateY(var(--swipe-amount-y));opacity:1}",
+    "to{transform:var(--y) translateY(calc(var(--swipe-amount-y) - 100%));opacity:0}}",
+    "@keyframes swipe-out-down{",
+    "from{transform:var(--y) translateY(var(--swipe-amount-y));opacity:1}",
+    "to{transform:var(--y) translateY(calc(var(--swipe-amount-y) + 100%));opacity:0}}",
+    // On a page at most 600 pixels wide, the stack spans the page between
+    // the narrow offsets; it comes after the corner rules it overrides.
+    "@media (max-width:600px){",
+    "[data-sonner-toaster]{position:fixed;right:var(--mobile-offset-right);",
+    "left:var(--mobile-offset-left);width:100%}",
+    "[data-sonner-toaster][dir=rtl]{left:calc(var(--mobile-offset-left) * -1)}",
+    "[data-sonner-toaster] [data-sonner-toast]{left:0;right:0;",
+    "width:calc(100% - var(--mobile-offset-left) * 2)}",
+    "[data-sonner-toaster][data-x-position=left]{left:var(--mobile-offset-left)}",
+    "[data-sonner-toaster][data-y-position=bottom]{bottom:var(--mobile-offset-bottom)}",
+    "[data-sonner-toaster][data-y-position=top]{top:var(--mobile-offset-top)}",
+    "[data-sonner-toaster][data-x-position=center]{left:var(--mobile-offset-left);",
+    "right:var(--mobile-offset-right);transform:none}}",
+    // A dark stack lightens descriptions and darkens the close button.
+    "[data-sonner-toaster][data-sonner-theme=dark]{--normal-bg:#000;",
+    "--normal-bg-hover:hsl(0,0%,12%);--normal-border:hsl(0,0%,20%);",
+    "--normal-border-hover:hsl(0,0%,25%);--normal-text:hsl(0,0%,99%)}",
+    "[data-sonner-toaster][data-sonner-theme=dark] [data-description]{",
+    "color:hsl(0,0%,91%)}",
+    "[data-sonner-toaster][data-sonner-theme=dark] [data-sonner-toast] [data-close-button]{",
+    "background:var(--normal-bg);border-color:var(--normal-border);",
+    "color:var(--normal-text)}",
+    "[data-sonner-toaster][data-sonner-theme=dark] [data-sonner-toast] ",
+    "[data-close-button]:hover{background:var(--normal-bg-hover);",
+    "border-color:var(--normal-border-hover)}",
+    // A promise's icon grows in once it settles, and its loader fades out.
+    "[data-sonner-toast][data-promise=true] [data-icon]>svg{opacity:0;",
+    "transform:scale(0.8);transform-origin:center;",
+    "animation:sonner-fade-in 300ms ease forwards}",
+    "@keyframes sonner-fade-in{0%{opacity:0;transform:scale(0.8)}",
+    "100%{opacity:1;transform:scale(1)}}",
+    ".sonner-loader{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);",
+    "transform-origin:center;transition:opacity 200ms,transform 200ms}",
+    ".sonner-loader[data-visible=false]{opacity:0;",
+    "transform:scale(0.8) translate(-50%,-50%)}",
+    // With reduced motion, toasts and their parts jump.
+    "@media (prefers-reduced-motion){[data-sonner-toast],[data-sonner-toast]>*{",
+    "transition:none!important;animation:none!important}}",
+);
