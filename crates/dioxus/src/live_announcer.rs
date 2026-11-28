@@ -12,6 +12,8 @@
 //! announce("December 2026", Politeness::Assertive, DEFAULT_TIMEOUT_MS);
 //! ```
 //!
+//! [`clear_announcer`] empties a log, as a new value replaces the last one.
+//!
 //! Ported from `react-aria` 3.53.1 (`LiveAnnouncer`), Apache License 2.0,
 //! Copyright 2019 Adobe.
 
@@ -56,7 +58,11 @@ const logs = { assertive: createLog("assertive"), polite: createLog("polite") };
 node.appendChild(logs.assertive);
 node.appendChild(logs.polite);
 document.body.prepend(node);
-const announce = ({ message, politeness, timeoutMs }) => {
+const announce = ({ clear, message, politeness, timeoutMs }) => {
+  if (clear) {
+    logs[politeness].innerHTML = "";
+    return;
+  }
   const entry = document.createElement("div");
   entry.textContent = message;
   logs[politeness].appendChild(entry);
@@ -90,6 +96,7 @@ pub enum Politeness {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Message<'a> {
+    clear: bool,
     message: &'a str,
     politeness: Politeness,
     timeout_ms: u64,
@@ -117,8 +124,25 @@ fn announcer() -> Eval {
 pub fn announce(message: &str, politeness: Politeness, timeout_ms: u64) {
     let page = announcer();
     let _ = page.send(Message {
+        clear: false,
         message,
         politeness,
         timeout_ms,
+    });
+}
+
+/// Takes every message out of the log of `politeness`, as React Aria's
+/// `clearAnnouncer`. It does nothing before the first message made the
+/// logs.
+pub fn clear_announcer(politeness: Politeness) {
+    let existing = ANNOUNCER.with_borrow(|announcer| *announcer);
+    let Some(page) = existing else {
+        return;
+    };
+    let _ = page.send(Message {
+        clear: true,
+        message: "",
+        politeness,
+        timeout_ms: 0,
     });
 }
