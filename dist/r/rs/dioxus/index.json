@@ -400,6 +400,33 @@
       ]
     },
     {
+      "name": "demonstration",
+      "type": "registry:lib",
+      "title": "Demonstration",
+      "description": "What a piece needs to show itself: a press that reads from across the page, typed text key by key, and a status that stays silent until a person takes over.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/lib/demonstration.rs",
+          "type": "registry:lib",
+          "target": "src/components/lib/demonstration.rs",
+          "sha256": "290b898b8b0fbfdb20cf12dd546f0846c3fec64fce83544f372546ca2673a63e"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
       "name": "speech-envelope",
       "type": "registry:lib",
       "title": "Speech envelope",
@@ -1628,6 +1655,34 @@
       ]
     },
     {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "Events on a line, past ones in the brand hue.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/timeline.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/timeline.rs",
+          "sha256": "acc1da6c263f64a717c5cc477671a9796c81ba6c2ac0ee2f9a56793f78e986a2"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "tree",
       "type": "registry:ui",
       "title": "Tree",
@@ -2295,6 +2350,36 @@
           "type": "registry:ui",
           "target": "src/components/ui/level_bars.rs",
           "sha256": "24c5f889f2a24306a6475fc03d9bc283672b937b78efe401819f7d0e731de343"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
+      "name": "settle",
+      "type": "registry:ui",
+      "title": "Settle",
+      "description": "The parts of a piece arrive in order the first time it is seen, each sharpening and rising into place.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/settle.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/settle.rs",
+          "sha256": "d8621877ed8280254dee83498a081023af76af24de0cc39ca171c96b11ceef54"
         }
       ],
       "categories": [

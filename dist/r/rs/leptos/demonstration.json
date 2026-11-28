@@ -1,0 +1,29 @@
+{
+  "name": "demonstration",
+  "type": "registry:lib",
+  "title": "Demonstration",
+  "description": "What a piece needs to show itself: a press that reads from across the page, typed text key by key, and a status that stays silent until a person takes over.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/lib/demonstration.rs",
+      "type": "registry:lib",
+      "target": "src/components/lib/demonstration.rs",
+      "sha256": "3f9d2d787c408a8f6bca60b3865d50dc4bca1364eae9bfe14aa1fdf7af661542",
+      "content": "//! What a piece's own demonstration shares: a press shown on one control\n//! at a time, the classes of a pressed control, the text a field holds\n//! after each key, and what a demonstration keeps from assistive\n//! technology. The helpers ship in `ndekoui-leptos`.\n//!\n//! ```ignore\n//! use crate::components::lib::demonstration::{pressed_solid_of, use_press};\n//!\n//! let (pressed, press) = use_press::<Control>();\n//! press.run(Control::Send);\n//! let is_send_pressed = pressed.get() == Some(Control::Send);\n//! let classes = cn(&[base, pressed_solid_of(is_send_pressed)]);\n//! ```\n\n#![allow(dead_code, reason = \"a project uses only some of the helpers\")]\n\nuse leptos::prelude::*;\nuse ndekoui_leptos::demonstration::PRESS_MS;\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_leptos::demonstration::{\n    PRESS_LEAD_MS, PRESSED_QUIET, PRESSED_SOLID, hidden_if, hold, key_delay_of, prefixes_of,\n    pressed_quiet_of, pressed_solid_of, spoken_unless,\n};\n\nuse crate::components::hooks::use_timeouts::use_timeouts;\n\n/// Shows a press on one control at a time and lets go of it on its own:\n/// `pressed` names the control held down, and `press` holds one down for\n/// 200ms. A later press of another control takes over, and the earlier\n/// release then leaves it alone.\npub fn use_press<Key>() -> (Signal<Option<Key>>, Callback<Key>)\nwhere\n    Key: Clone + PartialEq + Send + Sync + 'static,\n{\n    let pressed = RwSignal::new(None::<Key>);\n    let timeouts = use_timeouts();\n    let press = Callback::new(move |key: Key| {\n        let held = key.clone();\n        pressed.set(Some(key));\n        let release = move || {\n            pressed.update(|current| let_go_of(current, &held));\n        };\n        timeouts.schedule(release, PRESS_MS);\n    });\n    (pressed.into(), press)\n}\n\n/// Lets go of `key` when it is still the control held down.\nfn let_go_of<Key: PartialEq>(current: &mut Option<Key>, key: &Key) {\n    let is_held = current.as_ref() == Some(key);\n    if is_held {\n        *current = None;\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "foundations"
+  ]
+}

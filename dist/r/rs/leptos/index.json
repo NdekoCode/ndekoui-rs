@@ -400,6 +400,33 @@
       ]
     },
     {
+      "name": "demonstration",
+      "type": "registry:lib",
+      "title": "Demonstration",
+      "description": "What a piece needs to show itself: a press that reads from across the page, typed text key by key, and a status that stays silent until a person takes over.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/lib/demonstration.rs",
+          "type": "registry:lib",
+          "target": "src/components/lib/demonstration.rs",
+          "sha256": "3f9d2d787c408a8f6bca60b3865d50dc4bca1364eae9bfe14aa1fdf7af661542"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
       "name": "speech-envelope",
       "type": "registry:lib",
       "title": "Speech envelope",
@@ -1628,6 +1655,34 @@
       ]
     },
     {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "Events on a line, past ones in the brand hue.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/timeline.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/timeline.rs",
+          "sha256": "9791817ca9155282b0491c0f05b019a8d601748e6dc51d77f860f3370892fe84"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "tree",
       "type": "registry:ui",
       "title": "Tree",
@@ -2295,6 +2350,36 @@
           "type": "registry:ui",
           "target": "src/components/ui/level_bars.rs",
           "sha256": "ce8d733ce8de4f9bba32e2b5143e6c4898d9f2d60a58d8a8bb5af7e5c5f2d785"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
+      "name": "settle",
+      "type": "registry:ui",
+      "title": "Settle",
+      "description": "The parts of a piece arrive in order the first time it is seen, each sharpening and rising into place.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/settle.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/settle.rs",
+          "sha256": "34e60ecdf21900aeb693547b6c05b25ac43d857722d8589de35cbca404016a1c"
         }
       ],
       "categories": [
