@@ -651,7 +651,10 @@ impl ListNavigation {
     }
 
     /// Highlights the first or last item once the list holds items: the
-    /// items reach the part after the popup, so it waits for them.
+    /// items reach the part after the popup, so it waits for them. A list
+    /// whose selected item arrived with them highlights that item instead,
+    /// as the list shows it, the way Base UI skips the opening highlight
+    /// when an item is selected.
     fn await_items(self) {
         let is_empty = self.options.read().items.is_empty();
         let mut awaits = self.awaits_items;
@@ -660,6 +663,10 @@ impl ListNavigation {
             return;
         }
         awaits.set(false);
+        let has_selection = self.options.read().selected.is_some();
+        if has_selection {
+            return;
+        }
         let flags = self.opening_flags();
         let settings = self.settings();
         let mut navigator = self.navigator;
