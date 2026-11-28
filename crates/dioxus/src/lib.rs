@@ -62,6 +62,6 @@ pub use ndekoui_core::mesh;
 pub use ndekoui_core::number_format;
 pub use ndekoui_core::pagination;
 pub use ndekoui_core::seeded;
-pub use ndekoui_core::speech_envelope;
 pub use ndekoui_core::slider_input;
+pub use ndekoui_core::speech_envelope;
 pub use ndekoui_core::text_stream;
