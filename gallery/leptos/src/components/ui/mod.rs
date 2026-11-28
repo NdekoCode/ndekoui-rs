@@ -51,6 +51,8 @@ pub mod checkbox;
 pub mod chip;
 #[path = "../../../../../registry/leptos/ui/collapsible.rs"]
 pub mod collapsible;
+#[path = "../../../../../registry/leptos/ui/command.rs"]
+pub mod command;
 #[path = "../../../../../registry/leptos/ui/company_mark.rs"]
 pub mod company_mark;
 #[path = "../../../../../registry/leptos/ui/copy_button.rs"]

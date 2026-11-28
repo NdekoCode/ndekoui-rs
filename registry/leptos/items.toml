@@ -1080,6 +1080,9 @@ crates = ["ndekoui-leptos"]
 [sheet]
 crates = ["ndekoui-leptos"]
 
+[command]
+crates = ["ndekoui-leptos"]
+
 [inline-sheet]
 crates = ["ndekoui-leptos"]
 

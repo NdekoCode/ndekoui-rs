@@ -1079,6 +1079,9 @@ crates = ["ndekoui-dioxus"]
 [sheet]
 crates = ["ndekoui-dioxus"]
 
+[command]
+crates = ["ndekoui-dioxus"]
+
 [inline-sheet]
 crates = ["ndekoui-dioxus"]
 
