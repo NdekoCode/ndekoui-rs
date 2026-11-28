@@ -71,6 +71,7 @@ pub use ndekoui_core::hatch;
 pub use ndekoui_core::highlight;
 pub use ndekoui_core::json;
 pub use ndekoui_core::markdown;
+pub use ndekoui_core::media_clock;
 pub use ndekoui_core::mesh;
 pub use ndekoui_core::number_format;
 pub use ndekoui_core::pagination;

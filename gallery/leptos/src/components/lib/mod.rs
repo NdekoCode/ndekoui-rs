@@ -9,6 +9,8 @@ pub mod brand_logos;
 pub mod demonstration;
 #[path = "../../../../../registry/leptos/lib/hatch.rs"]
 pub mod hatch;
+#[path = "../../../../../registry/leptos/lib/media_clock.rs"]
+pub mod media_clock;
 #[path = "../../../../../registry/leptos/lib/mesh.rs"]
 pub mod mesh;
 #[path = "../../../../../registry/leptos/lib/motion_presets.rs"]

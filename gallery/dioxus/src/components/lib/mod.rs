@@ -9,6 +9,8 @@ pub mod brand_logos;
 pub mod demonstration;
 #[path = "../../../../../registry/dioxus/lib/hatch.rs"]
 pub mod hatch;
+#[path = "../../../../../registry/dioxus/lib/media_clock.rs"]
+pub mod media_clock;
 #[path = "../../../../../registry/dioxus/lib/mesh.rs"]
 pub mod mesh;
 #[path = "../../../../../registry/dioxus/lib/motion_presets.rs"]

@@ -1248,3 +1248,6 @@ crates = ["ndekoui-leptos"]
 
 [hatch]
 crates = ["ndekoui-leptos"]
+
+[media-clock]
+crates = ["ndekoui-leptos"]
