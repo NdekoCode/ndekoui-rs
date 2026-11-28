@@ -46,5 +46,7 @@ pub mod select_23;
 pub mod select_24;
 #[path = "../../../../../registry/leptos/components/select/select_27.rs"]
 pub mod select_27;
+#[path = "../../../../../registry/leptos/components/select/select_28.rs"]
+pub mod select_28;
 #[path = "../../../../../registry/leptos/components/select/select_48.rs"]
 pub mod select_48;

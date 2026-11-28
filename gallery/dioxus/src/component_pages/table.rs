@@ -232,6 +232,7 @@ use crate::components::select::select_21::Select21;
 use crate::components::select::select_23::Select23;
 use crate::components::select::select_24::Select24;
 use crate::components::select::select_27::Select27;
+use crate::components::select::select_28::Select28;
 use crate::components::select::select_48::Select48;
 use crate::components::slider::slider_01::Slider01;
 use crate::components::slider::slider_02::Slider02;
@@ -2125,6 +2126,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Select with disabled options",
         width: PreviewWidth::Compact,
         demo: select_27,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-28",
+        title: "Select with floating label",
+        width: PreviewWidth::Compact,
+        demo: select_28,
     },
     ComponentPage {
         category: "select",
@@ -4179,6 +4188,12 @@ fn select_24() -> Element {
 fn select_27() -> Element {
     rsx! {
         Select27 {}
+    }
+}
+
+fn select_28() -> Element {
+    rsx! {
+        Select28 {}
     }
 }
 
