@@ -7,6 +7,8 @@ pub mod use_agent_run;
 pub mod use_autoplay;
 #[path = "../../../../../registry/leptos/hooks/use_character_limit.rs"]
 pub mod use_character_limit;
+#[path = "../../../../../registry/leptos/hooks/use_demo_run.rs"]
+pub mod use_demo_run;
 #[path = "../../../../../registry/leptos/hooks/use_is_narrow.rs"]
 pub mod use_is_narrow;
 #[path = "../../../../../registry/leptos/hooks/use_kept_height.rs"]
