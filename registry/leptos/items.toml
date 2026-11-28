@@ -1221,3 +1221,6 @@ crates = []
 
 [slider-11]
 crates = []
+
+[slider-22]
+crates = ["ndekoui-leptos"]
