@@ -1030,3 +1030,6 @@ crates = ["ndekoui-dioxus"]
 
 [radio-group]
 crates = ["ndekoui-dioxus"]
+
+[slider]
+crates = ["ndekoui-dioxus"]
