@@ -5,6 +5,7 @@
 pub mod accordion;
 pub mod agent_run;
 pub mod autoplay;
+pub mod aria_interactions;
 pub mod avatar;
 pub mod button;
 mod checkable;
