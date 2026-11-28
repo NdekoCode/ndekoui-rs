@@ -491,11 +491,15 @@ pub fn FocusGuard(
     /// Base UI's `data-type="outside"` guards do.
     #[prop(optional)]
     outside: bool,
+    /// Whether the guard stands beside a popup's trigger, as the guards of
+    /// Base UI's `useTriggerFocusGuards`, which carry no `data-type`.
+    #[prop(optional)]
+    untyped: bool,
     /// Holds the guard's element.
     #[prop(optional)]
     node_ref: NodeRef<Span>,
 ) -> impl IntoView {
-    let data_type = guard_type(outside);
+    let data_type = guard_type(outside, untyped);
     let role = RwSignal::new(None::<&'static str>);
     // Effects run after mount, and never on the server.
     Effect::new(move |_| {
@@ -523,11 +527,14 @@ pub fn FocusGuard(
     }
 }
 
-fn guard_type(outside: bool) -> &'static str {
-    if outside {
-        return OUTSIDE;
+fn guard_type(outside: bool, untyped: bool) -> Option<&'static str> {
+    if untyped {
+        return None;
     }
-    INSIDE
+    if outside {
+        return Some(OUTSIDE);
+    }
+    Some(INSIDE)
 }
 
 /// Whether the page runs in WebKit on macOS, iOS or iPadOS, where VoiceOver
