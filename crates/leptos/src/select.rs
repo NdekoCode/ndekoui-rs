@@ -609,6 +609,14 @@ fn HiddenInput(select: Select, name: MaybeProp<String>) -> impl IntoView {
         let value = select.value.get();
         value.unwrap_or_default()
     };
+    let aria_invalid = move || {
+        let field = select.field?;
+        let is_disabled = select.disabled.get();
+        let state = field.state();
+        let is_invalid = state.valid == Some(false);
+        let shows_invalid = is_invalid && !is_disabled;
+        shows_invalid.then_some(TRUE)
+    };
     let focus = move |_| {
         let trigger = select.trigger.get_untracked();
         let Some(trigger) = trigger else {
@@ -653,6 +661,7 @@ fn HiddenInput(select: Select, name: MaybeProp<String>) -> impl IntoView {
             style=style
             tabindex=-1
             aria-hidden=TRUE
+            aria-invalid=aria_invalid
             on:focus=focus
             on:change=change
         />
