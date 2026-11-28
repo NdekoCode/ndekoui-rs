@@ -228,6 +228,7 @@ use crate::components::slider::slider_02::Slider02;
 use crate::components::slider::slider_03::Slider03;
 use crate::components::slider::slider_04::Slider04;
 use crate::components::slider::slider_05::Slider05;
+use crate::components::slider::slider_09::Slider09;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
 use crate::components::stepper::stepper_03::Stepper03;
@@ -2080,6 +2081,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Slider with narrow thumb",
         width: PreviewWidth::Compact,
         demo: slider_05,
+    },
+    ComponentPage {
+        category: "slider",
+        category_name: "Slider",
+        name: "slider-09",
+        title: "Slider with end labels",
+        width: PreviewWidth::Compact,
+        demo: slider_09,
     },
     ComponentPage {
         category: "stepper",
@@ -4038,6 +4047,12 @@ fn slider_04() -> Element {
 fn slider_05() -> Element {
     rsx! {
         Slider05 {}
+    }
+}
+
+fn slider_09() -> Element {
+    rsx! {
+        Slider09 {}
     }
 }
 

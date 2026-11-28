@@ -228,6 +228,7 @@ use crate::components::slider::slider_02::Slider02;
 use crate::components::slider::slider_03::Slider03;
 use crate::components::slider::slider_04::Slider04;
 use crate::components::slider::slider_05::Slider05;
+use crate::components::slider::slider_09::Slider09;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
 use crate::components::stepper::stepper_03::Stepper03;
@@ -2082,6 +2083,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: slider_05,
     },
     ComponentPage {
+        category: "slider",
+        category_name: "Slider",
+        name: "slider-09",
+        title: "Slider with end labels",
+        width: PreviewWidth::Compact,
+        demo: slider_09,
+    },
+    ComponentPage {
         category: "stepper",
         category_name: "Stepper",
         name: "stepper-01",
@@ -3597,6 +3606,10 @@ fn slider_04() -> AnyView {
 
 fn slider_05() -> AnyView {
     view! { <Slider05 /> }.into_any()
+}
+
+fn slider_09() -> AnyView {
+    view! { <Slider09 /> }.into_any()
 }
 
 fn stepper_01() -> AnyView {
