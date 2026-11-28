@@ -79,6 +79,9 @@ static PLACES: [Place; 7] = [
 /// folder's module: `index.tsx` is `mod.rs`.
 const INDEX_STEM: &str = "index";
 const FOLDER_MODULE: &str = "mod";
+/// The folder of a category's shared parts in ndekoui, and its module.
+const PARTS_FOLDER: &str = "_parts";
+const PARTS_MODULE: &str = "parts";
 const GAP: &str = "gap";
 const STATES: [&str; 3] = ["todo", "done", GAP];
 
@@ -113,7 +116,9 @@ enum Nesting {
     /// Each file at the place's root: `alert-dialog.tsx`.
     Flat,
     /// Each file in a folder of its category, which it keeps here and in a
-    /// project: `button/button-01.tsx`.
+    /// project: `button/button-01.tsx`. The parts that some of them share
+    /// sit in the category's `_parts` folder, which is its `parts` module:
+    /// `notification/_parts/collapse.ts`.
     Category,
     /// Each item in a folder of its own, inside its category's folder:
     /// `features/features-02/index.tsx`. Here the file keeps both folders;
@@ -439,7 +444,10 @@ fn files(
 /// `src/components/core/word_roll.rs`,
 /// `registry/ndeko/components/button/button-01.tsx` is
 /// `registry/<flavour>/components/button/button_01.rs`, installed at
-/// `src/components/button/button_01.rs`, and
+/// `src/components/button/button_01.rs`,
+/// `registry/ndeko/components/notification/_parts/collapse.ts` is
+/// `registry/<flavour>/components/notification/parts/collapse.rs`, installed
+/// at `src/components/notification/parts/collapse.rs`, and
 /// `registry/ndeko/blocks/features/features-02/index.tsx` is
 /// `registry/<flavour>/blocks/features/features_02/mod.rs`, installed at
 /// `src/components/blocks/features_02/mod.rs`, beside its `data.rs`.
@@ -522,7 +530,8 @@ fn placed_kinds() -> String {
 }
 
 /// The module paths of a file under its place: `alert_dialog` for
-/// `alert-dialog.tsx`, `button/button_01` for `button/button-01.tsx` in a
+/// `alert-dialog.tsx`, `button/button_01` for `button/button-01.tsx` and
+/// `notification/parts/collapse` for `notification/_parts/collapse.ts` in a
 /// place kept by category, and `features/features_02/mod` here but
 /// `features_02/mod` in a project for `features/features-02/index.tsx` in
 /// a place kept by item folder.
@@ -536,9 +545,17 @@ fn module_paths(place: &Place, file_name: &str) -> Option<ModulePaths> {
         Nesting::Category => {
             let (category, file_name) = file_name.split_once('/')?;
             let category_module = module_name(category)?;
-            let stem = script_stem(file_name)?;
-            let file_module = module_name(stem)?;
-            let module = format!("{category_module}/{file_module}");
+            let part_name = file_name.strip_prefix(PARTS_FOLDER);
+            let part_name = part_name.and_then(|rest| rest.strip_prefix('/'));
+            let Some(part_name) = part_name else {
+                let stem = script_stem(file_name)?;
+                let file_module = module_name(stem)?;
+                let module = format!("{category_module}/{file_module}");
+                return Some(same_paths(module));
+            };
+            let stem = script_stem(part_name)?;
+            let part_module = module_name(stem)?;
+            let module = format!("{category_module}/{PARTS_MODULE}/{part_module}");
             Some(same_paths(module))
         }
         Nesting::ItemFolder => {

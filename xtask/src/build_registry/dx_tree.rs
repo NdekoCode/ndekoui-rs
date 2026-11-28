@@ -10,7 +10,10 @@
 //! code file of an item becomes the folder's `mod.rs`, with the paths of the
 //! other items as dx installs them. An item kept in a folder of its own, such
 //! as a block, keeps its files there under the same names: its `mod.rs`,
-//! which declares the others, and `data.rs` beside it. A theme item's folder
+//! which declares the others, and `data.rs` beside it. A component that
+//! shares parts with others of its category, which a project keeps in the
+//! category's `parts` module, keeps its own copy of them in its folder's
+//! `parts` module, which its `mod.rs` declares. A theme item's folder
 //! holds its stylesheet, and a `mod.rs` that says how `tailwind.css` imports
 //! it. An item without files, such as `utils`, is no component there: the
 //! items that need it list its crates.
@@ -25,7 +28,7 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 
-use super::{CrateNeed, Entry, Item, Outputs, pretty_json};
+use super::{CrateNeed, Entry, Item, ItemFile, Outputs, pretty_json};
 use crate::sync_theme::{self, BASE_THEME, THEME_TYPE};
 
 /// Where the tree lives, from the workspace root.
@@ -34,6 +37,11 @@ const MANIFEST: &str = "component.json";
 const MODULE_FILE: &str = "mod.rs";
 /// Where dx puts the components of a project, unless told otherwise.
 const COMPONENTS_FOLDER: &str = "src/components";
+/// The module of a category's shared parts, beside its components in a
+/// project, and how a component reaches it there and in its dx folder.
+const PARTS_MODULE: &str = "parts";
+const CATEGORY_PARTS_PATH: &str = "super::parts::";
+const OWN_PARTS_PATH: &str = "self::parts::";
 /// How an item reaches another where `cargo ndekoui add` installs it, by
 /// the kind of its file, and where dx does, whatever the kind.
 const REGISTRY_ITEM_PATHS: [&str; 3] = [
@@ -298,6 +306,10 @@ fn folder_files(
 ) -> Result<Vec<(String, String)>, String> {
     let name = &item.info.name;
     let has_several = item.files.len() > 1;
+    let has_parts = item.files.iter().any(is_part_file);
+    if has_parts {
+        return component_with_parts_files(item, core_paths);
+    }
     if has_several {
         return folder_item_files(item, module, core_paths);
     }
@@ -354,6 +366,77 @@ fn folder_item_files(
             "{name} has several files and no {MODULE_FILE} to declare them"
         ));
     }
+    Ok(files)
+}
+
+/// The file name of a category's shared part, from where a project keeps
+/// it: `collapse.rs` for `src/components/notification/parts/collapse.rs`.
+fn part_file_name(target: &str) -> Option<&str> {
+    let in_components = target.strip_prefix(COMPONENTS_FOLDER)?;
+    let in_components = in_components.strip_prefix('/')?;
+    let (_, in_category) = in_components.split_once('/')?;
+    let (folder, file_name) = in_category.split_once('/')?;
+    let is_parts_folder = folder == PARTS_MODULE;
+    let is_file = !file_name.contains('/');
+    let is_part = is_parts_folder && is_file;
+    is_part.then_some(file_name)
+}
+
+/// Whether the file is one of a category's shared parts.
+fn is_part_file(file: &ItemFile) -> bool {
+    let part = part_file_name(&file.target);
+    part.is_some()
+}
+
+/// The files of a component that shares parts with others of its
+/// category, by their names in its dx folder: its own file as `mod.rs`,
+/// which declares and reaches its `parts` module, each part in `parts/`,
+/// and the `parts/mod.rs` that declares them.
+fn component_with_parts_files(
+    item: &Item,
+    core_paths: &[PathRewrite],
+) -> Result<Vec<(String, String)>, String> {
+    let name = &item.info.name;
+    let mut files = Vec::new();
+    let mut part_modules = Vec::new();
+    let mut own_files = 0;
+    for file in &item.files {
+        let code = dx_paths(&file.content, core_paths, name)?;
+        let part = part_file_name(&file.target);
+        let Some(part_file) = part else {
+            own_files += 1;
+            let own_code = code.replace(CATEGORY_PARTS_PATH, OWN_PARTS_PATH);
+            let module_code = format!(
+                "{own_code}\n/// The parts this component shares with others of its category.\npub mod {PARTS_MODULE};\n"
+            );
+            files.push((MODULE_FILE.to_string(), module_code));
+            continue;
+        };
+        let stem = part_file.strip_suffix(".rs");
+        let Some(stem) = stem else {
+            return Err(format!(
+                "{name} has the part {} which is no Rust file",
+                file.target
+            ));
+        };
+        part_modules.push(stem.to_string());
+        let path = format!("{PARTS_MODULE}/{part_file}");
+        files.push((path, code));
+    }
+    let has_one_own_file = own_files == 1;
+    if !has_one_own_file {
+        return Err(format!(
+            "{name} has parts and {own_files} files of its own, where the dx tree needs one"
+        ));
+    }
+    part_modules.sort();
+    let mut parts_module = String::new();
+    for part_module in &part_modules {
+        let line = format!("pub mod {part_module};\n");
+        parts_module.push_str(&line);
+    }
+    let parts_path = format!("{PARTS_MODULE}/{MODULE_FILE}");
+    files.push((parts_path, parts_module));
     Ok(files)
 }
 

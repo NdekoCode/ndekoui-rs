@@ -158,6 +158,7 @@ use crate::components::checkbox::checkbox_17::Checkbox17;
 use crate::components::dialog::dialog_01::Dialog01;
 use crate::components::dialog::dialog_02::Dialog02;
 use crate::components::dialog::dialog_08::Dialog08;
+use crate::components::dialog::dialog_18::Dialog18;
 use crate::components::dropdown::dropdown_01::Dropdown01;
 use crate::components::dropdown::dropdown_02::Dropdown02;
 use crate::components::dropdown::dropdown_03::Dropdown03;
@@ -202,6 +203,7 @@ use crate::components::radio::radio_11::Radio11;
 use crate::components::radio::radio_12::Radio12;
 use crate::components::radio::radio_13::Radio13;
 use crate::components::radio::radio_14::Radio14;
+use crate::components::radio::radio_15::Radio15;
 use crate::components::radio::radio_18::Radio18;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
@@ -1511,6 +1513,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: dialog_08,
     },
     ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
+        name: "dialog-18",
+        title: "Plan dialog",
+        width: PreviewWidth::Compact,
+        demo: dialog_18,
+    },
+    ComponentPage {
         category: "dropdown",
         category_name: "Dropdown menu",
         name: "dropdown-01",
@@ -1861,6 +1871,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Radio chips",
         width: PreviewWidth::Compact,
         demo: radio_14,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-15",
+        title: "Plan list",
+        width: PreviewWidth::Compact,
+        demo: radio_15,
     },
     ComponentPage {
         category: "radio",
@@ -3522,6 +3540,12 @@ fn dialog_08() -> Element {
     }
 }
 
+fn dialog_18() -> Element {
+    rsx! {
+        Dialog18 {}
+    }
+}
+
 fn dropdown_01() -> Element {
     rsx! {
         Dropdown01 {}
@@ -3783,6 +3807,12 @@ fn radio_13() -> Element {
 fn radio_14() -> Element {
     rsx! {
         Radio14 {}
+    }
+}
+
+fn radio_15() -> Element {
+    rsx! {
+        Radio15 {}
     }
 }
 

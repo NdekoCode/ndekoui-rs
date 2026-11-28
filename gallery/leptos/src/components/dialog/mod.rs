@@ -8,3 +8,5 @@ pub mod dialog_01;
 pub mod dialog_02;
 #[path = "../../../../../registry/leptos/components/dialog/dialog_08.rs"]
 pub mod dialog_08;
+#[path = "../../../../../registry/leptos/components/dialog/dialog_18.rs"]
+pub mod dialog_18;
