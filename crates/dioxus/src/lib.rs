@@ -32,6 +32,7 @@ pub mod internal_backdrop;
 pub mod kept_height;
 mod labelable;
 pub mod list_navigation;
+pub mod live_announcer;
 pub mod menu;
 pub mod motion;
 pub mod navigation_menu;
