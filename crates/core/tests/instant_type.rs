@@ -1,7 +1,9 @@
 //! When a popup skips its animation, as Base UI 1.9.0 sets `instantType`.
 
-use ndekoui_core::instant_type::InstantType::{Delay, Dismiss, Focus};
-use ndekoui_core::instant_type::{GroupInstant, GroupMoment, after_open_change};
+use ndekoui_core::instant_type::InstantType::{Click, Delay, Dismiss, Focus};
+use ndekoui_core::instant_type::{
+    GroupInstant, GroupMoment, after_open_change, popover_after_open_change,
+};
 use ndekoui_core::popup::OpenChangeReason;
 
 #[test]
@@ -106,4 +108,32 @@ fn a_hover_close_in_the_phase_animates() {
         ..moment(None)
     };
     assert_eq!(layer.follow(ending_in_phase), None);
+}
+
+#[test]
+fn a_popover_open_change_maps_its_reason() {
+    let cases = [
+        (true, OpenChangeReason::TriggerPress, true, Some(Click)),
+        (false, OpenChangeReason::TriggerPress, true, Some(Click)),
+        (true, OpenChangeReason::TriggerPress, false, None),
+        (false, OpenChangeReason::TriggerPress, false, None),
+        (false, OpenChangeReason::EscapeKey, false, Some(Dismiss)),
+        (false, OpenChangeReason::FocusOut, false, Some(Focus)),
+        (false, OpenChangeReason::OutsidePress, false, None),
+        (false, OpenChangeReason::ClosePress, true, None),
+        (true, OpenChangeReason::TriggerHover, false, None),
+    ];
+    for (next_open, reason, is_keyboard_click, expected) in cases {
+        let instant = popover_after_open_change(next_open, reason, is_keyboard_click);
+        assert_eq!(instant, expected, "{reason:?} open {next_open}");
+    }
+}
+
+#[test]
+fn the_new_instant_types_name_their_attribute() {
+    assert_eq!(Click.as_str(), "click");
+    assert_eq!(
+        ndekoui_core::instant_type::InstantType::TriggerChange.as_str(),
+        "trigger-change"
+    );
 }

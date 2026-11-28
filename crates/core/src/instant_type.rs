@@ -20,6 +20,10 @@ pub enum InstantType {
     Dismiss,
     /// The popup follows the pointer.
     TrackingCursor,
+    /// A key press on the trigger opened or closed the popup.
+    Click,
+    /// The popup rests after a move from one trigger to another.
+    TriggerChange,
 }
 
 impl InstantType {
@@ -30,6 +34,8 @@ impl InstantType {
             Self::Focus => "focus",
             Self::Dismiss => "dismiss",
             Self::TrackingCursor => "tracking-cursor",
+            Self::Click => "click",
+            Self::TriggerChange => "trigger-change",
         }
     }
 }
@@ -110,4 +116,30 @@ impl GroupInstant {
         };
         kept
     }
+}
+
+/// The instant type once a popover opens (`next_open`) or closes for
+/// `reason`, as Base UI's `PopoverStore.setOpen` sets it: a press on the
+/// trigger from the keyboard (`is_keyboard_click`) and Escape act at once,
+/// so does a close when the focus leaves, and anything else animates.
+pub fn popover_after_open_change(
+    next_open: bool,
+    reason: OpenChangeReason,
+    is_keyboard_click: bool,
+) -> Option<InstantType> {
+    let is_press = reason == OpenChangeReason::TriggerPress;
+    let is_key_press = is_press && is_keyboard_click;
+    if is_key_press {
+        return Some(InstantType::Click);
+    }
+    let is_escape = reason == OpenChangeReason::EscapeKey;
+    let is_escape_close = !next_open && is_escape;
+    if is_escape_close {
+        return Some(InstantType::Dismiss);
+    }
+    let is_focus_out = reason == OpenChangeReason::FocusOut;
+    if is_focus_out {
+        return Some(InstantType::Focus);
+    }
+    None
 }
