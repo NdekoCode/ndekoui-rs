@@ -11,6 +11,7 @@ use serde::Deserialize;
 
 use super::{EventFacts, MenuContext, OpenRequest, interaction_of, use_menu};
 use crate::button::{bool_text, handle_key, presence};
+use crate::focus_trap::FocusGuard;
 use crate::id::use_id;
 use crate::list_navigation::is_virtual_pointer;
 use crate::time::wait_ms;
@@ -236,7 +237,11 @@ pub fn MenuTrigger(
     let mouse_move = move |_event: MouseEvent| trigger.mouse_move();
     let focus_in = move |_event: FocusEvent| context.typeahead.focus_in();
     let focus_out = move |_event: FocusEvent| trigger.focus_out();
+    let guards = context.guards;
     rsx! {
+        if is_open {
+            FocusGuard { id: guards.before_id() }
+        }
         button {
             r#type: base.button_type,
             disabled: base.disabled,
@@ -263,6 +268,9 @@ pub fn MenuTrigger(
             onfocusout: focus_out,
             ..attributes,
             {children}
+        }
+        if is_open {
+            FocusGuard { id: guards.after_id() }
         }
     }
 }
