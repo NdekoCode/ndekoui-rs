@@ -1200,3 +1200,6 @@ crates = ["ndekoui-leptos"]
 
 [otp-field]
 crates = ["ndekoui-leptos"]
+
+[slider-01]
+crates = []

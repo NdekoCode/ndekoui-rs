@@ -223,6 +223,7 @@ use crate::components::select::select_11::Select11;
 use crate::components::select::select_13::Select13;
 use crate::components::select::select_14::Select14;
 use crate::components::select::select_48::Select48;
+use crate::components::slider::slider_01::Slider01;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
 use crate::components::stepper::stepper_03::Stepper03;
@@ -2037,6 +2038,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: select_48,
     },
     ComponentPage {
+        category: "slider",
+        category_name: "Slider",
+        name: "slider-01",
+        title: "Basic slider",
+        width: PreviewWidth::Compact,
+        demo: slider_01,
+    },
+    ComponentPage {
         category: "stepper",
         category_name: "Stepper",
         name: "stepper-01",
@@ -3532,6 +3541,10 @@ fn select_14() -> AnyView {
 
 fn select_48() -> AnyView {
     view! { <Select48 /> }.into_any()
+}
+
+fn slider_01() -> AnyView {
+    view! { <Slider01 /> }.into_any()
 }
 
 fn stepper_01() -> AnyView {

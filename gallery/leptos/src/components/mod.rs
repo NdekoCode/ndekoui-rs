@@ -20,6 +20,7 @@ pub mod navbar;
 pub mod pagination;
 pub mod radio;
 pub mod select;
+pub mod slider;
 pub mod stepper;
 pub mod switch;
 pub mod table;
