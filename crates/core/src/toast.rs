@@ -11,6 +11,8 @@
 use std::collections::HashSet;
 use std::fmt;
 
+use crate::js::js_number;
+
 /// How many toasts of a stack show at once: `VISIBLE_TOASTS_AMOUNT`.
 pub const VISIBLE_TOASTS: usize = 3;
 
@@ -431,4 +433,231 @@ fn is_usable_id(id: &ToastId) -> bool {
         ToastId::Number(_) => true,
         ToastId::Text(text) => !text.is_empty(),
     }
+}
+
+/// A toast's measured height, newest first in a stack's list.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ToastHeight {
+    pub id: ToastId,
+    pub height: f64,
+    /// The toast's own position, if it has one.
+    pub position: Option<ToastPosition>,
+}
+
+/// A toast that has just mounted adds its height ahead of the others.
+pub fn add_height(heights: &mut Vec<ToastHeight>, entry: ToastHeight) {
+    heights.insert(0, entry);
+}
+
+/// Updates a toast's height, or adds it ahead of the others when missing.
+pub fn set_height(heights: &mut Vec<ToastHeight>, entry: ToastHeight) {
+    let existing = heights.iter_mut().find(|height| height.id == entry.id);
+    let Some(existing) = existing else {
+        add_height(heights, entry);
+        return;
+    };
+    existing.height = entry.height;
+}
+
+/// A toast leaving takes its height out of the list.
+pub fn remove_height(heights: &mut Vec<ToastHeight>, id: &ToastId) {
+    heights.retain(|height| &height.id != id);
+}
+
+/// Where a toast's height sits in the list, or -1 before it is measured,
+/// as `heights.findIndex(...) || 0` reads.
+pub fn height_index(heights: &[ToastHeight], id: &ToastId) -> isize {
+    let found = heights.iter().position(|height| &height.id == id);
+    let Some(found) = found else {
+        return -1;
+    };
+    found as isize
+}
+
+/// How far a toast sits from its stack's edge once the stack opens: the
+/// heights of the newer toasts and a gap after each.
+pub fn toast_offset(heights: &[ToastHeight], height_index: isize, gap: f64) -> f64 {
+    let mut before = 0.0;
+    for (index, height) in heights.iter().enumerate() {
+        let is_before = (index as isize) < height_index;
+        if is_before {
+            before += height.height;
+        }
+    }
+    let gaps = height_index as f64 * gap;
+    gaps + before
+}
+
+/// The height of the newest toast, which the closed stack gives the others.
+pub fn front_toast_height(heights: &[ToastHeight]) -> f64 {
+    let Some(front) = heights.first() else {
+        return 0.0;
+    };
+    let is_set = front.height != 0.0 && !front.height.is_nan();
+    if !is_set {
+        return 0.0;
+    }
+    front.height
+}
+
+/// What a stack's room from the page's edges is: one value for every edge,
+/// or a value per edge, the others at the default.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub enum ViewportOffset {
+    #[default]
+    Default,
+    All(String),
+    Edges {
+        top: Option<String>,
+        right: Option<String>,
+        bottom: Option<String>,
+        left: Option<String>,
+    },
+}
+
+const EDGES: [&str; 4] = ["top", "right", "bottom", "left"];
+
+/// The `--offset-*` and `--mobile-offset-*` properties of a stack, as
+/// `assignOffset` writes them.
+pub fn offset_properties(
+    offset: &ViewportOffset,
+    mobile_offset: &ViewportOffset,
+) -> Vec<(String, String)> {
+    let mut properties = Vec::new();
+    push_offsets(&mut properties, "--offset", offset, VIEWPORT_OFFSET);
+    let mobile_prefix = "--mobile-offset";
+    push_offsets(
+        &mut properties,
+        mobile_prefix,
+        mobile_offset,
+        MOBILE_VIEWPORT_OFFSET,
+    );
+    properties
+}
+
+fn push_offsets(
+    properties: &mut Vec<(String, String)>,
+    prefix: &str,
+    offset: &ViewportOffset,
+    default_value: &str,
+) {
+    for (index, edge) in EDGES.iter().enumerate() {
+        let name = format!("{prefix}-{edge}");
+        let value = offset_of(offset, index, default_value);
+        properties.push((name, value));
+    }
+}
+
+fn offset_of(offset: &ViewportOffset, edge_index: usize, default_value: &str) -> String {
+    match offset {
+        ViewportOffset::Default => default_value.to_string(),
+        ViewportOffset::All(value) => value.clone(),
+        ViewportOffset::Edges {
+            top,
+            right,
+            bottom,
+            left,
+        } => {
+            let edges = [top, right, bottom, left];
+            let given = edges[edge_index].clone();
+            given.unwrap_or_else(|| default_value.to_string())
+        }
+    }
+}
+
+/// A stack's style: its front toast's height, its width and gap, the
+/// caller's style over them, then the room from the page's edges.
+pub fn toaster_style(
+    front_toast_height: f64,
+    gap: f64,
+    caller_style: Option<&str>,
+    offsets: &[(String, String)],
+) -> String {
+    let front_height = format!("{}px", js_number(front_toast_height));
+    let gap_value = format!("{}px", js_number(gap));
+    let mut properties = vec![
+        ("--front-toast-height".to_string(), front_height),
+        ("--width".to_string(), TOAST_WIDTH.to_string()),
+        ("--gap".to_string(), gap_value),
+    ];
+    spread_style(&mut properties, caller_style);
+    for (name, value) in offsets {
+        set_property(&mut properties, name, value);
+    }
+    style_text(&properties)
+}
+
+/// Where a toast sits in its stack.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ToastPlace {
+    /// Its place from the newest, 0 at the front.
+    pub index: usize,
+    /// How many toasts share its position.
+    pub count: usize,
+    /// Its offset once the stack opens, in pixels.
+    pub offset: f64,
+    /// Its own height, or `None` for `auto` in a stack that is always open.
+    pub initial_height: Option<f64>,
+}
+
+/// A toast's style: its place in the stack, then the caller's styles.
+pub fn toast_style(place: ToastPlace, caller_styles: &[&str]) -> String {
+    let index = place.index.to_string();
+    let z_index = place.count as isize - place.index as isize;
+    let offset = format!("{}px", js_number(place.offset));
+    let initial_height = initial_height_of(place.initial_height);
+    let mut properties = vec![
+        ("--index".to_string(), index.clone()),
+        ("--toasts-before".to_string(), index),
+        ("--z-index".to_string(), z_index.to_string()),
+        ("--offset".to_string(), offset),
+        ("--initial-height".to_string(), initial_height),
+    ];
+    for caller_style in caller_styles {
+        spread_style(&mut properties, Some(caller_style));
+    }
+    style_text(&properties)
+}
+
+fn initial_height_of(height: Option<f64>) -> String {
+    let Some(height) = height else {
+        return "auto".to_string();
+    };
+    format!("{}px", js_number(height))
+}
+
+/// Writes a style's declarations over `properties`, as an object spread
+/// does: a property already there keeps its place with the new value.
+fn spread_style(properties: &mut Vec<(String, String)>, style: Option<&str>) {
+    let Some(style) = style else {
+        return;
+    };
+    for declaration in style.split(';') {
+        let parts = declaration.split_once(':');
+        let Some((name, value)) = parts else {
+            continue;
+        };
+        let name = name.trim();
+        if name.is_empty() {
+            continue;
+        }
+        set_property(properties, name, value.trim());
+    }
+}
+
+fn set_property(properties: &mut Vec<(String, String)>, name: &str, value: &str) {
+    let existing = properties.iter_mut().find(|(known, _)| known == name);
+    let Some(existing) = existing else {
+        properties.push((name.to_string(), value.to_string()));
+        return;
+    };
+    existing.1 = value.to_string();
+}
+
+fn style_text(properties: &[(String, String)]) -> String {
+    let mut declarations = Vec::new();
+    for (name, value) in properties {
+        declarations.push(format!("{name}:{value}"));
+    }
+    declarations.join(";")
 }

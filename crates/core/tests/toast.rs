@@ -1,6 +1,8 @@
 use ndekoui_core::toast::{
-    Created, Dismissal, HasToastId, ToastClassNames, ToastHistory, ToastId, ToastPosition,
-    ToastType, ToasterTheme, class_key,
+    Created, Dismissal, HasToastId, ToastClassNames, ToastHeight, ToastHistory, ToastId,
+    ToastPlace, ToastPosition, ToastType, ToasterTheme, ViewportOffset, add_height, class_key,
+    front_toast_height, height_index, offset_properties, remove_height, set_height, toast_offset,
+    toast_style, toaster_style,
 };
 /// A toast as a flavour keeps it: an id and a title.
 #[derive(Clone, Debug, PartialEq)]
@@ -168,6 +170,104 @@ fn positions_split_into_an_edge_and_a_side() {
     assert_eq!(position.x(), "right");
     assert_eq!(ToastPosition::TopCenter.as_str(), "top-center");
     assert_eq!(ToastPosition::named("middle"), None);
+}
+
+fn height(id: u64, value: f64) -> ToastHeight {
+    ToastHeight {
+        id: ToastId::from(id),
+        height: value,
+        position: None,
+    }
+}
+
+#[test]
+fn heights_list_the_newest_toast_first() {
+    let mut heights = Vec::new();
+    add_height(&mut heights, height(1, 66.0));
+    add_height(&mut heights, height(2, 52.5));
+    set_height(&mut heights, height(1, 70.0));
+    set_height(&mut heights, height(3, 40.0));
+    let ids: Vec<String> = heights.iter().map(|height| height.id.to_string()).collect();
+    assert_eq!(ids, ["3", "2", "1"]);
+    assert_eq!(heights[2].height, 70.0);
+    remove_height(&mut heights, &ToastId::from(2));
+    assert_eq!(heights.len(), 2);
+    assert_eq!(front_toast_height(&heights), 40.0);
+    assert_eq!(front_toast_height(&[]), 0.0);
+}
+
+#[test]
+fn an_open_stack_places_each_toast_after_the_newer_ones_and_their_gaps() {
+    let heights = vec![height(3, 40.0), height(2, 52.5), height(1, 66.0)];
+    let newest = height_index(&heights, &ToastId::from(3));
+    let oldest = height_index(&heights, &ToastId::from(1));
+    let unmeasured = height_index(&heights, &ToastId::from(9));
+    assert_eq!(newest, 0);
+    assert_eq!(oldest, 2);
+    assert_eq!(unmeasured, -1);
+    assert_eq!(toast_offset(&heights, newest, 8.0), 0.0);
+    assert_eq!(toast_offset(&heights, oldest, 8.0), 108.5);
+    assert_eq!(toast_offset(&heights, unmeasured, 8.0), -8.0);
+}
+
+#[test]
+fn a_stack_style_takes_the_caller_width_in_place() {
+    let offsets = offset_properties(&ViewportOffset::Default, &ViewportOffset::Default);
+    let style = toaster_style(66.0, 8.0, Some("--width: 22rem"), &offsets);
+    let expected = [
+        "--front-toast-height:66px",
+        "--width:22rem",
+        "--gap:8px",
+        "--offset-top:24px",
+        "--offset-right:24px",
+        "--offset-bottom:24px",
+        "--offset-left:24px",
+        "--mobile-offset-top:16px",
+        "--mobile-offset-right:16px",
+        "--mobile-offset-bottom:16px",
+        "--mobile-offset-left:16px",
+    ];
+    assert_eq!(style, expected.join(";"));
+}
+
+#[test]
+fn offsets_take_one_value_or_one_per_edge() {
+    let all = ViewportOffset::All("32px".to_string());
+    let edges = ViewportOffset::Edges {
+        top: None,
+        right: Some("10px".to_string()),
+        bottom: None,
+        left: None,
+    };
+    let properties = offset_properties(&all, &edges);
+    let values: Vec<&str> = properties.iter().map(|(_, value)| value.as_str()).collect();
+    assert_eq!(
+        values,
+        [
+            "32px", "32px", "32px", "32px", "16px", "10px", "16px", "16px"
+        ]
+    );
+}
+
+#[test]
+fn a_toast_style_places_it_in_its_stack() {
+    let place = ToastPlace {
+        index: 1,
+        count: 3,
+        offset: 74.0,
+        initial_height: Some(52.5),
+    };
+    let style = toast_style(place, &[]);
+    let expected = "--index:1;--toasts-before:1;--z-index:2;--offset:74px;--initial-height:52.5px";
+    assert_eq!(style, expected);
+    let open = ToastPlace {
+        initial_height: None,
+        ..place
+    };
+    let styled = toast_style(open, &["--offset: 0px; color: red"]);
+    let expected_open =
+        "--index:1;--toasts-before:1;--z-index:2;--offset:0px;--initial-height:auto;color:red";
+    assert_eq!(styled, expected_open);
 }
 
 #[test]
