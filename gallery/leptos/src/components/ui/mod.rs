@@ -107,6 +107,8 @@ pub mod select_native;
 pub mod selected_mark;
 #[path = "../../../../../registry/leptos/ui/separator.rs"]
 pub mod separator;
+#[path = "../../../../../registry/leptos/ui/settle.rs"]
+pub mod settle;
 #[path = "../../../../../registry/leptos/ui/sheet.rs"]
 pub mod sheet;
 #[path = "../../../../../registry/leptos/ui/skeleton.rs"]
@@ -129,6 +131,8 @@ pub mod table;
 pub mod tabs;
 #[path = "../../../../../registry/leptos/ui/textarea.rs"]
 pub mod textarea;
+#[path = "../../../../../registry/leptos/ui/timeline.rs"]
+pub mod timeline;
 #[path = "../../../../../registry/leptos/ui/toggle.rs"]
 pub mod toggle;
 #[path = "../../../../../registry/leptos/ui/toggle_group.rs"]

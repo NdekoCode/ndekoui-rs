@@ -1173,3 +1173,12 @@ crates = []
 
 [popover]
 crates = ["ndekoui-leptos"]
+
+[settle]
+crates = ["ndekoui-leptos"]
+
+[timeline]
+crates = ["ndekoui-leptos"]
+
+[demonstration]
+crates = ["ndekoui-leptos"]

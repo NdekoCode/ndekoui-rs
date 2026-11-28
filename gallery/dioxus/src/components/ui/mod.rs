@@ -108,6 +108,8 @@ pub mod select_native;
 pub mod selected_mark;
 #[path = "../../../../../registry/dioxus/ui/separator.rs"]
 pub mod separator;
+#[path = "../../../../../registry/dioxus/ui/settle.rs"]
+pub mod settle;
 #[path = "../../../../../registry/dioxus/ui/sheet.rs"]
 pub mod sheet;
 #[path = "../../../../../registry/dioxus/ui/skeleton.rs"]
@@ -129,6 +131,8 @@ pub mod table;
 pub mod tabs;
 #[path = "../../../../../registry/dioxus/ui/textarea.rs"]
 pub mod textarea;
+#[path = "../../../../../registry/dioxus/ui/timeline.rs"]
+pub mod timeline;
 #[path = "../../../../../registry/dioxus/ui/toggle.rs"]
 pub mod toggle;
 #[path = "../../../../../registry/dioxus/ui/toggle_group.rs"]
