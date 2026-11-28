@@ -1169,7 +1169,7 @@
           "path": "registry/dioxus/ui/tooltip.rs",
           "type": "registry:ui",
           "target": "src/components/ui/tooltip.rs",
-          "sha256": "a8b78458cd4ad431ebd60bafde12d09f1a8da38a824360c18fa419744479585c"
+          "sha256": "186c97ee3a240fcd7fe58b3bbe68bbef1eb3243aa28833b8e145be55ed0a95da"
         }
       ],
       "categories": [
@@ -2727,6 +2727,36 @@
           "type": "registry:ui",
           "target": "src/components/ui/brand_tile.rs",
           "sha256": "282f0f551b9a484ab9fc29c432018a41384029a01172b51603679f16cafab54d"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
+      "name": "letter-tile",
+      "type": "registry:ui",
+      "title": "Letter Tile",
+      "description": "A letter on a tile for a lettered choice or a product whose mark cannot be shown, tinted by a series colour or left neutral.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/agent-run.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/letter_tile.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/letter_tile.rs",
+          "sha256": "572a06cb1f861212fa939b2b7666d1b5836d5f4054121ba9b60aeb92dea6748a"
         }
       ],
       "categories": [

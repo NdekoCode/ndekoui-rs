@@ -83,13 +83,18 @@ pub fn Tooltip(
 }
 
 /// The element the tooltip describes. Attributes the caller adds land on
-/// its button.
+/// its button. `button_disabled` and `focusable_when_disabled` are a render
+/// `Button`'s `disabled` and `focusableWhenDisabled`; `plain` draws it as a
+/// render `<button type="button">`, without a `tabindex`.
 #[component]
 pub fn TooltipTrigger(
     #[props(into)] class: Option<String>,
     handle: Option<TooltipStore>,
     payload: Option<TooltipPayload>,
     disabled: Option<bool>,
+    #[props(default)] button_disabled: bool,
+    #[props(default)] focusable_when_disabled: bool,
+    #[props(default)] plain: bool,
     delay: Option<u32>,
     close_delay: Option<u32>,
     #[props(default = true)] close_on_click: bool,
@@ -105,6 +110,9 @@ pub fn TooltipTrigger(
             handle,
             payload,
             disabled,
+            button_disabled,
+            focusable_when_disabled,
+            plain,
             delay,
             close_delay,
             close_on_click,

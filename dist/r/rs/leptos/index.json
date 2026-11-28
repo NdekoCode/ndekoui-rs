@@ -1169,7 +1169,7 @@
           "path": "registry/leptos/ui/tooltip.rs",
           "type": "registry:ui",
           "target": "src/components/ui/tooltip.rs",
-          "sha256": "df7af38614aacd7b79ce2c8c7448971b357163f83714b4fe5e3727f6d4c6d52f"
+          "sha256": "e3ffa755daf725744281dc4279994c991efdda46ec45c88c8500abfce0466a9c"
         }
       ],
       "categories": [
@@ -1198,7 +1198,7 @@
           "path": "registry/leptos/ui/popover.rs",
           "type": "registry:ui",
           "target": "src/components/ui/popover.rs",
-          "sha256": "bc8cfc277360b19552df2c92d0a6dd37909f607f610acb15f8f3b987d5a6fee5"
+          "sha256": "319186c4246f54774e1e1527ac77195e80b1626307ff0423e4908e394c1136d7"
         }
       ],
       "categories": [
@@ -2727,6 +2727,36 @@
           "type": "registry:ui",
           "target": "src/components/ui/brand_tile.rs",
           "sha256": "f1a3b14118d121575172206559a5d7f18b9fa09c3628201adad2cd3e5d6a915b"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
+      "name": "letter-tile",
+      "type": "registry:ui",
+      "title": "Letter Tile",
+      "description": "A letter on a tile for a lettered choice or a product whose mark cannot be shown, tinted by a series colour or left neutral.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/agent-run.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/letter_tile.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/letter_tile.rs",
+          "sha256": "bb18beb5f970e0ee234bbe6dd483ae31797e47b5890d6326ebfe6695444916a2"
         }
       ],
       "categories": [
