@@ -606,12 +606,14 @@ impl ListNavigation {
         }
     }
 
-    /// Highlights the first or last item once the list holds items,
-    /// waiting a microtask, then a frame, for them.
+    /// Highlights the first or last item once the list holds items it can
+    /// reach, waiting a microtask, then a frame, for them: the items show
+    /// only once the popup does.
     fn await_items(self, tries: u32) {
         let items = self.items();
-        let is_empty = items.is_empty();
-        if is_empty {
+        let flags = opening_flags(&items);
+        let reaches_none = flags.iter().all(|skipped| *skipped);
+        if reaches_none {
             let gives_up = tries >= POPULATE_TRIES;
             if gives_up {
                 return;
@@ -626,7 +628,6 @@ impl ListNavigation {
             request_animation_frame(retry);
             return;
         }
-        let flags = opening_flags(&items);
         let Some(settings) = self.options.settings.try_get_untracked() else {
             return;
         };
