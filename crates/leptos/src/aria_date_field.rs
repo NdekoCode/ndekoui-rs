@@ -1,0 +1,914 @@
+//! React Aria Components' `DateField` and `TimeField` for Leptos: a field
+//! of segments, one per part of a date or a time, that the user types into
+//! or steps with the arrow keys. Each segment is a spin button; Arrow Left
+//! and Arrow Right move between them, and digits move on once the segment
+//! is full. The parts write React Aria's attributes, announce each new
+//! segment value to screen readers and describe the field with its value.
+//!
+//! ```ignore
+//! use leptos::prelude::*;
+//! use ndekoui_leptos::aria_date_field::{DateField, DateInput, Label, TimeField};
+//!
+//! view! {
+//!     <DateField>
+//!         <Label>"Start date"</Label>
+//!         <DateInput />
+//!     </DateField>
+//!     <TimeField>
+//!         <Label>"Reminder time"</Label>
+//!         <DateInput />
+//!     </TimeField>
+//! }
+//! ```
+//!
+//! The fields edit `en-US` dates on the Gregorian calendar and times on a
+//! 12-hour clock, as ndekoui's demos do; React Aria's other props (locales,
+//! granularity, limits, validation, disabled and read-only fields) are not
+//! ported yet.
+//!
+//! Ported from `react-aria-components` 1.22.1 (`DateField`, `TimeField`,
+//! `DateInput`, `DateSegment`, `Group`, `HiddenDateInput`, `Label`) and
+//! `react-aria` 3.53.1 (`useDateField`, `useDateSegment`,
+//! `useDatePickerGroup`, `useSpinButton`), Apache License 2.0, Copyright
+//! 2020 Adobe. THIRD_PARTY_NOTICES.md holds the notice.
+
+use leptos::ev;
+use leptos::html;
+use leptos::prelude::*;
+use leptos::tachys::html::attribute::custom::custom_attribute;
+use leptos::tachys::html::event::on;
+use leptos::wasm_bindgen::JsCast;
+use ndekoui_core::aria_date_field::{
+    DateFieldState, FieldKind, FieldSegment, GroupKey, KeyModifiers, SegmentKey, SegmentKind,
+    ValueChange, group_key, segment_key,
+};
+pub use ndekoui_core::aria_date_field::{FieldValue, TimeValue};
+pub use ndekoui_core::date::CalendarDate;
+use web_sys::{Element, HtmlElement, Node};
+
+use crate::aria_interactions::{
+    PressOptions, PressPointer, is_mac, use_focus_ring, use_hover, use_press,
+};
+use crate::date::use_today;
+use crate::description::use_description;
+use crate::listener::{BUBBLE, Listener};
+use crate::live_announcer::{DEFAULT_TIMEOUT_MS, Politeness, announce, clear_announcer};
+use crate::use_id;
+
+/// What a `data-*` or `aria-*` attribute that is set holds.
+const TRUE: &str = "true";
+
+/// The parts' classes when the caller gives none.
+const DATE_FIELD_CLASS: &str = "react-aria-DateField";
+const TIME_FIELD_CLASS: &str = "react-aria-TimeField";
+const DATE_INPUT_CLASS: &str = "react-aria-DateInput";
+const DATE_SEGMENT_CLASS: &str = "react-aria-DateSegment";
+const LABEL_CLASS: &str = "react-aria-Label";
+
+/// The field's style, which keeps a time left to right in any page.
+const GROUP_STYLE: &str = "unicode-bidi: isolate;";
+
+/// A segment's style: no caret blinks in it.
+const SEGMENT_STYLE: &str = "caret-color: transparent;";
+
+/// The hidden date input's container, `VisuallyHidden` fixed at the top
+/// left so the page never scrolls to it.
+const HIDDEN_DATE_INPUT_STYLE: &str = "border: 0px; clip: rect(0px, 0px, 0px, 0px); clip-path: inset(50%); height: 1px; margin: -1px; overflow: hidden; padding: 0px; position: fixed; width: 1px; white-space: nowrap; top: 0px; left: 0px;";
+
+/// The hidden date input's step, a minute, for a field of days.
+const HIDDEN_DATE_INPUT_STEP: &str = "60";
+
+/// The segments the focus moves between.
+const SEGMENT_SELECTOR: &str = "[role=spinbutton]";
+
+/// The day empty parts stand for until the page gives today.
+const FALLBACK_TODAY: (i32, u32, u32) = (2000, 1, 1);
+
+/// `Some("true")` when `is_set`, for a `data-*` attribute.
+fn flag(is_set: bool) -> Option<&'static str> {
+    is_set.then_some(TRUE)
+}
+
+/// What a field shares with its label, its input and its segments.
+#[derive(Clone, Copy)]
+struct FieldContext {
+    state: RwSignal<DateFieldState>,
+    segments: Memo<Vec<FieldSegment>>,
+    label_id: StoredValue<String>,
+    group: NodeRef<html::Div>,
+    on_change: StoredValue<Option<Callback<Option<FieldValue>>>>,
+    description: Signal<Option<String>>,
+}
+
+impl FieldContext {
+    /// Changes the state with `step` and tells `on_change` of a new value.
+    fn change(&self, step: impl FnOnce(&mut DateFieldState) -> Option<ValueChange>) {
+        let change = self.state.try_update(step).flatten();
+        self.report(change);
+    }
+
+    /// Tells `on_change` of `change`, if any.
+    fn report(&self, change: Option<ValueChange>) {
+        let Some(ValueChange(value)) = change else {
+            return;
+        };
+        let callback = self.on_change.get_value();
+        if let Some(callback) = callback {
+            callback.run(value);
+        }
+    }
+
+    /// The field's segments, in order.
+    fn segment_elements(&self) -> Vec<HtmlElement> {
+        let Some(group) = self.group.get_untracked() else {
+            return Vec::new();
+        };
+        segments_in(&group)
+    }
+}
+
+/// The segments inside `group`.
+fn segments_in(group: &Element) -> Vec<HtmlElement> {
+    let mut found = Vec::new();
+    let Ok(list) = group.query_selector_all(SEGMENT_SELECTOR) else {
+        return found;
+    };
+    for index in 0..list.length() {
+        let element = list
+            .item(index)
+            .and_then(|node| node.dyn_into::<HtmlElement>().ok());
+        if let Some(element) = element {
+            found.push(element);
+        }
+    }
+    found
+}
+
+/// Moves the focus `step` segments away from `from`; says whether a
+/// segment was there (`focusNext`, `focusPrevious`).
+fn focus_beside(context: &FieldContext, from: &Element, step: isize) -> bool {
+    let segments = context.segment_elements();
+    let position = segments.iter().position(|segment| {
+        let segment: &Element = segment;
+        segment == from
+    });
+    let Some(position) = position else {
+        return false;
+    };
+    let target = position as isize + step;
+    let is_before_start = target < 0;
+    if is_before_start {
+        return false;
+    }
+    let Some(segment) = segments.get(target as usize) else {
+        return false;
+    };
+    let _ = segment.focus();
+    true
+}
+
+/// Focuses the first segment (`focusFirst`).
+fn focus_first(context: &FieldContext) {
+    let segments = context.segment_elements();
+    if let Some(first) = segments.first() {
+        let _ = first.focus();
+    }
+}
+
+/// Whether `element` shows its placeholder.
+fn is_placeholder_element(element: &Element) -> bool {
+    element.has_attribute("data-placeholder")
+}
+
+/// Focuses the segment before `target`, or the last one, then goes back
+/// over empty segments to the first of them (`focusLast` in
+/// `useDatePickerGroup`).
+fn focus_from_pointer(context: &FieldContext, target: Option<Element>) {
+    let segments = context.segment_elements();
+    let mut index = None;
+    if let Some(target) = target {
+        index = segments
+            .iter()
+            .rposition(|segment| precedes(segment, &target));
+    }
+    let last = segments.len().checked_sub(1);
+    let Some(mut index) = index.or(last) else {
+        return;
+    };
+    while index > 0 {
+        let is_empty = is_placeholder_element(&segments[index]);
+        let previous_is_empty = is_placeholder_element(&segments[index - 1]);
+        let goes_back = is_empty && previous_is_empty;
+        if !goes_back {
+            break;
+        }
+        index -= 1;
+    }
+    let _ = segments[index].focus();
+}
+
+/// Whether `segment` comes before `target` in the page, outside it.
+fn precedes(segment: &Element, target: &Element) -> bool {
+    let position = segment.compare_document_position(target);
+    let is_following = position & Node::DOCUMENT_POSITION_FOLLOWING != 0;
+    let contains = position & Node::DOCUMENT_POSITION_CONTAINED_BY != 0;
+    is_following && !contains
+}
+
+/// Whether `event` started inside one of the field's segments, which keep
+/// their presses from the field (`onPointerDown` stops them in React).
+fn is_from_segment(event: &web_sys::Event) -> bool {
+    let target = event
+        .target()
+        .and_then(|target| target.dyn_into::<Element>().ok());
+    let Some(target) = target else {
+        return false;
+    };
+    let segment = target.closest(SEGMENT_SELECTOR).ok().flatten();
+    segment.is_some()
+}
+
+/// The modifiers of a key event.
+fn modifiers_of(event: &ev::KeyboardEvent) -> KeyModifiers {
+    KeyModifiers {
+        shift: event.shift_key(),
+        alt: event.alt_key(),
+        ctrl: event.ctrl_key(),
+        meta: event.meta_key(),
+    }
+}
+
+/// The value of a date field from a day.
+fn date_value(date: Option<CalendarDate>) -> Option<FieldValue> {
+    date.map(FieldValue::Date)
+}
+
+/// The value of a time field from a time.
+fn time_value(time: Option<TimeValue>) -> Option<FieldValue> {
+    time.map(FieldValue::Time)
+}
+
+/// The state of a field of `kind`, with its value, today and description.
+fn use_field(
+    kind: FieldKind,
+    value: Option<Signal<Option<FieldValue>>>,
+    default_value: Option<FieldValue>,
+    on_change: Option<Callback<Option<FieldValue>>>,
+) -> FieldContext {
+    let today = use_today();
+    let (year, month, day) = FALLBACK_TODAY;
+    let fallback = CalendarDate::new(year, month, day)
+        .unwrap_or_else(|| CalendarDate::from_days_since_epoch(0));
+    let start_day = today.get_untracked().unwrap_or(fallback);
+    let controlled = value.map(|value| value.get_untracked());
+    let start_value = controlled.unwrap_or(default_value);
+    let state = RwSignal::new(DateFieldState::new(kind, start_value, start_day));
+    Effect::new(move |_| {
+        let Some(today) = today.get() else {
+            return;
+        };
+        state.update(|state| state.set_today(today));
+    });
+    if let Some(value) = value {
+        Effect::new(move |_| {
+            let next = value.get();
+            state.update(|state| state.replace_value(next));
+        });
+    }
+    let segments = Memo::new(move |_| state.with(DateFieldState::segments));
+    let text = Signal::derive(move || state.with(DateFieldState::description));
+    let description = use_description(text);
+    FieldContext {
+        state,
+        segments,
+        label_id: StoredValue::new(use_id()),
+        group: NodeRef::new(),
+        on_change: StoredValue::new(on_change),
+        description,
+    }
+}
+
+/// A field for a day: its [`Label`] and its [`DateInput`] go inside.
+/// `value` makes it controlled; `on_change` hears each whole new day, and
+/// `None` once every segment is empty.
+#[component]
+pub fn DateField(
+    /// Classes for the field.
+    #[prop(optional, into)]
+    class: Option<String>,
+    /// The day shown, for a controlled field.
+    #[prop(optional, into)]
+    value: Option<Signal<Option<CalendarDate>>>,
+    /// The day shown first, for an uncontrolled field.
+    #[prop(optional)]
+    default_value: Option<CalendarDate>,
+    /// Runs with each new value.
+    #[prop(optional, into)]
+    on_change: Option<Callback<Option<CalendarDate>>>,
+    /// The label and the input.
+    children: Children,
+) -> impl IntoView {
+    let value = value.map(|value| Signal::derive(move || date_value(value.get())));
+    let on_change = on_change.map(|callback| {
+        Callback::new(move |next: Option<FieldValue>| {
+            let day = match next {
+                Some(FieldValue::Date(day)) => Some(day),
+                _ => None,
+            };
+            callback.run(day);
+        })
+    });
+    let context = use_field(FieldKind::Date, value, date_value(default_value), on_change);
+    provide_context(context);
+    let class = class.unwrap_or_else(|| DATE_FIELD_CLASS.to_string());
+    view! {
+        <div class=class data-rac="">
+            {children()}
+        </div>
+        <HiddenDateInput context=context />
+    }
+}
+
+/// A field for a time of day: its [`Label`] and its [`DateInput`] go
+/// inside. `value` makes it controlled; `on_change` hears each whole new
+/// time, and `None` once every segment is empty.
+#[component]
+pub fn TimeField(
+    /// Classes for the field.
+    #[prop(optional, into)]
+    class: Option<String>,
+    /// The time shown, for a controlled field.
+    #[prop(optional, into)]
+    value: Option<Signal<Option<TimeValue>>>,
+    /// The time shown first, for an uncontrolled field.
+    #[prop(optional)]
+    default_value: Option<TimeValue>,
+    /// Runs with each new value.
+    #[prop(optional, into)]
+    on_change: Option<Callback<Option<TimeValue>>>,
+    /// The label and the input.
+    children: Children,
+) -> impl IntoView {
+    let value = value.map(|value| Signal::derive(move || time_value(value.get())));
+    let on_change = on_change.map(|callback| {
+        Callback::new(move |next: Option<FieldValue>| {
+            let time = match next {
+                Some(FieldValue::Time(time)) => Some(time),
+                _ => None,
+            };
+            callback.run(time);
+        })
+    });
+    let context = use_field(FieldKind::Time, value, time_value(default_value), on_change);
+    provide_context(context);
+    let class = class.unwrap_or_else(|| TIME_FIELD_CLASS.to_string());
+    view! {
+        <div class=class data-rac="">
+            {children()}
+        </div>
+    }
+}
+
+/// The field's label, a `span`; a click on it focuses the first segment.
+#[component]
+pub fn Label(
+    /// Classes for the label.
+    #[prop(optional, into)]
+    class: Option<String>,
+    /// The label's text.
+    children: Children,
+) -> impl IntoView {
+    let context = expect_context::<FieldContext>();
+    let class = class.unwrap_or_else(|| LABEL_CLASS.to_string());
+    let id = context.label_id.get_value();
+    view! {
+        <span id=id class=class on:click=move |_| focus_first(&context)>
+            {children()}
+        </span>
+    }
+}
+
+/// The hidden `type=date` input browsers fill on autofill, beside the
+/// field.
+#[component]
+fn HiddenDateInput(context: FieldContext) -> impl IntoView {
+    let value = move || context.state.with(DateFieldState::input_value);
+    let fill = move |event: ev::Event| {
+        let input = event
+            .target()
+            .and_then(|target| target.dyn_into::<web_sys::HtmlInputElement>().ok());
+        let Some(input) = input else {
+            return;
+        };
+        let Some(day) = CalendarDate::parse_iso(&input.value()) else {
+            return;
+        };
+        context.change(|state| state.set_segment(SegmentKind::Day, day.day() as i32));
+        context.change(|state| state.set_segment(SegmentKind::Month, day.month() as i32));
+        context.change(|state| state.set_segment(SegmentKind::Year, day.year()));
+    };
+    view! {
+        <div
+            aria-hidden="true"
+            data-a11y-ignore="aria-hidden-focus"
+            data-react-aria-prevent-focus="true"
+            data-testid="hidden-dateinput-container"
+            style=HIDDEN_DATE_INPUT_STYLE
+        >
+            <input
+                form=""
+                step=HIDDEN_DATE_INPUT_STEP
+                tabindex="-1"
+                type="date"
+                value=value
+                on:input=fill
+            />
+        </div>
+    }
+}
+
+/// The field's segments, in a `role=group` box, and the hidden input that
+/// carries the value into a form.
+#[component]
+pub fn DateInput(
+    /// Classes for the box.
+    #[prop(optional, into)]
+    class: Option<String>,
+    /// Classes for each segment.
+    #[prop(optional, into)]
+    segment_class: Option<String>,
+) -> impl IntoView {
+    let context = expect_context::<FieldContext>();
+    let class = class.unwrap_or_else(|| DATE_INPUT_CLASS.to_string());
+    let segment_class = segment_class.unwrap_or_else(|| DATE_SEGMENT_CLASS.to_string());
+    let segment_class = StoredValue::new(segment_class);
+    let ring = use_focus_ring();
+    let hover = use_hover(Signal::stored(false));
+    let pressed_at = StoredValue::new_local(None::<Element>);
+    let is_within = StoredValue::new(false);
+    let press_start = Callback::new(move |pointer: PressPointer| {
+        let is_mouse = pointer == PressPointer::Mouse;
+        if is_mouse {
+            focus_from_pointer(&context, pressed_at.get_value());
+        }
+    });
+    let press_end = Callback::new(move |pointer: PressPointer| {
+        let is_touch = matches!(pointer, PressPointer::Touch | PressPointer::Pen);
+        if is_touch {
+            focus_from_pointer(&context, pressed_at.get_value());
+        }
+    });
+    let press = use_press(PressOptions {
+        prevent_focus_on_press: true,
+        on_press_start: Some(press_start),
+        on_press: Some(press_end),
+        ..PressOptions::default()
+    });
+    let focus_in = move |_: ev::FocusEvent| {
+        let was_within = is_within.get_value();
+        if was_within {
+            return;
+        }
+        is_within.set_value(true);
+        ring.focus();
+    };
+    let focus_out = move |event: ev::FocusEvent| {
+        let related = event
+            .related_target()
+            .and_then(|target| target.dyn_into::<Node>().ok());
+        let group = context.group.get_untracked();
+        let stays = match (group, related) {
+            (Some(group), Some(related)) => group.contains(Some(&related)),
+            _ => false,
+        };
+        if stays {
+            return;
+        }
+        is_within.set_value(false);
+        ring.blur();
+        context.change(DateFieldState::confirm_placeholder);
+    };
+    let key_down = move |event: ev::KeyboardEvent| {
+        press.key_down(&event);
+        let modifiers = modifiers_of(&event);
+        let Some(action) = group_key(&event.key(), modifiers) else {
+            return;
+        };
+        event.prevent_default();
+        event.stop_propagation();
+        let active = document().active_element();
+        let Some(active) = active else {
+            return;
+        };
+        let step = match action {
+            GroupKey::Previous => -1,
+            GroupKey::Next => 1,
+        };
+        focus_beside(&context, &active, step);
+    };
+    let pointer_down = move |event: ev::PointerEvent| {
+        let from_segment = is_from_segment(&event);
+        if from_segment {
+            return;
+        }
+        let target = event
+            .target()
+            .and_then(|target| target.dyn_into::<Element>().ok());
+        pressed_at.set_value(target);
+        press.pointer_down(&event);
+    };
+    let mouse_down = move |event: ev::MouseEvent| {
+        let from_segment = is_from_segment(&event);
+        if from_segment {
+            return;
+        }
+        press.mouse_down(&event);
+    };
+    let enter = move |event: ev::PointerEvent| {
+        press.pointer_enter(&event);
+        hover.pointer_enter(&event);
+    };
+    let leave = move |event: ev::PointerEvent| {
+        press.pointer_leave(&event);
+        hover.pointer_leave(&event);
+    };
+    let count = Memo::new(move |_| context.segments.with(Vec::len));
+    let described_by = move || context.description.get();
+    let input_value = move || context.state.with(DateFieldState::input_value);
+    let group = view! {
+        <div
+            node_ref=context.group
+            class=class
+            data-rac=""
+            role="group"
+            id=use_id()
+            aria-labelledby=context.label_id.get_value()
+            aria-describedby=described_by
+            data-react-aria-pressable="true"
+            style=GROUP_STYLE
+            data-focus-within=move || flag(ring.is_focused())
+            data-hovered=move || flag(hover.is_hovered())
+            data-focus-visible=move || flag(ring.is_focus_visible())
+        >
+            <For each=move || 0..count.get() key=|index| *index let:index>
+                {segment_view(context, index, segment_class.get_value())}
+            </For>
+        </div>
+    };
+    let group = group.add_any_attr((
+        on(ev::focusin, focus_in),
+        on(ev::focusout, focus_out),
+        on(ev::keydown, key_down),
+        on(ev::pointerdown, pointer_down),
+        on(ev::mousedown, mouse_down),
+        on(ev::pointerup, move |event| press.pointer_up(&event)),
+        on(ev::click, move |event| press.click(&event)),
+        on(ev::pointerenter, enter),
+        on(ev::pointerleave, leave),
+    ));
+    view! {
+        {group}
+        <input class="" data-rac="" hidden="" title="" type="text" value=input_value />
+    }
+}
+
+/// The segment at `index`: a literal, or an editable spin button.
+fn segment_view(context: FieldContext, index: usize, class: String) -> AnyView {
+    let segment = Memo::new(move |_| context.segments.with(|list| list.get(index).cloned()));
+    let kind = segment.with_untracked(|segment| segment.as_ref().map(|segment| segment.kind));
+    let is_literal = kind == Some(SegmentKind::Literal);
+    let text = move || segment.with(|segment| segment.as_ref().map(|segment| segment.text.clone()));
+    if is_literal {
+        return view! {
+            <span aria-hidden="true" class=class data-rac="" data-type="literal">
+                {text}
+            </span>
+        }
+        .into_any();
+    }
+    let Some(kind) = kind else {
+        return ().into_any();
+    };
+    editable_segment(context, index, kind, class, segment)
+}
+
+/// An editable segment of `kind` at `index`.
+fn editable_segment(
+    context: FieldContext,
+    index: usize,
+    kind: SegmentKind,
+    class: String,
+    segment: Memo<Option<FieldSegment>>,
+) -> AnyView {
+    let id = use_id();
+    let label_id = context.label_id.get_value();
+    let labelled_by = format!("{id} {label_id}");
+    let label = format!("{}, ", kind.display_name());
+    let element = NodeRef::<html::Span>::new();
+    let ring = use_focus_ring();
+    let hover = use_hover(Signal::stored(false));
+    let entered = StoredValue::new(String::new());
+    let is_spin_focused = StoredValue::new(false);
+    let composition = StoredValue::new(String::new());
+    let read = move |pick: fn(&FieldSegment) -> Option<String>| {
+        move || segment.with(|segment| segment.as_ref().and_then(pick))
+    };
+    let text = read(|segment| Some(segment.text.clone()));
+    let value_now = read(|segment| segment.value.map(|value| value.to_string()));
+    let value_min = read(|segment| segment.min.map(|value| value.to_string()));
+    let value_max = read(|segment| segment.max.map(|value| value.to_string()));
+    let value_text = read(|segment| Some(segment.value_text.clone()));
+    let is_placeholder = move || {
+        segment.with(|segment| {
+            segment
+                .as_ref()
+                .is_some_and(|segment| segment.is_placeholder)
+        })
+    };
+    let first_editable = Memo::new(move |_| {
+        context
+            .segments
+            .with(|list| list.iter().position(|segment| segment.is_editable))
+    });
+    let described_by = move || {
+        let is_first = first_editable.get() == Some(index);
+        if !is_first {
+            return None;
+        }
+        context.description.get()
+    };
+    let input_mode = kind.is_numeric().then_some("numeric");
+    Effect::watch(
+        move || segment.with(|segment| segment.as_ref().map(|segment| segment.value_text.clone())),
+        move |read_text, _, _| {
+            let is_focused = is_spin_focused.get_value();
+            if !is_focused {
+                return;
+            }
+            let Some(read_text) = read_text else {
+                return;
+            };
+            clear_announcer(Politeness::Assertive);
+            announce(read_text, Politeness::Assertive, DEFAULT_TIMEOUT_MS);
+        },
+        false,
+    );
+    let own = move || {
+        element.get_untracked().map(|element| {
+            let element: Element = element.into();
+            element
+        })
+    };
+    let type_text = move |data: &str| {
+        let typed = context
+            .state
+            .try_update(|state| state.type_text(kind, &entered.get_value(), data));
+        let Some(typed) = typed else {
+            return;
+        };
+        entered.set_value(typed.entered);
+        context.report(typed.change);
+        let Some(from) = own() else {
+            return;
+        };
+        if typed.focus_next {
+            focus_beside(&context, &from, 1);
+        }
+    };
+    let erase = move || {
+        let erased = context.state.try_update(|state| state.erase(kind));
+        let Some(erased) = erased else {
+            return;
+        };
+        if let Some(kept) = erased.entered {
+            entered.set_value(kept);
+        }
+        let from = own().filter(|_| erased.focus_previous);
+        if let Some(from) = from {
+            focus_beside(&context, &from, -1);
+        }
+        context.report(erased.change);
+    };
+    let key_down = move |event: ev::KeyboardEvent| {
+        let is_composing = event.is_composing();
+        if is_composing {
+            return;
+        }
+        let modifiers = modifiers_of(&event);
+        let Some(action) = segment_key(&event.key(), modifiers, is_mac()) else {
+            return;
+        };
+        event.prevent_default();
+        event.stop_propagation();
+        run_segment_key(&context, kind, action, entered, erase);
+    };
+    let before_input = move |event: ev::InputEvent| {
+        event.prevent_default();
+        let input_type = event.input_type();
+        match input_type.as_str() {
+            "deleteContentBackward" | "deleteContentForward" => {
+                let erases = context
+                    .state
+                    .with_untracked(|state| state.erases_on_delete_input(kind));
+                if erases {
+                    erase();
+                }
+            }
+            "insertCompositionText" => {
+                let current = own()
+                    .and_then(|element| element.text_content())
+                    .unwrap_or_default();
+                composition.set_value(current);
+            }
+            _ => {
+                if let Some(data) = event.data() {
+                    type_text(&data);
+                }
+            }
+        }
+    };
+    let input = move |event: ev::Event| {
+        let Some(event) = event.dyn_ref::<web_sys::InputEvent>() else {
+            return;
+        };
+        let is_composition = event.input_type() == "insertCompositionText";
+        if !is_composition {
+            return;
+        }
+        if let Some(element) = own() {
+            restore_text(&element, &composition.get_value());
+        }
+        let Some(data) = event.data() else {
+            return;
+        };
+        let is_period_letter = is_day_period_letter(&data);
+        if is_period_letter {
+            type_text(&data);
+        }
+    };
+    let focus = move |_: ev::FocusEvent| {
+        entered.set_value(String::new());
+        is_spin_focused.set_value(true);
+        ring.focus();
+        collapse_selection(own());
+    };
+    let blur = move |_: ev::FocusEvent| {
+        is_spin_focused.set_value(false);
+        ring.blur();
+    };
+    let selection_listener = StoredValue::new_local(None::<Listener>);
+    Effect::new(move |_| {
+        let listener = Listener::new(&document(), "selectionchange", BUBBLE, move |_| {
+            keep_selection_collapsed(own());
+        });
+        selection_listener.set_value(Some(listener));
+    });
+    on_cleanup(move || {
+        selection_listener.set_value(None);
+        refocus_after_removal(&context, own());
+    });
+    let segment_span = view! {
+        <span
+            node_ref=element
+            class=class
+            id=id
+            role="spinbutton"
+            aria-label=label
+            aria-labelledby=labelled_by
+            aria-describedby=described_by
+            aria-valuenow=value_now
+            aria-valuetext=value_text
+            aria-valuemin=value_min
+            aria-valuemax=value_max
+            contenteditable="true"
+            spellcheck="false"
+            enterkeyhint="next"
+            inputmode=input_mode
+            tabindex="0"
+            style=SEGMENT_STYLE
+            data-rac=""
+            data-placeholder=move || flag(is_placeholder())
+            data-type=kind.data_type()
+            data-hovered=move || flag(hover.is_hovered())
+            data-focused=move || flag(ring.is_focused())
+            data-focus-visible=move || flag(ring.is_focus_visible())
+        >
+            {text}
+        </span>
+    };
+    // Past 26 attributes the view macro stops, so the handlers come after.
+    let segment_span = segment_span.add_any_attr((
+        custom_attribute("autocorrect", "off"),
+        on(ev::keydown, key_down),
+        on(ev::beforeinput, before_input),
+        on(ev::input, input),
+        on(ev::focus, focus),
+        on(ev::blur, blur),
+        on(ev::pointerenter, move |event| hover.pointer_enter(&event)),
+        on(ev::pointerleave, move |event| hover.pointer_leave(&event)),
+    ));
+    segment_span.into_any()
+}
+
+/// Runs a segment's shortcut; a step clears the keys typed so far.
+fn run_segment_key(
+    context: &FieldContext,
+    kind: SegmentKind,
+    action: SegmentKey,
+    entered: StoredValue<String>,
+    erase: impl Fn(),
+) {
+    let is_erase = action == SegmentKey::Erase;
+    if is_erase {
+        erase();
+        return;
+    }
+    let is_select_all = action == SegmentKey::SelectAll;
+    if is_select_all {
+        return;
+    }
+    entered.set_value(String::new());
+    context.change(|state| match action {
+        SegmentKey::Increment => state.increment(kind),
+        SegmentKey::Decrement => state.decrement(kind),
+        SegmentKey::IncrementPage => state.increment_page(kind),
+        SegmentKey::DecrementPage => state.decrement_page(kind),
+        SegmentKey::DecrementToMin => state.decrement_to_min(kind),
+        SegmentKey::IncrementToMax => state.increment_to_max(kind),
+        SegmentKey::Erase | SegmentKey::SelectAll => None,
+    });
+}
+
+/// Whether `data` starts AM or PM, which some keyboards send as a
+/// composition.
+fn is_day_period_letter(data: &str) -> bool {
+    let lower = data.to_lowercase();
+    let is_empty = lower.is_empty();
+    let starts_am = "am".starts_with(&lower);
+    let starts_pm = "pm".starts_with(&lower);
+    let is_letter = starts_am || starts_pm;
+    !is_empty && is_letter
+}
+
+/// Puts back the text a composition changed, in the segment's own text
+/// node, so Leptos keeps updating it.
+fn restore_text(element: &Element, text: &str) {
+    let first = element.first_child();
+    let Some(first) = first else {
+        return;
+    };
+    first.set_node_value(Some(text));
+    let mut extra = first.next_sibling();
+    while let Some(node) = extra {
+        extra = node.next_sibling();
+        let _ = element.remove_child(&node);
+    }
+}
+
+/// Collapses the page's selection to the start of `element`, or Chrome
+/// fires no input events in it.
+fn collapse_selection(element: Option<Element>) {
+    let Some(element) = element else {
+        return;
+    };
+    let selection = window().get_selection().ok().flatten();
+    if let Some(selection) = selection {
+        let _ = selection.collapse(Some(&element));
+    }
+}
+
+/// Keeps the selection collapsed while `element` holds the focus.
+fn keep_selection_collapsed(element: Option<Element>) {
+    let Some(element) = element else {
+        return;
+    };
+    let selection = window().get_selection().ok().flatten();
+    let Some(selection) = selection else {
+        return;
+    };
+    let anchor = selection.anchor_node();
+    let is_inside = element.contains(anchor.as_ref());
+    let active = document().active_element();
+    let is_focused = active.as_ref() == Some(&element);
+    let collapses = is_inside && is_focused;
+    if collapses {
+        let _ = selection.collapse(Some(&element));
+    }
+}
+
+/// When the focused segment goes away, focuses the one before it, or the
+/// one after when it was the first.
+fn refocus_after_removal(context: &FieldContext, element: Option<Element>) {
+    let Some(element) = element else {
+        return;
+    };
+    let active = document().active_element();
+    let was_focused = active.as_ref() == Some(&element);
+    if !was_focused {
+        return;
+    }
+    let moved_back = focus_beside(context, &element, -1);
+    if !moved_back {
+        focus_beside(context, &element, 1);
+    }
+}
