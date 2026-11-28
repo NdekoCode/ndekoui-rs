@@ -1,0 +1,31 @@
+{
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "A loader with an accessible name.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/ui/spinner.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/spinner.rs",
+      "sha256": "35d370eda00d2749e358834db582631454b65ff131ea8156eb7739e1795d2d8a",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::LoaderIcon;\n\nconst SPINNER: &str = \"text-muted-foreground inline-flex\";\n\n/// A small turning loader that screen readers announce as a status. Its\n/// other attributes reach the `<span>` through `attr:`.\n#[component]\npub fn Spinner(\n    #[prop(into, optional)] class: MaybeProp<String>,\n    /// What screen readers hear, `Loading` by default.\n    #[prop(into, default = \"Loading\".into())]\n    label: Signal<String>,\n) -> impl IntoView {\n    let classes = move || {\n        let caller_class = class.get();\n        let caller_classes = caller_class.unwrap_or_default();\n        cn(&[SPINNER, &caller_classes])\n    };\n\n    view! {\n        <span data-slot=\"spinner\" role=\"status\" aria-label=label class=classes>\n            <LoaderIcon class=\"size-4 animate-spin\" />\n        </span>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

@@ -840,6 +840,34 @@
       ]
     },
     {
+      "name": "wash",
+      "type": "registry:ui",
+      "title": "Wash",
+      "description": "Ink with grain behind the content of the one featured surface, or of what is live right now in the hue of its state.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/wash.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/wash.rs",
+          "sha256": "8546e05edce71c745a65feca78e71e4a41b5a99515d55fae143d357f02afe782"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "company-mark",
       "type": "registry:ui",
       "title": "Company Mark",
@@ -947,6 +975,35 @@
           "type": "registry:ui",
           "target": "src/components/ui/radio_group.rs",
           "sha256": "a7ccbf5517d464908b61f5d17e407e25ee12a4ad30f5b63670d06e8381ae93fd"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A loader with an accessible name.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/spinner.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/spinner.rs",
+          "sha256": "785af0b07e8ab5b1ed9db7bf42381aa51155ce4ef3b17d124c07eafc75d6e795"
         }
       ],
       "categories": [

@@ -1,0 +1,30 @@
+{
+  "name": "wash",
+  "type": "registry:ui",
+  "title": "Wash",
+  "description": "Ink with grain behind the content of the one featured surface, or of what is live right now in the hue of its state.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/wash.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/wash.rs",
+      "sha256": "8546e05edce71c745a65feca78e71e4a41b5a99515d55fae143d357f02afe782",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nconst WASH: &str = \"grain-wash pointer-events-none absolute -z-10 rounded-[inherit]\";\n\n/// The place a wash takes on its surface.\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum WashShape {\n    /// Pours from the top edge of a card.\n    #[default]\n    Top,\n    /// Fills a surface.\n    Cover,\n    /// Runs from the start of a bar.\n    Bar,\n}\n\nimpl WashShape {\n    /// Where the ink sits and which way it fades.\n    fn class(self) -> &'static str {\n        match self {\n            Self::Top => \"inset-x-0 top-0 h-44 max-h-full\",\n            Self::Cover => \"inset-0\",\n            Self::Bar => \"inset-0 [--wash-a:0%_50%] [--wash-b:24%_100%] [--wash-fade:to_right]\",\n        }\n    }\n}\n\n/// The inline style that sets the ink's hue, none for the primary colour.\nfn style_of(color: Option<String>) -> Option<String> {\n    let color = color?;\n    let style = format!(\"--wash:{color}\");\n    Some(style)\n}\n\n/// The attribute is present only while the wash is hidden; the material\n/// fades on it.\nfn hidden_of(is_shown: bool) -> Option<&'static str> {\n    if is_shown {\n        return None;\n    }\n    Some(\"\")\n}\n\n/// Ink with grain behind the content of a surface. The surface is\n/// `relative isolate` and the wash is its first child: the ink stays under\n/// the text and takes the corners of the surface, so nothing has to be\n/// clipped. One per view: the featured surface, or what is live right now\n/// in the hue of its state.\n#[component]\npub fn Wash(\n    /// The hue of the ink: a token or any CSS colour. The primary colour\n    /// when left out.\n    #[props(into)]\n    color: Option<String>,\n    /// Where the ink sits on the surface.\n    #[props(default)]\n    shape: WashShape,\n    /// A wash that says \"live right now\" follows a state: it fades out\n    /// when this is false.\n    #[props(default = true)]\n    is_shown: bool,\n    #[props(into)] class: Option<String>,\n) -> Element {\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[WASH, shape.class(), &caller_classes]);\n    let hidden = hidden_of(is_shown);\n    let style = style_of(color);\n\n    rsx! {\n        span {\n            \"aria-hidden\": \"true\",\n            \"data-hidden\": hidden,\n            style,\n            class: classes,\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

@@ -840,6 +840,34 @@
       ]
     },
     {
+      "name": "wash",
+      "type": "registry:ui",
+      "title": "Wash",
+      "description": "Ink with grain behind the content of the one featured surface, or of what is live right now in the hue of its state.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/wash.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/wash.rs",
+          "sha256": "90000f1b04b79419bb5984a7c12ca29e93d7dea48178b435723537b93d14caa9"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "company-mark",
       "type": "registry:ui",
       "title": "Company Mark",
@@ -947,6 +975,35 @@
           "type": "registry:ui",
           "target": "src/components/ui/radio_group.rs",
           "sha256": "a5b24165d0bd141582de286add7088e14242e58e3d0a855843a2f03e62cc7345"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A loader with an accessible name.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/spinner.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/spinner.rs",
+          "sha256": "35d370eda00d2749e358834db582631454b65ff131ea8156eb7739e1795d2d8a"
         }
       ],
       "categories": [
