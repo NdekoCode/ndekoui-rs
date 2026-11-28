@@ -60,6 +60,7 @@ pub mod stick_to_bottom;
 pub mod switch;
 pub mod tabs;
 pub mod time;
+pub mod toast;
 pub mod toggle;
 pub mod toggle_group;
 pub mod tooltip;
