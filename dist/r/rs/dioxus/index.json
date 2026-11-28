@@ -5294,6 +5294,37 @@
       ]
     },
     {
+      "name": "breadcrumb-08",
+      "type": "registry:component",
+      "title": "Breadcrumb with select",
+      "description": "The last step is a select that switches between databases.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/breadcrumb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/breadcrumb/breadcrumb_08.rs",
+          "type": "registry:component",
+          "target": "src/components/breadcrumb/breadcrumb_08.rs",
+          "sha256": "12fe31e7ecfcc2dfbad925eb10bc65db1bc884ac0ecee501cb782f9ed551853c"
+        }
+      ],
+      "categories": [
+        "components",
+        "breadcrumb"
+      ]
+    },
+    {
       "name": "button-01",
       "type": "registry:component",
       "title": "Primary button",
@@ -8443,6 +8474,36 @@
       ]
     },
     {
+      "name": "popover-04",
+      "type": "registry:component",
+      "title": "Hint popover",
+      "description": "A compact explanation with one action, too rich for a tooltip.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/popover.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/popover/popover_04.rs",
+          "type": "registry:component",
+          "target": "src/components/popover/popover_04.rs",
+          "sha256": "f51f3997f6dcf124d5cc68e0c9cd55b17163e7aa02b638dfb2539ac5644393da"
+        }
+      ],
+      "categories": [
+        "components",
+        "popover"
+      ]
+    },
+    {
       "name": "radio-01",
       "type": "registry:component",
       "title": "Basic radio group",
@@ -9158,6 +9219,327 @@
           "type": "registry:component",
           "target": "src/components/select/select_14.rs",
           "sha256": "0844825b0e0777a5dda82cef9623e88d6060bb90821615b8952bd90790e5e230"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-15",
+      "type": "registry:component",
+      "title": "Select",
+      "description": "A custom select with a value picked by default.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_15.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_15.rs",
+          "sha256": "c506dc2da53ba38783506f2968d1a92fa2432bdc926f9f2a05bf2f85a3ec3078"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-16",
+      "type": "registry:component",
+      "title": "Select with placeholder",
+      "description": "A dimmed prompt shows until an option is picked.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_16.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_16.rs",
+          "sha256": "1a3d80c21dbb9b12ae305d63a36470b39dbe3a1ce758d5ee9046eaa846dbf1a7"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-17",
+      "type": "registry:component",
+      "title": "Select with icon",
+      "description": "A clock icon before the value in the trigger.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_17.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_17.rs",
+          "sha256": "7bb61164b274805c88b91e575694950e55501ab8c6523cc2457a86271c21e47a"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-18",
+      "type": "registry:component",
+      "title": "Select with hint",
+      "description": "A line of help under the trigger, read with the field.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_18.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_18.rs",
+          "sha256": "6defb0d385b8a06cebe22fc457cd3ba00c51507a254efd08f488205aa51fdcc2"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-19",
+      "type": "registry:component",
+      "title": "Select with brand outline",
+      "description": "The hairline, the open state and the focus halo take the brand colour.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_19.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_19.rs",
+          "sha256": "360ca255533fd6c3896e0a50968a7d98537ae19a7dd2abe17a507e932c58d111"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-21",
+      "type": "registry:component",
+      "title": "Filled select",
+      "description": "A grey fill without a hairline, for dense forms.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_21.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_21.rs",
+          "sha256": "9b34b0ed38dbab7bda48de73e04ae518f156339238906933f048d02ad50ca08b"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-23",
+      "type": "registry:component",
+      "title": "Required select",
+      "description": "An asterisk after the label marks a field the form needs.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_23.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_23.rs",
+          "sha256": "31eec54ce002566ef42f3cb8fda86235e7d65a0f088e27b0ae47d317b12c799f"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-24",
+      "type": "registry:component",
+      "title": "Auto-width select",
+      "description": "The trigger fits its value, with a minimum width.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_24.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_24.rs",
+          "sha256": "10aee171d14ab8e3b183ac35924299fc098103ce8099a20977d4bea048bbf160"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-27",
+      "type": "registry:component",
+      "title": "Select with disabled options",
+      "description": "Some options are shown but cannot be picked.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_27.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_27.rs",
+          "sha256": "d1d39c9ca993d07e5b4807ce02897c6c18af96819797e41c933b38234c2f3b91"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-28",
+      "type": "registry:component",
+      "title": "Select with floating label",
+      "description": "The label sits on the top edge of the trigger.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_28.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_28.rs",
+          "sha256": "08b71ac3adeb949f821f6b6417282f475a745a8f9ecb6abb4ef5f3bac49892db"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-29",
+      "type": "registry:component",
+      "title": "Select with inset label",
+      "description": "The label lives inside the field, above the value.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_29.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_29.rs",
+          "sha256": "a44f5864a44890c276db6bbfdee8facd05bc8f5c48bf3f73a5857919e71eda6e"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-31",
+      "type": "registry:component",
+      "title": "Select with end mark",
+      "description": "The picked row ends with the selected mark.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_31.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_31.rs",
+          "sha256": "238a8b0e5b078286c06b8d522c452f4e9fd892ebfdbfee2573eeeccfce0f840c"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-33",
+      "type": "registry:component",
+      "title": "Select with prefix",
+      "description": "A muted prefix names the setting before its value.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_33.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_33.rs",
+          "sha256": "aff1834f838f5b95f75e7028aab2acae8a2ab9e992a4cf20ccdb8d66910843da"
         }
       ],
       "categories": [

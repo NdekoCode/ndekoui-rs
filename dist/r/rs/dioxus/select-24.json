@@ -1,0 +1,26 @@
+{
+  "name": "select-24",
+  "type": "registry:component",
+  "title": "Auto-width select",
+  "description": "The trigger fits its value, with a minimum width.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/select/select_24.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_24.rs",
+      "sha256": "10aee171d14ab8e3b183ac35924299fc098103ce8099a20977d4bea048bbf160",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::select::{\n    ItemLabel, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,\n};\n\nstruct Framework {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst FRAMEWORKS: [Framework; 4] = [\n    Framework {\n        value: \"react\",\n        label: \"React\",\n    },\n    Framework {\n        value: \"nextjs\",\n        label: \"Next.js\",\n    },\n    Framework {\n        value: \"astro\",\n        label: \"Astro\",\n    },\n    Framework {\n        value: \"gatsby\",\n        label: \"Gatsby\",\n    },\n];\n\n/// The label the trigger shows for one row's value.\nfn framework_item_label(row: &Framework) -> ItemLabel {\n    ItemLabel::new(row.value, row.label)\n}\n\n/// The labels the trigger shows for the values of `FRAMEWORKS`.\nfn frameworks_item_labels() -> Vec<ItemLabel> {\n    FRAMEWORKS.iter().map(framework_item_label).collect()\n}\n\n/// The trigger fits its value, with a minimum width.\n#[component]\npub fn Select24() -> Element {\n    let items = frameworks_item_labels();\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Framework\" }\n            Select { items, default_value: \"react\",\n                SelectTrigger { class: \"w-fit max-w-full min-w-36\",\n                    SelectValue { placeholder: \"Pick a framework\" }\n                }\n                SelectContent {\n                    for framework in FRAMEWORKS.iter() {\n                        SelectItem {\n                            key: \"{framework.value}\",\n                            value: \"{framework.value}\",\n                            \"{framework.label}\"\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

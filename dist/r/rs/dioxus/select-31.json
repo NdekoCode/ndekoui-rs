@@ -1,0 +1,26 @@
+{
+  "name": "select-31",
+  "type": "registry:component",
+  "title": "Select with end mark",
+  "description": "The picked row ends with the selected mark.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/select/select_31.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_31.rs",
+      "sha256": "238a8b0e5b078286c06b8d522c452f4e9fd892ebfdbfee2573eeeccfce0f840c",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::select::{\n    ItemLabel, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,\n};\n\nstruct Region {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst REGIONS: [Region; 4] = [\n    Region {\n        value: \"us-east\",\n        label: \"US East (Virginia)\",\n    },\n    Region {\n        value: \"eu-central\",\n        label: \"Europe (Frankfurt)\",\n    },\n    Region {\n        value: \"af-south\",\n        label: \"Africa (Cape Town)\",\n    },\n    Region {\n        value: \"ap-southeast\",\n        label: \"Asia Pacific (Singapore)\",\n    },\n];\n\n/// The label the trigger shows for one row's value.\nfn region_item_label(row: &Region) -> ItemLabel {\n    ItemLabel::new(row.value, row.label)\n}\n\n/// The labels the trigger shows for the values of `REGIONS`.\nfn regions_item_labels() -> Vec<ItemLabel> {\n    REGIONS.iter().map(region_item_label).collect()\n}\n\n/// The picked row ends with the selected mark.\n#[component]\npub fn Select31() -> Element {\n    let items = regions_item_labels();\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Region\" }\n            Select { items, default_value: \"eu-central\",\n                SelectTrigger {\n                    SelectValue { placeholder: \"Pick a region\" }\n                }\n                SelectContent {\n                    for region in REGIONS.iter() {\n                        SelectItem { key: \"{region.value}\", value: \"{region.value}\", \"{region.label}\" }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

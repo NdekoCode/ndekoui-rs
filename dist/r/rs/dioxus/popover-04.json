@@ -1,0 +1,32 @@
+{
+  "name": "popover-04",
+  "type": "registry:component",
+  "title": "Hint popover",
+  "description": "A compact explanation with one action, too rich for a tooltip.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/popover.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/popover/popover_04.rs",
+      "type": "registry:component",
+      "target": "src/components/popover/popover_04.rs",
+      "sha256": "f51f3997f6dcf124d5cc68e0c9cd55b17163e7aa02b638dfb2539ac5644393da",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::popover::{\n    Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger, Side,\n};\n\n/// A compact explanation with one action, too rich for a tooltip.\n#[component]\npub fn Popover04() -> Element {\n    let class = cn(&[&button_variants(\n        ButtonVariant::Outline,\n        ButtonSize::Default,\n    )]);\n    rsx! {\n        Popover {\n            PopoverTrigger { class, \"About previews\" }\n            PopoverContent { side: Side::Top, class: \"flex w-64 flex-col gap-3 p-3\",\n                div { class: \"flex flex-col gap-1\",\n                    PopoverTitle { class: \"text-[13px]\", \"Branch previews\" }\n                    PopoverDescription { class: \"text-xs\",\n                        \"Every pull request gets its own preview link. Turn them on in the project settings.\"\n                    }\n                }\n                Button { size: ButtonSize::Sm, class: \"self-start\", \"Open settings\" }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "popover"
+  ]
+}

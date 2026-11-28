@@ -1,0 +1,33 @@
+{
+  "name": "breadcrumb-08",
+  "type": "registry:component",
+  "title": "Breadcrumb with select",
+  "description": "The last step is a select that switches between databases.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/breadcrumb.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/breadcrumb/breadcrumb_08.rs",
+      "type": "registry:component",
+      "target": "src/components/breadcrumb/breadcrumb_08.rs",
+      "sha256": "5ded2961c6097fb54f0a7f7dab8a8b5f437dbd9d3a66485779c5ebe3ec66b338",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::DatabaseIcon;\n\nuse crate::components::ui::breadcrumb::{\n    Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator,\n};\nuse crate::components::ui::select::{\n    ItemLabel, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,\n};\n\nstruct Database {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst DATABASES: [Database; 3] = [\n    Database {\n        value: \"orion\",\n        label: \"Orion\",\n    },\n    Database {\n        value: \"sigma\",\n        label: \"Sigma\",\n    },\n    Database {\n        value: \"dorado\",\n        label: \"Dorado\",\n    },\n];\n\n/// The label the trigger shows for one row's value.\nfn database_item_label(row: &Database) -> ItemLabel {\n    ItemLabel::new(row.value, row.label)\n}\n\n/// The labels the trigger shows for the values of `DATABASES`.\nfn databases_item_labels() -> Vec<ItemLabel> {\n    DATABASES.iter().map(database_item_label).collect()\n}\n\nfn database_of(database: &'static Database) -> impl IntoView + use<> {\n    let value = database.value;\n    let text = database.label;\n    view! { <SelectItem value=value>{text}</SelectItem> }\n}\n\n/// The last step is a select that switches between databases.\n#[component]\npub fn Breadcrumb08() -> impl IntoView {\n    let databases = move || {\n        let databases = DATABASES.iter().map(database_of);\n        databases.collect_view()\n    };\n    let items = databases_item_labels();\n    view! {\n        <Breadcrumb>\n            <BreadcrumbList>\n                <BreadcrumbItem>\n                    <BreadcrumbLink href=\"#\">\"Databases\"</BreadcrumbLink>\n                </BreadcrumbItem>\n                <BreadcrumbSeparator />\n                <BreadcrumbItem>\n                    <Select items=items default_value=\"orion\">\n                        <SelectTrigger attr:aria-label=\"Select database\" class=\"w-fit min-w-36\">\n                            <DatabaseIcon class=\"text-muted-foreground\" />\n                            <SelectValue />\n                        </SelectTrigger>\n                        <SelectContent>{databases}</SelectContent>\n                    </Select>\n                </BreadcrumbItem>\n            </BreadcrumbList>\n        </Breadcrumb>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "breadcrumb"
+  ]
+}

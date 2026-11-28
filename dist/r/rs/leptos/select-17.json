@@ -1,0 +1,33 @@
+{
+  "name": "select-17",
+  "type": "registry:component",
+  "title": "Select with icon",
+  "description": "A clock icon before the value in the trigger.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/select/select_17.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_17.rs",
+      "sha256": "14772d939593e56f1fe87c28b687977725f113f5abc137136296a87a46df0f6a",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::ClockIcon;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::select::{\n    ItemLabel, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,\n};\n\nstruct Shift {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst SHIFTS: [Shift; 3] = [\n    Shift {\n        value: \"morning\",\n        label: \"6:00 AM to 2:00 PM\",\n    },\n    Shift {\n        value: \"afternoon\",\n        label: \"2:00 PM to 10:00 PM\",\n    },\n    Shift {\n        value: \"night\",\n        label: \"10:00 PM to 6:00 AM\",\n    },\n];\n\n/// The label the trigger shows for one row's value.\nfn shift_item_label(row: &Shift) -> ItemLabel {\n    ItemLabel::new(row.value, row.label)\n}\n\n/// The labels the trigger shows for the values of `SHIFTS`.\nfn shifts_item_labels() -> Vec<ItemLabel> {\n    SHIFTS.iter().map(shift_item_label).collect()\n}\n\nfn shift_of(shift: &'static Shift) -> impl IntoView + use<> {\n    let value = shift.value;\n    let text = shift.label;\n    view! { <SelectItem value=value>{text}</SelectItem> }\n}\n\n/// A clock icon before the value in the trigger.\n#[component]\npub fn Select17() -> impl IntoView {\n    let shifts = move || {\n        let shifts = SHIFTS.iter().map(shift_of);\n        shifts.collect_view()\n    };\n    let items = shifts_item_labels();\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Shift\"</FieldLabel>\n            <Select items=items default_value=\"morning\">\n                <SelectTrigger>\n                    <ClockIcon class=\"text-muted-foreground\" />\n                    <SelectValue placeholder=\"Pick a shift\" />\n                </SelectTrigger>\n                <SelectContent>{shifts}</SelectContent>\n            </Select>\n        </Field>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

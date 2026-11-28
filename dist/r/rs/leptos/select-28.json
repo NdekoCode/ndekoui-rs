@@ -1,0 +1,26 @@
+{
+  "name": "select-28",
+  "type": "registry:component",
+  "title": "Select with floating label",
+  "description": "The label sits on the top edge of the trigger.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/select/select_28.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_28.rs",
+      "sha256": "d6a024874a5dcec17631df6b3701ef34266434620676352d02a2e2457c6c1f8d",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::select::{\n    ItemLabel, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,\n};\n\nstruct Framework {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst FRAMEWORKS: [Framework; 4] = [\n    Framework {\n        value: \"react\",\n        label: \"React\",\n    },\n    Framework {\n        value: \"nextjs\",\n        label: \"Next.js\",\n    },\n    Framework {\n        value: \"astro\",\n        label: \"Astro\",\n    },\n    Framework {\n        value: \"gatsby\",\n        label: \"Gatsby\",\n    },\n];\n\n/// The label the trigger shows for one row's value.\nfn framework_item_label(row: &Framework) -> ItemLabel {\n    ItemLabel::new(row.value, row.label)\n}\n\n/// The labels the trigger shows for the values of `FRAMEWORKS`.\nfn frameworks_item_labels() -> Vec<ItemLabel> {\n    FRAMEWORKS.iter().map(framework_item_label).collect()\n}\n\nfn framework_of(framework: &'static Framework) -> impl IntoView + use<> {\n    let value = framework.value;\n    let text = framework.label;\n    view! { <SelectItem value=value>{text}</SelectItem> }\n}\n\n/// The label sits on the top edge of the trigger.\n#[component]\npub fn Select28() -> impl IntoView {\n    let frameworks = move || {\n        let frameworks = FRAMEWORKS.iter().map(framework_of);\n        frameworks.collect_view()\n    };\n    let items = frameworks_item_labels();\n    view! {\n        <Field class=\"relative w-full max-w-xs\">\n            <FieldLabel class=\"bg-card absolute start-1.5 top-0 z-10 -translate-y-1/2 px-1 text-xs\">\n                \"Framework\"\n            </FieldLabel>\n            <Select items=items>\n                <SelectTrigger>\n                    <SelectValue placeholder=\"Pick a framework\" />\n                </SelectTrigger>\n                <SelectContent>{frameworks}</SelectContent>\n            </Select>\n        </Field>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

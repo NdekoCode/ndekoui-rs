@@ -1,0 +1,33 @@
+{
+  "name": "breadcrumb-08",
+  "type": "registry:component",
+  "title": "Breadcrumb with select",
+  "description": "The last step is a select that switches between databases.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/breadcrumb.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/breadcrumb/breadcrumb_08.rs",
+      "type": "registry:component",
+      "target": "src/components/breadcrumb/breadcrumb_08.rs",
+      "sha256": "12fe31e7ecfcc2dfbad925eb10bc65db1bc884ac0ecee501cb782f9ed551853c",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::DatabaseIcon;\n\nuse crate::components::ui::breadcrumb::{\n    Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator,\n};\nuse crate::components::ui::select::{\n    ItemLabel, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,\n};\n\nstruct Database {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst DATABASES: [Database; 3] = [\n    Database {\n        value: \"orion\",\n        label: \"Orion\",\n    },\n    Database {\n        value: \"sigma\",\n        label: \"Sigma\",\n    },\n    Database {\n        value: \"dorado\",\n        label: \"Dorado\",\n    },\n];\n\n/// The label the trigger shows for one row's value.\nfn database_item_label(row: &Database) -> ItemLabel {\n    ItemLabel::new(row.value, row.label)\n}\n\n/// The labels the trigger shows for the values of `DATABASES`.\nfn databases_item_labels() -> Vec<ItemLabel> {\n    DATABASES.iter().map(database_item_label).collect()\n}\n\n/// The last step is a select that switches between databases.\n#[component]\npub fn Breadcrumb08() -> Element {\n    let items = databases_item_labels();\n    rsx! {\n        Breadcrumb {\n            BreadcrumbList {\n                BreadcrumbItem {\n                    BreadcrumbLink { href: \"#\", \"Databases\" }\n                }\n                BreadcrumbSeparator {\n                }\n                BreadcrumbItem {\n                    Select { items, default_value: \"orion\",\n                        SelectTrigger {\n                            aria_label: \"Select database\",\n                            class: \"w-fit min-w-36\",\n                            DatabaseIcon { class: \"text-muted-foreground\" }\n                            SelectValue {\n                            }\n                        }\n                        SelectContent {\n                            for database in DATABASES.iter() {\n                                SelectItem {\n                                    key: \"{database.value}\",\n                                    value: \"{database.value}\",\n                                    \"{database.label}\"\n                                }\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "breadcrumb"
+  ]
+}

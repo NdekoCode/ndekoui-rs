@@ -1,0 +1,26 @@
+{
+  "name": "select-31",
+  "type": "registry:component",
+  "title": "Select with end mark",
+  "description": "The picked row ends with the selected mark.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/select/select_31.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_31.rs",
+      "sha256": "f355b420d2d04695da78463983e72ea2b9a79083ffafc4e7a3bf82945da2451e",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::select::{\n    ItemLabel, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,\n};\n\nstruct Region {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst REGIONS: [Region; 4] = [\n    Region {\n        value: \"us-east\",\n        label: \"US East (Virginia)\",\n    },\n    Region {\n        value: \"eu-central\",\n        label: \"Europe (Frankfurt)\",\n    },\n    Region {\n        value: \"af-south\",\n        label: \"Africa (Cape Town)\",\n    },\n    Region {\n        value: \"ap-southeast\",\n        label: \"Asia Pacific (Singapore)\",\n    },\n];\n\n/// The label the trigger shows for one row's value.\nfn region_item_label(row: &Region) -> ItemLabel {\n    ItemLabel::new(row.value, row.label)\n}\n\n/// The labels the trigger shows for the values of `REGIONS`.\nfn regions_item_labels() -> Vec<ItemLabel> {\n    REGIONS.iter().map(region_item_label).collect()\n}\n\nfn region_of(region: &'static Region) -> impl IntoView + use<> {\n    let value = region.value;\n    let text = region.label;\n    view! { <SelectItem value=value>{text}</SelectItem> }\n}\n\n/// The picked row ends with the selected mark.\n#[component]\npub fn Select31() -> impl IntoView {\n    let regions = move || {\n        let regions = REGIONS.iter().map(region_of);\n        regions.collect_view()\n    };\n    let items = regions_item_labels();\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Region\"</FieldLabel>\n            <Select items=items default_value=\"eu-central\">\n                <SelectTrigger>\n                    <SelectValue placeholder=\"Pick a region\" />\n                </SelectTrigger>\n                <SelectContent>{regions}</SelectContent>\n            </Select>\n        </Field>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

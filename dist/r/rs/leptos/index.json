@@ -5282,6 +5282,37 @@
       ]
     },
     {
+      "name": "breadcrumb-08",
+      "type": "registry:component",
+      "title": "Breadcrumb with select",
+      "description": "The last step is a select that switches between databases.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/breadcrumb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/breadcrumb/breadcrumb_08.rs",
+          "type": "registry:component",
+          "target": "src/components/breadcrumb/breadcrumb_08.rs",
+          "sha256": "5ded2961c6097fb54f0a7f7dab8a8b5f437dbd9d3a66485779c5ebe3ec66b338"
+        }
+      ],
+      "categories": [
+        "components",
+        "breadcrumb"
+      ]
+    },
+    {
       "name": "button-01",
       "type": "registry:component",
       "title": "Primary button",
@@ -8431,6 +8462,36 @@
       ]
     },
     {
+      "name": "popover-04",
+      "type": "registry:component",
+      "title": "Hint popover",
+      "description": "A compact explanation with one action, too rich for a tooltip.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/popover.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/popover/popover_04.rs",
+          "type": "registry:component",
+          "target": "src/components/popover/popover_04.rs",
+          "sha256": "ef063eed4b13fbc58edd4821cbb17f3a98fb8e13cb272304a206fd68a1994147"
+        }
+      ],
+      "categories": [
+        "components",
+        "popover"
+      ]
+    },
+    {
       "name": "radio-01",
       "type": "registry:component",
       "title": "Basic radio group",
@@ -9146,6 +9207,327 @@
           "type": "registry:component",
           "target": "src/components/select/select_14.rs",
           "sha256": "dbef2c5530d97d15a1b1bbe329b3ccb0de426870adec0f5b866b2eb5efb675b1"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-15",
+      "type": "registry:component",
+      "title": "Select",
+      "description": "A custom select with a value picked by default.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_15.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_15.rs",
+          "sha256": "c0cee2c71b5b4ddf9e6aeeffa6ca7f8e671fa82097ef6ed482857db99bfbec8a"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-16",
+      "type": "registry:component",
+      "title": "Select with placeholder",
+      "description": "A dimmed prompt shows until an option is picked.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_16.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_16.rs",
+          "sha256": "94cecd242c166ed99d450d141488388db1cdf5d5cea8cfb633a6e3e2a8c30858"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-17",
+      "type": "registry:component",
+      "title": "Select with icon",
+      "description": "A clock icon before the value in the trigger.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_17.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_17.rs",
+          "sha256": "14772d939593e56f1fe87c28b687977725f113f5abc137136296a87a46df0f6a"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-18",
+      "type": "registry:component",
+      "title": "Select with hint",
+      "description": "A line of help under the trigger, read with the field.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_18.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_18.rs",
+          "sha256": "60f88b1d7f5d24d94061aa4ebe92a1df37d0859e315ae6f38807b33945976dee"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-19",
+      "type": "registry:component",
+      "title": "Select with brand outline",
+      "description": "The hairline, the open state and the focus halo take the brand colour.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_19.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_19.rs",
+          "sha256": "01c067280ca3ba435a6b71947396bd3bfe3936ec4a03225135df9e49dbe4f752"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-21",
+      "type": "registry:component",
+      "title": "Filled select",
+      "description": "A grey fill without a hairline, for dense forms.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_21.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_21.rs",
+          "sha256": "d15c150a7e91e844b9d8f0dd932ba255addf40190638409bf6660a8119daa258"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-23",
+      "type": "registry:component",
+      "title": "Required select",
+      "description": "An asterisk after the label marks a field the form needs.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_23.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_23.rs",
+          "sha256": "176b9e5441e5657715758a09f07affe15b7c242b8fa6543711d6a5ba84842829"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-24",
+      "type": "registry:component",
+      "title": "Auto-width select",
+      "description": "The trigger fits its value, with a minimum width.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_24.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_24.rs",
+          "sha256": "1e07990288ebe6b5d2931a450045b25fd3dc7a4482992573b4b64d23e63b8c59"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-27",
+      "type": "registry:component",
+      "title": "Select with disabled options",
+      "description": "Some options are shown but cannot be picked.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_27.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_27.rs",
+          "sha256": "6972ffde35d7d4fb382f386cb2d8d7d7e80e57fb48baf3b0fee24f09780405be"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-28",
+      "type": "registry:component",
+      "title": "Select with floating label",
+      "description": "The label sits on the top edge of the trigger.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_28.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_28.rs",
+          "sha256": "d6a024874a5dcec17631df6b3701ef34266434620676352d02a2e2457c6c1f8d"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-29",
+      "type": "registry:component",
+      "title": "Select with inset label",
+      "description": "The label lives inside the field, above the value.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_29.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_29.rs",
+          "sha256": "38c151a399321e0ee1bdcd18d51f212e1720ec17bc4ac38f312aa68a8a18eba5"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-31",
+      "type": "registry:component",
+      "title": "Select with end mark",
+      "description": "The picked row ends with the selected mark.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_31.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_31.rs",
+          "sha256": "f355b420d2d04695da78463983e72ea2b9a79083ffafc4e7a3bf82945da2451e"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-33",
+      "type": "registry:component",
+      "title": "Select with prefix",
+      "description": "A muted prefix names the setting before its value.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_33.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_33.rs",
+          "sha256": "6a01c33fb4c64165dbaa2af7b49ef02a4e53297b1ec059b2610c2edff4b2ee93"
         }
       ],
       "categories": [

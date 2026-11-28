@@ -1,0 +1,32 @@
+{
+  "name": "popover-04",
+  "type": "registry:component",
+  "title": "Hint popover",
+  "description": "A compact explanation with one action, too rich for a tooltip.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/popover.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/popover/popover_04.rs",
+      "type": "registry:component",
+      "target": "src/components/popover/popover_04.rs",
+      "sha256": "ef063eed4b13fbc58edd4821cbb17f3a98fb8e13cb272304a206fd68a1994147",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::popover::{\n    Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger, Side,\n};\n\n/// A compact explanation with one action, too rich for a tooltip.\n#[component]\npub fn Popover04() -> impl IntoView {\n    let class = cn(&[&button_variants(\n        ButtonVariant::Outline,\n        ButtonSize::Default,\n    )]);\n    view! {\n        <Popover>\n            <PopoverTrigger class=class>\"About previews\"</PopoverTrigger>\n            <PopoverContent side=Side::Top class=\"flex w-64 flex-col gap-3 p-3\">\n                <div class=\"flex flex-col gap-1\">\n                    <PopoverTitle class=\"text-[13px]\">\"Branch previews\"</PopoverTitle>\n                    <PopoverDescription class=\"text-xs\">\n                        \"Every pull request gets its own preview link. Turn them on in the project settings.\"\n                    </PopoverDescription>\n                </div>\n                <Button size=ButtonSize::Sm class=\"self-start\">\"Open settings\"</Button>\n            </PopoverContent>\n        </Popover>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "popover"
+  ]
+}
