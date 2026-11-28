@@ -197,6 +197,7 @@ use crate::components::pagination::pagination_01::Pagination01;
 use crate::components::pagination::pagination_02::Pagination02;
 use crate::components::pagination::pagination_03::Pagination03;
 use crate::components::pagination::pagination_04::Pagination04;
+use crate::components::pagination::pagination_05::Pagination05;
 use crate::components::radio::radio_01::Radio01;
 use crate::components::radio::radio_02::Radio02;
 use crate::components::radio::radio_03::Radio03;
@@ -1826,6 +1827,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Compact page count",
         width: PreviewWidth::Wide,
         demo: pagination_04,
+    },
+    ComponentPage {
+        category: "pagination",
+        category_name: "Pagination",
+        name: "pagination-05",
+        title: "Page count with text links",
+        width: PreviewWidth::Wide,
+        demo: pagination_05,
     },
     ComponentPage {
         category: "radio",
@@ -3798,6 +3807,12 @@ fn pagination_03() -> Element {
 fn pagination_04() -> Element {
     rsx! {
         Pagination04 {}
+    }
+}
+
+fn pagination_05() -> Element {
+    rsx! {
+        Pagination05 {}
     }
 }
 
