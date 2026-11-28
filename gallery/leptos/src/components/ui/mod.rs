@@ -89,6 +89,8 @@ pub mod morph_button;
 pub mod navigation_menu;
 #[path = "../../../../../registry/leptos/ui/pagination.rs"]
 pub mod pagination;
+#[path = "../../../../../registry/leptos/ui/popover.rs"]
+pub mod popover;
 #[path = "../../../../../registry/leptos/ui/progress.rs"]
 pub mod progress;
 #[path = "../../../../../registry/leptos/ui/radio_group.rs"]

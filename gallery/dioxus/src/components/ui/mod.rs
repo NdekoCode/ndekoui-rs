@@ -89,6 +89,8 @@ pub mod morph_button;
 pub mod navigation_menu;
 #[path = "../../../../../registry/dioxus/ui/pagination.rs"]
 pub mod pagination;
+#[path = "../../../../../registry/dioxus/ui/popover.rs"]
+pub mod popover;
 #[path = "../../../../../registry/dioxus/ui/progress.rs"]
 pub mod progress;
 #[path = "../../../../../registry/dioxus/ui/radio_group.rs"]
