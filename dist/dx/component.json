@@ -80,6 +80,7 @@
     "chat_code_block",
     "chat_markdown",
     "chat_message",
+    "chat_prompt_input",
     "chat_loader",
     "chat_tool",
     "chat_scroll_button",

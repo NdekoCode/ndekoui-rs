@@ -2182,6 +2182,41 @@
       ]
     },
     {
+      "name": "chat-prompt-input",
+      "type": "registry:ui",
+      "title": "Chat Prompt Input",
+      "description": "A composer whose textarea grows with the text, with actions and a Send button that becomes Stop.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tooltip.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/chat-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chat_prompt_input.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_prompt_input.rs",
+          "sha256": "c0302e25b3bfedffd9130198e6365229f42cb6de40f431a526ebab7ede1622f7"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
       "name": "chat-loader",
       "type": "registry:ui",
       "title": "Chat Loader",

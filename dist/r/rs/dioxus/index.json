@@ -2182,6 +2182,41 @@
       ]
     },
     {
+      "name": "chat-prompt-input",
+      "type": "registry:ui",
+      "title": "Chat Prompt Input",
+      "description": "A composer whose textarea grows with the text, with actions and a Send button that becomes Stop.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tooltip.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/chat-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chat_prompt_input.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_prompt_input.rs",
+          "sha256": "a6b850036cd7e9a069bf7c2f6d2a83e69fdb9a20c9ded9a5406b9c71b9299934"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
       "name": "chat-loader",
       "type": "registry:ui",
       "title": "Chat Loader",
