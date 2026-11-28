@@ -2307,6 +2307,38 @@
       ]
     },
     {
+      "name": "chat-thinking-bar",
+      "type": "registry:ui",
+      "title": "Chat Thinking Bar",
+      "description": "A live Thinking line with a way to open the reasoning or to get the answer now.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/chat-loader.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chat_thinking_bar.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_thinking_bar.rs",
+          "sha256": "82cddb2087ae3f1e8a5035da87aab95903e8b934edd19bf67220e33157ca53a0"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
       "name": "chat-feedback-bar",
       "type": "registry:ui",
       "title": "Chat Feedback Bar",

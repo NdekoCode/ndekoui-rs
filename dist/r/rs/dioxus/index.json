@@ -2307,6 +2307,38 @@
       ]
     },
     {
+      "name": "chat-thinking-bar",
+      "type": "registry:ui",
+      "title": "Chat Thinking Bar",
+      "description": "A live Thinking line with a way to open the reasoning or to get the answer now.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/chat-loader.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chat_thinking_bar.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_thinking_bar.rs",
+          "sha256": "7e717c1c5359bff8bce493016ff0f121480af55d2d878df54047c3b22e643129"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
       "name": "chat-feedback-bar",
       "type": "registry:ui",
       "title": "Chat Feedback Bar",

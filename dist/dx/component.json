@@ -84,6 +84,7 @@
     "chat_scroll_button",
     "chat_file_upload",
     "chat_response_stream",
+    "chat_thinking_bar",
     "chat_feedback_bar",
     "chat_system_message",
     "chat_prompt_suggestion",
