@@ -11,6 +11,7 @@ mod avatar_demo;
 mod brand_tile_demo;
 mod breadcrumb_demo;
 mod calendar_demo;
+mod calendar_rac_demo;
 mod call_status_demo;
 mod chat_code_block_demo;
 mod chat_feedback_bar_demo;
@@ -253,7 +254,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "calendar-rac",
                 width: PreviewWidth::Full,
-                demo: not_ported,
+                demo: calendar_rac_demo::render,
             },
         ],
     },

@@ -1257,3 +1257,6 @@ crates = ["ndekoui-leptos"]
 
 [chat-message]
 crates = ["ndekoui-leptos"]
+
+[calendar-rac]
+crates = ["ndekoui-leptos"]

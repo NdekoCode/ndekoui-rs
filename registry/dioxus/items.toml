@@ -1256,3 +1256,6 @@ crates = ["ndekoui-dioxus"]
 
 [chat-message]
 crates = ["ndekoui-dioxus"]
+
+[calendar-rac]
+crates = ["ndekoui-dioxus"]

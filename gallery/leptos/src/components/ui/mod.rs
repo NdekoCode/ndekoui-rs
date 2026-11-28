@@ -19,6 +19,8 @@ pub mod breadcrumb;
 pub mod button;
 #[path = "../../../../../registry/leptos/ui/calendar.rs"]
 pub mod calendar;
+#[path = "../../../../../registry/leptos/ui/calendar_rac.rs"]
+pub mod calendar_rac;
 #[path = "../../../../../registry/leptos/ui/call_status.rs"]
 pub mod call_status;
 #[path = "../../../../../registry/leptos/ui/card.rs"]
