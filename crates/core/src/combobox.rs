@@ -275,9 +275,151 @@ pub fn chip_from_input(
     chip_count.checked_sub(1)
 }
 
+/// The places, among `labels`, of the items a query keeps, as Base UI's
+/// `filteredItems`: the query is trimmed, and an empty one keeps every
+/// item. A combobox with one value passes the chosen item's label in
+/// `selected` until the user types after the list opens: while the query
+/// is that whole label, every item stays, as [`keeps_single`].
+pub fn filter_indices(
+    labels: &[&str],
+    query: &str,
+    selected: Option<&str>,
+    equal: impl Fn(&str, &str) -> bool,
+) -> Vec<usize> {
+    let query = query.trim();
+    let mut kept = Vec::new();
+    for (index, label) in labels.iter().enumerate() {
+        let keeps = keeps_single(label, query, selected, &equal);
+        if keeps {
+            kept.push(index);
+        }
+    }
+    kept
+}
+
+/// The values after a press on the item that holds `value`, in a combobox
+/// with several values, as Base UI's `handleSelection`: a chosen value
+/// leaves, another joins at the end.
+pub fn toggled(values: &[String], value: &str) -> Vec<String> {
+    let is_chosen = values.iter().any(|held| held == value);
+    if !is_chosen {
+        let mut next = values.to_vec();
+        next.push(value.to_string());
+        return next;
+    }
+    let mut next = Vec::with_capacity(values.len());
+    for held in values {
+        let is_pressed = held == value;
+        if !is_pressed {
+            next.push(held.clone());
+        }
+    }
+    next
+}
+
+/// The values without the one at `index`, as a chip's removal leaves them.
+pub fn without_index(values: &[String], index: usize) -> Vec<String> {
+    let mut next = values.to_vec();
+    let is_inside = index < next.len();
+    if is_inside {
+        next.remove(index);
+    }
+    next
+}
+
+/// A combobox's input as its list leaves the page.
+#[derive(Clone, Copy, Debug)]
+pub struct ClosedInput<'a> {
+    /// Whether the combobox holds several values.
+    pub multiple: bool,
+    /// Whether the input is drawn inside the popup.
+    pub inside_popup: bool,
+    /// The text in the input.
+    pub text: &'a str,
+    /// The label of the chosen item, empty when none is chosen.
+    pub selected_label: &'a str,
+}
+
+/// The text the input takes once the closed list leaves the page, as Base
+/// UI's `handleUnmountCleanup`, or `None` when it keeps its own: an input
+/// beside chips or inside the popup empties, and the input of a combobox
+/// with one value shows the chosen item's label again.
+pub fn input_after_close(input: ClosedInput<'_>) -> Option<String> {
+    let has_text = !input.text.is_empty();
+    let empties = input.multiple || input.inside_popup;
+    if empties {
+        return has_text.then(String::new);
+    }
+    let shows_label = input.text == input.selected_label;
+    if shows_label {
+        return None;
+    }
+    Some(input.selected_label.to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn owned(values: &[&str]) -> Vec<String> {
+        values.iter().map(|value| value.to_string()).collect()
+    }
+
+    #[test]
+    fn filter_indices_keeps_the_matching_items() {
+        let labels = ["Website redesign", "Mobile app", "Brand refresh"];
+        assert_eq!(
+            filter_indices(&labels, " re ", None, base_equal),
+            vec![0, 2]
+        );
+        assert_eq!(filter_indices(&labels, "", None, base_equal), vec![0, 1, 2]);
+        assert!(filter_indices(&labels, "zzz", None, base_equal).is_empty());
+    }
+
+    #[test]
+    fn filter_indices_keeps_all_on_the_chosen_label() {
+        let labels = ["Website redesign", "Mobile app", "Brand refresh"];
+        let kept = filter_indices(&labels, "Mobile app", Some("Mobile app"), base_equal);
+        assert_eq!(kept, vec![0, 1, 2]);
+        let typed = filter_indices(&labels, "Mobile app", None, base_equal);
+        assert_eq!(typed, vec![1]);
+    }
+
+    #[test]
+    fn toggled_adds_or_removes_the_value() {
+        let values = owned(&["design", "docs"]);
+        assert_eq!(toggled(&values, "bug"), owned(&["design", "docs", "bug"]));
+        assert_eq!(toggled(&values, "design"), owned(&["docs"]));
+    }
+
+    #[test]
+    fn without_index_removes_one_value() {
+        let values = owned(&["design", "docs"]);
+        assert_eq!(without_index(&values, 0), owned(&["docs"]));
+        assert_eq!(without_index(&values, 5), values);
+    }
+
+    #[test]
+    fn input_after_close_follows_the_input_place() {
+        let mut input = ClosedInput {
+            multiple: true,
+            inside_popup: false,
+            text: "de",
+            selected_label: "",
+        };
+        assert_eq!(input_after_close(input), Some(String::new()));
+        input.text = "";
+        assert_eq!(input_after_close(input), None);
+        input.multiple = false;
+        input.inside_popup = true;
+        input.text = "mob";
+        assert_eq!(input_after_close(input), Some(String::new()));
+        input.inside_popup = false;
+        input.selected_label = "Mobile app";
+        assert_eq!(input_after_close(input), Some("Mobile app".to_string()));
+        input.text = "Mobile app";
+        assert_eq!(input_after_close(input), None);
+    }
 
     fn key(name: &str, index: usize, count: usize) -> ChipKey<'_> {
         ChipKey {

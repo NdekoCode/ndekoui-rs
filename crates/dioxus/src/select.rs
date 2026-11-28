@@ -58,7 +58,7 @@ use crate::list_navigation::{
 use crate::motion::{TransitionPresence, use_transition_status};
 use crate::position::{Anchor, use_anchor};
 use crate::scroll_lock::use_scroll_lock;
-use crate::time::wait_ms;
+use crate::time::{now_ms, wait_ms};
 use crate::typeahead::{TypeaheadEntry, TypeaheadKeys, TypeaheadOptions, use_typeahead};
 
 mod item;
@@ -225,6 +225,9 @@ struct Select {
     active: Signal<Option<usize>>,
     typing: CopyValue<bool>,
     release: CopyValue<ReleaseGate>,
+    /// When the list last opened, in milliseconds on the page's clock: a
+    /// release reads it, as the gate's timer can resume late.
+    opened_at: CopyValue<Option<f64>>,
     /// The pointer's last height on the screen during a drag, from which
     /// the drag's movement is measured.
     drag_screen_y: CopyValue<Option<f64>>,
@@ -240,6 +243,17 @@ impl Select {
         (self.open)()
     }
 
+    /// Whether the list has been open for `SELECTED_DELAY_MS`, read from
+    /// the clock: the gate's timer resumes only once the page has run the
+    /// popup's work, which in WebKit can come after a quick release.
+    fn open_long_enough_now(self) -> bool {
+        let Some(opened) = self.opened_at.cloned() else {
+            return false;
+        };
+        let elapsed = now_ms() - opened;
+        elapsed >= f64::from(SELECTED_DELAY_MS)
+    }
+
     fn is_open_now(self) -> bool {
         let open = self.open.try_peek().map(|open| *open);
         open.unwrap_or_default()
@@ -252,6 +266,12 @@ impl Select {
         };
         if current == open {
             return;
+        }
+        let mut opened_at = self.opened_at;
+        if open {
+            opened_at.set(Some(now_ms()));
+        } else {
+            opened_at.set(None);
         }
         let handler = *self.on_open_change.peek();
         if let Some(handler) = handler {
@@ -581,6 +601,7 @@ pub fn SelectRoot(
         active: Signal::new(None),
         typing: CopyValue::new(false),
         release: CopyValue::new(ReleaseGate::default()),
+        opened_at: CopyValue::new(None),
         drag_screen_y: CopyValue::new(None),
         arrows: Signal::new(ScrollArrows::default()),
         arrow_count: Signal::new(0),
