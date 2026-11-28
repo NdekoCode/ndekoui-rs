@@ -5,5 +5,7 @@
 pub mod use_agent_run;
 #[path = "../../../../../registry/leptos/hooks/use_pagination.rs"]
 pub mod use_pagination;
+#[path = "../../../../../registry/leptos/hooks/use_slider_with_input.rs"]
+pub mod use_slider_with_input;
 #[path = "../../../../../registry/leptos/hooks/use_timeouts.rs"]
 pub mod use_timeouts;

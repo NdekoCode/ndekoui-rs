@@ -1033,3 +1033,6 @@ crates = ["ndekoui-dioxus"]
 
 [slider]
 crates = ["ndekoui-dioxus"]
+
+[use-slider-with-input]
+crates = ["ndekoui-dioxus"]
