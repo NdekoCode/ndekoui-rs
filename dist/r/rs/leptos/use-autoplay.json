@@ -1,0 +1,30 @@
+{
+  "name": "use-autoplay",
+  "type": "registry:hook",
+  "title": "Use autoplay",
+  "description": "The use-autoplay hook used by ndekoui components.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/use-agent-run.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/hooks/use_autoplay.rs",
+      "type": "registry:hook",
+      "target": "src/components/hooks/use_autoplay.rs",
+      "sha256": "bff47872a665a7079f881800d8563b9eade2fb663bc13794f9375c2403d1e17e",
+      "content": "//! Plays a piece's own demonstration while it is on screen: each step calls\n//! a handler a person would trigger. The first press or key inside the\n//! piece ends it for good, and it holds its place off screen, in a hidden\n//! tab and under a closed gate. The hook ships in `ndekoui-leptos`.\n//!\n//! ```ignore\n//! use crate::components::hooks::use_autoplay::{\n//!     Autoplay, AutoplayOptions, TypingOptions, typing_steps, use_autoplay,\n//! };\n//!\n//! let steps = typing_steps(\"Plan a trip\", write, TypingOptions::default());\n//! let Autoplay { node_ref, is_autoplaying, .. } =\n//!     use_autoplay::<Div>(steps, AutoplayOptions::new().loop_after(3000.0));\n//! view! { <div node_ref=node_ref>...</div> }\n//! ```\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_leptos::autoplay::{\n    Autoplay, AutoplayGateContext, AutoplayOptions, AutoplayStep, TypingOptions, typing_steps,\n    use_autoplay,\n};\n"
+    }
+  ],
+  "categories": [
+    "hooks"
+  ]
+}

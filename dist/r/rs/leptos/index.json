@@ -2681,6 +2681,34 @@
       ]
     },
     {
+      "name": "use-autoplay",
+      "type": "registry:hook",
+      "title": "Use autoplay",
+      "description": "The use-autoplay hook used by ndekoui components.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/use-agent-run.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/hooks/use_autoplay.rs",
+          "type": "registry:hook",
+          "target": "src/components/hooks/use_autoplay.rs",
+          "sha256": "bff47872a665a7079f881800d8563b9eade2fb663bc13794f9375c2403d1e17e"
+        }
+      ],
+      "categories": [
+        "hooks"
+      ]
+    },
+    {
       "name": "use-character-limit",
       "type": "registry:hook",
       "title": "Use character limit",
@@ -2693,6 +2721,31 @@
           "type": "registry:hook",
           "target": "src/components/hooks/use_character_limit.rs",
           "sha256": "ffb9e9bcbcdeda230d1570d85f0944beb0452698442e51da38a0eb9c91c9159c"
+        }
+      ],
+      "categories": [
+        "hooks"
+      ]
+    },
+    {
+      "name": "use-kept-height",
+      "type": "registry:hook",
+      "title": "Use kept height",
+      "description": "The use-kept-height hook used by ndekoui components.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/leptos/hooks/use_kept_height.rs",
+          "type": "registry:hook",
+          "target": "src/components/hooks/use_kept_height.rs",
+          "sha256": "746434dcb4cb1ef1521e73aa0b774edeed26a8d200e39f4a9bb90c771696bf77"
         }
       ],
       "categories": [

@@ -1,0 +1,27 @@
+{
+  "name": "use-kept-height",
+  "type": "registry:hook",
+  "title": "Use kept height",
+  "description": "The use-kept-height hook used by ndekoui components.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/leptos/hooks/use_kept_height.rs",
+      "type": "registry:hook",
+      "target": "src/components/hooks/use_kept_height.rs",
+      "sha256": "746434dcb4cb1ef1521e73aa0b774edeed26a8d200e39f4a9bb90c771696bf77",
+      "content": "//! Keeps a looping piece's box at the tallest height it reached at its\n//! current width, so what sits under it stays in place while its states\n//! come and go. A change of width starts the measure again. The hook ships\n//! in `ndekoui-leptos`.\n//!\n//! ```ignore\n//! use crate::components::hooks::use_kept_height::use_kept_height;\n//!\n//! let box_ref = NodeRef::<Div>::new();\n//! use_kept_height(box_ref);\n//! view! { <div node_ref=box_ref>{children()}</div> }\n//! ```\n\n#[allow(unused_imports, reason = \"a project may not use it yet\")]\npub use ndekoui_leptos::kept_height::use_kept_height;\n"
+    }
+  ],
+  "categories": [
+    "hooks"
+  ]
+}

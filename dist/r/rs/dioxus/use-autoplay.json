@@ -1,0 +1,30 @@
+{
+  "name": "use-autoplay",
+  "type": "registry:hook",
+  "title": "Use autoplay",
+  "description": "The use-autoplay hook used by ndekoui components.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-agent-run.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/hooks/use_autoplay.rs",
+      "type": "registry:hook",
+      "target": "src/components/hooks/use_autoplay.rs",
+      "sha256": "ef3cf8035423ede118a7eaafa829e8d23a00edf5d35bb7e0ff538dd71e37dbf2",
+      "content": "//! Plays a piece's own demonstration while it is on screen: each step calls\n//! a handler a person would trigger. The first press or key inside the\n//! piece ends it for good, and it holds its place off screen, in a hidden\n//! tab and under a closed gate. The hook ships in `ndekoui-dioxus`.\n//!\n//! ```ignore\n//! use crate::components::hooks::use_autoplay::{\n//!     AutoplayOptions, TypingOptions, typing_steps, use_autoplay,\n//! };\n//!\n//! let steps = typing_steps(\"Plan a trip\", write, TypingOptions::default());\n//! let autoplay = use_autoplay(steps, AutoplayOptions::new().loop_after(3000.0));\n//! rsx! {\n//!     div {\n//!         \"data-ndekoui-autoplay\": autoplay.mark(),\n//!         onmounted: move |event| autoplay.on_mounted(event),\n//!     }\n//! }\n//! ```\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_dioxus::autoplay::{\n    Autoplay, AutoplayGateContext, AutoplayOptions, AutoplayStep, TypingOptions, typing_steps,\n    use_autoplay,\n};\n"
+    }
+  ],
+  "categories": [
+    "hooks"
+  ]
+}

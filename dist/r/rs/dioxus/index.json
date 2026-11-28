@@ -2687,6 +2687,34 @@
       ]
     },
     {
+      "name": "use-autoplay",
+      "type": "registry:hook",
+      "title": "Use autoplay",
+      "description": "The use-autoplay hook used by ndekoui components.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-agent-run.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/hooks/use_autoplay.rs",
+          "type": "registry:hook",
+          "target": "src/components/hooks/use_autoplay.rs",
+          "sha256": "ef3cf8035423ede118a7eaafa829e8d23a00edf5d35bb7e0ff538dd71e37dbf2"
+        }
+      ],
+      "categories": [
+        "hooks"
+      ]
+    },
+    {
       "name": "use-character-limit",
       "type": "registry:hook",
       "title": "Use character limit",
@@ -2699,6 +2727,31 @@
           "type": "registry:hook",
           "target": "src/components/hooks/use_character_limit.rs",
           "sha256": "1c85c1087c6604685773518860879c98e43e475cfe4febeb8b72381cce38231c"
+        }
+      ],
+      "categories": [
+        "hooks"
+      ]
+    },
+    {
+      "name": "use-kept-height",
+      "type": "registry:hook",
+      "title": "Use kept height",
+      "description": "The use-kept-height hook used by ndekoui components.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/dioxus/hooks/use_kept_height.rs",
+          "type": "registry:hook",
+          "target": "src/components/hooks/use_kept_height.rs",
+          "sha256": "a1377909c4633729fdfaccd725ba70ae464384584cbf771266fad9cbb8dae6d1"
         }
       ],
       "categories": [
