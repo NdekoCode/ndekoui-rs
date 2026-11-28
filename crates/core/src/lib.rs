@@ -11,6 +11,7 @@ pub mod avatar;
 pub mod button;
 pub mod checkable;
 pub mod collapsible;
+pub mod combobox;
 pub mod command;
 pub mod composite;
 pub mod date;

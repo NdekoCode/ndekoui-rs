@@ -50,6 +50,9 @@ use crate::list_navigation::{
 use crate::motion::{TransitionPresence, use_transition_status};
 use crate::position::{Anchor, use_anchor};
 use crate::scroll_lock::use_scroll_lock;
+use crate::trigger_focus_guards::{
+    TriggerFocusGuards, TriggerFocusGuardsOptions, use_trigger_focus_guards,
+};
 use crate::typeahead::{TypeaheadEntry, TypeaheadKeys, TypeaheadOptions, use_typeahead};
 
 mod item;
@@ -580,13 +583,14 @@ fn is_descendant(menus: &[Menu], node: TreeNode, ancestor: u32) -> bool {
     false
 }
 
-/// What the parts of one menu share: its state, and the navigation and
-/// typeahead that follow its items.
+/// What the parts of one menu share: its state, the navigation and
+/// typeahead that follow its items, and its trigger's focus guards.
 #[derive(Clone, Copy)]
 struct MenuContext {
     menu: Menu,
     navigation: ListNavigation,
     typeahead: TypeaheadKeys,
+    guards: TriggerFocusGuards,
 }
 
 /// The menu of the part, which must be drawn inside a root.
@@ -714,11 +718,12 @@ fn start_menu(settings: MenuSettings, tree: MenuTree, parent: Option<u32>) -> Me
     follow_props(menu, controlled_open, settings.disabled);
     let navigation = use_list_navigation(navigation_options(menu, &settings));
     let typeahead = use_typeahead(typeahead_options(menu));
-    follow_menu(menu);
+    let guards = follow_menu(menu);
     MenuContext {
         menu,
         navigation,
         typeahead,
+        guards,
     }
 }
 
@@ -856,8 +861,8 @@ fn typeahead_entries(menu: Menu) -> Vec<TypeaheadEntry> {
 }
 
 /// The dismissal, the focus, the scroll lock and the state a menu keeps
-/// as it opens and closes.
-fn follow_menu(menu: Menu) {
+/// as it opens and closes. Returns the focus guards its trigger draws.
+fn follow_menu(menu: Menu) -> TriggerFocusGuards {
     let tree = menu.tree;
     let node_id = menu.node.id;
     let is_open = menu.is_open();
@@ -901,13 +906,21 @@ fn follow_menu(menu: Menu) {
         menu.set_open(request);
     });
     let is_root = menu.level == MenuLevel::Root;
+    let draws_trigger_guards = is_open && is_root;
+    let guards = use_trigger_focus_guards(TriggerFocusGuardsOptions {
+        open: draws_trigger_guards,
+        trigger_id: trigger_id.clone(),
+        positioner_id: menu.shown_positioner_id(),
+        popup_id: menu.shown_popup_id(),
+        on_close: on_focus_out,
+    });
     let initial_focus = initial_focus_of(is_root);
     let return_focus = state.reason != Some(OpenChangeReason::TriggerHover);
-    use_focus_trap(FocusTrapOptions {
+    let mut trap = FocusTrapOptions {
         open: is_open,
         mounted: menu.transition.is_mounted(),
         popup_id: menu.shown_popup_id(),
-        trigger_id,
+        trigger_id: trigger_id.clone(),
         opened_with: open_method,
         closed_with: (menu.closed_with)(),
         initial_focus,
@@ -916,8 +929,16 @@ fn follow_menu(menu: Menu) {
         close_on_focus_out: true,
         modal: false,
         on_focus_out: Some(on_focus_out),
+        previous_focusable_id: trigger_id,
         ..FocusTrapOptions::new()
-    });
+    };
+    // A root menu lets the Tab key out through its trigger's guards, as
+    // Base UI's `MenuPopup` hands them to `FloatingFocusManager`.
+    if is_root {
+        trap.next_focusable_id = Some(guards.after_id());
+        trap.inside_ids = vec![guards.before_id()];
+    }
+    use_focus_trap(trap);
     // The tree hears each change, as Base UI's positioner emits
     // `menuopenchange`. Effects run once the page has the render, and
     // never on the server.
@@ -961,6 +982,7 @@ fn follow_menu(menu: Menu) {
         let _changes = (menu.item_changes)();
         menu.read_items();
     });
+    guards
 }
 
 /// Where the focus goes as a menu opens: a root menu's first item or
