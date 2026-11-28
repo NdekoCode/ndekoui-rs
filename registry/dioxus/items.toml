@@ -1214,3 +1214,27 @@ crates = ["ndekoui-dioxus"]
 
 [spinner]
 crates = ["ndekoui-dioxus"]
+
+[slider-01]
+crates = []
+
+[slider-02]
+crates = []
+
+[slider-03]
+crates = []
+
+[slider-04]
+crates = []
+
+[slider-05]
+crates = []
+
+[slider-09]
+crates = []
+
+[slider-11]
+crates = []
+
+[slider-22]
+crates = ["ndekoui-dioxus"]

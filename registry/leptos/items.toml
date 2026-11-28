@@ -1215,3 +1215,27 @@ crates = ["ndekoui-leptos"]
 
 [spinner]
 crates = ["ndekoui-leptos"]
+
+[slider-01]
+crates = []
+
+[slider-02]
+crates = []
+
+[slider-03]
+crates = []
+
+[slider-04]
+crates = []
+
+[slider-05]
+crates = []
+
+[slider-09]
+crates = []
+
+[slider-11]
+crates = []
+
+[slider-22]
+crates = ["ndekoui-leptos"]

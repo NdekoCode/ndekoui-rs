@@ -223,6 +223,14 @@ use crate::components::select::select_11::Select11;
 use crate::components::select::select_13::Select13;
 use crate::components::select::select_14::Select14;
 use crate::components::select::select_48::Select48;
+use crate::components::slider::slider_01::Slider01;
+use crate::components::slider::slider_02::Slider02;
+use crate::components::slider::slider_03::Slider03;
+use crate::components::slider::slider_04::Slider04;
+use crate::components::slider::slider_05::Slider05;
+use crate::components::slider::slider_09::Slider09;
+use crate::components::slider::slider_11::Slider11;
+use crate::components::slider::slider_22::Slider22;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
 use crate::components::stepper::stepper_03::Stepper03;
@@ -2037,6 +2045,70 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: select_48,
     },
     ComponentPage {
+        category: "slider",
+        category_name: "Slider",
+        name: "slider-01",
+        title: "Basic slider",
+        width: PreviewWidth::Compact,
+        demo: slider_01,
+    },
+    ComponentPage {
+        category: "slider",
+        category_name: "Slider",
+        name: "slider-02",
+        title: "Disabled slider",
+        width: PreviewWidth::Compact,
+        demo: slider_02,
+    },
+    ComponentPage {
+        category: "slider",
+        category_name: "Slider",
+        name: "slider-03",
+        title: "Slider with square thumb",
+        width: PreviewWidth::Compact,
+        demo: slider_03,
+    },
+    ComponentPage {
+        category: "slider",
+        category_name: "Slider",
+        name: "slider-04",
+        title: "Slider with solid thumb",
+        width: PreviewWidth::Compact,
+        demo: slider_04,
+    },
+    ComponentPage {
+        category: "slider",
+        category_name: "Slider",
+        name: "slider-05",
+        title: "Slider with narrow thumb",
+        width: PreviewWidth::Compact,
+        demo: slider_05,
+    },
+    ComponentPage {
+        category: "slider",
+        category_name: "Slider",
+        name: "slider-09",
+        title: "Slider with end labels",
+        width: PreviewWidth::Compact,
+        demo: slider_09,
+    },
+    ComponentPage {
+        category: "slider",
+        category_name: "Slider",
+        name: "slider-11",
+        title: "Range slider",
+        width: PreviewWidth::Compact,
+        demo: slider_11,
+    },
+    ComponentPage {
+        category: "slider",
+        category_name: "Slider",
+        name: "slider-22",
+        title: "Vertical slider",
+        width: PreviewWidth::Compact,
+        demo: slider_22,
+    },
+    ComponentPage {
         category: "stepper",
         category_name: "Stepper",
         name: "stepper-01",
@@ -3532,6 +3604,38 @@ fn select_14() -> AnyView {
 
 fn select_48() -> AnyView {
     view! { <Select48 /> }.into_any()
+}
+
+fn slider_01() -> AnyView {
+    view! { <Slider01 /> }.into_any()
+}
+
+fn slider_02() -> AnyView {
+    view! { <Slider02 /> }.into_any()
+}
+
+fn slider_03() -> AnyView {
+    view! { <Slider03 /> }.into_any()
+}
+
+fn slider_04() -> AnyView {
+    view! { <Slider04 /> }.into_any()
+}
+
+fn slider_05() -> AnyView {
+    view! { <Slider05 /> }.into_any()
+}
+
+fn slider_09() -> AnyView {
+    view! { <Slider09 /> }.into_any()
+}
+
+fn slider_11() -> AnyView {
+    view! { <Slider11 /> }.into_any()
+}
+
+fn slider_22() -> AnyView {
+    view! { <Slider22 /> }.into_any()
 }
 
 fn stepper_01() -> AnyView {
