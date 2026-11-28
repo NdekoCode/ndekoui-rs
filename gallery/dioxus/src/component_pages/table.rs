@@ -89,6 +89,7 @@ use crate::components::breadcrumb::breadcrumb_04::Breadcrumb04;
 use crate::components::breadcrumb::breadcrumb_05::Breadcrumb05;
 use crate::components::breadcrumb::breadcrumb_06::Breadcrumb06;
 use crate::components::breadcrumb::breadcrumb_07::Breadcrumb07;
+use crate::components::breadcrumb::breadcrumb_08::Breadcrumb08;
 use crate::components::button::button_01::Button01;
 use crate::components::button::button_02::Button02;
 use crate::components::button::button_03::Button03;
@@ -198,6 +199,7 @@ use crate::components::pagination::pagination_02::Pagination02;
 use crate::components::pagination::pagination_03::Pagination03;
 use crate::components::pagination::pagination_04::Pagination04;
 use crate::components::pagination::pagination_05::Pagination05;
+use crate::components::popover::popover_04::Popover04;
 use crate::components::radio::radio_01::Radio01;
 use crate::components::radio::radio_02::Radio02;
 use crate::components::radio::radio_03::Radio03;
@@ -222,6 +224,19 @@ use crate::components::select::select_10::Select10;
 use crate::components::select::select_11::Select11;
 use crate::components::select::select_13::Select13;
 use crate::components::select::select_14::Select14;
+use crate::components::select::select_15::Select15;
+use crate::components::select::select_16::Select16;
+use crate::components::select::select_17::Select17;
+use crate::components::select::select_18::Select18;
+use crate::components::select::select_19::Select19;
+use crate::components::select::select_21::Select21;
+use crate::components::select::select_23::Select23;
+use crate::components::select::select_24::Select24;
+use crate::components::select::select_27::Select27;
+use crate::components::select::select_28::Select28;
+use crate::components::select::select_29::Select29;
+use crate::components::select::select_31::Select31;
+use crate::components::select::select_33::Select33;
 use crate::components::select::select_48::Select48;
 use crate::components::slider::slider_01::Slider01;
 use crate::components::slider::slider_02::Slider02;
@@ -971,6 +986,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Breadcrumb bar",
         width: PreviewWidth::Wide,
         demo: breadcrumb_07,
+    },
+    ComponentPage {
+        category: "breadcrumb",
+        category_name: "Breadcrumb",
+        name: "breadcrumb-08",
+        title: "Breadcrumb with select",
+        width: PreviewWidth::Wide,
+        demo: breadcrumb_08,
     },
     ComponentPage {
         category: "button",
@@ -1845,6 +1868,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: pagination_05,
     },
     ComponentPage {
+        category: "popover",
+        category_name: "Popover",
+        name: "popover-04",
+        title: "Hint popover",
+        width: PreviewWidth::Compact,
+        demo: popover_04,
+    },
+    ComponentPage {
         category: "radio",
         category_name: "Radio",
         name: "radio-01",
@@ -2035,6 +2066,110 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Native select with inset label",
         width: PreviewWidth::Compact,
         demo: select_14,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-15",
+        title: "Select",
+        width: PreviewWidth::Compact,
+        demo: select_15,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-16",
+        title: "Select with placeholder",
+        width: PreviewWidth::Compact,
+        demo: select_16,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-17",
+        title: "Select with icon",
+        width: PreviewWidth::Compact,
+        demo: select_17,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-18",
+        title: "Select with hint",
+        width: PreviewWidth::Compact,
+        demo: select_18,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-19",
+        title: "Select with brand outline",
+        width: PreviewWidth::Compact,
+        demo: select_19,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-21",
+        title: "Filled select",
+        width: PreviewWidth::Compact,
+        demo: select_21,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-23",
+        title: "Required select",
+        width: PreviewWidth::Compact,
+        demo: select_23,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-24",
+        title: "Auto-width select",
+        width: PreviewWidth::Compact,
+        demo: select_24,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-27",
+        title: "Select with disabled options",
+        width: PreviewWidth::Compact,
+        demo: select_27,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-28",
+        title: "Select with floating label",
+        width: PreviewWidth::Compact,
+        demo: select_28,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-29",
+        title: "Select with inset label",
+        width: PreviewWidth::Compact,
+        demo: select_29,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-31",
+        title: "Select with end mark",
+        width: PreviewWidth::Compact,
+        demo: select_31,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-33",
+        title: "Select with prefix",
+        width: PreviewWidth::Compact,
+        demo: select_33,
     },
     ComponentPage {
         category: "select",
@@ -3234,6 +3369,12 @@ fn breadcrumb_07() -> Element {
     }
 }
 
+fn breadcrumb_08() -> Element {
+    rsx! {
+        Breadcrumb08 {}
+    }
+}
+
 fn button_01() -> Element {
     rsx! {
         Button01 {}
@@ -3888,6 +4029,12 @@ fn pagination_05() -> Element {
     }
 }
 
+fn popover_04() -> Element {
+    rsx! {
+        Popover04 {}
+    }
+}
+
 fn radio_01() -> Element {
     rsx! {
         Radio01 {}
@@ -4029,6 +4176,84 @@ fn select_13() -> Element {
 fn select_14() -> Element {
     rsx! {
         Select14 {}
+    }
+}
+
+fn select_15() -> Element {
+    rsx! {
+        Select15 {}
+    }
+}
+
+fn select_16() -> Element {
+    rsx! {
+        Select16 {}
+    }
+}
+
+fn select_17() -> Element {
+    rsx! {
+        Select17 {}
+    }
+}
+
+fn select_18() -> Element {
+    rsx! {
+        Select18 {}
+    }
+}
+
+fn select_19() -> Element {
+    rsx! {
+        Select19 {}
+    }
+}
+
+fn select_21() -> Element {
+    rsx! {
+        Select21 {}
+    }
+}
+
+fn select_23() -> Element {
+    rsx! {
+        Select23 {}
+    }
+}
+
+fn select_24() -> Element {
+    rsx! {
+        Select24 {}
+    }
+}
+
+fn select_27() -> Element {
+    rsx! {
+        Select27 {}
+    }
+}
+
+fn select_28() -> Element {
+    rsx! {
+        Select28 {}
+    }
+}
+
+fn select_29() -> Element {
+    rsx! {
+        Select29 {}
+    }
+}
+
+fn select_31() -> Element {
+    rsx! {
+        Select31 {}
+    }
+}
+
+fn select_33() -> Element {
+    rsx! {
+        Select33 {}
     }
 }
 

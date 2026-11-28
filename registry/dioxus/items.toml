@@ -1259,3 +1259,48 @@ crates = ["ndekoui-dioxus"]
 
 [calendar-rac]
 crates = ["ndekoui-dioxus"]
+
+[breadcrumb-08]
+crates = ["ndekoui-dioxus"]
+
+[select-15]
+crates = []
+
+[select-16]
+crates = []
+
+[select-17]
+crates = ["ndekoui-dioxus"]
+
+[select-18]
+crates = []
+
+[select-19]
+crates = []
+
+[select-21]
+crates = []
+
+[select-23]
+crates = []
+
+[select-24]
+crates = []
+
+[select-27]
+crates = []
+
+[select-28]
+crates = []
+
+[select-29]
+crates = []
+
+[select-31]
+crates = []
+
+[select-33]
+crates = []
+
+[popover-04]
+crates = ["ndekoui-dioxus"]

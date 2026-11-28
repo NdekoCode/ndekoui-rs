@@ -1,0 +1,6 @@
+//! The components of the `popover` category, read from the registry itself, so
+//! the gallery shows the very code that `cargo ndekoui add` copies into a
+//! project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/dioxus/components/popover/popover_04.rs"]
+pub mod popover_04;
