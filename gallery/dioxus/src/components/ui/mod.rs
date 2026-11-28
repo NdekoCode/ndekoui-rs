@@ -67,6 +67,8 @@ pub mod command;
 pub mod company_mark;
 #[path = "../../../../../registry/dioxus/ui/copy_button.rs"]
 pub mod copy_button;
+#[path = "../../../../../registry/dioxus/ui/datefield_rac.rs"]
+pub mod datefield_rac;
 #[path = "../../../../../registry/dioxus/ui/dialog.rs"]
 pub mod dialog;
 #[path = "../../../../../registry/dioxus/ui/drawn_check.rs"]

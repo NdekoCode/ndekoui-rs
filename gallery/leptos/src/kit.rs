@@ -33,6 +33,7 @@ mod command_demo;
 mod company_mark_demo;
 mod copy_button_demo;
 mod data_display_demos;
+mod datefield_rac_demo;
 mod dialog_demo;
 mod dropdown_menu_demo;
 mod feedback_demos;
@@ -229,7 +230,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "datefield-rac",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: datefield_rac_demo::render,
             },
             KitUnit {
                 name: "cropper",

@@ -1340,3 +1340,6 @@ crates = ["ndekoui-dioxus"]
 
 [sonner]
 crates = ["ndekoui-dioxus"]
+
+[datefield-rac]
+crates = ["ndekoui-dioxus"]
