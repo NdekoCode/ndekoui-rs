@@ -47,6 +47,7 @@
     "dialog",
     "alert_dialog",
     "sheet",
+    "select",
     "tabs",
     "accordion",
     "collapsible",

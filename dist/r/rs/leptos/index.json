@@ -1224,6 +1224,37 @@
       ]
     },
     {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "A select on the control recipe with a menu popup.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/selected-mark.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/select.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/select.rs",
+          "sha256": "499a2f63f596983410346a4a892b14bb8d40dea1119f0759fd854a0449e5aa26"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
