@@ -1236,3 +1236,6 @@ crates = []
 
 [select-17]
 crates = ["ndekoui-leptos"]
+
+[select-18]
+crates = []
