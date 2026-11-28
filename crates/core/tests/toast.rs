@@ -1,9 +1,10 @@
 use ndekoui_core::toast::{
-    Created, Dismissal, HasToastId, Swipe, SwipeAmount, SwipeDirections, SwipeEnd, SwipeOut,
-    ToastClassNames, ToastHeight, ToastHistory, ToastId, ToastPlace, ToastPosition, ToastTimer,
-    ToastType, ToasterTheme, ViewportOffset, add_height, class_key, closes_on_its_own,
-    front_toast_height, height_index, offset_properties, remove_height, set_height, toast_duration,
-    toast_offset, toast_style, toaster_style,
+    Created, DEFAULT_HOTKEY, Dismissal, HasToastId, KeyPress, Swipe, SwipeAmount, SwipeDirections,
+    SwipeEnd, SwipeOut, ToastClassNames, ToastHeight, ToastHistory, ToastId, ToastPlace,
+    ToastPosition, ToastTimer, ToastType, ToasterTheme, ViewportOffset, add_height, class_key,
+    closes_on_its_own, front_toast_height, height_index, hotkey_label, is_hotkey,
+    offset_properties, region_label, remove_height, set_height, toast_duration, toast_offset,
+    toast_style, toaster_style,
 };
 /// A toast as a flavour keeps it: an id and a title.
 #[derive(Clone, Debug, PartialEq)]
@@ -434,6 +435,32 @@ fn a_release_without_a_press_springs_back() {
     let mut swipe = Swipe::default();
     let end = swipe.release(100.0, CORNER);
     assert_eq!(end, SwipeEnd::Reset);
+}
+
+#[test]
+fn alt_t_is_the_hotkey() {
+    let press = KeyPress {
+        code: "KeyT",
+        alt: true,
+        ..KeyPress::default()
+    };
+    let without_alt = KeyPress {
+        code: "KeyT",
+        ..KeyPress::default()
+    };
+    assert!(is_hotkey(&DEFAULT_HOTKEY, &press));
+    assert!(!is_hotkey(&DEFAULT_HOTKEY, &without_alt));
+    assert!(!is_hotkey(&[], &press));
+    assert_eq!(hotkey_label(&DEFAULT_HOTKEY), "alt+T");
+    assert_eq!(hotkey_label(&["shiftKey", "Digit1"]), "shift+1");
+}
+
+#[test]
+fn the_region_names_its_hotkey() {
+    let label = region_label(None, "Notifications", &DEFAULT_HOTKEY);
+    assert_eq!(label, "Notifications alt+T");
+    let custom = region_label(Some("Alerts"), "Notifications", &DEFAULT_HOTKEY);
+    assert_eq!(custom, "Alerts");
 }
 
 #[test]

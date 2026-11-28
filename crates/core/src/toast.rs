@@ -1030,3 +1030,53 @@ fn allows_out(directions: SwipeDirections, out: SwipeOut) -> bool {
         SwipeOut::Down => directions.bottom,
     }
 }
+
+/// A key press, as the hotkey reads it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct KeyPress<'a> {
+    /// `KeyboardEvent.code`.
+    pub code: &'a str,
+    pub alt: bool,
+    pub ctrl: bool,
+    pub meta: bool,
+    pub shift: bool,
+}
+
+impl KeyPress<'_> {
+    /// Whether the press holds `key`: a modifier such as `altKey`, or the
+    /// key's code such as `KeyT`.
+    fn holds(&self, key: &str) -> bool {
+        let modifier = match key {
+            "altKey" => self.alt,
+            "ctrlKey" => self.ctrl,
+            "metaKey" => self.meta,
+            "shiftKey" => self.shift,
+            _ => false,
+        };
+        modifier || self.code == key
+    }
+}
+
+/// Whether a press is the hotkey: every one of its keys held.
+pub fn is_hotkey(hotkey: &[&str], press: &KeyPress<'_>) -> bool {
+    if hotkey.is_empty() {
+        return false;
+    }
+    hotkey.iter().all(|key| press.holds(key))
+}
+
+/// The hotkey as its region names it: `alt+T`.
+pub fn hotkey_label(hotkey: &[&str]) -> String {
+    let joined = hotkey.join("+");
+    let without_key = joined.replace("Key", "");
+    without_key.replace("Digit", "")
+}
+
+/// The region's name: the caller's, or the container's and the hotkey's.
+pub fn region_label(custom: Option<&str>, container: &str, hotkey: &[&str]) -> String {
+    if let Some(custom) = custom {
+        return custom.to_string();
+    }
+    let hotkey = hotkey_label(hotkey);
+    format!("{container} {hotkey}")
+}
