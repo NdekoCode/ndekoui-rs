@@ -1,8 +1,9 @@
 use ndekoui_core::toast::{
-    Created, Dismissal, HasToastId, ToastClassNames, ToastHeight, ToastHistory, ToastId,
-    ToastPlace, ToastPosition, ToastTimer, ToastType, ToasterTheme, ViewportOffset, add_height,
-    class_key, closes_on_its_own, front_toast_height, height_index, offset_properties,
-    remove_height, set_height, toast_duration, toast_offset, toast_style, toaster_style,
+    Created, Dismissal, HasToastId, Swipe, SwipeAmount, SwipeDirections, SwipeEnd, SwipeOut,
+    ToastClassNames, ToastHeight, ToastHistory, ToastId, ToastPlace, ToastPosition, ToastTimer,
+    ToastType, ToasterTheme, ViewportOffset, add_height, class_key, closes_on_its_own,
+    front_toast_height, height_index, offset_properties, remove_height, set_height, toast_duration,
+    toast_offset, toast_style, toaster_style,
 };
 /// A toast as a flavour keeps it: an id and a title.
 #[derive(Clone, Debug, PartialEq)]
@@ -172,6 +173,26 @@ fn positions_split_into_an_edge_and_a_side() {
     assert_eq!(ToastPosition::named("middle"), None);
 }
 
+#[test]
+fn a_stack_swipes_toward_its_edge_and_its_side() {
+    let corner = SwipeDirections::of_position(ToastPosition::BottomRight);
+    let centred = SwipeDirections::of_position(ToastPosition::TopCenter);
+    let expected_corner = SwipeDirections {
+        top: false,
+        bottom: true,
+        left: false,
+        right: true,
+    };
+    let expected_centred = SwipeDirections {
+        top: true,
+        bottom: false,
+        left: false,
+        right: false,
+    };
+    assert_eq!(corner, expected_corner);
+    assert_eq!(centred, expected_centred);
+}
+
 fn height(id: u64, value: f64) -> ToastHeight {
     ToastHeight {
         id: ToastId::from(id),
@@ -314,6 +335,105 @@ fn a_toast_added_while_the_stack_is_open_keeps_its_whole_time() {
 fn an_endless_timer_never_starts() {
     let mut timer = ToastTimer::new(f64::INFINITY);
     assert_eq!(timer.start(0.0), None);
+}
+
+const CORNER: SwipeDirections = SwipeDirections {
+    top: false,
+    bottom: true,
+    left: false,
+    right: true,
+};
+
+#[test]
+fn the_move_that_locks_the_axis_moves_nothing() {
+    let mut swipe = Swipe::default();
+    swipe.press(100.0, 100.0, 0.0, false);
+    assert!(swipe.is_swiping());
+    let locking = swipe.drag(130.0, 102.0, CORNER, false);
+    assert_eq!(locking, Some(SwipeAmount::default()));
+    assert!(!swipe.is_swiped());
+    let following = swipe.drag(150.0, 104.0, CORNER, false);
+    assert_eq!(following, Some(SwipeAmount { x: 50.0, y: 0.0 }));
+    assert!(swipe.is_swiped());
+}
+
+#[test]
+fn a_move_toward_a_side_not_allowed_is_dampened() {
+    let mut swipe = Swipe::default();
+    swipe.press(100.0, 100.0, 0.0, false);
+    swipe.drag(90.0, 100.0, CORNER, false);
+    let moved = swipe.drag(60.0, 100.0, CORNER, false).expect("a swipe");
+    let dampening = 1.0 / (1.5 + 2.0);
+    let expected = -40.0 * dampening;
+    assert_eq!(moved.x, expected);
+    assert_eq!(moved.x_value(), format!("{expected}px"));
+}
+
+#[test]
+fn a_long_swipe_toward_an_allowed_side_dismisses() {
+    let mut swipe = Swipe::default();
+    swipe.press(100.0, 100.0, 0.0, false);
+    swipe.drag(110.0, 100.0, CORNER, false);
+    swipe.drag(150.0, 100.0, CORNER, false);
+    let end = swipe.release(2000.0, CORNER);
+    assert_eq!(end, SwipeEnd::Dismiss(SwipeOut::Right));
+    assert_eq!(swipe.out(), Some(SwipeOut::Right));
+    assert!(
+        swipe.is_swiping(),
+        "the swipe-out plays from the swiped place"
+    );
+    assert_eq!(swipe.release(2100.0, CORNER), SwipeEnd::Ignored);
+}
+
+#[test]
+fn a_short_fast_swipe_dismisses() {
+    let mut swipe = Swipe::default();
+    swipe.press(100.0, 100.0, 0.0, false);
+    swipe.drag(100.0, 105.0, CORNER, false);
+    swipe.drag(100.0, 120.0, CORNER, false);
+    let end = swipe.release(100.0, CORNER);
+    assert_eq!(end, SwipeEnd::Dismiss(SwipeOut::Down));
+}
+
+#[test]
+fn a_short_slow_swipe_springs_back() {
+    let mut swipe = Swipe::default();
+    swipe.press(100.0, 100.0, 0.0, false);
+    swipe.drag(100.0, 105.0, CORNER, false);
+    swipe.drag(100.0, 120.0, CORNER, false);
+    let end = swipe.release(1000.0, CORNER);
+    assert_eq!(end, SwipeEnd::Reset);
+    assert_eq!(swipe.amount(), SwipeAmount::default());
+    assert!(!swipe.is_swiping());
+    assert!(!swipe.is_swiped());
+}
+
+#[test]
+fn a_fast_flick_toward_a_side_not_allowed_springs_back() {
+    let mut swipe = Swipe::default();
+    swipe.press(100.0, 100.0, 0.0, false);
+    swipe.drag(100.0, 95.0, CORNER, false);
+    swipe.drag(100.0, 40.0, CORNER, false);
+    let end = swipe.release(50.0, CORNER);
+    assert_eq!(end, SwipeEnd::Reset);
+}
+
+#[test]
+fn a_press_on_a_button_or_on_selected_text_starts_no_swipe() {
+    let mut on_button = Swipe::default();
+    on_button.press(100.0, 100.0, 0.0, true);
+    assert!(!on_button.is_swiping());
+    assert_eq!(on_button.drag(160.0, 100.0, CORNER, false), None);
+    let mut selecting = Swipe::default();
+    selecting.press(100.0, 100.0, 0.0, false);
+    assert_eq!(selecting.drag(160.0, 100.0, CORNER, true), None);
+}
+
+#[test]
+fn a_release_without_a_press_springs_back() {
+    let mut swipe = Swipe::default();
+    let end = swipe.release(100.0, CORNER);
+    assert_eq!(end, SwipeEnd::Reset);
 }
 
 #[test]

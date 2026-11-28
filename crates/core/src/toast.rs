@@ -265,6 +265,38 @@ impl ToastPosition {
     }
 }
 
+/// The ways a swipe may dismiss a toast.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SwipeDirections {
+    pub top: bool,
+    pub bottom: bool,
+    pub left: bool,
+    pub right: bool,
+}
+
+impl SwipeDirections {
+    /// Toward the stack's edge and its side, as `getDefaultSwipeDirections`
+    /// gives them: a centred stack swipes only toward its edge.
+    pub fn of_position(position: ToastPosition) -> Self {
+        let y = position.y();
+        let x = position.x();
+        Self {
+            top: y == "top",
+            bottom: y == "bottom",
+            left: x == "left",
+            right: x == "right",
+        }
+    }
+
+    fn allows_down(self) -> bool {
+        self.top || self.bottom
+    }
+
+    fn allows_across(self) -> bool {
+        self.left || self.right
+    }
+}
+
 /// The history `toast()` writes to and the stacks read: every toast still
 /// shown or recently dismissed, oldest first, with the ids it hands out.
 /// It keeps the flavour's own records, which carry the content.
@@ -733,5 +765,268 @@ impl ToastTimer {
         }
         self.started_at = now;
         Some(self.remaining)
+    }
+}
+
+/// The axis a swipe locks to once it moves more than a pixel.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SwipeAxis {
+    X,
+    Y,
+}
+
+/// Where a dismissing swipe sends the toast: its `data-swipe-direction`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SwipeOut {
+    Left,
+    Right,
+    Up,
+    Down,
+}
+
+impl SwipeOut {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Left => "left",
+            Self::Right => "right",
+            Self::Up => "up",
+            Self::Down => "down",
+        }
+    }
+}
+
+/// How far a swipe has moved a toast, in pixels: its `--swipe-amount-x`
+/// and `--swipe-amount-y`.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct SwipeAmount {
+    pub x: f64,
+    pub y: f64,
+}
+
+impl SwipeAmount {
+    /// The amount as a CSS length.
+    pub fn x_value(self) -> String {
+        format!("{}px", js_number(self.x))
+    }
+
+    pub fn y_value(self) -> String {
+        format!("{}px", js_number(self.y))
+    }
+}
+
+/// How a swipe ended.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SwipeEnd {
+    /// The toast is leaving that way: dismiss it.
+    Dismiss(SwipeOut),
+    /// Too short and too slow: the toast springs back.
+    Reset,
+    /// The toast is already leaving.
+    Ignored,
+}
+
+/// A toast's swipe: pressed, moved along one axis, then released far or
+/// fast enough to dismiss it toward an allowed side. Moves toward a side
+/// that is not allowed are dampened, not blocked.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Swipe {
+    start: Option<(f64, f64)>,
+    pressed_at: Option<f64>,
+    axis: Option<SwipeAxis>,
+    amount: SwipeAmount,
+    is_swiping: bool,
+    is_swiped: bool,
+    out: Option<SwipeOut>,
+}
+
+impl Swipe {
+    /// A press at `x`, `y` at `now`. A press on a button starts no swipe.
+    pub fn press(&mut self, x: f64, y: f64, now: f64, on_button: bool) {
+        self.pressed_at = Some(now);
+        if on_button {
+            return;
+        }
+        self.is_swiping = true;
+        self.start = Some((x, y));
+    }
+
+    /// A move to `x`, `y`: the new amount to write, or `None` when no swipe
+    /// runs or text is selected. The move that locks the axis still moves
+    /// nothing, as the lock reaches the next move.
+    pub fn drag(
+        &mut self,
+        x: f64,
+        y: f64,
+        directions: SwipeDirections,
+        has_selection: bool,
+    ) -> Option<SwipeAmount> {
+        let (start_x, start_y) = self.start?;
+        if has_selection {
+            return None;
+        }
+        let delta_x = x - start_x;
+        let delta_y = y - start_y;
+        let axis = self.axis;
+        let has_moved = delta_x.abs() > 1.0 || delta_y.abs() > 1.0;
+        let locks = axis.is_none() && has_moved;
+        if locks {
+            let locked = axis_of(delta_x, delta_y);
+            self.axis = Some(locked);
+        }
+        let amount = swipe_amount(axis, delta_x, delta_y, directions);
+        let has_amount = amount.x.abs() > 0.0 || amount.y.abs() > 0.0;
+        if has_amount {
+            self.is_swiped = true;
+        }
+        self.amount = amount;
+        Some(amount)
+    }
+
+    /// The release at `now`: dismiss the toast, or let it spring back.
+    pub fn release(&mut self, now: f64, directions: SwipeDirections) -> SwipeEnd {
+        let is_leaving = self.out.is_some();
+        if is_leaving {
+            return SwipeEnd::Ignored;
+        }
+        self.start = None;
+        let amount = self.amount;
+        let time_taken = time_since(self.pressed_at, now);
+        let is_across = self.axis == Some(SwipeAxis::X);
+        let along = amount_along(is_across, amount);
+        let velocity = along.abs() / time_taken;
+        let out = swipe_out_of(is_across, amount);
+        let is_allowed = allows_out(directions, out);
+        let is_far = along.abs() >= SWIPE_THRESHOLD;
+        let is_fast = velocity > SWIPE_VELOCITY;
+        let dismisses = is_allowed && (is_far || is_fast);
+        if dismisses {
+            self.out = Some(out);
+            return SwipeEnd::Dismiss(out);
+        }
+        self.amount = SwipeAmount::default();
+        self.is_swiped = false;
+        self.is_swiping = false;
+        self.axis = None;
+        SwipeEnd::Reset
+    }
+
+    /// A native drag of the toast ended: the swipe stops.
+    pub fn drag_end(&mut self) {
+        self.is_swiping = false;
+        self.axis = None;
+        self.start = None;
+    }
+
+    /// Whether a press is being followed, so a move may swipe.
+    pub fn is_tracking(&self) -> bool {
+        self.start.is_some()
+    }
+
+    /// Its `data-swiping`.
+    pub fn is_swiping(&self) -> bool {
+        self.is_swiping
+    }
+
+    /// Its `data-swiped`.
+    pub fn is_swiped(&self) -> bool {
+        self.is_swiped
+    }
+
+    /// Its `data-swipe-direction` once a swipe dismissed it.
+    pub fn out(&self) -> Option<SwipeOut> {
+        self.out
+    }
+
+    pub fn amount(&self) -> SwipeAmount {
+        self.amount
+    }
+}
+
+fn swipe_amount(
+    axis: Option<SwipeAxis>,
+    delta_x: f64,
+    delta_y: f64,
+    directions: SwipeDirections,
+) -> SwipeAmount {
+    let mut amount = SwipeAmount::default();
+    match axis {
+        Some(SwipeAxis::Y) if directions.allows_down() => {
+            let goes_up = directions.top && delta_y < 0.0;
+            let goes_down = directions.bottom && delta_y > 0.0;
+            let is_allowed = goes_up || goes_down;
+            amount.y = follow_or_dampen(delta_y, is_allowed);
+        }
+        Some(SwipeAxis::X) if directions.allows_across() => {
+            let goes_left = directions.left && delta_x < 0.0;
+            let goes_right = directions.right && delta_x > 0.0;
+            let is_allowed = goes_left || goes_right;
+            amount.x = follow_or_dampen(delta_x, is_allowed);
+        }
+        _ => {}
+    }
+    amount
+}
+
+/// The pointer's move toward an allowed side, or a dampened one that never
+/// runs ahead of it.
+fn follow_or_dampen(delta: f64, is_allowed: bool) -> f64 {
+    if is_allowed {
+        return delta;
+    }
+    let factor = delta.abs() / 20.0;
+    let dampening = 1.0 / (1.5 + factor);
+    let dampened = delta * dampening;
+    let is_smaller = dampened.abs() < delta.abs();
+    if is_smaller {
+        return dampened;
+    }
+    delta
+}
+
+/// The axis a first move locks to: across when it went further across.
+fn axis_of(delta_x: f64, delta_y: f64) -> SwipeAxis {
+    let is_across = delta_x.abs() > delta_y.abs();
+    if is_across {
+        return SwipeAxis::X;
+    }
+    SwipeAxis::Y
+}
+
+/// The milliseconds since the press, or `NaN` without one.
+fn time_since(pressed_at: Option<f64>, now: f64) -> f64 {
+    let Some(pressed_at) = pressed_at else {
+        return f64::NAN;
+    };
+    now - pressed_at
+}
+
+fn amount_along(is_across: bool, amount: SwipeAmount) -> f64 {
+    if is_across {
+        return amount.x;
+    }
+    amount.y
+}
+
+fn swipe_out_of(is_across: bool, amount: SwipeAmount) -> SwipeOut {
+    if is_across {
+        let goes_right = amount.x > 0.0;
+        if goes_right {
+            return SwipeOut::Right;
+        }
+        return SwipeOut::Left;
+    }
+    let goes_down = amount.y > 0.0;
+    if goes_down {
+        return SwipeOut::Down;
+    }
+    SwipeOut::Up
+}
+
+fn allows_out(directions: SwipeDirections, out: SwipeOut) -> bool {
+    match out {
+        SwipeOut::Left => directions.left,
+        SwipeOut::Right => directions.right,
+        SwipeOut::Up => directions.top,
+        SwipeOut::Down => directions.bottom,
     }
 }
