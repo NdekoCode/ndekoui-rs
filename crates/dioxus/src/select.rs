@@ -907,6 +907,17 @@ fn follow_field(select: Select) {
     use_effect(change);
 }
 
+/// Whether the hidden input reads as invalid: its field failed validation
+/// and the select takes input, as Base UI's `getValidationProps`.
+fn shows_invalid(field: Option<FieldContext>, is_disabled: bool) -> bool {
+    let Some(field) = field else {
+        return false;
+    };
+    let state = field.state();
+    let is_invalid = state.valid == Some(false);
+    is_invalid && !is_disabled
+}
+
 /// The `<input>` that carries the value in a form, out of sight, as Base
 /// UI's `SelectRoot` draws it: its focus goes to the trigger, and the
 /// browser's autofill picks an item.
@@ -918,6 +929,7 @@ fn hidden_input(select: Select, name: Option<String>) -> Element {
     let value = (select.value)();
     let shown = value.unwrap_or_default();
     let is_disabled = (select.disabled)();
+    let aria_invalid = shows_invalid(select.field, is_disabled).then_some("true");
     let focus = move |_event: FocusEvent| {
         let id = select.id.peek().clone();
         let script = document::eval(FOCUS_TRIGGER);
@@ -961,6 +973,7 @@ fn hidden_input(select: Select, name: Option<String>) -> Element {
             style,
             tabindex: -1,
             "aria-hidden": "true",
+            "aria-invalid": aria_invalid,
             onmounted: mounted,
             onfocus: focus,
             onchange: change,
