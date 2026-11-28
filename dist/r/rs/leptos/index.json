@@ -427,6 +427,59 @@
       ]
     },
     {
+      "name": "run-session",
+      "type": "registry:lib",
+      "title": "Run session",
+      "description": "Plays the events of an agent run as a scripted session: batches that land together, times stamped as a backend would stream them, and the state a script ends on for reduced motion.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/agent-run.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-session.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/lib/run_session.rs",
+          "type": "registry:lib",
+          "target": "src/components/lib/run_session.rs",
+          "sha256": "f52a07ad7cb5eb7641cc2c374b0ffa0df2b866311c251c66f60cc4998a1d6cc2"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
+      "name": "hatch",
+      "type": "registry:lib",
+      "title": "Hatch",
+      "description": "A diagonal hatch in any colour, for reserved space and failed bars.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/leptos/lib/hatch.rs",
+          "type": "registry:lib",
+          "target": "src/components/lib/hatch.rs",
+          "sha256": "650946cc97441afb4f4093b3360e9fdf2dcd90f424f2d71b38ccf0d18d74fe39"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
       "name": "speech-envelope",
       "type": "registry:lib",
       "title": "Speech envelope",
@@ -445,6 +498,31 @@
           "type": "registry:lib",
           "target": "src/components/lib/speech_envelope.rs",
           "sha256": "ec65dcfac7e81713e69662d937f71748bacaec46b57014b02a25d8dfae98ad5b"
+        }
+      ],
+      "categories": [
+        "foundations"
+      ]
+    },
+    {
+      "name": "media-clock",
+      "type": "registry:lib",
+      "title": "Media clock",
+      "description": "Recording and playback times written as 0:07 and read aloud as 7 seconds.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/leptos/lib/media_clock.rs",
+          "type": "registry:lib",
+          "target": "src/components/lib/media_clock.rs",
+          "sha256": "2d2e52a4075f7a41271887504d4ff2bd208a5d3f0def0aae8ccf5920498fbe94"
         }
       ],
       "categories": [

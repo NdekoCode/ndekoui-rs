@@ -1,0 +1,27 @@
+{
+  "name": "media-clock",
+  "type": "registry:lib",
+  "title": "Media clock",
+  "description": "Recording and playback times written as 0:07 and read aloud as 7 seconds.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/leptos/lib/media_clock.rs",
+      "type": "registry:lib",
+      "target": "src/components/lib/media_clock.rs",
+      "sha256": "2d2e52a4075f7a41271887504d4ff2bd208a5d3f0def0aae8ccf5920498fbe94",
+      "content": "//! A media player's clock: the time shown, 1:04, and the same time read\n//! aloud, 1 minute 4 seconds. The code ships in `ndekoui-leptos`.\n//!\n//! ```ignore\n//! use crate::components::lib::media_clock::{format_clock, spoken_clock_of};\n//!\n//! let shown = format_clock(64_000.0);\n//! let spoken = spoken_clock_of(64_000.0);\n//! ```\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_leptos::media_clock::{format_clock, spoken_clock_of};\n"
+    }
+  ],
+  "categories": [
+    "foundations"
+  ]
+}

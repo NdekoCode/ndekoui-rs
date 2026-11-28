@@ -1,0 +1,30 @@
+{
+  "name": "run-session",
+  "type": "registry:lib",
+  "title": "Run session",
+  "description": "Plays the events of an agent run as a scripted session: batches that land together, times stamped as a backend would stream them, and the state a script ends on for reduced motion.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/agent-run.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-session.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/lib/run_session.rs",
+      "type": "registry:lib",
+      "target": "src/components/lib/run_session.rs",
+      "sha256": "f52a07ad7cb5eb7641cc2c374b0ffa0df2b866311c251c66f60cc4998a1d6cc2",
+      "content": "//! An agent run played as a session: each step's events land together,\n//! the way a backend sends them in one message, and the resting state\n//! spreads their times the way the script does. The code ships in\n//! `ndekoui-leptos`.\n//!\n//! ```ignore\n//! use crate::components::lib::run_session::{RunStep, batch, reduce_batch, resting_of};\n//!\n//! let script: Vec<RunStep> = vec![batch(300.0, vec![RunEvent::RunStarted { title: None }])];\n//! let resting = resting_of(initial.clone(), &script, apply_batch_at);\n//! let config = SessionConfig::new(reduce_batch, initial, resting, script, 4000.0);\n//! ```\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_leptos::run_session::{\n    RESTING_EPOCH_MS, RunBatch, RunStep, apply_batch_at, batch, batch_of, reduce_batch, resting_of,\n};\n"
+    }
+  ],
+  "categories": [
+    "foundations"
+  ]
+}
