@@ -229,6 +229,7 @@ use crate::components::select::select_17::Select17;
 use crate::components::select::select_18::Select18;
 use crate::components::select::select_19::Select19;
 use crate::components::select::select_21::Select21;
+use crate::components::select::select_23::Select23;
 use crate::components::select::select_48::Select48;
 use crate::components::slider::slider_01::Slider01;
 use crate::components::slider::slider_02::Slider02;
@@ -2098,6 +2099,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Filled select",
         width: PreviewWidth::Compact,
         demo: select_21,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-23",
+        title: "Required select",
+        width: PreviewWidth::Compact,
+        demo: select_23,
     },
     ComponentPage {
         category: "select",
@@ -4134,6 +4143,12 @@ fn select_19() -> Element {
 fn select_21() -> Element {
     rsx! {
         Select21 {}
+    }
+}
+
+fn select_23() -> Element {
+    rsx! {
+        Select23 {}
     }
 }
 
