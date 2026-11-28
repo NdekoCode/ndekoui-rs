@@ -158,6 +158,10 @@ use crate::components::checkbox::checkbox_16::Checkbox16;
 use crate::components::checkbox::checkbox_17::Checkbox17;
 use crate::components::dialog::dialog_01::Dialog01;
 use crate::components::dialog::dialog_02::Dialog02;
+use crate::components::dialog::dialog_03::Dialog03;
+use crate::components::dialog::dialog_04::Dialog04;
+use crate::components::dialog::dialog_05::Dialog05;
+use crate::components::dialog::dialog_06::Dialog06;
 use crate::components::dialog::dialog_08::Dialog08;
 use crate::components::dialog::dialog_18::Dialog18;
 use crate::components::dropdown::dropdown_01::Dropdown01;
@@ -229,7 +233,9 @@ use crate::components::select::select_16::Select16;
 use crate::components::select::select_17::Select17;
 use crate::components::select::select_18::Select18;
 use crate::components::select::select_19::Select19;
+use crate::components::select::select_20::Select20;
 use crate::components::select::select_21::Select21;
+use crate::components::select::select_22::Select22;
 use crate::components::select::select_23::Select23;
 use crate::components::select::select_24::Select24;
 use crate::components::select::select_27::Select27;
@@ -1542,6 +1548,38 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "dialog",
         category_name: "Dialog",
+        name: "dialog-03",
+        title: "Scrollable dialog",
+        width: PreviewWidth::Compact,
+        demo: dialog_03,
+    },
+    ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
+        name: "dialog-04",
+        title: "Scrollable dialog with custom scrollbar",
+        width: PreviewWidth::Compact,
+        demo: dialog_04,
+    },
+    ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
+        name: "dialog-05",
+        title: "Dialog with fixed header",
+        width: PreviewWidth::Compact,
+        demo: dialog_05,
+    },
+    ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
+        name: "dialog-06",
+        title: "Dialog with fixed footer",
+        width: PreviewWidth::Compact,
+        demo: dialog_06,
+    },
+    ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
         name: "dialog-08",
         title: "Typed confirmation",
         width: PreviewWidth::Compact,
@@ -2110,10 +2148,26 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "select",
         category_name: "Select",
+        name: "select-20",
+        title: "Select with error",
+        width: PreviewWidth::Compact,
+        demo: select_20,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
         name: "select-21",
         title: "Filled select",
         width: PreviewWidth::Compact,
         demo: select_21,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-22",
+        title: "Disabled select",
+        width: PreviewWidth::Compact,
+        demo: select_22,
     },
     ComponentPage {
         category: "select",
@@ -3481,6 +3535,22 @@ fn dialog_02() -> AnyView {
     view! { <Dialog02 /> }.into_any()
 }
 
+fn dialog_03() -> AnyView {
+    view! { <Dialog03 /> }.into_any()
+}
+
+fn dialog_04() -> AnyView {
+    view! { <Dialog04 /> }.into_any()
+}
+
+fn dialog_05() -> AnyView {
+    view! { <Dialog05 /> }.into_any()
+}
+
+fn dialog_06() -> AnyView {
+    view! { <Dialog06 /> }.into_any()
+}
+
 fn dialog_08() -> AnyView {
     view! { <Dialog08 /> }.into_any()
 }
@@ -3765,8 +3835,16 @@ fn select_19() -> AnyView {
     view! { <Select19 /> }.into_any()
 }
 
+fn select_20() -> AnyView {
+    view! { <Select20 /> }.into_any()
+}
+
 fn select_21() -> AnyView {
     view! { <Select21 /> }.into_any()
+}
+
+fn select_22() -> AnyView {
+    view! { <Select22 /> }.into_any()
 }
 
 fn select_23() -> AnyView {
