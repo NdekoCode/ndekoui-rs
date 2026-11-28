@@ -2152,6 +2152,37 @@
       ]
     },
     {
+      "name": "chat-loader",
+      "type": "registry:ui",
+      "title": "Chat Loader",
+      "description": "Waiting marks for a reply: a spinner, dots, a pulse, bars or a Thinking label that breathes.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/spinner.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chat_loader.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_loader.rs",
+          "sha256": "4678592160fb6f6183efb9ee3aed158f8ac8248062a5d5343eb441d7ae87eda4"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
       "name": "chat-tool",
       "type": "registry:ui",
       "title": "Chat Tool",

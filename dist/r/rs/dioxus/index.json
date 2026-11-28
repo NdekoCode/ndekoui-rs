@@ -2152,6 +2152,37 @@
       ]
     },
     {
+      "name": "chat-loader",
+      "type": "registry:ui",
+      "title": "Chat Loader",
+      "description": "Waiting marks for a reply: a spinner, dots, a pulse, bars or a Thinking label that breathes.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/spinner.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chat_loader.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_loader.rs",
+          "sha256": "46f17a1696b67d698a1fee816a9248809bb0d6e769f7ed465254adeef426af5b"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
       "name": "chat-tool",
       "type": "registry:ui",
       "title": "Chat Tool",
