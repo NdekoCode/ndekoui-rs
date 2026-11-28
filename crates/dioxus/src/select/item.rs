@@ -344,7 +344,12 @@ impl Item {
             return;
         }
         let is_selected = *self.selected.peek();
-        let gate = self.select().release.cloned();
+        let select = self.select();
+        let mut gate = select.release.cloned();
+        let waited = select.open_long_enough_now();
+        if waited {
+            gate.open_long_enough();
+        }
         let picks = gate.release_picks(is_selected);
         if !picks {
             return;
