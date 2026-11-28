@@ -531,6 +531,10 @@ pub fn FocusGuard(
     /// Base UI's `data-type="outside"` guards do.
     #[props(default)]
     outside: bool,
+    /// Whether the guard stands beside a popup's trigger, as the guards of
+    /// Base UI's `useTriggerFocusGuards`, which carry no `data-type`.
+    #[props(default)]
+    untyped: bool,
     /// The guard's id, for a script that finds it by id, such as a
     /// trigger's guards (`crate::trigger_focus_guards`).
     id: Option<String>,
@@ -549,7 +553,7 @@ pub fn FocusGuard(
     let has_role = role().is_some();
     let hides = !has_role;
     let aria_hidden = hides.then_some(TRUE);
-    let data_type = guard_type(outside);
+    let data_type = guard_type(outside, untyped);
     rsx! {
         span {
             id,
@@ -563,9 +567,12 @@ pub fn FocusGuard(
     }
 }
 
-fn guard_type(outside: bool) -> &'static str {
-    if outside {
-        return OUTSIDE;
+fn guard_type(outside: bool, untyped: bool) -> Option<&'static str> {
+    if untyped {
+        return None;
     }
-    INSIDE
+    if outside {
+        return Some(OUTSIDE);
+    }
+    Some(INSIDE)
 }
