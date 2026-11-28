@@ -353,6 +353,9 @@ crates = ["ndekoui-leptos"]
 [navbar-19]
 crates = ["ndekoui-leptos"]
 
+[spinner]
+crates = ["ndekoui-leptos"]
+
 [status-orb]
 crates = ["ndekoui-leptos"]
 

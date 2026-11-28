@@ -58,6 +58,7 @@ mod selected_mark_demo;
 mod settle_demo;
 mod sheet_demo;
 mod slider_demo;
+mod spinner_demo;
 mod status_orb_demo;
 mod stepper_demo;
 mod switch_demo;
@@ -385,7 +386,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "spinner",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: spinner_demo::render,
             },
             KitUnit {
                 name: "progress",
