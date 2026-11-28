@@ -54,6 +54,7 @@ mod scroll_area_demo;
 mod segments_demo;
 mod select_native_demo;
 mod selected_mark_demo;
+mod settle_demo;
 mod sheet_demo;
 mod slider_demo;
 mod status_orb_demo;
@@ -603,7 +604,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "settle",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: settle_demo::render,
             },
             KitUnit {
                 name: "live-region",

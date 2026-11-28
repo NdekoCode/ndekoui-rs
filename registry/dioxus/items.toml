@@ -1169,3 +1169,6 @@ crates = ["ndekoui-dioxus"]
 
 [use-character-limit]
 crates = []
+
+[settle]
+crates = ["ndekoui-dioxus"]

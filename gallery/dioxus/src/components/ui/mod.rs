@@ -106,6 +106,8 @@ pub mod select_native;
 pub mod selected_mark;
 #[path = "../../../../../registry/dioxus/ui/separator.rs"]
 pub mod separator;
+#[path = "../../../../../registry/dioxus/ui/settle.rs"]
+pub mod settle;
 #[path = "../../../../../registry/dioxus/ui/sheet.rs"]
 pub mod sheet;
 #[path = "../../../../../registry/dioxus/ui/skeleton.rs"]
