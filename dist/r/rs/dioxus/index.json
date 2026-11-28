@@ -6742,6 +6742,39 @@
       ]
     },
     {
+      "name": "dialog-18",
+      "type": "registry:component",
+      "title": "Plan dialog",
+      "description": "Plans as choice cards, with what every paid plan includes.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dialog.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dialog/dialog_18.rs",
+          "type": "registry:component",
+          "target": "src/components/dialog/dialog_18.rs",
+          "sha256": "dd51e20693ffcacc995a908d7dce75bde29893b03cc06a6bf097b952a89592ff"
+        }
+      ],
+      "categories": [
+        "components",
+        "dialog"
+      ]
+    },
+    {
       "name": "dropdown-01",
       "type": "registry:component",
       "title": "Basic menu",
@@ -7979,6 +8012,37 @@
           "type": "registry:component",
           "target": "src/components/radio/radio_14.rs",
           "sha256": "cb2982141522819e810c6c54cab0f45ded44740496d7bb54932478a75f764832"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-15",
+      "type": "registry:component",
+      "title": "Plan list",
+      "description": "Joined plan rows with prices and a popular badge.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/radio/radio_15.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_15.rs",
+          "sha256": "d636c3b5a83353aa0342d87e3457878635de87678df0afbdda069720e392ca34"
         }
       ],
       "categories": [

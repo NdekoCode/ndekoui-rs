@@ -6730,6 +6730,39 @@
       ]
     },
     {
+      "name": "dialog-18",
+      "type": "registry:component",
+      "title": "Plan dialog",
+      "description": "Plans as choice cards, with what every paid plan includes.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dialog.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dialog/dialog_18.rs",
+          "type": "registry:component",
+          "target": "src/components/dialog/dialog_18.rs",
+          "sha256": "c4267720fdf0e66d1afe6a03c34a0ee1264d67c86b73287c757d119948e835d4"
+        }
+      ],
+      "categories": [
+        "components",
+        "dialog"
+      ]
+    },
+    {
       "name": "dropdown-01",
       "type": "registry:component",
       "title": "Basic menu",
@@ -7967,6 +8000,37 @@
           "type": "registry:component",
           "target": "src/components/radio/radio_14.rs",
           "sha256": "e85f2e99be40c9b047639b2b87dc42c1149089a5193d0f4bfbafb8b3ac3c225d"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-15",
+      "type": "registry:component",
+      "title": "Plan list",
+      "description": "Joined plan rows with prices and a popular badge.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/radio/radio_15.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_15.rs",
+          "sha256": "113cd6f79c5b7ee5c9a6cb8564d231861f7599548e844dae7140e99a16cedf67"
         }
       ],
       "categories": [

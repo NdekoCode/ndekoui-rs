@@ -1,0 +1,33 @@
+{
+  "name": "radio-15",
+  "type": "registry:component",
+  "title": "Plan list",
+  "description": "Joined plan rows with prices and a popular badge.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/radio/radio_15.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_15.rs",
+      "sha256": "d636c3b5a83353aa0342d87e3457878635de87678df0afbdda069720e392ca34",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::badge::Badge;\nuse crate::components::ui::label::Label;\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\nstruct Plan {\n    value: &'static str,\n    label: &'static str,\n    price: &'static str,\n    is_popular: Option<bool>,\n}\n\nconst PLANS: &[Plan] = &[\n    Plan {\n        value: \"hobby\",\n        label: \"Hobby\",\n        price: \"$9/mo\",\n        is_popular: None,\n    },\n    Plan {\n        value: \"plus\",\n        label: \"Plus\",\n        price: \"$29/mo\",\n        is_popular: Some(true),\n    },\n    Plan {\n        value: \"team\",\n        label: \"Team\",\n        price: \"$49/mo\",\n        is_popular: None,\n    },\n    Plan {\n        value: \"enterprise\",\n        label: \"Enterprise\",\n        price: \"Custom\",\n        is_popular: None,\n    },\n];\n\nconst PLAN_LIST: &str = \"gap-0 rounded-xl bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04)] hairline-ring ring-border hairline-divide-y divide-border\";\n\nconst PLAN_ROW: &str = concat!(\n    \"relative flex items-center justify-between gap-2 px-4 py-3.5 hairline-ring ring-transparent first:rounded-t-xl last:rounded-b-xl transition-[box-shadow] duration-150 \",\n    \"has-data-checked:z-10 has-data-checked:border-transparent has-data-checked:shadow-[0_6px_16px_-8px_color-mix(in_oklab,var(--primary)_35%,transparent)] has-data-checked:ring-primary/45\",\n);\n\n/// Joined plan rows with prices and a popular badge.\n#[component]\npub fn Radio15() -> Element {\n    let id = use_id();\n    let caption_id = format!(\"{id}-caption\");\n    rsx! {\n        div { class: \"flex w-full flex-col gap-3\",\n            span {\n                id: \"{caption_id}\",\n                class: \"text-foreground text-[13px] leading-none font-medium\",\n                \"Choose a plan\"\n            }\n            RadioGroup {\n                default_value: \"plus\",\n                aria_labelledby: \"{caption_id}\",\n                class: PLAN_LIST,\n                {\n                    PLANS\n                        .iter()\n                        .map(|plan| {\n                            let item_id = format!(\"{id}-{}\", plan.value);\n                            let price_id = format!(\"{item_id}-price\");\n                            rsx! {\n                                div { key: \"{plan.value}\", class: PLAN_ROW,\n                                    div { class: \"flex items-center gap-2\",\n                                        RadioGroupItem {\n                                            value: \"{plan.value}\",\n                                            id: \"{item_id}\",\n                                            aria_describedby: \"{price_id}\",\n                                            class: \"after:absolute after:inset-0\",\n                                        }\n                                        Label { r#for: \"{item_id}\",\n                                            \"{plan.label}\"\n                                            if plan.is_popular == Some(true) {\n                                                Badge { \"Popular\" }\n                                            }\n                                        }\n                                    }\n                                    span { id: \"{price_id}\", class: \"text-muted-foreground text-xs tabular-nums\", \"{plan.price}\" }\n                                }\n                            }\n                        })\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}
