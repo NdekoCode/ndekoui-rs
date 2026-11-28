@@ -8,6 +8,9 @@
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
+/// The element a description is drawn as: `DescriptionElement::Div` is
+/// ndekoui's `render={<div />}`.
+pub use ndekoui_leptos::dialog::DescriptionElement;
 use ndekoui_leptos::dialog::{
     DialogBackdrop, DialogClose as DialogClosePrimitive,
     DialogDescription as DialogDescriptionPrimitive, DialogPopup, DialogPortal, DialogRoot,
@@ -256,6 +259,9 @@ pub fn DialogDescription(
     /// Classes added to the description's.
     #[prop(into, optional)]
     class: MaybeProp<String>,
+    /// The element the description is drawn as, a `<p>` by default.
+    #[prop(optional)]
+    element: DescriptionElement,
     children: Children,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {
@@ -264,7 +270,11 @@ pub fn DialogDescription(
         cn(&[DESCRIPTION, &caller_classes])
     });
     view! {
-        <DialogDescriptionPrimitive class=classes attr:data-slot="dialog-description">
+        <DialogDescriptionPrimitive
+            class=classes
+            element=element
+            attr:data-slot="dialog-description"
+        >
             {children()}
         </DialogDescriptionPrimitive>
     }

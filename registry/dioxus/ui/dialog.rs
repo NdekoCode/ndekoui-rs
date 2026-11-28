@@ -7,6 +7,9 @@
 
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
+/// The element a description is drawn as: `DescriptionElement::Div` is
+/// ndekoui's `render={<div />}`.
+pub use ndekoui_dioxus::dialog::DescriptionElement;
 use ndekoui_dioxus::dialog::{
     DialogBackdrop, DialogClose as DialogClosePrimitive,
     DialogDescription as DialogDescriptionPrimitive, DialogPopup, DialogPortal, DialogRoot,
@@ -230,6 +233,9 @@ pub fn DialogDescription(
     /// Classes added to the description's.
     #[props(into)]
     class: Option<String>,
+    /// The element the description is drawn as, a `<p>` by default.
+    #[props(default)]
+    element: DescriptionElement,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -238,6 +244,7 @@ pub fn DialogDescription(
     rsx! {
         DialogDescriptionPrimitive {
             class: classes,
+            element,
             "data-slot": "dialog-description",
             attributes,
             {children}
