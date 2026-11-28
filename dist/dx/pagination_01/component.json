@@ -1,0 +1,19 @@
+{
+  "name": "pagination_01",
+  "description": "Two ghost pills at both ends that step through the pages.",
+  "componentDependencies": [
+    {
+      "name": "pagination",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

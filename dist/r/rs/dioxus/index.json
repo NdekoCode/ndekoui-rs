@@ -7904,6 +7904,29 @@
       ]
     },
     {
+      "name": "pagination-01",
+      "type": "registry:component",
+      "title": "Previous and next",
+      "description": "Two ghost pills at both ends that step through the pages.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/pagination.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/pagination/pagination_01.rs",
+          "type": "registry:component",
+          "target": "src/components/pagination/pagination_01.rs",
+          "sha256": "c2332164564b1f7f256790af992c297f8872609b04eca0d7e474dd39a062127a"
+        }
+      ],
+      "categories": [
+        "components",
+        "pagination"
+      ]
+    },
+    {
       "name": "pagination-02",
       "type": "registry:component",
       "title": "Previous and next with arrows",
@@ -7927,6 +7950,92 @@
           "type": "registry:component",
           "target": "src/components/pagination/pagination_02.rs",
           "sha256": "790ad65bc0ef1b2da6e082a98d939d32f9fb317b3773cf752a3d4ae3710fc42a"
+        }
+      ],
+      "categories": [
+        "components",
+        "pagination"
+      ]
+    },
+    {
+      "name": "pagination-03",
+      "type": "registry:component",
+      "title": "Page count between arrows",
+      "description": "The current page and the total sit between two arrows at both ends.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-number.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/pagination.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/pagination/pagination_03.rs",
+          "type": "registry:component",
+          "target": "src/components/pagination/pagination_03.rs",
+          "sha256": "43585174b8f9a5bd8f0406483648c025c4972412474e8e595c7f2e237408bc22"
+        }
+      ],
+      "categories": [
+        "components",
+        "pagination"
+      ]
+    },
+    {
+      "name": "pagination-04",
+      "type": "registry:component",
+      "title": "Compact page count",
+      "description": "The page count and its two arrows grouped in the centre.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-number.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/pagination.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/pagination/pagination_04.rs",
+          "type": "registry:component",
+          "target": "src/components/pagination/pagination_04.rs",
+          "sha256": "74c63da1f9a713f75bbc541946669dbadeea15fb73c589719a42f23f64460027"
+        }
+      ],
+      "categories": [
+        "components",
+        "pagination"
+      ]
+    },
+    {
+      "name": "pagination-05",
+      "type": "registry:component",
+      "title": "Page count with text links",
+      "description": "The page count on the left, Previous and Next on the right.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-number.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/pagination.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/pagination/pagination_05.rs",
+          "type": "registry:component",
+          "target": "src/components/pagination/pagination_05.rs",
+          "sha256": "8fb73adb37343c5d30584ae9d17388dd3bb3bf2c69c5ca7d7d10d9733e240a2b"
         }
       ],
       "categories": [

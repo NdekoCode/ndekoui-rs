@@ -7892,6 +7892,29 @@
       ]
     },
     {
+      "name": "pagination-01",
+      "type": "registry:component",
+      "title": "Previous and next",
+      "description": "Two ghost pills at both ends that step through the pages.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/pagination.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/pagination/pagination_01.rs",
+          "type": "registry:component",
+          "target": "src/components/pagination/pagination_01.rs",
+          "sha256": "8ed938970355dfd9f389c4574033c4a9cbd63288e6c5e654f68a694f407a2e1e"
+        }
+      ],
+      "categories": [
+        "components",
+        "pagination"
+      ]
+    },
+    {
       "name": "pagination-02",
       "type": "registry:component",
       "title": "Previous and next with arrows",
@@ -7915,6 +7938,92 @@
           "type": "registry:component",
           "target": "src/components/pagination/pagination_02.rs",
           "sha256": "deca57a2b07d8d302905b2acfc2f68562bf188645a78112b3042ca4dc26e8973"
+        }
+      ],
+      "categories": [
+        "components",
+        "pagination"
+      ]
+    },
+    {
+      "name": "pagination-03",
+      "type": "registry:component",
+      "title": "Page count between arrows",
+      "description": "The current page and the total sit between two arrows at both ends.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-number.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/pagination.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/pagination/pagination_03.rs",
+          "type": "registry:component",
+          "target": "src/components/pagination/pagination_03.rs",
+          "sha256": "be638dce60bb58ba49a5614cdf96996d57ff98e13e09405b26a8159d35bfa24c"
+        }
+      ],
+      "categories": [
+        "components",
+        "pagination"
+      ]
+    },
+    {
+      "name": "pagination-04",
+      "type": "registry:component",
+      "title": "Compact page count",
+      "description": "The page count and its two arrows grouped in the centre.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-number.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/pagination.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/pagination/pagination_04.rs",
+          "type": "registry:component",
+          "target": "src/components/pagination/pagination_04.rs",
+          "sha256": "49aa119fc1c13162ddaedcdd69881a53b76dbe5bed28221d6c3970743131ead9"
+        }
+      ],
+      "categories": [
+        "components",
+        "pagination"
+      ]
+    },
+    {
+      "name": "pagination-05",
+      "type": "registry:component",
+      "title": "Page count with text links",
+      "description": "The page count on the left, Previous and Next on the right.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-number.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/pagination.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/pagination/pagination_05.rs",
+          "type": "registry:component",
+          "target": "src/components/pagination/pagination_05.rs",
+          "sha256": "d5fe37bf3c44958b1a9fd9e9d2396a6b00cd8a374c78e44e1bf31c1638e3de2f"
         }
       ],
       "categories": [
