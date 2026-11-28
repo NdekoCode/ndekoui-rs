@@ -1007,7 +1007,36 @@
           "path": "registry/leptos/ui/tooltip.rs",
           "type": "registry:ui",
           "target": "src/components/ui/tooltip.rs",
-          "sha256": "c2cecbc9c241d72e921e7a0debb36bc3445dfb2d7325be6f2cf09477469a4277"
+          "sha256": "df7af38614aacd7b79ce2c8c7448971b357163f83714b4fe5e3727f6d4c6d52f"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "A raised panel anchored to its trigger.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/popover.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/popover.rs",
+          "sha256": "bc8cfc277360b19552df2c92d0a6dd37909f607f610acb15f8f3b987d5a6fee5"
         }
       ],
       "categories": [

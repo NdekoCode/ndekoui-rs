@@ -1007,7 +1007,36 @@
           "path": "registry/dioxus/ui/tooltip.rs",
           "type": "registry:ui",
           "target": "src/components/ui/tooltip.rs",
-          "sha256": "36d4d74e91e528e6ffdbab8c4a7140e40af3b5f083063f0f3aaa2ce00458983d"
+          "sha256": "0ca77002efcf061da882cb9aa37cc3b76c3f931691e8b9be0b64776fc59cc3fe"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "A raised panel anchored to its trigger.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/popover.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/popover.rs",
+          "sha256": "388edac4dc43329d66c184875bb6faa59567322fe201abc807ae2e5579b95ea7"
         }
       ],
       "categories": [
