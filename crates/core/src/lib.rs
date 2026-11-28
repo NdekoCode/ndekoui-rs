@@ -18,6 +18,7 @@ pub mod day_picker;
 pub mod demonstration;
 pub mod dismiss;
 pub mod field;
+pub mod file_drop;
 pub mod focus_open;
 pub mod highlight;
 pub mod hover_intent;

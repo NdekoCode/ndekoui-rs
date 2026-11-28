@@ -14,6 +14,7 @@ mod calendar_demo;
 mod call_status_demo;
 mod chat_code_block_demo;
 mod chat_feedback_bar_demo;
+mod chat_file_upload_demo;
 mod chat_image_demo;
 mod chat_markdown_demo;
 mod chat_motion_demo;
@@ -548,7 +549,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "chat-file-upload",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: chat_file_upload_demo::render,
             },
             KitUnit {
                 name: "chat-prompt-suggestion",

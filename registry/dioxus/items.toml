@@ -1241,3 +1241,6 @@ crates = ["ndekoui-dioxus"]
 
 [use-session]
 crates = ["ndekoui-dioxus"]
+
+[chat-file-upload]
+crates = ["ndekoui-dioxus"]
