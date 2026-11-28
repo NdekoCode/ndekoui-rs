@@ -8,7 +8,8 @@
 // and mobile run Rust outside the webview, so the page work stays here,
 // next to the events.
 //
-// Ported from react-aria 3.53.1 (useFocusVisible, usePress, useHover),
+// Ported from react-aria 3.53.1 (useFocusVisible, usePress, useHover,
+// useFocusWithin, and useDateSegment's input events),
 // Apache License 2.0, Copyright 2019 Adobe.
 const markAttribute = "data-ndekoui-aria";
 const styleId = "react-aria-pressable-style";
@@ -36,6 +37,8 @@ let ignoresEmulatedMouse = false;
 let ignoresFocus = false;
 // The kept focus of each part whose press holds it: mark -> release.
 const keptFocus = new Map();
+// The text of each text part when a composition started: mark -> text.
+const compositions = new Map();
 const focusableSelector =
   'input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href], area[href], summary, iframe, object, embed, audio[controls], video[controls], [contenteditable]:not([contenteditable^="false"]), [tabindex]';
 
@@ -80,6 +83,69 @@ const holds = (element, event) => {
   const target = event.target;
   const isNode = target instanceof Node;
   return isNode && element.contains(target);
+};
+
+// A part that takes text keeps its pointer presses from the parts around
+// it, as a date segment stops them in React (useDateSegment).
+const startsInTextPart = (part, target) => {
+  const isElement = target instanceof Element;
+  if (!isElement) {
+    return false;
+  }
+  for (const other of parts.values()) {
+    const isOtherTextPart = other !== part && other.textInput && other.element !== null;
+    if (!isOtherTextPart) {
+      continue;
+    }
+    const holdsTarget = other.element.contains(target);
+    const isInsidePart = part.element.contains(other.element);
+    if (holdsTarget && isInsidePart) {
+      return true;
+    }
+  }
+  return false;
+};
+
+// Collapses the selection to the start of a text part, or Chrome fires no
+// input events in it.
+const collapseSelection = (element) => {
+  const selection = window.getSelection();
+  if (selection) {
+    selection.collapse(element);
+  }
+};
+
+// Puts back the text a composition changed, in the part's own text node,
+// so Dioxus keeps updating it.
+const restoreText = (element, text) => {
+  const first = element.firstChild;
+  if (!first) {
+    return;
+  }
+  first.nodeValue = text;
+  while (first.nextSibling) {
+    first.nextSibling.remove();
+  }
+};
+
+// Keeps the selection collapsed in the focused text part.
+const onSelectionChange = () => {
+  const selection = window.getSelection();
+  const anchor = selection ? selection.anchorNode : null;
+  if (!anchor) {
+    return;
+  }
+  for (const part of parts.values()) {
+    const isTextPart = part.textInput && part.element !== null;
+    if (!isTextPart) {
+      continue;
+    }
+    const holdsAnchor = part.element.contains(anchor);
+    const isFocused = document.activeElement === part.element;
+    if (holdsAnchor && isFocused) {
+      selection.collapse(part.element);
+    }
+  }
 };
 
 // The modality: useFocusVisible's page listeners.
@@ -305,6 +371,9 @@ const partListeners = (mark, part) => [
       if (!part.press || event.button !== 0) {
         return;
       }
+      if (startsInTextPart(part, event.target)) {
+        return;
+      }
       event.stopPropagation();
       const target = event.target;
       if (target instanceof Element && target.hasPointerCapture(event.pointerId)) {
@@ -328,6 +397,9 @@ const partListeners = (mark, part) => [
     "mousedown",
     (event) => {
       if (!part.press || event.button !== 0) {
+        return;
+      }
+      if (startsInTextPart(part, event.target)) {
         return;
       }
       if (part.preventFocus) {
@@ -418,6 +490,72 @@ const partListeners = (mark, part) => [
       }
     },
   ],
+  [
+    "beforeinput",
+    (event) => {
+      if (!part.textInput) {
+        return;
+      }
+      event.preventDefault();
+      if (event.inputType === "insertCompositionText") {
+        compositions.set(mark, part.element.textContent);
+      }
+      send({
+        kind: "textInput",
+        mark,
+        inputType: event.inputType,
+        data: event.data,
+        composed: false,
+      });
+    },
+  ],
+  [
+    "input",
+    (event) => {
+      const isComposition = event.inputType === "insertCompositionText";
+      if (!part.textInput || !isComposition) {
+        return;
+      }
+      restoreText(part.element, compositions.get(mark) ?? "");
+      send({
+        kind: "textInput",
+        mark,
+        inputType: event.inputType,
+        data: event.data,
+        composed: true,
+      });
+    },
+  ],
+  [
+    "focus",
+    () => {
+      if (part.textInput) {
+        collapseSelection(part.element);
+      }
+    },
+  ],
+  [
+    "focusin",
+    () => {
+      if (!part.focusWithin || part.isFocusWithin) {
+        return;
+      }
+      part.isFocusWithin = true;
+      send({ kind: "focusWithin", mark, within: true });
+    },
+  ],
+  [
+    "focusout",
+    (event) => {
+      const related = event.relatedTarget;
+      const staysInside = related instanceof Node && part.element.contains(related);
+      if (!part.focusWithin || !part.isFocusWithin || staysInside) {
+        return;
+      }
+      part.isFocusWithin = false;
+      send({ kind: "focusWithin", mark, within: false });
+    },
+  ],
 ];
 
 const attach = (mark, part, attempt) => {
@@ -445,6 +583,7 @@ const detach = (mark) => {
     return;
   }
   releaseText(mark);
+  compositions.delete(mark);
   parts.delete(mark);
   held.delete(mark);
   hovered.delete(mark);
@@ -556,11 +695,13 @@ const pageListeners = [
   [document, "keyup", onPageKeyUp, true],
   [document, "click", onPageClick, true],
   [document, "pointerover", onPagePointerOver, true],
+  [document, "selectionchange", onSelectionChange, false],
 ];
 for (const [target, type, listener, capture] of pageListeners) {
   target.addEventListener(type, listener, capture);
 }
 addPressableStyle();
+send({ kind: "platform", isMac });
 
 for (;;) {
   const message = await dioxus.recv();
@@ -574,6 +715,9 @@ for (;;) {
         hover: message.hover,
         disabled: message.disabled,
         preventFocus: message.preventFocus,
+        textInput: message.textInput,
+        focusWithin: message.focusWithin,
+        isFocusWithin: false,
       };
       parts.set(message.mark, part);
       attach(message.mark, part, 0);

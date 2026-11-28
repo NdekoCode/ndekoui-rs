@@ -1352,3 +1352,6 @@ crates = ["ndekoui-dioxus"]
 
 [chat-prompt-input]
 crates = ["ndekoui-dioxus"]
+
+[datefield-rac]
+crates = ["ndekoui-dioxus"]

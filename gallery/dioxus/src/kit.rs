@@ -34,6 +34,7 @@ mod command_demo;
 mod company_mark_demo;
 mod copy_button_demo;
 mod data_display_demos;
+mod datefield_rac_demo;
 mod dialog_demo;
 mod dropdown_menu_demo;
 mod feedback_demos;
@@ -240,6 +241,11 @@ const KIT_GROUPS: &[KitGroup] = &[
                 name: "otp-field",
                 width: PreviewWidth::Compact,
                 demo: otp_field_demo::render,
+            },
+            KitUnit {
+                name: "datefield-rac",
+                width: PreviewWidth::Compact,
+                demo: datefield_rac_demo::render,
             },
             KitUnit {
                 name: "datefield-rac",
