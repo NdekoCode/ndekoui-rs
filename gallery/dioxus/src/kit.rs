@@ -25,6 +25,7 @@ mod chat_prompt_suggestion_demo;
 mod chat_response_stream_demo;
 mod chat_scroll_button_demo;
 mod chat_system_message_demo;
+mod chat_thinking_bar_demo;
 mod chat_tool_demo;
 mod checkbox_demo;
 mod collapsible_demo;
@@ -523,7 +524,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "chat-thinking-bar",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: chat_thinking_bar_demo::render,
             },
             KitUnit {
                 name: "chat-reasoning",
