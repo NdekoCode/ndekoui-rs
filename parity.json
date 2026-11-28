@@ -7088,6 +7088,23 @@
         "at rest": { "result": "n/a", "date": "2026-11-21" },
         "worst case": { "result": "n/a", "date": "2026-11-21" }
       }
+    },
+    "chat-message": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-21" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-21" },
+        "unit tests": { "result": "n/a", "date": "2026-11-21" },
+        "builds": { "result": "passed", "date": "2026-11-21" },
+        "side by side": { "result": "passed", "date": "2026-11-21" },
+        "motion": { "result": "passed", "date": "2026-11-21" },
+        "engines": { "result": "passed", "date": "2026-11-21" },
+        "keyboard": { "result": "passed", "date": "2026-11-21" },
+        "at rest": { "result": "passed", "date": "2026-11-21" },
+        "worst case": { "result": "not run", "date": "2026-11-21" }
+      }
     }
   }
 }

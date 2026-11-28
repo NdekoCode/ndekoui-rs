@@ -1254,3 +1254,6 @@ crates = ["ndekoui-leptos"]
 
 [media-clock]
 crates = ["ndekoui-leptos"]
+
+[chat-message]
+crates = ["ndekoui-leptos"]

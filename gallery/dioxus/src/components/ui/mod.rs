@@ -35,6 +35,8 @@ pub mod chat_file_upload;
 pub mod chat_image;
 #[path = "../../../../../registry/dioxus/ui/chat_markdown.rs"]
 pub mod chat_markdown;
+#[path = "../../../../../registry/dioxus/ui/chat_message.rs"]
+pub mod chat_message;
 #[path = "../../../../../registry/dioxus/ui/chat_motion.rs"]
 pub mod chat_motion;
 #[path = "../../../../../registry/dioxus/ui/chat_prompt_suggestion.rs"]
