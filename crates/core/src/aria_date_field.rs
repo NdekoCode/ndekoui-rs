@@ -15,6 +15,7 @@
 //! `useSpinButton`), Apache License 2.0, Copyright 2020 Adobe.
 //! THIRD_PARTY_NOTICES.md holds the notice.
 
+mod draft;
 mod keys;
 
 pub use keys::{GroupKey, KeyModifiers, SegmentKey, group_key, segment_key};
@@ -128,6 +129,9 @@ pub enum FieldValue {
     /// A time field's time.
     Time(TimeValue),
 }
+
+/// The largest year React Aria lets a segment reach.
+const MAX_YEAR: i32 = 9999;
 
 #[cfg(test)]
 mod tests;
