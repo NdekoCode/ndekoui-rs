@@ -67,6 +67,7 @@ mod selected_mark_demo;
 mod settle_demo;
 mod sheet_demo;
 mod slider_demo;
+mod sonner_demo;
 mod spinner_demo;
 mod status_orb_demo;
 mod stepper_demo;
@@ -425,7 +426,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "sonner",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: sonner_demo::render,
             },
         ],
     },

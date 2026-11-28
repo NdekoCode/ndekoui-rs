@@ -135,6 +135,8 @@ pub mod skeleton;
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/ui/slider.rs"]
 pub mod slider;
+#[path = "../../../../../registry/dioxus/ui/sonner.rs"]
+pub mod sonner;
 #[path = "../../../../../registry/dioxus/ui/spinner.rs"]
 pub mod spinner;
 #[path = "../../../../../registry/dioxus/ui/status_orb.rs"]

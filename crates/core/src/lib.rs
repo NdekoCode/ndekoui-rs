@@ -62,6 +62,7 @@ pub mod stick_to_bottom;
 pub mod tabbable;
 pub mod tabs;
 pub mod text_stream;
+pub mod toast;
 pub mod toggle;
 pub mod transition_status;
 pub mod tree;

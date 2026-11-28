@@ -135,6 +135,8 @@ pub mod skeleton;
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/ui/slider.rs"]
 pub mod slider;
+#[path = "../../../../../registry/leptos/ui/sonner.rs"]
+pub mod sonner;
 #[path = "../../../../../registry/leptos/ui/spinner.rs"]
 pub mod spinner;
 #[path = "../../../../../registry/leptos/ui/status_orb.rs"]
