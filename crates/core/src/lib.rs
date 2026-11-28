@@ -13,6 +13,7 @@ pub mod autoplay;
 pub mod avatar;
 pub mod button;
 pub mod checkable;
+pub mod checkbox_tree;
 pub mod collapsible;
 pub mod combobox;
 pub mod command;
