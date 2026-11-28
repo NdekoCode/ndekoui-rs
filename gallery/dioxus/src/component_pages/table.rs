@@ -227,6 +227,7 @@ use crate::components::select::select_15::Select15;
 use crate::components::select::select_16::Select16;
 use crate::components::select::select_17::Select17;
 use crate::components::select::select_18::Select18;
+use crate::components::select::select_19::Select19;
 use crate::components::select::select_48::Select48;
 use crate::components::slider::slider_01::Slider01;
 use crate::components::slider::slider_02::Slider02;
@@ -2080,6 +2081,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Select with hint",
         width: PreviewWidth::Compact,
         demo: select_18,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-19",
+        title: "Select with brand outline",
+        width: PreviewWidth::Compact,
+        demo: select_19,
     },
     ComponentPage {
         category: "select",
@@ -4104,6 +4113,12 @@ fn select_17() -> Element {
 fn select_18() -> Element {
     rsx! {
         Select18 {}
+    }
+}
+
+fn select_19() -> Element {
+    rsx! {
+        Select19 {}
     }
 }
 
