@@ -4,6 +4,7 @@
 
 pub mod accordion;
 pub mod agent_run;
+pub mod autoplay;
 pub mod avatar;
 pub mod button;
 mod checkable;
@@ -26,6 +27,7 @@ pub mod icons;
 mod id;
 pub mod input;
 pub mod internal_backdrop;
+pub mod kept_height;
 mod labelable;
 pub mod list_navigation;
 mod listener;

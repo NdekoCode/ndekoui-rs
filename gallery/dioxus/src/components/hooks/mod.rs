@@ -3,8 +3,12 @@
 
 #[path = "../../../../../registry/dioxus/hooks/use_agent_run.rs"]
 pub mod use_agent_run;
+#[path = "../../../../../registry/dioxus/hooks/use_autoplay.rs"]
+pub mod use_autoplay;
 #[path = "../../../../../registry/dioxus/hooks/use_character_limit.rs"]
 pub mod use_character_limit;
+#[path = "../../../../../registry/dioxus/hooks/use_kept_height.rs"]
+pub mod use_kept_height;
 #[path = "../../../../../registry/dioxus/hooks/use_pagination.rs"]
 pub mod use_pagination;
 #[path = "../../../../../registry/dioxus/hooks/use_slider_with_input.rs"]

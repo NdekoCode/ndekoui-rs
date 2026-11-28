@@ -6,6 +6,7 @@
 
 pub mod accordion;
 pub mod agent_run;
+pub mod autoplay;
 pub mod avatar;
 pub mod button;
 pub mod checkable;
@@ -23,6 +24,7 @@ pub mod hover_intent;
 pub mod instant_type;
 mod js;
 pub mod json;
+pub mod kept_height;
 pub mod list_index;
 pub mod list_navigation;
 pub mod markdown;

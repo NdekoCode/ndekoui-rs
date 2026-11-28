@@ -3,8 +3,12 @@
 
 #[path = "../../../../../registry/leptos/hooks/use_agent_run.rs"]
 pub mod use_agent_run;
+#[path = "../../../../../registry/leptos/hooks/use_autoplay.rs"]
+pub mod use_autoplay;
 #[path = "../../../../../registry/leptos/hooks/use_character_limit.rs"]
 pub mod use_character_limit;
+#[path = "../../../../../registry/leptos/hooks/use_kept_height.rs"]
+pub mod use_kept_height;
 #[path = "../../../../../registry/leptos/hooks/use_pagination.rs"]
 pub mod use_pagination;
 #[path = "../../../../../registry/leptos/hooks/use_slider_with_input.rs"]

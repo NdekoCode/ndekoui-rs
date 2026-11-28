@@ -1203,3 +1203,9 @@ crates = ["ndekoui-leptos"]
 
 [command]
 crates = ["ndekoui-leptos"]
+
+[use-kept-height]
+crates = ["ndekoui-leptos"]
+
+[use-autoplay]
+crates = ["ndekoui-leptos"]

@@ -1202,3 +1202,9 @@ crates = ["ndekoui-dioxus"]
 
 [command]
 crates = ["ndekoui-dioxus"]
+
+[use-kept-height]
+crates = ["ndekoui-dioxus"]
+
+[use-autoplay]
+crates = ["ndekoui-dioxus"]
