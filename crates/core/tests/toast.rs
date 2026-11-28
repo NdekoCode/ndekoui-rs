@@ -1,8 +1,8 @@
 use ndekoui_core::toast::{
     Created, Dismissal, HasToastId, ToastClassNames, ToastHeight, ToastHistory, ToastId,
-    ToastPlace, ToastPosition, ToastType, ToasterTheme, ViewportOffset, add_height, class_key,
-    front_toast_height, height_index, offset_properties, remove_height, set_height, toast_offset,
-    toast_style, toaster_style,
+    ToastPlace, ToastPosition, ToastTimer, ToastType, ToasterTheme, ViewportOffset, add_height,
+    class_key, closes_on_its_own, front_toast_height, height_index, offset_properties,
+    remove_height, set_height, toast_duration, toast_offset, toast_style, toaster_style,
 };
 /// A toast as a flavour keeps it: an id and a title.
 #[derive(Clone, Debug, PartialEq)]
@@ -268,6 +268,52 @@ fn a_toast_style_places_it_in_its_stack() {
     let expected_open =
         "--index:1;--toasts-before:1;--z-index:2;--offset:0px;--initial-height:auto;color:red";
     assert_eq!(styled, expected_open);
+}
+
+#[test]
+fn a_toast_lasts_its_own_duration_then_its_stack() {
+    assert_eq!(toast_duration(None, None), 4000.0);
+    assert_eq!(toast_duration(Some(0.0), Some(6000.0)), 6000.0);
+    assert_eq!(toast_duration(Some(2000.0), Some(6000.0)), 2000.0);
+    assert_eq!(toast_duration(Some(f64::INFINITY), None), f64::INFINITY);
+}
+
+#[test]
+fn loading_and_endless_toasts_stay() {
+    assert!(closes_on_its_own(Some(ToastType::Success), None));
+    assert!(closes_on_its_own(None, Some(2000.0)));
+    assert!(!closes_on_its_own(Some(ToastType::Loading), None));
+    assert!(!closes_on_its_own(None, Some(f64::INFINITY)));
+}
+
+#[test]
+fn the_timer_pauses_with_the_time_left() {
+    let mut timer = ToastTimer::new(4000.0);
+    let first = timer.start(1000.0);
+    assert_eq!(first, Some(4000.0));
+    timer.pause(2500.0);
+    assert_eq!(timer.remaining(), 2500.0);
+    timer.pause(3000.0);
+    assert_eq!(timer.remaining(), 2500.0, "a second pause takes nothing");
+    let resumed = timer.start(9000.0);
+    assert_eq!(resumed, Some(2500.0));
+    timer.set_duration(6000.0);
+    assert_eq!(timer.remaining(), 6000.0);
+}
+
+#[test]
+fn a_toast_added_while_the_stack_is_open_keeps_its_whole_time() {
+    let mut timer = ToastTimer::new(4000.0);
+    timer.pause(500.0);
+    assert_eq!(timer.remaining(), 4000.0);
+    let started = timer.start(800.0);
+    assert_eq!(started, Some(4000.0));
+}
+
+#[test]
+fn an_endless_timer_never_starts() {
+    let mut timer = ToastTimer::new(f64::INFINITY);
+    assert_eq!(timer.start(0.0), None);
 }
 
 #[test]

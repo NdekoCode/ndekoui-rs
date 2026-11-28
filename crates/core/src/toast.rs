@@ -661,3 +661,77 @@ fn style_text(properties: &[(String, String)]) -> String {
     }
     declarations.join(";")
 }
+
+/// How long a toast stays: its own duration, else its stack's, else
+/// [`TOAST_LIFETIME_MS`]. A duration of 0 counts as none.
+pub fn toast_duration(own: Option<f64>, toaster: Option<f64>) -> f64 {
+    let durations = [own, toaster];
+    for duration in durations.into_iter().flatten() {
+        let is_set = duration != 0.0 && !duration.is_nan();
+        if is_set {
+            return duration;
+        }
+    }
+    TOAST_LIFETIME_MS
+}
+
+/// Whether a toast closes on its own: not while it waits for a promise, nor
+/// when its own duration is infinite.
+pub fn closes_on_its_own(kind: Option<ToastType>, own_duration: Option<f64>) -> bool {
+    let is_loading = kind == Some(ToastType::Loading);
+    if is_loading {
+        return false;
+    }
+    let is_endless = own_duration == Some(f64::INFINITY);
+    !is_endless
+}
+
+/// A toast's close timer, which pauses while its stack is open, pressed or
+/// hidden, and resumes with the time left. Times are in milliseconds.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ToastTimer {
+    remaining: f64,
+    started_at: f64,
+    paused_at: f64,
+}
+
+impl ToastTimer {
+    pub fn new(duration: f64) -> Self {
+        Self {
+            remaining: duration,
+            started_at: 0.0,
+            paused_at: 0.0,
+        }
+    }
+
+    /// A new duration starts the count again.
+    pub fn set_duration(&mut self, duration: f64) {
+        self.remaining = duration;
+    }
+
+    /// The time left.
+    pub fn remaining(&self) -> f64 {
+        self.remaining
+    }
+
+    /// Stops the count at `now`, keeping the time left.
+    pub fn pause(&mut self, now: f64) {
+        let has_run = self.paused_at < self.started_at;
+        if has_run {
+            let elapsed = now - self.started_at;
+            self.remaining -= elapsed;
+        }
+        self.paused_at = now;
+    }
+
+    /// Starts the count at `now`: the toast closes after the returned
+    /// delay, or never when the time left is infinite.
+    pub fn start(&mut self, now: f64) -> Option<f64> {
+        let is_endless = self.remaining == f64::INFINITY;
+        if is_endless {
+            return None;
+        }
+        self.started_at = now;
+        Some(self.remaining)
+    }
+}
