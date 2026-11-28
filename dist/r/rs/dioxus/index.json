@@ -1311,6 +1311,34 @@
       ]
     },
     {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "One or several thumbs on a thin track.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/slider.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/slider.rs",
+          "sha256": "30f3e685d6f32f7e88dd87daa366d2dd1bb059f60c2c6343d59b6ac67836430e"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
@@ -2454,6 +2482,25 @@
       ]
     },
     {
+      "name": "use-character-limit",
+      "type": "registry:hook",
+      "title": "Use character limit",
+      "description": "The use-character-limit hook used by ndekoui components.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/dioxus/hooks/use_character_limit.rs",
+          "type": "registry:hook",
+          "target": "src/components/hooks/use_character_limit.rs",
+          "sha256": "1c85c1087c6604685773518860879c98e43e475cfe4febeb8b72381cce38231c"
+        }
+      ],
+      "categories": [
+        "hooks"
+      ]
+    },
+    {
       "name": "use-pagination",
       "type": "registry:hook",
       "title": "Use pagination",
@@ -2492,6 +2539,31 @@
       ],
       "registryDependencies": [],
       "files": [],
+      "categories": [
+        "hooks"
+      ]
+    },
+    {
+      "name": "use-slider-with-input",
+      "type": "registry:hook",
+      "title": "Use slider with input",
+      "description": "The use-slider-with-input hook used by ndekoui components.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/dioxus/hooks/use_slider_with_input.rs",
+          "type": "registry:hook",
+          "target": "src/components/hooks/use_slider_with_input.rs",
+          "sha256": "43ed508482cae3dcbb7f0a673e2dcc735e94f6daed75143f81863191c1d76e40"
+        }
+      ],
       "categories": [
         "hooks"
       ]

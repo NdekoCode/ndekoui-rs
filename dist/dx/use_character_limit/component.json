@@ -1,0 +1,7 @@
+{
+  "name": "use_character_limit",
+  "description": "The use-character-limit hook used by ndekoui components.",
+  "exclude": [
+    "component.json"
+  ]
+}

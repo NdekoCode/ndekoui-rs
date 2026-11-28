@@ -1311,6 +1311,34 @@
       ]
     },
     {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "One or several thumbs on a thin track.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/slider.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/slider.rs",
+          "sha256": "2ee2d4916110872b792e6b73ecef1c5f0855dcf804ab13d4910b12fabf7b432b"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
@@ -2448,6 +2476,25 @@
       ]
     },
     {
+      "name": "use-character-limit",
+      "type": "registry:hook",
+      "title": "Use character limit",
+      "description": "The use-character-limit hook used by ndekoui components.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/leptos/hooks/use_character_limit.rs",
+          "type": "registry:hook",
+          "target": "src/components/hooks/use_character_limit.rs",
+          "sha256": "ffb9e9bcbcdeda230d1570d85f0944beb0452698442e51da38a0eb9c91c9159c"
+        }
+      ],
+      "categories": [
+        "hooks"
+      ]
+    },
+    {
       "name": "use-pagination",
       "type": "registry:hook",
       "title": "Use pagination",
@@ -2486,6 +2533,31 @@
       ],
       "registryDependencies": [],
       "files": [],
+      "categories": [
+        "hooks"
+      ]
+    },
+    {
+      "name": "use-slider-with-input",
+      "type": "registry:hook",
+      "title": "Use slider with input",
+      "description": "The use-slider-with-input hook used by ndekoui components.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/leptos/hooks/use_slider_with_input.rs",
+          "type": "registry:hook",
+          "target": "src/components/hooks/use_slider_with_input.rs",
+          "sha256": "e7d1bb0319a1ba1910ef5d0be39f58dd058e304f77a3965b11090cbe94a66cd1"
+        }
+      ],
       "categories": [
         "hooks"
       ]
