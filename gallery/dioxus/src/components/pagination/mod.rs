@@ -8,3 +8,5 @@ pub mod pagination_01;
 pub mod pagination_02;
 #[path = "../../../../../registry/dioxus/components/pagination/pagination_03.rs"]
 pub mod pagination_03;
+#[path = "../../../../../registry/dioxus/components/pagination/pagination_04.rs"]
+pub mod pagination_04;
