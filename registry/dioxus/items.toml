@@ -1322,3 +1322,6 @@ crates = []
 
 [select-22]
 crates = []
+
+[dialog-03]
+crates = ["ndekoui-dioxus"]

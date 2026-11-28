@@ -158,6 +158,7 @@ use crate::components::checkbox::checkbox_16::Checkbox16;
 use crate::components::checkbox::checkbox_17::Checkbox17;
 use crate::components::dialog::dialog_01::Dialog01;
 use crate::components::dialog::dialog_02::Dialog02;
+use crate::components::dialog::dialog_03::Dialog03;
 use crate::components::dialog::dialog_08::Dialog08;
 use crate::components::dialog::dialog_18::Dialog18;
 use crate::components::dropdown::dropdown_01::Dropdown01;
@@ -1540,6 +1541,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Destructive confirmation",
         width: PreviewWidth::Compact,
         demo: dialog_02,
+    },
+    ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
+        name: "dialog-03",
+        title: "Scrollable dialog",
+        width: PreviewWidth::Compact,
+        demo: dialog_03,
     },
     ComponentPage {
         category: "dialog",
@@ -3798,6 +3807,12 @@ fn dialog_01() -> Element {
 fn dialog_02() -> Element {
     rsx! {
         Dialog02 {}
+    }
+}
+
+fn dialog_03() -> Element {
+    rsx! {
+        Dialog03 {}
     }
 }
 
