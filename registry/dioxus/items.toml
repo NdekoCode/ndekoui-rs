@@ -1349,3 +1349,6 @@ crates = ["ndekoui-dioxus"]
 
 [input-54]
 crates = ["ndekoui-dioxus"]
+
+[chat-prompt-input]
+crates = ["ndekoui-dioxus"]
