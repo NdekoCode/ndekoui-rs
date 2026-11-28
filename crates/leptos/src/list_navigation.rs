@@ -608,7 +608,9 @@ impl ListNavigation {
 
     /// Highlights the first or last item once the list holds items it can
     /// reach, waiting a microtask, then a frame, for them: the items show
-    /// only once the popup does.
+    /// only once the popup does. A list whose selected item arrived with
+    /// them highlights that item instead, as the list shows it, the way
+    /// Base UI skips the opening highlight when an item is selected.
     fn await_items(self, tries: u32) {
         let items = self.items();
         let flags = opening_flags(&items);
@@ -626,6 +628,11 @@ impl ListNavigation {
                 return;
             }
             request_animation_frame(retry);
+            return;
+        }
+        let selected = self.options.selected.try_get_untracked().flatten();
+        let has_selection = selected.is_some();
+        if has_selection {
             return;
         }
         let Some(settings) = self.options.settings.try_get_untracked() else {
