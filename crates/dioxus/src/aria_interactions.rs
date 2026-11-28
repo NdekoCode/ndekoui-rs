@@ -31,7 +31,7 @@
 //! Ported from `react-aria` 3.53.1 (`useFocusVisible`, `useFocusRing`,
 //! `usePress`, `useHover`), Apache License 2.0, Copyright 2019 Adobe.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
 use dioxus::core::spawn_forever;
@@ -62,6 +62,8 @@ thread_local! {
     static MODALITY: RefCell<ModalityTracker> = RefCell::new(ModalityTracker::default());
     /// The page script, once started.
     static PAGE: RefCell<Option<Eval>> = const { RefCell::new(None) };
+    /// Whether the page runs on a Mac, as the page script reports it.
+    static ON_MAC: Cell<bool> = const { Cell::new(false) };
     /// The marked parts the page script reports to.
     static PARTS: RefCell<HashMap<String, Handlers>> = RefCell::new(HashMap::new());
 }
@@ -71,6 +73,34 @@ thread_local! {
 struct Handlers {
     press: Option<Press>,
     hover: Option<Hover>,
+    text_input: Option<Callback<TextInput>>,
+    focus_within: Option<Callback<bool>>,
+}
+
+impl Handlers {
+    /// Whether the part listens to nothing any more.
+    fn is_empty(&self) -> bool {
+        let has_press = self.press.is_some();
+        let has_hover = self.hover.is_some();
+        let has_text_input = self.text_input.is_some();
+        let has_focus_within = self.focus_within.is_some();
+        let listens = has_press || has_hover || has_text_input || has_focus_within;
+        !listens
+    }
+}
+
+/// Text typed into a part that takes text, as its `beforeinput` and
+/// `input` events give it. The page keeps the part's text as it was: the
+/// part draws what the text becomes.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TextInput {
+    /// The event's `inputType`, such as `insertText`.
+    pub input_type: String,
+    /// The event's `data`: the text typed, if any.
+    pub data: Option<String>,
+    /// Whether it comes from the `input` event that ends a composition step,
+    /// after the page put the text back.
+    pub is_composed: bool,
 }
 
 /// What the page script reports.
@@ -157,6 +187,21 @@ enum PageEvent {
         mark: String,
         pointer_type: String,
     },
+    #[serde(rename_all = "camelCase")]
+    TextInput {
+        mark: String,
+        input_type: String,
+        data: Option<String>,
+        composed: bool,
+    },
+    FocusWithin {
+        mark: String,
+        within: bool,
+    },
+    Platform {
+        #[serde(rename = "isMac")]
+        is_mac: bool,
+    },
 }
 
 /// What Rust asks of the page script.
@@ -170,6 +215,8 @@ enum PageMessage<'a> {
         hover: bool,
         disabled: bool,
         prevent_focus: bool,
+        text_input: bool,
+        focus_within: bool,
     },
     #[serde(rename_all = "camelCase")]
     Options {
@@ -292,6 +339,29 @@ fn handle(event: PageEvent) {
                 hover.pointer_leave(&pointer_type);
             }
         }
+        PageEvent::TextInput {
+            mark,
+            input_type,
+            data,
+            composed,
+        } => {
+            let on_input = handlers_of(&mark).text_input;
+            let input = TextInput {
+                input_type,
+                data,
+                is_composed: composed,
+            };
+            if let Some(on_input) = on_input {
+                on_input.call(input);
+            }
+        }
+        PageEvent::Platform { is_mac } => ON_MAC.with(|on_mac| on_mac.set(is_mac)),
+        PageEvent::FocusWithin { mark, within } => {
+            let on_change = handlers_of(&mark).focus_within;
+            if let Some(on_change) = on_change {
+                on_change.call(within);
+            }
+        }
         press_event => handle_press(press_event),
     }
 }
@@ -408,6 +478,8 @@ fn watch(mark: &str, handlers: Handlers) {
         hover: handlers.hover.is_some(),
         disabled,
         prevent_focus,
+        text_input: handlers.text_input.is_some(),
+        focus_within: handlers.focus_within.is_some(),
     });
 }
 
@@ -428,9 +500,7 @@ fn unregister(mark: &str, forget: impl FnOnce(&mut Handlers)) {
             return false;
         };
         forget(entry);
-        let has_press = entry.press.is_some();
-        let has_hover = entry.hover.is_some();
-        let is_empty = !has_press && !has_hover;
+        let is_empty = entry.is_empty();
         if is_empty {
             parts.remove(mark);
         }
@@ -775,4 +845,34 @@ fn end_hover(tracker: &mut HoverTracker, pointer_type: &str, is_disabling: bool)
         return tracker.disable(pointer_type);
     }
     tracker.pointer_leave(pointer_type, false)
+}
+
+/// Hands the text typed into the part marked `mark` to `on_input`, the
+/// page keeping the part's own text (`beforeinput` stopped). The page also
+/// keeps the selection collapsed in the part while it holds the focus, and
+/// the part's pointer presses stay away from the pressable parts around
+/// it, as a date segment's do.
+pub fn use_text_input(mark: &AriaMark, on_input: Callback<TextInput>) {
+    let registered = mark.value();
+    let forgotten = mark.value();
+    use_effect(move || register(&registered, |handlers| handlers.text_input = Some(on_input)));
+    use_drop(move || unregister(&forgotten, |handlers| handlers.text_input = None));
+}
+
+/// Tells `on_change` when the focus comes into the part marked `mark` or
+/// leaves it for good (`useFocusWithin`).
+pub fn use_focus_within(mark: &AriaMark, on_change: Callback<bool>) {
+    let registered = mark.value();
+    let forgotten = mark.value();
+    use_effect(move || {
+        register(&registered, |handlers| {
+            handlers.focus_within = Some(on_change)
+        })
+    });
+    use_drop(move || unregister(&forgotten, |handlers| handlers.focus_within = None));
+}
+
+/// Whether the page runs on a Mac (`isMac`), once the page script runs.
+pub fn is_mac() -> bool {
+    ON_MAC.with(Cell::get)
 }
