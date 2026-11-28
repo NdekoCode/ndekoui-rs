@@ -1968,6 +1968,35 @@
       ]
     },
     {
+      "name": "calendar-rac",
+      "type": "registry:ui",
+      "title": "Calendar (React Aria)",
+      "description": "Accessible calendar and range calendar on React Aria.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/calendar_rac.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/calendar_rac.rs",
+          "sha256": "c3260de6d2947321e8dd19002270fbd96438ed2bf4c2c8ab0669a7e13786de86"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "chat-motion",
       "type": "registry:ui",
       "title": "Chat Motion",

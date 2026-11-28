@@ -1968,6 +1968,35 @@
       ]
     },
     {
+      "name": "calendar-rac",
+      "type": "registry:ui",
+      "title": "Calendar (React Aria)",
+      "description": "Accessible calendar and range calendar on React Aria.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/calendar_rac.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/calendar_rac.rs",
+          "sha256": "955faf67e32993a43314d4c169fe0b7ead04656932b8a0e7c38e586759944f96"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "chat-motion",
       "type": "registry:ui",
       "title": "Chat Motion",
