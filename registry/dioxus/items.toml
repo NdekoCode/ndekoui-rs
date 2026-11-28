@@ -1304,3 +1304,6 @@ crates = []
 
 [popover-04]
 crates = ["ndekoui-dioxus"]
+
+[letter-tile]
+crates = ["ndekoui-dioxus"]
