@@ -235,6 +235,7 @@ use crate::components::select::select_27::Select27;
 use crate::components::select::select_28::Select28;
 use crate::components::select::select_29::Select29;
 use crate::components::select::select_31::Select31;
+use crate::components::select::select_33::Select33;
 use crate::components::select::select_48::Select48;
 use crate::components::slider::slider_01::Slider01;
 use crate::components::slider::slider_02::Slider02;
@@ -2156,6 +2157,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "select",
         category_name: "Select",
+        name: "select-33",
+        title: "Select with prefix",
+        width: PreviewWidth::Compact,
+        demo: select_33,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
         name: "select-48",
         title: "Native multiple select",
         width: PreviewWidth::Compact,
@@ -3769,6 +3778,10 @@ fn select_29() -> AnyView {
 
 fn select_31() -> AnyView {
     view! { <Select31 /> }.into_any()
+}
+
+fn select_33() -> AnyView {
+    view! { <Select33 /> }.into_any()
 }
 
 fn select_48() -> AnyView {
