@@ -1209,3 +1209,9 @@ crates = ["ndekoui-leptos"]
 
 [use-autoplay]
 crates = ["ndekoui-leptos"]
+
+[wash]
+crates = ["ndekoui-leptos"]
+
+[spinner]
+crates = ["ndekoui-leptos"]

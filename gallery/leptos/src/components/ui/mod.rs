@@ -123,6 +123,8 @@ pub mod skeleton;
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/ui/slider.rs"]
 pub mod slider;
+#[path = "../../../../../registry/leptos/ui/spinner.rs"]
+pub mod spinner;
 #[path = "../../../../../registry/leptos/ui/status_orb.rs"]
 pub mod status_orb;
 #[path = "../../../../../registry/leptos/ui/stepper.rs"]
@@ -147,3 +149,7 @@ pub mod toggle_group;
 pub mod tooltip;
 #[path = "../../../../../registry/leptos/ui/tree.rs"]
 pub mod tree;
+// WashShape::Cover waits for the blocks that pour a wash over a surface.
+#[allow(dead_code)]
+#[path = "../../../../../registry/leptos/ui/wash.rs"]
+pub mod wash;

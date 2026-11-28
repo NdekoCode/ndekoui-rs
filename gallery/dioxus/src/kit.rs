@@ -61,6 +61,7 @@ mod selected_mark_demo;
 mod settle_demo;
 mod sheet_demo;
 mod slider_demo;
+mod spinner_demo;
 mod status_orb_demo;
 mod stepper_demo;
 mod switch_demo;
@@ -71,6 +72,7 @@ mod toggle_demo;
 mod toggle_group_demo;
 mod tooltip_demo;
 mod tree_demo;
+mod wash_demo;
 
 use dioxus::prelude::*;
 
@@ -402,7 +404,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "spinner",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: spinner_demo::render,
             },
             KitUnit {
                 name: "progress",
@@ -434,7 +436,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "wash",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: wash_demo::render,
             },
             KitUnit {
                 name: "separator",

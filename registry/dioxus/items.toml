@@ -1208,3 +1208,9 @@ crates = ["ndekoui-dioxus"]
 
 [use-autoplay]
 crates = ["ndekoui-dioxus"]
+
+[wash]
+crates = ["ndekoui-dioxus"]
+
+[spinner]
+crates = ["ndekoui-dioxus"]
