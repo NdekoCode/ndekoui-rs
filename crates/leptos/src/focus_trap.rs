@@ -296,6 +296,9 @@ struct TrapState {
 pub struct FocusTrap {
     options: FocusTrapOptions,
     state: StoredValue<TrapState, LocalStorage>,
+    /// The portal the trap is created in, as Base UI's
+    /// `usePortalContext`: known before the popup's element is in the page.
+    portal: Option<PortalLink>,
 }
 
 impl FocusTrap {
@@ -312,6 +315,10 @@ impl FocusTrap {
             let trigger = self.options.trigger.get();
             let untrapped = self.is_untrapped_combobox(trigger.as_ref());
             return !untrapped;
+        }
+        let is_in_portal = self.portal.is_some();
+        if is_in_portal {
+            return true;
         }
         let popup = self.options.popup.get();
         let link = popup.as_ref().and_then(portal_link_of);
@@ -554,7 +561,12 @@ fn is_apple_platform(platform: &str, touch_points: i32) -> bool {
 /// the page.
 pub fn use_focus_trap(options: FocusTrapOptions) -> FocusTrap {
     let state = StoredValue::new_local(TrapState::default());
-    let trap = FocusTrap { options, state };
+    let portal = use_context::<PortalLink>();
+    let trap = FocusTrap {
+        options,
+        state,
+        portal,
+    };
     hide_page(trap);
     hold_tab_without_tabbables(trap);
     track_presses(trap);

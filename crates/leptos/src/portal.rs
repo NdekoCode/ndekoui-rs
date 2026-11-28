@@ -287,6 +287,9 @@ pub fn Portal(
         let children = children.clone();
         let mounted = mount_to(node, move || {
             provide_context(PortalNode(stored_node));
+            // The focus manager of a popup drawn here knows its portal as
+            // it is created, before the popup's element is in the page.
+            provide_context(link);
             // Read without tracking, so a signal the children read never
             // draws the portal again.
             untrack(|| children())

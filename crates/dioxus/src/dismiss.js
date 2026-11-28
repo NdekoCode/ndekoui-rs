@@ -49,6 +49,18 @@ function isOnTrigger(target) {
   return false;
 }
 
+// Whether the target belongs to a popup of the popup's tree.
+function isInsideTree(target) {
+  for (const id of options.treeIds) {
+    const element = document.getElementById(id);
+    const holdsTarget = element !== null && element.contains(target);
+    if (holdsTarget) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function isInside(target) {
   if (!target) {
     return false;
@@ -57,7 +69,11 @@ function isInside(target) {
   if (inPopup) {
     return true;
   }
-  return isOnTrigger(target);
+  const onTrigger = isOnTrigger(target);
+  if (onTrigger) {
+    return true;
+  }
+  return isInsideTree(target);
 }
 
 function isPageElement(element) {

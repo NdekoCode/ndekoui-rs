@@ -911,6 +911,7 @@ fn follow_menu(menu: Menu) {
         close_on_focus_out: true,
         modal: false,
         on_focus_out: Some(on_focus_out),
+        ..FocusTrapOptions::new()
     });
     // The tree hears each change, as Base UI's positioner emits
     // `menuopenchange`. Effects run once the page has the render, and
