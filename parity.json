@@ -6622,7 +6622,7 @@
         "same as ndekoui": { "result": "passed", "date": "2026-11-20" },
         "unit tests": { "result": "passed", "date": "2026-11-20" },
         "builds": { "result": "passed", "date": "2026-11-20" },
-        "side by side": { "result": "failed", "date": "2026-11-20" },
+        "side by side": { "result": "passed", "date": "2026-11-21" },
         "motion": { "result": "passed", "date": "2026-11-20" },
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
