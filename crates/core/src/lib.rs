@@ -28,6 +28,7 @@ pub mod hatch;
 pub mod highlight;
 pub mod hover_intent;
 pub mod instant_type;
+pub mod is_narrow;
 mod js;
 pub mod json;
 pub mod kept_height;
