@@ -96,10 +96,6 @@ pub fn SelectTrigger(
         let is_open = select.open.get();
         open_attribute(is_open)
     };
-    let data_disabled = move || {
-        let is_disabled = is_disabled.get();
-        presence(is_disabled)
-    };
     let data_read_only = presence(select.read_only);
     let popup_side = move || {
         let is_mounted = select.transition.is_mounted();
@@ -173,7 +169,6 @@ pub fn SelectTrigger(
                 attr:aria-invalid=aria_invalid
                 attr:data-popup-open=popup_open
                 attr:data-pressed=popup_open
-                attr:data-disabled=data_disabled
                 attr:data-readonly=data_read_only
                 attr:data-popup-side=popup_side
                 attr:data-placeholder=placeholder
