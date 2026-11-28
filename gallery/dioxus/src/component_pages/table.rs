@@ -159,6 +159,7 @@ use crate::components::checkbox::checkbox_17::Checkbox17;
 use crate::components::dialog::dialog_01::Dialog01;
 use crate::components::dialog::dialog_02::Dialog02;
 use crate::components::dialog::dialog_03::Dialog03;
+use crate::components::dialog::dialog_04::Dialog04;
 use crate::components::dialog::dialog_08::Dialog08;
 use crate::components::dialog::dialog_18::Dialog18;
 use crate::components::dropdown::dropdown_01::Dropdown01;
@@ -1549,6 +1550,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Scrollable dialog",
         width: PreviewWidth::Compact,
         demo: dialog_03,
+    },
+    ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
+        name: "dialog-04",
+        title: "Scrollable dialog with custom scrollbar",
+        width: PreviewWidth::Compact,
+        demo: dialog_04,
     },
     ComponentPage {
         category: "dialog",
@@ -3813,6 +3822,12 @@ fn dialog_02() -> Element {
 fn dialog_03() -> Element {
     rsx! {
         Dialog03 {}
+    }
+}
+
+fn dialog_04() -> Element {
+    rsx! {
+        Dialog04 {}
     }
 }
 
