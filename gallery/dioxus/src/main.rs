@@ -25,6 +25,7 @@ use web_sys as _;
 
 use crate::bundle_pages::{bundle_page_at, bundle_view_page};
 use crate::component_pages::{component_page_at, component_view_page};
+use crate::components::ui::sonner::Toaster;
 use crate::components::ui::tooltip::TooltipProvider;
 use crate::docs::{DocsExample, docs_anchor_path_of, docs_example_at, motion_item_name_of};
 use crate::item_presentation::ItemPresentation;
@@ -124,7 +125,10 @@ fn App() -> Element {
     rsx! {
         div { class: "isolate min-h-screen",
             TooltipProvider {
-                div { class: BARE_SHELL, {page} }
+                div { class: BARE_SHELL,
+                    {page}
+                    Toaster {}
+                }
             }
         }
     }

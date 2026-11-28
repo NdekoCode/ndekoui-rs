@@ -23,6 +23,7 @@ use leptos::prelude::*;
 
 use crate::bundle_pages::{BundleViewPage, bundle_page_at};
 use crate::component_pages::{ComponentViewPage, component_page_at};
+use crate::components::ui::sonner::Toaster;
 use crate::components::ui::tooltip::TooltipProvider;
 use crate::docs::{DocsExample, docs_anchor_path_of, docs_example_at, motion_item_name_of};
 use crate::item_presentation::ItemPresentation;
@@ -113,7 +114,7 @@ fn App() -> impl IntoView {
     view! {
         <div class="isolate min-h-screen">
             <TooltipProvider>
-                <div class=BARE_SHELL>{page}</div>
+                <div class=BARE_SHELL>{page}<Toaster /></div>
             </TooltipProvider>
         </div>
     }
