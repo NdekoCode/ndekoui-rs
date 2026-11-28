@@ -8,3 +8,5 @@ pub mod slider_01;
 pub mod slider_02;
 #[path = "../../../../../registry/dioxus/components/slider/slider_03.rs"]
 pub mod slider_03;
+#[path = "../../../../../registry/dioxus/components/slider/slider_04.rs"]
+pub mod slider_04;
