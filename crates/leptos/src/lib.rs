@@ -11,6 +11,7 @@ pub mod checkbox;
 mod click;
 pub mod clipboard;
 pub mod collapsible;
+pub mod command;
 pub mod composite;
 pub mod date;
 pub mod day_picker;
