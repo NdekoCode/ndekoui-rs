@@ -29,7 +29,8 @@ use ndekoui_core::radio_group::{
 
 use crate::button::presence;
 use crate::checkable::{
-    hidden_input_style, key_down_on_control, key_up_on_control, use_labelled_by,
+    hidden_input_style, key_down_on_control, key_up_on_control, use_input_attributes,
+    use_labelled_by,
 };
 use crate::composite::{Composite, use_composite, use_composite_item};
 use crate::id::use_id;
@@ -218,6 +219,7 @@ pub fn Radio(
     let item = use_composite_item(Some(group.composite), current.disabled, is_checked);
     let mut span_mounted = use_signal(|| None::<Rc<MountedData>>);
     let labelled_by = use_labelled_by(input_id.clone(), &attributes);
+    use_input_attributes(input_id.clone(), is_checked, current.disabled);
     let name = (group.name)();
     let mut moved_by_keyboard = group.moved_by_keyboard;
 
