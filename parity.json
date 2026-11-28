@@ -7099,7 +7099,7 @@
         "unit tests": { "result": "n/a", "date": "2026-11-21" },
         "builds": { "result": "passed", "date": "2026-11-21" },
         "side by side": { "result": "passed", "date": "2026-11-21" },
-        "motion": { "result": "passed", "date": "2026-11-21" },
+        "motion": { "result": "failed", "date": "2026-11-24" },
         "engines": { "result": "passed", "date": "2026-11-21" },
         "keyboard": { "result": "passed", "date": "2026-11-21" },
         "at rest": { "result": "passed", "date": "2026-11-21" },
