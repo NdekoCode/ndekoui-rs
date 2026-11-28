@@ -44,7 +44,7 @@ pub fn Popover(
 pub fn PopoverTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] disabled: Signal<bool>,
-    children: Children,
+    children: ChildrenFn,
 ) -> impl IntoView {
     view! {
         <PopoverTriggerPrimitive class=class disabled=disabled attr:data-slot="popover-trigger">

@@ -29,6 +29,7 @@
 
 use leptos::attribute_interceptor::AttributeInterceptor;
 use leptos::ev;
+use leptos::html::Span;
 use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
 use leptos::tachys::html::node_ref::NodeRefContainer;
@@ -56,6 +57,9 @@ use crate::id::use_id;
 use crate::motion::{TransitionPresence, TransitionStatus, use_transition_status};
 use crate::portal::Portal;
 use crate::position::{AnchorPosition, use_anchor_position};
+use crate::trigger_focus_guards::{
+    TriggerFocusGuards, TriggerFocusGuardsOptions, use_trigger_focus_guards,
+};
 
 const DIALOG: &str = "dialog";
 const PRESENT: &str = "";
@@ -155,9 +159,16 @@ impl PopoverContext {
     }
 }
 
-/// The focus trap of one popover, for its popup's guards.
+/// The focus parts of one popover: the trap, for its popup's guards, and
+/// the guards around the trigger that opened it.
 #[derive(Clone, Copy)]
-struct PopoverTrap(FocusTrap);
+struct PopoverFocus {
+    trap: FocusTrap,
+    guards: TriggerFocusGuards,
+    /// The guard at the start of the popup, as Base UI's
+    /// `beforeContentFocusGuardRef`.
+    content_guard: NodeRef<Span>,
+}
 
 /// The root of the part, which must be drawn inside one.
 fn use_popover() -> PopoverContext {
@@ -165,10 +176,9 @@ fn use_popover() -> PopoverContext {
     context.expect("a popover part is drawn inside PopoverRoot")
 }
 
-fn use_popover_trap() -> FocusTrap {
-    let trap = use_context::<PopoverTrap>();
-    let trap = trap.expect("a popover popup is drawn inside PopoverRoot");
-    trap.0
+fn use_popover_focus() -> PopoverFocus {
+    let focus = use_context::<PopoverFocus>();
+    focus.expect("a popover part is drawn inside PopoverRoot")
 }
 
 /// Groups the parts of a popover, as Base UI's `Popover.Root`. It draws no
@@ -247,6 +257,13 @@ fn follow_popover(context: PopoverContext) {
         let event: &Event = event.as_ref();
         context.set_open(false, OpenChangeReason::FocusOut, Some(event), None);
     });
+    let content_guard = NodeRef::<Span>::new();
+    let guards = use_trigger_focus_guards(guard_options(context, content_guard));
+    let before_trigger = guards.before_element();
+    let inside_elements = Callback::new(move |()| {
+        let guard = before_trigger.get_untracked();
+        guard.into_iter().collect()
+    });
     let trap = use_focus_trap(FocusTrapOptions {
         open: context.open,
         mounted,
@@ -260,9 +277,15 @@ fn follow_popover(context: PopoverContext) {
         close_on_focus_out: true,
         on_focus_out: Some(on_focus_out),
         previous_focusable: context.active_trigger.into(),
+        next_focusable: guards.after_element(),
+        inside_elements: Some(inside_elements),
         ..FocusTrapOptions::new()
     });
-    provide_context(PopoverTrap(trap));
+    provide_context(PopoverFocus {
+        trap,
+        guards,
+        content_guard,
+    });
     // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_open = context.open.get();
@@ -281,8 +304,32 @@ fn follow_popover(context: PopoverContext) {
     });
 }
 
+/// The guards around a popover's trigger, as Base UI's `PopoverTrigger`
+/// sets up `useTriggerFocusGuards`.
+fn guard_options(
+    context: PopoverContext,
+    content_guard: NodeRef<Span>,
+) -> TriggerFocusGuardsOptions {
+    let content_guard = Signal::derive_local(move || {
+        let span = content_guard.get()?;
+        Some(span.into())
+    });
+    let on_close = Callback::new(move |event: ev::FocusEvent| {
+        let event: &Event = event.as_ref();
+        context.set_open(false, OpenChangeReason::FocusOut, Some(event), None);
+    });
+    TriggerFocusGuardsOptions {
+        trigger: context.active_trigger.into(),
+        positioner: context.positioner.into(),
+        content_guard,
+        on_close,
+    }
+}
+
 /// A button that opens and closes the popover, as Base UI's
-/// `Popover.Trigger`.
+/// `Popover.Trigger`. While the popover it opened is open, a hidden guard
+/// stands on each side of it, so the Tab key leaving the trigger enters
+/// the popup and the Tab key leaving the popup closes it.
 #[component]
 pub fn PopoverTrigger(
     /// The button's classes.
@@ -291,7 +338,7 @@ pub fn PopoverTrigger(
     /// Whether the button is disabled.
     #[prop(into, optional)]
     disabled: Signal<bool>,
-    children: Children,
+    children: ChildrenFn,
 ) -> impl IntoView {
     let context = use_popover();
     let id = use_id();
@@ -363,22 +410,44 @@ pub fn PopoverTrigger(
             triggers.retain(|trigger| !is_same(Some(trigger), Some(&element)));
         });
     });
+    let guards = use_popover_focus().guards;
+    // Base UI draws the guards while this trigger's popover is open and
+    // the popup does not trap the focus, which a popover never does here.
+    let before_guard = move || {
+        let is_opened_here = opened_here.get();
+        is_opened_here.then(|| {
+            view! { <FocusGuard on_focus=guards.before_focus() node_ref=guards.before_node() untyped=true/> }
+        })
+    };
+    let after_guard = move || {
+        let is_opened_here = opened_here.get();
+        is_opened_here.then(|| {
+            view! { <FocusGuard on_focus=guards.after_focus() node_ref=guards.after_node() untyped=true/> }
+        })
+    };
+    // The interceptor takes its content as a closure that may run again.
+    let children = StoredValue::new(children);
     view! {
-        <Button
-            class=class
-            disabled=disabled
-            on_click=on_click
-            on_pointer_down=on_pointer_down
-            attr:data-base-ui-click-trigger=PRESENT
-            attr:id=id
-            attr:aria-haspopup=DIALOG
-            attr:aria-expanded=expanded
-            attr:aria-controls=controls
-            attr:data-popup-open=popup_open
-            attr:data-pressed=pressed
-        >
-            {children()}
-        </Button>
+        <AttributeInterceptor let:attrs>
+            {before_guard}
+            <Button
+                class=class
+                disabled=disabled
+                on_click=on_click
+                on_pointer_down=on_pointer_down
+                attr:data-base-ui-click-trigger=PRESENT
+                attr:id=id.clone()
+                attr:aria-haspopup=DIALOG
+                attr:aria-expanded=expanded
+                attr:aria-controls=controls
+                attr:data-popup-open=popup_open
+                attr:data-pressed={pressed}
+                {..attrs}
+            >
+                {children.with_value(|children| children())}
+            </Button>
+            {after_guard}
+        </AttributeInterceptor>
     }
 }
 
@@ -524,7 +593,8 @@ pub fn PopoverPopup(
     children: ChildrenFn,
 ) -> impl IntoView {
     let context = use_popover();
-    let trap = use_popover_trap();
+    let focus = use_popover_focus();
+    let trap = focus.trap;
     let anchored = use_positioner().anchored;
     let id = context.popup_id.get_value();
     let labelled_by = move || context.title_id.get();
@@ -546,7 +616,7 @@ pub fn PopoverPopup(
     };
     view! {
         <AttributeInterceptor let:attrs>
-            <FocusGuard on_focus=trap.before_guard()/>
+            <FocusGuard on_focus=trap.before_guard() node_ref=focus.content_guard/>
             <div
                 node_ref=popup_node
                 id=id.clone()
