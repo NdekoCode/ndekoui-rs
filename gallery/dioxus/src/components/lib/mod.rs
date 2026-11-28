@@ -13,6 +13,8 @@ pub mod mesh;
 pub mod motion_presets;
 #[path = "../../../../../registry/dioxus/lib/recipes.rs"]
 pub mod recipes;
+#[path = "../../../../../registry/dioxus/lib/run_session.rs"]
+pub mod run_session;
 #[path = "../../../../../registry/dioxus/lib/seeded.rs"]
 pub mod seeded;
 #[path = "../../../../../registry/dioxus/lib/speech_envelope.rs"]

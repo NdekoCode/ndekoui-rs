@@ -1242,3 +1242,6 @@ crates = ["ndekoui-leptos"]
 
 [use-session]
 crates = ["ndekoui-leptos"]
+
+[run-session]
+crates = ["ndekoui-leptos"]

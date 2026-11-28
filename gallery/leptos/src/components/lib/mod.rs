@@ -13,6 +13,8 @@ pub mod mesh;
 pub mod motion_presets;
 #[path = "../../../../../registry/leptos/lib/recipes.rs"]
 pub mod recipes;
+#[path = "../../../../../registry/leptos/lib/run_session.rs"]
+pub mod run_session;
 #[path = "../../../../../registry/leptos/lib/seeded.rs"]
 pub mod seeded;
 #[path = "../../../../../registry/leptos/lib/speech_envelope.rs"]
