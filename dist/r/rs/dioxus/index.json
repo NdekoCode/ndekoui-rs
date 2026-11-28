@@ -2960,6 +2960,59 @@
       ]
     },
     {
+      "name": "use-demo-run",
+      "type": "registry:hook",
+      "title": "Use demo run",
+      "description": "The use-demo-run hook used by ndekoui components.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/agent-run.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-agent-run.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/hooks/use_demo_run.rs",
+          "type": "registry:hook",
+          "target": "src/components/hooks/use_demo_run.rs",
+          "sha256": "5f19ed38197145e73fbd3c325b7cb7aac49fc0bd2a55766319b5724d7d2dc1f2"
+        }
+      ],
+      "categories": [
+        "hooks"
+      ]
+    },
+    {
+      "name": "use-is-narrow",
+      "type": "registry:hook",
+      "title": "Use is narrow",
+      "description": "The use-is-narrow hook used by ndekoui components.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/dioxus/hooks/use_is_narrow.rs",
+          "type": "registry:hook",
+          "target": "src/components/hooks/use_is_narrow.rs",
+          "sha256": "8fa511e71235b065874b1b90e2582d88fa209eb5812d571a3094cea09098ee5a"
+        }
+      ],
+      "categories": [
+        "hooks"
+      ]
+    },
+    {
       "name": "use-kept-height",
       "type": "registry:hook",
       "title": "Use kept height",

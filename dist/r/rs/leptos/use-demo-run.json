@@ -1,0 +1,30 @@
+{
+  "name": "use-demo-run",
+  "type": "registry:hook",
+  "title": "Use demo run",
+  "description": "The use-demo-run hook used by ndekoui components.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/agent-run.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-agent-run.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/hooks/use_demo_run.rs",
+      "type": "registry:hook",
+      "target": "src/components/hooks/use_demo_run.rs",
+      "sha256": "b61ae98c9e249e4f9323d81f181ad4568077d3bb1d31f2a3fce53d7388ec91cf",
+      "content": "//! Plays a scripted agent run while its view is on screen, as ndekoui's\n//! `useDemoRun`: the script holds its place off screen, and while\n//! `hold_while` says the run waits on a person.\n//!\n//! ```ignore\n//! use crate::components::hooks::use_demo_run::{DemoRun, DemoRunOptions, use_demo_run};\n//!\n//! let options = DemoRunOptions::new(initial()).hold_while(waits_on_approval).loop_after(4000);\n//! let DemoRun { node_ref, snapshot, .. } = use_demo_run::<Div>(script(), options);\n//! view! { <div node_ref=node_ref>{move || snapshot.get().status}</div> }\n//! ```\n\n#![allow(dead_code, reason = \"a project uses only some of it\")]\n\nuse leptos::prelude::*;\nuse leptos::tachys::html::element::ElementType;\nuse leptos::wasm_bindgen::JsCast;\nuse ndekoui_leptos::visibility::use_in_view;\n\nuse crate::components::hooks::use_agent_run::{RunScriptOptions, RunScriptStep, use_run_script};\nuse crate::components::lib::agent_run::{RunSnapshot, RunStore};\n\n/// How much of the view must be on screen for the script to play.\nconst IN_VIEW_AMOUNT: f64 = 0.3;\n\n/// How `use_demo_run` plays its script.\n#[derive(Clone)]\npub struct DemoRunOptions {\n    /// The run the script starts from, and starts again from.\n    pub initial: RunSnapshot,\n    /// While it returns true (a request waits on a person), the script\n    /// holds its place.\n    pub hold_while: fn(&RunSnapshot) -> bool,\n    /// Starts again from `initial` this long after the last step. Without\n    /// it, the run stays at its end.\n    pub loop_after: Option<u64>,\n}\n\nimpl DemoRunOptions {\n    /// A script that starts from `initial`, never holds and stays at its\n    /// end.\n    pub fn new(initial: RunSnapshot) -> Self {\n        Self {\n            initial,\n            hold_while: never_hold,\n            loop_after: None,\n        }\n    }\n\n    /// Holds the script while `hold_while` returns true.\n    pub fn hold_while(self, hold_while: fn(&RunSnapshot) -> bool) -> Self {\n        Self { hold_while, ..self }\n    }\n\n    /// Starts again from the first run `milliseconds` after the last step.\n    pub fn loop_after(self, milliseconds: u64) -> Self {\n        Self {\n            loop_after: Some(milliseconds),\n            ..self\n        }\n    }\n}\n\n/// What `use_demo_run` gives: the view's node, whether it is on screen,\n/// and the scripted run as `use_run_script` gives it.\n#[derive(Clone)]\npub struct DemoRun<E: ElementType> {\n    pub node_ref: NodeRef<E>,\n    pub is_in_view: Signal<bool>,\n    pub store: RunStore,\n    pub snapshot: Signal<RunSnapshot>,\n    pub restart: Callback<()>,\n    pub is_finished: Signal<bool>,\n}\n\nfn never_hold(_snapshot: &RunSnapshot) -> bool {\n    false\n}\n\n/// `useDemoRun`: plays `script` while the view `node_ref` holds is on\n/// screen and not held by `hold_while`, from `initial`, looping when asked.\npub fn use_demo_run<E>(script: Vec<RunScriptStep>, options: DemoRunOptions) -> DemoRun<E>\nwhere\n    E: ElementType,\n    E::Output: JsCast + Clone + 'static,\n{\n    let DemoRunOptions {\n        initial,\n        hold_while,\n        loop_after,\n    } = options;\n    let node_ref = NodeRef::<E>::new();\n    let is_in_view = use_in_view(node_ref, IN_VIEW_AMOUNT);\n    let is_held = RwSignal::new(false);\n    let is_active = Signal::derive(move || {\n        let is_shown = is_in_view.get();\n        let is_free = !is_held.get();\n        is_shown && is_free\n    });\n    let run_options = RunScriptOptions {\n        initial,\n        is_active,\n        loop_after,\n    };\n    let run = use_run_script(script, run_options);\n    let snapshot = run.snapshot;\n    Effect::new(move |_| {\n        let should_hold = snapshot.with(hold_while);\n        let is_same = is_held.get_untracked() == should_hold;\n        if is_same {\n            return;\n        }\n        is_held.set(should_hold);\n    });\n    DemoRun {\n        node_ref,\n        is_in_view,\n        store: run.store,\n        snapshot,\n        restart: run.restart,\n        is_finished: run.is_finished,\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "hooks"
+  ]
+}

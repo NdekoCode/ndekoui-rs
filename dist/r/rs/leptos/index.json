@@ -2954,6 +2954,59 @@
       ]
     },
     {
+      "name": "use-demo-run",
+      "type": "registry:hook",
+      "title": "Use demo run",
+      "description": "The use-demo-run hook used by ndekoui components.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/agent-run.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-agent-run.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/hooks/use_demo_run.rs",
+          "type": "registry:hook",
+          "target": "src/components/hooks/use_demo_run.rs",
+          "sha256": "b61ae98c9e249e4f9323d81f181ad4568077d3bb1d31f2a3fce53d7388ec91cf"
+        }
+      ],
+      "categories": [
+        "hooks"
+      ]
+    },
+    {
+      "name": "use-is-narrow",
+      "type": "registry:hook",
+      "title": "Use is narrow",
+      "description": "The use-is-narrow hook used by ndekoui components.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/leptos/hooks/use_is_narrow.rs",
+          "type": "registry:hook",
+          "target": "src/components/hooks/use_is_narrow.rs",
+          "sha256": "0855346d76f99bcf2dec3007b86b4ed31913fdfa906bac2bcf106218372df17c"
+        }
+      ],
+      "categories": [
+        "hooks"
+      ]
+    },
+    {
       "name": "use-kept-height",
       "type": "registry:hook",
       "title": "Use kept height",

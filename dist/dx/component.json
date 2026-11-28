@@ -106,6 +106,8 @@
     "use_agent_run",
     "use_autoplay",
     "use_character_limit",
+    "use_demo_run",
+    "use_is_narrow",
     "use_kept_height",
     "use_pagination",
     "use_session",
