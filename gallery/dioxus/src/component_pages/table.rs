@@ -224,6 +224,7 @@ use crate::components::select::select_11::Select11;
 use crate::components::select::select_13::Select13;
 use crate::components::select::select_14::Select14;
 use crate::components::select::select_15::Select15;
+use crate::components::select::select_16::Select16;
 use crate::components::select::select_48::Select48;
 use crate::components::slider::slider_01::Slider01;
 use crate::components::slider::slider_02::Slider02;
@@ -2053,6 +2054,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Select",
         width: PreviewWidth::Compact,
         demo: select_15,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-16",
+        title: "Select with placeholder",
+        width: PreviewWidth::Compact,
+        demo: select_16,
     },
     ComponentPage {
         category: "select",
@@ -4059,6 +4068,12 @@ fn select_14() -> Element {
 fn select_15() -> Element {
     rsx! {
         Select15 {}
+    }
+}
+
+fn select_16() -> Element {
+    rsx! {
+        Select16 {}
     }
 }
 
