@@ -777,7 +777,7 @@ fn is_same(first: &Element, second: &Element) -> bool {
 
 /// The `pointerType` of an event, none when the event has none, as a
 /// `mousedown` has none.
-fn pointer_type_value(event: &Event) -> Option<String> {
+pub(crate) fn pointer_type_value(event: &Event) -> Option<String> {
     let key = JsValue::from_str(POINTER_TYPE);
     let found = Reflect::get(event, &key).ok();
     found.and_then(|value| value.as_string())
@@ -785,7 +785,7 @@ fn pointer_type_value(event: &Event) -> Option<String> {
 
 /// Whether a click came from a key or a screen reader, as Floating UI's
 /// `isVirtualClick` reads it outside Android.
-fn is_virtual_click(event: &MouseEvent) -> bool {
+pub(crate) fn is_virtual_click(event: &MouseEvent) -> bool {
     let pointer_type = pointer_type_value(event.as_ref());
     let has_empty_type = pointer_type.as_deref() == Some("");
     let is_trusted = event.is_trusted();

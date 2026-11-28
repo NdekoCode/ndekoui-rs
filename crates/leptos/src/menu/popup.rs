@@ -33,7 +33,7 @@ const PRESENT: &str = "";
 const INERT_STYLE: &str = "pointer-events: none;";
 /// The style that keeps an entering element from animating its starting
 /// look, Base UI's `DISABLED_TRANSITIONS_STYLE`.
-const NO_TRANSITION_STYLE: &str = "transition: none;";
+pub(crate) const NO_TRANSITION_STYLE: &str = "transition: none;";
 
 /// Draws its children in a portal while the menu is in the page, as Base
 /// UI's `Menu.Portal`.
@@ -248,7 +248,7 @@ fn lock_scroll(menu: Menu) {
 }
 
 /// Whether the positioner is about as wide as the viewport.
-fn fills_viewport(positioner: Option<&Element>) -> bool {
+pub(crate) fn fills_viewport(positioner: Option<&Element>) -> bool {
     let Some(positioner) = positioner else {
         return false;
     };
@@ -261,7 +261,7 @@ fn fills_viewport(positioner: Option<&Element>) -> bool {
     touch_open_locks_scroll(f64::from(viewport_width), f64::from(popup_width))
 }
 
-fn positioner_style(base: String, is_inert: bool, is_starting: bool) -> String {
+pub(crate) fn positioner_style(base: String, is_inert: bool, is_starting: bool) -> String {
     let mut style = base;
     if is_inert {
         style.push(' ');
