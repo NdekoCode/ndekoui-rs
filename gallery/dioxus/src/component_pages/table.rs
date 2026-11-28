@@ -234,6 +234,7 @@ use crate::components::select::select_24::Select24;
 use crate::components::select::select_27::Select27;
 use crate::components::select::select_28::Select28;
 use crate::components::select::select_29::Select29;
+use crate::components::select::select_31::Select31;
 use crate::components::select::select_48::Select48;
 use crate::components::slider::slider_01::Slider01;
 use crate::components::slider::slider_02::Slider02;
@@ -2143,6 +2144,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Select with inset label",
         width: PreviewWidth::Compact,
         demo: select_29,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-31",
+        title: "Select with end mark",
+        width: PreviewWidth::Compact,
+        demo: select_31,
     },
     ComponentPage {
         category: "select",
@@ -4209,6 +4218,12 @@ fn select_28() -> Element {
 fn select_29() -> Element {
     rsx! {
         Select29 {}
+    }
+}
+
+fn select_31() -> Element {
+    rsx! {
+        Select31 {}
     }
 }
 
