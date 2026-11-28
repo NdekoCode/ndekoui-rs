@@ -9,6 +9,18 @@
 //! the keys typed into the focused segment, and ask these functions what
 //! they become.
 //!
+//! ```
+//! use ndekoui_core::aria_date_field::{DateFieldState, FieldKind, SegmentKind};
+//! use ndekoui_core::date::CalendarDate;
+//!
+//! let today = CalendarDate::new(2026, 11, 20).unwrap();
+//! let mut state = DateFieldState::new(FieldKind::Date, None, today);
+//! let typed = state.type_text(SegmentKind::Month, "", "1");
+//! assert_eq!(typed.entered, "1");
+//! assert!(!typed.focus_next);
+//! assert_eq!(state.segments()[0].text, "1");
+//! ```
+//!
 //! Ported from `react-stately` 3.51.0 (`useDateFieldState`,
 //! `useTimeFieldState`, `IncompleteDate`, `placeholders`) and `react-aria`
 //! 3.53.1 (`useDateField`, `useDateSegment`, `useDatePickerGroup`,
@@ -171,6 +183,28 @@ pub struct FieldSegment {
 /// The value after a change, for `onChange`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ValueChange(pub Option<FieldValue>);
+
+/// What typing into a segment did.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Typed {
+    /// The keys the segment keeps for the next key (`enteredKeys`).
+    pub entered: String,
+    /// Whether the focus moves on to the next segment.
+    pub focus_next: bool,
+    /// The new value, when the value changed.
+    pub change: Option<ValueChange>,
+}
+
+/// What Backspace or Delete did in a segment.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Erased {
+    /// The keys the segment keeps, when they changed.
+    pub entered: Option<String>,
+    /// Whether the focus moves back to the previous segment.
+    pub focus_previous: bool,
+    /// The new value, when the value changed.
+    pub change: Option<ValueChange>,
+}
 
 /// What screen readers read for an empty segment.
 pub const EMPTY_TEXT: &str = "Empty";
@@ -452,6 +486,161 @@ impl DateFieldState {
         }
     }
 
+    /// The segment of `kind`, when the field shows one.
+    fn segment_of(&self, kind: SegmentKind) -> Option<FieldSegment> {
+        let segments = self.segments();
+        segments.into_iter().find(|segment| segment.kind == kind)
+    }
+
+    /// Types `key` into `kind`, `entered` being the keys it kept so far
+    /// (`onInput`).
+    pub fn type_text(&mut self, kind: SegmentKind, entered: &str, key: &str) -> Typed {
+        let unchanged = Typed {
+            entered: entered.to_string(),
+            focus_next: false,
+            change: None,
+        };
+        match kind {
+            SegmentKind::DayPeriod => self.type_day_period(key, unchanged),
+            SegmentKind::Era => self.type_era(key, unchanged),
+            SegmentKind::Literal => unchanged,
+            _ => self.type_number(kind, entered, key, unchanged),
+        }
+    }
+
+    /// `a` for AM, `p` for PM, then on to the next segment.
+    fn type_day_period(&mut self, key: &str, unchanged: Typed) -> Typed {
+        let Some(period) = day_period_typed(key) else {
+            return unchanged;
+        };
+        let change = self.set_segment(SegmentKind::DayPeriod, period);
+        Typed {
+            entered: unchanged.entered,
+            focus_next: true,
+            change,
+        }
+    }
+
+    /// `b` for BC, `a` for AD, then on to the next segment.
+    fn type_era(&mut self, key: &str, unchanged: Typed) -> Typed {
+        let Some(era) = era_typed(key) else {
+            return unchanged;
+        };
+        let change = self.set_segment(SegmentKind::Era, era.index());
+        Typed {
+            entered: unchanged.entered,
+            focus_next: true,
+            change,
+        }
+    }
+
+    /// Digits, which build the number and move on once no other digit fits.
+    fn type_number(
+        &mut self,
+        kind: SegmentKind,
+        entered: &str,
+        key: &str,
+        unchanged: Typed,
+    ) -> Typed {
+        let typed = format!("{entered}{key}");
+        let is_number = is_partial_number(&typed);
+        if !is_number {
+            return unchanged;
+        }
+        let Some(number) = parse_number(&typed) else {
+            return unchanged;
+        };
+        let max = self.draft.limits(kind).1;
+        let mut segment_value = number;
+        let is_too_big = number > i64::from(max);
+        if is_too_big {
+            let Some(key_number) = parse_number(key) else {
+                return unchanged;
+            };
+            segment_value = key_number;
+        }
+        let Ok(segment_value) = i32::try_from(segment_value) else {
+            return unchanged;
+        };
+        let change = self.set_segment(kind, segment_value);
+        let next_digit_overflows = number.saturating_mul(10) > i64::from(max);
+        let max_length = max.to_string().len();
+        let is_long_enough = typed.chars().count() >= max_length;
+        let focus_next = next_digit_overflows || is_long_enough;
+        let mut kept = typed;
+        if focus_next {
+            kept = String::new();
+        }
+        Typed {
+            entered: kept,
+            focus_next,
+            change,
+        }
+    }
+
+    /// Backspace or Delete in `kind` (`backspace`): drops the last digit,
+    /// empties a word segment, and moves back from an empty segment.
+    pub fn erase(&mut self, kind: SegmentKind) -> Erased {
+        let mut erased = Erased {
+            entered: None,
+            focus_previous: false,
+            change: None,
+        };
+        let Some(segment) = self.segment_of(kind) else {
+            return erased;
+        };
+        let shows_placeholder = segment.text == segment.placeholder;
+        if shows_placeholder {
+            erased.focus_previous = true;
+        }
+        let is_number = is_partial_number(&segment.text);
+        let erases_digit = is_number && !segment.is_placeholder;
+        if erases_digit {
+            let mut kept = drop_last_char(&segment.text);
+            let parsed = parse_number(&kept);
+            let is_zero = parsed == Some(0);
+            if is_zero {
+                kept = String::new();
+            }
+            erased.change = self.keep_digits(kind, parsed, &kept);
+            erased.entered = Some(kept);
+            return erased;
+        }
+        let is_word = matches!(kind, SegmentKind::DayPeriod | SegmentKind::Era);
+        if is_word {
+            erased.change = self.clear_segment(kind);
+        }
+        erased
+    }
+
+    /// Sets `kind` to the digits left after an erase, or empties it when
+    /// none are left.
+    fn keep_digits(
+        &mut self,
+        kind: SegmentKind,
+        parsed: Option<i64>,
+        kept: &str,
+    ) -> Option<ValueChange> {
+        let is_empty = kept.is_empty();
+        let Some(number) = parsed else {
+            return self.clear_segment(kind);
+        };
+        if is_empty {
+            return self.clear_segment(kind);
+        }
+        let number = i32::try_from(number).unwrap_or(i32::MAX);
+        self.set_segment(kind, number)
+    }
+
+    /// Whether `deleteContentBackward` erases in `kind`: only while its text
+    /// is a number.
+    pub fn erases_on_delete_input(&self, kind: SegmentKind) -> bool {
+        let Some(segment) = self.segment_of(kind) else {
+            return false;
+        };
+        is_partial_number(&segment.text)
+    }
+
     /// The field's description for screen readers, once it has a value:
     /// `Selected Date: December 25, 2026`.
     pub fn description(&self) -> String {
@@ -575,6 +764,58 @@ fn day_period_name(hour: i32) -> &'static str {
         return "PM";
     }
     "AM"
+}
+
+/// The day period a key picks: 0 for AM, 1 for PM.
+fn day_period_typed(key: &str) -> Option<i32> {
+    let starts_am = starts_with_letters("AM", key);
+    if starts_am {
+        return Some(0);
+    }
+    let starts_pm = starts_with_letters("PM", key);
+    starts_pm.then_some(1)
+}
+
+/// The era a key picks from its narrow names, `B` and `A`.
+fn era_typed(key: &str) -> Option<Era> {
+    let starts_bc = starts_with_letters("B", key);
+    if starts_bc {
+        return Some(Era::BeforeCommonEra);
+    }
+    let starts_ad = starts_with_letters("A", key);
+    starts_ad.then_some(Era::CommonEra)
+}
+
+/// Whether `text` starts with `typed`, case aside (`sensitivity: 'base'`).
+fn starts_with_letters(text: &str, typed: &str) -> bool {
+    let is_empty = typed.is_empty();
+    if is_empty {
+        return false;
+    }
+    let text = text.to_lowercase();
+    let typed = typed.to_lowercase();
+    text.starts_with(&typed)
+}
+
+/// Whether `text` could be the start of a whole number: digits only.
+fn is_partial_number(text: &str) -> bool {
+    text.chars().all(|character| character.is_ascii_digit())
+}
+
+/// `text` as a whole number, `None` when it holds no digit.
+fn parse_number(text: &str) -> Option<i64> {
+    let is_empty = text.is_empty();
+    if is_empty {
+        return None;
+    }
+    text.parse().ok()
+}
+
+/// `text` without its last character.
+fn drop_last_char(text: &str) -> String {
+    let mut characters: Vec<char> = text.chars().collect();
+    characters.pop();
+    characters.into_iter().collect()
 }
 
 #[cfg(test)]
