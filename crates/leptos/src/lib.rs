@@ -17,6 +17,7 @@ pub mod command;
 pub mod composite;
 pub mod date;
 pub mod day_picker;
+pub mod description;
 pub mod dialog;
 pub mod dismiss;
 pub mod effect;
