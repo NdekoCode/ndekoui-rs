@@ -7,6 +7,7 @@
 pub mod accordion;
 pub mod agent_run;
 pub mod aria_calendar;
+pub mod aria_date_field;
 pub mod aria_interactions;
 pub mod autoplay;
 pub mod avatar;
