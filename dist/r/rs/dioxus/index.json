@@ -6242,6 +6242,38 @@
       ]
     },
     {
+      "name": "button-30",
+      "type": "registry:component",
+      "title": "Copy button",
+      "description": "Copies a link and shows a check for a moment.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tooltip.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_30.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_30.rs",
+          "sha256": "2220b875da41e6fccaac0041fe8de043f73d6386b5e0215c64153570f2020ab5"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
       "name": "button-31",
       "type": "registry:component",
       "title": "Flip buttons",
@@ -8599,6 +8631,39 @@
       ]
     },
     {
+      "name": "input-54",
+      "type": "registry:component",
+      "title": "Copy to clipboard",
+      "description": "A read-only link with a copy button that confirms with a check.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tooltip.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_54.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_54.rs",
+          "sha256": "9fff87d0fbb23daf7961c1877ff9d4cba16e03336137e9c794caf3972573fa14"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
       "name": "navbar-19",
       "type": "registry:component",
       "title": "Document navbar",
@@ -8793,6 +8858,40 @@
           "type": "registry:component",
           "target": "src/components/popover/popover_04.rs",
           "sha256": "f51f3997f6dcf124d5cc68e0c9cd55b17163e7aa02b638dfb2539ac5644393da"
+        }
+      ],
+      "categories": [
+        "components",
+        "popover"
+      ]
+    },
+    {
+      "name": "popover-07",
+      "type": "registry:component",
+      "title": "Share popover",
+      "description": "Share buttons and a link to copy in one click.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/popover.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tooltip.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/popover/popover_07.rs",
+          "type": "registry:component",
+          "target": "src/components/popover/popover_07.rs",
+          "sha256": "73e6aa6a65364ddbf7822cf3d8381fa7601e41bf8c2c4c9ff977ae7c66be1cd3"
         }
       ],
       "categories": [

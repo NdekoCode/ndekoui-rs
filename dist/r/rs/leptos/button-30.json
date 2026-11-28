@@ -1,0 +1,34 @@
+{
+  "name": "button-30",
+  "type": "registry:component",
+  "title": "Copy button",
+  "description": "Copies a link and shows a check for a moment.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/tooltip.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/button/button_30.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_30.rs",
+      "sha256": "e16a1fcc73b4cee86664caaef0e14f21afa9b2bbc1e6746de9d9db794a214905",
+      "content": "use leptos::prelude::*;\nuse leptos::task::spawn_local;\nuse ndekoui_leptos::clipboard::write_text;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::effect::start_timeout;\nuse ndekoui_leptos::icons::{CheckIcon, CopyIcon};\nuse ndekoui_leptos::motion::{\n    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,\n};\nuse ndekoui_leptos::use_prefers_reduced_motion;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipTrigger};\n\nconst TEXT_TO_COPY: &str = \"https://example.com/invite/k7p2m9\";\n\nconst COPIED_RESET_MS: u64 = 1500;\n\nconst SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst ICON_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        scale: Some(0.6),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        scale: Some(1.0),\n        blur: Some(0.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        scale: Some(0.6),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nfn icon_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    ICON_VARIANTS\n}\n\nfn copy_glyph_of(is_copied: bool) -> &'static str {\n    if is_copied {\n        return \"copied\";\n    }\n    \"copy\"\n}\n\nfn copy_glyph_icon(key: &str) -> AnyView {\n    match key {\n        \"copied\" => view! { <CheckIcon class=\"text-success-foreground\" /> }.into_any(),\n        _ => view! { <CopyIcon /> }.into_any(),\n    }\n}\n\nfn copy_label_of(is_copied: bool) -> &'static str {\n    if is_copied {\n        return \"Copied\";\n    }\n    \"Copy to clipboard\"\n}\n\n/// Copies a link and shows a check for a moment.\n#[component]\npub fn Button30() -> impl IntoView {\n    let is_copied = RwSignal::new(false);\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let icon_variants = move || icon_variants_of(should_reduce_motion.get());\n    let glyph = move || copy_glyph_of(is_copied.get());\n    let swap = use_swap(Signal::derive(glyph), |glyph: &&'static str| *glyph);\n    let swap_motion = Signal::derive(icon_variants);\n    let number_value = 0u32;\n    let class = cn(&[\n        &button_variants(ButtonVariant::Outline, ButtonSize::Icon),\n        \"data-disabled:opacity-100\",\n    ]);\n    let button_disabled = Signal::derive(move || is_copied.get());\n    let copy_text = move |_| {\n        spawn_local(async move {\n            let has_written = write_text(TEXT_TO_COPY).await;\n            if !has_written {\n                is_copied.set(false);\n                return;\n            }\n            is_copied.set(true);\n        });\n    };\n    Effect::new(move |_| {\n        if !is_copied.get() {\n            return;\n        }\n        let timeout = start_timeout(move || is_copied.set(false), COPIED_RESET_MS);\n        on_cleanup(move || timeout.clear());\n    });\n    view! {\n        <Tooltip>\n            <TooltipTrigger\n                delay=number_value\n                class=class\n                on_click=copy_text\n                button_disabled=button_disabled\n                focusable_when_disabled=true\n                attr:aria-label=move || copy_label_of(is_copied.get())\n            >\n                <For each=move || swap.rows() key=|row| row.key let:row>\n                    <SwapRow glyph=row.item presence=row.presence motion=swap_motion />\n                </For>\n            </TooltipTrigger>\n            <TooltipContent>\"Copy to clipboard\"</TooltipContent>\n        </Tooltip>\n    }\n}\n\n/// One value of the swap, entering and leaving its place.\n#[component]\nfn SwapRow(\n    glyph: &'static str,\n    presence: PresenceRow,\n    motion: Signal<PresenceMotion>,\n) -> impl IntoView {\n    let presence = use_row_presence(presence, motion);\n    view! {\n        <span class=\"flex\" style=move || presence.style() node_ref=presence.node()>\n            {copy_glyph_icon(glyph)}\n        </span>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

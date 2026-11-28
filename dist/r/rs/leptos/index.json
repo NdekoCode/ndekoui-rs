@@ -6230,6 +6230,38 @@
       ]
     },
     {
+      "name": "button-30",
+      "type": "registry:component",
+      "title": "Copy button",
+      "description": "Copies a link and shows a check for a moment.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tooltip.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_30.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_30.rs",
+          "sha256": "e16a1fcc73b4cee86664caaef0e14f21afa9b2bbc1e6746de9d9db794a214905"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
       "name": "button-31",
       "type": "registry:component",
       "title": "Flip buttons",
@@ -8587,6 +8619,39 @@
       ]
     },
     {
+      "name": "input-54",
+      "type": "registry:component",
+      "title": "Copy to clipboard",
+      "description": "A read-only link with a copy button that confirms with a check.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tooltip.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_54.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_54.rs",
+          "sha256": "57c081f07836ba7d5540a0a6100540874d0b2ae9003c0949496c27b546e0ccc6"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
       "name": "navbar-19",
       "type": "registry:component",
       "title": "Document navbar",
@@ -8781,6 +8846,40 @@
           "type": "registry:component",
           "target": "src/components/popover/popover_04.rs",
           "sha256": "ef063eed4b13fbc58edd4821cbb17f3a98fb8e13cb272304a206fd68a1994147"
+        }
+      ],
+      "categories": [
+        "components",
+        "popover"
+      ]
+    },
+    {
+      "name": "popover-07",
+      "type": "registry:component",
+      "title": "Share popover",
+      "description": "Share buttons and a link to copy in one click.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/popover.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tooltip.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/popover/popover_07.rs",
+          "type": "registry:component",
+          "target": "src/components/popover/popover_07.rs",
+          "sha256": "cb279d8b8d14cc6d41a33bb036191e1d6a890bdeaa1915be264ad6e3a75bc676"
         }
       ],
       "categories": [
