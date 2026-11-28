@@ -1628,6 +1628,37 @@
       ]
     },
     {
+      "name": "command",
+      "type": "registry:ui",
+      "title": "Command",
+      "description": "A searchable list of actions, inline or in a palette dialog.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dialog.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/command.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/command.rs",
+          "sha256": "9ddeb63c859ec0df2bb81642d301aeaf5fb5aaf04fecd989e8c0f6e861c80b3d"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "otp-field",
       "type": "registry:ui",
       "title": "OTP Field",
