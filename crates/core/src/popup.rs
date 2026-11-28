@@ -212,3 +212,14 @@ pub fn initial_focus(opened_with: Option<InteractionType>) -> InitialFocus {
     }
     InitialFocus::FirstTabbable
 }
+
+/// The element a popup's description is drawn as. Base UI draws a `<p>`;
+/// `render={<div />}` draws a `<div>`, which may hold blocks such as lists.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum DescriptionElement {
+    /// A `<p>`, Base UI's default.
+    #[default]
+    Paragraph,
+    /// A `<div>`, for a description made of blocks.
+    Div,
+}
