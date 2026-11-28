@@ -46,6 +46,7 @@ pub mod scroll_area;
 pub mod scroll_lock;
 pub mod select;
 pub mod separator;
+pub mod session;
 pub mod slider;
 mod spread;
 pub mod stick_to_bottom;
