@@ -83,6 +83,8 @@ pub mod json_view;
 pub mod kbd;
 #[path = "../../../../../registry/dioxus/ui/label.rs"]
 pub mod label;
+#[path = "../../../../../registry/dioxus/ui/letter_tile.rs"]
+pub mod letter_tile;
 #[path = "../../../../../registry/dioxus/ui/level_bars.rs"]
 pub mod level_bars;
 #[path = "../../../../../registry/dioxus/ui/live_duration.rs"]

@@ -43,6 +43,7 @@ mod kit_item;
 mod label_demo;
 mod layout_demos;
 mod layout_live;
+mod letter_tile_demo;
 mod level_bars_demo;
 mod live_duration_demo;
 mod live_region_demo;
@@ -609,7 +610,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "letter-tile",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: letter_tile_demo::render,
             },
             KitUnit {
                 name: "settle",

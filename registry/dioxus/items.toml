@@ -1310,3 +1310,6 @@ crates = ["ndekoui-dioxus"]
 
 [use-demo-run]
 crates = ["ndekoui-dioxus"]
+
+[letter-tile]
+crates = ["ndekoui-dioxus"]

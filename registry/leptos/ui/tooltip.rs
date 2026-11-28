@@ -86,13 +86,18 @@ pub fn Tooltip(
 }
 
 /// The element the tooltip describes. Attributes added with `attr:` land
-/// on its button.
+/// on its button. `button_disabled` and `focusable_when_disabled` are a
+/// render `Button`'s `disabled` and `focusableWhenDisabled`; `plain` draws
+/// it as a render `<button type="button">`, without a `tabindex`.
 #[component]
 pub fn TooltipTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(optional, into)] handle: Option<TooltipStore>,
     #[prop(optional, into)] payload: Option<TooltipPayload>,
     #[prop(into, optional)] disabled: MaybeProp<bool>,
+    #[prop(into, optional)] button_disabled: Signal<bool>,
+    #[prop(into, optional)] focusable_when_disabled: Signal<bool>,
+    #[prop(optional)] plain: bool,
     #[prop(optional, into)] delay: Option<u32>,
     #[prop(optional, into)] close_delay: Option<u32>,
     #[prop(default = true)] close_on_click: bool,
@@ -105,6 +110,9 @@ pub fn TooltipTrigger(
             nostrip:handle=handle
             nostrip:payload=payload
             disabled=disabled
+            button_disabled=button_disabled
+            focusable_when_disabled=focusable_when_disabled
+            plain=plain
             nostrip:delay=delay
             nostrip:close_delay=close_delay
             close_on_click=close_on_click

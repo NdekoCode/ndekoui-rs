@@ -1311,3 +1311,6 @@ crates = ["ndekoui-leptos"]
 
 [use-demo-run]
 crates = ["ndekoui-leptos"]
+
+[letter-tile]
+crates = ["ndekoui-leptos"]
