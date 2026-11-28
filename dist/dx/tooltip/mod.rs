@@ -140,7 +140,11 @@ fn arrow_of(side_name: &'static str, class: String) -> Element {
                 view_box: "0 0 12 6",
                 "aria-hidden": "true",
                 path { d: "M0 6 6 0l6 6Z", stroke: "none" }
-                polyline { points: "0,6 6,0.5 12,6", fill: "none", stroke_width: "1" }
+                polyline {
+                    points: "0,6 6,0.5 12,6",
+                    fill: "none",
+                    stroke_width: "1",
+                }
             }
         }
     }
@@ -165,7 +169,11 @@ pub fn TooltipContent(
     let arrow_key = side.as_str();
     rsx! {
         TooltipPortal {
-            TooltipPositioner { side, side_offset, align, class: positioner_class,
+            TooltipPositioner {
+                side,
+                side_offset,
+                align,
+                class: positioner_class,
                 TooltipPopup { class: popup_classes, "data-slot": "tooltip-content",
                     {tooltip_body(glide, children)}
                     {arrow_of(arrow_key, arrow_class)}
