@@ -4,3 +4,5 @@
 
 #[path = "../../../../../registry/leptos/components/slider/slider_01.rs"]
 pub mod slider_01;
+#[path = "../../../../../registry/leptos/components/slider/slider_02.rs"]
+pub mod slider_02;

@@ -1202,3 +1202,6 @@ crates = ["ndekoui-dioxus"]
 
 [slider-01]
 crates = []
+
+[slider-02]
+crates = []
