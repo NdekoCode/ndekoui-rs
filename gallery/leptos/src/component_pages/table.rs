@@ -160,6 +160,7 @@ use crate::components::dialog::dialog_01::Dialog01;
 use crate::components::dialog::dialog_02::Dialog02;
 use crate::components::dialog::dialog_03::Dialog03;
 use crate::components::dialog::dialog_04::Dialog04;
+use crate::components::dialog::dialog_05::Dialog05;
 use crate::components::dialog::dialog_08::Dialog08;
 use crate::components::dialog::dialog_18::Dialog18;
 use crate::components::dropdown::dropdown_01::Dropdown01;
@@ -1558,6 +1559,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Scrollable dialog with custom scrollbar",
         width: PreviewWidth::Compact,
         demo: dialog_04,
+    },
+    ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
+        name: "dialog-05",
+        title: "Dialog with fixed header",
+        width: PreviewWidth::Compact,
+        demo: dialog_05,
     },
     ComponentPage {
         category: "dialog",
@@ -3523,6 +3532,10 @@ fn dialog_03() -> AnyView {
 
 fn dialog_04() -> AnyView {
     view! { <Dialog04 /> }.into_any()
+}
+
+fn dialog_05() -> AnyView {
+    view! { <Dialog05 /> }.into_any()
 }
 
 fn dialog_08() -> AnyView {
