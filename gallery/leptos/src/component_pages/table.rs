@@ -116,6 +116,7 @@ use crate::components::button::button_25::Button25;
 use crate::components::button::button_27::Button27;
 use crate::components::button::button_28::Button28;
 use crate::components::button::button_29::Button29;
+use crate::components::button::button_30::Button30;
 use crate::components::button::button_31::Button31;
 use crate::components::button::button_33::Button33;
 use crate::components::button::button_34::Button34;
@@ -197,6 +198,7 @@ use crate::components::input::input_30::Input30;
 use crate::components::input::input_31::Input31;
 use crate::components::input::input_32::Input32;
 use crate::components::input::input_53::Input53;
+use crate::components::input::input_54::Input54;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::pagination::pagination_01::Pagination01;
 use crate::components::pagination::pagination_02::Pagination02;
@@ -204,6 +206,7 @@ use crate::components::pagination::pagination_03::Pagination03;
 use crate::components::pagination::pagination_04::Pagination04;
 use crate::components::pagination::pagination_05::Pagination05;
 use crate::components::popover::popover_04::Popover04;
+use crate::components::popover::popover_07::Popover07;
 use crate::components::radio::radio_01::Radio01;
 use crate::components::radio::radio_02::Radio02;
 use crate::components::radio::radio_03::Radio03;
@@ -1212,6 +1215,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "button",
         category_name: "Button",
+        name: "button-30",
+        title: "Copy button",
+        width: PreviewWidth::Compact,
+        demo: button_30,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
         name: "button-31",
         title: "Flip buttons",
         width: PreviewWidth::Compact,
@@ -1858,6 +1869,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: input_53,
     },
     ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-54",
+        title: "Copy to clipboard",
+        width: PreviewWidth::Compact,
+        demo: input_54,
+    },
+    ComponentPage {
         category: "navbar",
         category_name: "Navbar",
         name: "navbar-19",
@@ -1912,6 +1931,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Hint popover",
         width: PreviewWidth::Compact,
         demo: popover_04,
+    },
+    ComponentPage {
+        category: "popover",
+        category_name: "Popover",
+        name: "popover-07",
+        title: "Share popover",
+        width: PreviewWidth::Compact,
+        demo: popover_07,
     },
     ComponentPage {
         category: "radio",
@@ -3367,6 +3394,10 @@ fn button_29() -> AnyView {
     view! { <Button29 /> }.into_any()
 }
 
+fn button_30() -> AnyView {
+    view! { <Button30 /> }.into_any()
+}
+
 fn button_31() -> AnyView {
     view! { <Button31 /> }.into_any()
 }
@@ -3691,6 +3722,10 @@ fn input_53() -> AnyView {
     view! { <Input53 /> }.into_any()
 }
 
+fn input_54() -> AnyView {
+    view! { <Input54 /> }.into_any()
+}
+
 fn navbar_19() -> AnyView {
     view! { <Navbar19 /> }.into_any()
 }
@@ -3717,6 +3752,10 @@ fn pagination_05() -> AnyView {
 
 fn popover_04() -> AnyView {
     view! { <Popover04 /> }.into_any()
+}
+
+fn popover_07() -> AnyView {
+    view! { <Popover07 /> }.into_any()
 }
 
 fn radio_01() -> AnyView {
