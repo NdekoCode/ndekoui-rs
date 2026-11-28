@@ -199,6 +199,7 @@ use crate::components::pagination::pagination_02::Pagination02;
 use crate::components::pagination::pagination_03::Pagination03;
 use crate::components::pagination::pagination_04::Pagination04;
 use crate::components::pagination::pagination_05::Pagination05;
+use crate::components::popover::popover_04::Popover04;
 use crate::components::radio::radio_01::Radio01;
 use crate::components::radio::radio_02::Radio02;
 use crate::components::radio::radio_03::Radio03;
@@ -1865,6 +1866,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Page count with text links",
         width: PreviewWidth::Wide,
         demo: pagination_05,
+    },
+    ComponentPage {
+        category: "popover",
+        category_name: "Popover",
+        name: "popover-04",
+        title: "Hint popover",
+        width: PreviewWidth::Compact,
+        demo: popover_04,
     },
     ComponentPage {
         category: "radio",
@@ -4017,6 +4026,12 @@ fn pagination_04() -> Element {
 fn pagination_05() -> Element {
     rsx! {
         Pagination05 {}
+    }
+}
+
+fn popover_04() -> Element {
+    rsx! {
+        Popover04 {}
     }
 }
 

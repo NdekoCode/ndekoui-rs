@@ -18,6 +18,7 @@ pub mod input;
 pub mod lib;
 pub mod navbar;
 pub mod pagination;
+pub mod popover;
 pub mod radio;
 pub mod select;
 pub mod slider;
