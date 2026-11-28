@@ -29,6 +29,7 @@ pub mod kept_height;
 pub mod list_index;
 pub mod list_navigation;
 pub mod markdown;
+pub mod media_clock;
 pub mod menu;
 mod merge;
 pub mod mesh;
