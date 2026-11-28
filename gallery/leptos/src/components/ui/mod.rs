@@ -87,6 +87,8 @@ pub mod mesh_tile;
 pub mod morph_button;
 #[path = "../../../../../registry/leptos/ui/navigation_menu.rs"]
 pub mod navigation_menu;
+#[path = "../../../../../registry/leptos/ui/otp_field.rs"]
+pub mod otp_field;
 #[path = "../../../../../registry/leptos/ui/pagination.rs"]
 pub mod pagination;
 #[path = "../../../../../registry/leptos/ui/popover.rs"]

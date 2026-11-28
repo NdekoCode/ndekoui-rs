@@ -45,6 +45,7 @@ mod live_region_demo;
 mod mesh_tile_demo;
 mod morph_button_demo;
 mod navigation_menu_demo;
+mod otp_field_demo;
 pub mod page;
 mod pagination_demo;
 mod popover_demo;
@@ -226,7 +227,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "otp-field",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: otp_field_demo::render,
             },
             KitUnit {
                 name: "datefield-rac",
