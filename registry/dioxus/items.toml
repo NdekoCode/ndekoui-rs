@@ -1160,3 +1160,12 @@ crates = ["ndekoui-dioxus"]
 
 [radio-15]
 crates = ["ndekoui-dioxus"]
+
+[slider]
+crates = ["ndekoui-dioxus"]
+
+[use-slider-with-input]
+crates = ["ndekoui-dioxus"]
+
+[use-character-limit]
+crates = []

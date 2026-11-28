@@ -109,6 +109,10 @@ pub mod separator;
 pub mod sheet;
 #[path = "../../../../../registry/leptos/ui/skeleton.rs"]
 pub mod skeleton;
+// SliderThumbValue waits for the slider components that draw it.
+#[allow(dead_code)]
+#[path = "../../../../../registry/leptos/ui/slider.rs"]
+pub mod slider;
 #[path = "../../../../../registry/leptos/ui/status_orb.rs"]
 pub mod status_orb;
 #[path = "../../../../../registry/leptos/ui/stepper.rs"]

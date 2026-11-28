@@ -95,6 +95,7 @@ pub mod progress;
 pub mod radio_group;
 #[path = "../../../../../registry/dioxus/ui/replay_button.rs"]
 pub mod replay_button;
+// SliderThumbValue waits for the slider components that draw it.
 #[path = "../../../../../registry/dioxus/ui/scroll_area.rs"]
 pub mod scroll_area;
 #[path = "../../../../../registry/dioxus/ui/segments.rs"]
@@ -109,6 +110,9 @@ pub mod separator;
 pub mod sheet;
 #[path = "../../../../../registry/dioxus/ui/skeleton.rs"]
 pub mod skeleton;
+#[allow(dead_code)]
+#[path = "../../../../../registry/dioxus/ui/slider.rs"]
+pub mod slider;
 #[path = "../../../../../registry/dioxus/ui/status_orb.rs"]
 pub mod status_orb;
 #[path = "../../../../../registry/dioxus/ui/stepper.rs"]

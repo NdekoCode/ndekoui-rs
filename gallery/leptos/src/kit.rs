@@ -55,6 +55,7 @@ mod segments_demo;
 mod select_native_demo;
 mod selected_mark_demo;
 mod sheet_demo;
+mod slider_demo;
 mod status_orb_demo;
 mod stepper_demo;
 mod switch_demo;
@@ -203,7 +204,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "slider",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: slider_demo::render,
             },
             KitUnit {
                 name: "otp-field",
