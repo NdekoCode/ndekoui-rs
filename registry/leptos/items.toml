@@ -1335,3 +1335,6 @@ crates = ["ndekoui-leptos"]
 
 [dialog-06]
 crates = ["ndekoui-leptos"]
+
+[chat-thinking-bar]
+crates = ["ndekoui-leptos"]
