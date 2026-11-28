@@ -44,7 +44,7 @@ use crate::motion::{TransitionPresence, use_transition_status};
 use crate::trigger_focus_guards::{
     TriggerFocusGuards, TriggerFocusGuardsOptions, use_trigger_focus_guards,
 };
-use crate::typeahead::{TypeaheadKeys, TypeaheadOptions, use_typeahead};
+use crate::typeahead::{ItemReach, TypeaheadKeys, TypeaheadOptions, use_typeahead};
 
 mod item;
 mod popup;
@@ -582,6 +582,7 @@ fn typeahead_options(menu: Menu) -> TypeaheadOptions {
         popup: menu.positioner.into(),
         on_match,
         on_typing: Some(on_typing),
+        reach: ItemReach::Shown,
     }
 }
 
