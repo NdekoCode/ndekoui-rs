@@ -531,6 +531,9 @@ pub fn FocusGuard(
     /// Base UI's `data-type="outside"` guards do.
     #[props(default)]
     outside: bool,
+    /// The guard's id, for a script that finds it by id, such as a
+    /// trigger's guards (`crate::trigger_focus_guards`).
+    id: Option<String>,
 ) -> Element {
     let mut role = use_signal(|| None::<&'static str>);
     // Effects run once the page has the render, and never on the server.
@@ -549,6 +552,7 @@ pub fn FocusGuard(
     let data_type = guard_type(outside);
     rsx! {
         span {
+            id,
             "data-type": data_type,
             style: GUARD_STYLE,
             "aria-hidden": aria_hidden,
