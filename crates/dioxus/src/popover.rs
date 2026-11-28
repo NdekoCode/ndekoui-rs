@@ -48,6 +48,9 @@ use crate::id::use_id;
 use crate::motion::{TransitionPresence, TransitionStatus, use_transition_status};
 use crate::portal::Portal;
 use crate::position::{Anchor, AnchorPosition, use_anchor, use_anchor_position};
+use crate::trigger_focus_guards::{
+    TriggerFocusGuards, TriggerFocusGuardsOptions, use_trigger_focus_guards,
+};
 
 const DIALOG: &str = "dialog";
 const PRESENT: &str = "";
@@ -261,6 +264,10 @@ fn controlled_or(open: Option<bool>, internal_open: Signal<bool>) -> bool {
     }
 }
 
+/// The focus guards around the trigger that opened the popover.
+#[derive(Clone, Copy)]
+struct PopoverGuards(TriggerFocusGuards);
+
 /// The dismissal, the focus trap and the clean-up of one popover.
 fn follow_popover(context: PopoverContext) {
     let is_open = context.is_open();
@@ -298,11 +305,28 @@ fn follow_popover(context: PopoverContext) {
         };
         context.change(false, OpenChangeReason::FocusOut, facts, None);
     });
+    let active_trigger = (context.active_trigger)();
+    // Base UI draws the guards beside the trigger that opened the popover,
+    // while the popup does not trap the focus, which a popover never does
+    // here.
+    let has_trigger = active_trigger.is_some();
+    let draws_trigger_guards = is_open && has_trigger;
+    let guards = use_trigger_focus_guards(TriggerFocusGuardsOptions {
+        open: draws_trigger_guards,
+        trigger_id: active_trigger.clone(),
+        positioner_id: context.shown_positioner_id(),
+        popup_id: context.shown_popup_id(),
+        on_close: on_focus_out,
+    });
+    use_context_provider(|| PopoverGuards(guards));
     use_focus_trap(FocusTrapOptions {
         open: is_open,
         mounted,
         popup_id: context.shown_popup_id(),
-        trigger_id: (context.active_trigger)(),
+        trigger_id: active_trigger.clone(),
+        previous_focusable_id: active_trigger,
+        next_focusable_id: Some(guards.after_id()),
+        inside_ids: vec![guards.before_id()],
         opened_with: (context.opened_with)(),
         closed_with: (context.closed_with)(),
         initial_focus: FocusOnOpen::Chosen(chosen),
@@ -423,7 +447,11 @@ pub fn PopoverTrigger(
         let trigger = Some(clicked.clone());
         context.change(true, OpenChangeReason::TriggerPress, facts, trigger);
     };
+    let guards = use_context::<PopoverGuards>().0;
     rsx! {
+        if opened_here {
+            FocusGuard { id: guards.before_id(), untyped: true }
+        }
         Button {
             class,
             disabled,
@@ -441,6 +469,9 @@ pub fn PopoverTrigger(
             "data-ndekoui-anchor": anchor.mark(),
             attributes,
             {children}
+        }
+        if opened_here {
+            FocusGuard { id: guards.after_id(), untyped: true }
         }
     }
 }
