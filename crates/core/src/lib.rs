@@ -40,6 +40,7 @@ pub mod radio_group;
 pub mod scroll_area;
 pub mod scroll_lock;
 pub mod seeded;
+pub mod select;
 pub mod slider;
 pub mod slider_input;
 pub mod speech_envelope;
