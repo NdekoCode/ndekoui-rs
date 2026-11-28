@@ -4,3 +4,5 @@
 
 #[path = "../../../../../registry/dioxus/components/popover/popover_04.rs"]
 pub mod popover_04;
+#[path = "../../../../../registry/dioxus/components/popover/popover_07.rs"]
+pub mod popover_07;
