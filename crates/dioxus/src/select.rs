@@ -254,6 +254,18 @@ impl Select {
         elapsed >= f64::from(SELECTED_DELAY_MS)
     }
 
+    /// Dates the open from the press that made it, read when the press
+    /// came in: the open itself waits for a frame, and WebKit can run that
+    /// frame's work well after the press.
+    fn date_open_from(self, pressed_at: f64) {
+        let mut opened_at = self.opened_at;
+        let is_opening = opened_at.peek().is_some();
+        if !is_opening {
+            return;
+        }
+        opened_at.set(Some(pressed_at));
+    }
+
     fn is_open_now(self) -> bool {
         let open = self.open.try_peek().map(|open| *open);
         open.unwrap_or_default()
