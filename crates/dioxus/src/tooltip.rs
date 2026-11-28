@@ -918,6 +918,15 @@ pub fn TooltipTrigger(
         if cancels {
             store.cancel_pending_open();
         }
+        // Base UI's dismiss closes on the trigger's click too, which is how
+        // Enter and Space close a tooltip opened on focus.
+        let closes_on_press = *store.close_on_click.peek();
+        let active = store.active_trigger.try_peek().ok().and_then(|held| *held);
+        let is_active = active == Some(id);
+        let closes = closes_on_press && is_open && is_active;
+        if closes {
+            store.set_open(false, OpenChangeReason::TriggerPress, None);
+        }
     };
     let trigger_attribute = presence_attribute(!is_disabled);
     let disabled_attribute = presence_attribute(is_disabled);
