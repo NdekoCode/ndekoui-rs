@@ -20,7 +20,7 @@ use crate::menu::{
     NEXT_FRAME, ReleaseFacts, VIRTUAL, WATCH_RELEASE, interaction_of, is_mouse_like, is_press,
     is_press_or_key, virtual_or,
 };
-use crate::time::wait_ms;
+use crate::time::{now_ms, wait_ms};
 
 const COMBOBOX: &str = "combobox";
 const LISTBOX: &str = "listbox";
@@ -314,6 +314,7 @@ impl Trigger {
             return;
         }
         let run = self.next_frame();
+        let pressed_at = now_ms();
         spawn(async move {
             let mut script = document::eval(NEXT_FRAME);
             let _ = script.recv::<bool>().await;
@@ -323,6 +324,7 @@ impl Trigger {
                 return;
             }
             self.press(next_open, facts);
+            self.context.select.date_open_from(pressed_at);
         });
     }
 
