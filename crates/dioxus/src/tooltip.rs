@@ -848,6 +848,12 @@ pub fn TooltipTrigger(
     /// `Button`'s `focusableWhenDisabled`.
     #[props(default)]
     focusable_when_disabled: bool,
+    /// Whether the trigger is a plain `<button type="button">`, as a render
+    /// `<button>` in React: no `tabindex` and none of Base UI's button
+    /// attributes. `button_disabled` and `focusable_when_disabled` do
+    /// nothing then.
+    #[props(default)]
+    plain: bool,
     /// Milliseconds the pointer rests on this trigger before it opens.
     delay: Option<u32>,
     /// Milliseconds before the tooltip closes once the pointer leaves.
@@ -960,6 +966,19 @@ pub fn TooltipTrigger(
         false,
     ));
     attributes.push(Attribute::new("data-popup-open", popup_open, None, false));
+    if plain {
+        return rsx! {
+            button {
+                r#type: "button",
+                class,
+                onclick: click,
+                onpointerdown: pointer_down,
+                onmounted: move |event| anchor.on_mounted(event),
+                ..attributes,
+                {children}
+            }
+        };
+    }
     rsx! {
         Button {
             class,

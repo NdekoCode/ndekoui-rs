@@ -30,6 +30,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 
+use leptos::either::Either;
 use leptos::ev;
 use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
@@ -832,6 +833,12 @@ pub fn TooltipTrigger(
     /// `Button`'s `focusableWhenDisabled`.
     #[prop(into, optional)]
     focusable_when_disabled: Signal<bool>,
+    /// Whether the trigger is a plain `<button type="button">`, as a render
+    /// `<button>` in React: no `tabindex` and none of Base UI's button
+    /// attributes. `button_disabled` and `focusable_when_disabled` do
+    /// nothing then.
+    #[prop(optional)]
+    plain: bool,
     /// Milliseconds the pointer rests on the trigger before the tooltip
     /// opens.
     #[prop(optional, into)]
@@ -943,7 +950,26 @@ pub fn TooltipTrigger(
         store.unregister_trigger(id);
         let _ = entered.try_update_value(Option::take);
     });
-    view! {
+    if plain {
+        let class_value = move || class.get();
+        let click = move |event: ev::MouseEvent| on_trigger_click.run(event);
+        let pointer_down = move |event: ev::PointerEvent| on_pointer_down.run(event);
+        return Either::Right(view! {
+            <button
+                type="button"
+                class=class_value
+                on:click=click
+                on:pointerdown=pointer_down
+                id=dom_id
+                data-base-ui-tooltip-trigger=trigger_attribute
+                data-trigger-disabled=disabled_attribute
+                data-popup-open=popup_open
+            >
+                {children()}
+            </button>
+        });
+    }
+    Either::Left(view! {
         <Button
             class=class
             disabled=button_disabled
@@ -957,7 +983,7 @@ pub fn TooltipTrigger(
         >
             {children()}
         </Button>
-    }
+    })
 }
 
 /// `""` when `is_set`, else no attribute.
