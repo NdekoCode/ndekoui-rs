@@ -31,6 +31,7 @@
 //! leaves the page.
 
 use leptos::attribute_interceptor::AttributeInterceptor;
+use leptos::either::Either;
 use leptos::ev;
 use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
@@ -41,6 +42,9 @@ use ndekoui_core::popup::{
     CloseEvent, InteractionType, OpenChangeReason, close_interaction, closed_attribute,
     is_virtual_click, open_attribute,
 };
+
+/// The element a description is drawn as, from `ndekoui_core::popup`.
+pub use ndekoui_core::popup::DescriptionElement;
 use web_sys::{Element, Event, KeyboardEvent, MouseEvent, PointerEvent, TouchEvent};
 
 use crate::button::Button;
@@ -766,12 +770,16 @@ pub fn DialogTitle(
     }
 }
 
-/// The dialog's description, as Base UI's `Dialog.Description`.
+/// The dialog's description, as Base UI's `Dialog.Description`: a `<p>`,
+/// or the element `element` names, as `render={<div />}` draws it.
 #[component]
 pub fn DialogDescription(
-    /// The paragraph's classes.
+    /// The description's classes.
     #[prop(into, optional)]
     class: MaybeProp<String>,
+    /// The element the description is drawn as.
+    #[prop(optional)]
+    element: DescriptionElement,
     children: Children,
 ) -> impl IntoView {
     let context = use_dialog();
@@ -780,11 +788,19 @@ pub fn DialogDescription(
     on_cleanup(move || {
         let _ = context.description_id.try_set(None);
     });
-    view! {
+    let is_div = element == DescriptionElement::Div;
+    if is_div {
+        return Either::Right(view! {
+            <div id=id class=move || class.get()>
+                {children()}
+            </div>
+        });
+    }
+    Either::Left(view! {
         <p id=id class=move || class.get()>
             {children()}
         </p>
-    }
+    })
 }
 
 /// A button that closes the dialog, as Base UI's `Dialog.Close`.
