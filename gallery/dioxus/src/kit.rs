@@ -47,6 +47,7 @@ mod morph_button_demo;
 mod navigation_menu_demo;
 pub mod page;
 mod pagination_demo;
+mod popover_demo;
 mod progress_demo;
 mod radio_group_demo;
 mod replay_button_demo;
@@ -260,7 +261,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "popover",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: popover_demo::render,
             },
             KitUnit {
                 name: "hover-card",

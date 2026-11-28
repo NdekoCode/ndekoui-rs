@@ -80,6 +80,11 @@ pub struct HoverOptions {
     /// The hover of the popup this one is nested in: the popup's own block
     /// takes the pointer back from that popup and covers it.
     pub parent: Option<Hover>,
+    /// The positioner of the popup this one is nested in, for a parent
+    /// without a hover of its own, such as a root menu opened by a press:
+    /// the popup's own block covers it too. `parent` wins when it has a
+    /// popup.
+    pub parent_popup: Option<AnchorPosition>,
     /// Whether a popup nested in this one is open (Base UI's floating
     /// tree).
     pub has_open_child: Option<Callback<(), bool>>,
@@ -120,6 +125,7 @@ impl HoverOptions {
             should_open: None,
             scope: None,
             parent: None,
+            parent_popup: None,
             has_open_child: None,
             keeps_on_leave: None,
             move_opens: false,
@@ -677,9 +683,12 @@ fn parent_popup_of(options: &HoverOptions, scope: BlockScope) -> Option<u64> {
     if scope == BlockScope::Page {
         return None;
     }
-    let parent = options.parent?;
-    let mark = parent.popup_mark()?;
-    Some(mark.0)
+    let hover_popup = options.parent.and_then(|parent| parent.popup_mark());
+    if let Some(mark) = hover_popup {
+        return Some(mark.0);
+    }
+    let positioner = options.parent_popup?;
+    Some(positioner.number())
 }
 
 fn slot_of(timer: HoverTimer) -> usize {

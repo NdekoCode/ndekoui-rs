@@ -834,6 +834,9 @@ pub fn TooltipTrigger(
     /// Whether a press on the trigger closes the tooltip.
     #[prop(default = true)]
     close_on_click: bool,
+    /// Runs on `click`, before the tooltip hears it.
+    #[prop(optional, into)]
+    on_click: Option<Callback<ev::MouseEvent>>,
     children: Children,
 ) -> impl IntoView {
     let root = use_context::<TooltipContext>();
@@ -876,7 +879,10 @@ pub fn TooltipTrigger(
             store.set_open(false, OpenChangeReason::TriggerPress, None);
         }
     });
-    let on_click = Callback::new(move |_event: ev::MouseEvent| {
+    let on_trigger_click = Callback::new(move |event: ev::MouseEvent| {
+        if let Some(on_click) = on_click {
+            on_click.run(event);
+        }
         let is_open = store.is_open_untracked();
         let cancels = close_on_click && !is_open;
         if cancels {
@@ -923,7 +929,7 @@ pub fn TooltipTrigger(
     view! {
         <Button
             class=class
-            on_click=on_click
+            on_click=on_trigger_click
             on_pointer_down=on_pointer_down
             attr:id=dom_id
             attr:data-base-ui-tooltip-trigger=trigger_attribute
