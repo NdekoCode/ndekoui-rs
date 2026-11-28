@@ -824,6 +824,14 @@ pub fn TooltipTrigger(
     /// Whether the trigger opens nothing; the root's `disabled` by default.
     #[prop(into, optional)]
     disabled: MaybeProp<bool>,
+    /// Whether the button itself is disabled, as a render `Button`'s
+    /// `disabled`: it blocks presses but leaves the tooltip opening.
+    #[prop(into, optional)]
+    button_disabled: Signal<bool>,
+    /// Whether the disabled button stays in the tab order, as a render
+    /// `Button`'s `focusableWhenDisabled`.
+    #[prop(into, optional)]
+    focusable_when_disabled: Signal<bool>,
     /// Milliseconds the pointer rests on the trigger before the tooltip
     /// opens.
     #[prop(optional, into)]
@@ -938,6 +946,8 @@ pub fn TooltipTrigger(
     view! {
         <Button
             class=class
+            disabled=button_disabled
+            focusable_when_disabled=focusable_when_disabled
             on_click=on_trigger_click
             on_pointer_down=on_pointer_down
             attr:id=dom_id

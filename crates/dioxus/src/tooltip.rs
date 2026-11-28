@@ -840,6 +840,14 @@ pub fn TooltipTrigger(
     payload: Option<TooltipPayload>,
     /// Whether this trigger opens nothing; the root's `disabled` otherwise.
     disabled: Option<bool>,
+    /// Whether the button itself is disabled, as a render `Button`'s
+    /// `disabled`: it blocks presses but leaves the tooltip opening.
+    #[props(default)]
+    button_disabled: bool,
+    /// Whether the disabled button stays in the tab order, as a render
+    /// `Button`'s `focusableWhenDisabled`.
+    #[props(default)]
+    focusable_when_disabled: bool,
     /// Milliseconds the pointer rests on this trigger before it opens.
     delay: Option<u32>,
     /// Milliseconds before the tooltip closes once the pointer leaves.
@@ -955,6 +963,8 @@ pub fn TooltipTrigger(
     rsx! {
         Button {
             class,
+            disabled: button_disabled,
+            focusable_when_disabled,
             onclick: click,
             onpointerdown: pointer_down,
             onmounted: move |event| anchor.on_mounted(event),
