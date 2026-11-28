@@ -6761,7 +6761,7 @@
         "side by side": { "result": "passed", "date": "2026-11-21" },
         "motion": { "result": "failed", "date": "2026-11-21" },
         "engines": { "result": "failed", "date": "2026-11-21" },
-        "keyboard": { "result": "passed", "date": "2026-11-21" },
+        "keyboard": { "result": "failed", "date": "2026-11-24" },
         "at rest": { "result": "passed", "date": "2026-11-21" },
         "worst case": { "result": "not run", "date": "2026-11-20" }
       }
