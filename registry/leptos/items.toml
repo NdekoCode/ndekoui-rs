@@ -1305,3 +1305,6 @@ crates = []
 
 [popover-04]
 crates = ["ndekoui-leptos"]
+
+[use-is-narrow]
+crates = ["ndekoui-leptos"]
