@@ -4,6 +4,8 @@
 
 pub mod accordion;
 pub mod agent_run;
+pub mod aria_calendar;
+pub mod aria_interactions;
 pub mod autoplay;
 pub mod avatar;
 pub mod button;
@@ -16,6 +18,7 @@ pub mod command;
 pub mod composite;
 pub mod date;
 pub mod day_picker;
+pub mod description;
 pub mod dialog;
 pub mod dismiss;
 pub mod effect;
@@ -31,6 +34,7 @@ pub mod internal_backdrop;
 pub mod kept_height;
 mod labelable;
 pub mod list_navigation;
+pub mod live_announcer;
 pub mod menu;
 pub mod motion;
 pub mod navigation_menu;

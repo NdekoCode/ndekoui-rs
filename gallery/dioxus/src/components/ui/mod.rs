@@ -19,6 +19,8 @@ pub mod breadcrumb;
 pub mod button;
 #[path = "../../../../../registry/dioxus/ui/calendar.rs"]
 pub mod calendar;
+#[path = "../../../../../registry/dioxus/ui/calendar_rac.rs"]
+pub mod calendar_rac;
 #[path = "../../../../../registry/dioxus/ui/call_status.rs"]
 pub mod call_status;
 #[path = "../../../../../registry/dioxus/ui/card.rs"]
