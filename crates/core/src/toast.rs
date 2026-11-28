@@ -8,6 +8,7 @@
 //! follows the pointer and the keys, hands the numbers to these rules and
 //! writes their answers back.
 
+use std::collections::HashSet;
 use std::fmt;
 
 /// How many toasts of a stack show at once: `VISIBLE_TOASTS_AMOUNT`.
@@ -46,6 +47,9 @@ pub const CLOSE_BUTTON_ARIA_LABEL: &str = "Close toast";
 
 /// The keys that open the stacks and focus them: Alt and T.
 pub const DEFAULT_HOTKEY: [&str; 2] = ["altKey", "KeyT"];
+
+/// How many toasts, dismissed ones first, the history keeps.
+const MAX_HISTORY_SIZE: usize = 100;
 
 /// A toast's id: the caller's, or the next number.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -256,5 +260,175 @@ impl ToastPosition {
             Self::TopCenter | Self::BottomCenter => "center",
             Self::TopRight | Self::BottomRight => "right",
         }
+    }
+}
+
+/// The history `toast()` writes to and the stacks read: every toast still
+/// shown or recently dismissed, oldest first, with the ids it hands out.
+/// It keeps the flavour's own records, which carry the content.
+#[derive(Clone, Debug)]
+pub struct ToastHistory<R> {
+    toasts: Vec<R>,
+    dismissed: HashSet<ToastId>,
+    pending: HashSet<ToastId>,
+    next_number: u64,
+}
+
+impl<R> Default for ToastHistory<R> {
+    fn default() -> Self {
+        Self {
+            toasts: Vec::new(),
+            dismissed: HashSet::new(),
+            pending: HashSet::new(),
+            next_number: 1,
+        }
+    }
+}
+
+/// A record the history keeps: it knows its id.
+pub trait HasToastId {
+    fn toast_id(&self) -> &ToastId;
+}
+
+/// What `create` did.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Created<R> {
+    /// The record to hand the stacks.
+    pub record: R,
+    /// Whether a dismissal waiting for the next frame was called off: the
+    /// flavour cancels that frame.
+    pub cancels_dismissal: bool,
+}
+
+/// What `dismiss` asks the stacks to do.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Dismissal {
+    /// Remove these toasts now.
+    All(Vec<ToastId>),
+    /// Remove this toast on the next frame, calling off the frame already
+    /// waiting for it when `replaces_pending`.
+    Next { id: ToastId, replaces_pending: bool },
+}
+
+impl<R: Clone + HasToastId> ToastHistory<R> {
+    /// The id of a new toast: the caller's, unless it is empty text, or the
+    /// next number.
+    pub fn id_for(&mut self, given: Option<ToastId>) -> ToastId {
+        let usable = given.filter(is_usable_id);
+        if let Some(id) = usable {
+            return id;
+        }
+        let number = self.next_number;
+        self.next_number += 1;
+        ToastId::Number(number)
+    }
+
+    /// Adds a toast, or updates the shown one with the same id. `build`
+    /// receives that toast, if any, to merge the new fields into.
+    pub fn create(&mut self, id: &ToastId, build: impl FnOnce(Option<&R>) -> R) -> Created<R> {
+        let cancels_dismissal = self.pending.remove(id);
+        if cancels_dismissal {
+            self.dismissed.remove(id);
+        }
+        let was_dismissed = self.dismissed.remove(id);
+        if was_dismissed {
+            self.toasts.retain(|toast| toast.toast_id() != id);
+        }
+        let position = self.toasts.iter().position(|toast| toast.toast_id() == id);
+        let Some(position) = position else {
+            let record = build(None);
+            self.toasts.push(record.clone());
+            self.trim_history();
+            return Created {
+                record,
+                cancels_dismissal,
+            };
+        };
+        let record = build(Some(&self.toasts[position]));
+        self.toasts[position] = record.clone();
+        Created {
+            record,
+            cancels_dismissal,
+        }
+    }
+
+    /// Dismisses one toast, or every shown one.
+    pub fn dismiss(&mut self, id: Option<ToastId>) -> Dismissal {
+        let Some(id) = id else {
+            let shown = self.shown_ids();
+            for id in &shown {
+                self.dismissed.insert(id.clone());
+            }
+            return Dismissal::All(shown);
+        };
+        self.dismissed.insert(id.clone());
+        let replaces_pending = !self.pending.insert(id.clone());
+        Dismissal::Next {
+            id,
+            replaces_pending,
+        }
+    }
+
+    /// The frame that a dismissal waited for has come.
+    pub fn dismissal_sent(&mut self, id: &ToastId) {
+        self.pending.remove(id);
+    }
+
+    /// The toasts not dismissed, oldest first: what a stack shows when it
+    /// starts listening.
+    pub fn shown(&self) -> Vec<R> {
+        let mut shown = Vec::new();
+        for toast in &self.toasts {
+            let is_dismissed = self.dismissed.contains(toast.toast_id());
+            if !is_dismissed {
+                shown.push(toast.clone());
+            }
+        }
+        shown
+    }
+
+    /// Every toast kept, oldest first: `toast.getHistory()`.
+    pub fn all(&self) -> &[R] {
+        &self.toasts
+    }
+
+    fn shown_ids(&self) -> Vec<ToastId> {
+        let mut ids = Vec::new();
+        for toast in &self.toasts {
+            let id = toast.toast_id();
+            let is_dismissed = self.dismissed.contains(id);
+            if !is_dismissed {
+                ids.push(id.clone());
+            }
+        }
+        ids
+    }
+
+    /// Drops the oldest dismissed toasts past the history's size, never one
+    /// still shown.
+    fn trim_history(&mut self) {
+        let extra = self.toasts.len().saturating_sub(MAX_HISTORY_SIZE);
+        let mut to_remove = extra;
+        if to_remove == 0 {
+            return;
+        }
+        let dismissed = &mut self.dismissed;
+        self.toasts.retain(|toast| {
+            let id = toast.toast_id();
+            let can_drop = to_remove > 0 && dismissed.contains(id);
+            if can_drop {
+                dismissed.remove(id);
+                to_remove -= 1;
+                return false;
+            }
+            true
+        });
+    }
+}
+
+fn is_usable_id(id: &ToastId) -> bool {
+    match id {
+        ToastId::Number(_) => true,
+        ToastId::Text(text) => !text.is_empty(),
     }
 }
