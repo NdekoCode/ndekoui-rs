@@ -33,6 +33,7 @@ pub mod kept_height;
 mod labelable;
 pub mod list_navigation;
 mod listener;
+pub mod live_announcer;
 pub mod menu;
 pub mod motion;
 pub mod navigation_menu;
