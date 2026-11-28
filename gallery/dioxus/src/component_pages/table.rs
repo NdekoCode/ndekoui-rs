@@ -223,6 +223,7 @@ use crate::components::select::select_10::Select10;
 use crate::components::select::select_11::Select11;
 use crate::components::select::select_13::Select13;
 use crate::components::select::select_14::Select14;
+use crate::components::select::select_15::Select15;
 use crate::components::select::select_48::Select48;
 use crate::components::slider::slider_01::Slider01;
 use crate::components::slider::slider_02::Slider02;
@@ -2044,6 +2045,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Native select with inset label",
         width: PreviewWidth::Compact,
         demo: select_14,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-15",
+        title: "Select",
+        width: PreviewWidth::Compact,
+        demo: select_15,
     },
     ComponentPage {
         category: "select",
@@ -4044,6 +4053,12 @@ fn select_13() -> Element {
 fn select_14() -> Element {
     rsx! {
         Select14 {}
+    }
+}
+
+fn select_15() -> Element {
+    rsx! {
+        Select15 {}
     }
 }
 

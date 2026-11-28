@@ -1227,3 +1227,6 @@ crates = ["ndekoui-leptos"]
 
 [breadcrumb-08]
 crates = ["ndekoui-leptos"]
+
+[select-15]
+crates = []
