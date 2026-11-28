@@ -98,6 +98,8 @@ pub mod radio_group;
 #[path = "../../../../../registry/dioxus/ui/replay_button.rs"]
 pub mod replay_button;
 // SliderThumbValue waits for the slider components that draw it.
+#[path = "../../../../../registry/dioxus/ui/otp_field.rs"]
+pub mod otp_field;
 #[path = "../../../../../registry/dioxus/ui/scroll_area.rs"]
 pub mod scroll_area;
 #[path = "../../../../../registry/dioxus/ui/segments.rs"]

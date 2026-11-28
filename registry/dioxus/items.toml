@@ -1196,3 +1196,6 @@ crates = []
 
 [select]
 crates = ["ndekoui-dioxus"]
+
+[otp-field]
+crates = ["ndekoui-dioxus"]
