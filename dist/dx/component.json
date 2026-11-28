@@ -77,6 +77,7 @@
     "chat_container",
     "chat_code_block",
     "chat_markdown",
+    "chat_message",
     "chat_tool",
     "chat_scroll_button",
     "chat_file_upload",

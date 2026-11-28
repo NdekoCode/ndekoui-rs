@@ -2091,6 +2091,38 @@
       ]
     },
     {
+      "name": "chat-message",
+      "type": "registry:ui",
+      "title": "Chat Message",
+      "description": "A message with its avatar or glyph, a bubble or plain body, and actions explained by tooltips.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tooltip.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/chat-markdown.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chat_message.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_message.rs",
+          "sha256": "4e21ccd16a6902354c96a4b1324e0598106944d731ccc36fb1e1d40b04ec7b49"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
       "name": "chat-tool",
       "type": "registry:ui",
       "title": "Chat Tool",

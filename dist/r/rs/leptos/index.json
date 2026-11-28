@@ -2091,6 +2091,38 @@
       ]
     },
     {
+      "name": "chat-message",
+      "type": "registry:ui",
+      "title": "Chat Message",
+      "description": "A message with its avatar or glyph, a bubble or plain body, and actions explained by tooltips.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tooltip.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/chat-markdown.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chat_message.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_message.rs",
+          "sha256": "214539450bc7978a5dd0764e9ca973e8af6716346809bce372a053ae08670a3f"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
       "name": "chat-tool",
       "type": "registry:ui",
       "title": "Chat Tool",
