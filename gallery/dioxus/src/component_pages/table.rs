@@ -225,6 +225,7 @@ use crate::components::select::select_14::Select14;
 use crate::components::select::select_48::Select48;
 use crate::components::slider::slider_01::Slider01;
 use crate::components::slider::slider_02::Slider02;
+use crate::components::slider::slider_03::Slider03;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
 use crate::components::stepper::stepper_03::Stepper03;
@@ -2053,6 +2054,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Disabled slider",
         width: PreviewWidth::Compact,
         demo: slider_02,
+    },
+    ComponentPage {
+        category: "slider",
+        category_name: "Slider",
+        name: "slider-03",
+        title: "Slider with square thumb",
+        width: PreviewWidth::Compact,
+        demo: slider_03,
     },
     ComponentPage {
         category: "stepper",
@@ -3993,6 +4002,12 @@ fn slider_01() -> Element {
 fn slider_02() -> Element {
     rsx! {
         Slider02 {}
+    }
+}
+
+fn slider_03() -> Element {
+    rsx! {
+        Slider03 {}
     }
 }
 
