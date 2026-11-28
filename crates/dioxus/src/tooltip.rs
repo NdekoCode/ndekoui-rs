@@ -847,6 +847,8 @@ pub fn TooltipTrigger(
     /// Whether a press on the trigger closes the tooltip.
     #[props(default = true)]
     close_on_click: bool,
+    /// Runs on `click`, before the tooltip hears it.
+    onclick: Option<EventHandler<MouseEvent>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -907,7 +909,10 @@ pub fn TooltipTrigger(
             store.set_open(false, OpenChangeReason::TriggerPress, None);
         }
     };
-    let click = move |_event: MouseEvent| {
+    let click = move |event: MouseEvent| {
+        if let Some(onclick) = onclick {
+            onclick.call(event);
+        }
         let is_open = store.is_open_now();
         let cancels = close_on_click && !is_open;
         if cancels {
