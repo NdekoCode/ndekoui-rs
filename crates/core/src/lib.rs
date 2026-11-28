@@ -19,6 +19,7 @@ pub mod demonstration;
 pub mod dismiss;
 pub mod field;
 pub mod focus_open;
+pub mod hatch;
 pub mod highlight;
 pub mod hover_intent;
 pub mod instant_type;
