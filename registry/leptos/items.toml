@@ -1245,3 +1245,6 @@ crates = ["ndekoui-leptos"]
 
 [run-session]
 crates = ["ndekoui-leptos"]
+
+[hatch]
+crates = ["ndekoui-leptos"]
