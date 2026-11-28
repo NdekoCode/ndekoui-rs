@@ -1,0 +1,26 @@
+{
+  "name": "slider-04",
+  "type": "registry:component",
+  "title": "Slider with solid thumb",
+  "description": "A thumb filled with the brand colour of the track.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/slider/slider_04.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_04.rs",
+      "sha256": "c09049f925dfe7bb8fd84f5641b65529d9296d3c093fe610be880ac55cf5c620",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\n/// A thumb filled with the brand colour of the track.\n#[component]\npub fn Slider04() -> Element {\n    let default_value = vec![25.0];\n    let thumb_labels = vec![\"Saturation\".to_string()];\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-3\",\n            Label { \"Saturation\" }\n            Slider {\n                default_value,\n                thumb_labels,\n                class: \"**:data-index:bg-primary\",\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

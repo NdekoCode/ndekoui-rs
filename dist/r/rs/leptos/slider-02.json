@@ -1,0 +1,26 @@
+{
+  "name": "slider-02",
+  "type": "registry:component",
+  "title": "Disabled slider",
+  "description": "A dimmed slider and label that cannot be moved.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/slider.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/slider/slider_02.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_02.rs",
+      "sha256": "739f8d70740d1cf01200569f21ffeebc1f3cc1e4c54f12f44f1a63245d2948f4",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\n/// A dimmed slider and label that cannot be moved.\n#[component]\npub fn Slider02() -> impl IntoView {\n    let default_value = vec![25.0];\n    let thumb_labels = vec![\"Brightness\".to_string()];\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-3\">\n            <Label class=\"opacity-50\">\"Brightness\"</Label>\n            <Slider default_value=default_value disabled=true thumb_labels=thumb_labels />\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "slider-11",
+  "type": "registry:component",
+  "title": "Range slider",
+  "description": "Two thumbs that pick a minimum and a maximum.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/slider.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/slider/slider_11.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_11.rs",
+      "sha256": "a726b8510cd8aa4ec742d943dd47c75a23eb3b803b2b320ff78b4b8e72ab4b02",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\n/// Two thumbs that pick a minimum and a maximum.\n#[component]\npub fn Slider11() -> impl IntoView {\n    let default_value = vec![20.0, 70.0];\n    let thumb_labels = vec![\"Minimum age\".to_string(), \"Maximum age\".to_string()];\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-3\">\n            <Label>\"Age range\"</Label>\n            <Slider default_value=default_value step=10.0 thumb_labels=thumb_labels />\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

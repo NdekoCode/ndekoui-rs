@@ -1,0 +1,26 @@
+{
+  "name": "slider-05",
+  "type": "registry:component",
+  "title": "Slider with narrow thumb",
+  "description": "A tall, narrow brand thumb carved out of the surface.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/slider/slider_05.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_05.rs",
+      "sha256": "d04ad57941e3709fecbd3406e2f41a875e19aecda942918085890e76bc2c49c7",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\nconst NARROW_THUMB: &str = concat!(\n    \"**:data-index:h-6 **:data-index:w-2.5 **:data-index:rounded-full \",\n    \"**:data-index:border-[3px] **:data-index:border-card **:data-index:bg-primary **:data-index:shadow-none\",\n);\n\n/// A tall, narrow brand thumb carved out of the surface.\n#[component]\npub fn Slider05() -> Element {\n    let default_value = vec![25.0];\n    let thumb_labels = vec![\"Blur radius\".to_string()];\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-3\",\n            Label { \"Blur radius\" }\n            Slider { default_value, thumb_labels, class: NARROW_THUMB }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

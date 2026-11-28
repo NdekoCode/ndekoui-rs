@@ -1,0 +1,26 @@
+{
+  "name": "slider-03",
+  "type": "registry:component",
+  "title": "Slider with square thumb",
+  "description": "A slider that steps by ten with a softly squared thumb.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/slider/slider_03.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_03.rs",
+      "sha256": "5c819279ac6e84edc516cda75098d9d4fcf35b5d8a6c6c7989abc354730faae4",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\n/// A slider that steps by ten with a softly squared thumb.\n#[component]\npub fn Slider03() -> Element {\n    let default_value = vec![20.0];\n    let thumb_labels = vec![\"Grid spacing\".to_string()];\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-3\",\n            Label { \"Grid spacing\" }\n            Slider {\n                default_value,\n                max: 100.0,\n                step: 10.0,\n                thumb_labels,\n                class: \"**:data-index:rounded-[5px]\",\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

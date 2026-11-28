@@ -1,0 +1,32 @@
+{
+  "name": "slider-22",
+  "type": "registry:component",
+  "title": "Vertical slider",
+  "description": "One thumb on an upright track.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/slider/slider_22.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_22.rs",
+      "sha256": "a4c0cff3be9a18cfb8381ee1e40e47ec42b8ef3e21995458912878e0e248adaf",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::Orientation;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\n/// One thumb on an upright track.\n#[component]\npub fn Slider22() -> Element {\n    let default_value = vec![5.0];\n    let thumb_labels = vec![\"Gain\".to_string()];\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-3\",\n            Label { \"Gain\" }\n            div { class: \"flex h-40 justify-center\",\n                Slider {\n                    default_value,\n                    max: 10.0,\n                    orientation: Orientation::Vertical,\n                    thumb_labels,\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

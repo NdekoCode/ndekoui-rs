@@ -8998,6 +8998,204 @@
       ]
     },
     {
+      "name": "slider-01",
+      "type": "registry:component",
+      "title": "Basic slider",
+      "description": "One thumb on a thin track, with a label above.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/slider/slider_01.rs",
+          "type": "registry:component",
+          "target": "src/components/slider/slider_01.rs",
+          "sha256": "3fb6f3d9a7fd9604fd4f8ae83c5a611e6055e89a42ebd169a97e7f2190233c15"
+        }
+      ],
+      "categories": [
+        "components",
+        "slider"
+      ]
+    },
+    {
+      "name": "slider-02",
+      "type": "registry:component",
+      "title": "Disabled slider",
+      "description": "A dimmed slider and label that cannot be moved.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/slider/slider_02.rs",
+          "type": "registry:component",
+          "target": "src/components/slider/slider_02.rs",
+          "sha256": "483f589b19206e0f0735477514425e059b915d7aacd0512696afd981e826e520"
+        }
+      ],
+      "categories": [
+        "components",
+        "slider"
+      ]
+    },
+    {
+      "name": "slider-03",
+      "type": "registry:component",
+      "title": "Slider with square thumb",
+      "description": "A slider that steps by ten with a softly squared thumb.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/slider/slider_03.rs",
+          "type": "registry:component",
+          "target": "src/components/slider/slider_03.rs",
+          "sha256": "5c819279ac6e84edc516cda75098d9d4fcf35b5d8a6c6c7989abc354730faae4"
+        }
+      ],
+      "categories": [
+        "components",
+        "slider"
+      ]
+    },
+    {
+      "name": "slider-04",
+      "type": "registry:component",
+      "title": "Slider with solid thumb",
+      "description": "A thumb filled with the brand colour of the track.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/slider/slider_04.rs",
+          "type": "registry:component",
+          "target": "src/components/slider/slider_04.rs",
+          "sha256": "c09049f925dfe7bb8fd84f5641b65529d9296d3c093fe610be880ac55cf5c620"
+        }
+      ],
+      "categories": [
+        "components",
+        "slider"
+      ]
+    },
+    {
+      "name": "slider-05",
+      "type": "registry:component",
+      "title": "Slider with narrow thumb",
+      "description": "A tall, narrow brand thumb carved out of the surface.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/slider/slider_05.rs",
+          "type": "registry:component",
+          "target": "src/components/slider/slider_05.rs",
+          "sha256": "d04ad57941e3709fecbd3406e2f41a875e19aecda942918085890e76bc2c49c7"
+        }
+      ],
+      "categories": [
+        "components",
+        "slider"
+      ]
+    },
+    {
+      "name": "slider-09",
+      "type": "registry:component",
+      "title": "Slider with end labels",
+      "description": "Low and high written above the two ends of the track.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/slider/slider_09.rs",
+          "type": "registry:component",
+          "target": "src/components/slider/slider_09.rs",
+          "sha256": "e414bbf54e192e8a5c6aedc6d646878c9e13ac68e4f4eb91daf35176817afb2f"
+        }
+      ],
+      "categories": [
+        "components",
+        "slider"
+      ]
+    },
+    {
+      "name": "slider-11",
+      "type": "registry:component",
+      "title": "Range slider",
+      "description": "Two thumbs that pick a minimum and a maximum.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/slider/slider_11.rs",
+          "type": "registry:component",
+          "target": "src/components/slider/slider_11.rs",
+          "sha256": "5b0e6d16ceb7af981f495d00214b13822509f93df80c0e50e2d55a175ce6e4bd"
+        }
+      ],
+      "categories": [
+        "components",
+        "slider"
+      ]
+    },
+    {
+      "name": "slider-22",
+      "type": "registry:component",
+      "title": "Vertical slider",
+      "description": "One thumb on an upright track.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/slider/slider_22.rs",
+          "type": "registry:component",
+          "target": "src/components/slider/slider_22.rs",
+          "sha256": "a4c0cff3be9a18cfb8381ee1e40e47ec42b8ef3e21995458912878e0e248adaf"
+        }
+      ],
+      "categories": [
+        "components",
+        "slider"
+      ]
+    },
+    {
       "name": "stepper-01",
       "type": "registry:component",
       "title": "Numbered stepper",

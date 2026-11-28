@@ -1,0 +1,26 @@
+{
+  "name": "slider-01",
+  "type": "registry:component",
+  "title": "Basic slider",
+  "description": "One thumb on a thin track, with a label above.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/slider.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/slider/slider_01.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_01.rs",
+      "sha256": "42192aeab406e3bb1ab0e1689058d0aac3c0433096b79a8393f0cf81dc88a268",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\n/// One thumb on a thin track, with a label above.\n#[component]\npub fn Slider01() -> impl IntoView {\n    let default_value = vec![25.0];\n    let thumb_labels = vec![\"Opacity\".to_string()];\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-3\">\n            <Label>\"Opacity\"</Label>\n            <Slider default_value=default_value thumb_labels=thumb_labels />\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

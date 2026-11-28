@@ -1,0 +1,26 @@
+{
+  "name": "slider-09",
+  "type": "registry:component",
+  "title": "Slider with end labels",
+  "description": "Low and high written above the two ends of the track.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/slider.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/slider/slider_09.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_09.rs",
+      "sha256": "ccb66f95d2a5d87504f201259166b85a70fc69b95782e442b311324b0b8f3642",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\n/// Low and high written above the two ends of the track.\n#[component]\npub fn Slider09() -> impl IntoView {\n    let default_value = vec![50.0];\n    let thumb_labels = vec![\"Image quality\".to_string()];\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-3\">\n            <Label>\"Image quality\"</Label>\n            <div class=\"flex flex-col gap-2\">\n                <span\n                    class=\"text-muted-foreground flex w-full items-center justify-between gap-2 text-xs font-medium\"\n                    aria-hidden=\"true\"\n                >\n                    <span>\"Low\"</span>\n                    <span>\"High\"</span>\n                </span>\n                <Slider default_value=default_value step=10.0 thumb_labels=thumb_labels />\n            </div>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

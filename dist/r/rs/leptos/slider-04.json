@@ -1,0 +1,26 @@
+{
+  "name": "slider-04",
+  "type": "registry:component",
+  "title": "Slider with solid thumb",
+  "description": "A thumb filled with the brand colour of the track.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/slider.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/slider/slider_04.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_04.rs",
+      "sha256": "709fb2ab50115bf042605212066d81d3c2cdf764215d40174d7494dc63eb03c9",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\n/// A thumb filled with the brand colour of the track.\n#[component]\npub fn Slider04() -> impl IntoView {\n    let default_value = vec![25.0];\n    let thumb_labels = vec![\"Saturation\".to_string()];\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-3\">\n            <Label>\"Saturation\"</Label>\n            <Slider\n                default_value=default_value\n                thumb_labels=thumb_labels\n                class=\"**:data-index:bg-primary\"\n            />\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

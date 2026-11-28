@@ -1,0 +1,26 @@
+{
+  "name": "slider-02",
+  "type": "registry:component",
+  "title": "Disabled slider",
+  "description": "A dimmed slider and label that cannot be moved.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/slider/slider_02.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_02.rs",
+      "sha256": "483f589b19206e0f0735477514425e059b915d7aacd0512696afd981e826e520",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\n/// A dimmed slider and label that cannot be moved.\n#[component]\npub fn Slider02() -> Element {\n    let default_value = vec![25.0];\n    let thumb_labels = vec![\"Brightness\".to_string()];\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-3\",\n            Label { class: \"opacity-50\", \"Brightness\" }\n            Slider { default_value, disabled: true, thumb_labels }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}
