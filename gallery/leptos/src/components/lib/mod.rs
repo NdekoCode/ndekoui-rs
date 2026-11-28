@@ -5,6 +5,8 @@
 pub mod agent_run;
 #[path = "../../../../../registry/leptos/lib/brand_logos.rs"]
 pub mod brand_logos;
+#[path = "../../../../../registry/leptos/lib/demonstration.rs"]
+pub mod demonstration;
 #[path = "../../../../../registry/leptos/lib/mesh.rs"]
 pub mod mesh;
 #[path = "../../../../../registry/leptos/lib/motion_presets.rs"]

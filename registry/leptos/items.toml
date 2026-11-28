@@ -1176,3 +1176,6 @@ crates = ["ndekoui-leptos"]
 
 [timeline]
 crates = ["ndekoui-leptos"]
+
+[demonstration]
+crates = ["ndekoui-leptos"]
