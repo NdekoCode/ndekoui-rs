@@ -102,6 +102,7 @@
     "use_character_limit",
     "use_kept_height",
     "use_pagination",
+    "use_session",
     "use_slider_with_input",
     "use_timeouts",
     "accordion_01",

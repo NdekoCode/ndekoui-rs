@@ -1,0 +1,31 @@
+{
+  "name": "use-session",
+  "type": "registry:hook",
+  "title": "Use session",
+  "description": "The use-session hook used by ndekoui components.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/use-agent-run.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-autoplay.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/hooks/use_session.rs",
+      "type": "registry:hook",
+      "target": "src/components/hooks/use_session.rs",
+      "sha256": "c76b183c2ae18d55bf3e72338b05e6b7a7c1d2f6c2114c16df8e2f78eb306a6b",
+      "content": "//! Plays a scripted session into a reducer while the block is on screen.\n//! The agent's part always plays; the person's part is demonstrated until\n//! the first press or key inside the block, then waits for the person.\n//! Under reduced motion the block shows its resting state. The hook ships\n//! in `ndekoui-leptos`.\n//!\n//! ```ignore\n//! use crate::components::hooks::use_session::{\n//!     Session, SessionConfig, SessionStep, StepBy, use_session,\n//! };\n//!\n//! let config = SessionConfig::new(reduce, initial(), resting(), script(), 4000.0);\n//! let Session { node_ref, state, act, pressed, .. } = use_session::<Div, _, _>(config);\n//! view! { <div node_ref=node_ref>...</div> }\n//! ```\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_leptos::session::{\n    PRESS_LEAD_MS, Session, SessionConfig, SessionStep, StepBy, use_session,\n};\n"
+    }
+  ],
+  "categories": [
+    "hooks"
+  ]
+}

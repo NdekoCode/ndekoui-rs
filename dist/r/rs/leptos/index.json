@@ -2853,6 +2853,35 @@
       ]
     },
     {
+      "name": "use-session",
+      "type": "registry:hook",
+      "title": "Use session",
+      "description": "The use-session hook used by ndekoui components.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/use-agent-run.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-autoplay.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/hooks/use_session.rs",
+          "type": "registry:hook",
+          "target": "src/components/hooks/use_session.rs",
+          "sha256": "c76b183c2ae18d55bf3e72338b05e6b7a7c1d2f6c2114c16df8e2f78eb306a6b"
+        }
+      ],
+      "categories": [
+        "hooks"
+      ]
+    },
+    {
       "name": "use-slider-with-input",
       "type": "registry:hook",
       "title": "Use slider with input",
