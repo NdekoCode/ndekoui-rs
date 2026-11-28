@@ -229,7 +229,7 @@ pub fn use_list_navigation(options: ListNavigationOptions) -> ListNavigation {
         active: options.active,
         opening: options.settings.opening_highlight,
     };
-    let length = options.items.len();
+    let length = reachable_count(&options.items);
     let mut stored = navigation.options;
     stored.set(options);
     // Effects run once the page has the render, and never on the server.
@@ -650,13 +650,15 @@ impl ListNavigation {
         }
     }
 
-    /// Highlights the first or last item once the list holds items: the
-    /// items reach the part after the popup, so it waits for them. A list
+    /// Highlights the first or last item once the list holds items it can
+    /// reach: the items reach the part after the popup, and show only once
+    /// the popup does, so it waits for them. A list
     /// whose selected item arrived with them highlights that item instead,
     /// as the list shows it, the way Base UI skips the opening highlight
     /// when an item is selected.
     fn await_items(self) {
-        let is_empty = self.options.read().items.is_empty();
+        let reachable = reachable_count(&self.options.read().items);
+        let is_empty = reachable == 0;
         let mut awaits = self.awaits_items;
         if is_empty {
             awaits.set(true);
@@ -677,7 +679,8 @@ impl ListNavigation {
         self.navigate(Some(index));
     }
 
-    /// The items changed: a list that waits for them highlights one.
+    /// The items it can reach changed: a list that waits for them
+    /// highlights one.
     fn items_changed(self, length: usize) {
         let awaits = self.awaits_items.cloned();
         let has_items = length > 0;
@@ -693,6 +696,18 @@ impl ListNavigation {
         }
         self.await_items();
     }
+}
+
+/// How many items show and are enabled, which the opening highlight can
+/// reach.
+fn reachable_count(items: &[ListItem]) -> usize {
+    let reachable = items.iter().filter(|item| is_reachable(item));
+    reachable.count()
+}
+
+fn is_reachable(item: &ListItem) -> bool {
+    let skipped = item.hidden || item.disabled;
+    !skipped
 }
 
 /// Whether the open state or the opening setting changed, which Base UI's
