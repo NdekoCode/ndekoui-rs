@@ -34,6 +34,9 @@ use ndekoui_core::popup::{
     CloseEvent, InteractionType, close_interaction, closed_attribute, open_attribute,
 };
 
+/// The element a description is drawn as, from `ndekoui_core::popup`.
+pub use ndekoui_core::popup::DescriptionElement;
+
 use crate::button::Button;
 use crate::dismiss::{DismissOptions, Dismissal, OutsidePressFilter, use_dismiss};
 use crate::focus_trap::{
@@ -587,18 +590,28 @@ pub fn DialogTitle(
 }
 
 /// The dialog's text, as Base UI's `Dialog.Description`: a `<p>` that
-/// describes the popup.
+/// describes the popup, or the element `element` names, as
+/// `render={<div />}` draws it.
 #[component]
 pub fn DialogDescription(
-    /// The classes of the paragraph.
+    /// The classes of the description.
     #[props(into)]
     class: Option<String>,
+    /// The element the description is drawn as.
+    #[props(default)]
+    element: DescriptionElement,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
     let context = use_dialog();
     let id = use_id();
     let description = use_named_part(context.description_id, id.clone());
+    let is_div = element == DescriptionElement::Div;
+    if is_div {
+        return rsx! {
+            div { id: description, class, ..attributes, {children} }
+        };
+    }
     rsx! {
         p { id: description, class, ..attributes, {children} }
     }
