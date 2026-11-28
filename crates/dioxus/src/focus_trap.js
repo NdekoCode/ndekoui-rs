@@ -546,13 +546,64 @@ function guardFocused(isBefore, event) {
     nonModalGuardFocused(isBefore, event);
     return;
   }
-  askTabbable(candidatesOf(popup), (tabbable) => {
+  withPopupTabbable((tabbable) => {
     let target = tabbable[0];
     if (isBefore) {
       target = tabbable[tabbable.length - 1];
     }
     enqueueFocus(target, false);
   });
+}
+
+// The popup's tabbable elements Rust listed last, kept fresh as the popup
+// changes, so a guard sends the focus on in the same frame as Base UI's:
+// waiting for Rust let a fast Tab land past the guard.
+let popupTabbable = null;
+let tabbableObserver = null;
+let refreshQueued = false;
+
+function refreshPopupTabbable() {
+  refreshQueued = false;
+  askTabbable(candidatesOf(popup), (tabbable) => {
+    popupTabbable = tabbable;
+  });
+}
+
+function queueTabbableRefresh() {
+  if (refreshQueued) {
+    return;
+  }
+  refreshQueued = true;
+  queueMicrotask(refreshPopupTabbable);
+}
+
+// Runs `then` with the popup's tabbable elements: the list Rust gave last
+// while its elements are all in the page, else a new one.
+function withPopupTabbable(then) {
+  const known = popupTabbable;
+  const isKnown = known !== null;
+  const isFresh = isKnown && known.every(isInPage);
+  if (isFresh) {
+    then(known);
+    return;
+  }
+  askTabbable(candidatesOf(popup), (tabbable) => {
+    popupTabbable = tabbable;
+    then(tabbable);
+  });
+}
+
+function followPopupTabbable() {
+  const watched = {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["tabindex", "disabled", "hidden", "inert", "contenteditable", "type"],
+  };
+  tabbableObserver = new MutationObserver(queueTabbableRefresh);
+  tabbableObserver.observe(popup, watched);
+  cleanups.push(() => tabbableObserver.disconnect());
+  refreshPopupTabbable();
 }
 
 function listenToGuards() {
@@ -1067,6 +1118,9 @@ function returnFocus(element, keyboard) {
 
 rememberFocused(focusedBefore);
 listenToGuards();
+if (options.modal) {
+  followPopupTabbable();
+}
 listenTo(document, "keydown", holdTab, false);
 listenTo(document, "pointerdown", pointerPressed, true);
 listenTo(document, "pointerup", pressEnded, true);
