@@ -39,6 +39,7 @@ pub mod scroll_area;
 pub mod scroll_lock;
 pub mod seeded;
 pub mod slider;
+pub mod slider_input;
 pub mod stick_to_bottom;
 pub mod tabbable;
 pub mod tabs;
