@@ -76,6 +76,7 @@
     "chat_markdown",
     "chat_tool",
     "chat_scroll_button",
+    "chat_file_upload",
     "chat_response_stream",
     "chat_feedback_bar",
     "chat_system_message",

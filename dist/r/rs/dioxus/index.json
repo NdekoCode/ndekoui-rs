@@ -2078,6 +2078,36 @@
       ]
     },
     {
+      "name": "chat-file-upload",
+      "type": "registry:ui",
+      "title": "Chat File Upload",
+      "description": "Files from the picker or dropped on the window, with a layer that shows while they are dragged in.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chat_file_upload.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_file_upload.rs",
+          "sha256": "7611c103f71b8f8df9192ee10e38154c0924a4a5cb3e4c34b4ee318310cca462"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
       "name": "chat-response-stream",
       "type": "registry:ui",
       "title": "Chat Response Stream",

@@ -2078,6 +2078,36 @@
       ]
     },
     {
+      "name": "chat-file-upload",
+      "type": "registry:ui",
+      "title": "Chat File Upload",
+      "description": "Files from the picker or dropped on the window, with a layer that shows while they are dragged in.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chat_file_upload.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_file_upload.rs",
+          "sha256": "6a5e1aefe409d002cb5c058772fc09b8f8adaa75ad5e83b2c6a2814572fe48fd"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
       "name": "chat-response-stream",
       "type": "registry:ui",
       "title": "Chat Response Stream",
