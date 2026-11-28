@@ -203,6 +203,7 @@ use crate::components::radio::radio_11::Radio11;
 use crate::components::radio::radio_12::Radio12;
 use crate::components::radio::radio_13::Radio13;
 use crate::components::radio::radio_14::Radio14;
+use crate::components::radio::radio_15::Radio15;
 use crate::components::radio::radio_18::Radio18;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
@@ -1874,6 +1875,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "radio",
         category_name: "Radio",
+        name: "radio-15",
+        title: "Plan list",
+        width: PreviewWidth::Compact,
+        demo: radio_15,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
         name: "radio-18",
         title: "Score scale",
         width: PreviewWidth::Compact,
@@ -3407,6 +3416,10 @@ fn radio_13() -> AnyView {
 
 fn radio_14() -> AnyView {
     view! { <Radio14 /> }.into_any()
+}
+
+fn radio_15() -> AnyView {
+    view! { <Radio15 /> }.into_any()
 }
 
 fn radio_18() -> AnyView {
