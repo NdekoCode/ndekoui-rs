@@ -3,6 +3,8 @@
 
 #[path = "../../../../../registry/leptos/hooks/use_agent_run.rs"]
 pub mod use_agent_run;
+#[path = "../../../../../registry/leptos/hooks/use_autoplay.rs"]
+pub mod use_autoplay;
 #[path = "../../../../../registry/leptos/hooks/use_character_limit.rs"]
 pub mod use_character_limit;
 #[path = "../../../../../registry/leptos/hooks/use_kept_height.rs"]
