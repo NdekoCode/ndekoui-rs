@@ -1290,7 +1290,7 @@
           "path": "registry/dioxus/ui/dialog.rs",
           "type": "registry:ui",
           "target": "src/components/ui/dialog.rs",
-          "sha256": "63279fa456893cdca864011c44232ae6bfa5caedcb9a8d1a811fa24fbefbf74d"
+          "sha256": "bda154ef4867884f9c556c1afe7cf3d03243b5aa74d740f534a3acda546321c5"
         }
       ],
       "categories": [

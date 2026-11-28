@@ -1290,7 +1290,7 @@
           "path": "registry/leptos/ui/dialog.rs",
           "type": "registry:ui",
           "target": "src/components/ui/dialog.rs",
-          "sha256": "525ce642e3cf6d37b0d2e232ff15fde10c3db2934969b35ba2e21ce0e75b2acd"
+          "sha256": "de2de886265aad1e5d92f3f8b4bbac62195c6c3a2c86f6e3bdf197c3531f0256"
         }
       ],
       "categories": [
