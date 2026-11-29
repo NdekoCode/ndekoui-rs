@@ -24,6 +24,7 @@ pub mod demonstration;
 pub mod dismiss;
 pub mod field;
 pub mod file_drop;
+pub mod file_upload;
 pub mod focus_open;
 pub mod hatch;
 pub mod highlight;
