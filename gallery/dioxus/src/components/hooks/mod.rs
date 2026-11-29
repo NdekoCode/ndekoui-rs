@@ -9,6 +9,8 @@ pub mod use_autoplay;
 pub mod use_character_limit;
 #[path = "../../../../../registry/dioxus/hooks/use_demo_run.rs"]
 pub mod use_demo_run;
+#[path = "../../../../../registry/dioxus/hooks/use_file_upload.rs"]
+pub mod use_file_upload;
 #[path = "../../../../../registry/dioxus/hooks/use_is_narrow.rs"]
 pub mod use_is_narrow;
 #[path = "../../../../../registry/dioxus/hooks/use_kept_height.rs"]

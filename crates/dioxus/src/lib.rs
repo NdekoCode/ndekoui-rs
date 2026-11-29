@@ -74,6 +74,7 @@ pub use ndekoui_core::Orientation;
 pub use ndekoui_core::checkbox_tree;
 pub use ndekoui_core::cn;
 pub use ndekoui_core::demonstration;
+pub use ndekoui_core::file_upload;
 pub use ndekoui_core::hatch;
 pub use ndekoui_core::highlight;
 pub use ndekoui_core::json;

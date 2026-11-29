@@ -1359,3 +1359,6 @@ crates = ["ndekoui-leptos"]
 
 [checkbox-tree]
 crates = ["ndekoui-leptos"]
+
+[use-file-upload]
+crates = ["ndekoui-leptos"]
