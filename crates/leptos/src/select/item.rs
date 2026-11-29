@@ -99,10 +99,18 @@ pub fn SelectItem(
         pointer: StoredValue::new(MOUSE.to_string()),
         allows_mouse_selection: StoredValue::new(false),
     };
+    let keeps_tab_stop = Memo::new(move |_| {
+        let index = select.index_of(number);
+        let kept = select.kept_tab_stop.get();
+        let is_kept = index.is_some() && index == kept;
+        is_kept && select.opened_by_pointer()
+    });
     let tab_index = move || {
         let is_open = select.open.get();
         let is_highlighted = highlighted.get();
-        item_tab_index(is_open, is_highlighted, false)
+        let is_kept = keeps_tab_stop.get();
+        let is_stop = is_highlighted || is_kept;
+        item_tab_index(is_open, is_stop, false)
     };
     let aria_selected = move || {
         let is_selected = selected.get();
@@ -262,6 +270,7 @@ impl Item {
         let Some(element) = self.element() else {
             return;
         };
+        self.context.select.spend_tab_stop();
         self.context
             .navigation
             .item_focus(element.as_ref(), event.as_ref());

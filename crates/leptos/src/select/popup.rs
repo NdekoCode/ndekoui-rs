@@ -286,7 +286,10 @@ pub fn SelectPopup(
         context.navigation.popup_key_down(&event);
         context.typeahead.key_down(&event);
     };
-    let focus_out = move |event: ev::FocusEvent| context.typeahead.focus_out(&event);
+    let focus_out = move |event: ev::FocusEvent| {
+        select.note_focus_leaving(&event);
+        context.typeahead.focus_out(&event);
+    };
     let pointer_move = move |event: ev::PointerEvent| {
         context.navigation.popup_pointer_move(&event);
     };
