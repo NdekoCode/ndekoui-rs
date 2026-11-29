@@ -672,7 +672,6 @@ pub fn ComboboxRoot(
         loops: loop_focus,
         allows_escape: loop_focus,
         virtual_focus: true,
-        typeable_trigger: true,
         ..ListOptions::default()
     };
     let navigation = use_list_navigation(navigation_options(
@@ -820,6 +819,11 @@ fn navigation_options(
         if changed {
             current.opening_highlight = OpeningHighlight::Never;
         }
+        // An input in the popup leaves the trigger as the list's reference,
+        // so Home and End move the highlight, as Base UI's
+        // `typeableComboboxReference`.
+        let inside_popup = combobox.input_inside_popup.get();
+        current.typeable_trigger = !inside_popup;
         current
     });
     ListNavigationOptions {

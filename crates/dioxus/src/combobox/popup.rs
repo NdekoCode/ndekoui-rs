@@ -39,8 +39,15 @@ pub fn ComboboxPortal(children: Element) -> Element {
     if !is_mounted {
         return rsx! {};
     }
+    // A popup that leaves the focus free has the portal's guards around it
+    // while it is open, as Base UI's `FloatingPortal` draws them for a
+    // non-modal focus manager.
+    let inside_popup = (combobox.input_inside_popup)();
+    let modal = !inside_popup || combobox.modal;
+    let is_open = combobox.is_open();
+    let guards = is_open && !modal;
     rsx! {
-        Portal { {children} }
+        Portal { guards, {children} }
     }
 }
 
@@ -243,7 +250,7 @@ fn trap_options(combobox: Combobox, inside_popup: bool) -> FocusTrapOptions {
         );
     });
     let popup_in_page = (combobox.popup_in_page)();
-    let popup_id = popup_in_page.then(|| combobox.positioner_id.cloned());
+    let popup_id = popup_in_page.then(|| trapped_id(combobox, inside_popup));
     let start = combobox.start_dismiss_id.cloned();
     let end = combobox.end_dismiss_id.cloned();
     FocusTrapOptions {
@@ -262,6 +269,15 @@ fn trap_options(combobox: Combobox, inside_popup: bool) -> FocusTrapOptions {
         inside_ids: vec![start, end],
         ..FocusTrapOptions::new()
     }
+}
+
+/// The element the focus trap follows: the popup around an input drawn
+/// inside it, whose focus guards stand beside it, else the positioner.
+fn trapped_id(combobox: Combobox, inside_popup: bool) -> String {
+    if inside_popup {
+        return combobox.popup_id();
+    }
+    combobox.positioner_id.cloned()
 }
 
 /// Where the focus goes as the list opens: an input inside the popup takes
