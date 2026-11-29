@@ -422,7 +422,9 @@ fn input_key_down(context: ComboboxContext, event: &KeyboardEvent, is_disabled: 
         event.stop_propagation();
         let script = document::eval(MOVE_CARET);
         let _ = script.send((input_id, is_home));
-        return true;
+        // An input in the popup lets the list take the key as well.
+        let inside_popup = *combobox.input_inside_popup.peek();
+        return !inside_popup;
     }
     let is_mounted = combobox.is_mounted();
     let is_escape = key == ESCAPE;
