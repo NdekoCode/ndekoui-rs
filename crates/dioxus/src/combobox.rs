@@ -32,9 +32,6 @@
 //! With its input inside the popup, a trigger drawn like a select's opens
 //! the list and the input takes the focus.
 
-// The parts land module by module: this goes once the last one is in.
-#![allow(dead_code, unused_imports)]
-
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::prelude::*;
@@ -58,11 +55,13 @@ use crate::motion::{TransitionPresence, use_transition_status};
 use crate::position::{Anchor, use_anchor};
 use crate::select::{PageItem, read_page_items};
 
+mod chips;
 mod input;
 mod item;
 mod popup;
 
 pub use crate::menu::{MenuGroup as ComboboxGroup, MenuGroupLabel as ComboboxGroupLabel};
+pub use chips::{ComboboxChip, ComboboxChipRemove, ComboboxChips};
 pub use input::{ComboboxClear, ComboboxIcon, ComboboxInput, ComboboxInputGroup, ComboboxTrigger};
 pub use item::{ComboboxItem, ComboboxItemIndicator};
 pub use popup::{ComboboxEmpty, ComboboxList, ComboboxPopup, ComboboxPortal, ComboboxPositioner};
