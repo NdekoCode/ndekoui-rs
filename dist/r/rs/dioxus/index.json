@@ -1997,6 +1997,34 @@
       ]
     },
     {
+      "name": "datefield-rac",
+      "type": "registry:ui",
+      "title": "Date Field (React Aria)",
+      "description": "Dates and times typed segment by segment.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/datefield_rac.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/datefield_rac.rs",
+          "sha256": "9376ec28c21f2451a2cdae0ceb8117206d4035c28f15b1532ebdae7b09b42b87"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "sonner",
       "type": "registry:ui",
       "title": "Toaster",

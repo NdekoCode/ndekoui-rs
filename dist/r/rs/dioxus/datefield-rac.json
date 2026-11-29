@@ -1,0 +1,30 @@
+{
+  "name": "datefield-rac",
+  "type": "registry:ui",
+  "title": "Date Field (React Aria)",
+  "description": "Dates and times typed segment by segment.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/datefield_rac.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/datefield_rac.rs",
+      "sha256": "9376ec28c21f2451a2cdae0ceb8117206d4035c28f15b1532ebdae7b09b42b87",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::aria_date_field::{\n    CalendarDate, DateField as DateFieldRac, DateInput as DateInputRac, TimeField as TimeFieldRac,\n    TimeValue,\n};\nuse ndekoui_dioxus::cn;\n\n/// A field for a day: its label and its input go inside.\n#[component]\npub fn DateField(\n    class: Option<String>,\n    value: Option<ReadSignal<Option<CalendarDate>>>,\n    default_value: Option<CalendarDate>,\n    on_change: Option<EventHandler<Option<CalendarDate>>>,\n    children: Element,\n) -> Element {\n    let caller_classes = class.unwrap_or_default();\n    let class = cn(&[&caller_classes]);\n    rsx! {\n        DateFieldRac {\n            class,\n            value,\n            default_value,\n            on_change,\n            {children}\n        }\n    }\n}\n\n/// A field for a time of day: its label and its input go inside.\n#[component]\npub fn TimeField(\n    class: Option<String>,\n    value: Option<ReadSignal<Option<TimeValue>>>,\n    default_value: Option<TimeValue>,\n    on_change: Option<EventHandler<Option<TimeValue>>>,\n    children: Element,\n) -> Element {\n    let caller_classes = class.unwrap_or_default();\n    let class = cn(&[&caller_classes]);\n    rsx! {\n        TimeFieldRac {\n            class,\n            value,\n            default_value,\n            on_change,\n            {children}\n        }\n    }\n}\n\npub const SEGMENT: &str = concat!(\n    \"inline rounded-[4px] p-0.5 tabular-nums text-foreground caret-transparent outline-none \",\n    \"data-placeholder:text-muted-foreground/75 data-[type=literal]:px-0 data-[type=literal]:text-muted-foreground/75 \",\n    \"data-focused:bg-primary/10 data-focused:text-foreground data-focused:data-placeholder:text-foreground \",\n    \"data-invalid:text-destructive-ink data-invalid:data-placeholder:text-destructive-ink data-invalid:data-focused:bg-destructive data-invalid:data-focused:text-white data-invalid:data-focused:data-placeholder:text-white \",\n    \"data-disabled:cursor-not-allowed data-disabled:opacity-50\",\n);\n\npub const DATE_INPUT_STYLE: &str = concat!(\n    \"relative inline-flex h-8 w-full items-center overflow-hidden whitespace-nowrap rounded-md border border-transparent bg-card px-2.5 text-[13px] \",\n    \"shadow-[0_1px_2px_rgb(0_0_0/0.05)] hairline-ring ring-foreground/12 outline-none transition-[color,box-shadow,border-color] dark:bg-foreground/[0.04] dark:ring-foreground/15 \",\n    \"data-focus-within:border-foreground/30 data-focus-within:ring-[3px] data-focus-within:ring-ring/25 dark:data-focus-within:ring-ring/25 \",\n    \"data-focus-within:has-aria-invalid:border-destructive/60 data-focus-within:has-aria-invalid:ring-destructive/20 dark:data-focus-within:has-aria-invalid:ring-destructive/40\",\n);\n\n/// The field's segments in a box, styled unless `unstyled`.\n#[component]\npub fn DateInput(class: Option<String>, #[props(default)] unstyled: bool) -> Element {\n    let is_styled = !unstyled;\n    let caller_classes = class.unwrap_or_default();\n    let mut style = \"\";\n    if is_styled {\n        style = DATE_INPUT_STYLE;\n    }\n    let class = cn(&[style, &caller_classes]);\n    let segment_class = cn(&[SEGMENT]);\n    rsx! {\n        DateInputRac { class, segment_class }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

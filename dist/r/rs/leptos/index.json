@@ -1997,6 +1997,34 @@
       ]
     },
     {
+      "name": "datefield-rac",
+      "type": "registry:ui",
+      "title": "Date Field (React Aria)",
+      "description": "Dates and times typed segment by segment.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/datefield_rac.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/datefield_rac.rs",
+          "sha256": "46318c7479a458b0b66a3af22c5125c9280013f73ef202912f7dae9c0a3d8dde"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "sonner",
       "type": "registry:ui",
       "title": "Toaster",
