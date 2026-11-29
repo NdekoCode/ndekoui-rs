@@ -114,6 +114,7 @@
     "use_autoplay",
     "use_character_limit",
     "use_demo_run",
+    "use_file_upload",
     "use_is_narrow",
     "use_kept_height",
     "use_pagination",

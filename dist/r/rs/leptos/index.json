@@ -3196,6 +3196,31 @@
       ]
     },
     {
+      "name": "use-file-upload",
+      "type": "registry:hook",
+      "title": "Use file upload",
+      "description": "The use-file-upload hook used by ndekoui components.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/leptos/hooks/use_file_upload.rs",
+          "type": "registry:hook",
+          "target": "src/components/hooks/use_file_upload.rs",
+          "sha256": "1af09891a99e72741c93e82e416353163e8b7347594a2bb77d2214808d6a2d21"
+        }
+      ],
+      "categories": [
+        "hooks"
+      ]
+    },
+    {
       "name": "use-is-narrow",
       "type": "registry:hook",
       "title": "Use is narrow",

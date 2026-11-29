@@ -3202,6 +3202,31 @@
       ]
     },
     {
+      "name": "use-file-upload",
+      "type": "registry:hook",
+      "title": "Use file upload",
+      "description": "The use-file-upload hook used by ndekoui components.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/dioxus/hooks/use_file_upload.rs",
+          "type": "registry:hook",
+          "target": "src/components/hooks/use_file_upload.rs",
+          "sha256": "a0d79af0bce95bfa28380d7d586305c2fb640e33ef6f097ce87c3fb81df74abd"
+        }
+      ],
+      "categories": [
+        "hooks"
+      ]
+    },
+    {
       "name": "use-is-narrow",
       "type": "registry:hook",
       "title": "Use is narrow",
