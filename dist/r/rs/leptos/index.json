@@ -7622,6 +7622,38 @@
       ]
     },
     {
+      "name": "checkbox-12",
+      "type": "registry:component",
+      "title": "Checkbox with field",
+      "description": "Checking the box opens a field below it and focuses it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/collapsible.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/checkbox/checkbox_12.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_12.rs",
+          "sha256": "d56b33375ea671f4fb2a4ebef844085b185e270f9ae9e4b6eadd64a771af245d"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
       "name": "checkbox-13",
       "type": "registry:component",
       "title": "Trailing checkbox with description",
@@ -9724,6 +9756,38 @@
           "type": "registry:component",
           "target": "src/components/radio/radio_04.rs",
           "sha256": "fcf8dd2bcbab91123eedf2803c8271dd05df042878161ba4ef9f9f5f053912b3"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-05",
+      "type": "registry:component",
+      "title": "Radio with field",
+      "description": "Picking the first option opens a field below it and focuses it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/collapsible.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/radio/radio_05.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_05.rs",
+          "sha256": "ae42b9e2144e5b73c7678a36b10a5d4362401260ddcdbf620e93be7669f98341"
         }
       ],
       "categories": [
