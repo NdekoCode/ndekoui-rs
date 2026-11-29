@@ -3,6 +3,7 @@
 
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
+use leptos::context::Provider;
 use leptos::prelude::*;
 use ndekoui_leptos::{Orientation, cn};
 
@@ -95,10 +96,10 @@ pub fn Timeline(
             on_value_change.run(step);
         }
     });
-    provide_context(TimelineContext {
+    let context = TimelineContext {
         active_step,
         set_active_step,
-    });
+    };
     let classes = move || {
         let caller_class = class.get();
         let caller_classes = caller_class.unwrap_or_default();
@@ -107,7 +108,7 @@ pub fn Timeline(
 
     view! {
         <div data-slot="timeline" data-orientation=orientation.as_str() class=classes>
-            {children()}
+            <Provider value=context>{children()}</Provider>
         </div>
     }
 }
