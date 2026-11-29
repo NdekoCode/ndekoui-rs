@@ -1467,7 +1467,7 @@
           "path": "registry/dioxus/ui/collapsible.rs",
           "type": "registry:ui",
           "target": "src/components/ui/collapsible.rs",
-          "sha256": "2b6ae3ff3d555b2b3cd271da2c6072876c0e3d6dd00318ae447a89dedb167322"
+          "sha256": "1aa124b1c4484a998513964df87ad85c8cdd70726cf2d01a71ce857e1be69290"
         }
       ],
       "categories": [
@@ -1638,7 +1638,7 @@
           "path": "registry/dioxus/ui/hover_card.rs",
           "type": "registry:ui",
           "target": "src/components/ui/hover_card.rs",
-          "sha256": "4d278a1686583f00d494aa8105d9f1596836e2d70c8de2e32ee1ed65abe9cbfd"
+          "sha256": "8a8a11a0722224f84ea4f1106144bf96ab360d71b8ad0ef8fd308d1ce5ee31cd"
         }
       ],
       "categories": [

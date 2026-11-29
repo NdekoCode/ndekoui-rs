@@ -1467,7 +1467,7 @@
           "path": "registry/leptos/ui/collapsible.rs",
           "type": "registry:ui",
           "target": "src/components/ui/collapsible.rs",
-          "sha256": "530f5aedff92facc68e3e0a7f3442bea7ea0948c58e1936cfbab3b229cd047a5"
+          "sha256": "2060e306e5d757a5b31c6e1f60094481a5e2aecd6e275c579d947f08283886ef"
         }
       ],
       "categories": [
@@ -1638,7 +1638,7 @@
           "path": "registry/leptos/ui/hover_card.rs",
           "type": "registry:ui",
           "target": "src/components/ui/hover_card.rs",
-          "sha256": "097fe898fa13def0ad9e890a722b409f3d8038aa405962d6504b42b713e0911d"
+          "sha256": "0e0f5c70137c10d751c65d54ea920e9438b4eba5550043cc2d301168ad829120"
         }
       ],
       "categories": [
@@ -1932,7 +1932,7 @@
           "path": "registry/leptos/ui/stepper.rs",
           "type": "registry:ui",
           "target": "src/components/ui/stepper.rs",
-          "sha256": "d6e30c8b5de740d36b2db9c7318e7f6ddb41a2c54198ed0d5200e3d856682de2"
+          "sha256": "0e0de947de2cd8a70f25bcc92190f254f3ed5af49a3b2149e5a2a46e4920ba6c"
         }
       ],
       "categories": [
@@ -1960,7 +1960,7 @@
           "path": "registry/leptos/ui/timeline.rs",
           "type": "registry:ui",
           "target": "src/components/ui/timeline.rs",
-          "sha256": "9791817ca9155282b0491c0f05b019a8d601748e6dc51d77f860f3370892fe84"
+          "sha256": "3cd83491df79c43ad8ed147c5a89b472efc3668cf3d6854ca9412aa402de5f25"
         }
       ],
       "categories": [
@@ -2166,7 +2166,7 @@
           "path": "registry/leptos/ui/chat_container.rs",
           "type": "registry:ui",
           "target": "src/components/ui/chat_container.rs",
-          "sha256": "841aaecd6373c105dd3d2c5d48990b5acc7b799c1fa00f805c1150fb214a2be4"
+          "sha256": "897b0307d6a0e7a421cb43faf6a9172196c977ee3d2bb9711f4bcc4c94640641"
         }
       ],
       "categories": [
@@ -2260,7 +2260,7 @@
           "path": "registry/leptos/ui/chat_message.rs",
           "type": "registry:ui",
           "target": "src/components/ui/chat_message.rs",
-          "sha256": "214539450bc7978a5dd0764e9ca973e8af6716346809bce372a053ae08670a3f"
+          "sha256": "d0312ccfc0f2f2aa7080bc84c3ad3983e70999245e501eaa39eacc7ca71d49b4"
         }
       ],
       "categories": [
@@ -2295,7 +2295,7 @@
           "path": "registry/leptos/ui/chat_prompt_input.rs",
           "type": "registry:ui",
           "target": "src/components/ui/chat_prompt_input.rs",
-          "sha256": "c0302e25b3bfedffd9130198e6365229f42cb6de40f431a526ebab7ede1622f7"
+          "sha256": "45f0f20e9f5c636b8044ee9d456af06944d5d5a99956642f2304f6b0ec5dbee1"
         }
       ],
       "categories": [
@@ -2515,7 +2515,7 @@
           "path": "registry/leptos/ui/chat_file_upload.rs",
           "type": "registry:ui",
           "target": "src/components/ui/chat_file_upload.rs",
-          "sha256": "6a5e1aefe409d002cb5c058772fc09b8f8adaa75ad5e83b2c6a2814572fe48fd"
+          "sha256": "f50057f51dbe5ddf8cf302bfdbd6fe66199ac22f14c97136f940bb49829c5709"
         }
       ],
       "categories": [
@@ -2851,7 +2851,7 @@
           "path": "registry/leptos/ui/live_duration.rs",
           "type": "registry:ui",
           "target": "src/components/ui/live_duration.rs",
-          "sha256": "cfe369e18e4020addc9378a5dbe9186ca29fc62cc64b38895be94a44d068f210"
+          "sha256": "8214e3b3fb896b36d202dddc275d5ac7b1a3de24208a52544b49b433748f65b4"
         }
       ],
       "categories": [
@@ -3036,7 +3036,7 @@
           "path": "registry/leptos/ui/settle.rs",
           "type": "registry:ui",
           "target": "src/components/ui/settle.rs",
-          "sha256": "34e60ecdf21900aeb693547b6c05b25ac43d857722d8589de35cbca404016a1c"
+          "sha256": "08664f89df684fe81d5516a60736057122c40644da05dc7a0b5fb7849c9fe83f"
         }
       ],
       "categories": [
