@@ -222,6 +222,7 @@ function siblingRows(item, files, file, exportsOf) {
       exports: translated.exports,
       structs: translated.structs,
       enums: translated.enums,
+      unions: translated.unions,
     };
   }
   for (const specifier of relativeImports(file.source)) {
@@ -233,6 +234,7 @@ function siblingRows(item, files, file, exportsOf) {
       exports: translated.exports,
       structs: translated.structs,
       enums: translated.enums,
+      unions: translated.unions,
     };
   }
   return rows;

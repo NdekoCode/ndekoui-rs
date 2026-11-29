@@ -315,6 +315,62 @@ function recordTypeOf(record) {
   return record.structName;
 }
 
+/** The texts of a property that every member of a union of object types
+ * gives as one text of its own: `kind` in
+ * `{ kind: 'word'; text: string } | { kind: 'mark'; mark: MarkId }`,
+ * with each member's text, or null for another union. */
+function unionTagOf(members) {
+  const areObjects = members.every((member) => ts.isTypeLiteralNode(member));
+  if (!areObjects) {
+    return null;
+  }
+  const [first] = members;
+  for (const property of first.members) {
+    const hasName = ts.isPropertySignature(property) && ts.isIdentifier(property.name);
+    if (!hasName) {
+      continue;
+    }
+    const key = property.name.text;
+    const values = members.map((member) => tagTextOf(member, key));
+    const isTag = values.every((text) => text !== null);
+    if (!isTag) {
+      continue;
+    }
+    const distinct = new Set(values);
+    const isDistinct = distinct.size === values.length;
+    if (isDistinct) {
+      return { key, values };
+    }
+  }
+  return null;
+}
+
+/** The text a member of a union gives a property, `'word'` for
+ * `kind: 'word'`, or null when it types it otherwise. */
+function tagTextOf(member, key) {
+  for (const property of member.members) {
+    const isNamed = ts.isPropertySignature(property) && ts.isIdentifier(property.name) && property.name.text === key;
+    if (!isNamed) {
+      continue;
+    }
+    const type = property.type;
+    const isLiteral = type !== undefined && ts.isLiteralTypeNode(type) && ts.isStringLiteral(type.literal);
+    if (!isLiteral) {
+      return null;
+    }
+    return type.literal.text;
+  }
+  return null;
+}
+
+/** The types a union of object types reads alike in each member, through
+ * a method of its enum: texts, numbers, flags and enums, all copied. */
+function isSharedFieldType(type) {
+  const isPlain = ['str', 'i32', 'f64', 'usize', 'bool'].includes(type);
+  const isEnum = type.startsWith('enum:');
+  return isPlain || isEnum;
+}
+
 /** One arm's value in a struct record's function: a text as it is, a
  * struct's value borrowed. */
 function recordValueOf(record, code) {
@@ -1109,6 +1165,8 @@ class Unit {
     // The enums of unions of texts, by name: the module's own, built when
     // first used, and those of the item's other files.
     this.enums = new Map();
+    // The unions of object types, by the name of their enum (unionOfType).
+    this.unions = new Map();
     this.missing = [];
     this.needsIconTypes = false;
     this.functions = new Map();
@@ -1162,7 +1220,8 @@ class Unit {
   exportRow() {
     const structs = [...this.structs.entries()];
     const enums = [...this.enums.entries()];
-    return { exports: this.exports, structs, enums };
+    const unions = [...this.unions.entries()];
+    return { exports: this.exports, structs, enums, unions };
   }
 
   // ----- module level -----
@@ -1364,6 +1423,10 @@ class Unit {
       this.structs.set(name, fields);
       this.structModules.set(name, row.path);
     }
+    const unions = row.unions ?? [];
+    for (const [name, union] of unions) {
+      this.unions.set(name, union);
+    }
     this.adoptEnums(row);
   }
 
@@ -1478,6 +1541,11 @@ class Unit {
       if (areNumbers) {
         this.scope.set(name, { kind: 'type', type: 'i32', alias: name });
         this.items.push({ order: statement.pos, code: `type ${name} = i32;` });
+        return;
+      }
+      const tag = unionTagOf(members);
+      if (tag !== null) {
+        this.scope.set(name, { kind: 'object-union', statement, members, tag, rust: name, struct: null });
         return;
       }
     }
@@ -1615,6 +1683,182 @@ class Unit {
     }
   }
 
+  /** The enum of a union of object types, written once a constant or a
+   * field declares it: each member is a struct named after its tag and the
+   * union (`WordToken` for `kind: 'word'` in `Token`), held by a variant
+   * (`Token::Word`). The fields every member has alike are the enum's
+   * methods, so that `token.id` is `token.id()`; `as_word()` gives the
+   * member when the value is one. */
+  unionOfType(binding) {
+    if (binding.struct !== null) {
+      return binding.struct;
+    }
+    const { statement, members, tag, rust: name } = binding;
+    const isExported = this.isExported(statement);
+    const variants = new Map();
+    const memberFields = [];
+    for (let index = 0; index < members.length; index++) {
+      const member = members[index];
+      const text = tag.values[index];
+      const variant = pascal(text.replaceAll('-', '_'));
+      const isIdentifier = /^[A-Z][A-Za-z0-9]*$/.test(variant);
+      if (!isIdentifier) {
+        skip(`${name} has the tag '${text}', which names no variant`);
+      }
+      const structName = `${variant}${name}`;
+      const fieldTypes = new Map();
+      for (const property of member.members) {
+        if (!ts.isPropertySignature(property)) {
+          skip(`type ${name} with ${kindName(property)}`);
+        }
+        const key = property.name.text;
+        if (key === undefined) {
+          skip(`type ${name} with a computed key`);
+        }
+        if (key === tag.key) {
+          continue;
+        }
+        const owner = `${structName}.${key}`;
+        let type = this.declaredFieldType(property.type, owner);
+        const isOptional = property.questionToken !== undefined;
+        if (isOptional) {
+          type = `option:${type}`;
+        }
+        fieldTypes.set(key, { rust: localName(key), type });
+      }
+      this.defineStruct(structName, fieldTypes, isExported, statement.pos);
+      variants.set(text, { variant, struct: structName, binding: snake(variant) });
+      memberFields.push(fieldTypes);
+    }
+    const shared = new Map();
+    const [firstFields] = memberFields;
+    for (const [key, field] of firstFields) {
+      const isAlike = memberFields.every((fields) => fields.get(key)?.type === field.type);
+      const isShared = isAlike && isSharedFieldType(field.type);
+      if (!isShared) {
+        continue;
+      }
+      shared.set(key, { rust: `${field.rust}()`, type: field.type, method: field.rust });
+    }
+    const union = { name, tagKey: tag.key, variants, shared, isExported, used: new Set() };
+    this.unions.set(name, union);
+    this.structs.set(name, shared);
+    const item = { order: statement.pos };
+    Object.defineProperty(item, 'code', { enumerable: true, get: () => this.unionCode(union) });
+    this.items.push(item);
+    binding.struct = name;
+    if (isExported) {
+      this.exports[name] = { kind: 'struct-type', rust: name, struct: name };
+    }
+    return name;
+  }
+
+  /** The Rust of a union of object types: its enum, with the methods of
+   * the fields its members share and, for each member the module tests
+   * for (all when other files may), its `as_` method. */
+  unionCode(union) {
+    const { name, variants, shared, isExported } = union;
+    const visibility = visibilityOf(isExported);
+    const variantLines = [];
+    for (const { variant, struct } of variants.values()) {
+      variantLines.push(`    ${variant}(${struct}),`);
+    }
+    const enumCode = `${visibility}enum ${name} {\n${variantLines.join('\n')}\n}`;
+    const methods = [];
+    for (const field of shared.values()) {
+      const arms = [];
+      for (const { variant, binding } of variants.values()) {
+        arms.push(`            ${name}::${variant}(${binding}) => ${binding}.${field.method},`);
+      }
+      const lines = [
+        `    ${visibility}fn ${field.method}(&self) -> ${rustType(field.type)} {`,
+        '        match self {',
+        ...arms,
+        '        }',
+        '    }',
+      ];
+      methods.push(lines.join('\n'));
+    }
+    for (const { variant, struct, binding } of variants.values()) {
+      const isTested = union.used.has(variant);
+      const isWritten = isTested || isExported;
+      if (!isWritten) {
+        continue;
+      }
+      const lines = [
+        `    ${visibility}fn as_${binding}(&self) -> Option<&${struct}> {`,
+        '        match self {',
+        `            ${name}::${variant}(${binding}) => Some(${binding}),`,
+        '            _ => None,',
+        '        }',
+        '    }',
+      ];
+      methods.push(lines.join('\n'));
+    }
+    if (methods.length === 0) {
+      return enumCode;
+    }
+    return `${enumCode}\n\nimpl ${name} {\n${methods.join('\n\n')}\n}`;
+  }
+
+  /** One value of a union of object types, `Token::Word(WordToken { … })`
+   * for `{ kind: 'word', … }`. */
+  unionValue(union, node, owner) {
+    if (!ts.isObjectLiteralExpression(node)) {
+      skip(`${owner} is no object`);
+    }
+    let tagNode;
+    for (const [key, valueNode] of this.objectEntries(node, owner)) {
+      if (key === union.tagKey) {
+        tagNode = unwrap(valueNode);
+      }
+    }
+    const isText = tagNode !== undefined && ts.isStringLiteral(tagNode);
+    if (!isText) {
+      skip(`${owner} gives no text ${union.tagKey}`);
+    }
+    const member = union.variants.get(tagNode.text);
+    if (member === undefined) {
+      skip(`${owner} holds the ${union.tagKey} '${tagNode.text}', which ${union.name} lacks`);
+    }
+    const code = this.structValue(member.struct, node, owner, union.tagKey);
+    return `${union.name}::${member.variant}(${code})`;
+  }
+
+  /** `token.kind === 'mark'` on a union of object types: the row, its
+   * member and the `as_` call that gives it, or null for another test. */
+  unionTest(node, context) {
+    const isEquality = ts.isBinaryExpression(node) && node.operatorToken.kind === K.EqualsEqualsEqualsToken;
+    if (!isEquality) {
+      return null;
+    }
+    const tested = unwrap(node.left);
+    const text = unwrap(node.right);
+    const isTagRead = ts.isPropertyAccessExpression(tested) && ts.isIdentifier(tested.expression);
+    const isText = ts.isStringLiteral(text);
+    const isTagTest = isTagRead && isText;
+    if (!isTagTest) {
+      return null;
+    }
+    const object = this.expression(tested.expression, context);
+    const isStruct = object.type.startsWith('struct:');
+    if (!isStruct) {
+      return null;
+    }
+    const union = this.unions.get(object.type.slice('struct:'.length));
+    const isUnionTag = union !== undefined && union.tagKey === tested.name.text;
+    if (!isUnionTag) {
+      return null;
+    }
+    const member = union.variants.get(text.text);
+    if (member === undefined) {
+      skip(`${union.name} has no member of ${union.tagKey} '${text.text}'`);
+    }
+    union.used.add(member.variant);
+    const call = value(`${this.parenthesised(object, 9)}.as_${member.binding}()`, `option:struct:${member.struct}`, 9, object.reads);
+    return { name: tested.expression.text, call, struct: member.struct };
+  }
+
   /** The type of a field a type alias declares. */
   declaredFieldType(node, owner) {
     if (node === undefined) {
@@ -1656,6 +1900,11 @@ class Unit {
     if (isObjectType) {
       const structName = this.structOfType(binding);
       return `struct:${structName}`;
+    }
+    const isObjectUnion = binding !== undefined && binding.kind === 'object-union';
+    if (isObjectUnion) {
+      const unionName = this.unionOfType(binding);
+      return `struct:${unionName}`;
     }
     const enumType = this.enumTypeOf(typeName);
     if (enumType !== null) {
@@ -2652,6 +2901,10 @@ class Unit {
       if (isObjectType) {
         return this.structOfType(binding);
       }
+      const isObjectUnion = binding !== undefined && binding.kind === 'object-union';
+      if (isObjectUnion) {
+        return this.unionOfType(binding);
+      }
     }
     skip(`${owner} has the type ${typeNode.getText(this.source)}`);
   }
@@ -2799,10 +3052,17 @@ class Unit {
 
   /** An object literal as a value of the known struct `structName`: its
    * fields in the struct's order, `None` for an optional one left out. */
-  structValue(structName, node, owner) {
+  structValue(structName, node, owner, tagKey = null) {
+    const union = this.unions.get(structName);
+    if (union !== undefined) {
+      return this.unionValue(union, node, owner);
+    }
     const fieldTypes = this.structs.get(structName);
     const given = new Map();
     for (const [key, valueNode] of this.objectEntries(node, owner)) {
+      if (key === tagKey) {
+        continue;
+      }
       if (!fieldTypes.has(key)) {
         skip(`${owner} has ${key}, which ${structName} lacks`);
       }
@@ -5004,7 +5264,13 @@ class Unit {
       return changed;
     }
     if (ts.isIdentifier(target)) {
-      const binding = context.scope.get(target.text);
+      // A union's value read as the member a test found, `token.mark`.
+      const narrowed = this.narrowedBinding(target, context);
+      const isMember = narrowed !== undefined && narrowed.kind === 'item';
+      let binding = context.scope.get(target.text);
+      if (isMember) {
+        binding = narrowed;
+      }
       const isItem = binding !== undefined && binding.kind === 'item';
       if (isItem) {
         return this.itemField(binding, name);
@@ -7077,6 +7343,10 @@ class Unit {
   /** `{feature.shortcut && <Kbd>{feature.shortcut}</Kbd>}`: the JSX drawn
    * when an optional value is there, reading it by a local name. */
   optionalNode(left, right, context) {
+    const unionTest = this.unionTest(unwrap(left), context);
+    if (unionTest !== null) {
+      return this.memberNode(unionTest, right, context);
+    }
     const test = this.expression(left, context);
     const isBool = test.type === 'bool';
     if (isBool) {
@@ -7109,6 +7379,32 @@ class Unit {
     const innerContext = { ...context, narrowed };
     const nodes = this.jsxNode(right, innerContext);
     return { type: 'option', test, local, nodes };
+  }
+
+  /** `{token.kind === 'mark' && <MarkTile mark={token.mark} />}`: the JSX
+   * drawn when a union's value is one member, reading that member by the
+   * value's own name, as an optional value is read. */
+  memberNode(unionTest, right, context) {
+    const { name, call, struct } = unionTest;
+    const followsState = call.reads.length > 0;
+    if (followsState) {
+      skip('a test of a union member that follows state');
+    }
+    const local = localName(name);
+    const binding = { kind: 'item', rust: local, struct };
+    const narrowed = new Map(context.narrowed ?? []);
+    narrowed.set(name, binding);
+    const innerContext = { ...context, narrowed };
+    const nodes = this.jsxNode(right, innerContext);
+    const [drawn] = nodes;
+    let hoist = 'view';
+    if (drawn.rust !== undefined) {
+      hoist = snake(drawn.rust);
+    }
+    if (drawn.tag !== undefined) {
+      hoist = drawn.tag;
+    }
+    return { type: 'option', test: call, local, nodes, hoist };
   }
 
   /** `{step < STEPS.length && <StepperSeparator />}`: the JSX drawn when a
@@ -9169,7 +9465,8 @@ class Unit {
     const frameLines = frame.lines.map((line) => this.indent(line, 1));
     const body = [...frameLines, ...viewLines];
     const code = `${node.test.code}.map(|${node.local}| {\n${body.join('\n')}\n})`;
-    const name = outerFrame.hoist(node.local, code);
+    const hoist = node.hoist ?? node.local;
+    const name = outerFrame.hoist(hoist, code);
     return `{${name}}`;
   }
 
