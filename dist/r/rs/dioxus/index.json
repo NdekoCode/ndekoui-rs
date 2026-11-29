@@ -2304,6 +2304,38 @@
       ]
     },
     {
+      "name": "chat-reasoning",
+      "type": "registry:ui",
+      "title": "Chat Reasoning",
+      "description": "The reasoning behind a reply, open while it streams and folded once the answer starts.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/chat-markdown.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/chat-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chat_reasoning.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_reasoning.rs",
+          "sha256": "16ca635ca7fc05e239d5c954656f0b0ec3649afa21765a7457de6f55fe339e6c"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
       "name": "chat-tool",
       "type": "registry:ui",
       "title": "Chat Tool",
@@ -2328,6 +2360,68 @@
           "type": "registry:ui",
           "target": "src/components/ui/chat_tool.rs",
           "sha256": "bd381bafb9e1ec82b33ea8fbaff9790fd8b341fcdc85f0f01388b0ba2d118b01"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
+      "name": "chat-steps",
+      "type": "registry:ui",
+      "title": "Chat Steps",
+      "description": "Steps the assistant took, on a thin line, behind a trigger that opens and closes them.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/collapsible.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chat_steps.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_steps.rs",
+          "sha256": "7054961b296322976af789a7674dffd4ac0cc789783e0fe006bc0e17b5c68f48"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
+      "name": "chat-source",
+      "type": "registry:ui",
+      "title": "Chat Source",
+      "description": "A cited page as a small pill that previews its title and summary after a short pause.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/hover-card.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/company-mark.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chat_source.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_source.rs",
+          "sha256": "8a84773fc1a750253c1333da4a0f5710ff3d58c192dcbd64415e3f5f359dc7c5"
         }
       ],
       "categories": [
@@ -2546,6 +2640,37 @@
           "type": "registry:ui",
           "target": "src/components/ui/chat_prompt_suggestion.rs",
           "sha256": "37155c1576aa5bb41d4f46f7207dad781300a4f87f9827bfdbb7d081beff867e"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
+      "name": "chat-chain-of-thought",
+      "type": "registry:ui",
+      "title": "Chat Chain of Thought",
+      "description": "Steps of thought on one thread, each opening onto its details.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/collapsible.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/chat_chain_of_thought.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_chain_of_thought.rs",
+          "sha256": "4b4b1340ad52f74dbf7f2cb361478148b22d4b7aaa91401d9a2f26f7a2750036"
         }
       ],
       "categories": [

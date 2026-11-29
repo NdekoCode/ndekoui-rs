@@ -2304,6 +2304,38 @@
       ]
     },
     {
+      "name": "chat-reasoning",
+      "type": "registry:ui",
+      "title": "Chat Reasoning",
+      "description": "The reasoning behind a reply, open while it streams and folded once the answer starts.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/chat-markdown.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/chat-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chat_reasoning.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_reasoning.rs",
+          "sha256": "7ce483fc0d58a4b0fa552488de1860f3cafe2204eaea1426b373752ee6193e07"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
       "name": "chat-tool",
       "type": "registry:ui",
       "title": "Chat Tool",
@@ -2328,6 +2360,68 @@
           "type": "registry:ui",
           "target": "src/components/ui/chat_tool.rs",
           "sha256": "573d9159c6cfff956396db9212b4eef82a8130b2ac46986cd0b5bdef66518d26"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
+      "name": "chat-steps",
+      "type": "registry:ui",
+      "title": "Chat Steps",
+      "description": "Steps the assistant took, on a thin line, behind a trigger that opens and closes them.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/collapsible.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chat_steps.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_steps.rs",
+          "sha256": "5dc8f14525f79b7ad00e4c77763ef83713d948d0adcb5806c604953baf6949b1"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
+      "name": "chat-source",
+      "type": "registry:ui",
+      "title": "Chat Source",
+      "description": "A cited page as a small pill that previews its title and summary after a short pause.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/hover-card.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/company-mark.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chat_source.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_source.rs",
+          "sha256": "a28e2cbc8fb089b72c1751a56a806cb1f2a0923c77702d787a229a7db8fb1608"
         }
       ],
       "categories": [
@@ -2546,6 +2640,37 @@
           "type": "registry:ui",
           "target": "src/components/ui/chat_prompt_suggestion.rs",
           "sha256": "0a5f735e6948195d69e1a6a1648ae4de9cc8cb1a7a2522dec97557e4b14c7fd4"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "chat"
+      ]
+    },
+    {
+      "name": "chat-chain-of-thought",
+      "type": "registry:ui",
+      "title": "Chat Chain of Thought",
+      "description": "Steps of thought on one thread, each opening onto its details.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/collapsible.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/chat_chain_of_thought.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/chat_chain_of_thought.rs",
+          "sha256": "2289a910ec9dfa17b0b6c8757d4753fda8f77009394846bca2aa483c6da4659b"
         }
       ],
       "categories": [
