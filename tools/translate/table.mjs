@@ -1602,6 +1602,52 @@ export const MODULES = {
       },
     },
   },
+  // Base UI's switch drawn by an item with its own track and thumb.
+  '@base-ui/react/switch': {
+    item: 'switch',
+    crate: true,
+    exports: {
+      Switch: {
+        kind: 'namespace',
+        parts: {
+          Root: {
+            kind: 'component',
+            rust: 'SwitchRootPrimitive',
+            crateUse: 'switch::Switch as SwitchRootPrimitive',
+            context: true,
+            props: {
+              className: CLASS,
+              id: { kind: 'string', rust: 'id' },
+              checked: { kind: 'bool', rust: 'checked' },
+              defaultChecked: { kind: 'bool', rust: 'default_checked' },
+              disabled: { kind: 'bool', rust: 'disabled' },
+              readOnly: { kind: 'bool', rust: 'read_only' },
+              required: { kind: 'bool', rust: 'required' },
+              name: { kind: 'string', rust: 'name' },
+              value: { kind: 'string', rust: 'value' },
+              onCheckedChange: {
+                kind: 'event',
+                leptos: 'on_checked_change',
+                dioxus: 'on_checked_change',
+                event: 'value',
+                value: 'bool',
+              },
+            },
+            attributes: GLOBAL_ATTRIBUTES,
+            children: true,
+          },
+          Thumb: {
+            kind: 'component',
+            rust: 'SwitchThumbPrimitive',
+            crateUse: 'switch::SwitchThumb as SwitchThumbPrimitive',
+            props: { className: CLASS },
+            attributes: GLOBAL_ATTRIBUTES,
+            children: false,
+          },
+        },
+      },
+    },
+  },
   '@/registry/ndeko/ui/progress': {
     item: 'progress',
     path: 'ui::progress',
