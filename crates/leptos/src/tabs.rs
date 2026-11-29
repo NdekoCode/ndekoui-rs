@@ -25,6 +25,7 @@
 //! panels match by `value`. A tab's index is its place among the tabs the
 //! list has created, which is the page's order for tabs drawn in order.
 
+use leptos::context::Provider;
 use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
@@ -196,7 +197,6 @@ pub fn Tabs(
         panels,
         is_mounted,
     };
-    provide_context(context);
     // Effects run after mount, and never on the server.
     Effect::new(move |_| is_mounted.set(true));
     Effect::new(move |_| {
@@ -224,7 +224,7 @@ pub fn Tabs(
             data-activation-direction=move || context.direction_name()
             class=move || class.get()
         >
-            {children()}
+            <Provider value=context>{children()}</Provider>
         </div>
     }
 }
@@ -256,7 +256,6 @@ pub fn TabsList(
         activate_on_focus,
         resized,
     };
-    provide_context(list);
     let has_first_highlight = StoredValue::new(false);
     let highlighted_id = StoredValue::new(None::<String>);
     // Effects run after mount, and never on the server.
@@ -340,7 +339,7 @@ pub fn TabsList(
             class=move || class.get()
             on:keydown=key_down
         >
-            {children()}
+            <Provider value=list>{children()}</Provider>
         </div>
     }
 }
@@ -1088,4 +1087,59 @@ fn cumulative_offset(element: &HtmlElement) -> (f64, f64) {
         current = parent;
     }
     (left, top)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::owner_probe::{OwnerProbe, start_owner};
+
+    /// The tab chosen in the tabs `probe` sees.
+    fn chosen_seen(probe: OwnerProbe) -> Option<Option<String>> {
+        let seen = probe.read::<TabsContext>();
+        seen.map(|tabs| tabs.chosen.get_untracked())
+    }
+
+    /// The highlight of the list `probe` sees.
+    fn highlight_seen(probe: OwnerProbe) -> Option<RwSignal<usize>> {
+        let seen = probe.read::<ListContext>();
+        seen.map(|list| list.highlighted)
+    }
+
+    #[test]
+    fn sibling_roots_keep_their_own_context() {
+        let _owner = start_owner();
+        let first = OwnerProbe::new();
+        let second = OwnerProbe::new();
+        let after = OwnerProbe::new();
+        let _view = view! {
+            <Tabs default_value="a">{first.keep()}</Tabs>
+            <Tabs default_value="b">{second.keep()}</Tabs>
+            {after.keep()}
+        };
+        assert_eq!(chosen_seen(first), Some(Some("a".to_string())));
+        assert_eq!(chosen_seen(second), Some(Some("b".to_string())));
+        assert_eq!(chosen_seen(after), None);
+    }
+
+    #[test]
+    fn sibling_lists_keep_their_own_context() {
+        let _owner = start_owner();
+        let first = OwnerProbe::new();
+        let second = OwnerProbe::new();
+        let after = OwnerProbe::new();
+        let _view = view! {
+            <Tabs>
+                <TabsList>{first.keep()}</TabsList>
+                <TabsList>{second.keep()}</TabsList>
+                {after.keep()}
+            </Tabs>
+        };
+        let first_seen = highlight_seen(first);
+        let second_seen = highlight_seen(second);
+        assert!(first_seen.is_some());
+        assert!(second_seen.is_some());
+        assert_ne!(first_seen, second_seen);
+        assert_eq!(highlight_seen(after), None);
+    }
 }
