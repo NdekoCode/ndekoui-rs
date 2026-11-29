@@ -1,0 +1,21 @@
+{
+  "about": "The hard data that gen.mjs puts in each demo. A text case replaces every visible text of the demo: JSX text, the string props named in `textProps`, the module strings whose name matches `textConstants`, and the string fields named in `textFields` of a module list. The number case replaces the digit-only texts and the module numbers whose name matches `numberConstants`. The list cases empty a module list of objects, or repeat its rows up to `rows`. A case with `dir` wraps the demo in that direction.",
+  "textProps": ["label", "name", "alt", "placeholder", "title", "seed", "description"],
+  "textConstants": "^(LABEL|TITLE|NAME|TEXT|MESSAGE|CAPTION|DESCRIPTION)S?$",
+  "textFields": ["label", "name", "title", "description", "text", "email", "role", "caption"],
+  "numberConstants": "(SCORE|LIKES|STARS|WATCHERS|COUNT|TOTAL|VOTES|VIEWS|FOLLOWERS|UNREAD|AMOUNT|PRICE)S?$",
+  "textCases": [
+    { "key": "long", "title": "A very long label", "text": "Archive every project of the international sorting centre in Rotterdam before the end of Friday afternoon" },
+    { "key": "unbroken", "title": "One unbroken word: an email", "text": "arick.bulakali.ndeko.operations-team@international-sorting-centre.example.com" },
+    { "key": "letter", "title": "One letter", "text": "A" },
+    { "key": "empty", "title": "Empty text", "text": "" },
+    { "key": "arabic", "title": "Arabic, right to left", "text": "أرشفة جميع المشاريع قبل نهاية الأسبوع", "dir": "rtl" },
+    { "key": "chinese", "title": "Chinese", "text": "在周五下午之前归档所有项目" },
+    { "key": "emoji", "title": "Emoji", "text": "Ship it 🚀🎉" }
+  ],
+  "numberCase": { "key": "number", "title": "A huge number", "text": "987654321", "value": 987654321 },
+  "listCases": [
+    { "key": "list-empty", "title": "An empty list", "rows": 0 },
+    { "key": "list-500", "title": "A list of 500 rows", "rows": 500 }
+  ]
+}

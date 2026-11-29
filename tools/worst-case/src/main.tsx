@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { MotionProvider } from '@/components/website/motion-provider';
 import { AnimatedSizeCases } from './animated-size-cases';
 import { DragCases } from './drag-cases';
+import { GENERATED_PAGES } from './generated/pages';
 import { MotionNumberCases } from './motion-number-cases';
 import { WordRollCases } from './word-roll-cases';
 
@@ -15,6 +16,7 @@ const PAGES: Record<string, ComponentType> = {
   '/view/worst-case/motion-word-roll': WordRollCases,
   '/view/worst-case/motion-number': MotionNumberCases,
   '/view/worst-case/drag': DragCases,
+  ...GENERATED_PAGES,
 };
 
 function App() {

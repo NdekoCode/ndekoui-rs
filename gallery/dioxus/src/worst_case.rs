@@ -2,10 +2,15 @@
 //! `/view/worst-case/<item>`: labels too long for their box, nothing to
 //! show, many entries, and drag under hard gestures. They are built only
 //! with the `worst-case` feature, to be compared with the same pages drawn
-//! by ndekoui's components and motion.
+//! by ndekoui's components and motion. The demos' pages, made by
+//! `tools/worst-case/gen.mjs`, sit beside them.
 
 mod animated_size_cases;
 mod drag_cases;
+/// The pages `tools/worst-case/gen.mjs` makes from ndekoui demos: run it
+/// before a build with the `worst-case` feature.
+#[rustfmt::skip]
+mod generated;
 mod motion_number_cases;
 mod word_roll_cases;
 
@@ -35,7 +40,7 @@ pub fn worst_case_page_at(path: &str) -> Option<Element> {
         "drag" => rsx! {
             DragCases {}
         },
-        _ => return None,
+        _ => return generated::page_at(name),
     };
     Some(page)
 }
