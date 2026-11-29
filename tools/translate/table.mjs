@@ -313,6 +313,13 @@ const BRAND_FIELDS = new Map([
   ['hex', { rust: 'hex', type: 'str' }],
 ]);
 
+/** The fields of `ItemLabel`, the value and the label of an item a
+ * combobox's list draws. */
+const ITEM_LABEL_FIELDS = new Map([
+  ['value', { rust: 'value', type: 'String' }],
+  ['label', { rust: 'label', type: 'String' }],
+]);
+
 /** A part of `ui::table`: one element, with a class merged by `cn`, the
  * global attributes and those of its element in `elementProps`. */
 function tablePart(rust, elementProps) {
@@ -2214,6 +2221,80 @@ export const MODULES = {
         props: { className: CLASS },
         attributes: { leptos: 'none' },
         children: false,
+      },
+    },
+  },
+  // A field that filters a list of labelled values. The list draws its
+  // items with the function the item gives it as its only child, which
+  // takes each item as an `ItemLabel`. `value`, `onValueChange`, the chips
+  // and `ComboboxValue` have no row yet.
+  '@/registry/ndeko/ui/combobox': {
+    item: 'combobox',
+    path: 'ui::combobox',
+    structs: [['ItemLabel', ITEM_LABEL_FIELDS]],
+    exports: {
+      Combobox: {
+        kind: 'component',
+        rust: 'Combobox',
+        context: true,
+        props: {
+          items: { kind: 'item-labels', rust: 'items' },
+          multiple: { kind: 'bool', rust: 'multiple' },
+          disabled: { kind: 'bool', rust: 'disabled' },
+          name: { kind: 'string', rust: 'name' },
+        },
+        attributes: { leptos: 'none' },
+        children: true,
+      },
+      ComboboxSelectTrigger: {
+        kind: 'component',
+        rust: 'ComboboxSelectTrigger',
+        props: {
+          className: CLASS,
+          size: { kind: 'enum', rust: 'size', enum: 'ControlSize', enumPath: 'lib::recipes', values: CONTROL_SIZES },
+          placeholder: { kind: 'string', rust: 'placeholder' },
+          disabled: { kind: 'bool', rust: 'disabled' },
+        },
+        attributes: GLOBAL_ATTRIBUTES,
+        children: true,
+      },
+      ComboboxContent: {
+        kind: 'component',
+        rust: 'ComboboxContent',
+        props: {
+          className: CLASS,
+          sideOffset: { kind: 'number', rust: 'side_offset', number: 'f64' },
+          alignOffset: { kind: 'number', rust: 'align_offset', number: 'f64' },
+        },
+        attributes: GLOBAL_ATTRIBUTES,
+        childrenFn: true,
+      },
+      ComboboxInput: {
+        kind: 'component',
+        rust: 'ComboboxInput',
+        props: { className: CLASS, disabled: { kind: 'bool', rust: 'disabled' } },
+        attributes: { ...GLOBAL_ATTRIBUTES, dioxusQuoted: ['placeholder'] },
+        children: false,
+      },
+      ComboboxEmpty: { ...plainPart('ComboboxEmpty'), childrenFn: true },
+      ComboboxList: {
+        kind: 'component',
+        rust: 'ComboboxList',
+        eachChild: { rust: 'each', struct: 'ItemLabel' },
+        props: { className: CLASS },
+        attributes: GLOBAL_ATTRIBUTES,
+        children: true,
+      },
+      ComboboxItem: {
+        kind: 'component',
+        rust: 'ComboboxItem',
+        props: {
+          value: { kind: 'item-value', rust: 'value', field: 'value', required: true },
+          className: CLASS,
+          disabled: { kind: 'bool', rust: 'disabled' },
+        },
+        attributes: GLOBAL_ATTRIBUTES,
+        childrenFn: true,
       },
     },
   },
