@@ -35,6 +35,7 @@ mod chat_tool_demo;
 mod checkbox_demo;
 mod checkbox_tree_demo;
 mod collapsible_demo;
+mod combobox_demo;
 mod command_demo;
 mod company_mark_demo;
 mod copy_button_demo;
@@ -201,7 +202,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "combobox",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: combobox_demo::render,
             },
             KitUnit {
                 name: "checkbox",

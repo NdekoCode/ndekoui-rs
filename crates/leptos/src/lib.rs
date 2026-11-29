@@ -15,6 +15,7 @@ pub mod checkbox;
 mod click;
 pub mod clipboard;
 pub mod collapsible;
+pub mod combobox;
 pub mod command;
 pub mod composite;
 pub mod date;

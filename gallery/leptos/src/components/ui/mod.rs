@@ -73,6 +73,8 @@ pub mod checkbox_tree;
 pub mod chip;
 #[path = "../../../../../registry/leptos/ui/collapsible.rs"]
 pub mod collapsible;
+#[path = "../../../../../registry/leptos/ui/combobox.rs"]
+pub mod combobox;
 #[path = "../../../../../registry/leptos/ui/command.rs"]
 pub mod command;
 #[path = "../../../../../registry/leptos/ui/company_mark.rs"]
