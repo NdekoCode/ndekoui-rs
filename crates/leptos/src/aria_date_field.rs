@@ -32,6 +32,7 @@
 //! `useDatePickerGroup`, `useSpinButton`), Apache License 2.0, Copyright
 //! 2020 Adobe. THIRD_PARTY_NOTICES.md holds the notice.
 
+use leptos::context::Provider;
 use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
@@ -319,11 +320,10 @@ pub fn DateField(
         })
     });
     let context = use_field(FieldKind::Date, value, date_value(default_value), on_change);
-    provide_context(context);
     let class = class.unwrap_or_else(|| DATE_FIELD_CLASS.to_string());
     view! {
         <div class=class data-rac="">
-            {children()}
+            <Provider value=context>{children()}</Provider>
         </div>
         <HiddenDateInput context=context />
     }
@@ -360,11 +360,10 @@ pub fn TimeField(
         })
     });
     let context = use_field(FieldKind::Time, value, time_value(default_value), on_change);
-    provide_context(context);
     let class = class.unwrap_or_else(|| TIME_FIELD_CLASS.to_string());
     view! {
         <div class=class data-rac="">
-            {children()}
+            <Provider value=context>{children()}</Provider>
         </div>
     }
 }
@@ -910,5 +909,38 @@ fn refocus_after_removal(context: &FieldContext, element: Option<Element>) {
     let moved_back = focus_beside(context, &element, -1);
     if !moved_back {
         focus_beside(context, &element, 1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::owner_probe::{OwnerProbe, start_owner};
+
+    /// The state of the field `probe` sees.
+    fn state_seen(probe: OwnerProbe) -> Option<RwSignal<DateFieldState>> {
+        let seen = probe.read::<FieldContext>();
+        seen.map(|field| field.state)
+    }
+
+    #[test]
+    fn sibling_roots_keep_their_own_context() {
+        let _owner = start_owner();
+        let first = OwnerProbe::new();
+        let second = OwnerProbe::new();
+        let after = OwnerProbe::new();
+        let _view = view! {
+
+                <DateField>{first.keep()}</DateField>
+                <TimeField>{second.keep()}</TimeField>
+                {after.keep()}
+
+        };
+        let first_seen = state_seen(first);
+        let second_seen = state_seen(second);
+        assert!(first_seen.is_some());
+        assert!(second_seen.is_some());
+        assert_ne!(first_seen, second_seen);
+        assert_eq!(state_seen(after), None);
     }
 }
