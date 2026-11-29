@@ -215,6 +215,7 @@ use crate::components::radio::radio_01::Radio01;
 use crate::components::radio::radio_02::Radio02;
 use crate::components::radio::radio_03::Radio03;
 use crate::components::radio::radio_04::Radio04;
+use crate::components::radio::radio_07::Radio07;
 use crate::components::radio::radio_08::Radio08;
 use crate::components::radio::radio_11::Radio11;
 use crate::components::radio::radio_12::Radio12;
@@ -2013,6 +2014,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Radio group with descriptions",
         width: PreviewWidth::Compact,
         demo: radio_04,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-07",
+        title: "Colour swatches",
+        width: PreviewWidth::Compact,
+        demo: radio_07,
     },
     ComponentPage {
         category: "radio",
@@ -4293,6 +4302,12 @@ fn radio_03() -> Element {
 fn radio_04() -> Element {
     rsx! {
         Radio04 {}
+    }
+}
+
+fn radio_07() -> Element {
+    rsx! {
+        Radio07 {}
     }
 }
 
