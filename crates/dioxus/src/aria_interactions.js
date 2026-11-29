@@ -150,6 +150,15 @@ const onSelectionChange = () => {
 
 // The modality: useFocusVisible's page listeners.
 const onModalityKey = (event) => {
+  const active = document.activeElement;
+  const isInput = active instanceof HTMLInputElement;
+  const isTextArea = active instanceof HTMLTextAreaElement;
+  const isEditable = active instanceof HTMLElement && active.isContentEditable;
+  const editsText = isTextArea || isEditable;
+  let inputType = null;
+  if (isInput) {
+    inputType = active.type;
+  }
   send({
     kind: "key",
     key: event.key,
@@ -157,6 +166,8 @@ const onModalityKey = (event) => {
     alt: event.altKey,
     ctrl: event.ctrlKey,
     isMac,
+    inputType,
+    editsText,
   });
 };
 
