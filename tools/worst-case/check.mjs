@@ -37,6 +37,9 @@ const PAGE_PREFIX = '/view/worst-case/';
 const SETTLE_MS = 600;
 const BOX_TOLERANCE = 1;
 const PIXEL_TOLERANCE = 0;
+// A sheet shows at most this much of a page across, so its text stays
+// readable; the probe measures any overflow past it.
+const SHEET_WIDTH_LIMIT = 760;
 const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
@@ -560,7 +563,9 @@ async function checkItem(browser, diffPage, options, engineName, item) {
       const lefts = measures.react.sections.map((section) => section.left);
       const rights = measures.react.sections.map((section) => section.right);
       const left = Math.max(0, Math.min(measures.react.column.left - 16, ...lefts) - 8);
-      const right = Math.min(measures.react.scrollWidth, Math.max(measures.react.column.right + 16, ...rights) + 8);
+      const contentRight = Math.max(measures.react.column.right + 16, ...rights) + 8;
+      const readableRight = left + SHEET_WIDTH_LIMIT;
+      const right = Math.min(measures.react.scrollWidth, contentRight, readableRight);
       const sheet = await sheetOf(diffPage, [captures.react, captures.leptos, captures.dioxus], { left, right });
       const sheetPath = path.join(options.out, item, `${engineName}-${width}-${scheme}.png`);
       await fs.mkdir(path.dirname(sheetPath), { recursive: true });
