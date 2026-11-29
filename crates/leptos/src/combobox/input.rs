@@ -576,3 +576,354 @@ fn is_interactive(element: &Element) -> bool {
     let found = element.closest(INTERACTIVE);
     found.ok().flatten().is_some()
 }
+
+/// The box around the input and its chips, as Base UI's
+/// `Combobox.InputGroup`: a press on it focuses the input and opens the
+/// list, and the popup lines up with it. Attributes given to it land on
+/// its `<div>`.
+#[component]
+pub fn ComboboxInputGroup(
+    /// The group's classes.
+    #[prop(into, optional)]
+    class: MaybeProp<String>,
+    children: ChildrenFn,
+) -> impl IntoView {
+    let combobox = use_combobox().combobox;
+    let part = PartState {
+        combobox,
+        inside_popup: false,
+    };
+    let node = NodeRef::<leptos::html::Div>::new();
+    Effect::new(move |_| {
+        let Some(group) = node.get() else {
+            return;
+        };
+        let element: Element = group.into();
+        combobox.input_group.set(Some(element));
+    });
+    on_cleanup(move || {
+        let _ = combobox.input_group.try_set(None);
+    });
+    let mouse_down = move |event: ev::MouseEvent| {
+        let chips = combobox.chips_container.get_untracked();
+        let ignores = move |target: &Element| crate::menu::holds(chips.as_ref(), target);
+        press_input_area(combobox, &event, ignores);
+    };
+    view! {
+        <AttributeInterceptor let:attrs>
+            <div
+                node_ref=node
+                role={GROUP}
+                {..attrs}
+                class=move || class.get()
+                data-popup-open=move || part.popup_open()
+                data-pressed=move || part.popup_open()
+                data-disabled=move || part.disabled()
+                data-readonly=move || part.read_only()
+                data-popup-side=move || part.popup_side()
+                data-list-empty=move || part.list_empty()
+                data-placeholder=move || part.placeholder()
+                data-touched=move || part.field().and_then(FieldState::data_touched)
+                data-dirty=move || part.field().and_then(FieldState::data_dirty)
+                data-valid=move || part.field().and_then(FieldState::data_valid)
+                data-invalid=move || part.field().and_then(FieldState::data_invalid)
+                data-filled=move || part.field().and_then(FieldState::data_filled)
+                data-focused=move || part.field().and_then(FieldState::data_focused)
+                on:mousedown=mouse_down
+            >
+                {children()}
+            </div>
+        </AttributeInterceptor>
+    }
+}
+
+/// The button that opens the list, as Base UI's `Combobox.Trigger`. With
+/// the input inside the popup it stands for the combobox, drawn like a
+/// select's trigger, and takes the root's id. Attributes given to it land
+/// on its `<button>`.
+#[component]
+pub fn ComboboxTrigger(
+    /// The trigger's classes.
+    #[prop(into, optional)]
+    class: MaybeProp<String>,
+    /// Whether the trigger ignores the user.
+    #[prop(into, optional)]
+    disabled: Signal<bool>,
+    children: ChildrenFn,
+) -> impl IntoView {
+    let combobox = use_combobox().combobox;
+    let is_disabled = Signal::derive(move || {
+        let own = disabled.get();
+        let shared = combobox.disabled.get();
+        own || shared
+    });
+    let inside_popup = combobox.input_inside_popup;
+    let id = move || {
+        let is_inside = inside_popup.get();
+        is_inside.then(|| combobox.id.get())
+    };
+    let tab_index = Signal::derive(move || {
+        let is_inside = inside_popup.get();
+        tab_index_of(is_inside)
+    });
+    let role = Signal::derive(move || {
+        let is_inside = inside_popup.get();
+        is_inside.then(|| COMBOBOX.to_string())
+    });
+    let expanded = move || {
+        let is_open = combobox.open.get();
+        is_open.to_string()
+    };
+    let has_popup = move || {
+        let is_inside = inside_popup.get();
+        popup_role_of(is_inside)
+    };
+    let controls = move || {
+        let is_open = combobox.open.get();
+        if !is_open {
+            return None;
+        }
+        let is_inside = inside_popup.get();
+        if is_inside {
+            return Some(combobox.popup_id());
+        }
+        Some(combobox.list_id())
+    };
+    let required = move || {
+        let is_inside = inside_popup.get();
+        let shows = is_inside && combobox.required;
+        shows.then_some(TRUE)
+    };
+    let read_only = move || {
+        let is_inside = inside_popup.get();
+        let shows = is_inside && combobox.read_only;
+        shows.then_some(TRUE)
+    };
+    let labelable = Labelable::around();
+    let labelled_by = move || labelable.and_then(Labelable::label_id);
+    let part = PartState {
+        combobox,
+        inside_popup: false,
+    };
+    let pointer_type = StoredValue::new(String::new());
+    let node = NodeRef::<leptos::html::Button>::new();
+    Effect::new(move |_| {
+        let Some(button) = node.get() else {
+            return;
+        };
+        let element: Element = button.into();
+        combobox.trigger.set(Some(element));
+    });
+    on_cleanup(move || {
+        let _ = combobox.trigger.try_set(None);
+    });
+    let track_pointer = move |event: ev::PointerEvent| {
+        pointer_type.set_value(event.pointer_type());
+    };
+    let on_mouse_down = Callback::new(move |event: ev::MouseEvent| {
+        let locked = is_disabled.get_untracked();
+        let is_primary = event.button() == 0;
+        if locked || !is_primary {
+            return;
+        }
+        let is_inside = inside_popup.get_untracked();
+        let is_touch = pointer_type.get_value() == TOUCH;
+        if !is_touch {
+            combobox.focus_input();
+            if !is_inside {
+                event.prevent_default();
+            }
+        }
+        let is_open = combobox.open.get_untracked();
+        let as_event: &Event = event.as_ref();
+        combobox.set_open(
+            !is_open,
+            OpenChangeReason::TriggerPress,
+            Some(as_event.clone()),
+            false,
+        );
+    });
+    let on_key_down = Callback::new(move |event: ev::KeyboardEvent| {
+        let key = event.key();
+        let is_arrow = key == "ArrowDown" || key == "ArrowUp";
+        if !is_arrow {
+            return;
+        }
+        event.prevent_default();
+        event.stop_propagation();
+        let as_event: &Event = event.as_ref();
+        combobox.set_open(
+            true,
+            OpenChangeReason::ListNavigation,
+            Some(as_event.clone()),
+            false,
+        );
+        combobox.focus_input();
+    });
+    let focus = move |_: ev::FocusEvent| {
+        let Some(field) = combobox.field else {
+            return;
+        };
+        field.set_focused(true);
+    };
+    let blur = move |event: ev::FocusEvent| {
+        let related = event.related_target();
+        let related = related.and_then(|target| target.dyn_into::<Element>().ok());
+        let positioner = combobox.positioner.get_untracked();
+        let stays = related
+            .as_ref()
+            .is_some_and(|element| crate::menu::holds(positioner.as_ref(), element));
+        if stays {
+            return;
+        }
+        combobox.blur_field();
+    };
+    let children = StoredValue::new(children);
+    view! {
+        <AttributeInterceptor let:attrs>
+            <Button
+                class=class
+                disabled=is_disabled
+                tabindex=tab_index
+                role=role
+                on_mouse_down=on_mouse_down
+                on_key_down=on_key_down
+                attr:id=id
+                attr:aria-expanded=expanded
+                attr:aria-haspopup=has_popup
+                attr:aria-controls=controls
+                attr:aria-required=required
+                attr:aria-readonly=read_only
+                attr:aria-labelledby=labelled_by
+                attr:aria-invalid=move || part.aria_invalid()
+                attr:data-popup-open=move || part.popup_open()
+                attr:data-pressed=move || part.popup_open()
+                attr:data-readonly=move || part.read_only()
+                attr:data-popup-side=move || part.popup_side()
+                attr:data-list-empty=move || part.list_empty()
+                attr:data-placeholder=move || part.placeholder()
+                attr:data-touched=move || part.field().and_then(FieldState::data_touched)
+                attr:data-dirty=move || part.field().and_then(FieldState::data_dirty)
+                attr:data-valid=move || part.field().and_then(FieldState::data_valid)
+                attr:data-invalid=move || part.field().and_then(FieldState::data_invalid)
+                attr:data-filled=move || part.field().and_then(FieldState::data_filled)
+                attr:data-focused=move || part.field().and_then(FieldState::data_focused)
+                {..attrs}
+                {..}
+                on:pointerdown=track_pointer
+                on:pointerenter=track_pointer
+                on:focus=focus
+                on:blur=blur
+                // Leptos counts the spread blocks above apart from the
+                // attributes, so the node goes last to land on the element.
+                node_ref=node
+            >
+                {children.with_value(|children| children())}
+            </Button>
+        </AttributeInterceptor>
+    }
+}
+
+fn tab_index_of(inside_popup: bool) -> Option<i32> {
+    if inside_popup {
+        return Some(0);
+    }
+    Some(-1)
+}
+
+fn popup_role_of(inside_popup: bool) -> &'static str {
+    if inside_popup {
+        return DIALOG;
+    }
+    LISTBOX
+}
+
+/// The icon beside the value, as Base UI's `Combobox.Icon`. Attributes
+/// given to it land on its `<span>`.
+#[component]
+pub fn ComboboxIcon(
+    /// The icon's classes.
+    #[prop(into, optional)]
+    class: MaybeProp<String>,
+    children: Children,
+) -> impl IntoView {
+    view! { <span aria-hidden=TRUE class=move || class.get()>{children()}</span> }
+}
+
+/// The button that empties the combobox, as Base UI's `Combobox.Clear`: in
+/// the page while a value is chosen, and while it leaves. Attributes given
+/// to it land on its `<button>`.
+#[component]
+pub fn ComboboxClear(
+    /// The button's classes.
+    #[prop(into, optional)]
+    class: MaybeProp<String>,
+    /// Whether the button stays in the page while nothing is chosen.
+    #[prop(optional)]
+    keep_mounted: bool,
+    /// Whether the button ignores the user.
+    #[prop(into, optional)]
+    disabled: Signal<bool>,
+    children: ChildrenFn,
+) -> impl IntoView {
+    let combobox = use_combobox().combobox;
+    let visible = Signal::derive(move || combobox.has_value());
+    let transition = use_transition_status(visible);
+    let is_disabled = Signal::derive(move || {
+        let own = disabled.get();
+        let shared = combobox.disabled.get();
+        own || shared
+    });
+    let shows = move || {
+        let is_mounted = transition.is_mounted();
+        keep_mounted || is_mounted
+    };
+    let data_visible = move || {
+        let is_visible = visible.get();
+        presence(is_visible)
+    };
+    let popup_open = move || {
+        let is_open = combobox.open.get();
+        presence(is_open)
+    };
+    let starting = move || transition.starting_style();
+    let ending = move || transition.ending_style();
+    let on_mouse_down = Callback::new(move |event: ev::MouseEvent| {
+        event.prevent_default();
+    });
+    let on_click = Callback::new(move |_: ev::MouseEvent| {
+        let locked = combobox.read_only;
+        if locked {
+            return;
+        }
+        combobox.clear_all();
+        combobox.focus_input();
+    });
+    let node = ClearNode {
+        element: combobox.clear,
+        transition,
+    };
+    on_cleanup(move || {
+        let _ = combobox.clear.try_set(None);
+    });
+    let children = StoredValue::new(children);
+    view! {
+        <Show when=shows>
+            <Button
+                class=class
+                disabled=is_disabled
+                tabindex=-1
+                on_mouse_down=on_mouse_down
+                on_click={on_click}
+                {..}
+                node_ref=node
+                data-visible=data_visible
+                data-popup-open=popup_open
+                data-starting-style=starting
+                data-ending-style=ending
+            >
+                {children.with_value(|children| children())}
+            </Button>
+        </Show>
+    }
+}
