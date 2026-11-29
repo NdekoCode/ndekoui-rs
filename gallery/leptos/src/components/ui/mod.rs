@@ -51,6 +51,8 @@ pub mod chat_prompt_suggestion;
 pub mod chat_response_stream;
 #[path = "../../../../../registry/leptos/ui/chat_scroll_button.rs"]
 pub mod chat_scroll_button;
+#[path = "../../../../../registry/leptos/ui/chat_source.rs"]
+pub mod chat_source;
 #[path = "../../../../../registry/leptos/ui/chat_system_message.rs"]
 pub mod chat_system_message;
 #[path = "../../../../../registry/leptos/ui/chat_thinking_bar.rs"]
