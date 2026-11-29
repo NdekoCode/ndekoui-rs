@@ -56,7 +56,10 @@ use crate::list_navigation::{ListNavigation, ListNavigationOptions, use_list_nav
 use crate::menu::{holds, page_order};
 use crate::motion::{TransitionPresence, use_transition_status};
 
+mod item;
+
 pub use crate::menu::{MenuGroup as ComboboxGroup, MenuGroupLabel as ComboboxGroupLabel};
+pub use item::{ComboboxItem, ComboboxItemIndicator};
 
 const TRUE: &str = "true";
 const LIST_SUFFIX: &str = "-list";
