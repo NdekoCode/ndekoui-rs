@@ -66,6 +66,27 @@ if (now) {
 }
 "#;
 
+/// Scrolls the element a selector finds into view, now or in the next
+/// frame unless a later reveal came: under virtual focus Base UI's
+/// `focusItem` moves no focus but still reveals the highlighted item.
+const REVEAL_ELEMENT: &str = r#"
+const [selector, now] = await dioxus.recv();
+const token = (window.__ndekouiRevealQueue ?? 0) + 1;
+window.__ndekouiRevealQueue = token;
+const run = () => {
+  if (window.__ndekouiRevealQueue !== token) {
+    return;
+  }
+  const element = document.querySelector(selector);
+  element?.scrollIntoView({ block: "nearest", inline: "nearest" });
+};
+if (now) {
+  run();
+} else {
+  requestAnimationFrame(run);
+}
+"#;
+
 /// Drops a focus move queued for the next frame.
 const DROP_QUEUED_FOCUS: &str = r#"
 window.__ndekouiFocusQueue = (window.__ndekouiFocusQueue ?? 0) + 1;
@@ -557,12 +578,15 @@ impl ListNavigation {
     /// in the next frame, then scrolls it into view when the plan asks.
     fn focus_item(&self, plan: FocusPlan) {
         let settings = self.settings();
-        if settings.virtual_focus {
-            return;
-        }
         let Some(selector) = self.selector_of(plan.index) else {
             return;
         };
+        if settings.virtual_focus {
+            if plan.reveals {
+                reveal_selector(selector, plan.now);
+            }
+            return;
+        }
         focus_selector(selector, plan.now, plan.reveals);
     }
 
@@ -762,6 +786,13 @@ fn list_key<'a>(event: &KeyboardEvent, key: &'a str) -> ListKey<'a> {
 fn focus_selector(selector: String, now: bool, reveals: bool) {
     let script = document::eval(FOCUS_ELEMENT);
     let _ = script.send((selector, now, reveals));
+}
+
+/// Scrolls the element `selector` finds into view, now or in the next
+/// frame.
+fn reveal_selector(selector: String, now: bool) {
+    let script = document::eval(REVEAL_ELEMENT);
+    let _ = script.send((selector, now));
 }
 
 /// Focuses the element of `id`.
