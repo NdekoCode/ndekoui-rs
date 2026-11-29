@@ -532,7 +532,10 @@ pub fn TabsTab(
     use_effect(move || {
         let has_mounted = (tabs.is_mounted)();
         let highlighted = (list.highlighted)();
-        let has_focus_in_list = (list.has_focus)();
+        // Read, not followed: focus leaving the list keeps the tab stop where
+        // the keys left it, as Base UI reads the focus only when the choice
+        // or the highlight changes.
+        let has_focus_in_list = *list.has_focus.peek();
         let is_chosen = tabs.is_chosen(&follow_value);
         let position = index_of_id(&tabs.tabs.peek(), &follow_id);
         let (true, Some(position)) = (has_mounted, position) else {
@@ -584,8 +587,16 @@ pub fn TabsTab(
     let focus_id = tab_id.clone();
     let focus_value = value.clone();
     let focus = move |_event: FocusEvent| {
+        // The tab's focus comes before the list's focusin: the list holds
+        // the focus from here, so the choice no longer moves the tab stop.
+        let mut has_focus = list.has_focus;
+        has_focus.set(true);
         let position = index_of_id(&tabs.tabs.peek(), &focus_id);
-        if let Some(position) = position {
+        let current = *list.highlighted.peek();
+        let moved = position.filter(|position| *position != current);
+        // A write of the same value would wake the effects, where React
+        // keeps the same state and Base UI runs none.
+        if let Some(position) = moved {
             let mut highlighted = list.highlighted;
             highlighted.set(position);
         }
