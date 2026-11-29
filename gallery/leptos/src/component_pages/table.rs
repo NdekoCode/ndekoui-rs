@@ -283,6 +283,7 @@ use crate::components::switch::switch_03::Switch03;
 use crate::components::switch::switch_04::Switch04;
 use crate::components::switch::switch_05::Switch05;
 use crate::components::switch::switch_06::Switch06;
+use crate::components::switch::switch_07::Switch07;
 use crate::components::switch::switch_08::Switch08;
 use crate::components::switch::switch_09::Switch09;
 use crate::components::switch::switch_10::Switch10;
@@ -2560,6 +2561,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "switch",
         category_name: "Switch",
+        name: "switch-07",
+        title: "Outlined track switch",
+        width: PreviewWidth::Compact,
+        demo: switch_07,
+    },
+    ComponentPage {
+        category: "switch",
+        category_name: "Switch",
         name: "switch-08",
         title: "Switch with state label",
         width: PreviewWidth::Compact,
@@ -4141,6 +4150,10 @@ fn switch_05() -> AnyView {
 
 fn switch_06() -> AnyView {
     view! { <Switch06 /> }.into_any()
+}
+
+fn switch_07() -> AnyView {
+    view! { <Switch07 /> }.into_any()
 }
 
 fn switch_08() -> AnyView {
