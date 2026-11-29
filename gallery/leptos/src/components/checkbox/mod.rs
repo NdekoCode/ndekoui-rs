@@ -24,6 +24,8 @@ pub mod checkbox_09;
 pub mod checkbox_10;
 #[path = "../../../../../registry/leptos/components/checkbox/checkbox_11.rs"]
 pub mod checkbox_11;
+#[path = "../../../../../registry/leptos/components/checkbox/checkbox_12.rs"]
+pub mod checkbox_12;
 #[path = "../../../../../registry/leptos/components/checkbox/checkbox_13.rs"]
 pub mod checkbox_13;
 #[path = "../../../../../registry/leptos/components/checkbox/checkbox_14.rs"]

@@ -1487,3 +1487,9 @@ crates = ["ndekoui-dioxus"]
 
 [select-41]
 crates = ["ndekoui-dioxus"]
+
+[checkbox-12]
+crates = ["ndekoui-dioxus"]
+
+[radio-05]
+crates = ["ndekoui-dioxus"]

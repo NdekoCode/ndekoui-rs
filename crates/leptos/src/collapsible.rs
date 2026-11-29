@@ -27,6 +27,7 @@ use std::time::Duration;
 use leptos::context::Provider;
 use leptos::ev;
 use leptos::prelude::*;
+use leptos::tachys::html::attribute::custom::custom_attribute;
 use leptos::tachys::html::element::ElementType;
 use leptos::tachys::html::node_ref::NodeRefContainer;
 use leptos::wasm_bindgen::JsCast;
@@ -194,7 +195,9 @@ pub fn Collapsible(
             data-disabled=move || context.disabled_mark()
             data-starting-style=move || context.starting_mark()
             data-ending-style=move || context.ending_mark()
-            class=move || class.get()
+            // A plain attribute, not `class=`: without a class, React's root
+            // has no class attribute, while `class=` writes an empty one.
+            {..custom_attribute("class", move || class.get())}
         >
             <Provider value=context>{children()}</Provider>
         </div>

@@ -386,6 +386,20 @@ function tabsPanel() {
   };
 }
 
+/** `CollapsibleContent`, also exported as `CollapsiblePanel`. */
+function collapsibleContent() {
+  return {
+    ...plainPart('CollapsibleContent'),
+    childrenFn: true,
+    props: {
+      className: CLASS,
+      id: { kind: 'string', rust: 'id' },
+      keepMounted: { kind: 'bool', rust: 'keep_mounted' },
+      hiddenUntilFound: { kind: 'bool', rust: 'hidden_until_found' },
+    },
+  };
+}
+
 /** A part of `ui::field` that draws one element with a class and an `id`. */
 function fieldPart(rust) {
   return {
@@ -750,13 +764,16 @@ export const MODULES = {
         context: true,
         props: {
           defaultOpen: { kind: 'bool', rust: 'default_open' },
+          open: { kind: 'bool', rust: 'open' },
           className: CLASS,
         },
         attributes: GLOBAL_ATTRIBUTES,
         children: true,
       },
       CollapsibleTrigger: plainPart('CollapsibleTrigger'),
-      CollapsibleContent: { ...plainPart('CollapsibleContent'), childrenFn: true },
+      CollapsibleContent: collapsibleContent(),
+      // ndekoui exports `CollapsibleContent` under this name too.
+      CollapsiblePanel: collapsibleContent(),
     },
   },
   '@/registry/ndeko/ui/toggle-group': {
