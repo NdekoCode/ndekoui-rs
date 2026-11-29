@@ -4,3 +4,5 @@
 
 #[path = "../../../../../registry/leptos/components/timeline/timeline_01.rs"]
 pub mod timeline_01;
+#[path = "../../../../../registry/leptos/components/timeline/timeline_08.rs"]
+pub mod timeline_08;

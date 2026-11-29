@@ -348,6 +348,7 @@ use crate::components::textarea::textarea_17::Textarea17;
 use crate::components::textarea::textarea_18::Textarea18;
 use crate::components::textarea::textarea_19::Textarea19;
 use crate::components::timeline::timeline_01::Timeline01;
+use crate::components::timeline::timeline_08::Timeline08;
 use crate::components::tooltip::tooltip_01::Tooltip01;
 use crate::components::tooltip::tooltip_02::Tooltip02;
 use crate::components::tooltip::tooltip_04::Tooltip04;
@@ -3092,6 +3093,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: timeline_01,
     },
     ComponentPage {
+        category: "timeline",
+        category_name: "Timeline",
+        name: "timeline-08",
+        title: "Alternating timeline",
+        width: PreviewWidth::Wide,
+        demo: timeline_08,
+    },
+    ComponentPage {
         category: "tooltip",
         category_name: "Tooltip",
         name: "tooltip-01",
@@ -5208,6 +5217,12 @@ fn textarea_19() -> Element {
 fn timeline_01() -> Element {
     rsx! {
         Timeline01 {}
+    }
+}
+
+fn timeline_08() -> Element {
+    rsx! {
+        Timeline08 {}
     }
 }
 
