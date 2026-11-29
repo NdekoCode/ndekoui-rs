@@ -5,7 +5,8 @@
 //! keyed list, popped out of the flow or not, the measure of an element's
 //! size as it changes, the indicator that travels between the choices of a
 //! group, the slide of children to their new places, the digit wheel of a
-//! motion number, drag with momentum, endless keyframe loops, Base UI's transition status, and the
+//! motion number, drag with momentum, endless keyframe loops, Base UI's transition status, the
+//! dating of an element's transitions from the change that began them, and the
 //! reduced motion preference, as ndekoui's `usePrefersReducedMotion` gives
 //! it.
 
@@ -45,6 +46,7 @@ pub use presence_list::{
 };
 pub use size::{MeasuredElement, MeasuredNode, use_measured_size};
 pub use slide::{LayoutSlide, LayoutSlideNode, use_layout_slide};
+pub use timeline::date_from_change;
 pub(crate) use transition_status::render_deferred_steps;
 pub use transition_status::{
     TransitionPresence, TransitionPresenceNode, use_open_change_complete, use_transition_status,

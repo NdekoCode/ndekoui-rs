@@ -146,6 +146,24 @@ pub(super) fn listen_for_changes() {
     listener.forget();
 }
 
+/// Dates the CSS transitions the element runs on `properties` from the
+/// moment their change began, as motion dates its animations, so the first
+/// frame the page draws shows them under way. Give the element the look
+/// that starts them first. Gives how long ago the change began, in
+/// milliseconds, so a wait for the end of the moves can be shortened by it.
+/// The first call also starts marking the page's input events as changes.
+pub fn date_from_change(element: &Element, properties: &[&str]) -> f64 {
+    listen_for_changes();
+    let Some(current) = now() else {
+        return 0.0;
+    };
+    let Some(start) = change_start() else {
+        return 0.0;
+    };
+    let _ = date_transitions(element, properties, start);
+    current - start
+}
+
 /// The CSS transitions the element runs on `properties`. Listing them makes
 /// the browser apply the element's style first, so the transitions its last
 /// change asks for are among them.
