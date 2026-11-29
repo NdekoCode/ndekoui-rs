@@ -30,6 +30,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 
+use leptos::context::Provider;
 use leptos::either::Either;
 use leptos::ev;
 use leptos::prelude::*;
@@ -628,9 +629,8 @@ pub fn TooltipProvider(
         next_member: StoredValue::new(1),
         reset: StoredValue::new_local(None),
     };
-    provide_context(provider);
     on_cleanup(move || provider.clear_reset());
-    children()
+    view! { <Provider value=provider>{children()}</Provider> }
 }
 
 /// The state every part inside one root reads.
@@ -768,8 +768,7 @@ pub fn TooltipRoot(
     if let Some(provider) = provider {
         join_group(provider, store);
     }
-    provide_context(context);
-    children()
+    view! { <Provider value=context>{children()}</Provider> }
 }
 
 /// Lays `delay` over the instant type while the provider's group moves
@@ -1210,5 +1209,55 @@ pub fn TooltipArrow(
         >
             {content}
         </div>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::owner_probe::{OwnerProbe, start_owner};
+
+    /// Whether the tooltip `probe` sees is open.
+    fn is_open_seen(probe: OwnerProbe) -> Option<bool> {
+        let seen = probe.read::<TooltipContext>();
+        seen.map(|root| root.store.is_open())
+    }
+
+    /// The delay of the provider `probe` sees.
+    fn delay_seen(probe: OwnerProbe) -> Option<Option<u32>> {
+        let seen = probe.read::<ProviderContext>();
+        seen.map(|provider| provider.delay)
+    }
+
+    #[test]
+    fn sibling_roots_keep_their_own_context() {
+        let _owner = start_owner();
+        let first = OwnerProbe::new();
+        let second = OwnerProbe::new();
+        let after = OwnerProbe::new();
+        let _view = view! {
+            <TooltipRoot default_open=true>{first.keep()}</TooltipRoot>
+            <TooltipRoot>{second.keep()}</TooltipRoot>
+            {after.keep()}
+        };
+        assert_eq!(is_open_seen(first), Some(true));
+        assert_eq!(is_open_seen(second), Some(false));
+        assert_eq!(is_open_seen(after), None);
+    }
+
+    #[test]
+    fn sibling_providers_keep_their_own_context() {
+        let _owner = start_owner();
+        let first = OwnerProbe::new();
+        let second = OwnerProbe::new();
+        let after = OwnerProbe::new();
+        let _view = view! {
+            <TooltipProvider delay=100u32>{first.keep()}</TooltipProvider>
+            <TooltipProvider delay=200u32>{second.keep()}</TooltipProvider>
+            {after.keep()}
+        };
+        assert_eq!(delay_seen(first), Some(Some(100)));
+        assert_eq!(delay_seen(second), Some(Some(200)));
+        assert_eq!(delay_seen(after), None);
     }
 }
