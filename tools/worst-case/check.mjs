@@ -272,6 +272,24 @@ function probe() {
       contentRight = Math.max(contentRight, visible.right);
     }
 
+    // Every drawn element sets how far the case reaches, as a gradient
+    // avatar has no text, icon or control to measure.
+    for (const element of section.querySelectorAll('*')) {
+      const isInLabel = label.contains(element);
+      if (isInLabel) {
+        continue;
+      }
+      if (isUnderHidden(element)) {
+        continue;
+      }
+      const visible = visibleBox(element.getBoundingClientRect(), element.parentElement, false);
+      if (isEmptyBox(visible)) {
+        continue;
+      }
+      contentLeft = Math.min(contentLeft, visible.left);
+      contentRight = Math.max(contentRight, visible.right);
+    }
+
     const outsideRight = contentRight - columnRight;
     const outsideLeft = columnLeft - contentLeft;
     const isOutsideRight = outsideRight > 1;
