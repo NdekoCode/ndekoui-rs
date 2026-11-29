@@ -5539,8 +5539,13 @@ class Unit {
       isFirst = false;
       if (item.type === 'str') {
         const literal = /^"(.*)"$/.exec(item.code);
-        if (literal === null) {
-          skip('style with a text constant');
+        // A text read from a row or a constant, as `swatch.color`: its
+        // value goes in as it is.
+        const isReadText = literal === null;
+        if (isReadText) {
+          pieces.push({ text: `${separator}${cssName}:` });
+          pieces.push({ code: item.code });
+          continue;
         }
         pieces.push({ text: `${separator}${cssName}:${literal[1]}` });
         continue;
