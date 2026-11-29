@@ -62,6 +62,7 @@
     "progress",
     "scroll_area",
     "hover_card",
+    "checkbox_tree",
     "breadcrumb",
     "pagination",
     "select_native",

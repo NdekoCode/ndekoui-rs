@@ -1,0 +1,30 @@
+{
+  "name": "checkbox-tree",
+  "type": "registry:ui",
+  "title": "Checkbox Tree",
+  "description": "Nested checkboxes where a parent reflects its children.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/checkbox_tree.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/checkbox_tree.rs",
+      "sha256": "01638cc54c74f47ef2a96dd3df20e7cb30c3bae897ee5dd23ecd1453bb4fd667",
+      "content": "//! A nested list of checkboxes, as ndekoui's `CheckboxTree`: a parent box is\n//! ticked when every box below it is, mixed when some are, and a click on it\n//! ticks or clears its whole branch. The caller draws each box.\n\n#![allow(dead_code, reason = \"a project calls it where it draws one\")]\n\nuse std::collections::HashSet;\n\nuse dioxus::prelude::*;\nuse ndekoui_dioxus::checkbox_tree::{default_checked_ids, state_of, toggled};\n\npub use ndekoui_dioxus::checkbox_tree::CheckboxTreeNode;\n\n/// What `render_node` gets for one box.\npub struct CheckboxTreeRenderProps {\n    /// The box.\n    pub node: CheckboxTreeNode,\n    /// Whether the box is ticked.\n    pub checked: bool,\n    /// Whether the box shows the mixed mark.\n    pub indeterminate: bool,\n    /// Ticks or clears the box and its branch. It ignores the value it gets,\n    /// so it plugs straight into a checkbox's `on_checked_change`.\n    pub on_checked_change: EventHandler<bool>,\n    /// The boxes below, already drawn, or `None` for a leaf.\n    pub children: Option<Element>,\n}\n\n/// Draws `tree` through `render_node`, one call per box, from the root\n/// down. The boxes start as `default_checked` says and follow the clicks.\n#[component]\npub fn CheckboxTree(\n    tree: CheckboxTreeNode,\n    render_node: Callback<CheckboxTreeRenderProps, Element>,\n) -> Element {\n    let initial_tree = tree.clone();\n    let checked_ids = use_signal(move || default_checked_ids(&initial_tree));\n    rsx! {\n        CheckboxTreeItem { node: tree, checked_ids, render_node }\n    }\n}\n\n/// One box and its branch, a component of its own so that its click\n/// handler lives as long as the box.\n#[component]\nfn CheckboxTreeItem(\n    node: CheckboxTreeNode,\n    checked_ids: Signal<HashSet<String>>,\n    render_node: Callback<CheckboxTreeRenderProps, Element>,\n) -> Element {\n    let children = render_children(&node, checked_ids, render_node);\n    let state = checked_ids.with(|ids| state_of(&node, ids));\n    let clicked = node.clone();\n    let mut writable_ids = checked_ids;\n    let on_checked_change = use_callback(move |_: bool| {\n        let next = writable_ids.with(|ids| toggled(&clicked, ids));\n        writable_ids.set(next);\n    });\n    render_node.call(CheckboxTreeRenderProps {\n        node,\n        checked: state.is_checked(),\n        indeterminate: state.is_indeterminate(),\n        on_checked_change,\n        children,\n    })\n}\n\nfn render_children(\n    node: &CheckboxTreeNode,\n    checked_ids: Signal<HashSet<String>>,\n    render_node: Callback<CheckboxTreeRenderProps, Element>,\n) -> Option<Element> {\n    let children = node.children.clone()?;\n    Some(rsx! {\n        for child in children {\n            CheckboxTreeItem {\n                key: \"{child.id}\",\n                node: child.clone(),\n                checked_ids,\n                render_node,\n            }\n        }\n    })\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

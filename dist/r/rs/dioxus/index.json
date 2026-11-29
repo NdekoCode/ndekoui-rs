@@ -1646,6 +1646,34 @@
       ]
     },
     {
+      "name": "checkbox-tree",
+      "type": "registry:ui",
+      "title": "Checkbox Tree",
+      "description": "Nested checkboxes where a parent reflects its children.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/checkbox_tree.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/checkbox_tree.rs",
+          "sha256": "01638cc54c74f47ef2a96dd3df20e7cb30c3bae897ee5dd23ecd1453bb4fd667"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "breadcrumb",
       "type": "registry:ui",
       "title": "Breadcrumb",

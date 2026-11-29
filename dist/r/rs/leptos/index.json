@@ -1646,6 +1646,34 @@
       ]
     },
     {
+      "name": "checkbox-tree",
+      "type": "registry:ui",
+      "title": "Checkbox Tree",
+      "description": "Nested checkboxes where a parent reflects its children.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/checkbox_tree.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/checkbox_tree.rs",
+          "sha256": "31fdec6c2f1bc7798e1203b8aac82825775d2ab6df00d366ffe00d5a20c6976c"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "breadcrumb",
       "type": "registry:ui",
       "title": "Breadcrumb",
