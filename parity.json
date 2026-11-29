@@ -7914,11 +7914,11 @@
         "same as ndekoui": { "result": "passed", "date": "2026-11-24" },
         "unit tests": { "result": "passed", "date": "2026-11-24" },
         "builds": { "result": "passed", "date": "2026-11-24" },
-        "side by side": { "result": "passed", "date": "2026-11-24" },
+        "side by side": { "result": "failed", "date": "2026-11-24", "note": "d39: Enter on the Project trigger opens nothing; the 19 other states match React in both engines (d40 aside); markup gaps d42 (Leptos), d43 (Dioxus)" },
         "motion": { "result": "not run", "date": "2026-11-24" },
-        "engines": { "result": "passed", "date": "2026-11-24" },
-        "keyboard": { "result": "passed", "date": "2026-11-24" },
-        "at rest": { "result": "passed", "date": "2026-11-24" },
+        "engines": { "result": "failed", "date": "2026-11-24", "note": "d40: in WebKit the focus ring after a pointer open differs (Leptos after pick, Dioxus after Escape); Chromium matches" },
+        "keyboard": { "result": "failed", "date": "2026-11-24", "note": "d39: Enter on the focused Project trigger does not open the list in either flavour; arrows, typing, Backspace, Escape, Tab and Shift+Tab match React" },
+        "at rest": { "result": "passed", "date": "2026-11-24", "note": "verifier: kit page loose 0 in both engines, 1440 and 375, light and dark, apart from the gallery install line" },
         "worst case": { "result": "not run", "date": "2026-11-24" }
       }
     },
