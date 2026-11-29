@@ -389,7 +389,9 @@ fn input_key_down(context: ComboboxContext, event: &ev::KeyboardEvent, is_disabl
         let length = input.value().chars().count() as u32;
         let cursor = cursor_of(is_home, length);
         let _ = input.set_selection_range(cursor, cursor);
-        return true;
+        // An input in the popup lets the list take the key as well.
+        let inside_popup = combobox.input_inside_popup.get_untracked();
+        return !inside_popup;
     }
     let is_mounted = combobox.is_mounted();
     let is_escape = key == "Escape";
