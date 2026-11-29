@@ -205,6 +205,7 @@ use crate::components::input::input_27::Input27;
 use crate::components::input::input_30::Input30;
 use crate::components::input::input_31::Input31;
 use crate::components::input::input_32::Input32;
+use crate::components::input::input_33::Input33;
 use crate::components::input::input_44::Input44;
 use crate::components::input::input_46::Input46;
 use crate::components::input::input_53::Input53;
@@ -1943,6 +1944,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Floating label",
         width: PreviewWidth::Compact,
         demo: input_32,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-33",
+        title: "Input with inset label",
+        width: PreviewWidth::Compact,
+        demo: input_33,
     },
     ComponentPage {
         category: "input",
@@ -4323,6 +4332,12 @@ fn input_31() -> Element {
 fn input_32() -> Element {
     rsx! {
         Input32 {}
+    }
+}
+
+fn input_33() -> Element {
+    rsx! {
+        Input33 {}
     }
 }
 
