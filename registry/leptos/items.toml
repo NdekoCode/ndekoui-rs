@@ -1395,3 +1395,6 @@ crates = ["ndekoui-leptos"]
 
 [faqs-01]
 crates = []
+
+[faqs-02]
+crates = []
