@@ -2,6 +2,7 @@
 pub enum MarkId {
     Plan,
     Agent,
+    #[allow(dead_code, reason = "listed by React's type, never built here")]
     Review,
 }
 

@@ -2,15 +2,18 @@
 pub enum MarkId {
     Plan,
     Agent,
+    #[allow(dead_code, reason = "listed by React's type, never built here")]
     Review,
 }
 
 pub struct WordToken {
+    #[allow(dead_code, reason = "React reads it, this flavour does not")]
     pub id: &'static str,
     pub text: &'static str,
 }
 
 pub struct MarkToken {
+    #[allow(dead_code, reason = "React reads it, this flavour does not")]
     pub id: &'static str,
     pub mark: MarkId,
 }
@@ -21,6 +24,7 @@ pub enum Token {
 }
 
 impl Token {
+    #[allow(dead_code, reason = "React reads it, this flavour does not")]
     pub fn id(&self) -> &'static str {
         match self {
             Token::Word(word) => word.id,
