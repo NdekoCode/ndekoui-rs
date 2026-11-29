@@ -195,6 +195,7 @@ use crate::components::input::input_17::Input17;
 use crate::components::input::input_18::Input18;
 use crate::components::input::input_19::Input19;
 use crate::components::input::input_20::Input20;
+use crate::components::input::input_21::Input21;
 use crate::components::input::input_22::Input22;
 use crate::components::input::input_23::Input23;
 use crate::components::input::input_24::Input24;
@@ -1862,6 +1863,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Input with end icon button",
         width: PreviewWidth::Compact,
         demo: input_20,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-21",
+        title: "Input with end button",
+        width: PreviewWidth::Compact,
+        demo: input_21,
     },
     ComponentPage {
         category: "input",
@@ -4254,6 +4263,12 @@ fn input_19() -> Element {
 fn input_20() -> Element {
     rsx! {
         Input20 {}
+    }
+}
+
+fn input_21() -> Element {
+    rsx! {
+        Input21 {}
     }
 }
 
