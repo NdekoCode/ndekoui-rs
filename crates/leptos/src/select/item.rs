@@ -21,6 +21,7 @@ use super::{ItemEntry, SelectContext, use_select};
 use crate::button::{KeyReading, bool_text, handle_key, handle_press, presence};
 use crate::list_navigation::{is_virtual_click, pointer_type_value};
 use crate::motion::use_transition_status;
+use crate::typeahead::give_label;
 
 const OPTION: &str = "option";
 const TRUE: &str = "true";
@@ -52,6 +53,9 @@ pub fn SelectItem(
     /// Whether the item ignores presses. It can still be highlighted.
     #[prop(into, optional)]
     disabled: Signal<bool>,
+    /// The text typing matches, instead of the item's own text.
+    #[prop(into, optional)]
+    label: Option<String>,
     children: Children,
 ) -> impl IntoView {
     let context = use_select();
@@ -66,6 +70,9 @@ pub fn SelectItem(
             return;
         };
         let element: Element = loaded.into();
+        if let Some(label) = &label {
+            give_label(&element, label);
+        }
         let value = item_value.get_value();
         select.join_item(ItemEntry {
             number,

@@ -21,6 +21,7 @@ use crate::button::{KeyReading, bool_text, handle_key, handle_press, presence};
 use crate::click::{Modifiers, click_as_mouse};
 use crate::id::use_id;
 use crate::motion::use_transition_status;
+use crate::typeahead::give_label;
 
 const MENU_ITEM: &str = "menuitem";
 const MENU_ITEM_CHECKBOX: &str = "menuitemcheckbox";
@@ -81,6 +82,22 @@ pub(super) fn join_menu(context: MenuContext, disabled: Signal<bool>) -> ItemPar
         highlighted,
         disabled,
     }
+}
+
+/// Gives the item's element the `label` typing matches, once in the page.
+pub(super) fn label_item(node: NodeRef<html::Div>, label: Option<String>) {
+    let Some(label) = label else {
+        return;
+    };
+    // Effects run after mount, and never on the server.
+    Effect::new(move |_| {
+        let loaded = node.get();
+        let Some(loaded) = loaded else {
+            return;
+        };
+        let element: Element = loaded.into();
+        give_label(&element, &label);
+    });
 }
 
 /// The item's own element, once in the page.
@@ -298,11 +315,15 @@ pub fn MenuItem(
     /// Runs when the item is pressed.
     #[prop(into, optional)]
     on_click: Option<Callback<ev::MouseEvent>>,
+    /// The text typing matches, instead of the item's own text.
+    #[prop(into, optional)]
+    label: Option<String>,
     children: Children,
 ) -> impl IntoView {
     let context = use_menu();
     let disabled = disabled_with_menu(context, disabled);
     let parts = join_menu(context, disabled);
+    label_item(parts.node, label);
     let setup = ItemSetup {
         role: MENU_ITEM,
         checked: None,
