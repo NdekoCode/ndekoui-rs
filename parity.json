@@ -5435,7 +5435,7 @@
         "side by side": { "result": "passed", "date": "2026-11-20" },
         "motion": { "result": "not run", "date": "2026-11-20" },
         "engines": { "result": "passed", "date": "2026-11-20" },
-        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "passed", "date": "2026-11-24" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
         "worst case": { "result": "not run", "date": "2026-11-20" }
       }
@@ -5452,7 +5452,7 @@
         "side by side": { "result": "passed", "date": "2026-11-20" },
         "motion": { "result": "not run", "date": "2026-11-20" },
         "engines": { "result": "passed", "date": "2026-11-20" },
-        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "passed", "date": "2026-11-24" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
         "worst case": { "result": "not run", "date": "2026-11-20" }
       }
@@ -5469,7 +5469,7 @@
         "side by side": { "result": "passed", "date": "2026-11-20" },
         "motion": { "result": "not run", "date": "2026-11-20" },
         "engines": { "result": "passed", "date": "2026-11-20" },
-        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "passed", "date": "2026-11-24" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
         "worst case": { "result": "not run", "date": "2026-11-20" }
       }
@@ -5486,7 +5486,7 @@
         "side by side": { "result": "passed", "date": "2026-11-20" },
         "motion": { "result": "not run", "date": "2026-11-20" },
         "engines": { "result": "passed", "date": "2026-11-20" },
-        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "passed", "date": "2026-11-24" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
         "worst case": { "result": "not run", "date": "2026-11-20" }
       }
@@ -5503,7 +5503,7 @@
         "side by side": { "result": "passed", "date": "2026-11-20" },
         "motion": { "result": "not run", "date": "2026-11-20" },
         "engines": { "result": "passed", "date": "2026-11-20" },
-        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "passed", "date": "2026-11-24" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
         "worst case": { "result": "not run", "date": "2026-11-20" }
       }
@@ -5520,7 +5520,7 @@
         "side by side": { "result": "passed", "date": "2026-11-20" },
         "motion": { "result": "not run", "date": "2026-11-20" },
         "engines": { "result": "passed", "date": "2026-11-20" },
-        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "passed", "date": "2026-11-24" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
         "worst case": { "result": "not run", "date": "2026-11-20" }
       }
@@ -5537,7 +5537,7 @@
         "side by side": { "result": "passed", "date": "2026-11-20" },
         "motion": { "result": "not run", "date": "2026-11-20" },
         "engines": { "result": "passed", "date": "2026-11-20" },
-        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "passed", "date": "2026-11-24" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
         "worst case": { "result": "not run", "date": "2026-11-20" }
       }
@@ -5554,7 +5554,7 @@
         "side by side": { "result": "passed", "date": "2026-11-20" },
         "motion": { "result": "not run", "date": "2026-11-20" },
         "engines": { "result": "passed", "date": "2026-11-20" },
-        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "passed", "date": "2026-11-24" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
         "worst case": { "result": "not run", "date": "2026-11-20" }
       }
@@ -5571,7 +5571,7 @@
         "side by side": { "result": "passed", "date": "2026-11-20" },
         "motion": { "result": "not run", "date": "2026-11-20" },
         "engines": { "result": "passed", "date": "2026-11-20" },
-        "keyboard": { "result": "not run", "date": "2026-11-20" },
+        "keyboard": { "result": "failed", "date": "2026-11-24", "note": "d38: the hover card's arrow carries data-instant=focus after keyboard focus in both flavours; React's arrow has none" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
         "worst case": { "result": "not run", "date": "2026-11-20" }
       }
