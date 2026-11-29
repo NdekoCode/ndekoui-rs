@@ -31,6 +31,7 @@
 //! leaves the page.
 
 use leptos::attribute_interceptor::AttributeInterceptor;
+use leptos::context::Provider;
 use leptos::either::Either;
 use leptos::ev;
 use leptos::prelude::*;
@@ -265,8 +266,7 @@ pub fn DialogRoot(
         disable_pointer_dismissal,
         role: DIALOG,
     };
-    provide_dialog(open, default_open, on_open_change, kind);
-    children()
+    draw_dialog(open, default_open, on_open_change, kind, children)
 }
 
 /// Groups the parts of an alert dialog, as Base UI's `AlertDialog.Root`:
@@ -290,16 +290,18 @@ pub fn AlertDialogRoot(
         disable_pointer_dismissal: true,
         role: ALERT_DIALOG,
     };
-    provide_dialog(open, default_open, on_open_change, kind);
-    children()
+    draw_dialog(open, default_open, on_open_change, kind, children)
 }
 
-fn provide_dialog(
+/// Starts the state of one dialog and draws `children` with it, in an
+/// owner of their own, so a dialog beside this one keeps its own state.
+fn draw_dialog(
     open: MaybeProp<bool>,
     default_open: bool,
     on_open_change: Option<Callback<bool>>,
     kind: RootKind,
-) {
+    children: Children,
+) -> impl IntoView {
     let parent = use_context::<DialogContext>();
     let internal_open = RwSignal::new(default_open);
     let is_open = Signal::derive(move || {
@@ -332,13 +334,17 @@ fn provide_dialog(
         parent: nested_parent,
         nested_open: RwSignal::new(0),
     };
-    provide_context(context);
-    follow_dialog(context);
+    let trap = follow_dialog(context);
+    view! {
+        <Provider value=context>
+            <Provider value=trap>{children()}</Provider>
+        </Provider>
+    }
 }
 
 /// The listeners, the scroll lock, the focus trap and the nested count of
-/// one dialog.
-fn follow_dialog(context: DialogContext) {
+/// one dialog. Gives the focus trap its popup reads.
+fn follow_dialog(context: DialogContext) -> DialogTrap {
     let popup: Signal<Option<Element>, LocalStorage> = context.popup.into();
     let is_topmost = Signal::derive(move || context.is_topmost());
     let events = Signal::derive(move || {
@@ -386,7 +392,7 @@ fn follow_dialog(context: DialogContext) {
         on_focus_out: Some(on_focus_out),
         ..FocusTrapOptions::new()
     });
-    provide_context(DialogTrap(trap));
+    let dialog_trap = DialogTrap(trap);
     // The parent counts the dialogs open above it, as Base UI's
     // `onNestedDialogOpen` tells it.
     Effect::new(move |_| {
@@ -414,6 +420,7 @@ fn follow_dialog(context: DialogContext) {
         context.internal_backdrop.set(None);
         context.nested_open.set(0);
     });
+    dialog_trap
 }
 
 /// The press mode of a dialog, as Base UI's dialog answers
@@ -910,4 +917,39 @@ fn bool_text(value: bool) -> &'static str {
         return TRUE;
     }
     FALSE
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::owner_probe::{OwnerProbe, start_owner};
+
+    /// Whether the dialog `probe` sees is open.
+    fn is_open_seen(probe: OwnerProbe) -> Option<bool> {
+        let seen = probe.read::<DialogContext>();
+        seen.map(|root| root.open.get_untracked())
+    }
+
+    /// Whether `probe` sees a dialog's focus trap.
+    fn sees_trap(probe: OwnerProbe) -> bool {
+        let seen = probe.read::<DialogTrap>();
+        seen.is_some()
+    }
+
+    #[test]
+    fn sibling_roots_keep_their_own_context() {
+        let _owner = start_owner();
+        let first = OwnerProbe::new();
+        let second = OwnerProbe::new();
+        let after = OwnerProbe::new();
+        let _view = view! {
+            <DialogRoot default_open=true>{first.keep()}</DialogRoot>
+            <AlertDialogRoot>{second.keep()}</AlertDialogRoot>
+            {after.keep()}
+        };
+        assert_eq!(is_open_seen(first), Some(true));
+        assert_eq!(is_open_seen(second), Some(false));
+        assert_eq!(is_open_seen(after), None);
+        assert!(!sees_trap(after));
+    }
 }
