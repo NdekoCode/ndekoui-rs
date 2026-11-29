@@ -192,6 +192,7 @@ use crate::components::input::input_14::Input14;
 use crate::components::input::input_15::Input15;
 use crate::components::input::input_16::Input16;
 use crate::components::input::input_17::Input17;
+use crate::components::input::input_18::Input18;
 use crate::components::input::input_19::Input19;
 use crate::components::input::input_22::Input22;
 use crate::components::input::input_23::Input23;
@@ -1836,6 +1837,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Input with start select",
         width: PreviewWidth::Compact,
         demo: input_17,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-18",
+        title: "Input with end select",
+        width: PreviewWidth::Compact,
+        demo: input_18,
     },
     ComponentPage {
         category: "input",
@@ -4218,6 +4227,12 @@ fn input_16() -> Element {
 fn input_17() -> Element {
     rsx! {
         Input17 {}
+    }
+}
+
+fn input_18() -> Element {
+    rsx! {
+        Input18 {}
     }
 }
 
