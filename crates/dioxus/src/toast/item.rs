@@ -12,6 +12,7 @@ use ndekoui_core::toast::{
     add_height, closes_on_its_own, height_index, remove_height, set_height, toast_duration,
     toast_offset, toast_style,
 };
+use serde::Deserialize;
 
 use super::store::ToastRecord;
 use super::toaster::{Stack, StackConfig, ToastEntry};
@@ -22,6 +23,19 @@ use crate::use_id;
 
 /// The script that measures the toast and keeps the pointer on it.
 const SCRIPT: &str = include_str!("toast.js");
+
+/// What the toast's script sends.
+#[derive(Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+enum ToastEvent {
+    /// The toast's height.
+    Height { value: f64 },
+    /// A press on the toast, and whether its target is a button.
+    Press {
+        #[serde(rename = "onButton")]
+        on_button: bool,
+    },
+}
 /// What asks the script to measure the toast again.
 const MEASURE: &str = "measure";
 /// What stops the script.
@@ -182,7 +196,7 @@ impl ToastState {
         let page = document::eval(SCRIPT);
         let _ = page.send(mark);
         self.script.set(Some(page));
-        spawn(follow_heights(self, page));
+        spawn(follow_page(self, page));
     }
 
     fn send(self, message: &str) {
@@ -306,9 +320,25 @@ impl ToastState {
         self.call_on_dismiss();
     }
 
-    /// A press on one of the toast's buttons starts no swipe.
-    fn press_button(mut self) {
-        self.press_on_button.set(true);
+    /// The script saw a press on the toast, and whether its target is a
+    /// button: as in sonner, a press on a button starts no swipe, whether
+    /// the button is the toast's own or one of a custom toast's. On the
+    /// web the toast's handler has already started the swipe, which the
+    /// press on a button drops before the next frame. Where Rust runs
+    /// outside the webview the word may come first, and the coming press
+    /// reads it.
+    fn pressed(mut self, on_button: bool) {
+        let is_tracking = self.swipe.peek().is_tracking();
+        if !is_tracking {
+            self.press_on_button.set(on_button);
+            return;
+        }
+        if !on_button {
+            return;
+        }
+        let mut next = *self.swipe.peek();
+        next.drag_end();
+        self.set_swipe(next);
     }
 
     fn set_swipe(mut self, next: Swipe) {
@@ -413,12 +443,13 @@ impl ToastState {
     }
 }
 
-/// Reads the script's heights for as long as the toast lives.
-async fn follow_heights(state: ToastState, mut page: Eval) {
+/// Reads the script's heights and presses for as long as the toast lives.
+async fn follow_page(state: ToastState, mut page: Eval) {
     loop {
-        let received = page.recv::<f64>().await;
+        let received = page.recv::<ToastEvent>().await;
         match received {
-            Ok(height) => state.measured(height),
+            Ok(ToastEvent::Height { value }) => state.measured(value),
+            Ok(ToastEvent::Press { on_button }) => state.pressed(on_button),
             Err(EvalError::Finished | EvalError::Unsupported) => return,
             Err(_) => continue,
         }
@@ -621,7 +652,6 @@ fn close_button_view(config: &StackConfig, record: &ToastRecord, state: ToastSta
             "data-disabled": "false",
             "data-close-button": "true",
             class,
-            onpointerdown: move |_| state.press_button(),
             onclick: move |_| state.close(),
             {glyph}
         }
@@ -724,7 +754,6 @@ fn cancel_view(config: &StackConfig, record: &ToastRecord, state: ToastState) ->
             "data-cancel": "true",
             style,
             class,
-            onpointerdown: move |_| state.press_button(),
             onclick: move |event| {
                 let is_dismissible = state.is_dismissible();
                 if !is_dismissible {
@@ -754,7 +783,6 @@ fn action_view(config: &StackConfig, record: &ToastRecord, state: ToastState) ->
             "data-action": "true",
             style,
             class,
-            onpointerdown: move |_| state.press_button(),
             onclick: move |event| {
                 on_click(&event);
                 let is_kept = !event.default_action_enabled();
