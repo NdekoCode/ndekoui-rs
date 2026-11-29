@@ -35,7 +35,8 @@ use leptos::context::Provider;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use ndekoui_core::combobox::{
-    ClosedInput, base_equal, filter_indices, input_after_close, toggled, without_index,
+    ClosedInput, base_equal, close_reaches_focus_manager, filter_indices, input_after_close,
+    toggled, without_index,
 };
 use ndekoui_core::dismiss::{OutsidePressEvents, PressMode};
 use ndekoui_core::list_navigation::{ListClose, ListOptions, OpeningHighlight};
@@ -173,7 +174,9 @@ impl Combobox {
         if open {
             self.open_method.set(interaction);
         } else {
-            self.closed_with.set(interaction);
+            let reaches = close_reaches_focus_manager(reason);
+            let recorded = interaction.filter(|_| reaches);
+            self.closed_with.set(recorded);
         }
         self.own_open.set(open);
         let leaves =

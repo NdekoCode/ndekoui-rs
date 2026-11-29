@@ -7,9 +7,7 @@ use ndekoui_core::popup::{InteractionType, OpenChangeReason, closed_attribute, o
 
 use super::{Combobox, ItemLabel, TRUE, pointer_interaction, use_combobox};
 use crate::button::presence;
-use crate::focus_trap::{
-    FocusGuard, FocusOnOpen, FocusTrapOptions, InitialFocusTarget, use_focus_trap,
-};
+use crate::focus_trap::{FocusGuard, FocusOnOpen, FocusTrapOptions, InitialFocusTarget};
 use crate::internal_backdrop::InternalBackdrop;
 use crate::portal::Portal;
 use crate::position::{
@@ -177,7 +175,6 @@ pub fn ComboboxPopup(
     let transition_style = is_starting.then_some(NONE);
     let is_empty = combobox.is_list_empty();
     let manages_focus = !inside_popup || combobox.modal;
-    use_focus_trap(trap_options(combobox, inside_popup));
     use_drop(move || {
         let mut in_page = combobox.popup_in_page;
         let _ = in_page.try_write().map(|mut held| *held = false);
@@ -237,7 +234,7 @@ fn popup_focus(combobox: Combobox) {
     combobox.focus_input();
 }
 
-fn trap_options(combobox: Combobox, inside_popup: bool) -> FocusTrapOptions {
+pub(super) fn trap_options(combobox: Combobox, inside_popup: bool) -> FocusTrapOptions {
     let modal = !inside_popup || combobox.modal;
     let initial_focus = initial_focus_of(combobox, inside_popup);
     let reference = combobox.reference_id();
