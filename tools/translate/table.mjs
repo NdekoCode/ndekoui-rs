@@ -1602,6 +1602,38 @@ export const MODULES = {
       },
     },
   },
+  // Base UI's bare input, inside a group the item draws around it.
+  '@base-ui/react/input': {
+    item: 'input',
+    crate: true,
+    exports: {
+      Input: {
+        kind: 'component',
+        rust: 'InputPrimitive',
+        crateUse: 'input::Input as InputPrimitive',
+        props: {
+          className: CLASS,
+          id: { kind: 'string', rust: 'id' },
+          disabled: { kind: 'bool', rust: 'disabled' },
+          defaultValue: { kind: 'string', rust: 'default_value' },
+          value: { kind: 'string', rust: 'value' },
+          onChange: {
+            kind: 'event',
+            leptos: 'on_value_change',
+            dioxus: 'on_value_change',
+            event: 'change',
+            value: 'String',
+          },
+        },
+        attributes: {
+          ...GLOBAL_ATTRIBUTES,
+          dioxusExtra: 'input',
+          elementProps: ['type', 'inputMode', 'readOnly', 'required', 'autoComplete'],
+        },
+        children: false,
+      },
+    },
+  },
   // Base UI's switch drawn by an item with its own track and thumb.
   '@base-ui/react/switch': {
     item: 'switch',
