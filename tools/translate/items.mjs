@@ -249,6 +249,81 @@ function outputPath(file) {
   return path.join(kind, groupModule, folderModule, `${file.module}.rs`);
 }
 
+/** What the attributes of `markUnread` say. */
+const UNBUILT_REASON = "listed by React's type, never built here";
+const UNREAD_REASON = "React reads it, this flavour does not";
+
+function deadCodeAttribute(indent, reason) {
+  return `${indent}#[allow(dead_code, reason = "${reason}")]`;
+}
+
+/** The text of the item's files without the methods no file calls, whose
+ * reads of fields do not count. */
+function withoutUncalledMethods(text, uncalled) {
+  let kept = text;
+  for (const name of uncalled) {
+    const method = new RegExp(`\\n    pub fn ${name}\\(&self\\)[\\s\\S]*?\\n    \\}`, 'g');
+    kept = kept.replace(method, '');
+  }
+  return kept;
+}
+
+/** The public items of an item's files that no file of the item uses, as
+ * rustc reports them once the item's module is private: a method no file
+ * calls, a field no file reads, a variant no file builds. Each gets an
+ * `allow(dead_code)` saying why it is there. */
+function markUnread(codes) {
+  const all = codes.map((entry) => entry.code).join('\n');
+  const uncalled = new Set();
+  for (const entry of codes) {
+    for (const match of entry.code.matchAll(/^    pub fn ([a-z_0-9]+)\(&self\)/gm)) {
+      const isCalled = new RegExp(`\\.${match[1]}\\(`).test(all);
+      if (!isCalled) {
+        uncalled.add(match[1]);
+      }
+    }
+  }
+  const read = withoutUncalledMethods(all, uncalled);
+  for (const entry of codes) {
+    const lines = entry.code.split('\n');
+    const marked = [];
+    let owner = null;
+    for (const line of lines) {
+      const opens = /^pub (struct|enum) ([A-Za-z0-9]+) \{$/.exec(line);
+      if (opens !== null) {
+        owner = { kind: opens[1], name: opens[2] };
+      }
+      if (line === '}') {
+        owner = null;
+      }
+      const method = /^    pub fn ([a-z_0-9]+)\(&self\)/.exec(line);
+      const isUncalled = method !== null && uncalled.has(method[1]);
+      if (isUncalled) {
+        marked.push(deadCodeAttribute('    ', UNREAD_REASON));
+      }
+      const field = /^    pub ([a-z_0-9]+): /.exec(line);
+      const isStructField = field !== null && owner !== null && owner.kind === 'struct';
+      if (isStructField) {
+        const isRead = new RegExp(`\\.${field[1]}\\b(?!\\()`).test(read);
+        if (!isRead) {
+          marked.push(deadCodeAttribute('    ', UNREAD_REASON));
+        }
+      }
+      const variant = /^    ([A-Z][A-Za-z0-9]*),$/.exec(line);
+      const isEnumVariant = variant !== null && owner !== null && owner.kind === 'enum';
+      if (isEnumVariant) {
+        const built = new RegExp(`\\b${owner.name}::${variant[1]}\\b(?!\\s*(=>|\\|))`);
+        const isBuilt = built.test(all);
+        if (!isBuilt) {
+          marked.push(deadCodeAttribute('    ', UNBUILT_REASON));
+        }
+      }
+      marked.push(line);
+    }
+    entry.code = marked.join('\n');
+  }
+}
+
 /** The name of the component the index exports by default. */
 function componentOf(code) {
   const match = code.match(/^#\[component\]\npub fn ([A-Za-z0-9_]+)\(/m);
@@ -291,6 +366,7 @@ function translateItem(root, item, icons) {
       exportsOf.set(file, translated.exports);
       codes.push({ file, code: translated.code });
     }
+    markUnread(codes);
     outputs[flavour] = codes;
   }
   const [index] = indexes;
