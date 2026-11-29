@@ -64,6 +64,7 @@ pub mod speech_envelope;
 pub mod stick_to_bottom;
 pub mod tabbable;
 pub mod tabs;
+pub mod text_pattern;
 pub mod text_stream;
 pub mod toast;
 pub mod toggle;
