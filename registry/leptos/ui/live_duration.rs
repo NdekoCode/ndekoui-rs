@@ -1,6 +1,7 @@
 //! A duration that counts while its item runs, and the clock gate that holds
 //! every clock below it still off screen.
 
+use leptos::context::Provider;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
@@ -16,8 +17,8 @@ const TICK_MS: u64 = 100;
 /// draws again where nobody looks.
 #[component]
 pub fn ClockGate(#[prop(into)] is_active: Signal<bool>, children: Children) -> impl IntoView {
-    provide_context(ClockGateContext(is_active));
-    children()
+    let gate = ClockGateContext(is_active);
+    view! { <Provider value=gate>{children()}</Provider> }
 }
 
 /// `useLiveNow`: the page's time, read again every `interval_ms` while
