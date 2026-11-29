@@ -1362,3 +1362,6 @@ crates = ["ndekoui-leptos"]
 
 [use-file-upload]
 crates = ["ndekoui-leptos"]
+
+[slider-15]
+crates = ["ndekoui-leptos"]
