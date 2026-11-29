@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds both galleries with the `worst-case` feature, for check.mjs:
+# Builds both galleries with the `worst-case-generated` feature, for
+# check.mjs:
 # Leptos through Trunk to <out>/leptos, Dioxus through cargo and
 # wasm-bindgen to <out>/dioxus, each without the wasm name section, which
 # closes Playwright's devtools pipe. Run gen.mjs first.
@@ -15,7 +16,7 @@ export CARGO_INCREMENTAL=0
 export PATH="$HOME/.cache/ndekoui-rs-tools/bin:$HOME/.cargo/bin:$PATH"
 mkdir -p "$OUT"
 
-(cd "$REPO/gallery/leptos" && trunk build --offline --features worst-case --dist "$OUT/leptos" > "$OUT/leptos-build.txt" 2>&1)
+(cd "$REPO/gallery/leptos" && trunk build --offline --features worst-case-generated --dist "$OUT/leptos" > "$OUT/leptos-build.txt" 2>&1)
 leptos_exit=$?
 echo "leptos trunk exit $leptos_exit"
 if [ "$leptos_exit" -ne 0 ]; then
@@ -25,7 +26,7 @@ fi
 python3 -I "$STRIP" "$OUT/leptos" || exit 1
 
 cd "$REPO" || exit 1
-cargo build --offline -p gallery-dioxus --features worst-case --target wasm32-unknown-unknown > "$OUT/dioxus-build.txt" 2>&1
+cargo build --offline -p gallery-dioxus --features worst-case-generated --target wasm32-unknown-unknown > "$OUT/dioxus-build.txt" 2>&1
 dioxus_exit=$?
 echo "dioxus cargo exit $dioxus_exit"
 if [ "$dioxus_exit" -ne 0 ]; then

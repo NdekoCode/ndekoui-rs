@@ -272,6 +272,24 @@ function probe() {
       contentRight = Math.max(contentRight, visible.right);
     }
 
+    // Every drawn element sets how far the case reaches, as a gradient
+    // avatar has no text, icon or control to measure.
+    for (const element of section.querySelectorAll('*')) {
+      const isInLabel = label.contains(element);
+      if (isInLabel) {
+        continue;
+      }
+      if (isUnderHidden(element)) {
+        continue;
+      }
+      const visible = visibleBox(element.getBoundingClientRect(), element.parentElement, false);
+      if (isEmptyBox(visible)) {
+        continue;
+      }
+      contentLeft = Math.min(contentLeft, visible.left);
+      contentRight = Math.max(contentRight, visible.right);
+    }
+
     const outsideRight = contentRight - columnRight;
     const outsideLeft = columnLeft - contentLeft;
     const isOutsideRight = outsideRight > 1;
@@ -475,6 +493,40 @@ async function sheetOf(diffPage, captures, crop) {
   }, { images: captures.map((capture) => capture.toString('base64')), cut: crop });
 }
 
+// Stops each endless animation, such as a spinner's, at its start, so the
+// three sides are measured and captured at the same angle.
+function holdEndlessAnimations() {
+  for (const animation of document.getAnimations()) {
+    const timing = animation.effect?.getComputedTiming();
+    const isEndless = timing?.iterations === Infinity;
+    if (!isEndless) {
+      continue;
+    }
+    animation.pause();
+    animation.currentTime = 0;
+  }
+}
+
+// React's cases that the probe cannot judge, such as text order right to
+// left, saved one by one at phone width for a person to read.
+const CLOSE_UP_WIDTH = 375;
+const CLOSE_UP_CASES = ['arabic', 'number', 'list-500'];
+const CLOSE_UP_HEIGHT = 320;
+
+async function saveCloseUps(page, measure, prefix) {
+  for (const section of measure.sections) {
+    const isCloseUp = CLOSE_UP_CASES.includes(section.case);
+    if (!isCloseUp) {
+      continue;
+    }
+    const tall = section.bottom - section.top;
+    const height = Math.min(tall, CLOSE_UP_HEIGHT);
+    const clip = { x: 0, y: section.top, width: CLOSE_UP_WIDTH, height };
+    await fs.mkdir(path.dirname(prefix), { recursive: true });
+    await page.screenshot({ path: `${prefix}-react-${section.case}.png`, clip, fullPage: true });
+  }
+}
+
 async function openPage(browser, options, flavour, item, width, height, scheme) {
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, deviceScaleFactor: 1 });
   await context.route(LIVE_SITE, (route) => route.abort());
@@ -508,13 +560,14 @@ async function openPage(browser, options, flavour, item, width, height, scheme) 
   };
   await page.waitForFunction(isStill, null, { timeout: 5000 }).catch(() => {});
   await page.waitForTimeout(SETTLE_MS);
+  await page.evaluate(holdEndlessAnimations);
   return { context, page, errors };
 }
 
 function classify(caseKey, measures) {
   const react = measures.react;
   const reactSection = react.sections.find((section) => section.case === caseKey);
-  const result = { case: caseKey, react: reactSection.issues, rust: {} };
+  const result = { case: caseKey, react: reactSection.issues, rust: {}, boxes: reactSection.boxes, reach: [reactSection.left, reactSection.right] };
   const differences = [];
   for (const flavour of RUST_FLAVOURS) {
     const section = measures[flavour].sections.find((entry) => entry.case === caseKey);
@@ -554,6 +607,11 @@ async function checkItem(browser, diffPage, options, engineName, item) {
       for (const flavour of FLAVOURS) {
         const { context, page, errors } = await openPage(browser, options, flavour, item, width, height, scheme);
         measures[flavour] = await page.evaluate(probe);
+        const isReact = flavour === 'react';
+        const isCloseUpRun = isReact && width === CLOSE_UP_WIDTH && scheme === 'light';
+        if (isCloseUpRun) {
+          await saveCloseUps(page, measures.react, path.join(options.out, item, engineName));
+        }
         measures[flavour].errors = errors;
         captures[flavour] = await page.screenshot({ fullPage: true });
         await context.close();

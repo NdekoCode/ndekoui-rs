@@ -456,7 +456,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d52 broken on both: the badge stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "badge-02": {
@@ -473,7 +473,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d52 broken on both: the badge stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "badge-03": {
@@ -490,7 +490,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d52 broken on both: the badge stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "badge-04": {
@@ -507,7 +507,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "passed", "date": "2026-11-24", "note": "worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases number, nothing broken; not run: hover, press and keyboard with the hard data" }
       }
     },
     "badge-06": {
@@ -524,7 +524,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d52 broken on both: the badge stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, number; not run: hover, press and keyboard with the hard data" }
       }
     },
     "badge-07": {
@@ -541,7 +541,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d52 broken on both: the badge stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "badge-08": {
@@ -558,7 +558,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d52 broken on both: the badge stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "badge-09": {
@@ -575,7 +575,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d52 broken on both: the badge stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "badge-10": {
@@ -592,7 +592,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d52 broken on both: the badge stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "banner-01": {
@@ -626,7 +626,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: long and unbroken label runs past the column, page scrolls sideways at 375; worst-case page from the demo (tools/worst-case), React = Leptos = Dioxus box for box and pixel for pixel in Chromium and WebKit at 1440 and 375, light and dark; other cases of long, unbroken, letter, empty, arabic, chinese, emoji pass" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-02": {
@@ -643,7 +643,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: long and unbroken label runs past the column, page scrolls sideways at 375; worst-case page from the demo (tools/worst-case), React = Leptos = Dioxus box for box and pixel for pixel in Chromium and WebKit at 1440 and 375, light and dark; other cases of long, unbroken, letter, empty, arabic, chinese, emoji pass" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-03": {
@@ -660,7 +660,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-04": {
@@ -677,7 +677,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-05": {
@@ -694,7 +694,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: long and unbroken label runs past the column, page scrolls sideways at 375; worst-case page from the demo (tools/worst-case), React = Leptos = Dioxus box for box and pixel for pixel in Chromium and WebKit at 1440 and 375, light and dark; other cases of long, unbroken, letter, empty, arabic, chinese, emoji pass" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-06": {
@@ -711,7 +711,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-07": {
@@ -728,7 +728,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-08": {
@@ -745,7 +745,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-09": {
@@ -762,7 +762,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-10": {
@@ -779,7 +779,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-11": {
@@ -796,7 +796,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-12": {
@@ -813,7 +813,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: long and unbroken label runs past the column, page scrolls sideways at 375; d49 broken on both: the row does not wrap, arabic and chinese overflow at 375; worst-case page from the demo (tools/worst-case), React = Leptos = Dioxus box for box and pixel for pixel in Chromium and WebKit at 1440 and 375, light and dark; other cases of long, unbroken, letter, empty, arabic, chinese, emoji pass" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); d49 broken on both: the row of buttons does not wrap (arabic, chinese); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-13": {
@@ -830,7 +830,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-15": {
@@ -847,7 +847,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: long and unbroken label runs past the column, page scrolls sideways at 375; worst-case page from the demo (tools/worst-case), React = Leptos = Dioxus box for box and pixel for pixel in Chromium and WebKit at 1440 and 375, light and dark; other cases of long, unbroken, letter, empty, arabic, chinese, emoji, number pass" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, number; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-16": {
@@ -864,7 +864,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken, arabic, chinese); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-19": {
@@ -881,7 +881,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-20": {
@@ -898,7 +898,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "n/a", "date": "2026-11-24", "note": "icon-only demo: no visible text, number or list to swap (gen.mjs), so no worst-case data applies" }
+        "worst case": { "result": "n/a", "date": "2026-11-24", "note": "icon-only demo: no visible text, number or list to swap (tools/worst-case gen.mjs), so no worst-case data applies" }
       }
     },
     "button-21": {
@@ -915,7 +915,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "n/a", "date": "2026-11-24", "note": "icon-only demo: no visible text, number or list to swap (tools/worst-case gen.mjs), so no worst-case data applies" }
       }
     },
     "button-23": {
@@ -932,7 +932,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "n/a", "date": "2026-11-24", "note": "icon-only demo: no visible text, number or list to swap (tools/worst-case gen.mjs), so no worst-case data applies" }
       }
     },
     "button-27": {
@@ -949,7 +949,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "passed", "date": "2026-11-24", "note": "worst-case page from the demo (tools/worst-case), React = Leptos = Dioxus box for box and pixel for pixel in Chromium and WebKit at 1440 and 375, light and dark; 8 cases (long, unbroken, letter, empty, arabic, chinese, emoji, number), nothing broken" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d50 broken on both: right to left, the count reads backwards; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, number; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-28": {
@@ -966,7 +966,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d50 broken on both: right to left, the count reads backwards; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, number; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-31": {
@@ -983,7 +983,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "n/a", "date": "2026-11-24", "note": "icon-only demo: no visible text, number or list to swap (tools/worst-case gen.mjs), so no worst-case data applies" }
       }
     },
     "button-33": {
@@ -1000,7 +1000,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); d49 broken on both: the row of buttons does not wrap (arabic, chinese); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-36": {
@@ -1017,7 +1017,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-37": {
@@ -1034,7 +1034,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-38": {
@@ -1051,7 +1051,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-39": {
@@ -1068,7 +1068,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, number; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-41": {
@@ -1085,7 +1085,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-42": {
@@ -1102,7 +1102,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-43": {
@@ -1119,7 +1119,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); d50 broken on both: right to left, the count reads backwards; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, number; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-44": {
@@ -1136,7 +1136,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); d50 broken on both: right to left, the count reads backwards; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, number; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-45": {
@@ -1153,7 +1153,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "passed", "date": "2026-11-24", "note": "worst-case page from the demo (tools/worst-case), React = Leptos = Dioxus box for box and pixel for pixel in Chromium and WebKit at 1440 and 375, light and dark; 8 cases (long, unbroken, letter, empty, arabic, chinese, emoji, list-500), nothing broken" }
+        "worst case": { "result": "passed", "date": "2026-11-24", "note": "worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, list-500, nothing broken; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: list-empty (translator: empty module array PROVIDERS); not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-46": {
@@ -1170,7 +1170,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "passed", "date": "2026-11-24", "note": "worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, list-500, nothing broken; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: list-empty (translator: empty module array PROVIDERS); not run: hover, press and keyboard with the hard data; at 375 the 500-row flex row squeezes its icon buttons to 17 and 27 px wide on all three sides, icons still inside and clickable" }
       }
     },
     "button-47": {
@@ -1221,7 +1221,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-53": {
@@ -1238,7 +1238,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "n/a", "date": "2026-11-24", "note": "icon-only demo: no visible text, number or list to swap (tools/worst-case gen.mjs), so no worst-case data applies" }
       }
     },
     "button-54": {
@@ -1255,7 +1255,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-55": {
@@ -1272,7 +1272,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-56": {
@@ -1289,7 +1289,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-57": {
@@ -1306,7 +1306,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: long and unbroken label runs past the column, page scrolls sideways at 375; worst-case page from the demo (tools/worst-case), React = Leptos = Dioxus box for box and pixel for pixel in Chromium and WebKit at 1440 and 375, light and dark; other cases of long, unbroken, letter, empty, arabic, chinese, emoji pass" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); d54 broken on both: right to left, the letter roll splits Arabic into unjoined letters; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "textarea-14": {
@@ -1459,7 +1459,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); d50 broken on both: right to left, the count reads backwards; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, number; not run: hover, press and keyboard with the hard data" }
       }
     },
     "badge-05": {
@@ -1476,7 +1476,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d52 broken on both: the badge stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "tree": {
@@ -1544,7 +1544,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "passed", "date": "2026-11-24", "note": "worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, nothing broken; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-02": {
@@ -1561,7 +1561,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d55 broken on both: the fallback text is cut inside the circle without an ellipsis (long, unbroken, arabic, chinese, emoji); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-03": {
@@ -1578,7 +1578,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "n/a", "date": "2026-11-24", "note": "icon-only demo: no visible text, number or list to swap (tools/worst-case gen.mjs), so no worst-case data applies" }
       }
     },
     "avatar-04": {
@@ -1595,7 +1595,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "passed", "date": "2026-11-24", "note": "worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, nothing broken; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-05": {
@@ -1612,7 +1612,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "passed", "date": "2026-11-24", "note": "worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, nothing broken; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-06": {
@@ -1629,7 +1629,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "passed", "date": "2026-11-24", "note": "worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, nothing broken; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-07": {
@@ -1646,7 +1646,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "passed", "date": "2026-11-24", "note": "worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, nothing broken; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-08": {
@@ -1663,7 +1663,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "passed", "date": "2026-11-24", "note": "worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, nothing broken; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-09": {
@@ -1680,7 +1680,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d56 broken on both: right to left, the count badge hangs past the container; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, number; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-10": {
@@ -1697,7 +1697,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d56 broken on both: right to left, the count badge hangs past the container; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, number; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-11": {
@@ -1714,7 +1714,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d53 broken on both: the stack of 500 members runs off the page; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, list-500; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: list-empty (translator: empty module array MEMBERS); not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-12": {
@@ -1731,7 +1731,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d53 broken on both: the stack of 500 members runs off the page; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, list-500; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: list-empty (translator: empty module array MEMBERS); not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-13": {
@@ -1748,7 +1748,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d53 broken on both: the stack of 500 members runs off the page; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, list-500; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: list-empty (translator: empty module array MEMBERS); not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-14": {
@@ -1765,7 +1765,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d53 broken on both: the stack of 500 members runs off the page; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, list-500; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: list-empty (translator: empty module array MEMBERS); not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-15": {
@@ -1782,7 +1782,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d53 broken on both: the stack of 500 members runs off the page; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, list-500; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: list-empty (translator: empty module array MEMBERS); not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-16": {
@@ -1799,7 +1799,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d53 broken on both: the stack of 500 members runs off the page; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, list-500; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: list-empty (translator: empty module array MEMBERS); not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-17": {
@@ -1816,7 +1816,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d53 broken on both: the stack of 500 members runs off the page; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, list-500; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: list-empty (translator: empty module array MEMBERS); not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-18": {
@@ -1833,7 +1833,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d53 broken on both: the stack of 500 members runs off the page; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, list-500; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: list-empty (translator: empty module array MEMBERS); not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-19": {
@@ -1850,7 +1850,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d53 broken on both: the stack of 500 members runs off the page; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, list-500; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: list-empty (translator: empty module array MEMBERS); not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-20": {
@@ -1867,7 +1867,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); d53 broken on both: the stack of 500 members runs off the page; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, list-500; not run: list-empty (translator: empty module array MEMBERS); not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-21": {
@@ -1884,7 +1884,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); d53 broken on both: the stack of 500 members runs off the page; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, list-500; not run: list-empty (translator: empty module array MEMBERS); not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-22": {
@@ -1901,7 +1901,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken, arabic); d53 broken on both: the stack of 500 members runs off the page; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, list-500; not run: list-empty (translator: empty module array MEMBERS); not run: hover, press and keyboard with the hard data" }
       }
     },
     "avatar-23": {
@@ -1918,7 +1918,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d53 broken on both: the stack of 500 members runs off the page; worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, list-500; not run: list-empty (translator: empty module array MEMBERS); not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-17": {
@@ -1935,7 +1935,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: long and unbroken label runs past the column, page scrolls sideways at 375; worst-case page from the demo (tools/worst-case), React = Leptos = Dioxus box for box and pixel for pixel in Chromium and WebKit at 1440 and 375, light and dark; other cases of long, unbroken, letter, empty, arabic, chinese, emoji pass" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "button-18": {
@@ -1952,7 +1952,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "not run", "date": "2026-11-20" }
+        "worst case": { "result": "passed", "date": "2026-11-24", "note": "worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji, nothing broken; the text cases change nothing on screen (the text only feeds an aria-label, a seed or screen-reader text); not run: hover, press and keyboard with the hard data" }
       }
     },
     "navbar-19": {
@@ -2598,7 +2598,7 @@
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
-        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: long and unbroken label runs past the column, page scrolls sideways at 375; d49 broken on both: the row does not wrap, arabic and chinese overflow at 375; worst-case page from the demo (tools/worst-case), React = Leptos = Dioxus box for box and pixel for pixel in Chromium and WebKit at 1440 and 375, light and dark; other cases of long, unbroken, letter, empty, arabic, chinese, emoji pass" }
+        "worst case": { "result": "failed", "date": "2026-11-24", "note": "d48 broken on both: the button label stays on one line and runs past the column (long, unbroken); d49 broken on both: the row of buttons does not wrap (arabic, chinese); worst-case page from the demo (tools/worst-case): React = Leptos = Dioxus, boxes within 1 px and 0 loose pixels, Chromium and WebKit at 1440 and 375, light and dark; cases long, unbroken, letter, empty, arabic, chinese, emoji; not run: hover, press and keyboard with the hard data" }
       }
     },
     "chat-feedback-bar": {

@@ -48,6 +48,9 @@ web-sys = { workspace = true, features = [
 # ndekoui's components. Off by default: the gallery shows what ndekoui's
 # site shows.
 worst-case = []
+# Adds the pages that tools/worst-case/gen.mjs writes from ndekoui demos,
+# which it keeps out of version control: run gen.mjs first.
+worst-case-generated = ["worst-case"]
 
 [build-dependencies]
 serde_json.workspace = true
