@@ -2,6 +2,7 @@
 
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
+use ndekoui_leptos::default_slot::DefaultSlot;
 pub use ndekoui_leptos::preview_card::{Align, OpenChangeReason, Side};
 use ndekoui_leptos::preview_card::{
     PreviewCardArrow, PreviewCardPopup, PreviewCardPortal, PreviewCardPositioner, PreviewCardRoot,
@@ -36,16 +37,17 @@ pub fn HoverCardTrigger(
     #[prop(optional, into)] close_delay: Option<u32>,
     children: Children,
 ) -> impl IntoView {
-    view! {
+    let slot = DefaultSlot::new("hover-card-trigger");
+    slot.wrap(view! {
         <PreviewCardTrigger
             class=class
             nostrip:delay=delay
             nostrip:close_delay=close_delay
-            attr:data-slot="hover-card-trigger"
+            attr:data-slot=slot.value()
         >
             {children()}
         </PreviewCardTrigger>
-    }
+    })
 }
 
 /// The card, placed against its link, with an optional arrow.
