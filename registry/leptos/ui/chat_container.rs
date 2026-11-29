@@ -1,6 +1,7 @@
 // Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
+use leptos::context::Provider;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 pub use ndekoui_leptos::stick_to_bottom::StickToBottom as ChatContainerContext;
@@ -52,7 +53,6 @@ pub fn ChatContainerRoot(
     let should_reduce_motion = use_prefers_reduced_motion();
     let behaviours = Signal::derive(move || behaviours_of(should_reduce_motion.get()));
     let stick = use_stick_to_bottom(behaviours);
-    provide_context(stick);
     if let Some(context_ref) = context_ref {
         context_ref.set(Some(stick));
     }
@@ -64,7 +64,7 @@ pub fn ChatContainerRoot(
 
     view! {
         <div data-slot="chat-container" role="log" class=classes>
-            {children()}
+            <Provider value=stick>{children()}</Provider>
         </div>
     }
 }
