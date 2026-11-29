@@ -26,6 +26,7 @@ use std::marker::PhantomData;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 
+use leptos::context::Provider;
 use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
 use leptos::tachys::html::node_ref::NodeRefContainer;
@@ -509,8 +510,7 @@ pub fn PreviewCardRoot(
             store.active_trigger.set(None);
         }
     });
-    provide_context(context);
-    children()
+    view! { <Provider value=context>{children()}</Provider> }
 }
 
 /// A link that opens the card on hover and on keyboard focus, as Base UI's
@@ -804,5 +804,33 @@ pub fn PreviewCardArrow(
         >
             {content}
         </div>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::owner_probe::{OwnerProbe, start_owner};
+
+    /// Whether the card `probe` sees is open.
+    fn is_open_seen(probe: OwnerProbe) -> Option<bool> {
+        let seen = probe.read::<PreviewCardContext>();
+        seen.map(|root| root.store.is_open())
+    }
+
+    #[test]
+    fn sibling_roots_keep_their_own_context() {
+        let _owner = start_owner();
+        let first = OwnerProbe::new();
+        let second = OwnerProbe::new();
+        let after = OwnerProbe::new();
+        let _view = view! {
+            <PreviewCardRoot default_open=true>{first.keep()}</PreviewCardRoot>
+            <PreviewCardRoot>{second.keep()}</PreviewCardRoot>
+            {after.keep()}
+        };
+        assert_eq!(is_open_seen(first), Some(true));
+        assert_eq!(is_open_seen(second), Some(false));
+        assert_eq!(is_open_seen(after), None);
     }
 }

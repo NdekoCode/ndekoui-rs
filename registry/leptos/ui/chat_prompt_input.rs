@@ -1,5 +1,6 @@
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
+use leptos::context::Provider;
 use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
@@ -146,7 +147,7 @@ pub fn PromptInput(
             on_value_change.run(next_value);
         }
     });
-    provide_context(PromptInputContext {
+    let context = PromptInputContext {
         is_loading,
         value: current_value,
         max_height,
@@ -154,7 +155,7 @@ pub fn PromptInput(
         set_value,
         on_submit,
         textarea,
-    });
+    };
     let focus_textarea = move |event: ev::MouseEvent| {
         if let Some(on_click) = on_click {
             on_click.run(event.clone());
@@ -193,7 +194,7 @@ pub fn PromptInput(
                 on:click=focus_textarea
                 class=classes
             >
-                {children()}
+                <Provider value=context>{children()}</Provider>
             </div>
         </TooltipProvider>
     }

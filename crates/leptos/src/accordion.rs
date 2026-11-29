@@ -24,6 +24,7 @@
 //! closes, as the collapsible's panel does. Base UI 1.9.0 gives the
 //! triggers no arrow keys: Tab moves between them.
 
+use leptos::context::Provider;
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_core::Orientation;
@@ -162,7 +163,6 @@ pub fn Accordion(
         items: RwSignal::new(Vec::new()),
         is_mounted,
     };
-    provide_context(context);
     // Effects run after mount, and never on the server.
     Effect::new(move |_| is_mounted.set(true));
 
@@ -172,7 +172,7 @@ pub fn Accordion(
             data-disabled=move || presence(disabled.get())
             class=move || class.get()
         >
-            {children()}
+            <Provider value=context>{children()}</Provider>
         </div>
     }
 }
@@ -217,7 +217,7 @@ pub fn AccordionItem(
         let item = item_value.get_value();
         accordion.change_value.run((item, next_open));
     });
-    let collapsible = CollapsibleContext::provide(is_open, change_open, is_disabled);
+    let collapsible = CollapsibleContext::new(is_open, change_open, is_disabled);
     let transition = collapsible.transition;
     let hidden = Signal::derive(move || {
         let open = is_open.get();
@@ -235,7 +235,6 @@ pub fn AccordionItem(
         default_trigger_id,
         trigger_ids: RwSignal::new(PartIdState::Initial),
     };
-    provide_context(item);
 
     view! {
         <div
@@ -247,7 +246,9 @@ pub fn AccordionItem(
             data-closed=move || item.closed_mark()
             class=move || class.get()
         >
-            {children()}
+            <Provider value=collapsible>
+                <Provider value=item>{children()}</Provider>
+            </Provider>
         </div>
     }
 }
@@ -434,5 +435,66 @@ pub fn AccordionPanel(
         >
             {children()}
         </PanelElement>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::owner_probe::{OwnerProbe, start_owner};
+
+    /// The open values of the accordion `probe` sees.
+    fn value_seen(probe: OwnerProbe) -> Option<Vec<String>> {
+        let seen = probe.read::<AccordionContext>();
+        seen.map(|accordion| accordion.value.get_untracked())
+    }
+
+    /// Whether the item `probe` sees is open, from the item and from its
+    /// panel's root.
+    fn item_open_seen(probe: OwnerProbe) -> Option<(bool, bool)> {
+        let item = probe.read::<AccordionItemContext>()?;
+        let collapsible = probe.read::<CollapsibleContext>()?;
+        let item_open = item.collapsible.is_open.get_untracked();
+        let panel_open = collapsible.is_open.get_untracked();
+        Some((item_open, panel_open))
+    }
+
+    /// The values `["a"]`, which open the item `a`.
+    fn first_value() -> Vec<String> {
+        vec!["a".to_string()]
+    }
+
+    #[test]
+    fn sibling_roots_keep_their_own_context() {
+        let _owner = start_owner();
+        let first = OwnerProbe::new();
+        let second = OwnerProbe::new();
+        let after = OwnerProbe::new();
+        let _view = view! {
+            <Accordion default_value=first_value()>{first.keep()}</Accordion>
+            <Accordion>{second.keep()}</Accordion>
+            {after.keep()}
+        };
+        assert_eq!(value_seen(first), Some(first_value()));
+        assert_eq!(value_seen(second), Some(Vec::new()));
+        assert_eq!(value_seen(after), None);
+    }
+
+    #[test]
+    fn sibling_items_keep_their_own_context() {
+        let _owner = start_owner();
+        let first = OwnerProbe::new();
+        let second = OwnerProbe::new();
+        let after = OwnerProbe::new();
+        let _view = view! {
+            <Accordion default_value=first_value()>
+                <AccordionItem value="a">{first.keep()}</AccordionItem>
+                <AccordionItem value="b">{second.keep()}</AccordionItem>
+                {after.keep()}
+            </Accordion>
+        };
+        assert_eq!(item_open_seen(first), Some((true, true)));
+        assert_eq!(item_open_seen(second), Some((false, false)));
+        assert_eq!(item_open_seen(after), None);
     }
 }

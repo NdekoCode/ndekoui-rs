@@ -28,6 +28,7 @@
 //! at once.
 
 use leptos::attribute_interceptor::AttributeInterceptor;
+use leptos::context::Provider;
 use leptos::ev;
 use leptos::html::Span;
 use leptos::prelude::*;
@@ -219,13 +220,17 @@ pub fn PopoverRoot(
         instant_type: RwSignal::new(None),
         last_reason: RwSignal::new(None),
     };
-    provide_context(context);
-    follow_popover(context);
-    children()
+    let focus = follow_popover(context);
+    view! {
+        <Provider value=context>
+            <Provider value=focus>{children()}</Provider>
+        </Provider>
+    }
 }
 
-/// The dismissal, the focus trap and the clean-up of one popover.
-fn follow_popover(context: PopoverContext) {
+/// The dismissal, the focus trap and the clean-up of one popover. Gives
+/// the focus parts its popup reads.
+fn follow_popover(context: PopoverContext) -> PopoverFocus {
     let positioner: Signal<Option<Element>, LocalStorage> = context.positioner.into();
     let is_trigger = Callback::new(move |element: Element| context.is_trigger(&element));
     let on_dismiss = Callback::new(move |(reason, event): (OpenChangeReason, Event)| {
@@ -281,11 +286,11 @@ fn follow_popover(context: PopoverContext) {
         inside_elements: Some(inside_elements),
         ..FocusTrapOptions::new()
     });
-    provide_context(PopoverFocus {
+    let focus = PopoverFocus {
         trap,
         guards,
         content_guard,
-    });
+    };
     // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_open = context.open.get();
@@ -302,6 +307,7 @@ fn follow_popover(context: PopoverContext) {
         context.popup.set(None);
         context.positioner.set(None);
     });
+    focus
 }
 
 /// The guards around a popover's trigger, as Base UI's `PopoverTrigger`
@@ -796,4 +802,39 @@ fn bool_text(value: bool) -> &'static str {
         return TRUE;
     }
     FALSE
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::owner_probe::{OwnerProbe, start_owner};
+
+    /// Whether the popover `probe` sees is open.
+    fn is_open_seen(probe: OwnerProbe) -> Option<bool> {
+        let seen = probe.read::<PopoverContext>();
+        seen.map(|root| root.open.get_untracked())
+    }
+
+    /// Whether `probe` sees a popover's focus parts.
+    fn sees_focus(probe: OwnerProbe) -> bool {
+        let seen = probe.read::<PopoverFocus>();
+        seen.is_some()
+    }
+
+    #[test]
+    fn sibling_roots_keep_their_own_context() {
+        let _owner = start_owner();
+        let first = OwnerProbe::new();
+        let second = OwnerProbe::new();
+        let after = OwnerProbe::new();
+        let _view = view! {
+            <PopoverRoot default_open=true>{first.keep()}</PopoverRoot>
+            <PopoverRoot>{second.keep()}</PopoverRoot>
+            {after.keep()}
+        };
+        assert_eq!(is_open_seen(first), Some(true));
+        assert_eq!(is_open_seen(second), Some(false));
+        assert_eq!(is_open_seen(after), None);
+        assert!(!sees_focus(after));
+    }
 }

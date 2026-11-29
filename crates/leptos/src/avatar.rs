@@ -16,6 +16,7 @@
 use std::time::Duration;
 
 use js_sys::Function;
+use leptos::context::Provider;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
@@ -75,10 +76,11 @@ pub fn AvatarRoot(
 ) -> impl IntoView {
     let status = RwSignal::new(ImageLoadingStatus::Idle);
     let context = AvatarContext { status };
-    provide_context(context);
-    let content = children.map(|children| children());
-
-    view! { <span class=move || class.get()>{content}</span> }
+    view! {
+        <span class=move || class.get()>
+            <Provider value=context>{children.map(|children| children())}</Provider>
+        </span>
+    }
 }
 
 /// Base UI's `Avatar.Image`: an `<img>` drawn once its picture has loaded,
@@ -341,4 +343,37 @@ fn clear_timer(timer: StoredValue<Option<TimeoutHandle>>) {
         return;
     };
     handle.clear();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::owner_probe::{OwnerProbe, start_owner};
+
+    /// The loading status of the avatar `probe` sees.
+    fn status_seen(probe: OwnerProbe) -> Option<RwSignal<ImageLoadingStatus>> {
+        let seen = probe.read::<AvatarContext>();
+        seen.map(|avatar| avatar.status)
+    }
+
+    #[test]
+    fn sibling_roots_keep_their_own_context() {
+        let _owner = start_owner();
+        let first = OwnerProbe::new();
+        let second = OwnerProbe::new();
+        let after = OwnerProbe::new();
+        let _view = view! {
+
+                <AvatarRoot>{first.keep()}</AvatarRoot>
+                <AvatarRoot>{second.keep()}</AvatarRoot>
+                {after.keep()}
+
+        };
+        let first_seen = status_seen(first);
+        let second_seen = status_seen(second);
+        assert!(first_seen.is_some());
+        assert!(second_seen.is_some());
+        assert_ne!(first_seen, second_seen);
+        assert_eq!(status_seen(after), None);
+    }
 }

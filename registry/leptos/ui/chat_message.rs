@@ -4,6 +4,7 @@
 //! the next.
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
+use leptos::context::Provider;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
@@ -217,13 +218,12 @@ pub fn MessageActions(
     children: Children,
 ) -> impl IntoView {
     let action_hint = use_tooltip_handle::<MessageActionHint>();
-    provide_context(action_hint);
     let classes = move || classes_of(ACTIONS, class.get());
 
     view! {
         <TooltipProvider>
             <div data-slot="message-actions" class=classes>
-                {children()}
+                <Provider value=action_hint>{children()}</Provider>
             </div>
             <Tooltip handle=action_hint>
                 <MessageActionTooltip action_hint=action_hint />

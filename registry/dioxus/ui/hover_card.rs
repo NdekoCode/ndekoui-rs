@@ -2,6 +2,7 @@
 
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
+use ndekoui_dioxus::default_slot::with_default_slot;
 pub use ndekoui_dioxus::preview_card::{Align, OpenChangeReason, Side};
 use ndekoui_dioxus::preview_card::{
     PreviewCardArrow, PreviewCardPopup, PreviewCardPortal, PreviewCardPositioner, PreviewCardRoot,
@@ -35,13 +36,7 @@ pub fn HoverCardTrigger(
     #[props(extends = GlobalAttributes, extends = a)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
-    let mut attributes = attributes;
-    attributes.push(Attribute::new(
-        "data-slot",
-        "hover-card-trigger",
-        None,
-        false,
-    ));
+    let attributes = with_default_slot(attributes, "hover-card-trigger");
     rsx! {
         PreviewCardTrigger {
             class,

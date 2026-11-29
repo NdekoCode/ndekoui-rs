@@ -4,6 +4,7 @@ use ndekoui_dioxus::collapsible::{
     Collapsible as CollapsiblePrimitive, CollapsiblePanel as CollapsiblePanelPrimitive,
     CollapsibleTrigger as CollapsibleTriggerPrimitive,
 };
+use ndekoui_dioxus::default_slot::with_default_slot;
 
 const CONTENT: &str = "h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-(--ease-out-strong) data-ending-style:h-0 data-starting-style:h-0";
 
@@ -27,8 +28,7 @@ pub fn Collapsible(
             on_open_change,
             disabled,
             class,
-            attributes,
-            "data-slot": "collapsible",
+            attributes: with_default_slot(attributes, "collapsible"),
             {children}
         }
     }
@@ -48,8 +48,7 @@ pub fn CollapsibleTrigger(
         CollapsibleTriggerPrimitive {
             disabled,
             class,
-            attributes,
-            "data-slot": "collapsible-trigger",
+            attributes: with_default_slot(attributes, "collapsible-trigger"),
             {children}
         }
     }
@@ -75,8 +74,7 @@ pub fn CollapsibleContent(
             keep_mounted,
             id,
             class: classes,
-            attributes,
-            "data-slot": "collapsible-content",
+            attributes: with_default_slot(attributes, "collapsible-content"),
             {children}
         }
     }

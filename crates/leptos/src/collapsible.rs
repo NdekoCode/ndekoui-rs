@@ -24,6 +24,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
 
+use leptos::context::Provider;
 use leptos::ev;
 use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
@@ -87,8 +88,9 @@ pub(crate) struct CollapsibleContext {
 
 impl CollapsibleContext {
     /// Starts the state of a root whose panel is open with `is_open`, which
-    /// `change_open` opens and closes, and shares it with the parts below.
-    pub(crate) fn provide(
+    /// `change_open` opens and closes. The root shares it with the parts
+    /// below through `Provider`.
+    pub(crate) fn new(
         is_open: Signal<bool>,
         change_open: Callback<bool>,
         disabled: Signal<bool>,
@@ -96,16 +98,14 @@ impl CollapsibleContext {
         let transition = use_transition_status_with(is_open, PANEL_TRANSITION);
         let generated_id = StoredValue::new(use_id());
         let panel_ids = RwSignal::new(PartIdState::Initial);
-        let context = Self {
+        Self {
             is_open,
             change_open,
             disabled,
             transition,
             generated_id,
             panel_ids,
-        };
-        provide_context(context);
-        context
+        }
     }
 
     /// Opens or closes the panel, as the root decides.
@@ -185,7 +185,7 @@ pub fn Collapsible(
         }
         held_open.set(next);
     });
-    let context = CollapsibleContext::provide(is_open, change_open, disabled);
+    let context = CollapsibleContext::new(is_open, change_open, disabled);
 
     view! {
         <div
@@ -196,7 +196,7 @@ pub fn Collapsible(
             data-ending-style=move || context.ending_mark()
             class=move || class.get()
         >
-            {children()}
+            <Provider value=context>{children()}</Provider>
         </div>
     }
 }
@@ -936,4 +936,32 @@ fn reset_layout_styles(panel: &HtmlElement) -> Restore {
         }
         shared();
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::owner_probe::{OwnerProbe, start_owner};
+
+    /// Whether the root `probe` sees is open.
+    fn is_open_seen(probe: OwnerProbe) -> Option<bool> {
+        let seen = probe.read::<CollapsibleContext>();
+        seen.map(|collapsible| collapsible.is_open.get_untracked())
+    }
+
+    #[test]
+    fn sibling_roots_keep_their_own_context() {
+        let _owner = start_owner();
+        let first = OwnerProbe::new();
+        let second = OwnerProbe::new();
+        let after = OwnerProbe::new();
+        let _view = view! {
+            <Collapsible default_open=true>{first.keep()}</Collapsible>
+            <Collapsible>{second.keep()}</Collapsible>
+            {after.keep()}
+        };
+        assert_eq!(is_open_seen(first), Some(true));
+        assert_eq!(is_open_seen(second), Some(false));
+        assert_eq!(is_open_seen(after), None);
+    }
 }

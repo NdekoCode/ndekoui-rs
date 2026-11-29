@@ -40,6 +40,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use js_sys::{Array, Promise, Reflect};
 use leptos::attribute_interceptor::AttributeInterceptor;
+use leptos::context::Provider;
 use leptos::ev;
 use leptos::mount::mount_to;
 use leptos::prelude::*;
@@ -627,13 +628,12 @@ pub fn NavigationMenuRoot(
         close_delay,
         orientation,
     };
-    provide_context(context);
     follow_menu(context);
     let open = move || context.is_open().then_some(PRESENT);
     let root_node = context.root;
     view! {
         <nav node_ref=ElementNode(root_node) class=move || class.get() data-open=open>
-            {children()}
+            <Provider value=context>{children()}</Provider>
         </nav>
     }
 }
@@ -920,7 +920,6 @@ pub fn NavigationMenuList(
         loops: false,
         ..CompositeOptions::default()
     });
-    provide_context(MenuComposite(composite));
     let open = move || context.is_open().then_some(PRESENT);
     let on_key_down = move |event: ev::KeyboardEvent| {
         composite.key_down(&event);
@@ -932,7 +931,7 @@ pub fn NavigationMenuList(
     };
     view! {
         <ul class=move || class.get() data-open=open on:keydown=on_key_down>
-            {children()}
+            <Provider value=MenuComposite(composite)>{children()}</Provider>
         </ul>
     }
 }
@@ -952,10 +951,10 @@ pub fn NavigationMenuItem(
 ) -> impl IntoView {
     let value = value.unwrap_or_else(use_id);
     let element = RwSignal::new_local(None);
-    provide_context(ItemContext { value, element });
+    let item = ItemContext { value, element };
     view! {
         <li node_ref=ElementNode(element) class=move || class.get()>
-            {children()}
+            <Provider value=item>{children()}</Provider>
         </li>
     }
 }
@@ -2216,4 +2215,73 @@ fn next_run(run: StoredValue<u64>) -> u64 {
 fn is_run(run: StoredValue<u64>, number: u64) -> bool {
     let current = run.try_get_value();
     current == Some(number)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::owner_probe::{OwnerProbe, start_owner};
+
+    /// The held value of the menu `probe` sees.
+    fn menu_seen(probe: OwnerProbe) -> Option<RwSignal<Option<String>>> {
+        let seen = probe.read::<NavigationMenuContext>();
+        seen.map(|menu| menu.internal_value)
+    }
+
+    /// Whether `probe` sees a list's arrow-key group.
+    fn sees_list(probe: OwnerProbe) -> bool {
+        let seen = probe.read::<MenuComposite>();
+        seen.is_some()
+    }
+
+    /// The value of the item `probe` sees.
+    fn item_seen(probe: OwnerProbe) -> Option<String> {
+        let seen = probe.read::<ItemContext>();
+        seen.map(|item| item.value)
+    }
+
+    #[test]
+    fn sibling_roots_keep_their_own_context() {
+        let _owner = start_owner();
+        let first = OwnerProbe::new();
+        let second = OwnerProbe::new();
+        let after = OwnerProbe::new();
+        let _view = view! {
+
+                <NavigationMenuRoot>{first.keep()}</NavigationMenuRoot>
+                <NavigationMenuRoot>{second.keep()}</NavigationMenuRoot>
+                {after.keep()}
+
+        };
+        let first_seen = menu_seen(first);
+        let second_seen = menu_seen(second);
+        assert!(first_seen.is_some());
+        assert!(second_seen.is_some());
+        assert_ne!(first_seen, second_seen);
+        assert_eq!(menu_seen(after), None);
+    }
+
+    #[test]
+    fn list_and_items_keep_their_own_context() {
+        let _owner = start_owner();
+        let first = OwnerProbe::new();
+        let second = OwnerProbe::new();
+        let after_item = OwnerProbe::new();
+        let after_list = OwnerProbe::new();
+        let _view = view! {
+            <NavigationMenuRoot>
+                <NavigationMenuList>
+                    <NavigationMenuItem value="a">{first.keep()}</NavigationMenuItem>
+                    <NavigationMenuItem value="b">{second.keep()}</NavigationMenuItem>
+                    {after_item.keep()}
+                </NavigationMenuList>
+                {after_list.keep()}
+            </NavigationMenuRoot>
+        };
+        assert_eq!(item_seen(first), Some("a".to_string()));
+        assert_eq!(item_seen(second), Some("b".to_string()));
+        assert_eq!(item_seen(after_item), None);
+        assert!(sees_list(after_item));
+        assert!(!sees_list(after_list));
+    }
 }

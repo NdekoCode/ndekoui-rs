@@ -20,6 +20,7 @@
 //! An item the search leaves out stays in the page, hidden, where cmdk
 //! takes it out: the page keeps its nodes while the list is sorted again.
 
+use leptos::context::Provider;
 use leptos::html::{Div, Input};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
@@ -526,7 +527,6 @@ pub fn CommandRoot(
         label_id: StoredValue::new(command_id()),
         sizer: NodeRef::new(),
     };
-    provide_context(state);
     follow_items(state);
     let on_keydown = move |event: KeyboardEvent| {
         let is_composing = event.is_composing();
@@ -557,7 +557,7 @@ pub fn CommandRoot(
             <label cmdk-label="" for=input_id id=label_id style=LABEL_STYLE>
                 {label_text}
             </label>
-            {children()}
+            <Provider value=state>{children()}</Provider>
         </div>
     }
 }
@@ -751,10 +751,10 @@ pub fn CommandGroup(
     let state = use_state();
     let id = command_id();
     let heading_id = command_id();
-    provide_context(GroupContext {
+    let group = GroupContext {
         id: id.clone(),
         force_mount,
-    });
+    };
     let shown_id = id.clone();
     let is_hidden = move || {
         let shows = state.shows_group(&shown_id, force_mount);
@@ -784,7 +784,7 @@ pub fn CommandGroup(
         >
             {heading_view}
             <div cmdk-group-items="" role="group" aria-labelledby=labelled_by>
-                {children()}
+                <Provider value=group>{children()}</Provider>
             </div>
         </div>
     }
@@ -936,4 +936,64 @@ fn bool_text(value: bool) -> &'static str {
         return TRUE;
     }
     FALSE
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::owner_probe::{OwnerProbe, start_owner};
+
+    /// The search of the command `probe` sees.
+    fn search_seen(probe: OwnerProbe) -> Option<RwSignal<String>> {
+        let seen = probe.read::<CommandState>();
+        seen.map(|state| state.search)
+    }
+
+    /// The id of the group `probe` sees.
+    fn group_seen(probe: OwnerProbe) -> Option<String> {
+        let seen = probe.read::<GroupContext>();
+        seen.map(|group| group.id)
+    }
+
+    #[test]
+    fn sibling_roots_keep_their_own_context() {
+        let _owner = start_owner();
+        let first = OwnerProbe::new();
+        let second = OwnerProbe::new();
+        let after = OwnerProbe::new();
+        let _view = view! {
+
+                <CommandRoot>{first.keep()}</CommandRoot>
+                <CommandRoot>{second.keep()}</CommandRoot>
+                {after.keep()}
+
+        };
+        let first_seen = search_seen(first);
+        let second_seen = search_seen(second);
+        assert!(first_seen.is_some());
+        assert!(second_seen.is_some());
+        assert_ne!(first_seen, second_seen);
+        assert_eq!(search_seen(after), None);
+    }
+
+    #[test]
+    fn sibling_groups_keep_their_own_context() {
+        let _owner = start_owner();
+        let first = OwnerProbe::new();
+        let second = OwnerProbe::new();
+        let after = OwnerProbe::new();
+        let _view = view! {
+            <CommandRoot>
+                <CommandGroup>{first.keep()}</CommandGroup>
+                <CommandGroup>{second.keep()}</CommandGroup>
+                {after.keep()}
+            </CommandRoot>
+        };
+        let first_seen = group_seen(first);
+        let second_seen = group_seen(second);
+        assert!(first_seen.is_some());
+        assert!(second_seen.is_some());
+        assert_ne!(first_seen, second_seen);
+        assert_eq!(group_seen(after), None);
+    }
 }

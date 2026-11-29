@@ -13,6 +13,7 @@
 //! }
 //! ```
 
+use leptos::context::Provider;
 use leptos::prelude::*;
 use ndekoui_core::number_format::NumberFormat;
 pub use ndekoui_core::progress::{ProgressState, ProgressStatus, number_text, percent_length};
@@ -84,7 +85,7 @@ pub fn Progress(
         ProgressState::new(current, lower(), upper(), format.as_ref())
     });
     let label_id = RwSignal::new(None::<String>);
-    provide_context(ProgressContext { state, label_id });
+    let progress = ProgressContext { state, label_id };
 
     let value_text = move || {
         let progress = state.get();
@@ -111,7 +112,7 @@ pub fn Progress(
             data-indeterminate=flag_of(state, ProgressStatus::Indeterminate)
             class=move || class.get()
         >
-            {children()}
+            <Provider value=progress>{children()}</Provider>
             <span role="presentation" style=VISUALLY_HIDDEN>
                 "x"
             </span>
@@ -233,5 +234,38 @@ pub fn ProgressValue(
         >
             {display}
         </span>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::owner_probe::{OwnerProbe, start_owner};
+
+    /// The value of the progress `probe` sees.
+    fn value_seen(probe: OwnerProbe) -> Option<RwSignal<Option<String>>> {
+        let seen = probe.read::<ProgressContext>();
+        seen.map(|progress| progress.label_id)
+    }
+
+    #[test]
+    fn sibling_roots_keep_their_own_context() {
+        let _owner = start_owner();
+        let first = OwnerProbe::new();
+        let second = OwnerProbe::new();
+        let after = OwnerProbe::new();
+        let _view = view! {
+
+                <Progress value=10.0>{first.keep()}</Progress>
+                <Progress value=20.0>{second.keep()}</Progress>
+                {after.keep()}
+
+        };
+        let first_seen = value_seen(first);
+        let second_seen = value_seen(second);
+        assert!(first_seen.is_some());
+        assert!(second_seen.is_some());
+        assert_ne!(first_seen, second_seen);
+        assert_eq!(value_seen(after), None);
     }
 }
