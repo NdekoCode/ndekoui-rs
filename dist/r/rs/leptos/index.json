@@ -1822,6 +1822,37 @@
       ]
     },
     {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "A filterable select, single or multiple with chips.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/selected-mark.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/combobox.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/combobox.rs",
+          "sha256": "7550e8e3bac2e046c95d290cd3a755fe49542cad754230b1736f97cf51b72849"
+        }
+      ],
+      "categories": [
+        "primitives"
+      ]
+    },
+    {
       "name": "otp-field",
       "type": "registry:ui",
       "title": "OTP Field",

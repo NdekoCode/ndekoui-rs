@@ -68,6 +68,7 @@
     "select_native",
     "table",
     "command",
+    "combobox",
     "otp_field",
     "navigation_menu",
     "stepper",
