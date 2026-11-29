@@ -4,6 +4,7 @@
 //! anywhere on the window adds them, not only on the upload's children.
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
+use leptos::context::Provider;
 use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
@@ -130,7 +131,6 @@ pub fn FileUpload(
         disabled,
         input,
     };
-    provide_context(context);
     let pick_files = move |event: ev::Event| {
         let files = take_picked_files(&event);
         if files.is_empty() {
@@ -151,7 +151,7 @@ pub fn FileUpload(
             disabled=disabled
             on:change=pick_files
         />
-        {children()}
+        <Provider value=context>{children()}</Provider>
     }
 }
 
