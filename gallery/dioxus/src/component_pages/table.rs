@@ -210,6 +210,7 @@ use crate::components::input::input_44::Input44;
 use crate::components::input::input_46::Input46;
 use crate::components::input::input_53::Input53;
 use crate::components::input::input_54::Input54;
+use crate::components::input::input_57::Input57;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::pagination::pagination_01::Pagination01;
 use crate::components::pagination::pagination_02::Pagination02;
@@ -1984,6 +1985,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Copy to clipboard",
         width: PreviewWidth::Compact,
         demo: input_54,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-57",
+        title: "Range input",
+        width: PreviewWidth::Compact,
+        demo: input_57,
     },
     ComponentPage {
         category: "navbar",
@@ -4362,6 +4371,12 @@ fn input_53() -> Element {
 fn input_54() -> Element {
     rsx! {
         Input54 {}
+    }
+}
+
+fn input_57() -> Element {
+    rsx! {
+        Input57 {}
     }
 }
 
