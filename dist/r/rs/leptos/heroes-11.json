@@ -1,0 +1,48 @@
+{
+  "name": "heroes-11",
+  "type": "registry:block",
+  "title": "Typographic hero",
+  "description": "A hero that is mostly its headline, set large: the words land one after another, with small icon tiles standing between some of them, and the lead and two actions follow.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/wash.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/blocks/heroes/heroes_11/mod.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/heroes_11/mod.rs",
+      "sha256": "3f40f3d37c4e8206b59fe30edb79975729fa472585d871e826169c1a8074709d",
+      "content": "pub mod data;\npub mod headline;\n\nuse leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::ArrowRightIcon;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::wash::Wash;\n\nuse self::data::{HERO, TOKENS};\nuse self::headline::{Headline, LANDING, delay_of};\n\nconst DISPLAY: &str = \"text-[2.75rem] leading-[1.04] font-semibold tracking-[-0.03em] text-balance @2xl:text-7xl @5xl:text-8xl @5xl:leading-[1.02]\";\n\n/// A hero that is mostly its headline, set large: the words land one after\n/// another, with small icon tiles standing between some of them, and the lead\n/// and two actions follow.\n#[component]\npub fn Heroes11() -> impl IntoView {\n    let last_index = TOKENS.len();\n    let lead_index = last_index + 1;\n    let actions_index = last_index + 2;\n    let class = cn(&[DISPLAY, \"max-w-5xl\"]);\n    let style = delay_of(lead_index as i32);\n    let class_2 = cn(&[\n        \"text-muted-foreground max-w-xl text-base text-pretty @2xl:text-lg\",\n        LANDING,\n    ]);\n    let style_2 = delay_of(actions_index as i32);\n    let class_3 = cn(&[\"flex flex-wrap justify-center gap-2\", LANDING]);\n    view! {\n        <section class=\"@container\">\n            <div class=\"relative isolate\">\n                <Wash class=\"h-[30rem]\" />\n                <div\n                    class=\"mx-auto flex max-w-6xl flex-col items-center gap-8 px-4 py-16 text-center @2xl:gap-10 @2xl:px-6 @2xl:py-28\"\n                >\n                    <h1 class=class>\n                        <Headline />\n                    </h1>\n                    <p style=style class=class_2>{HERO.description}</p>\n                    <div style=style_2 class=class_3>\n                        <Button size=ButtonSize::Lg href=\"#\">\n                            {HERO.primary_action}\n                            <ArrowRightIcon />\n                        </Button>\n                        <Button size=ButtonSize::Lg variant=ButtonVariant::Outline href=\"#\">\n                            {HERO.secondary_action}\n                        </Button>\n                    </div>\n                </div>\n            </div>\n        </section>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/blocks/heroes/heroes_11/headline.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/heroes_11/headline.rs",
+      "sha256": "42c00d20972111c830e5a9938a174a2e162b66df4daacddb400750aab785652c",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::{BotIcon, Icon, IconProps, RouteIcon, ShieldCheckIcon};\n\nuse super::data::{MarkId, TOKENS, Token};\n\nconst STAGGER_MS: i32 = 70;\n\npub const LANDING: &str = \"transition-[opacity,translate,filter] duration-700 ease-(--ease-out-strong) starting:opacity-0 motion-safe:starting:translate-y-3 motion-safe:starting:blur-sm\";\n\npub fn delay_of(index: i32) -> String {\n    format!(\"transition-delay:{}ms\", index * STAGGER_MS)\n}\n\nfn mark_icon_of(mark_id: MarkId) -> Icon {\n    match mark_id {\n        MarkId::Plan => RouteIcon,\n        MarkId::Agent => BotIcon,\n        MarkId::Review => ShieldCheckIcon,\n    }\n}\n\nfn text_when(is_shown: bool, text: &'static str) -> Option<&'static str> {\n    if is_shown {\n        return Some(text);\n    }\n    None\n}\n\nfn token_of((index, token): (i32, &'static Token)) -> impl IntoView + use<> {\n    let text = text_when(index > 0, \" \");\n    let mark_tile = token.as_mark().map(|token| {\n        let mark = token.mark;\n        view! { <MarkTile mark=mark index=index /> }\n    });\n    let span = token.as_word().map(|token| {\n        let style = delay_of(index);\n        let class = cn(&[\"inline-block\", LANDING]);\n        view! { <span style=style class=class>{token.text}</span> }\n    });\n    view! {\n        {text}\n        {mark_tile}\n        {span}\n    }\n}\n\n#[component]\nfn MarkTile(mark: MarkId, index: i32) -> impl IntoView {\n    let glyph = mark_icon_of(mark);\n    let style = delay_of(index);\n    let class = cn(&[\n        \"keycap-3d relative -top-[0.04em] inline-flex size-[0.72em] items-center justify-center rounded-[0.22em] align-middle\",\n        LANDING,\n    ]);\n    let glyph_2 = glyph(\n        IconProps::builder()\n            .class(\"text-foreground/80 size-[0.42em]\")\n            .build(),\n    );\n    view! {\n        <span class=\"sr-only\">\", \"</span>\n        <span aria-hidden=\"true\" style=style class=class>{glyph_2}</span>\n    }\n}\n\n#[component]\npub fn Headline() -> impl IntoView {\n    let tokens = (0..).zip(TOKENS.iter()).map(token_of);\n    let tokens = tokens.collect_view();\n    view! { {tokens} }\n}\n"
+    },
+    {
+      "path": "registry/leptos/blocks/heroes/heroes_11/data.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/heroes_11/data.rs",
+      "sha256": "86ef32b251bb8981d539edea121d7a0a373660ab7761f87fe18892deffb3f239",
+      "content": "#[derive(Clone, Copy, PartialEq, Eq)]\npub enum MarkId {\n    Plan,\n    Agent,\n    #[allow(dead_code, reason = \"listed by React's type, never built here\")]\n    Review,\n}\n\npub struct WordToken {\n    #[allow(dead_code, reason = \"React reads it, this flavour does not\")]\n    pub id: &'static str,\n    pub text: &'static str,\n}\n\npub struct MarkToken {\n    #[allow(dead_code, reason = \"React reads it, this flavour does not\")]\n    pub id: &'static str,\n    pub mark: MarkId,\n}\n\npub enum Token {\n    Word(WordToken),\n    Mark(MarkToken),\n}\n\nimpl Token {\n    #[allow(dead_code, reason = \"React reads it, this flavour does not\")]\n    pub fn id(&self) -> &'static str {\n        match self {\n            Token::Word(word) => word.id,\n            Token::Mark(mark) => mark.id,\n        }\n    }\n\n    pub fn as_word(&self) -> Option<&WordToken> {\n        match self {\n            Token::Word(word) => Some(word),\n            _ => None,\n        }\n    }\n\n    pub fn as_mark(&self) -> Option<&MarkToken> {\n        match self {\n            Token::Mark(mark) => Some(mark),\n            _ => None,\n        }\n    }\n}\n\npub struct Hero {\n    pub description: &'static str,\n    pub primary_action: &'static str,\n    pub secondary_action: &'static str,\n}\n\npub const HERO: Hero = Hero {\n    description: \"Describe the outcome you want. Agents break it into steps, do the work in the open, and stop for your approval before anything leaves your workspace.\",\n    primary_action: \"Start a project\",\n    secondary_action: \"Watch a run\",\n};\n\npub const TOKENS: &[Token] = &[\n    Token::Word(WordToken {\n        id: \"plan\",\n        text: \"Plan\",\n    }),\n    Token::Word(WordToken {\n        id: \"the\",\n        text: \"the\",\n    }),\n    Token::Word(WordToken {\n        id: \"work\",\n        text: \"work\",\n    }),\n    Token::Mark(MarkToken {\n        id: \"plan-mark\",\n        mark: MarkId::Plan,\n    }),\n    Token::Word(WordToken {\n        id: \"hand\",\n        text: \"hand\",\n    }),\n    Token::Word(WordToken {\n        id: \"it\",\n        text: \"it\",\n    }),\n    Token::Word(WordToken {\n        id: \"to\",\n        text: \"to\",\n    }),\n    Token::Word(WordToken {\n        id: \"an\",\n        text: \"an\",\n    }),\n    Token::Word(WordToken {\n        id: \"agent\",\n        text: \"agent\",\n    }),\n    Token::Mark(MarkToken {\n        id: \"agent-mark\",\n        mark: MarkId::Agent,\n    }),\n    Token::Word(WordToken {\n        id: \"review\",\n        text: \"review\",\n    }),\n    Token::Word(WordToken {\n        id: \"what\",\n        text: \"what\",\n    }),\n    Token::Word(WordToken {\n        id: \"ships\",\n        text: \"ships\",\n    }),\n];\n"
+    }
+  ],
+  "categories": [
+    "blocks",
+    "heroes"
+  ]
+}

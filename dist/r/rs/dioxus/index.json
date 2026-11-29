@@ -13466,6 +13466,50 @@
       ]
     },
     {
+      "name": "heroes-11",
+      "type": "registry:block",
+      "title": "Typographic hero",
+      "description": "A hero that is mostly its headline, set large: the words land one after another, with small icon tiles standing between some of them, and the lead and two actions follow.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/wash.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/blocks/heroes/heroes_11/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/heroes_11/mod.rs",
+          "sha256": "816037ee61f7153ed1447fec927e6bd429d31c693ed4fd406ab6822741ec8b79"
+        },
+        {
+          "path": "registry/dioxus/blocks/heroes/heroes_11/headline.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/heroes_11/headline.rs",
+          "sha256": "453470be23e0e1081497ddd8b8233163f971bd1d5ec80266cb211a5792ae61d4"
+        },
+        {
+          "path": "registry/dioxus/blocks/heroes/heroes_11/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/heroes_11/data.rs",
+          "sha256": "5a78fc70d436705edf2f9dd91636e8d6af766d4f719c2ed63e132fd7a17d3a61"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "heroes"
+      ]
+    },
+    {
       "name": "logo-clouds-01",
       "type": "registry:block",
       "title": "Marquee of placeholder marks",

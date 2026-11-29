@@ -13454,6 +13454,50 @@
       ]
     },
     {
+      "name": "heroes-11",
+      "type": "registry:block",
+      "title": "Typographic hero",
+      "description": "A hero that is mostly its headline, set large: the words land one after another, with small icon tiles standing between some of them, and the lead and two actions follow.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/wash.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/blocks/heroes/heroes_11/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/heroes_11/mod.rs",
+          "sha256": "3f40f3d37c4e8206b59fe30edb79975729fa472585d871e826169c1a8074709d"
+        },
+        {
+          "path": "registry/leptos/blocks/heroes/heroes_11/headline.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/heroes_11/headline.rs",
+          "sha256": "42c00d20972111c830e5a9938a174a2e162b66df4daacddb400750aab785652c"
+        },
+        {
+          "path": "registry/leptos/blocks/heroes/heroes_11/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/heroes_11/data.rs",
+          "sha256": "86ef32b251bb8981d539edea121d7a0a373660ab7761f87fe18892deffb3f239"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "heroes"
+      ]
+    },
+    {
       "name": "logo-clouds-01",
       "type": "registry:block",
       "title": "Marquee of placeholder marks",
