@@ -215,6 +215,9 @@ pub fn DropdownMenuItem(
     #[props(default = true)]
     close_on_click: bool,
     onclick: Option<EventHandler<MouseEvent>>,
+    /// The text typing matches, instead of the item's own text.
+    #[props(into)]
+    label: Option<String>,
     children: Element,
 ) -> Element {
     let destructive = destructive_classes(variant);
@@ -226,6 +229,7 @@ pub fn DropdownMenuItem(
             disabled,
             close_on_click,
             onclick,
+            label,
             "data-slot": "dropdown-menu-item",
             "data-inset": inset_attribute(inset),
             "data-variant": variant.as_str(),

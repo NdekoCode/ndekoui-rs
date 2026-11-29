@@ -230,6 +230,9 @@ pub fn DropdownMenuItem(
     #[prop(optional, default = true)]
     close_on_click: bool,
     #[prop(into, optional)] on_click: Option<Callback<leptos::ev::MouseEvent>>,
+    /// The text typing matches, instead of the item's own text.
+    #[prop(into, optional)]
+    label: Option<String>,
     children: Children,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {
@@ -243,6 +246,7 @@ pub fn DropdownMenuItem(
             disabled=disabled
             close_on_click=close_on_click
             nostrip:on_click=on_click
+            nostrip:label=label
             attr:data-slot="dropdown-menu-item"
             attr:data-inset=inset_attribute(inset)
             attr:data-variant=variant.as_str()
