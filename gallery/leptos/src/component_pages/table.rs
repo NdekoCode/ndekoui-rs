@@ -290,6 +290,7 @@ use crate::components::switch::switch_10::Switch10;
 use crate::components::switch::switch_11::Switch11;
 use crate::components::switch::switch_12::Switch12;
 use crate::components::switch::switch_13::Switch13;
+use crate::components::switch::switch_14::Switch14;
 use crate::components::switch::switch_15::Switch15;
 use crate::components::switch::switch_16::Switch16;
 use crate::components::switch::switch_17::Switch17;
@@ -2619,6 +2620,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "switch",
         category_name: "Switch",
+        name: "switch-14",
+        title: "Wide labelled switch",
+        width: PreviewWidth::Compact,
+        demo: switch_14,
+    },
+    ComponentPage {
+        category: "switch",
+        category_name: "Switch",
         name: "switch-15",
         title: "Switch card",
         width: PreviewWidth::Compact,
@@ -4196,6 +4205,10 @@ fn switch_12() -> AnyView {
 
 fn switch_13() -> AnyView {
     view! { <Switch13 /> }.into_any()
+}
+
+fn switch_14() -> AnyView {
+    view! { <Switch14 /> }.into_any()
 }
 
 fn switch_15() -> AnyView {
