@@ -54,6 +54,25 @@ fn follow_value(node: NodeRef<html::Input>, value: MaybeProp<String>) {
     input.set_value(&current);
 }
 
+/// Puts the caller's value back when it did not take what the user typed,
+/// as React does with a field it holds: a refused key leaves no trace.
+/// Runs before the next frame, once every handler of the event has run.
+fn restore_refused_value(node: NodeRef<html::Input>, value: MaybeProp<String>) {
+    request_animation_frame(move || {
+        let Some(held) = value.get_untracked() else {
+            return;
+        };
+        let Some(input) = node.get_untracked() else {
+            return;
+        };
+        let shown = input.value();
+        if shown == held {
+            return;
+        }
+        input.set_value(&held);
+    });
+}
+
 /// Base UI's `Input`: an `<input>` with an id, which a label can point at,
 /// and `data-disabled` while it is disabled.
 ///
@@ -128,6 +147,7 @@ pub fn Input(
         }
         let is_held = value.get_untracked().is_some();
         if is_held {
+            restore_refused_value(node, value);
             return;
         }
         let Some(field) = field else {
