@@ -95,6 +95,9 @@ pub fn Input(
         }
     });
     let is_held = held_value.is_some();
+    // Drawing again writes the caller's value back, as React does with a
+    // field it holds: a key the caller refused leaves no trace.
+    let redraw = use_hook(dioxus::core::schedule_update);
     let change_value = move |event: FormEvent| {
         let typed = event.value();
         let is_cancelled = !event.default_action_enabled();
@@ -106,6 +109,7 @@ pub fn Input(
         }
         shown_now.set(typed.clone());
         if is_held {
+            redraw();
             return;
         }
         let Some(field) = field else {

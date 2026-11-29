@@ -16,5 +16,13 @@ pub mod slider_05;
 pub mod slider_09;
 #[path = "../../../../../registry/dioxus/components/slider/slider_11.rs"]
 pub mod slider_11;
+#[path = "../../../../../registry/dioxus/components/slider/slider_15.rs"]
+pub mod slider_15;
+#[path = "../../../../../registry/dioxus/components/slider/slider_16.rs"]
+pub mod slider_16;
+#[path = "../../../../../registry/dioxus/components/slider/slider_19.rs"]
+pub mod slider_19;
 #[path = "../../../../../registry/dioxus/components/slider/slider_22.rs"]
 pub mod slider_22;
+#[path = "../../../../../registry/dioxus/components/slider/slider_23.rs"]
+pub mod slider_23;
