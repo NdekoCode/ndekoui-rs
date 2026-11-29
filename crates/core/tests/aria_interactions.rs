@@ -2,9 +2,9 @@
 //! and `useFocusVisible`.
 
 use ndekoui_core::aria_interactions::{
-    ClickShape, HoverTracker, Modality, ModalityKey, ModalityTracker, PointerShape, PressCallback,
-    PressPointer, PressTracker, is_press_key, is_virtual_click, is_virtual_pointer,
-    prevents_key_default,
+    ActiveElement, ClickShape, HoverTracker, Modality, ModalityKey, ModalityTracker, PointerShape,
+    PressCallback, PressPointer, PressTracker, is_press_key, is_text_input_type, is_virtual_click,
+    is_virtual_pointer, key_reaches_rings, prevents_key_default,
 };
 
 fn key(key: &str) -> ModalityKey<'_> {
@@ -34,6 +34,42 @@ fn shows_focus_rings_unless_a_pointer_was_used_last() {
     assert_eq!(modality.key(shortcut), None);
     assert_eq!(modality.key(key("Shift")), None);
     assert!(!modality.is_focus_visible());
+}
+
+#[test]
+fn keeps_rings_asleep_for_keys_typed_into_text() {
+    let segment = ActiveElement {
+        input_type: None,
+        edits_text: true,
+    };
+    let text_input = ActiveElement {
+        input_type: Some("text"),
+        edits_text: false,
+    };
+    let checkbox = ActiveElement {
+        input_type: Some("checkbox"),
+        edits_text: false,
+    };
+    let button = ActiveElement {
+        input_type: None,
+        edits_text: false,
+    };
+    assert!(!key_reaches_rings("2", segment));
+    assert!(!key_reaches_rings("ArrowRight", segment));
+    assert!(!key_reaches_rings("a", text_input));
+    assert!(key_reaches_rings("Tab", segment));
+    assert!(key_reaches_rings("Escape", text_input));
+    assert!(key_reaches_rings("a", checkbox));
+    assert!(key_reaches_rings("ArrowDown", button));
+}
+
+#[test]
+fn reads_which_inputs_take_text() {
+    assert!(is_text_input_type("text"));
+    assert!(is_text_input_type("search"));
+    assert!(is_text_input_type("number"));
+    assert!(!is_text_input_type("radio"));
+    assert!(!is_text_input_type("submit"));
 }
 
 #[test]
