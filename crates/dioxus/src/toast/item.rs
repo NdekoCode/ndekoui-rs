@@ -12,6 +12,7 @@ use ndekoui_core::toast::{
     add_height, closes_on_its_own, height_index, remove_height, set_height, toast_duration,
     toast_offset, toast_style,
 };
+use serde::Deserialize;
 
 use super::store::ToastRecord;
 use super::toaster::{Stack, StackConfig, ToastEntry};
@@ -22,6 +23,19 @@ use crate::use_id;
 
 /// The script that measures the toast and keeps the pointer on it.
 const SCRIPT: &str = include_str!("toast.js");
+
+/// What the toast's script sends.
+#[derive(Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+enum ToastEvent {
+    /// The toast's height.
+    Height { value: f64 },
+    /// A press on the toast, and whether its target is a button.
+    Press {
+        #[serde(rename = "onButton")]
+        on_button: bool,
+    },
+}
 /// What asks the script to measure the toast again.
 const MEASURE: &str = "measure";
 /// What stops the script.
@@ -158,6 +172,11 @@ struct ToastState {
     removed: Signal<bool>,
     swipe: Signal<Swipe>,
     swipe_amount: Signal<Option<SwipeAmount>>,
+    /// Its `data-swiped`, one task behind the swipe, as sonner renders it
+    /// after the browser has handled the move: turned on within the move,
+    /// its `user-select: none` makes WebKit select the toast's text sooner,
+    /// and the selection stops the swipe one move early.
+    shown_swiped: Signal<bool>,
     offset_before_remove: Signal<f64>,
     initial_height: Signal<f64>,
     offset: CopyValue<f64>,
@@ -177,7 +196,7 @@ impl ToastState {
         let page = document::eval(SCRIPT);
         let _ = page.send(mark);
         self.script.set(Some(page));
-        spawn(follow_heights(self, page));
+        spawn(follow_page(self, page));
     }
 
     fn send(self, message: &str) {
@@ -301,9 +320,25 @@ impl ToastState {
         self.call_on_dismiss();
     }
 
-    /// A press on one of the toast's buttons starts no swipe.
-    fn press_button(mut self) {
-        self.press_on_button.set(true);
+    /// The script saw a press on the toast, and whether its target is a
+    /// button: as in sonner, a press on a button starts no swipe, whether
+    /// the button is the toast's own or one of a custom toast's. On the
+    /// web the toast's handler has already started the swipe, which the
+    /// press on a button drops before the next frame. Where Rust runs
+    /// outside the webview the word may come first, and the coming press
+    /// reads it.
+    fn pressed(mut self, on_button: bool) {
+        let is_tracking = self.swipe.peek().is_tracking();
+        if !is_tracking {
+            self.press_on_button.set(on_button);
+            return;
+        }
+        if !on_button {
+            return;
+        }
+        let mut next = *self.swipe.peek();
+        next.drag_end();
+        self.set_swipe(next);
     }
 
     fn set_swipe(mut self, next: Swipe) {
@@ -344,6 +379,7 @@ impl ToastState {
         let mut next = *self.swipe.peek();
         let end = next.release(now, directions);
         self.set_swipe(next);
+        self.show_swiped();
         match end {
             SwipeEnd::Dismiss(_) => {
                 let offset = *self.offset.peek();
@@ -369,6 +405,22 @@ impl ToastState {
         if let Some(amount) = moved {
             self.swipe_amount.set(Some(amount));
         }
+        let is_shown = *self.shown_swiped.peek();
+        let turns_on = next.is_swiped() && !is_shown;
+        if turns_on {
+            spawn(async move {
+                wait_ms(0).await;
+                self.show_swiped();
+            });
+        }
+    }
+
+    fn show_swiped(mut self) {
+        let is_swiped = self.swipe.peek().is_swiped();
+        let is_shown = *self.shown_swiped.peek();
+        if is_swiped != is_shown {
+            self.shown_swiped.set(is_swiped);
+        }
     }
 
     fn drag_end(self) {
@@ -391,12 +443,13 @@ impl ToastState {
     }
 }
 
-/// Reads the script's heights for as long as the toast lives.
-async fn follow_heights(state: ToastState, mut page: Eval) {
+/// Reads the script's heights and presses for as long as the toast lives.
+async fn follow_page(state: ToastState, mut page: Eval) {
     loop {
-        let received = page.recv::<f64>().await;
+        let received = page.recv::<ToastEvent>().await;
         match received {
-            Ok(height) => state.measured(height),
+            Ok(ToastEvent::Height { value }) => state.measured(value),
+            Ok(ToastEvent::Press { on_button }) => state.pressed(on_button),
             Err(EvalError::Finished | EvalError::Unsupported) => return,
             Err(_) => continue,
         }
@@ -436,6 +489,7 @@ pub(super) fn ToastItem(entry: ToastEntry, index: usize, position: ToastPosition
         removed: use_signal(|| false),
         swipe: use_signal(Swipe::default),
         swipe_amount: use_signal(|| None),
+        shown_swiped: use_signal(|| false),
         offset_before_remove: use_signal(|| 0.0),
         initial_height: use_signal(|| 0.0),
         offset: current_offset,
@@ -541,7 +595,7 @@ pub(super) fn ToastItem(entry: ToastEntry, index: usize, position: ToastPosition
             "data-styled": bool_text(!is_unstyled),
             "data-mounted": bool_text(is_mounted),
             "data-promise": bool_text(record.is_promise),
-            "data-swiped": bool_text(swipe.is_swiped()),
+            "data-swiped": bool_text((state.shown_swiped)()),
             "data-removed": bool_text(is_removed),
             "data-visible": bool_text(is_visible),
             "data-y-position": position.y(),
@@ -598,7 +652,6 @@ fn close_button_view(config: &StackConfig, record: &ToastRecord, state: ToastSta
             "data-disabled": "false",
             "data-close-button": "true",
             class,
-            onpointerdown: move |_| state.press_button(),
             onclick: move |_| state.close(),
             {glyph}
         }
@@ -701,7 +754,6 @@ fn cancel_view(config: &StackConfig, record: &ToastRecord, state: ToastState) ->
             "data-cancel": "true",
             style,
             class,
-            onpointerdown: move |_| state.press_button(),
             onclick: move |event| {
                 let is_dismissible = state.is_dismissible();
                 if !is_dismissible {
@@ -731,7 +783,6 @@ fn action_view(config: &StackConfig, record: &ToastRecord, state: ToastState) ->
             "data-action": "true",
             style,
             class,
-            onpointerdown: move |_| state.press_button(),
             onclick: move |event| {
                 on_click(&event);
                 let is_kept = !event.default_action_enabled();

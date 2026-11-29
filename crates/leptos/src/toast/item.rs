@@ -245,6 +245,11 @@ pub(super) fn ToastItem(
     let removed = RwSignal::new(false);
     let swipe = RwSignal::new(Swipe::default());
     let swipe_amount = RwSignal::new(None::<SwipeAmount>);
+    // Its `data-swiped`, one task behind the swipe, as sonner renders it
+    // after the browser has handled the move: turned on within the move,
+    // its `user-select: none` makes WebKit select the toast's text sooner,
+    // and the selection stops the swipe one move early.
+    let shown_swiped = RwSignal::new(false);
     let offset_before_remove = RwSignal::new(0.0);
     let initial_height = RwSignal::new(0.0);
     let timer = StoredValue::new(ToastTimer::new(duration.get_untracked()));
@@ -357,6 +362,13 @@ pub(super) fn ToastItem(
         call_on_dismiss();
     });
 
+    let show_swiped = move || {
+        let is_swiped = swipe.try_with_untracked(Swipe::is_swiped);
+        if let Some(is_swiped) = is_swiped {
+            shown_swiped.try_set(is_swiped);
+        }
+    };
+
     let on_pointer_down = move |event: PointerEvent| {
         let is_right_button = event.button() == 2;
         if is_right_button {
@@ -385,6 +397,8 @@ pub(super) fn ToastItem(
         let now = now_ms();
         let mut end = SwipeEnd::Ignored;
         swipe.update(|swipe| end = swipe.release(now, swipe_directions));
+        let is_swiped = swipe.with_untracked(Swipe::is_swiped);
+        shown_swiped.set(is_swiped);
         match end {
             SwipeEnd::Dismiss(_) => {
                 offset_before_remove.set(offset.get_untracked());
@@ -407,6 +421,12 @@ pub(super) fn ToastItem(
         swipe.update(|swipe| moved = swipe.drag(x, y, swipe_directions, has_selection));
         if let Some(amount) = moved {
             swipe_amount.set(Some(amount));
+        }
+        let is_swiped = swipe.with_untracked(Swipe::is_swiped);
+        let is_shown = shown_swiped.get_untracked();
+        let turns_on = is_swiped && !is_shown;
+        if turns_on {
+            let _ = set_timeout_with_handle(show_swiped, Duration::ZERO);
         }
     };
 
@@ -601,7 +621,7 @@ pub(super) fn ToastItem(
             data-styled=is_styled
             data-mounted=move || bool_text(mounted.get())
             data-promise=move || bool_text(record.with(|record| record.is_promise))
-            data-swiped=move || bool_text(swipe.with(Swipe::is_swiped))
+            data-swiped=move || bool_text(shown_swiped.get())
             data-removed=move || bool_text(removed.get())
             data-visible=move || bool_text(index.get() < visible_toasts)
             data-y-position=position.y()

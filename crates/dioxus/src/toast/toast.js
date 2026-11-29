@@ -2,7 +2,8 @@
 // desktop and mobile run Rust outside the webview, so the script measures
 // the toast, at once and then each time Rust asks, and keeps the pointer on
 // what a press on the toast started, so a swipe that leaves the toast still
-// moves it, as sonner 2.0.8 does. The toast carries its `data-ndekoui-toast`
+// moves it, as sonner 2.0.8 does. It tells Rust whether a press is on a
+// button, which starts no swipe. The toast carries its `data-ndekoui-toast`
 // mark.
 const key = await dioxus.recv();
 const toast = document.querySelector(`[data-ndekoui-toast="${key}"]`);
@@ -20,12 +21,15 @@ const capture = (event) => {
     return;
   }
   event.target.setPointerCapture(event.pointerId);
+  const onButton = event.target.tagName === "BUTTON";
+  dioxus.send({ kind: "press", onButton });
 };
 
 // Measured before it slides in: measuring settles its hidden place, so the
 // slide plays from there.
 toast.addEventListener("pointerdown", capture);
-dioxus.send(toast.getBoundingClientRect().height);
+const height = toast.getBoundingClientRect().height;
+dioxus.send({ kind: "height", value: height });
 
 // Measured again without the stack's crop when its content changes.
 for (;;) {
@@ -37,7 +41,7 @@ for (;;) {
   toast.style.height = "auto";
   const natural = toast.getBoundingClientRect().height;
   toast.style.height = height;
-  dioxus.send(natural);
+  dioxus.send({ kind: "height", value: natural });
 }
 
 toast.removeEventListener("pointerdown", capture);
