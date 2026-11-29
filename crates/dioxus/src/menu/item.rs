@@ -73,6 +73,21 @@ pub(super) fn join_menu(context: MenuContext, disabled: Memo<bool>) -> ItemParts
     }
 }
 
+/// Gives the item the `label` typing matches instead of its text, until
+/// it leaves.
+fn label_item(context: MenuContext, parts: ItemParts, label: Option<String>) {
+    let menu = context.menu;
+    let mark = parts.mark;
+    use_hook(move || {
+        let held = mark.cloned();
+        menu.set_label(&held, label);
+    });
+    use_drop(move || {
+        let held = mark.cloned();
+        menu.set_label(&held, None);
+    });
+}
+
 /// Whether an item ignores the user: it does or its menu does.
 fn use_disabled(context: MenuContext, own: bool) -> Memo<bool> {
     let menu = context.menu;
@@ -312,12 +327,16 @@ pub fn MenuItem(
     close_on_click: bool,
     /// Runs on a press.
     onclick: Option<EventHandler<MouseEvent>>,
+    /// The text typing matches, instead of the item's own text.
+    #[props(into)]
+    label: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
     let context = use_menu();
     let disabled = use_disabled(context, disabled);
     let parts = join_menu(context, disabled);
+    label_item(context, parts, label);
     let setup = ItemSetup {
         role: MENU_ITEM,
         checked: None,

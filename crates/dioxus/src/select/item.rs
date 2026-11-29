@@ -63,6 +63,9 @@ pub fn SelectItem(
     /// Whether the item ignores presses. It can still be highlighted.
     #[props(default)]
     disabled: bool,
+    /// The text typing matches, instead of the item's own text.
+    #[props(into)]
+    label: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -71,6 +74,10 @@ pub fn SelectItem(
     let navigation = context.navigation;
     let number = use_hook(|| NEXT_ITEM.fetch_add(1, Ordering::Relaxed));
     let mark = use_hook(move || CopyValue::new(select.item_mark(number)));
+    use_hook(move || {
+        let held = mark.cloned();
+        select.set_label(&held, label);
+    });
     let held_value = use_hook(|| CopyValue::new(value.clone()));
     // Effects run once the page has the render, and never on the server.
     let follow_value = use_reactive((&value,), move |(value,)| {
@@ -82,6 +89,7 @@ pub fn SelectItem(
     use_drop(move || {
         let held = mark.cloned();
         select.leave_value(&held);
+        select.set_label(&held, None);
         select.items_changed();
     });
     let is_disabled_memo = use_memo(use_reactive((&disabled,), move |(own,)| {
