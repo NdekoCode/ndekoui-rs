@@ -2043,6 +2043,7 @@ export const MODULES = {
           value: { kind: 'string', rust: 'value' },
           className: CLASS,
           disabled: { kind: 'bool', rust: 'disabled' },
+          closeOnClick: { kind: 'bool', rust: 'close_on_click' },
         },
         attributes: { leptos: 'none' },
         children: true,

@@ -287,6 +287,9 @@ pub fn DropdownMenuRadioItem(
     #[props(into)] value: String,
     #[props(into)] class: Option<String>,
     #[props(default)] disabled: bool,
+    /// Whether a press closes the menu.
+    #[props(default)]
+    close_on_click: bool,
     children: Element,
 ) -> Element {
     let caller_classes = class.unwrap_or_default();
@@ -296,6 +299,7 @@ pub fn DropdownMenuRadioItem(
             value,
             class: classes,
             disabled,
+            close_on_click,
             "data-slot": "dropdown-menu-radio-item",
             {children}
             MenuRadioItemIndicator { class: ITEM_INDICATOR,
