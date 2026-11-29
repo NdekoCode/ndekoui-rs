@@ -25,6 +25,8 @@ pub mod calendar_rac;
 pub mod call_status;
 #[path = "../../../../../registry/leptos/ui/card.rs"]
 pub mod card;
+#[path = "../../../../../registry/leptos/ui/chat_chain_of_thought.rs"]
+pub mod chat_chain_of_thought;
 #[path = "../../../../../registry/leptos/ui/chat_code_block.rs"]
 pub mod chat_code_block;
 #[path = "../../../../../registry/leptos/ui/chat_container.rs"]
@@ -47,10 +49,16 @@ pub mod chat_motion;
 pub mod chat_prompt_input;
 #[path = "../../../../../registry/leptos/ui/chat_prompt_suggestion.rs"]
 pub mod chat_prompt_suggestion;
+#[path = "../../../../../registry/leptos/ui/chat_reasoning.rs"]
+pub mod chat_reasoning;
 #[path = "../../../../../registry/leptos/ui/chat_response_stream.rs"]
 pub mod chat_response_stream;
 #[path = "../../../../../registry/leptos/ui/chat_scroll_button.rs"]
 pub mod chat_scroll_button;
+#[path = "../../../../../registry/leptos/ui/chat_source.rs"]
+pub mod chat_source;
+#[path = "../../../../../registry/leptos/ui/chat_steps.rs"]
+pub mod chat_steps;
 #[path = "../../../../../registry/leptos/ui/chat_system_message.rs"]
 pub mod chat_system_message;
 #[path = "../../../../../registry/leptos/ui/chat_thinking_bar.rs"]

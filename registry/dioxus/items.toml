@@ -1373,3 +1373,15 @@ crates = []
 
 [slider-23]
 crates = ["ndekoui-dioxus"]
+
+[chat-source]
+crates = ["ndekoui-dioxus"]
+
+[chat-reasoning]
+crates = ["ndekoui-dioxus"]
+
+[chat-chain-of-thought]
+crates = ["ndekoui-dioxus"]
+
+[chat-steps]
+crates = ["ndekoui-dioxus"]

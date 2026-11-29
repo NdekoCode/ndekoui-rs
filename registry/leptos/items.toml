@@ -1374,3 +1374,15 @@ crates = []
 
 [slider-23]
 crates = ["ndekoui-leptos"]
+
+[chat-source]
+crates = ["ndekoui-leptos"]
+
+[chat-reasoning]
+crates = ["ndekoui-leptos"]
+
+[chat-chain-of-thought]
+crates = ["ndekoui-leptos"]
+
+[chat-steps]
+crates = ["ndekoui-leptos"]

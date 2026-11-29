@@ -25,6 +25,8 @@ pub mod calendar_rac;
 pub mod call_status;
 #[path = "../../../../../registry/dioxus/ui/card.rs"]
 pub mod card;
+#[path = "../../../../../registry/dioxus/ui/chat_chain_of_thought.rs"]
+pub mod chat_chain_of_thought;
 #[path = "../../../../../registry/dioxus/ui/chat_code_block.rs"]
 pub mod chat_code_block;
 #[path = "../../../../../registry/dioxus/ui/chat_container.rs"]
@@ -47,10 +49,16 @@ pub mod chat_motion;
 pub mod chat_prompt_input;
 #[path = "../../../../../registry/dioxus/ui/chat_prompt_suggestion.rs"]
 pub mod chat_prompt_suggestion;
+#[path = "../../../../../registry/dioxus/ui/chat_reasoning.rs"]
+pub mod chat_reasoning;
 #[path = "../../../../../registry/dioxus/ui/chat_response_stream.rs"]
 pub mod chat_response_stream;
 #[path = "../../../../../registry/dioxus/ui/chat_scroll_button.rs"]
 pub mod chat_scroll_button;
+#[path = "../../../../../registry/dioxus/ui/chat_source.rs"]
+pub mod chat_source;
+#[path = "../../../../../registry/dioxus/ui/chat_steps.rs"]
+pub mod chat_steps;
 #[path = "../../../../../registry/dioxus/ui/chat_system_message.rs"]
 pub mod chat_system_message;
 #[path = "../../../../../registry/dioxus/ui/chat_thinking_bar.rs"]
