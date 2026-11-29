@@ -217,7 +217,7 @@ pub fn AccordionItem(
         let item = item_value.get_value();
         accordion.change_value.run((item, next_open));
     });
-    let collapsible = CollapsibleContext::provide(is_open, change_open, is_disabled);
+    let collapsible = CollapsibleContext::new(is_open, change_open, is_disabled);
     let transition = collapsible.transition;
     let hidden = Signal::derive(move || {
         let open = is_open.get();
