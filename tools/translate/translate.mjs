@@ -1997,9 +1997,20 @@ class Unit {
     const indexCount = this.indexCountOf(inner);
     const isIndexes = indexCount !== null && !isExported;
     if (isIndexes) {
-      const indexes = Array.from({ length: indexCount }, (_, index) => String(index));
-      this.scope.set(name, { kind: 'const', rust, type: 'array:usize', length: indexCount });
+      const values = Array.from({ length: indexCount }, (_, index) => index);
+      const indexes = values.map(String);
+      this.scope.set(name, { kind: 'const', rust, type: 'array:usize', length: indexCount, values });
       this.items.push({ order, code: `const ${rust}: [usize; ${indexCount}] = [${indexes.join(', ')}];` });
+      return;
+    }
+    const mappedCounts = this.mappedCountsOf(inner);
+    const isMappedCounts = mappedCounts !== null && !isExported;
+    if (isMappedCounts) {
+      const count = mappedCounts.length;
+      const counts = mappedCounts.map(String);
+      this.scope.set(name, { kind: 'const', rust, type: 'array:usize', length: count, values: mappedCounts });
+      this.items.push({ order, code: `const ${rust}: [usize; ${count}] = [${counts.join(', ')}];` });
+      this.dropWrittenOutConstants(inner);
       return;
     }
     const curve = this.curveConstantOf(inner, declaration.type, name);
@@ -2915,6 +2926,9 @@ class Unit {
     if (isCountLiteral(lengthNode)) {
       return Number(lengthNode.text);
     }
+    if (ts.isBinaryExpression(lengthNode)) {
+      return this.workedOutCount(lengthNode);
+    }
     if (!ts.isIdentifier(lengthNode)) {
       return null;
     }
@@ -2926,6 +2940,130 @@ class Unit {
       return null;
     }
     return binding.number;
+  }
+
+  /** `MAX_MONTHS + 1`: the whole number at least zero it works out to
+   * from module constants, else null. */
+  workedOutCount(node) {
+    const worked = this.constantArithmetic(node, 'i32');
+    if (worked === null) {
+      return null;
+    }
+    const isWhole = Number.isInteger(worked.number);
+    const isCount = isWhole && worked.number >= 0;
+    if (!isCount) {
+      return null;
+    }
+    return worked.number;
+  }
+
+  /** `FIRST_GROUP.map((index) => index + GROUP_SIZE)` over a module
+   * array of counts: the counts it works out to, else null. */
+  mappedCountsOf(node) {
+    const isCall = ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression);
+    if (!isCall) {
+      return null;
+    }
+    const callee = node.expression;
+    const isMap = callee.name.text === 'map' && node.arguments.length === 1;
+    const isNamedList = isMap && ts.isIdentifier(callee.expression);
+    if (!isNamedList) {
+      return null;
+    }
+    const list = this.scope.get(callee.expression.text);
+    const isCountList = list !== undefined && list.kind === 'const' && list.type === 'array:usize';
+    const hasValues = isCountList && list.values !== undefined;
+    if (!hasValues) {
+      return null;
+    }
+    const mapper = unwrap(node.arguments[0]);
+    const isArrow = ts.isArrowFunction(mapper) && mapper.parameters.length === 1;
+    const isNamedParameter = isArrow && ts.isIdentifier(mapper.parameters[0].name);
+    if (!isNamedParameter) {
+      return null;
+    }
+    const parameter = mapper.parameters[0].name.text;
+    const counts = [];
+    for (const entry of list.values) {
+      const number = this.countTerm(unwrap(mapper.body), parameter, entry);
+      const isWhole = Number.isInteger(number);
+      const isCount = isWhole && number >= 0;
+      if (!isCount) {
+        return null;
+      }
+      counts.push(number);
+    }
+    return counts;
+  }
+
+  /** Takes out each module constant `mapping` reads once every read of
+   * it sits in a module array of counts written out as its numbers. */
+  dropWrittenOutConstants(mapping) {
+    const names = new Set();
+    const visit = (node) => {
+      if (ts.isIdentifier(node)) {
+        names.add(node.text);
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(mapping.arguments[0]);
+    for (const name of names) {
+      const binding = this.scope.get(name);
+      const isNumberConstant = binding !== undefined && binding.kind === 'const' && binding.type === 'i32';
+      if (!isNumberConstant) {
+        continue;
+      }
+      const uses = refUses(this.source, name);
+      const areWrittenOut = uses.every((use) => this.isInWrittenOutCounts(use));
+      if (!areWrittenOut) {
+        continue;
+      }
+      const prefix = `const ${binding.rust}:`;
+      const isOther = (item) => item.code === undefined || !item.code.startsWith(prefix);
+      this.items = this.items.filter(isOther);
+    }
+  }
+
+  /** Whether `use` sits in the value of a module array of counts the
+   * module writes out as numbers. */
+  isInWrittenOutCounts(use) {
+    let current = use.parent;
+    while (current !== undefined) {
+      const isDeclaration = ts.isVariableDeclaration(current) && ts.isIdentifier(current.name);
+      if (isDeclaration) {
+        const binding = this.scope.get(current.name.text);
+        const isCounts = binding !== undefined && binding.type === 'array:usize';
+        return isCounts && binding.values !== undefined;
+      }
+      current = current.parent;
+    }
+    return false;
+  }
+
+  /** The number `node` works out to when `parameter` is `entry`, from
+   * numbers and module constants; undefined for anything else. */
+  countTerm(node, parameter, entry) {
+    const isParameter = ts.isIdentifier(node) && node.text === parameter;
+    if (isParameter) {
+      return entry;
+    }
+    if (ts.isParenthesizedExpression(node)) {
+      return this.countTerm(node.expression, parameter, entry);
+    }
+    if (!ts.isBinaryExpression(node)) {
+      const term = this.constantTerm(node, 'i32');
+      if (term === null) {
+        return undefined;
+      }
+      return term.number;
+    }
+    const operator = ARITHMETIC_OPERATORS[node.operatorToken.kind];
+    if (operator === undefined) {
+      return undefined;
+    }
+    const left = this.countTerm(unwrap(node.left), parameter, entry);
+    const right = this.countTerm(unwrap(node.right), parameter, entry);
+    return workedOutNumber(left, operator, right);
   }
 
   /** `Array.from(LABEL)` for a text constant: its characters. */
@@ -3661,7 +3799,8 @@ class Unit {
     if (areCounts && !isExported) {
       const counts = elements.map((element) => element.text);
       const count = elements.length;
-      this.scope.set(name, { kind: 'const', rust, type: 'array:usize', length: count });
+      const values = counts.map(Number);
+      this.scope.set(name, { kind: 'const', rust, type: 'array:usize', length: count, values });
       this.items.push({ order, code: `const ${rust}: [usize; ${count}] = [${counts.join(', ')}];` });
       return;
     }
