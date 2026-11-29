@@ -7754,6 +7754,35 @@
       ]
     },
     {
+      "name": "checkbox-19",
+      "type": "registry:component",
+      "title": "Weekday picker",
+      "description": "Round day chips that fill with the primary when picked.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/checkbox/checkbox_19.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_19.rs",
+          "sha256": "ec6a5d83bb24e4e1b207610892386996a8e86de85a332ba7eb96a06b76b46a13"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
       "name": "dialog-01",
       "type": "registry:component",
       "title": "Confirmation dialog",
@@ -8877,6 +8906,54 @@
           "type": "registry:component",
           "target": "src/components/input/input_32.rs",
           "sha256": "9ce7b7f1db0e687847a5c32920c6d3ae5c669fcb1cc36984ae64b27b05109b71"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-44",
+      "type": "registry:component",
+      "title": "Joined code input",
+      "description": "Four code slots joined into one control.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/otp-field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_44.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_44.rs",
+          "sha256": "1cb89ea568b730680d726f67f22d65cc6df3b21a3384be2174198892efb76369"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-46",
+      "type": "registry:component",
+      "title": "Spaced code input",
+      "description": "Four separate code slots.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/otp-field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_46.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_46.rs",
+          "sha256": "8ee8ac67a8689f21362b565357c0edd827bea16de22755111babae709d0d6e63"
         }
       ],
       "categories": [
@@ -10945,6 +11022,30 @@
           "type": "registry:component",
           "target": "src/components/stepper/stepper_14.rs",
           "sha256": "bd1120bb40cf0576c0b45f1095b179c5bf1486edd002c3c107eff5a210f1eab1"
+        }
+      ],
+      "categories": [
+        "components",
+        "stepper"
+      ]
+    },
+    {
+      "name": "stepper-15",
+      "type": "registry:component",
+      "title": "Controlled vertical stepper",
+      "description": "A vertical stepper moved with previous and next buttons.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/stepper.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/stepper/stepper_15.rs",
+          "type": "registry:component",
+          "target": "src/components/stepper/stepper_15.rs",
+          "sha256": "7c2876152599b1ab105573422b555f6fa590b713aac9e5c2498276236587762a"
         }
       ],
       "categories": [

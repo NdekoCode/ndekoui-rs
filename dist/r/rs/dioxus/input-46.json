@@ -1,0 +1,26 @@
+{
+  "name": "input-46",
+  "type": "registry:component",
+  "title": "Spaced code input",
+  "description": "Four separate code slots.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/otp-field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/input/input_46.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_46.rs",
+      "sha256": "8ee8ac67a8689f21362b565357c0edd827bea16de22755111babae709d0d6e63",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::otp_field::{OtpField, OtpFieldInput};\n\nconst CODE_LENGTH: i32 = 4;\n\nconst SLOTS: [usize; 4] = [0, 1, 2, 3];\n\nfn slot_label_of(index: i32) -> Option<String> {\n    if index == 0 {\n        return None;\n    }\n    let position = index + 1;\n    Some(format!(\"Character {position} of {}\", CODE_LENGTH))\n}\n\n/// Four separate code slots.\n#[component]\npub fn Input46() -> Element {\n    let number_value = usize::try_from(CODE_LENGTH).unwrap_or_default();\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Verification code\" }\n            OtpField { length: number_value,\n                for index in SLOTS.into_iter() {\n                    OtpFieldInput {\n                        key: \"{index}\",\n                        aria_label: slot_label_of(index as i32),\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "checkbox-19",
+  "type": "registry:component",
+  "title": "Weekday picker",
+  "description": "Round day chips that fill with the primary when picked.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/checkbox.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/checkbox/checkbox_19.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_19.rs",
+      "sha256": "1ca057b09c9e48564e836a1691e638c055de54b9adc4d68be876b9eb19f9aa7a",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\n\nstruct Day {\n    value: &'static str,\n    label: &'static str,\n    default_checked: Option<bool>,\n    disabled: Option<bool>,\n}\n\nconst DAYS: &[Day] = &[\n    Day {\n        value: \"monday\",\n        label: \"Monday\",\n        default_checked: Some(true),\n        disabled: None,\n    },\n    Day {\n        value: \"tuesday\",\n        label: \"Tuesday\",\n        default_checked: Some(true),\n        disabled: None,\n    },\n    Day {\n        value: \"wednesday\",\n        label: \"Wednesday\",\n        default_checked: None,\n        disabled: None,\n    },\n    Day {\n        value: \"thursday\",\n        label: \"Thursday\",\n        default_checked: Some(true),\n        disabled: None,\n    },\n    Day {\n        value: \"friday\",\n        label: \"Friday\",\n        default_checked: Some(true),\n        disabled: None,\n    },\n    Day {\n        value: \"saturday\",\n        label: \"Saturday\",\n        default_checked: None,\n        disabled: None,\n    },\n    Day {\n        value: \"sunday\",\n        label: \"Sunday\",\n        default_checked: None,\n        disabled: Some(true),\n    },\n];\n\nconst DAY_CHIP: &str = concat!(\n    \"relative flex size-8 cursor-pointer items-center justify-center rounded-full bg-card text-[13px] font-medium text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.05)] hairline-ring ring-foreground/15 \",\n    \"transition-[background-color,color,box-shadow] duration-150 \",\n    \"has-data-checked:bg-primary has-data-checked:text-primary-foreground has-data-checked:ring-(--ring-color) \",\n    \"[--ring-color:color-mix(in_oklab,black_15%,var(--primary))] dark:[--ring-color:color-mix(in_oklab,white_15%,var(--primary))] \",\n    \"has-focus-visible:ring-[3px] has-focus-visible:ring-ring/25 \",\n    \"has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50\",\n);\n\nfn day_of(day: &'static Day, id: String) -> impl IntoView + use<> {\n    let item_id = format!(\"{id}-{}\", day.value);\n    let initial = day\n        .label\n        .chars()\n        .next()\n        .map(String::from)\n        .unwrap_or_default();\n    let value = day.value;\n    view! {\n        <label class=DAY_CHIP>\n            <Checkbox\n                id=item_id.clone()\n                value=value\n                default_checked=day.default_checked.unwrap_or_default()\n                disabled=day.disabled.unwrap_or_default()\n                class=\"sr-only\"\n            />\n            <span aria-hidden=\"true\">{initial.clone()}</span>\n            <span class=\"sr-only\">{day.label}</span>\n        </label>\n    }\n}\n\n/// Round day chips that fill with the primary when picked.\n#[component]\npub fn Checkbox19() -> impl IntoView {\n    let id = use_id();\n    let days = DAYS.iter().map(|entry| day_of(entry, id.clone()));\n    let days = days.collect_view();\n    view! {\n        <fieldset class=\"space-y-3\">\n            <legend class=\"text-foreground text-[13px] leading-none font-medium\">\n                \"Days of the week\"\n            </legend>\n            <div class=\"flex gap-1.5\">{days}</div>\n        </fieldset>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

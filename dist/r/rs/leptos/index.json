@@ -7742,6 +7742,35 @@
       ]
     },
     {
+      "name": "checkbox-19",
+      "type": "registry:component",
+      "title": "Weekday picker",
+      "description": "Round day chips that fill with the primary when picked.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/checkbox/checkbox_19.rs",
+          "type": "registry:component",
+          "target": "src/components/checkbox/checkbox_19.rs",
+          "sha256": "1ca057b09c9e48564e836a1691e638c055de54b9adc4d68be876b9eb19f9aa7a"
+        }
+      ],
+      "categories": [
+        "components",
+        "checkbox"
+      ]
+    },
+    {
       "name": "dialog-01",
       "type": "registry:component",
       "title": "Confirmation dialog",
@@ -8865,6 +8894,54 @@
           "type": "registry:component",
           "target": "src/components/input/input_32.rs",
           "sha256": "75e09fd0eedd10eb4cc1d2234bf720a35437a6b7261593e02856d016c8e82211"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-44",
+      "type": "registry:component",
+      "title": "Joined code input",
+      "description": "Four code slots joined into one control.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/otp-field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_44.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_44.rs",
+          "sha256": "52eb44b3188d74bd8bb26cf0931db9729a98fca60e41042b3983bd8b06b8d895"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-46",
+      "type": "registry:component",
+      "title": "Spaced code input",
+      "description": "Four separate code slots.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/otp-field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_46.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_46.rs",
+          "sha256": "c3c1b8bae0e1c62b5edef395b01aec100f7ac2b0f0da4c1d3d9e9d6959781c0b"
         }
       ],
       "categories": [
@@ -10933,6 +11010,30 @@
           "type": "registry:component",
           "target": "src/components/stepper/stepper_14.rs",
           "sha256": "7d2aa9ed2ed7cb1c5fcf57c33b0cbccd5ae953b3e0701fc1289a49ad14336ee2"
+        }
+      ],
+      "categories": [
+        "components",
+        "stepper"
+      ]
+    },
+    {
+      "name": "stepper-15",
+      "type": "registry:component",
+      "title": "Controlled vertical stepper",
+      "description": "A vertical stepper moved with previous and next buttons.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/stepper.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/stepper/stepper_15.rs",
+          "type": "registry:component",
+          "target": "src/components/stepper/stepper_15.rs",
+          "sha256": "3629415c3c542554319470ed77e2832aaf553203346886e69be384d255448280"
         }
       ],
       "categories": [
