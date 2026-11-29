@@ -198,6 +198,7 @@ use crate::components::input::input_27::Input27;
 use crate::components::input::input_30::Input30;
 use crate::components::input::input_31::Input31;
 use crate::components::input::input_32::Input32;
+use crate::components::input::input_44::Input44;
 use crate::components::input::input_53::Input53;
 use crate::components::input::input_54::Input54;
 use crate::components::navbar::navbar_19::Navbar19;
@@ -1873,6 +1874,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Floating label",
         width: PreviewWidth::Compact,
         demo: input_32,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-44",
+        title: "Joined code input",
+        width: PreviewWidth::Compact,
+        demo: input_44,
     },
     ComponentPage {
         category: "input",
@@ -3774,6 +3783,10 @@ fn input_31() -> AnyView {
 
 fn input_32() -> AnyView {
     view! { <Input32 /> }.into_any()
+}
+
+fn input_44() -> AnyView {
+    view! { <Input44 /> }.into_any()
 }
 
 fn input_53() -> AnyView {
