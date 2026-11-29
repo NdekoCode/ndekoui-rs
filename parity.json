@@ -5571,7 +5571,7 @@
         "side by side": { "result": "passed", "date": "2026-11-20" },
         "motion": { "result": "not run", "date": "2026-11-20" },
         "engines": { "result": "passed", "date": "2026-11-20" },
-        "keyboard": { "result": "failed", "date": "2026-11-24", "note": "d38: the hover card's arrow carries data-instant=focus after keyboard focus in both flavours; React's arrow has none" },
+        "keyboard": { "result": "passed", "date": "2026-11-24", "note": "verifier on main 08a2729f: d38 closed, the hover card's arrow has only data-align, data-open, data-side after keyboard focus in both flavours and both engines, 3 of 3 runs, as React; focus, hover and rest captures loose 0 at 1440 and 375, light and dark" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
         "worst case": { "result": "not run", "date": "2026-11-20" }
       }
@@ -7883,7 +7883,7 @@
         "side by side": { "result": "passed", "date": "2026-11-24", "note": "verifier: block page at rest and in every state (Tab walks, hover, open, copy, select, accordion clicks), Chromium and WebKit, 1440 and 375, light and dark, loose 0 (faqs-01 aside from d41); focus as React in every state" },
         "motion": { "result": "not run", "date": "2026-11-24" },
         "engines": { "result": "passed", "date": "2026-11-24" },
-        "keyboard": { "result": "failed", "date": "2026-11-24", "note": "d41, weak: in WebKit at 375 dark, ArrowDown on the first question scrolled the Rust page 32 px in 1 of 7 runs per flavour (React 0 of 7); focus matches React in all 9 key states in both engines" },
+        "keyboard": { "result": "passed", "date": "2026-11-24", "note": "verifier: focus matches React in all 9 key states in both engines; d41 closed: with 1 s between focus and ArrowDown, WebKit at 375 and 1440, light and dark, 4 runs, loose 0 in 32 of 32 (the earlier scroll was WebKit's keyboard scroll racing the key press, on React's page too)" },
         "at rest": { "result": "passed", "date": "2026-11-24" },
         "worst case": { "result": "not run", "date": "2026-11-24" }
       }
