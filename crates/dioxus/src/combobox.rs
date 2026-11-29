@@ -58,9 +58,12 @@ use crate::motion::{TransitionPresence, use_transition_status};
 use crate::position::{Anchor, use_anchor};
 use crate::select::{PageItem, read_page_items};
 
+mod input;
 mod item;
+mod popup;
 
 pub use crate::menu::{MenuGroup as ComboboxGroup, MenuGroupLabel as ComboboxGroupLabel};
+pub use input::ComboboxInput;
 pub use item::{ComboboxItem, ComboboxItemIndicator};
 
 const TRUE: &str = "true";
