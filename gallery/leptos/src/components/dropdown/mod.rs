@@ -14,6 +14,8 @@ pub mod dropdown_04;
 pub mod dropdown_05;
 #[path = "../../../../../registry/leptos/components/dropdown/dropdown_06.rs"]
 pub mod dropdown_06;
+#[path = "../../../../../registry/leptos/components/dropdown/dropdown_08.rs"]
+pub mod dropdown_08;
 #[path = "../../../../../registry/leptos/components/dropdown/dropdown_10.rs"]
 pub mod dropdown_10;
 #[path = "../../../../../registry/leptos/components/dropdown/dropdown_11.rs"]

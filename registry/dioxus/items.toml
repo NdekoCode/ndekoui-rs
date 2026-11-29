@@ -1418,3 +1418,6 @@ crates = []
 
 [tooltip-03]
 crates = ["ndekoui-dioxus"]
+
+[dropdown-08]
+crates = ["ndekoui-dioxus"]

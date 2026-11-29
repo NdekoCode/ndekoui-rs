@@ -172,6 +172,7 @@ use crate::components::dropdown::dropdown_03::Dropdown03;
 use crate::components::dropdown::dropdown_04::Dropdown04;
 use crate::components::dropdown::dropdown_05::Dropdown05;
 use crate::components::dropdown::dropdown_06::Dropdown06;
+use crate::components::dropdown::dropdown_08::Dropdown08;
 use crate::components::dropdown::dropdown_10::Dropdown10;
 use crate::components::dropdown::dropdown_11::Dropdown11;
 use crate::components::dropdown::dropdown_12::Dropdown12;
@@ -1668,6 +1669,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Checkbox menu",
         width: PreviewWidth::Compact,
         demo: dropdown_06,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-08",
+        title: "Menu with shortcuts",
+        width: PreviewWidth::Compact,
+        demo: dropdown_08,
     },
     ComponentPage {
         category: "dropdown",
@@ -3697,6 +3706,10 @@ fn dropdown_05() -> AnyView {
 
 fn dropdown_06() -> AnyView {
     view! { <Dropdown06 /> }.into_any()
+}
+
+fn dropdown_08() -> AnyView {
+    view! { <Dropdown08 /> }.into_any()
 }
 
 fn dropdown_10() -> AnyView {
