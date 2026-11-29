@@ -335,6 +335,7 @@ use crate::components::textarea::textarea_18::Textarea18;
 use crate::components::textarea::textarea_19::Textarea19;
 use crate::components::tooltip::tooltip_01::Tooltip01;
 use crate::components::tooltip::tooltip_02::Tooltip02;
+use crate::components::tooltip::tooltip_03::Tooltip03;
 use crate::components::tooltip::tooltip_04::Tooltip04;
 use crate::components::tooltip::tooltip_05::Tooltip05;
 use crate::components::tooltip::tooltip_06::Tooltip06;
@@ -2975,6 +2976,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "tooltip",
         category_name: "Tooltip",
+        name: "tooltip-03",
+        title: "Tooltip on a disabled button",
+        width: PreviewWidth::Compact,
+        demo: tooltip_03,
+    },
+    ComponentPage {
+        category: "tooltip",
+        category_name: "Tooltip",
         name: "tooltip-04",
         title: "Hover card with a title",
         width: PreviewWidth::Compact,
@@ -4340,6 +4349,10 @@ fn tooltip_01() -> AnyView {
 
 fn tooltip_02() -> AnyView {
     view! { <Tooltip02 /> }.into_any()
+}
+
+fn tooltip_03() -> AnyView {
+    view! { <Tooltip03 /> }.into_any()
 }
 
 fn tooltip_04() -> AnyView {
