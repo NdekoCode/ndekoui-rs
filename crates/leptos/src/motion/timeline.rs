@@ -5,11 +5,20 @@
 //! way. Setting each transition's `startTime` to that moment does the same,
 //! and waiting for the transitions to finish keeps a leaving element in the
 //! page until its move has played.
+//!
+//! Motion asks for its animations as soon as React has drawn the change,
+//! which takes it a few milliseconds after a click, while Rust may take
+//! longer to reach the part that moves. So a move is dated from the moment
+//! its change began: the input event that started it, or the end of the
+//! move it follows, until the page draws its next frame.
+
+use std::cell::Cell;
 
 use js_sys::{Array, Function, Promise, Reflect};
+use leptos::prelude::request_animation_frame;
 use leptos::wasm_bindgen::closure::Closure;
 use leptos::wasm_bindgen::{JsCast, JsValue};
-use web_sys::{Element, MessageChannel};
+use web_sys::{AddEventListenerOptions, Element, MessageChannel};
 
 use super::slide::method_of;
 
@@ -19,6 +28,44 @@ const START_TIME: &str = "startTime";
 const FINISHED: &str = "finished";
 const PERFORMANCE: &str = "performance";
 const NOW: &str = "now";
+
+/// How far back a move may be dated, in milliseconds: a change the page
+/// took longer to reach starts from the moment it is reached, as motion
+/// starts an animation asked for more than 40ms before it could run.
+const MAX_START_DELAY_MS: f64 = 40.0;
+
+/// The input events that start a change.
+const CHANGE_EVENTS: [&str; 11] = [
+    "pointerdown",
+    "pointerup",
+    "pointerover",
+    "pointerout",
+    "click",
+    "keydown",
+    "keyup",
+    "input",
+    "change",
+    "focusin",
+    "focusout",
+];
+
+/// A change the page has not drawn yet.
+#[derive(Clone, Copy)]
+struct Change {
+    /// Tells this change from a later one.
+    number: u64,
+    /// When it began, on the page's clock.
+    began_at: f64,
+}
+
+thread_local! {
+    /// The change the page draws next, if one began since its last frame.
+    static CHANGE: Cell<Option<Change>> = const { Cell::new(None) };
+    /// The number of the next change.
+    static NEXT_CHANGE: Cell<u64> = const { Cell::new(0) };
+    /// Whether the page tells this module of its input events.
+    static IS_LISTENING: Cell<bool> = const { Cell::new(false) };
+}
 
 /// The time on the page's clock, in milliseconds: the clock the document
 /// timeline counts in. `None` without a page.
@@ -31,6 +78,90 @@ pub(super) fn now() -> Option<f64> {
     let time = method.call0(&performance);
     let time = time.ok()?;
     time.as_f64()
+}
+
+/// Notes that a change begins now: moves asked for before the page draws
+/// its next frame are dated from this moment.
+pub(super) fn mark_change() {
+    let Some(began_at) = now() else {
+        return;
+    };
+    let number = NEXT_CHANGE.get();
+    NEXT_CHANGE.set(number + 1);
+    let change = Change { number, began_at };
+    CHANGE.set(Some(change));
+    request_animation_frame(move || forget_change(number));
+}
+
+/// Forgets the change numbered `number` once the page draws a frame,
+/// unless a later change took its place.
+fn forget_change(number: u64) {
+    let current = CHANGE.get();
+    let Some(change) = current else {
+        return;
+    };
+    let is_same = change.number == number;
+    if is_same {
+        CHANGE.set(None);
+    }
+}
+
+/// The moment a move asked for now starts from: when its change began, or
+/// now when no change is pending or it began more than 40ms ago.
+pub(super) fn change_start() -> Option<f64> {
+    let current = now()?;
+    let Some(change) = CHANGE.get() else {
+        return Some(current);
+    };
+    let delay = current - change.began_at;
+    let is_too_late = delay > MAX_START_DELAY_MS;
+    if is_too_late {
+        return Some(current);
+    }
+    Some(change.began_at)
+}
+
+/// Marks a change at each input event of the page, once per page, so the
+/// moves it asks for are dated from the event.
+pub(super) fn listen_for_changes() {
+    let is_listening = IS_LISTENING.get();
+    if is_listening {
+        return;
+    }
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    IS_LISTENING.set(true);
+    let listener = Closure::<dyn Fn()>::new(mark_change);
+    let options = AddEventListenerOptions::new();
+    options.set_capture(true);
+    options.set_passive(true);
+    let function: &Function = listener.as_ref().unchecked_ref();
+    for name in CHANGE_EVENTS {
+        let _ = window.add_event_listener_with_callback_and_add_event_listener_options(
+            name, function, &options,
+        );
+    }
+    // The page keeps the listener for as long as it lives.
+    listener.forget();
+}
+
+/// Dates the CSS transitions the element runs on `properties` from the
+/// moment their change began, as motion dates its animations, so the first
+/// frame the page draws shows them under way. Give the element the look
+/// that starts them first. Gives how long ago the change began, in
+/// milliseconds, so a wait for the end of the moves can be shortened by it.
+/// The first call also starts marking the page's input events as changes.
+pub fn date_from_change(element: &Element, properties: &[&str]) -> f64 {
+    listen_for_changes();
+    let Some(current) = now() else {
+        return 0.0;
+    };
+    let Some(start) = change_start() else {
+        return 0.0;
+    };
+    let _ = date_transitions(element, properties, start);
+    current - start
 }
 
 /// The CSS transitions the element runs on `properties`. Listing them makes

@@ -6,6 +6,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use dioxus::prelude::*;
+use ndekoui_dioxus::motion::{date_look_from_change, use_moves_mark};
 use ndekoui_dioxus::use_prefers_reduced_motion;
 
 use crate::components::hooks::use_timeouts::use_timeouts;
@@ -24,14 +25,27 @@ const FADE_MS: u64 = 200;
 const HIDDEN_LOOK: &str = "opacity: 0; filter: blur(4px); transform: translateY(8px)";
 
 /// A part once it has settled, its filter dropped as
-/// `transitionEnd: { filter: 'none' }` drops it.
-const SETTLED_LOOK: &str = "opacity: 1; filter: none; transform: none";
+/// `transitionEnd: { filter: 'none' }` drops it. Dioxus keeps the inline
+/// properties a new style leaves out, so the transition goes back to the
+/// browser's defaults by name: kept, it would move the filter to `none`
+/// for another 400ms.
+const SETTLED_LOOK: &str = "opacity: 1; filter: none; transform: none; \
+     transition-property: all; transition-duration: 0s; \
+     transition-timing-function: ease; transition-delay: 0s";
+
+/// The properties a part moves while it settles.
+const SETTLE_PROPERTIES: [&str; 3] = ["opacity", "transform", "filter"];
+
+/// The property a part moves while it fades in, with reduced motion.
+const FADE_PROPERTIES: [&str; 1] = ["opacity"];
 
 /// A part before it fades in, with reduced motion.
 const FADE_HIDDEN_LOOK: &str = "opacity: 0";
 
-/// A part once it has faded in, with reduced motion.
-const FADE_SETTLED_LOOK: &str = "opacity: 1";
+/// A part once it has faded in, with reduced motion, its transition back
+/// to the browser's defaults as the settled look's.
+const FADE_SETTLED_LOOK: &str = "opacity: 1; transition-property: all; \
+     transition-duration: 0s; transition-timing-function: ease; transition-delay: 0s";
 
 /// Where a part stands in its entrance.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -65,6 +79,33 @@ fn look_of(phase: Phase, delay_ms: u64, fades: bool) -> String {
         }
     };
     look.to_string()
+}
+
+/// The properties a part moves on its way in.
+fn moving_properties_of(fades: bool) -> &'static [&'static str] {
+    if fades {
+        return &FADE_PROPERTIES;
+    }
+    &SETTLE_PROPERTIES
+}
+
+/// The mark of the part's element once it has mounted, so the server
+/// render matches React's.
+fn mounted_mark_of(element: Signal<Option<Rc<MountedData>>>, mark: &str) -> Option<String> {
+    let is_mounted = element.read().is_some();
+    if !is_mounted {
+        return None;
+    }
+    let value = mark.to_string();
+    Some(value)
+}
+
+/// What is left of a `wait` of milliseconds once `elapsed_ms` have passed
+/// since its moves began.
+fn remaining_wait_of(wait: u64, elapsed_ms: f64) -> u64 {
+    let elapsed = elapsed_ms.max(0.0);
+    let elapsed = elapsed.floor() as u64;
+    wait.saturating_sub(elapsed)
 }
 
 /// How long a part waits and moves before it has settled, in milliseconds.
@@ -144,6 +185,8 @@ pub fn SettleItem(#[props(into)] class: Option<String>, children: Element) -> El
     let mut element = use_signal(|| None::<Rc<MountedData>>);
     let timeouts = use_timeouts();
     let has_started = use_hook(|| Rc::new(Cell::new(false)));
+    let mark = use_moves_mark();
+    let dating_mark = mark.clone();
     // Effects run after mount, and never on the server.
     use_effect(move || {
         let (Some(has_shown), Some(delay_ms)) = (has_shown, delay_ms) else {
@@ -155,16 +198,24 @@ pub fn SettleItem(#[props(into)] class: Option<String>, children: Element) -> El
         if !should_settle {
             return;
         }
-        let Some(mounted) = mounted else {
+        let is_mounted = mounted.is_some();
+        if !is_mounted {
             return;
-        };
+        }
         has_started.set(true);
-        let wait = settle_wait_of(delay_ms, fades);
+        let full_wait = settle_wait_of(delay_ms, fades);
+        let mark = dating_mark.clone();
         spawn(async move {
-            // Reading the element makes the page compute its hidden look, so
-            // its next look moves from it.
-            let _ = mounted.get_client_rect().await;
+            // The script reads the element, so the page computes its hidden
+            // look, then gives it the settling look and dates the
+            // transitions from the change that showed the piece, as motion
+            // dates its animations, so the first frame drawn shows them
+            // under way.
+            let settling = look_of(Phase::Settling, delay_ms, fades);
+            let properties = moving_properties_of(fades);
+            let elapsed_ms = date_look_from_change(&mark, &settling, properties).await;
             phase.set(Phase::Settling);
+            let wait = remaining_wait_of(full_wait, elapsed_ms);
             timeouts.schedule(move || phase.set(Phase::Settled), wait);
         });
     });
@@ -174,6 +225,7 @@ pub fn SettleItem(#[props(into)] class: Option<String>, children: Element) -> El
         div {
             class,
             style,
+            "data-ndekoui-moves": mounted_mark_of(element, &mark),
             onmounted: move |event| element.set(Some(event.data())),
             {children}
         }

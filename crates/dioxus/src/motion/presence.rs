@@ -42,6 +42,7 @@ use ndekoui_core::motion::{
 };
 
 use super::pop::PopMark;
+use super::timeline::{CHANGE_CLOCK, js_list, listen_for_changes};
 
 /// Where the script takes the mark of the moving element.
 const MARK_SLOT: &str = "__MARK__";
@@ -51,13 +52,16 @@ const PROPERTIES_SLOT: &str = "__PROPERTIES__";
 const MILLISECONDS_SLOT: &str = "__MILLISECONDS__";
 
 /// Dates the CSS transitions that the element marked `__MARK__` runs on
-/// `__PROPERTIES__` from now, as motion dates its animations, then answers
+/// `__PROPERTIES__` from the moment their change began, as motion dates its
+/// animations from the moment React has drawn the change, then answers
 /// once they have all ended, finished or cancelled, in a task posted after
 /// the end, so the page draws the frame they end on first, as motion's page
 /// drops a finished element. Without such a transition, it answers once the
-/// move's length has passed.
+/// move's length has passed. Either way the end marks a change, so the move
+/// that follows, such as the next row of a list entering once this one has
+/// left, is dated from it. It follows the change clock's script.
 const WAIT_FOR_MOVE: &str = r#"
-const start = performance.now();
+const start = clock.start();
 const selector = `[data-ndekoui-presence="__MARK__"]`;
 const element = document.querySelector(selector);
 const properties = __PROPERTIES__;
@@ -76,6 +80,7 @@ if (canList) {
 const hasMoves = moving.length > 0;
 if (!hasMoves) {
   await new Promise((resolve) => setTimeout(resolve, __MILLISECONDS__));
+  clock.mark();
   return true;
 }
 const finishing = moving.map((animation) => animation.finished);
@@ -85,6 +90,7 @@ await new Promise((resolve) => {
   channel.port1.onmessage = resolve;
   channel.port2.postMessage(null);
 });
+clock.mark();
 return true;
 "#;
 
@@ -294,7 +300,7 @@ impl Presence {
     }
 
     /// Settles the state once the move has played. A script dates the
-    /// element's transitions from now, the moment of the change, then
+    /// element's transitions from the moment their change began, then
     /// answers once they end: a script keeps the time, since Dioxus desktop
     /// and mobile run Rust outside the webview. A new state cancels this
     /// task; a transition cancelled while it runs, as when an ancestor stops
@@ -374,6 +380,7 @@ fn use_started(
     let follow = use_reactive((&is_shown,), move |(is_shown,)| {
         presence.follow_shown(is_shown);
     });
+    use_effect(listen_for_changes);
     use_effect(follow);
     use_effect(move || presence.drive());
     presence
@@ -390,19 +397,8 @@ fn wait_script(number: u64, properties: &[&str], milliseconds: f64) -> String {
     let length = milliseconds.to_string();
     let script = WAIT_FOR_MOVE.replace(MARK_SLOT, &mark);
     let script = script.replace(PROPERTIES_SLOT, &list);
-    script.replace(MILLISECONDS_SLOT, &length)
-}
-
-/// CSS property names as a JavaScript list, such as
-/// `["transform","filter"]`.
-fn js_list(properties: &[&str]) -> String {
-    let mut quoted = Vec::new();
-    for property in properties {
-        let item = format!("\"{property}\"");
-        quoted.push(item);
-    }
-    let joined = quoted.join(",");
-    format!("[{joined}]")
+    let script = script.replace(MILLISECONDS_SLOT, &length);
+    format!("{CHANGE_CLOCK}{script}")
 }
 
 fn is_running_in(running: &RunningStep, current: PresenceState) -> bool {

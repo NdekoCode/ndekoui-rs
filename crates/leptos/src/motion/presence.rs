@@ -47,7 +47,9 @@ use wasm_bindgen_futures::JsFuture;
 use web_sys::Element;
 
 use super::pop::PopMark;
-use super::timeline::{all_ended, date_transitions, now, post_task};
+use super::timeline::{
+    all_ended, change_start, date_transitions, listen_for_changes, mark_change, post_task,
+};
 
 const MILLISECONDS_PER_SECOND: f64 = 1000.0;
 const STYLE: &str = "style";
@@ -249,9 +251,10 @@ impl Presence {
     }
 
     /// Settles the state once the move has played. The element's
-    /// transitions are dated from now, the moment of the change, as motion
-    /// dates its animations, so the first frame the page draws shows them
-    /// under way, and the state settles when they finish. A move the page
+    /// transitions are dated from the moment their change began, as motion
+    /// dates its animations from the moment React has drawn the change, so
+    /// the first frame the page draws shows them under way, and the state
+    /// settles when they finish. A move the page
     /// runs no transition for, such as one to the look the element already
     /// has, settles after its length.
     fn wait(self, current: PresenceState, milliseconds: f64, element: Option<Element>) {
@@ -265,12 +268,13 @@ impl Presence {
     }
 
     /// Gives the element the style of `current`, which the page may not
-    /// have yet, so its transitions start, then dates them from now.
+    /// have yet, so its transitions start, then dates them from the moment
+    /// their change began.
     fn date_moves(self, current: PresenceState, element: Option<Element>) -> Vec<JsValue> {
         let Some(element) = element else {
             return Vec::new();
         };
-        let Some(start) = now() else {
+        let Some(start) = change_start() else {
             return Vec::new();
         };
         let motion = self.motion.get_untracked();
@@ -331,7 +335,10 @@ impl Presence {
         running_number == number
     }
 
+    /// Settles the state. The moves this asks for, such as the next row of
+    /// a list entering once this one has left, are dated from now.
     fn settle(self) {
+        mark_change();
         self.waiting.set_value(None);
         let current = self.state.get_untracked();
         let settled = current.settled();
@@ -413,6 +420,7 @@ fn start(
     };
 
     // Effects run after mount, and never on the server.
+    Effect::new(move |_| listen_for_changes());
     Effect::new(move |_| presence.follow_shown(is_shown));
     Effect::new(move |_| presence.drive());
     on_cleanup(move || presence.stop());
