@@ -6,7 +6,8 @@
 //! size as it changes, the indicator that travels between the choices of a
 //! group, the slide of children to their new places, the digit wheel of a
 //! motion number, drag with momentum, endless keyframe loops, Base UI's
-//! transition status, and the reduced motion preference, as ndekoui's
+//! transition status, the dating of an element's transitions from the
+//! change that began them, and the reduced motion preference, as ndekoui's
 //! `usePrefersReducedMotion` gives it.
 
 mod drag;
@@ -42,6 +43,7 @@ pub use presence_list::{
 };
 pub use size::{MeasuredElement, use_measured_size};
 pub use slide::{LayoutSlide, use_layout_slide};
+pub use timeline::{date_look_from_change, use_moves_mark};
 pub(crate) use transition_status::render_deferred_steps;
 pub use transition_status::{
     TransitionPresence, use_open_change_complete, use_transition_status, use_transition_status_with,

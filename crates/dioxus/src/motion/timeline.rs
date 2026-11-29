@@ -7,6 +7,7 @@
 //! Dioxus desktop and mobile run Rust outside the webview.
 
 use std::cell::Cell;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::prelude::*;
 
@@ -86,6 +87,73 @@ pub(super) fn listen_for_changes() {
     }
     IS_LISTENING.set(true);
     let _ = document::eval(CHANGE_CLOCK);
+}
+
+/// Where the script takes the mark of the element it dates.
+const MARK_SLOT: &str = "__MARK__";
+/// Where the script takes the properties it dates, as a list.
+const PROPERTIES_SLOT: &str = "__PROPERTIES__";
+
+/// Gives the element marked `__MARK__` the look it receives, after the page
+/// has computed its current look, then dates the CSS transitions this
+/// starts on `__PROPERTIES__` from the moment their change began, and
+/// answers how long ago that was, in milliseconds. It follows the change
+/// clock's script.
+const DATE_LOOK: &str = r#"
+const look = await dioxus.recv();
+let elapsed = 0;
+const selector = `[data-ndekoui-moves="__MARK__"]`;
+const element = document.querySelector(selector);
+const properties = __PROPERTIES__;
+if (element) {
+  element.getBoundingClientRect();
+  const start = clock.start();
+  element.setAttribute("style", look);
+  const canList = Boolean(element.getAnimations);
+  if (canList) {
+    for (const animation of element.getAnimations()) {
+      const isMoving = properties.includes(animation.transitionProperty);
+      if (isMoving) {
+        animation.startTime = start;
+      }
+    }
+  }
+  elapsed = performance.now() - start;
+}
+return elapsed;
+"#;
+
+/// The number of the next element marked for `date_look_from_change`.
+static NEXT_MOVES: AtomicU64 = AtomicU64::new(0);
+
+/// A mark for an element whose look `date_look_from_change` sets: write
+/// `"data-ndekoui-moves": mark` on the element once it has mounted, so the
+/// server render matches React's.
+pub fn use_moves_mark() -> String {
+    use_hook(|| {
+        let number = NEXT_MOVES.fetch_add(1, Ordering::Relaxed);
+        number.to_string()
+    })
+}
+
+/// Gives the element marked `mark` its `look`, then dates the CSS
+/// transitions this starts on `properties` from the moment their change
+/// began, as motion dates its animations, so the first frame the page
+/// draws shows them under way. Render the same look afterwards, so the
+/// element keeps it. Gives how long ago the change began, in milliseconds,
+/// so a wait for the end of the moves can be shortened by it. The first
+/// call also puts the change clock on the page. A renderer without scripts
+/// gives the element nothing, and the render brings the look.
+pub async fn date_look_from_change(mark: &str, look: &str, properties: &[&str]) -> f64 {
+    IS_LISTENING.set(true);
+    let list = js_list(properties);
+    let script = DATE_LOOK.replace(MARK_SLOT, mark);
+    let script = script.replace(PROPERTIES_SLOT, &list);
+    let script = format!("{CHANGE_CLOCK}{script}");
+    let dating = document::eval(&script);
+    let _ = dating.send(look);
+    let answer = dating.join::<f64>().await;
+    answer.unwrap_or_default()
 }
 
 /// CSS property names as a JavaScript list, such as
