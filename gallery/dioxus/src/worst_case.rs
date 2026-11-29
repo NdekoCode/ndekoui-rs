@@ -8,7 +8,8 @@
 mod animated_size_cases;
 mod drag_cases;
 /// The pages `tools/worst-case/gen.mjs` makes from ndekoui demos: run it
-/// before a build with the `worst-case` feature.
+/// before a build with the `worst-case-generated` feature.
+#[cfg(feature = "worst-case-generated")]
 #[rustfmt::skip]
 mod generated;
 mod motion_number_cases;
@@ -40,9 +41,21 @@ pub fn worst_case_page_at(path: &str) -> Option<Element> {
         "drag" => rsx! {
             DragCases {}
         },
-        _ => return generated::page_at(name),
+        _ => return generated_page_at(name),
     };
     Some(page)
+}
+
+/// The page gen.mjs made for `name`, if it was built in.
+#[cfg(feature = "worst-case-generated")]
+fn generated_page_at(name: &str) -> Option<Element> {
+    generated::page_at(name)
+}
+
+/// No generated page without the `worst-case-generated` feature.
+#[cfg(not(feature = "worst-case-generated"))]
+fn generated_page_at(_name: &str) -> Option<Element> {
+    None
 }
 
 /// The frame of a worst-case page: its title, then its cases.

@@ -15,6 +15,12 @@ EXPORT=$(mktemp -d "${TMPDIR:-/tmp}/ndekoui-worst-case.XXXXXX")
 git -C "$NDEKOUI" archive "$COMMIT" app/globals.css components hooks lib registry tsconfig.json | tar -x -C "$EXPORT" || exit 1
 ln -s "$NDEKOUI/node_modules" "$EXPORT/node_modules"
 cp -R "$HERE/src" "$EXPORT/worst-case"
+# Without gen.mjs's pages, the harness still builds its own.
+GENERATED="$EXPORT/worst-case/generated"
+if [ ! -f "$GENERATED/pages.tsx" ]; then
+  mkdir -p "$GENERATED"
+  printf "import type { ComponentType } from 'react';\n\nexport const GENERATED_PAGES: Record<string, ComponentType> = {};\n" > "$GENERATED/pages.tsx"
+fi
 rm -rf "$OUT"
 mkdir -p "$OUT"
 "$TOOLS/esbuild" "$EXPORT/worst-case/main.tsx" --bundle --format=esm --jsx=automatic \
