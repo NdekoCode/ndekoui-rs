@@ -487,7 +487,13 @@ async function openPage(browser, options, flavour, item, width, height, scheme) 
     errors.push(error.message);
   });
   await page.goto(`${originOf(flavour)}${PAGE_PREFIX}${item}`);
-  await page.waitForSelector('main section[data-case]', { timeout: 30000 });
+  try {
+    await page.waitForSelector('main section[data-case]', { timeout: 30000 });
+  } catch (error) {
+    const pageErrors = errors.join(' / ');
+    await context.close();
+    throw new Error(`${flavour} ${width} ${scheme}: no case on the page; page errors: ${pageErrors}`);
+  }
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => document.fonts.ready);
   const isStill = () => {
@@ -615,6 +621,7 @@ async function main() {
   const options = parseArguments(process.argv.slice(2));
   const engines = options.engines.split(',');
   const report = [];
+  const failures = [];
   const diffBrowser = await chromium.launch();
   const diffContext = await diffBrowser.newContext();
   await diffContext.route(LIVE_SITE, (route) => route.abort());
@@ -623,7 +630,15 @@ async function main() {
   for (const engineName of engines) {
     const browser = await ENGINES[engineName].launch();
     for (const item of options.items) {
-      const runs = await checkItem(browser, diffPage, options, engineName, item);
+      let runs = [];
+      try {
+        runs = await checkItem(browser, diffPage, options, engineName, item);
+      } catch (error) {
+        const firstLine = error.message.split('\n')[0];
+        failures.push({ engine: engineName, item, error: firstLine });
+        console.log(`${engineName} ${item}: FAILED ${firstLine}`);
+        continue;
+      }
       const known = report.find((entry) => entry.item === item);
       if (known) {
         known.runs.push(...runs);
@@ -637,7 +652,7 @@ async function main() {
   await diffBrowser.close();
   const summaries = report.map((entry) => summaryOf(entry.item, entry.runs));
   await fs.mkdir(options.out, { recursive: true });
-  await fs.writeFile(path.join(options.out, 'report.json'), `${JSON.stringify({ report, summaries }, null, 1)}\n`);
+  await fs.writeFile(path.join(options.out, 'report.json'), `${JSON.stringify({ report, summaries, failures }, null, 1)}\n`);
   for (const summary of summaries) {
     const parts = summary.cases.map((entry) => `${entry.case}=${entry.result}`);
     console.log(`${summary.item}: ${parts.join(' ')}`);
