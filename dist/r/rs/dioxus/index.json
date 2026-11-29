@@ -6426,6 +6426,37 @@
       ]
     },
     {
+      "name": "button-26",
+      "type": "registry:component",
+      "title": "Theme toggle",
+      "description": "A toggle that swaps the sun for the moon when dark mode is on.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/toggle.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/button/button_26.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_26.rs",
+          "sha256": "85ba4f6a09f7401c32c235b80e772f5118379cf4346af77a5e4ab5da206c60cb"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
       "name": "button-27",
       "type": "registry:component",
       "title": "Vote buttons",
@@ -8213,6 +8244,38 @@
       ]
     },
     {
+      "name": "dropdown-08",
+      "type": "registry:component",
+      "title": "Menu with shortcuts",
+      "description": "Grouped actions with keyboard shortcuts and a submenu.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/kbd.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dropdown/dropdown_08.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_08.rs",
+          "sha256": "536af822afd8d2ace948849845ae457fd0d81fc2fb798f9d9d97291482e16958"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
       "name": "dropdown-10",
       "type": "registry:component",
       "title": "Account menu",
@@ -8634,6 +8697,163 @@
       ]
     },
     {
+      "name": "input-14",
+      "type": "registry:component",
+      "title": "Input with start add-on",
+      "description": "The protocol in its own segment, inside the outline of the address.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_14.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_14.rs",
+          "sha256": "1f5e34f6abac2e55a86c5c0cfe6f6987e697b33dc59bb985ce71b2acb069119a"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-15",
+      "type": "registry:component",
+      "title": "Input with end add-on",
+      "description": "A domain ending in its own segment after the name.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_15.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_15.rs",
+          "sha256": "32a4d65e1e8ca57fe75eed520e410da4136e3bc0bf3ac29df6c06c2487b4193b"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-16",
+      "type": "registry:component",
+      "title": "Input with inline and end add-ons",
+      "description": "A price with an inline currency sign and a segment for its code.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_16.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_16.rs",
+          "sha256": "791c8983fffb67e6ee89e75a8a70c59d46b7520367bc194803adb390f75f01e5"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-17",
+      "type": "registry:component",
+      "title": "Input with start select",
+      "description": "A protocol picked from a native select before the address.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_17.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_17.rs",
+          "sha256": "fbafeebb8dee94d92488e49985900f5a99b0a3e67febf2e2c263b4eb3b7fa6e9"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-18",
+      "type": "registry:component",
+      "title": "Input with end select",
+      "description": "A domain ending picked from a native select after the name.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_18.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_18.rs",
+          "sha256": "2037865add6129afd59e15696ee3b8b00e3c2683dd7f19002597123b5ceaa0e4"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
       "name": "input-19",
       "type": "registry:component",
       "title": "Input with inline button",
@@ -8657,6 +8877,69 @@
           "type": "registry:component",
           "target": "src/components/input/input_19.rs",
           "sha256": "9cd8d4b4ae659ecc7260874cdc999e42c9f5f56e90271d945464b499eb2a14ac"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-20",
+      "type": "registry:component",
+      "title": "Input with end icon button",
+      "description": "A download button in its own segment after an invoice number.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_20.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_20.rs",
+          "sha256": "3aa1e43917cb2fd796bcdadb0844dff4be80993cb0eff85948e494f09b31077a"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-21",
+      "type": "registry:component",
+      "title": "Input with end button",
+      "description": "A Send invite segment after an email field.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_21.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_21.rs",
+          "sha256": "da6f993d0007d9826284b2dd6c121b8e4d245f41fde152ee99db25c363877296"
         }
       ],
       "categories": [
@@ -8914,6 +9197,37 @@
       ]
     },
     {
+      "name": "input-33",
+      "type": "registry:component",
+      "title": "Input with inset label",
+      "description": "The label and the value inside one outline.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_33.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_33.rs",
+          "sha256": "48259299100338ca380d57108e29dd13f4b39b6fc663d9207f8ea2efd8204811"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
       "name": "input-44",
       "type": "registry:component",
       "title": "Joined code input",
@@ -8930,6 +9244,30 @@
           "type": "registry:component",
           "target": "src/components/input/input_44.rs",
           "sha256": "1cb89ea568b730680d726f67f22d65cc6df3b21a3384be2174198892efb76369"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-45",
+      "type": "registry:component",
+      "title": "Split code input",
+      "description": "Six code slots in two joined groups of three.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/otp-field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_45.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_45.rs",
+          "sha256": "22478efe55447873174fb1947c7896eba0cb21e55ea00a8bac1367af7007dc5f"
         }
       ],
       "categories": [
@@ -9011,6 +9349,37 @@
           "type": "registry:component",
           "target": "src/components/input/input_54.rs",
           "sha256": "9fff87d0fbb23daf7961c1877ff9d4cba16e03336137e9c794caf3972573fa14"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-57",
+      "type": "registry:component",
+      "title": "Range input",
+      "description": "Minimum and maximum prices side by side in one outline.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/input/input_57.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_57.rs",
+          "sha256": "a21625d316f16731e629c16a2f50c051dc8ff9f0ef4b2480b100faf2b47ccd2c"
         }
       ],
       "categories": [
@@ -9367,6 +9736,35 @@
           "type": "registry:component",
           "target": "src/components/radio/radio_04.rs",
           "sha256": "bea3401b27825d3f6865332dc56fc414855730cc77f9b25243daf303e33e91de"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-07",
+      "type": "registry:component",
+      "title": "Colour swatches",
+      "description": "Round swatches in the theme hues for picking a label colour.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/radio/radio_07.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_07.rs",
+          "sha256": "3f0b14bcd6d289a0863d037ce8db6a1c06b65431302c063ee613b60605064b52"
         }
       ],
       "categories": [
@@ -10347,6 +10745,37 @@
       ]
     },
     {
+      "name": "select-41",
+      "type": "registry:component",
+      "title": "Searchable select",
+      "description": "A search field at the top of the list narrows the options.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/combobox.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_41.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_41.rs",
+          "sha256": "8551329f17dc8c080aeff67c8576669cd13e673eb38cfec3c7301b916b95d469"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
       "name": "select-48",
       "type": "registry:component",
       "title": "Native multiple select",
@@ -10489,6 +10918,37 @@
           "type": "registry:component",
           "target": "src/components/slider/slider_05.rs",
           "sha256": "d04ad57941e3709fecbd3406e2f41a875e19aecda942918085890e76bc2c49c7"
+        }
+      ],
+      "categories": [
+        "components",
+        "slider"
+      ]
+    },
+    {
+      "name": "slider-07",
+      "type": "registry:component",
+      "title": "Slider with ticks",
+      "description": "A tick for every month and a number on every other one.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/slider/slider_07.rs",
+          "type": "registry:component",
+          "target": "src/components/slider/slider_07.rs",
+          "sha256": "dfe0bad6ceff157a806bc90ff349465f73ef3faa034774a9d89f7459fc791fc0"
         }
       ],
       "categories": [
@@ -11264,6 +11724,64 @@
       ]
     },
     {
+      "name": "switch-06",
+      "type": "registry:component",
+      "title": "Thin track switch",
+      "description": "A large thumb riding over a thin track, in the Material 2 manner.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/switch/switch_06.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_06.rs",
+          "sha256": "c9068ed14658919018267c4996346e73aa50217fa4861aae0d3f8553f27f8bb0"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-07",
+      "type": "registry:component",
+      "title": "Outlined track switch",
+      "description": "A small grey thumb that grows and turns white as the track fills, in the Material 3 manner.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/switch/switch_07.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_07.rs",
+          "sha256": "48f751f4c5ad3ed5863b2c77264b9d2286d59eba7fedd7f74e7f093aa86bcaaa"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
       "name": "switch-08",
       "type": "registry:component",
       "title": "Switch with state label",
@@ -11380,6 +11898,95 @@
           "type": "registry:component",
           "target": "src/components/switch/switch_11.rs",
           "sha256": "ec5632f7f6a8cf53f05b528f16921e0cd1f95f5716e119caba9ba9d4034a99d8"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-12",
+      "type": "registry:component",
+      "title": "Segmented switch",
+      "description": "A wide track whose raised half slides under the chosen icon.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/switch/switch_12.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_12.rs",
+          "sha256": "3157c08258d64462a42a7455e4444b1e65339944dce274a6a7a33a2149e77b63"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-13",
+      "type": "registry:component",
+      "title": "Wide icon switch",
+      "description": "A wide switch that shows the current mode on the free half.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/switch/switch_13.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_13.rs",
+          "sha256": "4b68368cc973a1a35798555c6b8b96a0501a3f43b6ddedbaabc59071067d95a2"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-14",
+      "type": "registry:component",
+      "title": "Wide labelled switch",
+      "description": "A wide rounded square switch that reads On or Off on the free half.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/switch/switch_14.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_14.rs",
+          "sha256": "9c25f7b5dd7ac8bec0a9fca39d81ecb970579c4d51d4dd78cf93fd471f0c378e"
         }
       ],
       "categories": [
@@ -12790,6 +13397,52 @@
       ]
     },
     {
+      "name": "timeline-01",
+      "type": "registry:component",
+      "title": "Milestone timeline",
+      "description": "Milestone titles on a vertical line, the first three done.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/timeline.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/timeline/timeline_01.rs",
+          "type": "registry:component",
+          "target": "src/components/timeline/timeline_01.rs",
+          "sha256": "f85887f7fb80e5c80c8d22099f2cdf8d9c1b0555a7ae97c59ace2b4ebebf739d"
+        }
+      ],
+      "categories": [
+        "components",
+        "timeline"
+      ]
+    },
+    {
+      "name": "timeline-08",
+      "type": "registry:component",
+      "title": "Alternating timeline",
+      "description": "Milestones on both sides of a centred line.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/timeline.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/timeline/timeline_08.rs",
+          "type": "registry:component",
+          "target": "src/components/timeline/timeline_08.rs",
+          "sha256": "a4a263903134910de65939e06ba73840ba90805d451af05d76afeb606216744e"
+        }
+      ],
+      "categories": [
+        "components",
+        "timeline"
+      ]
+    },
+    {
       "name": "tooltip-01",
       "type": "registry:component",
       "title": "Basic tooltip",
@@ -12830,6 +13483,36 @@
           "type": "registry:component",
           "target": "src/components/tooltip/tooltip_02.rs",
           "sha256": "ebd2ca6c80201abcac220816894cd164b3fa4399cf16a445d8f7ccc89ce709e9"
+        }
+      ],
+      "categories": [
+        "components",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "tooltip-03",
+      "type": "registry:component",
+      "title": "Tooltip on a disabled button",
+      "description": "Explains why the button cannot be pressed yet.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/tooltip/tooltip_03.rs",
+          "type": "registry:component",
+          "target": "src/components/tooltip/tooltip_03.rs",
+          "sha256": "ea5095e22e34036b8db37f8143a3eb7ae611e01bee5276ebff1d3decbbb4a6c2"
         }
       ],
       "categories": [

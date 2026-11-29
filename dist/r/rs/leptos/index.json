@@ -6414,6 +6414,37 @@
       ]
     },
     {
+      "name": "button-26",
+      "type": "registry:component",
+      "title": "Theme toggle",
+      "description": "A toggle that swaps the sun for the moon when dark mode is on.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/toggle.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/button/button_26.rs",
+          "type": "registry:component",
+          "target": "src/components/button/button_26.rs",
+          "sha256": "c0ee5730e6ce1d86b73896d332a591a873012dcb4e5ac06060b975422d0563b0"
+        }
+      ],
+      "categories": [
+        "components",
+        "button"
+      ]
+    },
+    {
       "name": "button-27",
       "type": "registry:component",
       "title": "Vote buttons",
@@ -8201,6 +8232,38 @@
       ]
     },
     {
+      "name": "dropdown-08",
+      "type": "registry:component",
+      "title": "Menu with shortcuts",
+      "description": "Grouped actions with keyboard shortcuts and a submenu.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/kbd.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dropdown/dropdown_08.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_08.rs",
+          "sha256": "c2f43d1cd4a1832b5dde8877b7edd702d0c4f6738085387e8aed514b9193be46"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
       "name": "dropdown-10",
       "type": "registry:component",
       "title": "Account menu",
@@ -8622,6 +8685,163 @@
       ]
     },
     {
+      "name": "input-14",
+      "type": "registry:component",
+      "title": "Input with start add-on",
+      "description": "The protocol in its own segment, inside the outline of the address.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_14.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_14.rs",
+          "sha256": "b541285c1179f34020f3a99e1eba330dcd7745f0c843eb76539f5e2d210aa8da"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-15",
+      "type": "registry:component",
+      "title": "Input with end add-on",
+      "description": "A domain ending in its own segment after the name.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_15.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_15.rs",
+          "sha256": "3fb3a33898903f1967004a40c76088c5ee2ffdc7e97ab1de9027a345d782e482"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-16",
+      "type": "registry:component",
+      "title": "Input with inline and end add-ons",
+      "description": "A price with an inline currency sign and a segment for its code.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_16.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_16.rs",
+          "sha256": "e88f07852c535cff944283a742f78a2b56b437946f4c9aacb1a25a95dab4dfe9"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-17",
+      "type": "registry:component",
+      "title": "Input with start select",
+      "description": "A protocol picked from a native select before the address.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_17.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_17.rs",
+          "sha256": "7144768d573b1a886dd6b8429eee3f171d48a92b300f3d56c56a51323fc5f1b6"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-18",
+      "type": "registry:component",
+      "title": "Input with end select",
+      "description": "A domain ending picked from a native select after the name.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select-native.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_18.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_18.rs",
+          "sha256": "59f8f9ff25e4cdf508a540f49065e7e0a207724be8109a6175a362ade7888fb9"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
       "name": "input-19",
       "type": "registry:component",
       "title": "Input with inline button",
@@ -8645,6 +8865,69 @@
           "type": "registry:component",
           "target": "src/components/input/input_19.rs",
           "sha256": "c9ed6200e4af08ba49b9a3ca3778b21f2accb8a81868b91e99a1774f0e30f37b"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-20",
+      "type": "registry:component",
+      "title": "Input with end icon button",
+      "description": "A download button in its own segment after an invoice number.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_20.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_20.rs",
+          "sha256": "f91309d3c17ff4aae28fe8cb5e5d043ac1f4ede5be6d6c8647ff2709106e5c46"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-21",
+      "type": "registry:component",
+      "title": "Input with end button",
+      "description": "A Send invite segment after an email field.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_21.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_21.rs",
+          "sha256": "4b929195f20f8f2c6d9212d2498033c3086211d5ac77dcc359ac223ad80f858c"
         }
       ],
       "categories": [
@@ -8902,6 +9185,37 @@
       ]
     },
     {
+      "name": "input-33",
+      "type": "registry:component",
+      "title": "Input with inset label",
+      "description": "The label and the value inside one outline.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_33.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_33.rs",
+          "sha256": "b0215f5fc834d3db8918a1386547cf692c1ec083f60eeadd09f4fccbba48fb51"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
       "name": "input-44",
       "type": "registry:component",
       "title": "Joined code input",
@@ -8918,6 +9232,30 @@
           "type": "registry:component",
           "target": "src/components/input/input_44.rs",
           "sha256": "52eb44b3188d74bd8bb26cf0931db9729a98fca60e41042b3983bd8b06b8d895"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-45",
+      "type": "registry:component",
+      "title": "Split code input",
+      "description": "Six code slots in two joined groups of three.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/otp-field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_45.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_45.rs",
+          "sha256": "1e5bc0a3796425490d8a9561eccfa1c02ab8ae4ba130911555ec37705ff6f25a"
         }
       ],
       "categories": [
@@ -8999,6 +9337,37 @@
           "type": "registry:component",
           "target": "src/components/input/input_54.rs",
           "sha256": "57c081f07836ba7d5540a0a6100540874d0b2ae9003c0949496c27b546e0ccc6"
+        }
+      ],
+      "categories": [
+        "components",
+        "input"
+      ]
+    },
+    {
+      "name": "input-57",
+      "type": "registry:component",
+      "title": "Range input",
+      "description": "Minimum and maximum prices side by side in one outline.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/input/input_57.rs",
+          "type": "registry:component",
+          "target": "src/components/input/input_57.rs",
+          "sha256": "019de937c2008a3d0f8c8b2da837848e190df009a2d905a58147cece389fc94d"
         }
       ],
       "categories": [
@@ -9355,6 +9724,35 @@
           "type": "registry:component",
           "target": "src/components/radio/radio_04.rs",
           "sha256": "fcf8dd2bcbab91123eedf2803c8271dd05df042878161ba4ef9f9f5f053912b3"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
+      "name": "radio-07",
+      "type": "registry:component",
+      "title": "Colour swatches",
+      "description": "Round swatches in the theme hues for picking a label colour.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/radio/radio_07.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_07.rs",
+          "sha256": "f17de944fffa9669fdad89391c4b0dc67848984c1378ecde21e76a88b0561a64"
         }
       ],
       "categories": [
@@ -10335,6 +10733,37 @@
       ]
     },
     {
+      "name": "select-41",
+      "type": "registry:component",
+      "title": "Searchable select",
+      "description": "A search field at the top of the list narrows the options.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/combobox.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_41.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_41.rs",
+          "sha256": "711b24d9362f6148cf40efb75bac82ba29367fbf37fa9f3532dda7f8303afcf6"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
       "name": "select-48",
       "type": "registry:component",
       "title": "Native multiple select",
@@ -10477,6 +10906,37 @@
           "type": "registry:component",
           "target": "src/components/slider/slider_05.rs",
           "sha256": "492ffaa9c2120fc4eb4e824a97e5780e252c005d987ac32866472afde223a8e1"
+        }
+      ],
+      "categories": [
+        "components",
+        "slider"
+      ]
+    },
+    {
+      "name": "slider-07",
+      "type": "registry:component",
+      "title": "Slider with ticks",
+      "description": "A tick for every month and a number on every other one.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/slider.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/slider/slider_07.rs",
+          "type": "registry:component",
+          "target": "src/components/slider/slider_07.rs",
+          "sha256": "cef616e464e1a60e7ae28ecfa534969d8a7106babd2bf75a87e0210ce4f4febd"
         }
       ],
       "categories": [
@@ -11252,6 +11712,64 @@
       ]
     },
     {
+      "name": "switch-06",
+      "type": "registry:component",
+      "title": "Thin track switch",
+      "description": "A large thumb riding over a thin track, in the Material 2 manner.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/switch/switch_06.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_06.rs",
+          "sha256": "9c5b7e96566be95076dd08431155dc2721d6a9f6e6ccbab1ca83d30c595afa8b"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-07",
+      "type": "registry:component",
+      "title": "Outlined track switch",
+      "description": "A small grey thumb that grows and turns white as the track fills, in the Material 3 manner.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/switch/switch_07.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_07.rs",
+          "sha256": "e18969ccddc9c3d0ad7b113ec90b3e28da28d4ac3278146548cb64be3609d9dc"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
       "name": "switch-08",
       "type": "registry:component",
       "title": "Switch with state label",
@@ -11368,6 +11886,95 @@
           "type": "registry:component",
           "target": "src/components/switch/switch_11.rs",
           "sha256": "733c5995fd2cb7cb35e9c88cae3199da3eb4806e15a94ecc994936103801b259"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-12",
+      "type": "registry:component",
+      "title": "Segmented switch",
+      "description": "A wide track whose raised half slides under the chosen icon.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/switch/switch_12.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_12.rs",
+          "sha256": "a401a4eb24dd4de08cbfcb5d985ec992806b79081df99836fe6b8e0d65a17385"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-13",
+      "type": "registry:component",
+      "title": "Wide icon switch",
+      "description": "A wide switch that shows the current mode on the free half.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/switch/switch_13.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_13.rs",
+          "sha256": "7e36e154bbc1c75e380999e8ae5c9ac3341dc152cc1370039f73e4d0f331a189"
+        }
+      ],
+      "categories": [
+        "components",
+        "switch"
+      ]
+    },
+    {
+      "name": "switch-14",
+      "type": "registry:component",
+      "title": "Wide labelled switch",
+      "description": "A wide rounded square switch that reads On or Off on the free half.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/switch/switch_14.rs",
+          "type": "registry:component",
+          "target": "src/components/switch/switch_14.rs",
+          "sha256": "cf2781010c7df5932456bc3104e5dfc2d762a9683784f08dc1b3343974128bf1"
         }
       ],
       "categories": [
@@ -12778,6 +13385,52 @@
       ]
     },
     {
+      "name": "timeline-01",
+      "type": "registry:component",
+      "title": "Milestone timeline",
+      "description": "Milestone titles on a vertical line, the first three done.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/timeline.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/timeline/timeline_01.rs",
+          "type": "registry:component",
+          "target": "src/components/timeline/timeline_01.rs",
+          "sha256": "ee13f6f80009c90a0bb4446d77193190d22b4dd295dee93656f2ffdd45b8e5f0"
+        }
+      ],
+      "categories": [
+        "components",
+        "timeline"
+      ]
+    },
+    {
+      "name": "timeline-08",
+      "type": "registry:component",
+      "title": "Alternating timeline",
+      "description": "Milestones on both sides of a centred line.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/timeline.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/timeline/timeline_08.rs",
+          "type": "registry:component",
+          "target": "src/components/timeline/timeline_08.rs",
+          "sha256": "8bf359b9be2d4799259fb1f4d4a77d214c88012a5b3e23d1a08c2ab5a1648fd1"
+        }
+      ],
+      "categories": [
+        "components",
+        "timeline"
+      ]
+    },
+    {
       "name": "tooltip-01",
       "type": "registry:component",
       "title": "Basic tooltip",
@@ -12818,6 +13471,36 @@
           "type": "registry:component",
           "target": "src/components/tooltip/tooltip_02.rs",
           "sha256": "48f168b88a45de0f2e6b6ba3f0e8bb87f69a70b8cf0f65d3392fd045da5a545f"
+        }
+      ],
+      "categories": [
+        "components",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "tooltip-03",
+      "type": "registry:component",
+      "title": "Tooltip on a disabled button",
+      "description": "Explains why the button cannot be pressed yet.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/tooltip/tooltip_03.rs",
+          "type": "registry:component",
+          "target": "src/components/tooltip/tooltip_03.rs",
+          "sha256": "4bfc05bfaa2d705c0ad75075068a2a90de59855d7c715d3fa406dfa35fdee5e1"
         }
       ],
       "categories": [

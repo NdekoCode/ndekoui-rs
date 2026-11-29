@@ -1,0 +1,31 @@
+{
+  "name": "switch-06",
+  "type": "registry:component",
+  "title": "Thin track switch",
+  "description": "A large thumb riding over a thin track, in the Material 2 manner.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/switch/switch_06.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_06.rs",
+      "sha256": "9c5b7e96566be95076dd08431155dc2721d6a9f6e6ccbab1ca83d30c595afa8b",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::switch::{Switch as SwitchRootPrimitive, SwitchThumb as SwitchThumbPrimitive};\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\n\nconst TRACK: &str = concat!(\n    \"group/switch relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center outline-none \",\n    \"before:absolute before:inset-x-0 before:top-1/2 before:h-3 before:-translate-y-1/2 before:rounded-full before:bg-foreground/20 before:transition-colors before:duration-200 \",\n    \"data-checked:before:bg-primary data-disabled:cursor-not-allowed data-disabled:opacity-50\",\n);\n\nconst THUMB: &str = concat!(\n    \"pointer-events-none relative block size-5 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.2),0_1px_3px_rgb(0_0_0/0.12)] hairline-ring ring-black/10 \",\n    \"transition-[translate,box-shadow] duration-200 ease-(--ease-standard) data-checked:translate-x-4 \",\n    \"group-focus-visible/switch:ring-[3px] group-focus-visible/switch:ring-ring/25\",\n);\n\n/// A large thumb riding over a thin track, in the Material 2 manner.\n#[component]\npub fn Switch06() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"inline-flex items-center gap-2\">\n            <SwitchRootPrimitive id=id.clone() class=TRACK>\n                <SwitchThumbPrimitive class=THUMB />\n            </SwitchRootPrimitive>\n            <Label attr:r#for=id.clone() class=\"sr-only\">\"Show weekends\"</Label>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}

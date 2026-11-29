@@ -1,0 +1,34 @@
+{
+  "name": "dropdown-08",
+  "type": "registry:component",
+  "title": "Menu with shortcuts",
+  "description": "Grouped actions with keyboard shortcuts and a submenu.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/kbd.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/dropdown/dropdown_08.rs",
+      "type": "registry:component",
+      "target": "src/components/dropdown/dropdown_08.rs",
+      "sha256": "536af822afd8d2ace948849845ae457fd0d81fc2fb798f9d9d97291482e16958",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::ChevronDownIcon;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,\n    DropdownMenuItemVariant, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub,\n    DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger,\n};\nuse crate::components::ui::kbd::{Kbd, KbdGroup};\n\n#[component]\nfn Shortcut(keys: &'static [&'static str]) -> Element {\n    rsx! {\n        DropdownMenuShortcut {\n            KbdGroup {\n                for key in keys.iter().copied() {\n                    Kbd { key: \"{key}\", \"{key}\" }\n                }\n            }\n        }\n    }\n}\n\n/// Grouped actions with keyboard shortcuts and a submenu.\n#[component]\npub fn Dropdown08() -> Element {\n    let class = cn(&[&button_variants(\n        ButtonVariant::Outline,\n        ButtonSize::Default,\n    )]);\n    let keys = &[\"⌘\", \"E\"];\n    let keys_2 = &[\"⌘\", \"D\"];\n    let keys_3 = &[\"⌘\", \"A\"];\n    let keys_4 = &[\"⌘\", \"⌫\"];\n    rsx! {\n        DropdownMenu {\n            DropdownMenuTrigger { class,\n                \"Options\"\n                ChevronDownIcon { class: \"-me-1 opacity-60\" }\n            }\n            DropdownMenuContent {\n                DropdownMenuGroup {\n                    DropdownMenuItem {\n                        \"Edit\"\n                        Shortcut { keys }\n                    }\n                    DropdownMenuItem {\n                        \"Duplicate\"\n                        Shortcut { keys: keys_2 }\n                    }\n                }\n                DropdownMenuSeparator {\n                }\n                DropdownMenuGroup {\n                    DropdownMenuItem {\n                        \"Archive\"\n                        Shortcut { keys: keys_3 }\n                    }\n                    DropdownMenuSub {\n                        DropdownMenuSubTrigger { \"More\" }\n                        DropdownMenuSubContent {\n                            DropdownMenuItem { \"Move to project\" }\n                            DropdownMenuItem { \"Move to folder\" }\n                            DropdownMenuSeparator {\n                            }\n                            DropdownMenuItem { \"Advanced options\" }\n                        }\n                    }\n                }\n                DropdownMenuSeparator {\n                }\n                DropdownMenuGroup {\n                    DropdownMenuItem { \"Share\" }\n                    DropdownMenuItem { \"Add to favorites\" }\n                }\n                DropdownMenuSeparator {\n                }\n                DropdownMenuItem { variant: DropdownMenuItemVariant::Destructive,\n                    \"Delete\"\n                    Shortcut { keys: keys_4 }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dropdown"
+  ]
+}

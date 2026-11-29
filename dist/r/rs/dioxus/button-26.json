@@ -1,0 +1,33 @@
+{
+  "name": "button-26",
+  "type": "registry:component",
+  "title": "Theme toggle",
+  "description": "A toggle that swaps the sun for the moon when dark mode is on.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/toggle.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_26.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_26.rs",
+      "sha256": "85ba4f6a09f7401c32c235b80e772f5118379cf4346af77a5e4ab5da206c60cb",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{MoonIcon, SunIcon};\nuse ndekoui_dioxus::motion::{\n    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,\n};\nuse ndekoui_dioxus::use_prefers_reduced_motion;\n\nuse crate::components::ui::toggle::{Toggle, ToggleVariant};\n\nconst SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst ICON_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        scale: Some(0.6),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        scale: Some(1.0),\n        blur: Some(0.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        scale: Some(0.6),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nfn icon_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    ICON_VARIANTS\n}\n\nfn theme_glyph_of(is_dark: bool) -> &'static str {\n    if is_dark {\n        return \"dark\";\n    }\n    \"light\"\n}\n\nfn theme_glyph_icon(key: &str) -> Element {\n    match key {\n        \"dark\" => rsx! {\n            MoonIcon {\n            }\n        },\n        _ => rsx! {\n            SunIcon {\n            }\n        },\n    }\n}\n\n/// A toggle that swaps the sun for the moon when dark mode is on.\n#[component]\npub fn Button26() -> Element {\n    let mut is_dark = use_signal(|| false);\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let icon_variants = icon_variants_of(should_reduce_motion());\n    let glyph = theme_glyph_of(is_dark());\n    let swap = use_swap(&glyph, |glyph: &&'static str| *glyph);\n    let swap_rows = swap.rows();\n    let pressed = is_dark();\n    rsx! {\n        Toggle {\n            variant: ToggleVariant::Outline,\n            pressed,\n            on_pressed_change: move |value: bool| is_dark.set(value),\n            aria_label: \"Dark mode\",\n            class: \"relative size-8 px-0\",\n            for row in swap_rows {\n                SwapRow {\n                    key: \"{row.key}\",\n                    glyph: row.item,\n                    presence: row.presence,\n                    motion: icon_variants,\n                }\n            }\n        }\n    }\n}\n\n/// One value of the swap, entering and leaving its place.\n#[component]\nfn SwapRow(glyph: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {\n    let presence = use_row_presence(presence, motion);\n    rsx! {\n        span {\n            class: \"flex\",\n            style: presence.style(),\n            \"data-ndekoui-pop\": presence.pop_id(),\n            \"data-ndekoui-presence\": presence.mark(),\n            onmounted: move |event| presence.on_mounted(event),\n            {theme_glyph_icon(glyph)}\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

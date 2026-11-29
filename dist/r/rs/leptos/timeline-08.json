@@ -1,0 +1,25 @@
+{
+  "name": "timeline-08",
+  "type": "registry:component",
+  "title": "Alternating timeline",
+  "description": "Milestones on both sides of a centred line.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/timeline.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/timeline/timeline_08.rs",
+      "type": "registry:component",
+      "target": "src/components/timeline/timeline_08.rs",
+      "sha256": "8bf359b9be2d4799259fb1f4d4a77d214c88012a5b3e23d1a08c2ab5a1648fd1",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::timeline::{\n    Timeline, TimelineDate, TimelineHeader, TimelineIndicator, TimelineItem, TimelineSeparator,\n    TimelineTitle,\n};\n\nstruct Item {\n    id: u32,\n    date: &'static str,\n    title: &'static str,\n}\n\nconst ITEMS: [Item; 6] = [\n    Item {\n        id: 1,\n        date: \"Mar 15, 2024\",\n        title: \"Project kickoff\",\n    },\n    Item {\n        id: 2,\n        date: \"Mar 22, 2024\",\n        title: \"Design phase\",\n    },\n    Item {\n        id: 3,\n        date: \"Apr 5, 2024\",\n        title: \"Development sprint\",\n    },\n    Item {\n        id: 4,\n        date: \"Apr 19, 2024\",\n        title: \"Testing and deployment\",\n    },\n    Item {\n        id: 5,\n        date: \"May 3, 2024\",\n        title: \"User training\",\n    },\n    Item {\n        id: 6,\n        date: \"May 17, 2024\",\n        title: \"Project handover\",\n    },\n];\n\nconst DOT: &str = concat!(\n    \"border-foreground/15 scale-75 transition-[background-color,border-color,scale] duration-200 ease-out-strong \",\n    \"group-data-completed/timeline-item:border-primary group-data-completed/timeline-item:bg-primary group-data-completed/timeline-item:scale-100 group-data-completed/timeline-item:duration-300\",\n);\n\nconst ALTERNATING_ITEM: &str = concat!(\n    \"w-[calc(50%-1.5rem)] odd:ms-auto even:text-right \",\n    \"even:group-data-[orientation=vertical]/timeline:ms-0 even:group-data-[orientation=vertical]/timeline:me-8 \",\n    \"even:group-data-[orientation=vertical]/timeline:[&_[data-slot=timeline-indicator]]:-right-6 even:group-data-[orientation=vertical]/timeline:[&_[data-slot=timeline-indicator]]:left-auto even:group-data-[orientation=vertical]/timeline:[&_[data-slot=timeline-indicator]]:translate-x-1/2 \",\n    \"even:group-data-[orientation=vertical]/timeline:[&_[data-slot=timeline-separator]]:-right-6 even:group-data-[orientation=vertical]/timeline:[&_[data-slot=timeline-separator]]:left-auto even:group-data-[orientation=vertical]/timeline:[&_[data-slot=timeline-separator]]:translate-x-1/2\",\n);\n\nfn item_of(item: &'static Item) -> impl IntoView + use<> {\n    let number_value = item.id;\n    let text = item.date;\n    let text_2 = item.title;\n    view! {\n        <TimelineItem step=number_value class=ALTERNATING_ITEM>\n            <TimelineHeader>\n                <TimelineSeparator class=\"bg-foreground/10\" />\n                <TimelineDate>{text}</TimelineDate>\n                <TimelineTitle>{text_2}</TimelineTitle>\n                <TimelineIndicator class=DOT />\n            </TimelineHeader>\n        </TimelineItem>\n    }\n}\n\n/// Milestones on both sides of a centred line.\n#[component]\npub fn Timeline08() -> impl IntoView {\n    let items = move || {\n        let items = ITEMS.iter().map(item_of);\n        items.collect_view()\n    };\n    let number_value = 3u32;\n    view! { <Timeline default_value=number_value class=\"w-full\">{items}</Timeline> }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "timeline"
+  ]
+}

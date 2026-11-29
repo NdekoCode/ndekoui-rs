@@ -1,0 +1,33 @@
+{
+  "name": "select-41",
+  "type": "registry:component",
+  "title": "Searchable select",
+  "description": "A search field at the top of the list narrows the options.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/combobox.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/select/select_41.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_41.rs",
+      "sha256": "8551329f17dc8c080aeff67c8576669cd13e673eb38cfec3c7301b916b95d469",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::SearchIcon;\n\nuse crate::components::ui::combobox::{\n    Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList,\n    ComboboxSelectTrigger, ItemLabel,\n};\nuse crate::components::ui::field::{Field, FieldLabel};\n\nstruct Framework {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst FRAMEWORKS: &[Framework] = &[\n    Framework {\n        value: \"nextjs\",\n        label: \"Next.js\",\n    },\n    Framework {\n        value: \"sveltekit\",\n        label: \"SvelteKit\",\n    },\n    Framework {\n        value: \"nuxt\",\n        label: \"Nuxt\",\n    },\n    Framework {\n        value: \"remix\",\n        label: \"Remix\",\n    },\n    Framework {\n        value: \"astro\",\n        label: \"Astro\",\n    },\n    Framework {\n        value: \"angular\",\n        label: \"Angular\",\n    },\n    Framework {\n        value: \"vue\",\n        label: \"Vue.js\",\n    },\n    Framework {\n        value: \"react\",\n        label: \"React\",\n    },\n    Framework {\n        value: \"ember\",\n        label: \"Ember.js\",\n    },\n    Framework {\n        value: \"gatsby\",\n        label: \"Gatsby\",\n    },\n    Framework {\n        value: \"eleventy\",\n        label: \"Eleventy\",\n    },\n    Framework {\n        value: \"solid\",\n        label: \"SolidJS\",\n    },\n    Framework {\n        value: \"preact\",\n        label: \"Preact\",\n    },\n    Framework {\n        value: \"qwik\",\n        label: \"Qwik\",\n    },\n    Framework {\n        value: \"alpine\",\n        label: \"Alpine.js\",\n    },\n    Framework {\n        value: \"lit\",\n        label: \"Lit\",\n    },\n];\n\n/// The label the trigger shows for one row's value.\nfn framework_item_label(row: &Framework) -> ItemLabel {\n    ItemLabel::new(row.value, row.label)\n}\n\n/// The labels the trigger shows for the values of `FRAMEWORKS`.\nfn frameworks_item_labels() -> Vec<ItemLabel> {\n    FRAMEWORKS.iter().map(framework_item_label).collect()\n}\n\nfn draw_framework(framework: ItemLabel) -> Element {\n    rsx! {\n        ComboboxItem { key: \"{framework.value}\", value: framework.value, \"{framework.label}\" }\n    }\n}\n\n/// A search field at the top of the list narrows the options.\n#[component]\npub fn Select41() -> Element {\n    let items = frameworks_item_labels();\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Framework\" }\n            Combobox { items,\n                ComboboxSelectTrigger { placeholder: \"Pick a framework\" }\n                ComboboxContent { class: \"flex flex-col p-0\",\n                    div { class: \"hairline-b border-border flex h-10 shrink-0 items-center gap-2 px-3\",\n                        SearchIcon { class: \"text-muted-foreground size-4 shrink-0\" }\n                        ComboboxInput {\n                            aria_label: \"Search frameworks\",\n                            \"placeholder\": \"Search frameworks\",\n                            class: \"h-full px-0\",\n                        }\n                    }\n                    ComboboxEmpty { \"No framework matches your search.\" }\n                    ComboboxList {\n                        class: \"max-h-64 overflow-y-auto p-1 empty:hidden\",\n                        each: draw_framework,\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

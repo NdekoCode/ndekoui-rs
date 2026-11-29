@@ -1,0 +1,32 @@
+{
+  "name": "switch-13",
+  "type": "registry:component",
+  "title": "Wide icon switch",
+  "description": "A wide switch that shows the current mode on the free half.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/switch/switch_13.rs",
+      "type": "registry:component",
+      "target": "src/components/switch/switch_13.rs",
+      "sha256": "4b68368cc973a1a35798555c6b8b96a0501a3f43b6ddedbaabc59071067d95a2",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::{MoonIcon, SunIcon};\nuse ndekoui_dioxus::switch::{Switch as SwitchRootPrimitive, SwitchThumb as SwitchThumbPrimitive};\n\nconst TRACK: &str = concat!(\n    \"group/switch relative inline-grid h-8 shrink-0 cursor-pointer grid-cols-2 items-center rounded-full bg-foreground/15 p-0.5 outline-none transition-colors duration-200 \",\n    \"data-checked:bg-primary focus-visible:ring-[3px] focus-visible:ring-ring/25 data-disabled:cursor-not-allowed data-disabled:opacity-50\",\n);\n\nconst THUMB: &str = concat!(\n    \"pointer-events-none absolute inset-y-0.5 start-0.5 w-[calc(50%-2px)] rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.2),0_0_0_var(--hairline)_rgb(0_0_0/0.04)] \",\n    \"transition-[translate] duration-300 ease-(--ease-out-quint) data-checked:translate-x-full\",\n);\n\nconst STATE_ICON: &str = \"pointer-events-none flex h-full w-9 items-center justify-center transition-opacity duration-200\";\n\n/// A wide switch that shows the current mode on the free half.\n#[component]\npub fn Switch13() -> Element {\n    let class = cn(&[\n        STATE_ICON,\n        \"text-primary-foreground opacity-0 group-data-checked/switch:opacity-100\",\n    ]);\n    let class_2 = cn(&[\n        STATE_ICON,\n        \"text-muted-foreground group-data-checked/switch:opacity-0\",\n    ]);\n    rsx! {\n        SwitchRootPrimitive { default_checked: true, aria_label: \"Dark mode\", class: TRACK,\n            SwitchThumbPrimitive { class: THUMB }\n            span { class, MoonIcon {\n            } }\n            span { class: class_2, SunIcon {\n            } }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "switch"
+  ]
+}
