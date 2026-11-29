@@ -36,7 +36,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::prelude::*;
 use ndekoui_core::combobox::{
-    ClosedInput, base_equal, filter_indices, input_after_close, toggled, without_index,
+    ClosedInput, base_equal, close_reaches_focus_manager, filter_indices, input_after_close,
+    toggled, without_index,
 };
 use ndekoui_core::dismiss::{OutsidePressEvents, PressMode};
 use ndekoui_core::list_navigation::{ListClose, ListOptions, OpeningHighlight};
@@ -242,8 +243,10 @@ impl Combobox {
             let mut open_method = self.open_method;
             open_method.set(interaction);
         } else {
+            let reaches = close_reaches_focus_manager(reason);
+            let recorded = interaction.filter(|_| reaches);
             let mut closed_with = self.closed_with;
-            closed_with.set(interaction);
+            closed_with.set(recorded);
         }
         let leaves =
             reason == OpenChangeReason::FocusOut || reason == OpenChangeReason::OutsidePress;
