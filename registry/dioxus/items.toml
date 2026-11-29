@@ -1400,3 +1400,6 @@ crates = []
 
 [combobox]
 crates = ["ndekoui-dioxus"]
+
+[footers-03]
+crates = ["ndekoui-dioxus"]

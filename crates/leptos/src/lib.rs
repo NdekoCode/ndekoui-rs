@@ -70,6 +70,7 @@ pub mod tree;
 pub mod trigger_focus_guards;
 pub mod typeahead;
 pub mod visibility;
+pub mod window_scroll;
 
 pub use id::use_id;
 pub use motion::use_prefers_reduced_motion;

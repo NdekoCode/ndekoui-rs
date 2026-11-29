@@ -12,6 +12,7 @@ use crate::components::blocks::faqs_02::Faqs02;
 use crate::components::blocks::features_01::Features01;
 use crate::components::blocks::features_02::Features02;
 use crate::components::blocks::footers_02::Footers02;
+use crate::components::blocks::footers_03::Footers03;
 use crate::components::blocks::footers_04::Footers04;
 use crate::components::blocks::footers_05::Footers05;
 use crate::components::blocks::heroes_01::Heroes01;
@@ -63,6 +64,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "footers-02",
         title: "Compact footer",
         demo: footers_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "footers",
+        name: "footers-03",
+        title: "Footer with a wordmark",
+        demo: footers_03,
     },
     BundlePage {
         kind: "blocks",
@@ -134,6 +142,12 @@ fn features_02() -> Element {
 fn footers_02() -> Element {
     rsx! {
         Footers02 {}
+    }
+}
+
+fn footers_03() -> Element {
+    rsx! {
+        Footers03 {}
     }
 }
 
