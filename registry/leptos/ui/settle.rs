@@ -5,6 +5,7 @@
 use leptos::context::Provider;
 use leptos::html::Div;
 use leptos::prelude::*;
+use ndekoui_leptos::motion::date_from_change;
 use ndekoui_leptos::use_prefers_reduced_motion;
 
 use crate::components::hooks::use_timeouts::use_timeouts;
@@ -25,6 +26,12 @@ const HIDDEN_LOOK: &str = "opacity: 0; filter: blur(4px); transform: translateY(
 /// A part once it has settled, its filter dropped as
 /// `transitionEnd: { filter: 'none' }` drops it.
 const SETTLED_LOOK: &str = "opacity: 1; filter: none; transform: none";
+
+/// The properties a part moves while it settles.
+const SETTLE_PROPERTIES: [&str; 3] = ["opacity", "transform", "filter"];
+
+/// The property a part moves while it fades in, with reduced motion.
+const FADE_PROPERTIES: [&str; 1] = ["opacity"];
 
 /// A part before it fades in, with reduced motion.
 const FADE_HIDDEN_LOOK: &str = "opacity: 0";
@@ -64,6 +71,22 @@ fn look_of(phase: Phase, delay_ms: u64, fades: bool) -> String {
         }
     };
     look.to_string()
+}
+
+/// The properties a part moves on its way in.
+fn moving_properties_of(fades: bool) -> &'static [&'static str] {
+    if fades {
+        return &FADE_PROPERTIES;
+    }
+    &SETTLE_PROPERTIES
+}
+
+/// What is left of a `wait` of milliseconds once `elapsed_ms` have passed
+/// since its moves began.
+fn remaining_wait_of(wait: u64, elapsed_ms: f64) -> u64 {
+    let elapsed = elapsed_ms.max(0.0);
+    let elapsed = elapsed.floor() as u64;
+    wait.saturating_sub(elapsed)
 }
 
 /// How long a part waits and moves before it has settled, in milliseconds.
@@ -160,9 +183,17 @@ pub fn SettleItem(
         // Reading the element makes the page compute its hidden look, so
         // its next look moves from it.
         let _ = element.offset_height();
-        phase.set(Phase::Settling);
         let delay_ms = delay_of(place);
-        let wait = settle_wait_of(delay_ms, fades);
+        // The settling look goes on at once, so its transitions can be
+        // dated from the change that showed the piece, as motion dates its
+        // animations, and the first frame drawn shows them under way.
+        let settling = look_of(Phase::Settling, delay_ms, fades);
+        let _ = element.set_attribute("style", &settling);
+        let properties = moving_properties_of(fades);
+        let elapsed_ms = date_from_change(&element, properties);
+        phase.set(Phase::Settling);
+        let full_wait = settle_wait_of(delay_ms, fades);
+        let wait = remaining_wait_of(full_wait, elapsed_ms);
         timeouts.schedule(move || phase.set(Phase::Settled), wait);
     });
     let style = move || {
