@@ -22,9 +22,10 @@
 //! ```
 //!
 //! The fields edit `en-US` dates on the Gregorian calendar and times on a
-//! 12-hour clock, as ndekoui's demos do; React Aria's other props (locales,
-//! granularity, limits, validation, disabled and read-only fields) are not
-//! ported yet.
+//! 12-hour clock, as ndekoui's demos do. A [`DateField`] also takes
+//! `granularity` (a day, an hour or a minute) and `hour_cycle` (12 or 24
+//! hours); React Aria's other props (locales, limits, validation, disabled
+//! and read-only fields) are not ported yet.
 //!
 //! Ported from `react-aria-components` 1.22.1 (`DateField`, `TimeField`,
 //! `DateInput`, `DateSegment`, `Group`, `HiddenDateInput`, `Label`) and
@@ -41,9 +42,9 @@ use leptos::tachys::html::event::on;
 use leptos::wasm_bindgen::JsCast;
 use ndekoui_core::aria_date_field::{
     DateFieldState, FieldKind, FieldSegment, GroupKey, KeyModifiers, SegmentKey, SegmentKind,
-    ValueChange, group_key, segment_key,
+    ValueChange, group_key, segment_key, split_date_time,
 };
-pub use ndekoui_core::aria_date_field::{FieldValue, TimeValue};
+pub use ndekoui_core::aria_date_field::{FieldValue, Granularity, HourCycle, TimeValue};
 pub use ndekoui_core::date::CalendarDate;
 use web_sys::{Element, HtmlElement, Node};
 
@@ -76,8 +77,12 @@ const SEGMENT_STYLE: &str = "caret-color: transparent;";
 /// left so the page never scrolls to it.
 const HIDDEN_DATE_INPUT_STYLE: &str = "border: 0px; clip: rect(0px, 0px, 0px, 0px); clip-path: inset(50%); height: 1px; margin: -1px; overflow: hidden; padding: 0px; position: fixed; width: 1px; white-space: nowrap; top: 0px; left: 0px;";
 
-/// The hidden date input's step, a minute, for a field of days.
+/// The hidden date input's step, a minute, for a field of days or
+/// minutes.
 const HIDDEN_DATE_INPUT_STEP: &str = "60";
+
+/// The hidden date input's step, an hour, for a field of hours.
+const HIDDEN_HOUR_INPUT_STEP: &str = "3600";
 
 /// The segments the focus moves between.
 const SEGMENT_SELECTOR: &str = "[role=spinbutton]";
@@ -249,9 +254,17 @@ fn time_value(time: Option<TimeValue>) -> Option<FieldValue> {
     time.map(FieldValue::Time)
 }
 
+/// How fine a field's value is and the clock of its hour.
+#[derive(Clone, Copy, Default)]
+struct Clock {
+    granularity: Granularity,
+    hour_cycle: HourCycle,
+}
+
 /// The state of a field of `kind`, with its value, today and description.
 fn use_field(
     kind: FieldKind,
+    clock: Clock,
     value: Option<Signal<Option<FieldValue>>>,
     default_value: Option<FieldValue>,
     on_change: Option<Callback<Option<FieldValue>>>,
@@ -263,7 +276,9 @@ fn use_field(
     let start_day = today.get_untracked().unwrap_or(fallback);
     let controlled = value.map(|value| value.get_untracked());
     let start_value = controlled.unwrap_or(default_value);
-    let state = RwSignal::new(DateFieldState::new(kind, start_value, start_day));
+    let start = DateFieldState::new(kind, start_value, start_day);
+    let start = start.with_clock(clock.granularity, clock.hour_cycle);
+    let state = RwSignal::new(start);
     Effect::new(move |_| {
         let Some(today) = today.get() else {
             return;
@@ -291,12 +306,19 @@ fn use_field(
 
 /// A field for a day: its [`Label`] and its [`DateInput`] go inside.
 /// `value` makes it controlled; `on_change` hears each whole new day, and
-/// `None` once every segment is empty.
+/// `None` once every segment is empty. A time `granularity` adds the hour
+/// and the minute after the day; the value and `on_change` keep the day.
 #[component]
 pub fn DateField(
     /// Classes for the field.
     #[prop(optional, into)]
     class: Option<String>,
+    /// How fine the value is (`granularity`): the day unless set.
+    #[prop(optional)]
+    granularity: Granularity,
+    /// The clock of the hour (`hourCycle`): 12 hours unless set.
+    #[prop(optional)]
+    hour_cycle: HourCycle,
     /// The day shown, for a controlled field.
     #[prop(optional, into)]
     value: Option<Signal<Option<CalendarDate>>>,
@@ -314,12 +336,18 @@ pub fn DateField(
         Callback::new(move |next: Option<FieldValue>| {
             let day = match next {
                 Some(FieldValue::Date(day)) => Some(day),
+                Some(FieldValue::DateTime(day, _)) => Some(day),
                 _ => None,
             };
             callback.run(day);
         })
     });
-    let context = use_field(FieldKind::Date, value, date_value(default_value), on_change);
+    let clock = Clock {
+        granularity,
+        hour_cycle,
+    };
+    let start = date_value(default_value);
+    let context = use_field(FieldKind::Date, clock, value, start, on_change);
     let class = class.unwrap_or_else(|| DATE_FIELD_CLASS.to_string());
     view! {
         <div class=class data-rac="">
@@ -359,7 +387,8 @@ pub fn TimeField(
             callback.run(time);
         })
     });
-    let context = use_field(FieldKind::Time, value, time_value(default_value), on_change);
+    let start = time_value(default_value);
+    let context = use_field(FieldKind::Time, Clock::default(), value, start, on_change);
     let class = class.unwrap_or_else(|| TIME_FIELD_CLASS.to_string());
     view! {
         <div class=class data-rac="">
@@ -387,10 +416,22 @@ pub fn Label(
     }
 }
 
+/// The hidden input's `type` and `step` for a field as fine as
+/// `granularity`.
+fn hidden_input_kind(granularity: Granularity) -> (&'static str, &'static str) {
+    match granularity {
+        Granularity::Day => ("date", HIDDEN_DATE_INPUT_STEP),
+        Granularity::Hour => ("datetime-local", HIDDEN_HOUR_INPUT_STEP),
+        Granularity::Minute => ("datetime-local", HIDDEN_DATE_INPUT_STEP),
+    }
+}
+
 /// The hidden `type=date` input browsers fill on autofill, beside the
-/// field.
+/// field; `type=datetime-local` for a field with a time.
 #[component]
 fn HiddenDateInput(context: FieldContext) -> impl IntoView {
+    let granularity = context.state.with_untracked(DateFieldState::granularity);
+    let (input_type, step) = hidden_input_kind(granularity);
     let value = move || context.state.with(DateFieldState::input_value);
     let fill = move |event: ev::Event| {
         let input = event
@@ -399,12 +440,18 @@ fn HiddenDateInput(context: FieldContext) -> impl IntoView {
         let Some(input) = input else {
             return;
         };
-        let Some(day) = CalendarDate::parse_iso(&input.value()) else {
+        let filled = input.value();
+        let (day_text, time_text) = split_date_time(&filled);
+        let Some(day) = CalendarDate::parse_iso(day_text) else {
             return;
         };
         context.change(|state| state.set_segment(SegmentKind::Day, day.day() as i32));
         context.change(|state| state.set_segment(SegmentKind::Month, day.month() as i32));
         context.change(|state| state.set_segment(SegmentKind::Year, day.year()));
+        let time = time_text.and_then(TimeValue::parse_iso);
+        if let Some(time) = time {
+            context.change(|state| state.set_time_of_day(time));
+        }
     };
     view! {
         <div
@@ -416,9 +463,9 @@ fn HiddenDateInput(context: FieldContext) -> impl IntoView {
         >
             <input
                 form=""
-                step=HIDDEN_DATE_INPUT_STEP
+                step=step
                 tabindex="-1"
-                type="date"
+                type=input_type
                 value=value
                 on:input=fill
             />

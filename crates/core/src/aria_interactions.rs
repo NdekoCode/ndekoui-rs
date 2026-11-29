@@ -58,6 +58,50 @@ impl ModalityKey<'_> {
     }
 }
 
+/// The `<input>` types that take no typed text (`nonTextInputTypes`).
+const NON_TEXT_INPUT_TYPES: [&str; 9] = [
+    "checkbox", "radio", "range", "color", "file", "image", "button", "submit", "reset",
+];
+
+/// The keys that still show a focus ring when the focus is in a text input
+/// (`FOCUS_VISIBLE_INPUT_KEYS`).
+const TEXT_INPUT_RING_KEYS: [&str; 2] = ["Tab", "Escape"];
+
+/// What holds the page's focus when a key goes down or up, as React Aria
+/// reads `document.activeElement`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ActiveElement<'a> {
+    /// The `type` of an `<input>`, none for another element.
+    pub input_type: Option<&'a str>,
+    /// A `<textarea>`, or an element whose content is editable.
+    pub edits_text: bool,
+}
+
+impl ActiveElement<'_> {
+    /// Whether the element takes typed text.
+    pub fn takes_text(&self) -> bool {
+        let is_text_input = self.input_type.is_some_and(is_text_input_type);
+        is_text_input || self.edits_text
+    }
+}
+
+/// Whether an `<input>` of this `type` takes typed text.
+pub fn is_text_input_type(input_type: &str) -> bool {
+    !NON_TEXT_INPUT_TYPES.contains(&input_type)
+}
+
+/// Whether a key that moved the modality to the keyboard reaches the
+/// focused parts' rings (`isKeyboardFocusEvent`). A key typed into a text
+/// input, other than Tab or Escape, leaves them as they are: typing does
+/// not show a ring that a pointer hid.
+pub fn key_reaches_rings(key: &str, active: ActiveElement<'_>) -> bool {
+    let takes_text = active.takes_text();
+    if !takes_text {
+        return true;
+    }
+    TEXT_INPUT_RING_KEYS.contains(&key)
+}
+
 impl ModalityTracker {
     /// Whether focus shows a ring now.
     pub fn is_focus_visible(&self) -> bool {

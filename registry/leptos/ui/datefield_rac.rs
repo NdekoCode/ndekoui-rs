@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 use ndekoui_leptos::aria_date_field::{
-    CalendarDate, DateField as DateFieldRac, DateInput as DateInputRac, TimeField as TimeFieldRac,
-    TimeValue,
+    CalendarDate, DateField as DateFieldRac, DateInput as DateInputRac, Granularity, HourCycle,
+    TimeField as TimeFieldRac, TimeValue,
 };
 use ndekoui_leptos::cn;
 
@@ -9,6 +9,8 @@ use ndekoui_leptos::cn;
 #[component]
 pub fn DateField(
     #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] granularity: Granularity,
+    #[prop(optional)] hour_cycle: HourCycle,
     #[prop(into, optional)] value: Option<Signal<Option<CalendarDate>>>,
     #[prop(optional)] default_value: Option<CalendarDate>,
     #[prop(into, optional)] on_change: Option<Callback<Option<CalendarDate>>>,
@@ -18,6 +20,8 @@ pub fn DateField(
     view! {
         <DateFieldRac
             class=class
+            granularity=granularity
+            hour_cycle=hour_cycle
             nostrip:value=value
             nostrip:default_value=default_value
             nostrip:on_change=on_change

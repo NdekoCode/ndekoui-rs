@@ -38,7 +38,8 @@ use dioxus::core::spawn_forever;
 use dioxus::document::Eval;
 use dioxus::prelude::*;
 use ndekoui_core::aria_interactions::{
-    HoverTracker, ModalityKey, ModalityTracker, PressCallback, PressResponse, PressTracker,
+    ActiveElement, HoverTracker, ModalityKey, ModalityTracker, PressCallback, PressResponse,
+    PressTracker, key_reaches_rings,
 };
 pub use ndekoui_core::aria_interactions::{Modality, PressPointer};
 use serde::{Deserialize, Serialize};
@@ -54,8 +55,9 @@ pub const MARK_ATTRIBUTE: &str = "data-ndekoui-aria";
 /// The page side of the interactions.
 const SCRIPT: &str = include_str!("aria_interactions.js");
 
-/// Whether focus shows a ring now, as the modality last said.
-static FOCUS_VISIBLE: GlobalSignal<bool> = Signal::global(|| true);
+/// Counts the modality's changes of hands, as React Aria's change handlers
+/// hear them: focused rings read the modality again on each.
+static MODALITY_CHANGE: GlobalSignal<u64> = Signal::global(|| 0);
 
 thread_local! {
     /// The page's modality (`useFocusVisible`'s globals).
@@ -114,6 +116,12 @@ enum PageEvent {
         ctrl: bool,
         #[serde(rename = "isMac")]
         is_mac: bool,
+        /// The `type` of the focused `<input>`, none for another element.
+        #[serde(rename = "inputType")]
+        input_type: Option<String>,
+        /// The focus is in a `<textarea>` or an editable element.
+        #[serde(rename = "editsText")]
+        edits_text: bool,
     },
     Pointer {
         down: bool,
@@ -285,16 +293,34 @@ fn with_press(mark: &str, step: impl FnOnce(Press)) {
     }
 }
 
-/// Runs a step of the modality and tells the focused parts its answer.
-fn step_modality(step: impl FnOnce(&mut ModalityTracker)) {
-    let is_visible = MODALITY.with_borrow_mut(|modality| {
-        step(modality);
-        modality.is_focus_visible()
-    });
-    let was_visible = *FOCUS_VISIBLE.peek();
-    if was_visible != is_visible {
-        *FOCUS_VISIBLE.write() = is_visible;
+/// Runs a step of the modality. A step that hands it over tells the
+/// focused parts, which read it again.
+fn step_modality(step: impl FnOnce(&mut ModalityTracker) -> Option<Modality>) {
+    let changed = MODALITY.with_borrow_mut(step);
+    if changed.is_some() {
+        notify_modality_change();
     }
+}
+
+/// Tells the focused parts that the modality changed hands.
+fn notify_modality_change() {
+    *MODALITY_CHANGE.write() += 1;
+}
+
+/// A key went down or up. A key typed into text moves the modality without
+/// telling the focused parts (`isKeyboardFocusEvent`).
+fn step_modality_key(input: ModalityKey<'_>, active: ActiveElement<'_>) {
+    let changed = MODALITY.with_borrow_mut(|modality| modality.key(input));
+    let is_change = changed.is_some();
+    let reaches_rings = key_reaches_rings(input.key, active);
+    if is_change && reaches_rings {
+        notify_modality_change();
+    }
+}
+
+/// Runs a step of the modality that never tells the focused parts.
+fn step_modality_quietly(step: impl FnOnce(&mut ModalityTracker)) {
+    MODALITY.with_borrow_mut(step);
 }
 
 fn handle(event: PageEvent) {
@@ -305,6 +331,8 @@ fn handle(event: PageEvent) {
             alt,
             ctrl,
             is_mac,
+            input_type,
+            edits_text,
         } => {
             let input = ModalityKey {
                 key: &key,
@@ -313,20 +341,18 @@ fn handle(event: PageEvent) {
                 ctrl,
                 is_mac,
             };
-            step_modality(|modality| {
-                modality.key(input);
-            });
+            let active = ActiveElement {
+                input_type: input_type.as_deref(),
+                edits_text,
+            };
+            step_modality_key(input, active);
         }
-        PageEvent::Pointer { down } => step_modality(|modality| {
-            modality.pointer(down);
-        }),
-        PageEvent::VirtualClick => step_modality(ModalityTracker::virtual_click),
-        PageEvent::Focus => step_modality(|modality| {
-            modality.element_focus();
-        }),
-        PageEvent::WindowFocus => step_modality(ModalityTracker::window_focus),
-        PageEvent::WindowBlur => step_modality(ModalityTracker::window_blur),
-        PageEvent::FocusCall => step_modality(ModalityTracker::focus_call),
+        PageEvent::Pointer { down } => step_modality(|modality| modality.pointer(down)),
+        PageEvent::VirtualClick => step_modality_quietly(ModalityTracker::virtual_click),
+        PageEvent::Focus => step_modality(ModalityTracker::element_focus),
+        PageEvent::WindowFocus => step_modality_quietly(ModalityTracker::window_focus),
+        PageEvent::WindowBlur => step_modality_quietly(ModalityTracker::window_blur),
+        PageEvent::FocusCall => step_modality_quietly(ModalityTracker::focus_call),
         PageEvent::HoverEnter { mark, pointer_type } => {
             let hover = handlers_of(&mark).hover;
             if let Some(hover) = hover {
@@ -420,7 +446,7 @@ fn handle_press(event: PageEvent) {
 /// Whether focus shows a ring now: the page was not last used with a
 /// pointer (`isFocusVisible`).
 pub fn is_focus_visible() -> bool {
-    *FOCUS_VISIBLE.read()
+    MODALITY.with_borrow(ModalityTracker::is_focus_visible)
 }
 
 /// How the page was last used (`getInteractionModality`).
@@ -515,6 +541,7 @@ fn unregister(mark: &str, forget: impl FnOnce(&mut Handlers)) {
 #[derive(Clone, Copy)]
 pub struct FocusRing {
     is_focused: Signal<bool>,
+    is_visible: Signal<bool>,
 }
 
 impl FocusRing {
@@ -526,20 +553,26 @@ impl FocusRing {
     /// Whether the part shows a focus ring (`data-focus-visible`).
     pub fn is_focus_visible(&self) -> bool {
         let is_focused = (self.is_focused)();
-        let is_visible = *FOCUS_VISIBLE.read();
+        let is_visible = (self.is_visible)();
         is_focused && is_visible
     }
 
     /// `focus` on the part.
     pub fn focus(&self) {
-        let mut is_focused = self.is_focused;
-        is_focused.set(true);
+        self.change(true);
     }
 
     /// `blur` on the part.
     pub fn blur(&self) {
+        self.change(false);
+    }
+
+    /// `onFocusChange`: the part reads the modality as it is now.
+    fn change(&self, focused: bool) {
         let mut is_focused = self.is_focused;
-        is_focused.set(false);
+        is_focused.set(focused);
+        let mut is_visible = self.is_visible;
+        is_visible.set(is_focus_visible());
     }
 }
 
@@ -549,7 +582,19 @@ impl FocusRing {
 pub fn use_focus_ring() -> FocusRing {
     use_effect(listen_to_page);
     let is_focused = use_signal(|| false);
-    FocusRing { is_focused }
+    let mut is_visible = use_signal(is_focus_visible);
+    use_effect(move || {
+        MODALITY_CHANGE.read();
+        let focused = *is_focused.peek();
+        if !focused {
+            return;
+        }
+        is_visible.set(is_focus_visible());
+    });
+    FocusRing {
+        is_focused,
+        is_visible,
+    }
 }
 
 /// What a press does, and when the part ignores it (`usePress`'s props).

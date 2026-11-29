@@ -373,3 +373,113 @@ fn segment_keys_need_their_exact_modifiers() {
     assert_eq!(group_key("ArrowRight", none), Some(GroupKey::Next));
     assert_eq!(group_key("ArrowLeft", shift), None);
 }
+
+/// React's `/view/components/input/input-40`: `granularity='minute'`,
+/// `hourCycle={24}`.
+fn date_time_field() -> DateFieldState {
+    let state = DateFieldState::new(FieldKind::Date, None, today());
+    state.with_clock(Granularity::Minute, HourCycle::TwentyFour)
+}
+
+fn hour_of(state: &DateFieldState) -> String {
+    let segments = state.segments();
+    let hour = segments
+        .into_iter()
+        .find(|segment| segment.kind == SegmentKind::Hour)
+        .unwrap();
+    let value = hour
+        .value
+        .map_or("-".to_string(), |value| value.to_string());
+    format!("{} {} {}", hour.text, value, hour.value_text)
+}
+
+#[test]
+fn a_date_time_field_on_a_24_hour_clock_shows_its_placeholders() {
+    let state = date_time_field();
+    let expected = [
+        "month mm - Empty",
+        "/",
+        "day dd - Empty",
+        "/",
+        "year yyyy - Empty",
+        ", ",
+        "\u{2066}",
+        "hour \u{2013}\u{2013} - Empty",
+        ":",
+        "minute \u{2013}\u{2013} - Empty",
+        "\u{2069}",
+    ];
+    assert_eq!(shown(&state), expected);
+    let hour = state.segments()[7].clone();
+    assert_eq!((hour.min, hour.max), (Some(0), Some(23)));
+    assert_eq!(state.granularity(), Granularity::Minute);
+}
+
+#[test]
+fn a_date_time_field_takes_a_whole_value() {
+    let mut state = date_time_field();
+    let last = type_keys(&mut state, SegmentKind::Month, "112020260930");
+    assert_eq!(last, SegmentKind::Minute);
+    let time = TimeValue::new(9, 30).unwrap();
+    let day = CalendarDate::new(2026, 11, 20).unwrap();
+    assert_eq!(state.value(), Some(FieldValue::DateTime(day, time)));
+    assert_eq!(hour_of(&state), "09 9 09");
+    assert_eq!(state.input_value(), "2026-11-20T09:30:00");
+    let description = "Selected Date: November 20, 2026 at 09:30";
+    assert_eq!(state.description(), description);
+}
+
+#[test]
+fn a_24_hour_clock_types_and_steps_its_hour() {
+    let cases = [
+        ("0", "00 0 00"),
+        ("2", "02 2 02"),
+        ("3", "03 3 03"),
+        ("13", "13 13 13"),
+        ("24", "04 4 04"),
+    ];
+    for (keys, expected) in cases {
+        let mut state = date_time_field();
+        type_keys(&mut state, SegmentKind::Hour, keys);
+        assert_eq!(hour_of(&state), expected, "{keys}");
+    }
+    let mut state = date_time_field();
+    let moved = type_keys(&mut state, SegmentKind::Hour, "2");
+    assert_eq!(moved, SegmentKind::Hour);
+    let moved = type_keys(&mut date_time_field(), SegmentKind::Hour, "3");
+    assert_eq!(moved, SegmentKind::Minute);
+    let steps: [fn(&mut DateFieldState, SegmentKind) -> Option<ValueChange>; 5] = [
+        DateFieldState::increment,
+        DateFieldState::decrement,
+        DateFieldState::increment_page,
+        DateFieldState::decrement_to_min,
+        DateFieldState::increment_to_max,
+    ];
+    let expected = ["00 0 00", "00 0 00", "00 0 00", "00 0 00", "23 23 23"];
+    for (step, expected) in steps.into_iter().zip(expected) {
+        let mut state = date_time_field();
+        step(&mut state, SegmentKind::Hour);
+        assert_eq!(hour_of(&state), expected);
+    }
+}
+
+#[test]
+fn a_24_hour_clock_erases_its_hour() {
+    let mut state = date_time_field();
+    type_keys(&mut state, SegmentKind::Hour, "1");
+    state.erase(SegmentKind::Hour);
+    assert_eq!(hour_of(&state), "\u{2013}\u{2013} - Empty");
+}
+
+#[test]
+fn an_autofilled_time_sets_the_hour_and_the_minute() {
+    let mut state = date_time_field();
+    let (day, time) = split_date_time("2026-11-20T09:30");
+    assert_eq!(day, "2026-11-20");
+    let time = time.and_then(TimeValue::parse_iso).unwrap();
+    state.set_time_of_day(time);
+    assert_eq!(hour_of(&state), "09 9 09");
+    let mut date = date_field();
+    assert_eq!(date.set_time_of_day(time), None);
+    assert_eq!(split_date_time("2026-11-20"), ("2026-11-20", None));
+}

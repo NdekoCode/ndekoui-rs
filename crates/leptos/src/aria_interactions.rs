@@ -28,12 +28,12 @@ use leptos::ev;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use ndekoui_core::aria_interactions::{
-    CLICK_WAIT_MS, ClickShape, HoverTracker, ModalityKey, ModalityTracker, PointerShape,
-    PressCallback, PressResponse, PressTracker, is_press_key, is_virtual_click, is_virtual_pointer,
-    prevents_key_default,
+    ActiveElement, CLICK_WAIT_MS, ClickShape, HoverTracker, ModalityKey, ModalityTracker,
+    PointerShape, PressCallback, PressResponse, PressTracker, is_press_key, is_virtual_click,
+    is_virtual_pointer, key_reaches_rings, prevents_key_default,
 };
 pub use ndekoui_core::aria_interactions::{Modality, PressPointer};
-use web_sys::{Element, Event, EventTarget, FocusOptions, HtmlElement, Node};
+use web_sys::{Element, Event, EventTarget, FocusOptions, HtmlElement, HtmlInputElement, Node};
 
 use crate::listener::{BUBBLE, CAPTURE, Listener};
 
@@ -102,9 +102,34 @@ fn modality_key(event: &Event) {
         is_mac: is_mac(),
     };
     let changed = MODALITY.with_borrow_mut(|modality| modality.key(input));
-    if changed.is_some() {
+    let is_change = changed.is_some();
+    let reaches_rings = reaches_rings(&key);
+    if is_change && reaches_rings {
         notify_modality_change();
     }
+}
+
+/// Whether a key reaches the focused parts' rings, given what holds the
+/// focus now (`isKeyboardFocusEvent`).
+fn reaches_rings(key: &str) -> bool {
+    let active = document().active_element();
+    let input_type = active
+        .as_ref()
+        .and_then(|element| element.dyn_ref::<HtmlInputElement>())
+        .map(HtmlInputElement::type_);
+    let is_text_area = active
+        .as_ref()
+        .is_some_and(|element| element.tag_name() == "TEXTAREA");
+    let is_editable = active
+        .as_ref()
+        .and_then(|element| element.dyn_ref::<HtmlElement>())
+        .is_some_and(HtmlElement::is_content_editable);
+    let edits_text = is_text_area || is_editable;
+    let active = ActiveElement {
+        input_type: input_type.as_deref(),
+        edits_text,
+    };
+    key_reaches_rings(key, active)
 }
 
 /// `handlePointerEvent`.
@@ -178,7 +203,8 @@ fn hover_touch_release(event: &Event) {
 }
 
 /// Adds the page listeners of the modality and of hovers, once, and the
-/// pressables' style.
+/// pressables' style. Runs once mounted, never in the server render,
+/// which has no page.
 fn listen_to_page() {
     let is_listening = PAGE_LISTENERS.with_borrow(|listeners| listeners.is_some());
     if is_listening {
@@ -333,7 +359,7 @@ impl FocusRing {
 /// [`FocusRing::focus`] and [`FocusRing::blur`] from its own `focus` and
 /// `blur`.
 pub fn use_focus_ring() -> FocusRing {
-    listen_to_page();
+    Effect::new(|_| listen_to_page());
     let ring = FocusRing {
         is_focused: RwSignal::new(false),
         is_visible: RwSignal::new(is_focus_visible()),
@@ -385,7 +411,7 @@ pub struct Press {
 
 /// Follows one part's presses.
 pub fn use_press(options: PressOptions) -> Press {
-    listen_to_page();
+    Effect::new(|_| listen_to_page());
     let press = Press {
         options,
         tracker: StoredValue::new(PressTracker::default()),
@@ -471,6 +497,10 @@ impl Press {
         let target = self.target.try_get_value().flatten();
         if let Some(target) = target {
             self.restore_text_selection(&target);
+        }
+        let holds_listeners = listeners.as_ref().is_some_and(|held| !held.is_empty());
+        if !holds_listeners {
+            return;
         }
         queue_microtask(move || drop(listeners));
     }
@@ -758,7 +788,7 @@ pub struct Hover {
 
 /// Follows one part's hover, which ends while `is_disabled` holds.
 pub fn use_hover(is_disabled: Signal<bool>) -> Hover {
-    listen_to_page();
+    Effect::new(|_| listen_to_page());
     let hover = Hover {
         is_disabled,
         tracker: StoredValue::new(HoverTracker::default()),
@@ -777,6 +807,9 @@ pub fn use_hover(is_disabled: Signal<bool>) -> Hover {
     });
     on_cleanup(move || {
         let listener = hover.over.try_update_value(Option::take).flatten();
+        let Some(listener) = listener else {
+            return;
+        };
         queue_microtask(move || drop(listener));
     });
     hover
