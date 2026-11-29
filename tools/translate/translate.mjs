@@ -308,6 +308,10 @@ function visibilityOf(isPublic) {
 /** The type a struct record's function lends: its struct, or `str` for a
  * record of texts. */
 function recordTypeOf(record) {
+  const holdsIcons = record.valueType === 'Icon';
+  if (holdsIcons) {
+    return 'Icon';
+  }
   const holdsTexts = record.structName === null;
   if (holdsTexts) {
     return 'str';
@@ -374,6 +378,10 @@ function isSharedFieldType(type) {
 /** One arm's value in a struct record's function: a text as it is, a
  * struct's value borrowed. */
 function recordValueOf(record, code) {
+  const holdsIcons = record.valueType === 'Icon';
+  if (holdsIcons) {
+    return code;
+  }
   const holdsTexts = record.structName === null;
   if (holdsTexts) {
     return code;
@@ -2708,7 +2716,8 @@ class Unit {
     const namedStruct = this.namedObjectType(valueNode);
     const holdsNamedObjects = namedStruct !== null;
     const holdsTexts = valueNode !== undefined && valueNode.kind === K.StringKeyword;
-    const isStructRecord = holdsObjects || holdsNamedObjects || holdsTexts;
+    const holdsIcons = this.isIconTypeNode(valueNode);
+    const isStructRecord = holdsObjects || holdsNamedObjects || holdsTexts || holdsIcons;
     if (!isStructRecord) {
       return null;
     }
@@ -2723,6 +2732,9 @@ class Unit {
     const base = snake(singularPascal(name));
     if (holdsTexts) {
       return this.textsRecordOf(name, base, enumType, node, order);
+    }
+    if (holdsIcons) {
+      return this.iconsRecordOf(name, base, enumType, node, order);
     }
     let structName = singularPascal(name);
     if (holdsNamedObjects) {
@@ -2759,6 +2771,35 @@ class Unit {
       values.set(key, rustString(entry.text));
     }
     return { kind: 'struct-record', name, base, enumType, structName: null, values, order, rust: null };
+  }
+
+  /** Whether a type annotation names the icons' `Icon` type. */
+  isIconTypeNode(typeNode) {
+    const isNamed = typeNode !== undefined && ts.isTypeReferenceNode(typeNode) && ts.isIdentifier(typeNode.typeName);
+    if (!isNamed) {
+      return false;
+    }
+    return this.importsIconType(typeNode.typeName.text);
+  }
+
+  /** `const MARK_ICONS: Record<MarkId, Icon> = { plan: RouteIcon, … }`: an
+   * icon for each variant of an enum, as a struct record whose values are
+   * icons: `mark_icon_of(mark)` gives the `Icon`. */
+  iconsRecordOf(name, base, enumType, node, order) {
+    const values = new Map();
+    for (const [key, entryNode] of this.objectEntries(node, name)) {
+      const entry = unwrap(entryNode);
+      if (!ts.isIdentifier(entry)) {
+        skip(`${name}.${key} is no icon`);
+      }
+      const binding = this.scope.get(entry.text);
+      const isIcon = binding !== undefined && binding.kind === 'icon';
+      if (!isIcon) {
+        skip(`${name}.${key} is no icon`);
+      }
+      values.set(key, binding.rust);
+    }
+    return { kind: 'struct-record', name, base, enumType, structName: null, valueType: 'Icon', values, order, rust: null };
   }
 
   /** The struct of `Meta` in `Record<Presence, Meta>`, when `Meta` names
@@ -2803,8 +2844,17 @@ class Unit {
     }
     const visibility = visibilityOf(record.isExported === true);
     const returned = recordTypeOf(record);
+    let returnType = `&'static ${returned}`;
+    const holdsIcons = record.valueType === 'Icon';
+    if (holdsIcons) {
+      returnType = returned;
+      this.needsIconTypes = true;
+      for (const icon of record.values.values()) {
+        this.useIcon(icon);
+      }
+    }
     const lines = [
-      `${visibility}fn ${rust}(${parameter}: ${enumName}) -> &'static ${returned} {`,
+      `${visibility}fn ${rust}(${parameter}: ${enumName}) -> ${returnType} {`,
       `    match ${parameter} {`,
       ...arms,
       '    }',
@@ -4963,6 +5013,10 @@ class Unit {
       this.useItem(record.row.path, record.rust);
     }
     const rust = this.structRecordFunction(record);
+    const holdsIcons = record.valueType === 'Icon';
+    if (holdsIcons) {
+      return value(`${rust}(${key.code})`, 'Icon', 9, key.reads);
+    }
     const holdsTexts = record.structName === null;
     if (holdsTexts) {
       return value(`${rust}(${key.code})`, 'str', 9, key.reads);
