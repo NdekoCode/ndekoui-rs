@@ -1378,6 +1378,10 @@ class Unit {
         continue;
       }
       const exported = (element.propertyName ?? element.name).text;
+      if (exported === 'Fragment') {
+        this.scope.set(element.name.text, { kind: 'fragment' });
+        continue;
+      }
       const isKnown = REACT_EXPORTS.has(exported);
       const isTypeName = /^[A-Z]/.test(exported);
       if (isTypeName) {
@@ -7518,6 +7522,9 @@ class Unit {
     if (binding.kind === 'animate-presence') {
       return this.animatePresence(opening, children, context);
     }
+    if (binding.kind === 'fragment') {
+      return this.keyedFragment(opening, children, context);
+    }
     if (binding.kind === 'view-pick') {
       const hasAttributes = opening.attributes.properties.length > 0;
       const hasChildren = children.length > 0;
@@ -7527,6 +7534,20 @@ class Unit {
       return { type: 'view-call', code: binding.code };
     }
     skip(`JSX tag ${tag} (${binding.kind})`);
+  }
+
+  /** `<Fragment key={token.id}>…</Fragment>`, a list's row of several
+   * nodes: its children, keyed in Dioxus. */
+  keyedFragment(opening, children, context) {
+    let key = null;
+    for (const { name, initializer } of this.attributesOf(opening.attributes)) {
+      if (name !== 'key') {
+        skip(`Fragment with the prop ${name}`);
+      }
+      key = this.keyValue(initializer, context);
+    }
+    const nodes = this.jsxChildren(children, context);
+    return { type: 'fragment', nodes, key };
   }
 
   /** Whether a member tag is a motion element, `<motion.span>`. */
@@ -9948,6 +9969,10 @@ class Unit {
       case 'children':
         return [`${pad}{children}`];
       case 'fragment': {
+        const isKeyed = node.key !== null && node.key !== undefined;
+        if (isKeyed) {
+          return this.dioxusTag('Fragment', [], node.nodes, node.key, depth);
+        }
         const lines = [];
         for (const child of node.nodes) {
           lines.push(...this.dioxusNode(child, depth));
