@@ -4,6 +4,7 @@ use ndekoui_leptos::collapsible::{
     Collapsible as CollapsiblePrimitive, CollapsiblePanel as CollapsiblePanelPrimitive,
     CollapsibleTrigger as CollapsibleTriggerPrimitive,
 };
+use ndekoui_leptos::default_slot::DefaultSlot;
 
 const CONTENT: &str = "h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-(--ease-out-strong) data-ending-style:h-0 data-starting-style:h-0";
 
@@ -19,18 +20,19 @@ pub fn Collapsible(
     #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
-    view! {
+    let slot = DefaultSlot::new("collapsible");
+    slot.wrap(view! {
         <CollapsiblePrimitive
             open=open
             default_open=default_open
             nostrip:on_open_change=on_open_change
             disabled=disabled
             class=class
-            attr:data-slot="collapsible"
+            attr:data-slot=slot.value()
         >
             {children()}
         </CollapsiblePrimitive>
-    }
+    })
 }
 
 /// The button that opens and closes the content. Drawn as a `Button`, it
@@ -42,15 +44,16 @@ pub fn CollapsibleTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
-    view! {
+    let slot = DefaultSlot::new("collapsible-trigger");
+    slot.wrap(view! {
         <CollapsibleTriggerPrimitive
             disabled=disabled
             class=class
-            attr:data-slot="collapsible-trigger"
+            attr:data-slot=slot.value()
         >
             {children()}
         </CollapsibleTriggerPrimitive>
-    }
+    })
 }
 
 /// The content, whose height moves as it opens and closes. Other
@@ -69,17 +72,18 @@ pub fn CollapsibleContent(
         cn(&[CONTENT, &caller_classes])
     });
 
-    view! {
+    let slot = DefaultSlot::new("collapsible-content");
+    slot.wrap(view! {
         <CollapsiblePanelPrimitive
             hidden_until_found=hidden_until_found
             keep_mounted=keep_mounted
             id=id
             class=classes
-            attr:data-slot="collapsible-content"
+            attr:data-slot=slot.value()
         >
             {children()}
         </CollapsiblePanelPrimitive>
-    }
+    })
 }
 
 /// `CollapsibleContent`, by the other name ndekoui exports it under.
