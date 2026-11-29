@@ -7942,8 +7942,11 @@ class Unit {
       }
       const htmlName = this.htmlName(name, binding.rust);
       const isDioxusExtra = htmlName === 'placeholder' && binding.attributes?.dioxusExtra !== undefined;
+      const quotedNames = binding.attributes?.dioxusQuoted ?? [];
+      const isQuoted = quotedNames.includes(htmlName);
       const isGlobal = htmlName !== 'placeholder' && htmlName !== 'name';
-      if (!isGlobal && !isDioxusExtra) {
+      const isPassed = isGlobal || isDioxusExtra || isQuoted;
+      if (!isPassed) {
         skip(`attribute ${name} on ${binding.rust}`);
       }
       const parsed = this.attributeValue(initializer, context);
@@ -7951,7 +7954,7 @@ class Unit {
         props.push({ kind: 'attr', name: 'style', ...this.styleValue(parsed) });
         continue;
       }
-      props.push({ kind: 'attr', name: htmlName, ...this.attrValue(htmlName, parsed) });
+      props.push({ kind: 'attr', name: htmlName, quoted: isQuoted, ...this.attrValue(htmlName, parsed) });
     }
     let childContext = context;
     const providesContext = binding.context === true;
@@ -9961,7 +9964,13 @@ class Unit {
       }
       case 'attr': {
         const base = snake(prop.name.replaceAll('-', '_'));
-        return `${dioxusAttribute(prop.name)}: ${this.dioxusAttrValue(prop, base)}`;
+        let attributeName = dioxusAttribute(prop.name);
+        // An element attribute that a part extending only the global ones
+        // takes by its quoted name, as `"placeholder": …`.
+        if (prop.quoted === true) {
+          attributeName = JSON.stringify(prop.name);
+        }
+        return `${attributeName}: ${this.dioxusAttrValue(prop, base)}`;
       }
       default:
         skip(`Dioxus prop ${prop.kind}`);
