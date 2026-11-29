@@ -1404,3 +1404,6 @@ crates = ["ndekoui-leptos"]
 
 [footers-03]
 crates = ["ndekoui-leptos"]
+
+[checkbox-19]
+crates = ["ndekoui-leptos"]

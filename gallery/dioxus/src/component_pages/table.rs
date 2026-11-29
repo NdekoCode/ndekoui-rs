@@ -157,6 +157,7 @@ use crate::components::checkbox::checkbox_14::Checkbox14;
 use crate::components::checkbox::checkbox_15::Checkbox15;
 use crate::components::checkbox::checkbox_16::Checkbox16;
 use crate::components::checkbox::checkbox_17::Checkbox17;
+use crate::components::checkbox::checkbox_19::Checkbox19;
 use crate::components::dialog::dialog_01::Dialog01;
 use crate::components::dialog::dialog_02::Dialog02;
 use crate::components::dialog::dialog_03::Dialog03;
@@ -1543,6 +1544,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Checkbox tiles",
         width: PreviewWidth::Compact,
         demo: checkbox_17,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-19",
+        title: "Weekday picker",
+        width: PreviewWidth::Wide,
+        demo: checkbox_19,
     },
     ComponentPage {
         category: "dialog",
@@ -3891,6 +3900,12 @@ fn checkbox_16() -> Element {
 fn checkbox_17() -> Element {
     rsx! {
         Checkbox17 {}
+    }
+}
+
+fn checkbox_19() -> Element {
+    rsx! {
+        Checkbox19 {}
     }
 }
 

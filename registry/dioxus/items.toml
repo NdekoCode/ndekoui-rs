@@ -1403,3 +1403,6 @@ crates = ["ndekoui-dioxus"]
 
 [footers-03]
 crates = ["ndekoui-dioxus"]
+
+[checkbox-19]
+crates = ["ndekoui-dioxus"]

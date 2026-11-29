@@ -157,6 +157,7 @@ use crate::components::checkbox::checkbox_14::Checkbox14;
 use crate::components::checkbox::checkbox_15::Checkbox15;
 use crate::components::checkbox::checkbox_16::Checkbox16;
 use crate::components::checkbox::checkbox_17::Checkbox17;
+use crate::components::checkbox::checkbox_19::Checkbox19;
 use crate::components::dialog::dialog_01::Dialog01;
 use crate::components::dialog::dialog_02::Dialog02;
 use crate::components::dialog::dialog_03::Dialog03;
@@ -1543,6 +1544,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Checkbox tiles",
         width: PreviewWidth::Compact,
         demo: checkbox_17,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-19",
+        title: "Weekday picker",
+        width: PreviewWidth::Wide,
+        demo: checkbox_19,
     },
     ComponentPage {
         category: "dialog",
@@ -3592,6 +3601,10 @@ fn checkbox_16() -> AnyView {
 
 fn checkbox_17() -> AnyView {
     view! { <Checkbox17 /> }.into_any()
+}
+
+fn checkbox_19() -> AnyView {
+    view! { <Checkbox19 /> }.into_any()
 }
 
 fn dialog_01() -> AnyView {
