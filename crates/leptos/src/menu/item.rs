@@ -8,6 +8,8 @@ use leptos::context::Provider;
 use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
+use leptos::tachys::html::attribute::custom::custom_attribute;
+use leptos::tachys::html::event::on;
 use ndekoui_core::button::{
     ButtonElement, ButtonState, CompositeButtonState, KeyEvent, KeyResponse, PressEvent,
     composite_button_attributes, composite_key_down, press,
@@ -45,13 +47,57 @@ struct ItemSetup {
     /// What the item does as it is pressed, after the caller's handler and
     /// before the menu closes: a checkbox flips, a radio takes its value.
     action: Option<Callback<ev::MouseEvent>>,
+    /// Where a link item leads.
+    href: Option<String>,
+}
+
+/// The element an item draws: a `<div>`, or a link's `<a>`.
+#[derive(Clone, Copy)]
+pub(super) enum ItemNode {
+    Div(NodeRef<html::Div>),
+    Link(NodeRef<html::A>),
+}
+
+impl ItemNode {
+    /// The element once in the page, read reactively.
+    fn get(self) -> Option<Element> {
+        match self {
+            Self::Div(node) => {
+                let loaded = node.get()?;
+                Some(loaded.into())
+            }
+            Self::Link(node) => {
+                let loaded = node.get()?;
+                Some(loaded.into())
+            }
+        }
+    }
+
+    /// The element once in the page.
+    fn get_untracked(self) -> Option<HtmlElement> {
+        match self {
+            Self::Div(node) => element_of(node),
+            Self::Link(node) => {
+                let loaded = node.get_untracked()?;
+                Some(loaded.into())
+            }
+        }
+    }
+
+    /// How the element takes Enter: the browser follows a link.
+    fn button_element(self) -> ButtonElement {
+        match self {
+            Self::Div(_) => ButtonElement::Other,
+            Self::Link(_) => ButtonElement::Link,
+        }
+    }
 }
 
 /// One item as the page shows it: the element and the state its
 /// attributes and indicators read.
 #[derive(Clone, Copy)]
 pub(super) struct ItemParts {
-    pub(super) node: NodeRef<html::Div>,
+    pub(super) node: ItemNode,
     pub(super) highlighted: Memo<bool>,
     pub(super) disabled: Signal<bool>,
 }
@@ -59,16 +105,24 @@ pub(super) struct ItemParts {
 /// Joins the item to its menu's list once the page has its element, and
 /// tells whether the menu highlights it.
 pub(super) fn join_menu(context: MenuContext, disabled: Signal<bool>) -> ItemParts {
+    let node = NodeRef::<html::Div>::new();
+    join_menu_at(context, disabled, ItemNode::Div(node))
+}
+
+/// Joins the item drawn at `node` to its menu's list, as `join_menu`.
+pub(super) fn join_menu_at(
+    context: MenuContext,
+    disabled: Signal<bool>,
+    node: ItemNode,
+) -> ItemParts {
     let menu = context.menu;
     let number = NEXT_ITEM.fetch_add(1, Ordering::Relaxed);
-    let node = NodeRef::<html::Div>::new();
     // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let loaded = node.get();
-        let Some(loaded) = loaded else {
+        let Some(element) = loaded else {
             return;
         };
-        let element: Element = loaded.into();
         menu.join_item(number, element);
     });
     on_cleanup(move || menu.leave_item(number));
@@ -85,17 +139,16 @@ pub(super) fn join_menu(context: MenuContext, disabled: Signal<bool>) -> ItemPar
 }
 
 /// Gives the item's element the `label` typing matches, once in the page.
-pub(super) fn label_item(node: NodeRef<html::Div>, label: Option<String>) {
+pub(super) fn label_item(node: ItemNode, label: Option<String>) {
     let Some(label) = label else {
         return;
     };
     // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let loaded = node.get();
-        let Some(loaded) = loaded else {
+        let Some(element) = loaded else {
             return;
         };
-        let element: Element = loaded.into();
         give_label(&element, &label);
     });
 }
@@ -114,7 +167,7 @@ fn draw_item(
     setup: ItemSetup,
     class: MaybeProp<String>,
     children: Children,
-) -> impl IntoView {
+) -> AnyView {
     let menu = context.menu;
     let navigation = context.navigation;
     let id = use_id();
@@ -181,9 +234,9 @@ fn draw_item(
     };
     let typing = menu.typing;
     let key_down = move |event: ev::KeyboardEvent| {
-        let page_element = element_of(node);
+        let page_element = node.get_untracked();
         let reading = KeyReading {
-            element: ButtonElement::Other,
+            element: node.button_element(),
             state: state(),
             page_element: page_element.as_ref(),
         };
@@ -198,13 +251,13 @@ fn draw_item(
         handle_key(reading, &event, Some(stops_typed_space), item_key_down);
     };
     let focus = move |event: ev::FocusEvent| {
-        let Some(element) = element_of(node) else {
+        let Some(element) = node.get_untracked() else {
             return;
         };
         navigation.item_focus(element.as_ref(), event.as_ref());
     };
     let mouse_move = move |event: ev::MouseEvent| {
-        let Some(element) = element_of(node) else {
+        let Some(element) = node.get_untracked() else {
             return;
         };
         navigation.item_mouse_move(element.as_ref(), &event);
@@ -221,35 +274,60 @@ fn draw_item(
         if !presses {
             return;
         }
-        let Some(element) = element_of(node) else {
+        let Some(element) = node.get_untracked() else {
             return;
         };
         let modifiers = Modifiers::of_mouse(&event);
         click_as_mouse(element.as_ref(), modifiers);
     };
-    view! {
-        <div
-            node_ref=node
-            id=id
-            role=setup.role
-            tabindex=tab_index
-            aria-checked=aria_checked
-            aria-disabled=aria_disabled
-            data-checked=data_checked
-            data-unchecked=data_unchecked
-            data-disabled=data_disabled
-            data-highlighted=data_highlighted
-            class=move || class.get()
-            on:click=click
-            on:pointerdown=pointer_down
-            on:keydown=key_down
-            on:focus=focus
-            on:mousemove=mouse_move
-            on:pointerleave=pointer_leave
-            on:mouseup=mouse_up
-        >
-            {children()}
-        </div>
+    let states = (
+        custom_attribute("aria-checked", aria_checked),
+        custom_attribute("aria-disabled", aria_disabled),
+        custom_attribute("data-checked", data_checked),
+        custom_attribute("data-unchecked", data_unchecked),
+        custom_attribute("data-disabled", data_disabled),
+        custom_attribute("data-highlighted", data_highlighted),
+    );
+    let events = (
+        on(ev::click, click),
+        on(ev::pointerdown, pointer_down),
+        on(ev::keydown, key_down),
+        on(ev::focus, focus),
+        on(ev::mousemove, mouse_move),
+        on(ev::pointerleave, pointer_leave),
+        on(ev::mouseup, mouse_up),
+    );
+    let href = setup.href;
+    match node {
+        ItemNode::Div(node) => view! {
+            <div
+                node_ref=node
+                id=id
+                role=role
+                tabindex=tab_index
+                class=move || class.get()
+                {..states}
+                {..events}
+            >
+                {children()}
+            </div>
+        }
+        .into_any(),
+        ItemNode::Link(node) => view! {
+            <a
+                node_ref=node
+                href=href
+                id=id
+                role=role
+                tabindex=tab_index
+                class=move || class.get()
+                {..states}
+                {..events}
+            >
+                {children()}
+            </a>
+        }
+        .into_any(),
     }
 }
 
@@ -257,7 +335,7 @@ fn draw_item(
 /// own action, then the list's, which focuses the item for Safari.
 fn run_press(
     context: MenuContext,
-    node: NodeRef<html::Div>,
+    node: ItemNode,
     on_click: Option<Callback<ev::MouseEvent>>,
     action: Option<Callback<ev::MouseEvent>>,
     event: &ev::MouseEvent,
@@ -268,7 +346,7 @@ fn run_press(
     if let Some(action) = action {
         action.run(event.clone());
     }
-    let Some(element) = element_of(node) else {
+    let Some(element) = node.get_untracked() else {
         return;
     };
     context.navigation.item_click(element.as_ref());
@@ -330,6 +408,42 @@ pub fn MenuItem(
         close_on_click,
         on_click,
         action: None,
+        href: None,
+    };
+    draw_item(context, parts, setup, class, children)
+}
+
+/// A link of the menu, as Base UI's `Menu.LinkItem`: an `<a>` the
+/// browser follows on a click or Enter, and Space presses. The menu stays
+/// open unless `close_on_click`.
+#[component]
+pub fn MenuLinkItem(
+    /// Where the link leads.
+    #[prop(into, optional)]
+    href: Option<String>,
+    /// The item's classes.
+    #[prop(into, optional)]
+    class: MaybeProp<String>,
+    /// Whether a press closes the menu.
+    #[prop(optional)]
+    close_on_click: bool,
+    /// The text typing matches, instead of the item's own text.
+    #[prop(into, optional)]
+    label: Option<String>,
+    children: Children,
+) -> impl IntoView {
+    let context = use_menu();
+    let node = ItemNode::Link(NodeRef::new());
+    let disabled = Signal::stored(false);
+    let parts = join_menu_at(context, disabled, node);
+    label_item(node, label);
+    let setup = ItemSetup {
+        role: MENU_ITEM,
+        checked: None,
+        close_on_click,
+        on_click: None,
+        action: None,
+        href,
     };
     draw_item(context, parts, setup, class, children)
 }
@@ -391,6 +505,7 @@ pub fn MenuCheckboxItem(
         close_on_click,
         on_click,
         action: Some(flip),
+        href: None,
     };
     let check = CheckState {
         checked: is_checked,
@@ -521,6 +636,7 @@ pub fn MenuRadioItem(
         close_on_click,
         on_click,
         action: Some(choose),
+        href: None,
     };
     let check = CheckState {
         checked: is_checked,
