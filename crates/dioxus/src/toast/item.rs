@@ -158,6 +158,11 @@ struct ToastState {
     removed: Signal<bool>,
     swipe: Signal<Swipe>,
     swipe_amount: Signal<Option<SwipeAmount>>,
+    /// Its `data-swiped`, one task behind the swipe, as sonner renders it
+    /// after the browser has handled the move: turned on within the move,
+    /// its `user-select: none` makes WebKit select the toast's text sooner,
+    /// and the selection stops the swipe one move early.
+    shown_swiped: Signal<bool>,
     offset_before_remove: Signal<f64>,
     initial_height: Signal<f64>,
     offset: CopyValue<f64>,
@@ -344,6 +349,7 @@ impl ToastState {
         let mut next = *self.swipe.peek();
         let end = next.release(now, directions);
         self.set_swipe(next);
+        self.show_swiped();
         match end {
             SwipeEnd::Dismiss(_) => {
                 let offset = *self.offset.peek();
@@ -368,6 +374,22 @@ impl ToastState {
         self.set_swipe(next);
         if let Some(amount) = moved {
             self.swipe_amount.set(Some(amount));
+        }
+        let is_shown = *self.shown_swiped.peek();
+        let turns_on = next.is_swiped() && !is_shown;
+        if turns_on {
+            spawn(async move {
+                wait_ms(0).await;
+                self.show_swiped();
+            });
+        }
+    }
+
+    fn show_swiped(mut self) {
+        let is_swiped = self.swipe.peek().is_swiped();
+        let is_shown = *self.shown_swiped.peek();
+        if is_swiped != is_shown {
+            self.shown_swiped.set(is_swiped);
         }
     }
 
@@ -436,6 +458,7 @@ pub(super) fn ToastItem(entry: ToastEntry, index: usize, position: ToastPosition
         removed: use_signal(|| false),
         swipe: use_signal(Swipe::default),
         swipe_amount: use_signal(|| None),
+        shown_swiped: use_signal(|| false),
         offset_before_remove: use_signal(|| 0.0),
         initial_height: use_signal(|| 0.0),
         offset: current_offset,
@@ -541,7 +564,7 @@ pub(super) fn ToastItem(entry: ToastEntry, index: usize, position: ToastPosition
             "data-styled": bool_text(!is_unstyled),
             "data-mounted": bool_text(is_mounted),
             "data-promise": bool_text(record.is_promise),
-            "data-swiped": bool_text(swipe.is_swiped()),
+            "data-swiped": bool_text((state.shown_swiped)()),
             "data-removed": bool_text(is_removed),
             "data-visible": bool_text(is_visible),
             "data-y-position": position.y(),
