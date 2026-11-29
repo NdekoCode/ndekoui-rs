@@ -190,6 +190,7 @@ use crate::components::input::input_12::Input12;
 use crate::components::input::input_13::Input13;
 use crate::components::input::input_14::Input14;
 use crate::components::input::input_15::Input15;
+use crate::components::input::input_16::Input16;
 use crate::components::input::input_19::Input19;
 use crate::components::input::input_22::Input22;
 use crate::components::input::input_23::Input23;
@@ -1818,6 +1819,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Input with end add-on",
         width: PreviewWidth::Compact,
         demo: input_15,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-16",
+        title: "Input with inline and end add-ons",
+        width: PreviewWidth::Compact,
+        demo: input_16,
     },
     ComponentPage {
         category: "input",
@@ -4188,6 +4197,12 @@ fn input_14() -> Element {
 fn input_15() -> Element {
     rsx! {
         Input15 {}
+    }
+}
+
+fn input_16() -> Element {
+    rsx! {
+        Input16 {}
     }
 }
 
