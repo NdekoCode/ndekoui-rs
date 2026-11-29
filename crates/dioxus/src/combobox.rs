@@ -649,3 +649,576 @@ pub fn use_combobox_items() -> Memo<Vec<ItemLabel>> {
     let combobox = use_combobox().combobox;
     combobox.filtered
 }
+
+/// Base UI's `Combobox.Root`: holds the value, the text in the input and
+/// the open state, filters `items` by the text, and gives its parts their
+/// state.
+#[component]
+pub fn ComboboxRoot(
+    /// Every item, with its label.
+    #[props(default)]
+    items: Vec<ItemLabel>,
+    /// Whether several values can be chosen, drawn as chips.
+    #[props(default)]
+    multiple: bool,
+    /// The chosen values, when the caller holds them.
+    value: Option<Vec<String>>,
+    /// The values chosen at first.
+    #[props(default)]
+    default_value: Vec<String>,
+    on_value_change: Option<EventHandler<Vec<String>>>,
+    on_input_value_change: Option<EventHandler<String>>,
+    /// Whether the list is open, when the caller holds it.
+    open: Option<bool>,
+    #[props(default)] default_open: bool,
+    on_open_change: Option<EventHandler<bool>>,
+    id: Option<String>,
+    /// The name the chosen values are sent under in a form.
+    name: Option<String>,
+    #[props(default)] disabled: bool,
+    #[props(default)] read_only: bool,
+    #[props(default)] required: bool,
+    /// Whether the page behind the open list is locked.
+    #[props(default)]
+    modal: bool,
+    /// Whether the arrow keys go from the last item back to the first.
+    #[props(default = true)]
+    loop_focus: bool,
+    /// Whether the pointer highlights the item under it.
+    #[props(default = true)]
+    highlight_item_on_hover: bool,
+    children: Element,
+) -> Element {
+    let field = FieldContext::use_around();
+    let control_id = use_labelable_id(id);
+    let field_disabled = field.is_some_and(FieldContext::is_disabled);
+    let is_disabled = disabled || field_disabled;
+    let initial_open = open.unwrap_or(default_open);
+    let open_signal = use_signal(move || initial_open);
+    let initial_values = value.clone().unwrap_or_else(|| default_value.clone());
+    let first_label = starting_label(&items, &initial_values, multiple);
+    let values_signal = use_signal(move || initial_values);
+    let labels = use_signal(|| items.clone());
+    let input_value = use_signal(move || first_label);
+    let close_query = use_signal(|| None::<String>);
+    let query_changed = use_signal(|| false);
+    let filtered = use_memo(move || {
+        let is_open = open_signal();
+        let closing = close_query();
+        let text = input_value();
+        let query = query_of(is_open, closing, &text);
+        let changed = query_changed();
+        let chosen = values_signal();
+        let all = labels.read();
+        let single_label = single_label_of(&all, &chosen, multiple, changed);
+        filter_items(&all, &query, single_label.as_deref())
+    });
+    let is_open = open_signal();
+    let transition = use_transition_status(is_open);
+    let anchor = use_anchor();
+    let positioner_id = use_id();
+    let start_dismiss_id = use_id();
+    let end_dismiss_id = use_id();
+    let combobox = use_hook(move || Combobox {
+        number: NEXT_COMBOBOX.fetch_add(1, Ordering::Relaxed),
+        open: open_signal,
+        controlled_open: CopyValue::new(false),
+        on_open_change: CopyValue::new(None),
+        values: values_signal,
+        controlled_values: CopyValue::new(false),
+        on_value_change: CopyValue::new(None),
+        multiple,
+        labels,
+        filtered,
+        input_value,
+        on_input_value_change: CopyValue::new(None),
+        close_query,
+        query_changed,
+        // No input outside the popup is in the page yet, as Base UI starts.
+        input_inside_popup: Signal::new(true),
+        modal,
+        disabled: Signal::new(is_disabled),
+        read_only,
+        required,
+        transition,
+        open_method: Signal::new(None),
+        closed_with: Signal::new(None),
+        id: Signal::new(String::new()),
+        anchor,
+        input_id: Signal::new(None),
+        trigger_id: Signal::new(None),
+        group_id: Signal::new(None),
+        chips_id: Signal::new(None),
+        positioner_id: CopyValue::new(positioner_id),
+        positioner_in_page: Signal::new(false),
+        popup_in_page: Signal::new(false),
+        start_dismiss_id: CopyValue::new(start_dismiss_id),
+        end_dismiss_id: CopyValue::new(end_dismiss_id),
+        items: Signal::new(Vec::new()),
+        item_values: Signal::new(Vec::new()),
+        item_changes: Signal::new(0),
+        chips: Signal::new(Vec::new()),
+        active: Signal::new(None),
+        pressed_item: CopyValue::new(None),
+        side: Signal::new(None),
+        field,
+    });
+    follow_props(combobox, &control_id, items, is_disabled);
+    follow_controlled(combobox, open, value);
+    let mut controlled_open = combobox.controlled_open;
+    controlled_open.set(open.is_some());
+    let mut on_open = combobox.on_open_change;
+    on_open.set(on_open_change);
+    let mut on_value = combobox.on_value_change;
+    on_value.set(on_value_change);
+    let mut on_input = combobox.on_input_value_change;
+    on_input.set(on_input_value_change);
+    let settings = ListOptions {
+        loops: loop_focus,
+        allows_escape: loop_focus,
+        virtual_focus: true,
+        typeable_trigger: true,
+        ..ListOptions::default()
+    };
+    let options = navigation_options(combobox, settings, highlight_item_on_hover);
+    let navigation = use_list_navigation(options);
+    follow_combobox(combobox);
+    let context = ComboboxContext {
+        combobox,
+        navigation,
+    };
+    use_context_provider(move || context);
+    rsx! {
+        {children}
+        {hidden_input(combobox, name)}
+    }
+}
+
+fn follow_props(combobox: Combobox, control_id: &str, items: Vec<ItemLabel>, is_disabled: bool) {
+    let current_id = combobox.id.peek().clone();
+    let id_changed = current_id != control_id;
+    if id_changed {
+        let mut id = combobox.id;
+        id.set(control_id.to_string());
+    }
+    let labels_changed = *combobox.labels.peek() != items;
+    if labels_changed {
+        let mut labels = combobox.labels;
+        labels.set(items);
+    }
+    let disabled_changed = *combobox.disabled.peek() != is_disabled;
+    if disabled_changed {
+        let mut disabled = combobox.disabled;
+        disabled.set(is_disabled);
+    }
+}
+
+fn follow_controlled(combobox: Combobox, open: Option<bool>, value: Option<Vec<String>>) {
+    let mut controlled_values = combobox.controlled_values;
+    controlled_values.set(value.is_some());
+    // Effects run once the page has the render, and never on the server.
+    let follow_open = use_reactive((&open,), move |(given,)| {
+        let Some(given) = given else {
+            return;
+        };
+        let current = *combobox.open.peek();
+        if current == given {
+            return;
+        }
+        let mut held = combobox.open;
+        held.set(given);
+    });
+    use_effect(follow_open);
+    let follow_value = use_reactive((&value,), move |(given,)| {
+        let Some(given) = given else {
+            return;
+        };
+        let current = combobox.values.peek().clone();
+        if current == given {
+            return;
+        }
+        let mut held = combobox.values;
+        held.set(given);
+    });
+    use_effect(follow_value);
+}
+
+/// The input's first text: the label of a single chosen value.
+fn starting_label(items: &[ItemLabel], values: &[String], multiple: bool) -> String {
+    if multiple {
+        return String::new();
+    }
+    let Some(value) = values.first() else {
+        return String::new();
+    };
+    let found = items.iter().find(|item| &item.value == value);
+    found.map_or_else(|| value.clone(), |item| item.label.clone())
+}
+
+/// The query the list filters by: the text, or the query kept while the
+/// list closes.
+fn query_of(is_open: bool, closing: Option<String>, text: &str) -> String {
+    let keeps_closing = !is_open && closing.is_some();
+    if keeps_closing {
+        return closing.unwrap_or_default();
+    }
+    text.trim().to_string()
+}
+
+/// The label of a single chosen value, which keeps every item until the
+/// user types.
+fn single_label_of(
+    items: &[ItemLabel],
+    chosen: &[String],
+    multiple: bool,
+    query_changed: bool,
+) -> Option<String> {
+    let reads_label = !multiple && !query_changed;
+    if !reads_label {
+        return None;
+    }
+    let value = chosen.first()?;
+    let item = items.iter().find(|item| &item.value == value)?;
+    Some(item.label.clone())
+}
+
+fn filter_items(items: &[ItemLabel], query: &str, selected: Option<&str>) -> Vec<ItemLabel> {
+    let labels: Vec<&str> = items.iter().map(|item| item.label.as_str()).collect();
+    let kept = filter_with_page_collator(&labels, query, selected);
+    let mut filtered = Vec::with_capacity(kept.len());
+    for index in kept {
+        filtered.push(items[index].clone());
+    }
+    filtered
+}
+
+#[cfg(target_arch = "wasm32")]
+fn filter_with_page_collator(labels: &[&str], query: &str, selected: Option<&str>) -> Vec<usize> {
+    let Some(equal) = page_equal() else {
+        return filter_indices(labels, query, selected, base_equal);
+    };
+    filter_indices(labels, query, selected, equal)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn filter_with_page_collator(labels: &[&str], query: &str, selected: Option<&str>) -> Vec<usize> {
+    filter_indices(labels, query, selected, base_equal)
+}
+
+/// Compares two texts as the page's `Intl.Collator` does with base
+/// sensitivity and punctuation ignored, Base UI's default filter.
+#[cfg(target_arch = "wasm32")]
+fn page_equal() -> Option<impl Fn(&str, &str) -> bool> {
+    let options = js_sys::Object::new();
+    let sensitivity = js_sys::Reflect::set(&options, &"sensitivity".into(), &"base".into());
+    let punctuation = js_sys::Reflect::set(&options, &"ignorePunctuation".into(), &true.into());
+    let is_set = sensitivity.is_ok() && punctuation.is_ok();
+    if !is_set {
+        return None;
+    }
+    let collator = js_sys::Intl::Collator::new(&js_sys::Array::new(), &options);
+    let compare = collator.compare();
+    let equal = move |left: &str, right: &str| {
+        let left = js_sys::JsString::from(left);
+        let right = js_sys::JsString::from(right);
+        let order = compare.call2(&collator, &left, &right);
+        let order = order.ok().and_then(|order| order.as_f64());
+        order == Some(0.0)
+    };
+    Some(equal)
+}
+
+fn navigation_options(
+    combobox: Combobox,
+    mut settings: ListOptions,
+    highlights_on_hover: bool,
+) -> ListNavigationOptions {
+    let on_navigate = use_callback(move |index: Option<usize>| {
+        let is_open = combobox.is_open_now();
+        let ending = combobox.transition.ending_style().is_some();
+        // The highlight stays while the list closes.
+        let keeps = !is_open || ending;
+        if keeps {
+            return;
+        }
+        combobox.highlight(index);
+    });
+    let on_open = use_callback(move |()| {
+        combobox.set_open(
+            true,
+            OpenChangeReason::ListNavigation,
+            key_interaction(),
+            false,
+        );
+    });
+    let on_close = use_callback(move |close: ListClose| {
+        let reason = list_close_reason(close);
+        combobox.set_open(false, reason, key_interaction(), false);
+    });
+    let changed = (combobox.query_changed)();
+    if changed {
+        settings.opening_highlight = OpeningHighlight::Never;
+    }
+    let items = list_items(combobox);
+    ListNavigationOptions {
+        open: combobox.is_open(),
+        mounted: (combobox.popup_in_page)(),
+        popup_id: None,
+        trigger_id: (combobox.input_id)(),
+        item_attribute: ITEM_ATTRIBUTE,
+        items,
+        active: (combobox.active)(),
+        selected: combobox.selected_index(),
+        settings,
+        highlights_on_hover,
+        resets_on_pointer_leave: true,
+        disabled: (combobox.disabled)(),
+        ..ListNavigationOptions::new(on_navigate, on_open, on_close)
+    }
+}
+
+fn list_items(combobox: Combobox) -> Vec<ListItem> {
+    let items = combobox.items.read();
+    let mut list = Vec::with_capacity(items.len());
+    for item in items.iter() {
+        let entry = ListItem {
+            mark: item.mark.clone(),
+            hidden: item.hidden,
+            disabled: item.disabled,
+        };
+        list.push(entry);
+    }
+    list
+}
+
+fn list_close_reason(close: ListClose) -> OpenChangeReason {
+    match close {
+        ListClose::Navigation => OpenChangeReason::ListNavigation,
+        ListClose::FocusOut => OpenChangeReason::FocusOut,
+    }
+}
+
+fn follow_combobox(combobox: Combobox) {
+    let is_open = combobox.is_open();
+    let is_disabled = (combobox.disabled)();
+    let listens = is_open && !is_disabled;
+    let on_dismiss = use_callback(move |dismissal: Dismissal| {
+        let close_event = dismissal.event.close_event();
+        let interaction = close_interaction(close_event, None);
+        combobox.set_open(false, dismissal.reason, interaction, false);
+    });
+    let positioner_in_page = (combobox.positioner_in_page)();
+    let popup_id = positioner_in_page.then(|| combobox.positioner_id.cloned());
+    let events = OutsidePressEvents {
+        mouse: PressMode::Sloppy,
+        touch: PressMode::Intentional,
+    };
+    use_dismiss(DismissOptions {
+        open: listens,
+        popup_id,
+        trigger_ids: combobox.part_ids(),
+        outside_press_events: events,
+        on_dismiss: Some(on_dismiss),
+        ..DismissOptions::new()
+    });
+    follow_field(combobox);
+    // A closed list forgets what opened it. Effects run once the page has
+    // the render, and never on the server.
+    let forget = use_reactive((&is_open,), move |(is_open,)| {
+        if is_open {
+            return;
+        }
+        let mut open_method = combobox.open_method;
+        open_method.set(None);
+    });
+    use_effect(forget);
+    // A list out of the page forgets its highlight and its query, and the
+    // input shows what the value says, as Base UI's
+    // `handleUnmountCleanup`.
+    let is_mounted = combobox.is_mounted();
+    let mut was_mounted = use_hook(|| CopyValue::new(false));
+    let leave = use_reactive((&is_mounted,), move |(is_mounted,)| {
+        let had_mounted = was_mounted.cloned();
+        was_mounted.set(is_mounted);
+        let left = had_mounted && !is_mounted;
+        if left {
+            leave_page(combobox);
+        }
+    });
+    use_effect(leave);
+    // The items are read from the page each time one joins or leaves, and
+    // as the list opens or closes.
+    use_effect(move || {
+        let _changes = (combobox.item_changes)();
+        let _open = (combobox.open)();
+        let _mounted = combobox.transition.is_mounted();
+        let _filtered = (combobox.filtered)();
+        combobox.read_items();
+    });
+}
+
+fn leave_page(combobox: Combobox) {
+    let mut query_changed = combobox.query_changed;
+    query_changed.set(false);
+    let mut close_query = combobox.close_query;
+    close_query.set(None);
+    combobox.highlight(None);
+    let text = combobox.input_value.peek().clone();
+    let selected_label = combobox.selected_label();
+    let inside_popup = *combobox.input_inside_popup.peek();
+    let closed = ClosedInput {
+        multiple: combobox.multiple,
+        inside_popup,
+        text: &text,
+        selected_label: &selected_label,
+    };
+    let Some(next) = input_after_close(closed) else {
+        return;
+    };
+    combobox.set_input(next, false);
+}
+
+fn follow_field(combobox: Combobox) {
+    let values = (combobox.values)();
+    let follow = use_reactive((&values,), move |(values,)| {
+        let Some(field) = combobox.field else {
+            return;
+        };
+        let is_filled = !values.is_empty();
+        field.set_filled(is_filled);
+    });
+    use_effect(follow);
+    let mut previous = use_hook(|| CopyValue::new(None::<Vec<String>>));
+    let change = use_reactive((&values,), move |(values,)| {
+        let Some(field) = combobox.field else {
+            return;
+        };
+        let last = previous.cloned();
+        previous.set(Some(values.clone()));
+        let Some(last) = last else {
+            return;
+        };
+        if last == values {
+            return;
+        }
+        let text = values.join(",");
+        let is_dirty = field.is_dirty_value(&text);
+        field.set_dirty(is_dirty);
+        field.change(text);
+    });
+    use_effect(change);
+}
+
+/// Base UI's `Combobox.Value`: the labels of the chosen values, the
+/// placeholder while none is chosen, or what `render` draws from the
+/// values.
+#[component]
+pub fn ComboboxValue(
+    #[props(into)] placeholder: Option<String>,
+    render: Option<Callback<Vec<String>, Element>>,
+) -> Element {
+    let combobox = use_combobox().combobox;
+    let values = (combobox.values)();
+    if let Some(render) = render {
+        return render.call(values);
+    }
+    let has_value = !values.is_empty();
+    let shows_placeholder = !has_value && placeholder.is_some();
+    if shows_placeholder {
+        let shown = placeholder.unwrap_or_default();
+        return rsx! { {shown} };
+    }
+    let _labels = combobox.labels.read();
+    let mut labels = Vec::with_capacity(values.len());
+    for value in &values {
+        labels.push(combobox.label_of(value));
+    }
+    let joined = labels.join(", ");
+    rsx! { {joined} }
+}
+
+/// The part a focus on the hidden input goes to.
+fn focus_target_of(combobox: Combobox) -> Option<String> {
+    let inside_popup = *combobox.input_inside_popup.peek();
+    if inside_popup {
+        return combobox.trigger_id.peek().clone();
+    }
+    combobox.input_id.peek().clone()
+}
+
+fn hidden_input(combobox: Combobox, name: Option<String>) -> Element {
+    let multiple = combobox.multiple;
+    let field_name = name.clone().filter(|_| !multiple);
+    let is_named = field_name.is_some();
+    let root_id = (combobox.id)();
+    let id = (!is_named).then(|| format!("{root_id}{HIDDEN_INPUT_SUFFIX}"));
+    let style = crate::checkable::hidden_input_style(is_named);
+    let values = (combobox.values)();
+    let first = values.first().cloned().unwrap_or_default();
+    let mut value = String::new();
+    if !multiple {
+        value = first;
+    }
+    let has_values = !values.is_empty();
+    let has_several = multiple && has_values;
+    let required = combobox.required && !has_several;
+    let is_disabled = (combobox.disabled)();
+    let aria_invalid = shows_invalid(combobox.field, is_disabled).then_some(TRUE);
+    let focus = move |_event: FocusEvent| {
+        let target = focus_target_of(combobox);
+        let Some(target) = target else {
+            return;
+        };
+        let script = document::eval(FOCUS_ID);
+        let _ = script.send(target);
+    };
+    let mounted_id = id.clone();
+    let starting_value = value.clone();
+    let mounted = move |_event: MountedEvent| {
+        let Some(field) = combobox.field else {
+            return;
+        };
+        let Some(control_id) = mounted_id.clone() else {
+            return;
+        };
+        field.register_control(control_id, starting_value.clone());
+    };
+    use_drop(move || {
+        if let Some(field) = combobox.field {
+            field.forget_control();
+        }
+    });
+    let shared_name = name.filter(|_| multiple);
+    let mut named_values = Vec::new();
+    if shared_name.is_some() {
+        named_values = values;
+    }
+    rsx! {
+        input {
+            id,
+            name: field_name,
+            value,
+            disabled: is_disabled,
+            required,
+            readonly: combobox.read_only,
+            style,
+            tabindex: -1,
+            "aria-hidden": TRUE,
+            "aria-invalid": aria_invalid,
+            onmounted: mounted,
+            onfocus: focus,
+        }
+        for value in named_values {
+            input { r#type: "hidden", name: shared_name.clone(), value }
+        }
+    }
+}
+
+fn shows_invalid(field: Option<FieldContext>, is_disabled: bool) -> bool {
+    let Some(field) = field else {
+        return false;
+    };
+    let state = field.state();
+    let is_invalid = state.valid == Some(false);
+    is_invalid && !is_disabled
+}
