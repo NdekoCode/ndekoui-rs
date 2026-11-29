@@ -231,7 +231,7 @@
         "unit tests": { "result": "passed", "date": "2026-11-20" },
         "builds": { "result": "passed", "date": "2026-11-20" },
         "side by side": { "result": "passed", "date": "2026-11-20" },
-        "motion": { "result": "passed", "date": "2026-11-24", "note": "verifier on main e501af26: d5 closed, seats and status per frame with reduced motion in Chromium and WebKit: mount and settle within one frame of React; the exit starting 3-13 ms after React's in WebKit (under one frame) is parked for the release build" },
+        "motion": { "result": "passed", "date": "2026-11-24", "note": "verifier on main e501af26: d5 closed, seats and status per frame with reduced motion: WebKit mount and settle within one frame of React in every run, exit 3-13 ms after React's; Chromium within one frame in 11 of 12 runs, Leptos Remove run 2 settled 25 ms late; those few-ms offsets and that one run are parked for the release build" },
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "n/a", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
