@@ -475,6 +475,20 @@ async function sheetOf(diffPage, captures, crop) {
   }, { images: captures.map((capture) => capture.toString('base64')), cut: crop });
 }
 
+// Stops each endless animation, such as a spinner's, at its start, so the
+// three sides are measured and captured at the same angle.
+function holdEndlessAnimations() {
+  for (const animation of document.getAnimations()) {
+    const timing = animation.effect?.getComputedTiming();
+    const isEndless = timing?.iterations === Infinity;
+    if (!isEndless) {
+      continue;
+    }
+    animation.pause();
+    animation.currentTime = 0;
+  }
+}
+
 async function openPage(browser, options, flavour, item, width, height, scheme) {
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, deviceScaleFactor: 1 });
   await context.route(LIVE_SITE, (route) => route.abort());
@@ -508,6 +522,7 @@ async function openPage(browser, options, flavour, item, width, height, scheme) 
   };
   await page.waitForFunction(isStill, null, { timeout: 5000 }).catch(() => {});
   await page.waitForTimeout(SETTLE_MS);
+  await page.evaluate(holdEndlessAnimations);
   return { context, page, errors };
 }
 
