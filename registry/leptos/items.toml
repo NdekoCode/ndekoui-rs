@@ -1386,3 +1386,6 @@ crates = ["ndekoui-leptos"]
 
 [chat-steps]
 crates = ["ndekoui-leptos"]
+
+[ctas-01]
+crates = ["ndekoui-leptos"]
