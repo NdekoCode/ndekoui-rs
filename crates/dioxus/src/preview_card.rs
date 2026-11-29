@@ -767,7 +767,6 @@ pub fn PreviewCardArrow(
     let anchored = use_positioner().anchored;
     let is_open = store.is_open();
     let uncentered = presence_attribute(anchored.arrow_uncentered());
-    let instant = instant_name(store);
     rsx! {
         div {
             "data-ndekoui-arrow": anchored.arrow_mark(),
@@ -782,7 +781,6 @@ pub fn PreviewCardArrow(
             "data-side": anchored.side().as_str(),
             "data-align": anchored.align().as_str(),
             "data-uncentered": uncentered,
-            "data-instant": instant,
             {children}
         }
     }
