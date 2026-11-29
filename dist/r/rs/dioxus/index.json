@@ -13170,6 +13170,56 @@
       ]
     },
     {
+      "name": "footers-03",
+      "type": "registry:block",
+      "title": "Footer with a wordmark",
+      "description": "Three lists of links beside the brand and a contact address, a back to top button whose arrow travels on hover, and the product name set across the full width at the bottom.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/blocks/footers/footers_03/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_03/mod.rs",
+          "sha256": "efba5575b24b295fd126ed180daf2b0e2030091e938185656be3f7f91ce25b27"
+        },
+        {
+          "path": "registry/dioxus/blocks/footers/footers_03/back_to_top.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_03/back_to_top.rs",
+          "sha256": "12661ab74f5ef3987288018e228650929b2aff85c0b7f2c704d4349309b394c1"
+        },
+        {
+          "path": "registry/dioxus/blocks/footers/footers_03/brand_mark.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_03/brand_mark.rs",
+          "sha256": "b0b3db8808f065bedd45cf81938e9d433912782b9525fffcf6efef3cfdd1d768"
+        },
+        {
+          "path": "registry/dioxus/blocks/footers/footers_03/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_03/data.rs",
+          "sha256": "cdcc4c9aa5ab300316a856fb4ec7f057515b63e0df101439937f63d4caa9a1dd"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "footers"
+      ]
+    },
+    {
       "name": "footers-04",
       "type": "registry:block",
       "title": "Footer with a folding sitemap",
