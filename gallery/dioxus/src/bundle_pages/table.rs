@@ -16,6 +16,7 @@ use crate::components::blocks::footers_03::Footers03;
 use crate::components::blocks::footers_04::Footers04;
 use crate::components::blocks::footers_05::Footers05;
 use crate::components::blocks::heroes_01::Heroes01;
+use crate::components::blocks::heroes_11::Heroes11;
 use crate::components::blocks::logo_clouds_01::LogoClouds01;
 use crate::components::blocks::logo_clouds_02::LogoClouds02;
 
@@ -95,6 +96,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "heroes",
+        name: "heroes-11",
+        title: "Typographic hero",
+        demo: heroes_11,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "logo-clouds",
         name: "logo-clouds-01",
         title: "Marquee of placeholder marks",
@@ -166,6 +174,12 @@ fn footers_05() -> Element {
 fn heroes_01() -> Element {
     rsx! {
         Heroes01 {}
+    }
+}
+
+fn heroes_11() -> Element {
+    rsx! {
+        Heroes11 {}
     }
 }
 
