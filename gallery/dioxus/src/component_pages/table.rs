@@ -267,6 +267,7 @@ use crate::components::select::select_28::Select28;
 use crate::components::select::select_29::Select29;
 use crate::components::select::select_31::Select31;
 use crate::components::select::select_33::Select33;
+use crate::components::select::select_36::Select36;
 use crate::components::select::select_41::Select41;
 use crate::components::select::select_48::Select48;
 use crate::components::slider::slider_01::Slider01;
@@ -2455,6 +2456,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Select with prefix",
         width: PreviewWidth::Compact,
         demo: select_33,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-36",
+        title: "Select with descriptions",
+        width: PreviewWidth::Compact,
+        demo: select_36,
     },
     ComponentPage {
         category: "select",
@@ -4839,6 +4848,12 @@ fn select_31() -> Element {
 fn select_33() -> Element {
     rsx! {
         Select33 {}
+    }
+}
+
+fn select_36() -> Element {
+    rsx! {
+        Select36 {}
     }
 }
 

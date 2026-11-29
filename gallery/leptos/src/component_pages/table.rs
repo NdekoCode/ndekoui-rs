@@ -267,6 +267,7 @@ use crate::components::select::select_28::Select28;
 use crate::components::select::select_29::Select29;
 use crate::components::select::select_31::Select31;
 use crate::components::select::select_33::Select33;
+use crate::components::select::select_36::Select36;
 use crate::components::select::select_41::Select41;
 use crate::components::select::select_48::Select48;
 use crate::components::slider::slider_01::Slider01;
@@ -2459,6 +2460,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "select",
         category_name: "Select",
+        name: "select-36",
+        title: "Select with descriptions",
+        width: PreviewWidth::Compact,
+        demo: select_36,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
         name: "select-41",
         title: "Searchable select",
         width: PreviewWidth::Compact,
@@ -4320,6 +4329,10 @@ fn select_31() -> AnyView {
 
 fn select_33() -> AnyView {
     view! { <Select33 /> }.into_any()
+}
+
+fn select_36() -> AnyView {
+    view! { <Select36 /> }.into_any()
 }
 
 fn select_41() -> AnyView {
