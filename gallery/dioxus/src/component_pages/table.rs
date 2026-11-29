@@ -157,6 +157,7 @@ use crate::components::checkbox::checkbox_14::Checkbox14;
 use crate::components::checkbox::checkbox_15::Checkbox15;
 use crate::components::checkbox::checkbox_16::Checkbox16;
 use crate::components::checkbox::checkbox_17::Checkbox17;
+use crate::components::checkbox::checkbox_19::Checkbox19;
 use crate::components::dialog::dialog_01::Dialog01;
 use crate::components::dialog::dialog_02::Dialog02;
 use crate::components::dialog::dialog_03::Dialog03;
@@ -197,6 +198,8 @@ use crate::components::input::input_27::Input27;
 use crate::components::input::input_30::Input30;
 use crate::components::input::input_31::Input31;
 use crate::components::input::input_32::Input32;
+use crate::components::input::input_44::Input44;
+use crate::components::input::input_46::Input46;
 use crate::components::input::input_53::Input53;
 use crate::components::input::input_54::Input54;
 use crate::components::navbar::navbar_19::Navbar19;
@@ -271,6 +274,7 @@ use crate::components::stepper::stepper_11::Stepper11;
 use crate::components::stepper::stepper_12::Stepper12;
 use crate::components::stepper::stepper_13::Stepper13;
 use crate::components::stepper::stepper_14::Stepper14;
+use crate::components::stepper::stepper_15::Stepper15;
 use crate::components::stepper::stepper_16::Stepper16;
 use crate::components::stepper::stepper_17::Stepper17;
 use crate::components::switch::switch_01::Switch01;
@@ -1545,6 +1549,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: checkbox_17,
     },
     ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-19",
+        title: "Weekday picker",
+        width: PreviewWidth::Wide,
+        demo: checkbox_19,
+    },
+    ComponentPage {
         category: "dialog",
         category_name: "Dialog",
         name: "dialog-01",
@@ -1863,6 +1875,22 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Floating label",
         width: PreviewWidth::Compact,
         demo: input_32,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-44",
+        title: "Joined code input",
+        width: PreviewWidth::Compact,
+        demo: input_44,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-46",
+        title: "Spaced code input",
+        width: PreviewWidth::Compact,
+        demo: input_46,
     },
     ComponentPage {
         category: "input",
@@ -2455,6 +2483,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Vertical stepper",
         width: PreviewWidth::Wide,
         demo: stepper_14,
+    },
+    ComponentPage {
+        category: "stepper",
+        category_name: "Stepper",
+        name: "stepper-15",
+        title: "Controlled vertical stepper",
+        width: PreviewWidth::Wide,
+        demo: stepper_15,
     },
     ComponentPage {
         category: "stepper",
@@ -3894,6 +3930,12 @@ fn checkbox_17() -> Element {
     }
 }
 
+fn checkbox_19() -> Element {
+    rsx! {
+        Checkbox19 {}
+    }
+}
+
 fn dialog_01() -> Element {
     rsx! {
         Dialog01 {}
@@ -4131,6 +4173,18 @@ fn input_31() -> Element {
 fn input_32() -> Element {
     rsx! {
         Input32 {}
+    }
+}
+
+fn input_44() -> Element {
+    rsx! {
+        Input44 {}
+    }
+}
+
+fn input_46() -> Element {
+    rsx! {
+        Input46 {}
     }
 }
 
@@ -4575,6 +4629,12 @@ fn stepper_13() -> Element {
 fn stepper_14() -> Element {
     rsx! {
         Stepper14 {}
+    }
+}
+
+fn stepper_15() -> Element {
+    rsx! {
+        Stepper15 {}
     }
 }
 
