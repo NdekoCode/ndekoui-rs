@@ -18,6 +18,8 @@ pub mod dropdown_06;
 pub mod dropdown_07;
 #[path = "../../../../../registry/leptos/components/dropdown/dropdown_08.rs"]
 pub mod dropdown_08;
+#[path = "../../../../../registry/leptos/components/dropdown/dropdown_09.rs"]
+pub mod dropdown_09;
 #[path = "../../../../../registry/leptos/components/dropdown/dropdown_10.rs"]
 pub mod dropdown_10;
 #[path = "../../../../../registry/leptos/components/dropdown/dropdown_11.rs"]
