@@ -1367,3 +1367,6 @@ crates = ["ndekoui-dioxus"]
 
 [slider-16]
 crates = ["ndekoui-dioxus"]
+
+[slider-19]
+crates = []
