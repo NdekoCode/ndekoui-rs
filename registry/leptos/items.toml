@@ -1425,3 +1425,6 @@ crates = ["ndekoui-leptos"]
 
 [switch-12]
 crates = ["ndekoui-leptos"]
+
+[switch-13]
+crates = ["ndekoui-leptos"]

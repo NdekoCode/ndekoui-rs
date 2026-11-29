@@ -289,6 +289,7 @@ use crate::components::switch::switch_09::Switch09;
 use crate::components::switch::switch_10::Switch10;
 use crate::components::switch::switch_11::Switch11;
 use crate::components::switch::switch_12::Switch12;
+use crate::components::switch::switch_13::Switch13;
 use crate::components::switch::switch_15::Switch15;
 use crate::components::switch::switch_16::Switch16;
 use crate::components::switch::switch_17::Switch17;
@@ -2610,6 +2611,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "switch",
         category_name: "Switch",
+        name: "switch-13",
+        title: "Wide icon switch",
+        width: PreviewWidth::Compact,
+        demo: switch_13,
+    },
+    ComponentPage {
+        category: "switch",
+        category_name: "Switch",
         name: "switch-15",
         title: "Switch card",
         width: PreviewWidth::Compact,
@@ -4746,6 +4755,12 @@ fn switch_11() -> Element {
 fn switch_12() -> Element {
     rsx! {
         Switch12 {}
+    }
+}
+
+fn switch_13() -> Element {
+    rsx! {
+        Switch13 {}
     }
 }
 
