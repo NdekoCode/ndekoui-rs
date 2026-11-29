@@ -87,3 +87,15 @@ pub(super) fn listen_for_changes() {
     IS_LISTENING.set(true);
     let _ = document::eval(CHANGE_CLOCK);
 }
+
+/// CSS property names as a JavaScript list, such as
+/// `["transform","filter"]`.
+pub(super) fn js_list(properties: &[&str]) -> String {
+    let mut quoted = Vec::new();
+    for property in properties {
+        let item = format!("\"{property}\"");
+        quoted.push(item);
+    }
+    let joined = quoted.join(",");
+    format!("[{joined}]")
+}

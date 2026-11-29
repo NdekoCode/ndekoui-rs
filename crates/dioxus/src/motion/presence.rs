@@ -42,7 +42,7 @@ use ndekoui_core::motion::{
 };
 
 use super::pop::PopMark;
-use super::timeline::{CHANGE_CLOCK, listen_for_changes};
+use super::timeline::{CHANGE_CLOCK, js_list, listen_for_changes};
 
 /// Where the script takes the mark of the moving element.
 const MARK_SLOT: &str = "__MARK__";
@@ -399,18 +399,6 @@ fn wait_script(number: u64, properties: &[&str], milliseconds: f64) -> String {
     let script = script.replace(PROPERTIES_SLOT, &list);
     let script = script.replace(MILLISECONDS_SLOT, &length);
     format!("{CHANGE_CLOCK}{script}")
-}
-
-/// CSS property names as a JavaScript list, such as
-/// `["transform","filter"]`.
-fn js_list(properties: &[&str]) -> String {
-    let mut quoted = Vec::new();
-    for property in properties {
-        let item = format!("\"{property}\"");
-        quoted.push(item);
-    }
-    let joined = quoted.join(",");
-    format!("[{joined}]")
 }
 
 fn is_running_in(running: &RunningStep, current: PresenceState) -> bool {
