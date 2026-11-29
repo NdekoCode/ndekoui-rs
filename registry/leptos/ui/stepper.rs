@@ -1,5 +1,6 @@
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
+use leptos::context::Provider;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::{CheckIcon, LoaderCircleIcon};
@@ -183,13 +184,13 @@ pub fn Stepper(
         let caller_step = value.get();
         caller_step.unwrap_or(held)
     });
-    provide_context(StepperContext {
+    let stepper = StepperContext {
         active_step,
         orientation,
         held_step,
         value,
         on_value_change,
-    });
+    };
     let orientation_name = move || {
         let current = orientation.get();
         current.as_str()
@@ -202,7 +203,7 @@ pub fn Stepper(
 
     view! {
         <div data-slot="stepper" data-orientation=orientation_name class=classes>
-            {children()}
+            <Provider value=stepper>{children()}</Provider>
         </div>
     }
 }
@@ -231,12 +232,12 @@ pub fn StepperItem(
         let loads = loading.get();
         loads && is_active
     });
-    provide_context(StepItemContext {
+    let item = StepItemContext {
         step,
         state,
         is_disabled: disabled,
         is_loading,
-    });
+    };
     let state_name = move || {
         let current = state.get();
         current.as_str()
@@ -258,7 +259,7 @@ pub fn StepperItem(
             data-loading=loading_value
             class=classes
         >
-            {children()}
+            <Provider value=item>{children()}</Provider>
         </div>
     }
 }
