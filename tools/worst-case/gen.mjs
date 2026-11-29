@@ -528,25 +528,28 @@ function rustIndex(flavour, pages) {
   lines.push('');
   if (isLeptos) {
     lines.push('/// The generated page called `name`, if there is one.');
+    lines.push('/// Each page is built in a function of its own: one match arm per page');
+    lines.push('/// inlined in a debug build overflows the wasm stack past about 80 pages.');
     lines.push('pub fn page_at(name: &str) -> Option<AnyView> {');
-    lines.push('    let page = match name {');
+    lines.push('    let build: fn() -> AnyView = match name {');
     for (const page of pages) {
-      lines.push(`        ${rustString(page.item)} => view! { <${page.pageName} /> }.into_any(),`);
+      lines.push(`        ${rustString(page.item)} => || view! { <${page.pageName} /> }.into_any(),`);
     }
     lines.push('        _ => return None,');
     lines.push('    };');
-    lines.push('    Some(page)');
+    lines.push('    Some(build())');
     lines.push('}');
   } else {
     lines.push('/// The generated page called `name`, if there is one.');
+    lines.push('/// Each page is built in a function of its own, as in the Leptos gallery.');
     lines.push('pub fn page_at(name: &str) -> Option<Element> {');
-    lines.push('    let page = match name {');
+    lines.push('    let build: fn() -> Element = match name {');
     for (const page of pages) {
-      lines.push(`        ${rustString(page.item)} => rsx! { ${page.pageName} {} },`);
+      lines.push(`        ${rustString(page.item)} => || rsx! { ${page.pageName} {} },`);
     }
     lines.push('        _ => return None,');
     lines.push('    };');
-    lines.push('    Some(page)');
+    lines.push('    Some(build())');
     lines.push('}');
   }
   for (const page of pages) {
