@@ -1,0 +1,34 @@
+{
+  "name": "slider-23",
+  "type": "registry:component",
+  "title": "Vertical slider with input",
+  "description": "An upright level with a number field below it.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-slider-with-input.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/slider/slider_23.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_23.rs",
+      "sha256": "efaf0849e641b46e777d8a88e3e52289fe8656fbdfbdb76d1a9e79862a079138",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::Orientation;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::hooks::use_slider_with_input::{\n    SliderWithInputOptions, use_slider_with_input,\n};\nuse crate::components::ui::input::Input;\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\nconst MIN_LEVEL: i32 = 0;\n\nconst MAX_LEVEL: i32 = 100;\n\n/// An upright level with a number field below it.\n#[component]\npub fn Slider23() -> Element {\n    let input_id = use_id();\n    let slider = use_slider_with_input(SliderWithInputOptions {\n        min_value: f64::from(MIN_LEVEL),\n        max_value: f64::from(MAX_LEVEL),\n        initial_value: Some(vec![25.0]),\n        default_value: None,\n    });\n    let slider_value = slider.slider_value;\n    let input_values = slider.input_values;\n    let value_change_handler = move |value: Vec<f64>| slider.handle_slider_change(value);\n    let value = slider_value();\n    let min_level_value = f64::from(MIN_LEVEL);\n    let max_level_value = f64::from(MAX_LEVEL);\n    let thumb_labels = vec![\"Tank level\".to_string()];\n    let value_2 = input_values()[0].clone();\n    let commit_level = move || slider.validate_and_update_value(&input_values()[0], 0);\n    let commit_on_enter = move |event: KeyboardEvent| {\n        if event.key().to_string() != \"Enter\" {\n            return;\n        }\n        commit_level();\n    };\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-3\",\n            Label { r#for: \"{input_id}\", \"Tank level\" }\n            div { class: \"flex flex-col items-center gap-4\",\n                div { class: \"flex h-40 justify-center\",\n                    Slider {\n                        value,\n                        on_value_change: value_change_handler,\n                        min: min_level_value,\n                        max: max_level_value,\n                        orientation: Orientation::Vertical,\n                        thumb_labels,\n                    }\n                }\n                Input {\n                    id: \"{input_id}\",\n                    class: \"w-12 text-center tabular-nums\",\n                    r#type: \"text\",\n                    inputmode: \"decimal\",\n                    value: value_2,\n                    oninput: move |event: FormEvent| slider.handle_input_change(&event, 0),\n                    onblur: move |_| commit_level(),\n                    onkeydown: commit_on_enter,\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

@@ -10306,6 +10306,100 @@
       ]
     },
     {
+      "name": "slider-15",
+      "type": "registry:component",
+      "title": "Slider with reset",
+      "description": "A temperature field and slider with a reset that appears once changed.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tooltip.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-slider-with-input.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/slider/slider_15.rs",
+          "type": "registry:component",
+          "target": "src/components/slider/slider_15.rs",
+          "sha256": "b80cfd59c7941754a2d598ab2c856b03149c616d5959687ccf0b26fa7ca42893"
+        }
+      ],
+      "categories": [
+        "components",
+        "slider"
+      ]
+    },
+    {
+      "name": "slider-16",
+      "type": "registry:component",
+      "title": "Slider with input",
+      "description": "A slider and a number field that follow each other.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-slider-with-input.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/slider/slider_16.rs",
+          "type": "registry:component",
+          "target": "src/components/slider/slider_16.rs",
+          "sha256": "6b24ba17bd6cf6466d81a0aea82ee08fdb7555845b77bc7c465f81cb22e7f07f"
+        }
+      ],
+      "categories": [
+        "components",
+        "slider"
+      ]
+    },
+    {
+      "name": "slider-19",
+      "type": "registry:component",
+      "title": "Range slider with inputs",
+      "description": "A distance range with a number field at each end.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-slider-with-input.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/slider/slider_19.rs",
+          "type": "registry:component",
+          "target": "src/components/slider/slider_19.rs",
+          "sha256": "8ac6c837011818515314f4cc2b6a8e10ff92071afc4597094c739e67c2e91307"
+        }
+      ],
+      "categories": [
+        "components",
+        "slider"
+      ]
+    },
+    {
       "name": "slider-22",
       "type": "registry:component",
       "title": "Vertical slider",
@@ -10328,6 +10422,38 @@
           "type": "registry:component",
           "target": "src/components/slider/slider_22.rs",
           "sha256": "a4c0cff3be9a18cfb8381ee1e40e47ec42b8ef3e21995458912878e0e248adaf"
+        }
+      ],
+      "categories": [
+        "components",
+        "slider"
+      ]
+    },
+    {
+      "name": "slider-23",
+      "type": "registry:component",
+      "title": "Vertical slider with input",
+      "description": "An upright level with a number field below it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-slider-with-input.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/slider/slider_23.rs",
+          "type": "registry:component",
+          "target": "src/components/slider/slider_23.rs",
+          "sha256": "efaf0849e641b46e777d8a88e3e52289fe8656fbdfbdb76d1a9e79862a079138"
         }
       ],
       "categories": [

@@ -10294,6 +10294,100 @@
       ]
     },
     {
+      "name": "slider-15",
+      "type": "registry:component",
+      "title": "Slider with reset",
+      "description": "A temperature field and slider with a reset that appears once changed.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/slider.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tooltip.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-slider-with-input.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/slider/slider_15.rs",
+          "type": "registry:component",
+          "target": "src/components/slider/slider_15.rs",
+          "sha256": "a4fe5d623c4b110c1b503f6fc9b969f18a3fe14620b17872baa0ad6d032353b5"
+        }
+      ],
+      "categories": [
+        "components",
+        "slider"
+      ]
+    },
+    {
+      "name": "slider-16",
+      "type": "registry:component",
+      "title": "Slider with input",
+      "description": "A slider and a number field that follow each other.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/slider.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-slider-with-input.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/slider/slider_16.rs",
+          "type": "registry:component",
+          "target": "src/components/slider/slider_16.rs",
+          "sha256": "ba556622a73a2687adab921c1e72905fbcb07ba780fdebeb16e9a324650780a9"
+        }
+      ],
+      "categories": [
+        "components",
+        "slider"
+      ]
+    },
+    {
+      "name": "slider-19",
+      "type": "registry:component",
+      "title": "Range slider with inputs",
+      "description": "A distance range with a number field at each end.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/slider.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-slider-with-input.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/slider/slider_19.rs",
+          "type": "registry:component",
+          "target": "src/components/slider/slider_19.rs",
+          "sha256": "477971c4eede0608c820a53ac276dc42e82fd5300748884c73f898db021340e2"
+        }
+      ],
+      "categories": [
+        "components",
+        "slider"
+      ]
+    },
+    {
       "name": "slider-22",
       "type": "registry:component",
       "title": "Vertical slider",
@@ -10316,6 +10410,38 @@
           "type": "registry:component",
           "target": "src/components/slider/slider_22.rs",
           "sha256": "1b4bd796780ad901b5171c5b2b924fbe4f8234e042d28620ab5a344cd52bb33c"
+        }
+      ],
+      "categories": [
+        "components",
+        "slider"
+      ]
+    },
+    {
+      "name": "slider-23",
+      "type": "registry:component",
+      "title": "Vertical slider with input",
+      "description": "An upright level with a number field below it.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/slider.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-slider-with-input.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/slider/slider_23.rs",
+          "type": "registry:component",
+          "target": "src/components/slider/slider_23.rs",
+          "sha256": "61bca0e4f4ec2360dfc1faf0156169e137d2f0bc5e2700010600967c2c7b0046"
         }
       ],
       "categories": [

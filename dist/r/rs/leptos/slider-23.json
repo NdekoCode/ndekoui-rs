@@ -1,0 +1,34 @@
+{
+  "name": "slider-23",
+  "type": "registry:component",
+  "title": "Vertical slider with input",
+  "description": "An upright level with a number field below it.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/slider.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-slider-with-input.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/slider/slider_23.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_23.rs",
+      "sha256": "61bca0e4f4ec2360dfc1faf0156169e137d2f0bc5e2700010600967c2c7b0046",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::Orientation;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::hooks::use_slider_with_input::{\n    SliderWithInputOptions, use_slider_with_input,\n};\nuse crate::components::ui::input::Input;\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\nconst MIN_LEVEL: i32 = 0;\n\nconst MAX_LEVEL: i32 = 100;\n\n/// An upright level with a number field below it.\n#[component]\npub fn Slider23() -> impl IntoView {\n    let input_id = use_id();\n    let slider = use_slider_with_input(SliderWithInputOptions {\n        min_value: f64::from(MIN_LEVEL),\n        max_value: f64::from(MAX_LEVEL),\n        initial_value: Some(vec![25.0]),\n        default_value: None,\n    });\n    let slider_value = slider.slider_value;\n    let input_values = slider.input_values;\n    let value_change_handler = move |value: Vec<f64>| slider.handle_slider_change(value);\n    let min_level_value = f64::from(MIN_LEVEL);\n    let max_level_value = f64::from(MAX_LEVEL);\n    let thumb_labels = vec![\"Tank level\".to_string()];\n    let value = Signal::derive(move || input_values.get()[0].clone());\n    let commit_level =\n        move || slider.validate_and_update_value(&input_values.get_untracked()[0], 0);\n    let commit_on_enter = move |event: leptos::ev::KeyboardEvent| {\n        if event.key() != \"Enter\" {\n            return;\n        }\n        commit_level();\n    };\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-3\">\n            <Label attr:r#for=input_id.clone()>\"Tank level\"</Label>\n            <div class=\"flex flex-col items-center gap-4\">\n                <div class=\"flex h-40 justify-center\">\n                    <Slider\n                        value=slider_value\n                        on_value_change=value_change_handler\n                        min=min_level_value\n                        max=max_level_value\n                        orientation=Orientation::Vertical\n                        thumb_labels=thumb_labels\n                    />\n                </div>\n                <Input\n                    id=input_id.clone()\n                    class=\"w-12 text-center tabular-nums\"\n                    attr:r#type=\"text\"\n                    attr:inputmode=\"decimal\"\n                    value=value\n                    on:input=move |event| slider.handle_input_change(&event, 0)\n                    on:blur=move |_| commit_level()\n                    on:keydown=commit_on_enter\n                />\n            </div>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}
