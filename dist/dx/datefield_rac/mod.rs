@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::aria_date_field::{
-    CalendarDate, DateField as DateFieldRac, DateInput as DateInputRac, TimeField as TimeFieldRac,
-    TimeValue,
+    CalendarDate, DateField as DateFieldRac, DateInput as DateInputRac, Granularity, HourCycle,
+    TimeField as TimeFieldRac, TimeValue,
 };
 use ndekoui_dioxus::cn;
 
@@ -9,6 +9,8 @@ use ndekoui_dioxus::cn;
 #[component]
 pub fn DateField(
     class: Option<String>,
+    #[props(default)] granularity: Granularity,
+    #[props(default)] hour_cycle: HourCycle,
     value: Option<ReadSignal<Option<CalendarDate>>>,
     default_value: Option<CalendarDate>,
     on_change: Option<EventHandler<Option<CalendarDate>>>,
@@ -19,6 +21,8 @@ pub fn DateField(
     rsx! {
         DateFieldRac {
             class,
+            granularity,
+            hour_cycle,
             value,
             default_value,
             on_change,
