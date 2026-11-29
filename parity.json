@@ -6640,7 +6640,7 @@
         "unit tests": { "result": "n/a", "date": "2026-11-20" },
         "builds": { "result": "passed", "date": "2026-11-20" },
         "side by side": { "result": "passed", "date": "2026-11-20" },
-        "motion": { "result": "failed", "date": "2026-11-24", "note": "d33: Rust paints the entering line hidden for one frame before the entrance moves, React's first frame is already moving; Dioxus WebKit keeps a tiny blur on the last line" },
+        "motion": { "result": "passed", "date": "2026-11-24", "note": "verifier on main e501af26: d33 closed, per frame after Play again in Chromium and WebKit, with and without reduced motion: entrance moving from its first painted frame as React, start and settle within one frame, Dioxus WebKit blur clears with React's" },
         "engines": { "result": "passed", "date": "2026-11-20" },
         "keyboard": { "result": "passed", "date": "2026-11-20" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
