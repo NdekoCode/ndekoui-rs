@@ -272,6 +272,7 @@ use crate::components::stepper::stepper_11::Stepper11;
 use crate::components::stepper::stepper_12::Stepper12;
 use crate::components::stepper::stepper_13::Stepper13;
 use crate::components::stepper::stepper_14::Stepper14;
+use crate::components::stepper::stepper_15::Stepper15;
 use crate::components::stepper::stepper_16::Stepper16;
 use crate::components::stepper::stepper_17::Stepper17;
 use crate::components::switch::switch_01::Switch01;
@@ -2468,6 +2469,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "stepper",
         category_name: "Stepper",
+        name: "stepper-15",
+        title: "Controlled vertical stepper",
+        width: PreviewWidth::Wide,
+        demo: stepper_15,
+    },
+    ComponentPage {
+        category: "stepper",
+        category_name: "Stepper",
         name: "stepper-16",
         title: "Vertical stepper with titles",
         width: PreviewWidth::Wide,
@@ -4590,6 +4599,12 @@ fn stepper_13() -> Element {
 fn stepper_14() -> Element {
     rsx! {
         Stepper14 {}
+    }
+}
+
+fn stepper_15() -> Element {
+    rsx! {
+        Stepper15 {}
     }
 }
 
