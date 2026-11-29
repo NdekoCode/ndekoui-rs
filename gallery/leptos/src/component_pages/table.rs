@@ -188,6 +188,7 @@ use crate::components::input::input_10::Input10;
 use crate::components::input::input_11::Input11;
 use crate::components::input::input_12::Input12;
 use crate::components::input::input_13::Input13;
+use crate::components::input::input_14::Input14;
 use crate::components::input::input_19::Input19;
 use crate::components::input::input_22::Input22;
 use crate::components::input::input_23::Input23;
@@ -1800,6 +1801,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Input with inline add-ons",
         width: PreviewWidth::Compact,
         demo: input_13,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-14",
+        title: "Input with start add-on",
+        width: PreviewWidth::Compact,
+        demo: input_14,
     },
     ComponentPage {
         category: "input",
@@ -3797,6 +3806,10 @@ fn input_12() -> AnyView {
 
 fn input_13() -> AnyView {
     view! { <Input13 /> }.into_any()
+}
+
+fn input_14() -> AnyView {
+    view! { <Input14 /> }.into_any()
 }
 
 fn input_19() -> AnyView {
