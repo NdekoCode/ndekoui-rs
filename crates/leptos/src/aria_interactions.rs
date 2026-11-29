@@ -203,7 +203,8 @@ fn hover_touch_release(event: &Event) {
 }
 
 /// Adds the page listeners of the modality and of hovers, once, and the
-/// pressables' style.
+/// pressables' style. Runs once mounted, never in the server render,
+/// which has no page.
 fn listen_to_page() {
     let is_listening = PAGE_LISTENERS.with_borrow(|listeners| listeners.is_some());
     if is_listening {
@@ -358,7 +359,7 @@ impl FocusRing {
 /// [`FocusRing::focus`] and [`FocusRing::blur`] from its own `focus` and
 /// `blur`.
 pub fn use_focus_ring() -> FocusRing {
-    listen_to_page();
+    Effect::new(|_| listen_to_page());
     let ring = FocusRing {
         is_focused: RwSignal::new(false),
         is_visible: RwSignal::new(is_focus_visible()),
@@ -410,7 +411,7 @@ pub struct Press {
 
 /// Follows one part's presses.
 pub fn use_press(options: PressOptions) -> Press {
-    listen_to_page();
+    Effect::new(|_| listen_to_page());
     let press = Press {
         options,
         tracker: StoredValue::new(PressTracker::default()),
@@ -496,6 +497,10 @@ impl Press {
         let target = self.target.try_get_value().flatten();
         if let Some(target) = target {
             self.restore_text_selection(&target);
+        }
+        let holds_listeners = listeners.as_ref().is_some_and(|held| !held.is_empty());
+        if !holds_listeners {
+            return;
         }
         queue_microtask(move || drop(listeners));
     }
@@ -783,7 +788,7 @@ pub struct Hover {
 
 /// Follows one part's hover, which ends while `is_disabled` holds.
 pub fn use_hover(is_disabled: Signal<bool>) -> Hover {
-    listen_to_page();
+    Effect::new(|_| listen_to_page());
     let hover = Hover {
         is_disabled,
         tracker: StoredValue::new(HoverTracker::default()),
@@ -802,6 +807,9 @@ pub fn use_hover(is_disabled: Signal<bool>) -> Hover {
     });
     on_cleanup(move || {
         let listener = hover.over.try_update_value(Option::take).flatten();
+        let Some(listener) = listener else {
+            return;
+        };
         queue_microtask(move || drop(listener));
     });
     hover
