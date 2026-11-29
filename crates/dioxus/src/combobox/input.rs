@@ -505,3 +505,285 @@ pub(super) fn press_input_area(combobox: Combobox, event: &MouseEvent) {
         false,
     );
 }
+
+/// The group around the input and its buttons, as Base UI's
+/// `Combobox.InputGroup`: the popup is placed against it, and a press on
+/// it reaches the input.
+#[component]
+pub fn ComboboxInputGroup(
+    #[props(into)] class: Option<String>,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+    children: Element,
+) -> Element {
+    let combobox = use_combobox().combobox;
+    let part = PartState::of(combobox, false);
+    let made_id = use_id();
+    let mut in_page = use_signal(|| false);
+    let anchor = combobox.anchor;
+    let mounted_id = made_id.clone();
+    let mounted = move |event: MountedEvent| {
+        anchor.on_mounted(event);
+        in_page.set(true);
+        let mut held = combobox.group_id;
+        held.set(Some(mounted_id.clone()));
+    };
+    use_drop(move || {
+        let mut held = combobox.group_id;
+        let _ = held.try_write().map(|mut id| *id = None);
+    });
+    let id = in_page().then_some(made_id);
+    let mouse_down = move |event: MouseEvent| press_input_area(combobox, &event);
+    rsx! {
+        div {
+            id,
+            role: GROUP,
+            class,
+            "data-popup-open": part.popup_open(),
+            "data-pressed": part.popup_open(),
+            "data-disabled": part.disabled(),
+            "data-readonly": part.read_only(),
+            "data-popup-side": part.popup_side(),
+            "data-list-empty": part.list_empty(),
+            "data-placeholder": part.placeholder(),
+            "data-touched": part.touched(),
+            "data-dirty": part.dirty(),
+            "data-valid": part.valid(),
+            "data-invalid": part.invalid(),
+            "data-filled": part.filled(),
+            "data-focused": part.focused(),
+            "data-ndekoui-anchor": anchor.mark(),
+            onmounted: mounted,
+            onmousedown: mouse_down,
+            ..attributes,
+            {children}
+        }
+    }
+}
+
+/// The button that opens the list, as Base UI's `Combobox.Trigger`: next
+/// to the input, or drawn like a select's trigger when the input is
+/// inside the popup.
+#[component]
+pub fn ComboboxTrigger(
+    #[props(into)] class: Option<String>,
+    #[props(default)] disabled: bool,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+    children: Element,
+) -> Element {
+    let combobox = use_combobox().combobox;
+    let from_root = (combobox.disabled)();
+    let is_disabled = disabled || from_root;
+    let inside_popup = (combobox.input_inside_popup)();
+    let root_id = (combobox.id)();
+    let id = inside_popup.then_some(root_id);
+    let tab_index = tab_index_of(inside_popup);
+    let role = inside_popup.then(|| COMBOBOX.to_string());
+    let is_open = combobox.is_open();
+    let expanded = bool_text(is_open);
+    let has_popup = popup_role_of(inside_popup);
+    let mut controls = None;
+    if is_open {
+        controls = Some(controls_of(combobox, inside_popup));
+    }
+    let shows_required = inside_popup && combobox.required;
+    let required = shows_required.then_some(TRUE);
+    let shows_read_only = inside_popup && combobox.read_only;
+    let read_only = shows_read_only.then_some(TRUE);
+    let labelable = Labelable::use_around();
+    let labelled_by = labelable.and_then(Labelable::label_id);
+    let part = PartState::of(combobox, false);
+    let pointer_type = use_hook(|| CopyValue::new(String::new()));
+    let anchor = combobox.anchor;
+    let mounted_id = id.clone();
+    let mounted = move |event: MountedEvent| {
+        if inside_popup {
+            anchor.on_mounted(event);
+        }
+        let mut held = combobox.trigger_id;
+        held.set(mounted_id.clone());
+    };
+    use_drop(move || {
+        let mut held = combobox.trigger_id;
+        let _ = held.try_write().map(|mut id| *id = None);
+    });
+    let anchor_mark = inside_popup.then(|| anchor.mark()).flatten();
+    let pointer_down = move |event: PointerEvent| {
+        let mut held = pointer_type;
+        held.set(event.pointer_type());
+    };
+    let mouse_down = move |event: MouseEvent| {
+        event.stop_propagation();
+        let is_primary = event.trigger_button() == Some(MouseButton::Primary);
+        if is_disabled || !is_primary {
+            return;
+        }
+        let pointer = pointer_type.cloned();
+        let is_touch = pointer == TOUCH;
+        if !is_touch {
+            combobox.focus_input();
+            if !inside_popup {
+                event.prevent_default();
+            }
+        }
+        let is_open = combobox.is_open_now();
+        combobox.set_open(
+            !is_open,
+            OpenChangeReason::TriggerPress,
+            pointer_interaction(&pointer),
+            false,
+        );
+    };
+    let key_down = move |event: KeyboardEvent| {
+        let key = event.key().to_string();
+        let is_down = key == ARROW_DOWN;
+        let is_up = key == ARROW_UP;
+        let is_arrow = is_down || is_up;
+        if !is_arrow {
+            return;
+        }
+        event.prevent_default();
+        event.stop_propagation();
+        combobox.set_open(
+            true,
+            OpenChangeReason::ListNavigation,
+            key_interaction(),
+            false,
+        );
+        combobox.focus_input();
+    };
+    let focus = move |_event: FocusEvent| {
+        let Some(field) = combobox.field else {
+            return;
+        };
+        field.set_focused(true);
+    };
+    let blur = move |_event: FocusEvent| {
+        let is_open = combobox.is_open_now();
+        if is_open {
+            return;
+        }
+        combobox.blur_field();
+    };
+    rsx! {
+        Button {
+            class,
+            disabled: is_disabled,
+            tabindex: tab_index,
+            role,
+            onpointerdown: pointer_down,
+            onmousedown: mouse_down,
+            onkeydown: key_down,
+            onfocus: focus,
+            onblur: blur,
+            onmounted: mounted,
+            id,
+            "aria-expanded": expanded,
+            "aria-haspopup": has_popup,
+            "aria-controls": controls,
+            "aria-required": required,
+            "aria-readonly": read_only,
+            "aria-labelledby": labelled_by,
+            "aria-invalid": part.aria_invalid(),
+            "data-popup-open": part.popup_open(),
+            "data-pressed": part.popup_open(),
+            "data-readonly": part.read_only(),
+            "data-popup-side": part.popup_side(),
+            "data-list-empty": part.list_empty(),
+            "data-placeholder": part.placeholder(),
+            "data-touched": part.touched(),
+            "data-dirty": part.dirty(),
+            "data-valid": part.valid(),
+            "data-invalid": part.invalid(),
+            "data-filled": part.filled(),
+            "data-focused": part.focused(),
+            "data-ndekoui-anchor": anchor_mark,
+            attributes,
+            {children}
+        }
+    }
+}
+
+fn controls_of(combobox: Combobox, inside_popup: bool) -> String {
+    if inside_popup {
+        return combobox.popup_id();
+    }
+    combobox.list_id()
+}
+
+fn tab_index_of(inside_popup: bool) -> i32 {
+    if inside_popup {
+        return 0;
+    }
+    -1
+}
+
+fn popup_role_of(inside_popup: bool) -> &'static str {
+    if inside_popup {
+        return DIALOG;
+    }
+    LISTBOX
+}
+
+/// The trigger's icon, as Base UI's `Combobox.Icon`.
+#[component]
+pub fn ComboboxIcon(
+    #[props(into)] class: Option<String>,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+    children: Element,
+) -> Element {
+    rsx! {
+        span { "aria-hidden": TRUE, class, ..attributes, {children} }
+    }
+}
+
+/// The button that empties the input and the values, as Base UI's
+/// `Combobox.Clear`: in the page while a value is chosen.
+#[component]
+pub fn ComboboxClear(
+    #[props(into)] class: Option<String>,
+    #[props(default)] keep_mounted: bool,
+    #[props(default)] disabled: bool,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+    children: Element,
+) -> Element {
+    let combobox = use_combobox().combobox;
+    let is_visible = combobox.has_value();
+    let transition = use_transition_status(is_visible);
+    let from_root = (combobox.disabled)();
+    let is_disabled = disabled || from_root;
+    let is_mounted = transition.is_mounted();
+    let shows = keep_mounted || is_mounted;
+    if !shows {
+        return rsx! {};
+    }
+    let is_open = combobox.is_open();
+    let mouse_down = move |event: MouseEvent| {
+        event.stop_propagation();
+        event.prevent_default();
+    };
+    let click = move |_event: MouseEvent| {
+        if combobox.read_only {
+            return;
+        }
+        combobox.clear_all();
+        combobox.focus_input();
+    };
+    let mounted = move |_event: MountedEvent| transition.on_mounted();
+    rsx! {
+        Button {
+            class,
+            disabled: is_disabled,
+            tabindex: -1,
+            onmousedown: mouse_down,
+            onclick: click,
+            onmounted: mounted,
+            "data-visible": presence(is_visible),
+            "data-popup-open": presence(is_open),
+            "data-starting-style": transition.starting_style(),
+            "data-ending-style": transition.ending_style(),
+            "data-ndekoui-transition": transition.mark(),
+            attributes,
+            {children}
+        }
+    }
+}
