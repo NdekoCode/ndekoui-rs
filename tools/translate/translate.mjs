@@ -1695,16 +1695,20 @@ class Unit {
     if (isCount) {
       return 'usize';
     }
+    const isStep = this.passesAsCount(key, 'u32');
+    if (isStep) {
+      return 'u32';
+    }
     return 'i32';
   }
 
   /** Whether a field `key` is given to a part's prop that takes a `usize`,
    * as `step={step}` or `step={item.step}` on `StepperItem`. */
-  passesAsCount(key) {
+  passesAsCount(key, number = 'usize') {
     let found = false;
     const visit = (node) => {
       if (ts.isJsxAttribute(node)) {
-        const isCountProp = this.isCountProp(node);
+        const isCountProp = this.isCountProp(node, number);
         const readsKey = attributeReads(node, key);
         if (isCountProp && readsKey) {
           found = true;
@@ -1717,7 +1721,7 @@ class Unit {
   }
 
   /** Whether a JSX attribute sets an imported part's `usize` prop. */
-  isCountProp(attribute) {
+  isCountProp(attribute, number = 'usize') {
     const opening = attribute.parent.parent;
     const hasNamedTag = ts.isIdentifier(opening.tagName);
     if (!hasNamedTag) {
@@ -1732,7 +1736,7 @@ class Unit {
     if (prop === undefined) {
       return false;
     }
-    return prop.number === 'usize';
+    return prop.number === number;
   }
 
   /** Whether the file imports `name` as the icons' `Icon` type. */
@@ -3777,6 +3781,10 @@ class Unit {
       const isCount = inferred === 'i32' && this.passesAsCount(key);
       if (isCount) {
         type = 'usize';
+      }
+      const isStep = inferred === 'i32' && this.passesAsCount(key, 'u32');
+      if (isStep) {
+        type = 'u32';
       }
       fieldTypes.set(key, { rust: fieldName, type });
     }
@@ -8023,7 +8031,12 @@ class Unit {
     }
     if (prop.kind === 'number') {
       const item = parsed.value;
-      if (item === undefined || !isNumber(item.type)) {
+      const isGiven = item !== undefined;
+      // A row field typed after the prop, as `step: u32`.
+      const isPropNumber = isGiven && item.type === prop.number;
+      const isKnownNumber = isGiven && isNumber(item.type);
+      const isNumberItem = isKnownNumber || isPropNumber;
+      if (!isNumberItem) {
         skip(`${name} on ${binding.rust} is not a number`);
       }
       // A count prop, as `length={CODE_LENGTH}` on `OTPField`, takes a
