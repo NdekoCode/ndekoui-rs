@@ -2,6 +2,7 @@
 //! sharpens and rises 8px, 60ms after the one before. With reduced motion
 //! they only fade in.
 
+use leptos::context::Provider;
 use leptos::html::Div;
 use leptos::prelude::*;
 use ndekoui_leptos::use_prefers_reduced_motion;
@@ -117,11 +118,14 @@ pub fn Settle(
         has_shown: has_shown.into(),
         next_place: StoredValue::new(0),
     };
-    provide_context(group);
 
     let classes = move || class.get();
 
-    view! { <div class=classes>{children()}</div> }
+    view! {
+        <div class=classes>
+            <Provider value=group>{children()}</Provider>
+        </div>
+    }
 }
 
 /// A part of a `Settle`: it waits hidden, then sharpens and rises into
