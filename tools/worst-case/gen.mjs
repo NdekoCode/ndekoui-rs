@@ -352,13 +352,32 @@ function variantsOf(ts, source, file, table) {
 
 // --- Translating them -----------------------------------------------------
 
-function normalisedRust(code) {
+// Lint and rustfmt passes over a committed port reorder its imports, drop
+// a one-class `cn` call and reword an `allow` reason; none of them changes
+// what the demo renders.
+const USE_STATEMENT = /^(pub )?use [^;]*;/gm;
+const SINGLE_CN = /\bcn\(&\[&([^\[\]]*?)\]\)/g;
+const CN_IMPORT = /^usendekoui_(leptos|dioxus)::cn;$/;
+const ALLOW_ATTRIBUTE = /#\[allow\([^\]]*\)\]/g;
+
+function shapeOf(code) {
   let text = code.replaceAll("&'static ", '&');
+  text = text.replace(ALLOW_ATTRIBUTE, '');
   text = text.replace(/\s+/g, '');
   text = text.replace(/,([}\])])/g, '$1');
   text = text.replace(/\b([a-z_][a-z0-9_]*):\1,/g, '$1,');
   text = text.replace(/\b([a-z_][a-z0-9_]*):\1}/g, '$1}');
+  text = text.replace(SINGLE_CN, '$1');
   return text;
+}
+
+function normalisedRust(code) {
+  const imports = code.match(USE_STATEMENT) ?? [];
+  const shapes = imports.map(shapeOf);
+  const kept = shapes.filter((statement) => !CN_IMPORT.test(statement));
+  kept.sort();
+  const body = code.replace(USE_STATEMENT, '');
+  return kept.join('') + shapeOf(body);
 }
 
 function translateAll(options, upstream, relatives) {
