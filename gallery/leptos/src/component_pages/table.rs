@@ -258,6 +258,7 @@ use crate::components::slider::slider_15::Slider15;
 use crate::components::slider::slider_16::Slider16;
 use crate::components::slider::slider_19::Slider19;
 use crate::components::slider::slider_22::Slider22;
+use crate::components::slider::slider_23::Slider23;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
 use crate::components::stepper::stepper_03::Stepper03;
@@ -2352,6 +2353,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: slider_22,
     },
     ComponentPage {
+        category: "slider",
+        category_name: "Slider",
+        name: "slider-23",
+        title: "Vertical slider with input",
+        width: PreviewWidth::Compact,
+        demo: slider_23,
+    },
+    ComponentPage {
         category: "stepper",
         category_name: "Stepper",
         name: "stepper-01",
@@ -3987,6 +3996,10 @@ fn slider_19() -> AnyView {
 
 fn slider_22() -> AnyView {
     view! { <Slider22 /> }.into_any()
+}
+
+fn slider_23() -> AnyView {
+    view! { <Slider23 /> }.into_any()
 }
 
 fn stepper_01() -> AnyView {
