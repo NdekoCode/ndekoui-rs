@@ -41,6 +41,7 @@ pub use presence_list::{
 };
 pub use size::{MeasuredElement, use_measured_size};
 pub use slide::{LayoutSlide, use_layout_slide};
+pub(crate) use transition_status::render_deferred_steps;
 pub use transition_status::{
     TransitionPresence, use_open_change_complete, use_transition_status, use_transition_status_with,
 };
