@@ -79,12 +79,12 @@ const ITEM_ATTRIBUTE: &str = "data-ndekoui-select-item";
 
 const LIST_SUFFIX: &str = "-list";
 
-/// Sends the items whose marks start with a prefix, in page order: their
-/// marks, their text, and whether they show and are disabled. Base UI's
-/// Select reads the disabled state from the attributes alone, so typing on
-/// the closed trigger reaches the hidden items.
+/// Sends the items whose mark attribute starts with a prefix, in page
+/// order: their marks, their text, and whether they show and are
+/// disabled. Base UI's Select reads the disabled state from the attributes
+/// alone, so typing on the closed trigger reaches the hidden items.
 const READ_ITEMS: &str = r#"
-const prefix = await dioxus.recv();
+const [attribute, prefix] = await dioxus.recv();
 function isVisible(element) {
   if (!element.isConnected) {
     return false;
@@ -99,11 +99,11 @@ function isVisible(element) {
   }
   return style.display !== "none" && style.display !== "contents";
 }
-const items = document.querySelectorAll(`[data-ndekoui-select-item^="${prefix}"]`);
+const items = document.querySelectorAll(`[${attribute}^="${prefix}"]`);
 const facts = Array.from(items, (item) => {
   const ariaDisabled = item.getAttribute("aria-disabled") === "true";
   return {
-    mark: item.getAttribute("data-ndekoui-select-item"),
+    mark: item.getAttribute(attribute),
     label: item.textContent,
     hidden: !isVisible(item),
     disabled: ariaDisabled || item.hasAttribute("disabled"),
@@ -127,11 +127,23 @@ static NEXT_SELECT: AtomicU64 = AtomicU64::new(0);
 
 /// An item of the list as the page shows it.
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
-struct PageItem {
-    mark: String,
-    label: Option<String>,
-    hidden: bool,
-    disabled: bool,
+pub(crate) struct PageItem {
+    /// The item's mark.
+    pub(crate) mark: String,
+    /// Its text.
+    pub(crate) label: Option<String>,
+    /// Whether the page hides it.
+    pub(crate) hidden: bool,
+    /// Whether it is disabled.
+    pub(crate) disabled: bool,
+}
+
+/// Reads the items whose `attribute` starts with `prefix`, in page order.
+pub(crate) async fn read_page_items(attribute: &str, prefix: String) -> Option<Vec<PageItem>> {
+    let mut script = document::eval(READ_ITEMS);
+    let _ = script.send((attribute, prefix));
+    let read = script.recv::<Vec<PageItem>>().await;
+    read.ok()
 }
 
 /// The value an item holds, by its mark.
@@ -451,10 +463,8 @@ impl Select {
         let prefix = format!("{}-", self.number);
         let mut items = self.items;
         spawn(async move {
-            let mut script = document::eval(READ_ITEMS);
-            let _ = script.send(prefix);
-            let read = script.recv::<Vec<PageItem>>().await;
-            let Ok(read) = read else {
+            let read = read_page_items(ITEM_ATTRIBUTE, prefix).await;
+            let Some(read) = read else {
                 return;
             };
             let current = items.try_peek().map(|held| held.clone());
