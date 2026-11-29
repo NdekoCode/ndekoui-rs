@@ -35,6 +35,10 @@ const END: &str = "End";
 const ARROW_DOWN: &str = "ArrowDown";
 const ARROW_UP: &str = "ArrowUp";
 
+/// The `inputType` Firefox gives autofill.
+#[cfg(target_arch = "wasm32")]
+const INSERT_REPLACEMENT_TEXT: &str = "insertReplacementText";
+
 /// Puts the caret of an input at its start or its end, which Home and End
 /// do not do in a text input on every platform.
 const MOVE_CARET: &str = r#"
@@ -235,7 +239,7 @@ pub fn ComboboxInput(
         let Some(text) = text else {
             return;
         };
-        input_change(combobox, text, is_disabled);
+        input_change(combobox, text, is_disabled, true);
     };
     let input = move |event: FormEvent| {
         let text = event.value();
@@ -245,7 +249,8 @@ pub fn ComboboxInput(
             held.set(Some(text));
             return;
         }
-        input_change(combobox, text, is_disabled);
+        let is_typed = is_typed_input(&event);
+        input_change(combobox, text, is_disabled, is_typed);
     };
     let key_down = move |event: KeyboardEvent| {
         let handled = input_key_down(context, &event, is_disabled);
@@ -339,8 +344,32 @@ fn field_of(combobox: Combobox, inside_popup: bool) -> Option<crate::field::Fiel
 }
 
 /// The text of the input changed: it filters the list and opens it.
-fn input_change(combobox: Combobox, text: String, is_disabled: bool) {
-    combobox.set_input(text.clone(), true);
+/// Whether the text came from typing rather than from autofill, as Base
+/// UI's `ComboboxInput` reads `inputType`: autofill sends none (Chrome) or
+/// `insertReplacementText` (Firefox), and the list then stays closed.
+#[cfg(target_arch = "wasm32")]
+fn is_typed_input(event: &FormEvent) -> bool {
+    let Some(native) = event.downcast::<web_sys::Event>() else {
+        return true;
+    };
+    let key = js_sys::JsString::from("inputType");
+    let value = js_sys::Reflect::get(native.as_ref(), key.as_ref());
+    let input_type = value.ok().and_then(|value| value.as_string());
+    let input_type = input_type.unwrap_or_default();
+    let is_empty = input_type.is_empty();
+    let is_replacement = input_type == INSERT_REPLACEMENT_TEXT;
+    let is_autofill = is_empty || is_replacement;
+    !is_autofill
+}
+
+/// Off the page every input counts as typed.
+#[cfg(not(target_arch = "wasm32"))]
+fn is_typed_input(_event: &FormEvent) -> bool {
+    true
+}
+
+fn input_change(combobox: Combobox, text: String, is_disabled: bool, opens_on_input: bool) {
+    combobox.set_input(text.clone(), opens_on_input);
     let is_empty = text.is_empty();
     let inside_popup = *combobox.input_inside_popup.peek();
     let clears_single = is_empty && !inside_popup && !combobox.multiple;
@@ -349,7 +378,7 @@ fn input_change(combobox: Combobox, text: String, is_disabled: bool) {
     }
     let has_text = !text.trim().is_empty();
     let locked = combobox.read_only || is_disabled;
-    let opens = has_text && !locked;
+    let opens = has_text && opens_on_input && !locked;
     let was_open = combobox.is_open_now();
     if opens {
         combobox.set_open(true, OpenChangeReason::None, key_interaction(), true);
