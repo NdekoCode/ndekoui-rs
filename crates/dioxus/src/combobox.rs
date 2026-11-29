@@ -58,7 +58,10 @@ use crate::motion::{TransitionPresence, use_transition_status};
 use crate::position::{Anchor, use_anchor};
 use crate::select::{PageItem, read_page_items};
 
+mod item;
+
 pub use crate::menu::{MenuGroup as ComboboxGroup, MenuGroupLabel as ComboboxGroupLabel};
+pub use item::{ComboboxItem, ComboboxItemIndicator};
 
 const TRUE: &str = "true";
 const ITEM_ATTRIBUTE: &str = "data-ndekoui-combobox-item";

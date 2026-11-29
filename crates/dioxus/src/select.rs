@@ -66,6 +66,7 @@ mod popup;
 mod trigger;
 
 pub use crate::menu::{MenuGroup as SelectGroup, MenuGroupLabel as SelectGroupLabel};
+pub(crate) use item::SelectedIndicator;
 pub use item::{SelectItem, SelectItemIndicator, SelectItemText};
 pub use ndekoui_core::select::ItemLabel;
 pub use popup::{
