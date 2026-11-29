@@ -1415,3 +1415,6 @@ crates = []
 
 [input-46]
 crates = []
+
+[switch-06]
+crates = ["ndekoui-dioxus"]
