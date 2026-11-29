@@ -389,7 +389,26 @@ pub fn SelectItemIndicator(
 ) -> impl IntoView {
     let state = use_context::<ItemState>();
     let state = state.expect("SelectItemIndicator is drawn inside SelectItem");
-    let selected = state.selected;
+    view! {
+        <SelectedIndicator selected=state.selected class=class keep_mounted=keep_mounted>
+            {children()}
+        </SelectedIndicator>
+    }
+}
+
+/// The indicator of an item that holds a value, as Base UI's shared
+/// `ItemIndicator`, which the select and the combobox draw: in the page
+/// while `selected` and while it leaves.
+#[component]
+pub(crate) fn SelectedIndicator(
+    /// Whether the item holds a value.
+    selected: Signal<bool>,
+    /// The indicator's classes.
+    class: MaybeProp<String>,
+    /// Whether the indicator stays in the page while unselected.
+    keep_mounted: bool,
+    children: ChildrenFn,
+) -> impl IntoView {
     let transition = use_transition_status(selected);
     let shows = move || {
         let is_mounted = transition.is_mounted();
