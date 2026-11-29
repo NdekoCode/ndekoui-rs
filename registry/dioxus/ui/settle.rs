@@ -25,8 +25,13 @@ const FADE_MS: u64 = 200;
 const HIDDEN_LOOK: &str = "opacity: 0; filter: blur(4px); transform: translateY(8px)";
 
 /// A part once it has settled, its filter dropped as
-/// `transitionEnd: { filter: 'none' }` drops it.
-const SETTLED_LOOK: &str = "opacity: 1; filter: none; transform: none";
+/// `transitionEnd: { filter: 'none' }` drops it. Dioxus keeps the inline
+/// properties a new style leaves out, so the transition goes back to the
+/// browser's defaults by name: kept, it would move the filter to `none`
+/// for another 400ms.
+const SETTLED_LOOK: &str = "opacity: 1; filter: none; transform: none; \
+     transition-property: all; transition-duration: 0s; \
+     transition-timing-function: ease; transition-delay: 0s";
 
 /// The properties a part moves while it settles.
 const SETTLE_PROPERTIES: [&str; 3] = ["opacity", "transform", "filter"];
@@ -37,8 +42,10 @@ const FADE_PROPERTIES: [&str; 1] = ["opacity"];
 /// A part before it fades in, with reduced motion.
 const FADE_HIDDEN_LOOK: &str = "opacity: 0";
 
-/// A part once it has faded in, with reduced motion.
-const FADE_SETTLED_LOOK: &str = "opacity: 1";
+/// A part once it has faded in, with reduced motion, its transition back
+/// to the browser's defaults as the settled look's.
+const FADE_SETTLED_LOOK: &str = "opacity: 1; transition-property: all; \
+     transition-duration: 0s; transition-timing-function: ease; transition-delay: 0s";
 
 /// Where a part stands in its entrance.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
