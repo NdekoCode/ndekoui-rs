@@ -26,7 +26,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::document::{Eval, EvalError};
 use dioxus::prelude::*;
-use ndekoui_core::file_drop::{DragState, DragStep};
+pub use ndekoui_core::file_drop::{DragState, DragStep};
 use serde::Deserialize;
 
 pub use dioxus::html::FileData;
