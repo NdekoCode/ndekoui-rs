@@ -636,9 +636,33 @@ pub fn ComboboxTrigger(
         let _ = held.try_write().map(|mut id| *id = None);
     });
     let anchor_mark = inside_popup.then(|| anchor.mark()).flatten();
+    // Whether a pointer press precedes the next `click`, as Floating UI's
+    // `useClick` with its `mousedown` event: the press opens on
+    // `mousedown`, so only a click without one, from Enter or Space, opens.
+    let press_pointer = use_hook(|| CopyValue::new(false));
     let pointer_down = move |event: PointerEvent| {
         let mut held = pointer_type;
         held.set(event.pointer_type());
+        let mut pressed = press_pointer;
+        pressed.set(true);
+    };
+    let click = move |_event: MouseEvent| {
+        let mut pressed = press_pointer;
+        let follows_press = pressed.cloned();
+        if follows_press {
+            pressed.set(false);
+            return;
+        }
+        if is_disabled {
+            return;
+        }
+        let is_open = combobox.is_open_now();
+        combobox.set_open(
+            !is_open,
+            OpenChangeReason::TriggerPress,
+            key_interaction(),
+            false,
+        );
     };
     let mouse_down = move |event: MouseEvent| {
         event.stop_propagation();
@@ -663,6 +687,8 @@ pub fn ComboboxTrigger(
         );
     };
     let key_down = move |event: KeyboardEvent| {
+        let mut pressed = press_pointer;
+        pressed.set(false);
         let key = event.key().to_string();
         let is_down = key == ARROW_DOWN;
         let is_up = key == ARROW_UP;
@@ -701,6 +727,7 @@ pub fn ComboboxTrigger(
             role,
             onpointerdown: pointer_down,
             onmousedown: mouse_down,
+            onclick: click,
             onkeydown: key_down,
             onfocus: focus,
             onblur: blur,
