@@ -62,7 +62,7 @@ mod submenu;
 mod trigger;
 
 pub use item::{
-    MenuCheckboxItem, MenuCheckboxItemIndicator, MenuGroup, MenuGroupLabel, MenuItem,
+    MenuCheckboxItem, MenuCheckboxItemIndicator, MenuGroup, MenuGroupLabel, MenuItem, MenuLinkItem,
     MenuRadioGroup, MenuRadioItem, MenuRadioItemIndicator,
 };
 pub(crate) use item::{click_as_mouse, item_key_down, stop_typed_space};

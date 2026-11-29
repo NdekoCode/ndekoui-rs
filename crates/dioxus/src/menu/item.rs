@@ -109,6 +109,10 @@ struct ItemSetup {
     /// What the item does as it is pressed, after the caller's handler and
     /// before the menu closes: a checkbox flips, a radio takes its value.
     action: Option<Callback<()>>,
+    /// Whether the item is a link: it draws an `<a>`.
+    link: bool,
+    /// Where a link item leads.
+    href: Option<String>,
 }
 
 /// What an item keeps between the events of a press.
@@ -199,13 +203,16 @@ fn draw_item(
         }
     };
     let typing = menu.typing;
+    let link = setup.link;
+    let href = setup.href;
+    let element = button_element_of(link);
     let key_down = move |event: KeyboardEvent| {
         let mut last_pointer = item_press.last_pointer;
         last_pointer.set(String::new());
         if !is_disabled {
             stop_typed_space(&event, typing.cloned());
         }
-        handle_key(ButtonElement::Other, state, event, None, item_key_down);
+        handle_key(element, state, event, None, item_key_down);
     };
     let focus = move |_event: FocusEvent| {
         let held = mark.read();
@@ -242,8 +249,38 @@ fn draw_item(
         let held = mark.cloned();
         click_as_mouse(ITEM_ATTRIBUTE, &held, &event);
     };
+    if !link {
+        return rsx! {
+            div {
+                id,
+                role,
+                tabindex: tab_index,
+                "aria-checked": aria_checked,
+                "aria-disabled": aria_disabled,
+                "data-checked": data_checked,
+                "data-unchecked": data_unchecked,
+                "data-disabled": data_disabled,
+                "data-highlighted": data_highlighted,
+                class,
+                "data-ndekoui-menu-item": mark_value,
+                onmounted: mounted,
+                onclick: click,
+                onpointerdown: pointer_down,
+                onkeydown: key_down,
+                onfocus: focus,
+                onblur: blur,
+                onmousemove: mouse_move,
+                onpointerenter: pointer_enter,
+                onpointerleave: pointer_leave,
+                onmouseup: mouse_up,
+                ..attributes,
+                {children}
+            }
+        };
+    }
     rsx! {
-        div {
+        a {
+            href,
             id,
             role,
             tabindex: tab_index,
@@ -269,6 +306,14 @@ fn draw_item(
             {children}
         }
     }
+}
+
+/// How an item takes Enter: the browser follows a link.
+fn button_element_of(link: bool) -> ButtonElement {
+    if link {
+        return ButtonElement::Link;
+    }
+    ButtonElement::Other
 }
 
 /// Holds Space back while the user types, so it types rather than
@@ -343,6 +388,44 @@ pub fn MenuItem(
         close_on_click,
         on_click: onclick,
         action: None,
+        link: false,
+        href: None,
+    };
+    draw_item(context, parts, setup, class, attributes, children)
+}
+
+/// A link of the menu, as Base UI's `Menu.LinkItem`: an `<a>` the
+/// browser follows on a click or Enter, and Space presses. The menu stays
+/// open unless `close_on_click`. Other attributes reach its `<a>`.
+#[component]
+pub fn MenuLinkItem(
+    /// Where the link leads.
+    #[props(into)]
+    href: Option<String>,
+    /// The item's classes.
+    #[props(into)]
+    class: Option<String>,
+    /// Whether a press closes the menu.
+    #[props(default)]
+    close_on_click: bool,
+    /// The text typing matches, instead of the item's own text.
+    #[props(into)]
+    label: Option<String>,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+    children: Element,
+) -> Element {
+    let context = use_menu();
+    let disabled = use_memo(|| false);
+    let parts = join_menu(context, disabled);
+    label_item(context, parts, label);
+    let setup = ItemSetup {
+        role: MENU_ITEM,
+        checked: None,
+        close_on_click,
+        on_click: None,
+        action: None,
+        link: true,
+        href,
     };
     draw_item(context, parts, setup, class, attributes, children)
 }
@@ -403,6 +486,8 @@ pub fn MenuCheckboxItem(
         close_on_click,
         on_click: onclick,
         action: Some(flip),
+        link: false,
+        href: None,
     };
     use_context_provider(|| CheckState {
         checked: is_checked,
@@ -527,6 +612,8 @@ pub fn MenuRadioItem(
         close_on_click,
         on_click: onclick,
         action: Some(choose),
+        link: false,
+        href: None,
     };
     use_context_provider(|| CheckState {
         checked: is_checked,
