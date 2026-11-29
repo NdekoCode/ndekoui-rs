@@ -1,6 +1,14 @@
 {
   "name": "use_character_limit",
   "description": "The use-character-limit hook used by ndekoui components.",
+  "cargoDependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "default_features": true,
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
   "exclude": [
     "component.json"
   ]

@@ -3278,14 +3278,20 @@
       "type": "registry:hook",
       "title": "Use character limit",
       "description": "The use-character-limit hook used by ndekoui components.",
-      "dependencies": [],
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
       "registryDependencies": [],
       "files": [
         {
           "path": "registry/leptos/hooks/use_character_limit.rs",
           "type": "registry:hook",
           "target": "src/components/hooks/use_character_limit.rs",
-          "sha256": "ffb9e9bcbcdeda230d1570d85f0944beb0452698442e51da38a0eb9c91c9159c"
+          "sha256": "db8573ffc5b945d2ce6274890b18ae4c75d891fe8729185d7146d17543fa5cf4"
         }
       ],
       "categories": [

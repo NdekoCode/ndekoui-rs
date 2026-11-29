@@ -5,6 +5,7 @@
 #![allow(dead_code, reason = "a project calls it where it draws one")]
 
 use dioxus::prelude::*;
+use ndekoui_dioxus::character_limit::{fits_limit, js_length};
 
 /// The limit and the starting text of a field.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -32,18 +33,12 @@ impl CharacterLimit {
     /// `oninput`.
     pub fn handle_change(&self, event: &FormEvent) {
         let next_value = event.value();
-        let next_length = js_length(&next_value);
-        let fits_limit = next_length <= self.max_length;
-        if fits_limit {
+        let fits = fits_limit(&next_value, self.max_length);
+        if fits {
             let mut value = self.value;
             value.set(next_value);
         }
     }
-}
-
-/// A string's length as JavaScript counts it, in UTF-16 code units.
-fn js_length(text: &str) -> usize {
-    text.encode_utf16().count()
 }
 
 /// A field limited to `options.max_length` characters.

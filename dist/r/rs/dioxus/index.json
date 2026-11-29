@@ -3284,14 +3284,20 @@
       "type": "registry:hook",
       "title": "Use character limit",
       "description": "The use-character-limit hook used by ndekoui components.",
-      "dependencies": [],
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
       "registryDependencies": [],
       "files": [
         {
           "path": "registry/dioxus/hooks/use_character_limit.rs",
           "type": "registry:hook",
           "target": "src/components/hooks/use_character_limit.rs",
-          "sha256": "1c85c1087c6604685773518860879c98e43e475cfe4febeb8b72381cce38231c"
+          "sha256": "9a4cb7fb7acdc6a56f5beeeca40eefb976f45b0e63fe368818c8b8a8843bc99b"
         }
       ],
       "categories": [
