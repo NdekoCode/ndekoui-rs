@@ -28,6 +28,7 @@ mod chat_reasoning_demo;
 mod chat_response_stream_demo;
 mod chat_scroll_button_demo;
 mod chat_source_demo;
+mod chat_steps_demo;
 mod chat_system_message_demo;
 mod chat_thinking_bar_demo;
 mod chat_tool_demo;
@@ -532,7 +533,7 @@ const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "chat-steps",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: chat_steps_demo::render,
             },
             KitUnit {
                 name: "chat-source",

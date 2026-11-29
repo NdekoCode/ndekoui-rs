@@ -57,6 +57,8 @@ pub mod chat_response_stream;
 pub mod chat_scroll_button;
 #[path = "../../../../../registry/dioxus/ui/chat_source.rs"]
 pub mod chat_source;
+#[path = "../../../../../registry/dioxus/ui/chat_steps.rs"]
+pub mod chat_steps;
 #[path = "../../../../../registry/dioxus/ui/chat_system_message.rs"]
 pub mod chat_system_message;
 #[path = "../../../../../registry/dioxus/ui/chat_thinking_bar.rs"]
