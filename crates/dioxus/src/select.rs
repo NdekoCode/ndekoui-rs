@@ -236,6 +236,12 @@ struct Select {
     values: Signal<Vec<ItemValue>>,
     item_changes: Signal<u64>,
     active: Signal<Option<usize>>,
+    /// The item that keeps its tab stop after Tab or Shift+Tab took the
+    /// focus out of the open list. Base UI's portal parks the tab stops
+    /// as the focus leaves and gives them back on the next open, so the
+    /// focus manager's first tab stop, and with it the highlight, can be
+    /// this item. The first item focus of that open spends it.
+    kept_tab_stop: Signal<Option<usize>>,
     typing: CopyValue<bool>,
     release: CopyValue<ReleaseGate>,
     /// When the list last opened, in milliseconds on the page's clock: a
@@ -311,6 +317,9 @@ impl Select {
             let mut closed_with = self.closed_with;
             closed_with.set(recorded);
         }
+        if !open {
+            self.keep_tab_stop(reason);
+        }
         let leaves =
             reason == OpenChangeReason::FocusOut || reason == OpenChangeReason::OutsidePress;
         let leaves_field = !open && leaves;
@@ -323,6 +332,82 @@ impl Select {
         }
         let mut held = self.open;
         held.set(open);
+    }
+
+    /// Parks the highlighted item's tab stop as the focus leaves an
+    /// element of the open popup, as Base UI's portal does on `focusout`.
+    /// A `focusin` inside the popup right after drops it again: the focus
+    /// only moved within.
+    fn note_focus_leaving(self) {
+        let is_open = self.is_open_now();
+        if !is_open {
+            return;
+        }
+        let active = *self.active.peek();
+        let mut held = self.kept_tab_stop;
+        held.set(active);
+    }
+
+    /// Keeps the highlighted item's tab stop when the focus leaves the
+    /// open list, and drops it on any other close.
+    fn keep_tab_stop(self, reason: OpenChangeReason) {
+        let leaves_by_focus = reason == OpenChangeReason::FocusOut;
+        let mut kept = None;
+        if leaves_by_focus {
+            let active = *self.active.peek();
+            let parked = *self.kept_tab_stop.peek();
+            kept = active.or(parked);
+        }
+        let mut held = self.kept_tab_stop;
+        held.set(kept);
+    }
+
+    /// The item a new highlight lands on while the kept tab stop waits:
+    /// the focus manager focuses the first tab stop in page order as the
+    /// list opens, so the kept item wins over a later highlighted one and
+    /// gives way to an earlier one, which it then stops competing with.
+    fn first_tab_stop(self, index: Option<usize>) -> Option<usize> {
+        let index = index?;
+        let is_open = self.is_open_now();
+        let kept = *self.kept_tab_stop.peek();
+        let Some(kept) = kept.filter(|_| is_open) else {
+            return Some(index);
+        };
+        let kept_comes_first = kept < index;
+        if kept_comes_first {
+            return Some(kept);
+        }
+        self.drop_tab_stop();
+        Some(index)
+    }
+
+    /// Spends the kept tab stop once the focus comes into the open list.
+    /// A focus that comes in while the list is closed, as the focus
+    /// goes back after a close, leaves it for the next open.
+    fn spend_tab_stop(self) {
+        let is_open = self.is_open_now();
+        if !is_open {
+            return;
+        }
+        self.drop_tab_stop();
+    }
+
+    /// Whether a pointer opened the list, so the kept tab stop is one: a
+    /// key open highlights its own item first, which then competes with
+    /// the kept one in page order (see `first_tab_stop`).
+    fn opened_by_pointer(self) -> bool {
+        let method = (self.open_method)();
+        let is_keyboard = method == Some(InteractionType::Keyboard);
+        method.is_some() && !is_keyboard
+    }
+
+    /// Drops the kept tab stop.
+    fn drop_tab_stop(self) {
+        let has_kept = self.kept_tab_stop.peek().is_some();
+        if has_kept {
+            let mut held = self.kept_tab_stop;
+            held.set(None);
+        }
     }
 
     /// Picks `value`, as Base UI's `SelectRoot` sets its value.
@@ -622,6 +707,7 @@ pub fn SelectRoot(
         values: Signal::new(Vec::new()),
         item_changes: Signal::new(0),
         active: Signal::new(None),
+        kept_tab_stop: Signal::new(None),
         typing: CopyValue::new(false),
         release: CopyValue::new(ReleaseGate::default()),
         opened_at: CopyValue::new(None),
@@ -715,6 +801,7 @@ fn navigation_options(select: Select, highlights_on_hover: bool) -> ListNavigati
         if clears_closed {
             return;
         }
+        let index = select.first_tab_stop(index);
         select.highlight(index);
     });
     let on_open = use_callback(move |()| {

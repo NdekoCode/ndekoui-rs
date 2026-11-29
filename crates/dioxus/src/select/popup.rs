@@ -248,8 +248,14 @@ pub fn SelectPopup(
         in_page.set(true);
     };
     let key_down = move |event: KeyboardEvent| popup_key_down(context, &event);
-    let focus_in = move |_event: FocusEvent| context.typeahead.focus_in();
-    let focus_out = move |_event: FocusEvent| context.typeahead.focus_out();
+    let focus_in = move |_event: FocusEvent| {
+        select.spend_tab_stop();
+        context.typeahead.focus_in();
+    };
+    let focus_out = move |_event: FocusEvent| {
+        select.note_focus_leaving();
+        context.typeahead.focus_out();
+    };
     let pointer_move = move |_event: PointerEvent| context.navigation.popup_pointer_move();
     let scroll = move |event: ScrollEvent| {
         let has_list = *select.has_list.peek();
