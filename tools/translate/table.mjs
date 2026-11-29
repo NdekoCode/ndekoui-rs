@@ -2042,6 +2042,42 @@ export const MODULES = {
       },
     },
   },
+  // A timeline of numbered steps, each done once the timeline reaches it.
+  // `value`, `onValueChange` and `orientation` have no row yet.
+  '@/registry/ndeko/ui/timeline': {
+    item: 'timeline',
+    path: 'ui::timeline',
+    exports: {
+      Timeline: {
+        kind: 'component',
+        rust: 'Timeline',
+        context: true,
+        props: {
+          defaultValue: { kind: 'number', rust: 'default_value', number: 'u32' },
+          className: CLASS,
+        },
+        attributes: GLOBAL_ATTRIBUTES,
+        children: true,
+      },
+      TimelineItem: {
+        kind: 'component',
+        rust: 'TimelineItem',
+        context: true,
+        props: {
+          step: { kind: 'number', rust: 'step', number: 'u32', required: true },
+          className: CLASS,
+        },
+        attributes: GLOBAL_ATTRIBUTES,
+        children: true,
+      },
+      TimelineHeader: plainPart('TimelineHeader'),
+      TimelineContent: plainPart('TimelineContent'),
+      TimelineDate: plainPart('TimelineDate'),
+      TimelineTitle: plainPart('TimelineTitle'),
+      TimelineIndicator: plainPart('TimelineIndicator'),
+      TimelineSeparator: { ...plainPart('TimelineSeparator'), children: false },
+    },
+  },
   '@/registry/ndeko/ui/live-region': {
     item: 'live-region',
     path: 'ui::live_region',
