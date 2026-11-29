@@ -1389,3 +1389,6 @@ crates = ["ndekoui-leptos"]
 
 [ctas-01]
 crates = ["ndekoui-leptos"]
+
+[footers-04]
+crates = ["ndekoui-leptos"]

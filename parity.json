@@ -7853,6 +7853,23 @@
         "at rest": { "result": "not run", "date": "2026-11-24" },
         "worst case": { "result": "not run", "date": "2026-11-24" }
       }
+    },
+    "footers-04": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "passed", "date": "2026-11-24" },
+        "same as ndekoui": { "result": "passed", "date": "2026-11-24" },
+        "unit tests": { "result": "n/a", "date": "2026-11-24" },
+        "builds": { "result": "not run", "date": "2026-11-24" },
+        "side by side": { "result": "not run", "date": "2026-11-24" },
+        "motion": { "result": "not run", "date": "2026-11-24" },
+        "engines": { "result": "not run", "date": "2026-11-24" },
+        "keyboard": { "result": "not run", "date": "2026-11-24" },
+        "at rest": { "result": "not run", "date": "2026-11-24" },
+        "worst case": { "result": "not run", "date": "2026-11-24" }
+      }
     }
   }
 }

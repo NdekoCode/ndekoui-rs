@@ -10,6 +10,8 @@ pub mod features_01;
 pub mod features_02;
 #[path = "../../../../../registry/dioxus/blocks/footers/footers_02/mod.rs"]
 pub mod footers_02;
+#[path = "../../../../../registry/dioxus/blocks/footers/footers_04/mod.rs"]
+pub mod footers_04;
 #[path = "../../../../../registry/dioxus/blocks/footers/footers_05/mod.rs"]
 pub mod footers_05;
 #[path = "../../../../../registry/dioxus/blocks/heroes/heroes_01/mod.rs"]

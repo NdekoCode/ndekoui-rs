@@ -10,6 +10,7 @@ use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::features_01::Features01;
 use crate::components::blocks::features_02::Features02;
 use crate::components::blocks::footers_02::Footers02;
+use crate::components::blocks::footers_04::Footers04;
 use crate::components::blocks::footers_05::Footers05;
 use crate::components::blocks::heroes_01::Heroes01;
 use crate::components::blocks::logo_clouds_01::LogoClouds01;
@@ -46,6 +47,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "footers-02",
         title: "Compact footer",
         demo: footers_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "footers",
+        name: "footers-04",
+        title: "Footer with a folding sitemap",
+        demo: footers_04,
     },
     BundlePage {
         kind: "blocks",
@@ -98,6 +106,12 @@ fn features_02() -> Element {
 fn footers_02() -> Element {
     rsx! {
         Footers02 {}
+    }
+}
+
+fn footers_04() -> Element {
+    rsx! {
+        Footers04 {}
     }
 }
 
