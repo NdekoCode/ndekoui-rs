@@ -1428,3 +1428,6 @@ crates = ["ndekoui-leptos"]
 
 [slider-07]
 crates = ["ndekoui-leptos"]
+
+[input-45]
+crates = []

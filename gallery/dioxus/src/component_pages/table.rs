@@ -200,6 +200,7 @@ use crate::components::input::input_30::Input30;
 use crate::components::input::input_31::Input31;
 use crate::components::input::input_32::Input32;
 use crate::components::input::input_44::Input44;
+use crate::components::input::input_45::Input45;
 use crate::components::input::input_46::Input46;
 use crate::components::input::input_53::Input53;
 use crate::components::input::input_54::Input54;
@@ -1895,6 +1896,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Joined code input",
         width: PreviewWidth::Compact,
         demo: input_44,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-45",
+        title: "Split code input",
+        width: PreviewWidth::Wide,
+        demo: input_45,
     },
     ComponentPage {
         category: "input",
@@ -4221,6 +4230,12 @@ fn input_32() -> Element {
 fn input_44() -> Element {
     rsx! {
         Input44 {}
+    }
+}
+
+fn input_45() -> Element {
+    rsx! {
+        Input45 {}
     }
 }
 
