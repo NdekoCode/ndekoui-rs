@@ -674,10 +674,10 @@ function outsideGuardFocused(event) {
   }
   const trigger = connectedTrigger();
   if (isBefore) {
-    tabbableBesideFocus(false, trigger, focusElement);
+    tabbableBesideFocus(false, trigger, focusElement, node);
     return;
   }
-  tabbableBesideFocus(true, trigger, focusElement);
+  tabbableBesideFocus(true, trigger, focusElement, node);
   if (options.closeOnFocusOut) {
     dioxus.send({ m: "focusOut" });
   }
@@ -751,8 +751,12 @@ function focusElement(element) {
 // The element the Tab key reaches from the focused one in the whole page,
 // or `reference` at either end, as Base UI's getNextTabbable and
 // getPreviousTabbable find it.
-function tabbableBesideFocus(forward, reference, then) {
-  askTabbable(candidatesOf(document.body), (tabbable) => {
+function tabbableBesideFocus(forward, reference, then, skipped = null) {
+  let candidates = candidatesOf(document.body);
+  if (skipped) {
+    candidates = candidates.filter((element) => !skipped.contains(element));
+  }
+  askTabbable(candidates, (tabbable) => {
     const position = tabbable.indexOf(document.activeElement);
     const isInList = position >= 0;
     let next = tabbable.length - 1;
