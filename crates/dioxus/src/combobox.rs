@@ -47,6 +47,7 @@ pub use ndekoui_core::select::ItemLabel;
 
 use crate::dismiss::{DismissOptions, Dismissal, use_dismiss};
 use crate::field::FieldContext;
+use crate::focus_trap::use_focus_trap;
 use crate::id::use_id;
 use crate::labelable::use_labelable_id;
 use crate::list_navigation::{
@@ -1034,6 +1035,10 @@ fn follow_combobox(combobox: Combobox) {
         on_dismiss: Some(on_dismiss),
         ..DismissOptions::new()
     });
+    // The trap lives with the root, so it still reads how the list closed
+    // once the popup has left the page and gives the focus back.
+    let inside_popup = (combobox.input_inside_popup)();
+    use_focus_trap(popup::trap_options(combobox, inside_popup));
     follow_field(combobox);
     // A closed list forgets what opened it. Effects run once the page has
     // the render, and never on the server.
