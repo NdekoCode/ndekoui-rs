@@ -401,7 +401,32 @@ pub fn SelectItemIndicator(
     let state = try_use_context::<ItemState>();
     let state = state.expect("SelectItemIndicator is drawn inside SelectItem");
     let is_selected = (state.selected)();
-    let transition = use_transition_status(is_selected);
+    rsx! {
+        SelectedIndicator {
+            selected: is_selected,
+            class,
+            keep_mounted,
+            attributes,
+            {children}
+        }
+    }
+}
+
+/// The indicator of an item that holds a value, as Base UI's shared
+/// `ItemIndicator`, which the select and the combobox draw: in the page
+/// while `selected` and while it leaves.
+#[component]
+pub(crate) fn SelectedIndicator(
+    /// Whether the item holds a value.
+    selected: bool,
+    /// The indicator's classes.
+    class: Option<String>,
+    /// Whether the indicator stays in the page while unselected.
+    keep_mounted: bool,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+    children: Element,
+) -> Element {
+    let transition = use_transition_status(selected);
     let is_mounted = transition.is_mounted();
     let shows = keep_mounted || is_mounted;
     if !shows {
@@ -411,7 +436,7 @@ pub fn SelectItemIndicator(
         span {
             "aria-hidden": TRUE,
             class,
-            "data-selected": presence(is_selected),
+            "data-selected": presence(selected),
             "data-starting-style": transition.starting_style(),
             "data-ending-style": transition.ending_style(),
             "data-ndekoui-transition": transition.mark(),
