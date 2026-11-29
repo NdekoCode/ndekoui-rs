@@ -47,21 +47,20 @@ const MARK_SLOT: &str = "__MARK__";
 /// Where the script takes whether the change shows the element.
 const OPEN_SLOT: &str = "__OPEN__";
 
-/// Answers once the frame callback has run, as React renders the state Base
-/// UI sets in `requestAnimationFrame`. Hidden (`__OPEN__` is `false`), it
-/// answers inside the callback. Shown, the element marked `__MARK__` drops
-/// its starting look in a task posted after that frame, or earlier when
-/// `RENDER_DEFERRED_STEPS` runs, then the script answers: the answer reaches
-/// the state only after the page has drawn, and the state catches up.
+/// Answers in a task posted after the frame callback has run, or earlier
+/// when `RENDER_DEFERRED_STEPS` runs, as React renders the state Base UI sets
+/// in `requestAnimationFrame`. Shown (`__OPEN__` is `true`), the element
+/// marked `__MARK__` drops its starting look in that task before the script
+/// answers: the answer reaches the state only after the page has drawn, and
+/// the state catches up. Hidden, the state takes its ending look from the
+/// answer.
 const WAIT_FOR_FRAME: &str = r#"
 await new Promise((resolve) => requestAnimationFrame(() => {
-  if (!__OPEN__) {
-    resolve();
-    return;
-  }
   const step = () => {
     const element = document.querySelector(`[data-ndekoui-transition="__MARK__"]`);
-    if (element) {
+    const isEntry = __OPEN__;
+    const drops = isEntry && element;
+    if (drops) {
       element.removeAttribute("data-starting-style");
     }
     resolve();
@@ -85,7 +84,7 @@ await new Promise((resolve) => requestAnimationFrame(() => {
 return true;
 "#;
 
-/// Runs at once every entry step `WAIT_FOR_FRAME` keeps for its task.
+/// Runs at once every step `WAIT_FOR_FRAME` keeps for its task.
 const RENDER_DEFERRED_STEPS: &str = r#"
 globalThis.__ndekouiRenderDeferredSteps?.();
 return true;
@@ -269,7 +268,7 @@ impl TransitionPresence {
     }
 }
 
-/// Moves on at once every entry step waiting for its task, as React renders
+/// Moves on at once every step waiting for its task, as React renders
 /// the pending state together with a discrete update: call it when a focus
 /// or another discrete event changes a part's state, as Base UI's field
 /// `setFocused` does.
