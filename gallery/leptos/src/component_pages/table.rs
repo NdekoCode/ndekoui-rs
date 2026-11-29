@@ -199,6 +199,7 @@ use crate::components::input::input_30::Input30;
 use crate::components::input::input_31::Input31;
 use crate::components::input::input_32::Input32;
 use crate::components::input::input_44::Input44;
+use crate::components::input::input_46::Input46;
 use crate::components::input::input_53::Input53;
 use crate::components::input::input_54::Input54;
 use crate::components::navbar::navbar_19::Navbar19;
@@ -1882,6 +1883,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Joined code input",
         width: PreviewWidth::Compact,
         demo: input_44,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-46",
+        title: "Spaced code input",
+        width: PreviewWidth::Compact,
+        demo: input_46,
     },
     ComponentPage {
         category: "input",
@@ -3787,6 +3796,10 @@ fn input_32() -> AnyView {
 
 fn input_44() -> AnyView {
     view! { <Input44 /> }.into_any()
+}
+
+fn input_46() -> AnyView {
+    view! { <Input46 /> }.into_any()
 }
 
 fn input_53() -> AnyView {
