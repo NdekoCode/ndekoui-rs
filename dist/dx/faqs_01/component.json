@@ -1,0 +1,24 @@
+{
+  "name": "faqs_01",
+  "description": "The title, topic links and a support action on the left, questions grouped by topic on the right, each answer opening with the panel height transition.",
+  "componentDependencies": [
+    {
+      "name": "accordion",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "button",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

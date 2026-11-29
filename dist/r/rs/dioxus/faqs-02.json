@@ -1,0 +1,33 @@
+{
+  "name": "faqs-02",
+  "type": "registry:block",
+  "title": "Centered questions with a contact line",
+  "description": "A centred heading, the questions on one card and a line that names who answers the rest.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/blocks/faqs/faqs_02/mod.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/faqs_02/mod.rs",
+      "sha256": "a92a1db27e8d58b25bb3e7a7c78e2b4f651c2abbb8f26a215a650c16488f78e1",
+      "content": "pub mod data;\n\nuse dioxus::prelude::*;\n\nuse crate::components::ui::accordion::{\n    Accordion, AccordionContent, AccordionItem, AccordionTrigger,\n};\nuse crate::components::ui::avatar::Avatar;\n\nuse self::data::{CONTACT, QUESTIONS, SECTION};\n\nconst FIRST_QUESTION_ID: &str = QUESTIONS[0].id;\n\n/// A centred heading, the questions on one card and a line that names who\n/// answers the rest.\n#[component]\npub fn Faqs02() -> Element {\n    let default_value = vec![FIRST_QUESTION_ID.to_string()];\n    rsx! {\n        section { class: \"px-4 py-16 sm:px-6 sm:py-24 lg:px-8\",\n            div { class: \"mx-auto flex max-w-2xl flex-col items-center gap-10\",\n                div { class: \"flex flex-col items-center gap-3 text-center\",\n                    h2 { class: \"text-2xl font-semibold text-balance sm:text-3xl\",\n                        \"{SECTION.title}\"\n                    }\n                    p { class: \"text-muted-foreground text-base text-pretty\", \"{SECTION.description}\" }\n                }\n                div { class: \"bg-card hairline-ring ring-border dark:bg-foreground/[0.03] w-full rounded-xl px-5 py-1 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\",\n                    Accordion { default_value,\n                        for item in QUESTIONS.iter() {\n                            AccordionItem { key: \"{item.id}\", value: \"{item.id}\",\n                                AccordionTrigger { class: \"py-4 text-sm\", \"{item.question}\" }\n                                AccordionContent { class: \"pb-4 text-sm leading-relaxed text-pretty\",\n                                    \"{item.answer}\"\n                                }\n                            }\n                        }\n                    }\n                }\n                div { class: \"flex flex-col items-center gap-3 text-center sm:flex-row sm:text-left\",\n                    Avatar {\n                        class: \"size-8\",\n                        seed: CONTACT.person.name,\n                        role: \"img\",\n                        aria_label: CONTACT.person.name,\n                    }\n                    p { class: \"text-muted-foreground text-[13px] text-pretty\",\n                        \"{CONTACT.lead}\"\n                        {\" \"}\n                        a {\n                            href: CONTACT.href,\n                            class: \"text-primary-ink focus-visible:ring-ring/25 rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-[3px]\",\n                            \"{CONTACT.link_label}\"\n                        }\n                        {\" \"}\n                        \"{CONTACT.tail}\"\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/blocks/faqs/faqs_02/data.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/faqs_02/data.rs",
+      "sha256": "8afd1d7be9502f01541faecebcb5787506470310a06ba7cd812bb681c4eb8bef",
+      "content": "pub struct Question {\n    pub id: &'static str,\n    pub question: &'static str,\n    pub answer: &'static str,\n}\n\npub struct Section {\n    pub title: &'static str,\n    pub description: &'static str,\n}\n\npub const SECTION: Section = Section {\n    title: \"Questions about Fernpost\",\n    description: \"What writers ask most before sending their first issue\",\n};\n\npub const QUESTIONS: &[Question] = &[\n    Question {\n        id: \"import\",\n        question: \"Can I bring my subscribers from another service?\",\n        answer: \"Yes. Upload a CSV or connect your old account. Subscribers keep their sign-up date, and anyone who unsubscribed before stays unsubscribed.\",\n    },\n    Question {\n        id: \"domain\",\n        question: \"Do issues go out from my own domain?\",\n        answer: \"On both plans. Add two DNS records and Fernpost checks them for you. Until then, issues are sent from a shared Fernpost address.\",\n    },\n    Question {\n        id: \"paid\",\n        question: \"Can readers pay for some issues?\",\n        answer: \"On Studio. Mark an issue as paid and free subscribers receive a preview with a link to subscribe.\",\n    },\n    Question {\n        id: \"archive\",\n        question: \"Is there a public archive?\",\n        answer: \"Every newsletter gets a web archive you can turn off. Paid issues stay behind the subscription there too.\",\n    },\n    Question {\n        id: \"leave\",\n        question: \"What happens if I leave?\",\n        answer: \"Export your subscribers and every issue as HTML at any time. Nothing is deleted until you close the account yourself.\",\n    },\n];\n\npub struct ContactPerson {\n    pub name: &'static str,\n}\n\npub struct Contact {\n    pub person: ContactPerson,\n    pub lead: &'static str,\n    pub link_label: &'static str,\n    pub href: &'static str,\n    pub tail: &'static str,\n}\n\npub const CONTACT: Contact = Contact {\n    person: ContactPerson {\n        name: \"Lucia Ferro\",\n    },\n    lead: \"Still wondering about something?\",\n    link_label: \"Write to hello@fernpost.example\",\n    href: \"mailto:hello@fernpost.example\",\n    tail: \"and a person from the team answers.\",\n};\n"
+    }
+  ],
+  "categories": [
+    "blocks",
+    "faqs"
+  ]
+}

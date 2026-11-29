@@ -1,0 +1,24 @@
+{
+  "name": "faqs_02",
+  "description": "A centred heading, the questions on one card and a line that names who answers the rest.",
+  "componentDependencies": [
+    {
+      "name": "accordion",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "avatar",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

@@ -12905,6 +12905,103 @@
       ]
     },
     {
+      "name": "ctas-01",
+      "type": "registry:block",
+      "title": "Call to action band",
+      "description": "One lifted band with a title, a short line and a single primary action, stacked on phones.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/wash.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/blocks/ctas/ctas_01/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/ctas_01/mod.rs",
+          "sha256": "4699962ea168468e355030f8cf1d430717d2d23e7eab986555a91fe8e6d3e28b"
+        },
+        {
+          "path": "registry/leptos/blocks/ctas/ctas_01/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/ctas_01/data.rs",
+          "sha256": "18680381640f2787f83b4a868d6b8513b5c49abd5d02bfad62d866806979a04b"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "ctas"
+      ]
+    },
+    {
+      "name": "faqs-01",
+      "type": "registry:block",
+      "title": "Grouped questions beside the title",
+      "description": "The title, topic links and a support action on the left, questions grouped by topic on the right, each answer opening with the panel height transition.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/blocks/faqs/faqs_01/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/faqs_01/mod.rs",
+          "sha256": "db9f11766eeed6e799483aba1c59809fe4e792c4cad32f982f48494dd934a5b1"
+        },
+        {
+          "path": "registry/leptos/blocks/faqs/faqs_01/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/faqs_01/data.rs",
+          "sha256": "61be9dc824f3efaaca9d3b370fe651320e423f3a8ec8ac17348199efceedfe83"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "faqs"
+      ]
+    },
+    {
+      "name": "faqs-02",
+      "type": "registry:block",
+      "title": "Centered questions with a contact line",
+      "description": "A centred heading, the questions on one card and a line that names who answers the rest.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/blocks/faqs/faqs_02/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/faqs_02/mod.rs",
+          "sha256": "2b372078590195c7e4fd23e04fa6955aa1736e052cba96611c9228e90a1df69e"
+        },
+        {
+          "path": "registry/leptos/blocks/faqs/faqs_02/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/faqs_02/data.rs",
+          "sha256": "8afd1d7be9502f01541faecebcb5787506470310a06ba7cd812bb681c4eb8bef"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "faqs"
+      ]
+    },
+    {
       "name": "features-01",
       "type": "registry:block",
       "title": "Alternating feature rows",
@@ -13022,6 +13119,71 @@
           "type": "registry:component",
           "target": "src/components/blocks/footers_02/data.rs",
           "sha256": "d12fba90e1d73b84a40196be2434ac516f506d6bef47a4fd2c0ed06c6e201424"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "footers"
+      ]
+    },
+    {
+      "name": "footers-04",
+      "type": "registry:block",
+      "title": "Footer with a folding sitemap",
+      "description": "Five link columns that fold into an accordion on phones, a support address with a copy button that confirms with a check, and a language select.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tooltip.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/blocks/footers/footers_04/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_04/mod.rs",
+          "sha256": "1f98eec52f7f843f196e894837787ad4ebef16ab27dff62f22a50230cd55d1f3"
+        },
+        {
+          "path": "registry/leptos/blocks/footers/footers_04/sitemap.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_04/sitemap.rs",
+          "sha256": "3341f25ebe2099d4a193366ecf2b4dc8018558c0a441f64c5a645493821fee91"
+        },
+        {
+          "path": "registry/leptos/blocks/footers/footers_04/copy_email.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_04/copy_email.rs",
+          "sha256": "05e8582d4d7690de7ea7c1ca497b3eea5a5436cf14708eda5b048620b0b4b495"
+        },
+        {
+          "path": "registry/leptos/blocks/footers/footers_04/language_select.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_04/language_select.rs",
+          "sha256": "8dc3fd63eb6cf4457d06cf122e002ca0a09a3010fbca946c990b5c5b09b896e4"
+        },
+        {
+          "path": "registry/leptos/blocks/footers/footers_04/brand_mark.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_04/brand_mark.rs",
+          "sha256": "983d7394a458c7306bd4d98d8997aa03048b3393a2fdff660fe5b6b177e167a7"
+        },
+        {
+          "path": "registry/leptos/blocks/footers/footers_04/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_04/data.rs",
+          "sha256": "3f20c040611c23d5f053780f03817808047298273c36f436727fc65bd8a8dae0"
         }
       ],
       "categories": [

@@ -1,0 +1,40 @@
+{
+  "name": "ctas-01",
+  "type": "registry:block",
+  "title": "Call to action band",
+  "description": "One lifted band with a title, a short line and a single primary action, stacked on phones.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/wash.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/blocks/ctas/ctas_01/mod.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/ctas_01/mod.rs",
+      "sha256": "7e4b3cf754c4dbbc4d49a2b3d785877354cb824debb4646b3e85d2c0c4ef9e1d",
+      "content": "pub mod data;\n\nuse dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ArrowRightIcon;\n\nuse crate::components::ui::button::{Button, ButtonSize};\nuse crate::components::ui::wash::Wash;\n\nuse self::data::BAND;\n\n/// One lifted band with a title, a short line and a single primary action,\n/// stacked on phones.\n#[component]\npub fn Ctas01() -> Element {\n    rsx! {\n        section { class: \"px-4 py-12 sm:px-6 sm:py-16 lg:px-8\",\n            div { class: \"surface-brand relative isolate mx-auto flex max-w-6xl flex-col items-start gap-6 rounded-2xl p-6 sm:p-10 md:flex-row md:items-center md:justify-between md:gap-10\",\n                Wash {\n                }\n                div { class: \"flex max-w-xl flex-col gap-2\",\n                    h2 { class: \"text-2xl font-semibold text-balance sm:text-3xl\",\n                        \"{BAND.title}\"\n                    }\n                    p { class: \"text-muted-foreground text-base text-pretty\", \"{BAND.description}\" }\n                }\n                Button { size: ButtonSize::Lg, class: \"shrink-0\", href: \"#\",\n                    \"{BAND.action}\"\n                    ArrowRightIcon {\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/blocks/ctas/ctas_01/data.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/ctas_01/data.rs",
+      "sha256": "18680381640f2787f83b4a868d6b8513b5c49abd5d02bfad62d866806979a04b",
+      "content": "pub struct Band {\n    pub title: &'static str,\n    pub description: &'static str,\n    pub action: &'static str,\n}\n\npub const BAND: Band = Band {\n    title: \"Bring Monday’s plan onto one board\",\n    description: \"Import cards from a spreadsheet or start from a template. Your first board stays free for as long as you use it.\",\n    action: \"Create your first board\",\n};\n"
+    }
+  ],
+  "categories": [
+    "blocks",
+    "ctas"
+  ]
+}

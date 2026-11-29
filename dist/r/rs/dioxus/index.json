@@ -12917,6 +12917,103 @@
       ]
     },
     {
+      "name": "ctas-01",
+      "type": "registry:block",
+      "title": "Call to action band",
+      "description": "One lifted band with a title, a short line and a single primary action, stacked on phones.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/wash.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/blocks/ctas/ctas_01/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/ctas_01/mod.rs",
+          "sha256": "7e4b3cf754c4dbbc4d49a2b3d785877354cb824debb4646b3e85d2c0c4ef9e1d"
+        },
+        {
+          "path": "registry/dioxus/blocks/ctas/ctas_01/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/ctas_01/data.rs",
+          "sha256": "18680381640f2787f83b4a868d6b8513b5c49abd5d02bfad62d866806979a04b"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "ctas"
+      ]
+    },
+    {
+      "name": "faqs-01",
+      "type": "registry:block",
+      "title": "Grouped questions beside the title",
+      "description": "The title, topic links and a support action on the left, questions grouped by topic on the right, each answer opening with the panel height transition.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/blocks/faqs/faqs_01/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/faqs_01/mod.rs",
+          "sha256": "7f7455826d51f8f0effcbfdcb6f642fdc7414477c711a049b354ccdbc10364b6"
+        },
+        {
+          "path": "registry/dioxus/blocks/faqs/faqs_01/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/faqs_01/data.rs",
+          "sha256": "61be9dc824f3efaaca9d3b370fe651320e423f3a8ec8ac17348199efceedfe83"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "faqs"
+      ]
+    },
+    {
+      "name": "faqs-02",
+      "type": "registry:block",
+      "title": "Centered questions with a contact line",
+      "description": "A centred heading, the questions on one card and a line that names who answers the rest.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/blocks/faqs/faqs_02/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/faqs_02/mod.rs",
+          "sha256": "a92a1db27e8d58b25bb3e7a7c78e2b4f651c2abbb8f26a215a650c16488f78e1"
+        },
+        {
+          "path": "registry/dioxus/blocks/faqs/faqs_02/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/faqs_02/data.rs",
+          "sha256": "8afd1d7be9502f01541faecebcb5787506470310a06ba7cd812bb681c4eb8bef"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "faqs"
+      ]
+    },
+    {
       "name": "features-01",
       "type": "registry:block",
       "title": "Alternating feature rows",
@@ -13034,6 +13131,71 @@
           "type": "registry:component",
           "target": "src/components/blocks/footers_02/data.rs",
           "sha256": "9b92b95f56cfc3dcde174d85c2c1241185824e2b727bce14188a1bf2cfef5310"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "footers"
+      ]
+    },
+    {
+      "name": "footers-04",
+      "type": "registry:block",
+      "title": "Footer with a folding sitemap",
+      "description": "Five link columns that fold into an accordion on phones, a support address with a copy button that confirms with a check, and a language select.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tooltip.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/blocks/footers/footers_04/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_04/mod.rs",
+          "sha256": "a8ac5392e4555f771ff2c83458a8cd8cc361fdb4f6c63277b3786e4f2d4c2afd"
+        },
+        {
+          "path": "registry/dioxus/blocks/footers/footers_04/sitemap.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_04/sitemap.rs",
+          "sha256": "0ed987ef14a2ea591bc89fac557ca26ca53b88db4aecad26298295a4706c77c0"
+        },
+        {
+          "path": "registry/dioxus/blocks/footers/footers_04/copy_email.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_04/copy_email.rs",
+          "sha256": "ea4020319e93f7e916a0a71a7e6c9ced251c1449902d4e22b9be88ba81ea1a96"
+        },
+        {
+          "path": "registry/dioxus/blocks/footers/footers_04/language_select.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_04/language_select.rs",
+          "sha256": "1cf145c12562c0db58e53d8bc048704439778104314f71176ba2f6e2239fe614"
+        },
+        {
+          "path": "registry/dioxus/blocks/footers/footers_04/brand_mark.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_04/brand_mark.rs",
+          "sha256": "0b035af96ae58eb7cb5ac3dfa9cc1d73db9e4a3d46134f57a668ef325854abd2"
+        },
+        {
+          "path": "registry/dioxus/blocks/footers/footers_04/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/footers_04/data.rs",
+          "sha256": "3f20c040611c23d5f053780f03817808047298273c36f436727fc65bd8a8dae0"
         }
       ],
       "categories": [
