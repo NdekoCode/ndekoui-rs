@@ -73,6 +73,8 @@ pub mod checkbox_tree;
 pub mod chip;
 #[path = "../../../../../registry/dioxus/ui/collapsible.rs"]
 pub mod collapsible;
+#[path = "../../../../../registry/dioxus/ui/combobox.rs"]
+pub mod combobox;
 #[path = "../../../../../registry/dioxus/ui/command.rs"]
 pub mod command;
 #[path = "../../../../../registry/dioxus/ui/company_mark.rs"]

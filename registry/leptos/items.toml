@@ -1398,3 +1398,6 @@ crates = []
 
 [faqs-02]
 crates = []
+
+[combobox]
+crates = ["ndekoui-leptos"]
