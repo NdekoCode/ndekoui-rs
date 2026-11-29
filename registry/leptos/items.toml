@@ -1434,3 +1434,57 @@ crates = ["ndekoui-leptos"]
 
 [input-45]
 crates = []
+
+[switch-06]
+crates = ["ndekoui-leptos"]
+
+[switch-07]
+crates = ["ndekoui-leptos"]
+
+[switch-12]
+crates = ["ndekoui-leptos"]
+
+[switch-13]
+crates = ["ndekoui-leptos"]
+
+[switch-14]
+crates = ["ndekoui-leptos"]
+
+[input-14]
+crates = ["ndekoui-leptos"]
+
+[input-15]
+crates = ["ndekoui-leptos"]
+
+[input-16]
+crates = ["ndekoui-leptos"]
+
+[input-17]
+crates = ["ndekoui-leptos"]
+
+[input-18]
+crates = ["ndekoui-leptos"]
+
+[input-20]
+crates = ["ndekoui-leptos"]
+
+[input-21]
+crates = ["ndekoui-leptos"]
+
+[input-33]
+crates = ["ndekoui-leptos"]
+
+[input-57]
+crates = ["ndekoui-leptos"]
+
+[timeline-01]
+crates = []
+
+[timeline-08]
+crates = []
+
+[button-26]
+crates = ["ndekoui-leptos"]
+
+[select-41]
+crates = ["ndekoui-leptos"]

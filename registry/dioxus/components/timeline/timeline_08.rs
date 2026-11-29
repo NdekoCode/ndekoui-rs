@@ -1,0 +1,80 @@
+use dioxus::prelude::*;
+
+use crate::components::ui::timeline::{
+    Timeline, TimelineDate, TimelineHeader, TimelineIndicator, TimelineItem, TimelineSeparator,
+    TimelineTitle,
+};
+
+struct Item {
+    id: u32,
+    date: &'static str,
+    title: &'static str,
+}
+
+const ITEMS: [Item; 6] = [
+    Item {
+        id: 1,
+        date: "Mar 15, 2024",
+        title: "Project kickoff",
+    },
+    Item {
+        id: 2,
+        date: "Mar 22, 2024",
+        title: "Design phase",
+    },
+    Item {
+        id: 3,
+        date: "Apr 5, 2024",
+        title: "Development sprint",
+    },
+    Item {
+        id: 4,
+        date: "Apr 19, 2024",
+        title: "Testing and deployment",
+    },
+    Item {
+        id: 5,
+        date: "May 3, 2024",
+        title: "User training",
+    },
+    Item {
+        id: 6,
+        date: "May 17, 2024",
+        title: "Project handover",
+    },
+];
+
+const DOT: &str = concat!(
+    "border-foreground/15 scale-75 transition-[background-color,border-color,scale] duration-200 ease-out-strong ",
+    "group-data-completed/timeline-item:border-primary group-data-completed/timeline-item:bg-primary group-data-completed/timeline-item:scale-100 group-data-completed/timeline-item:duration-300",
+);
+
+const ALTERNATING_ITEM: &str = concat!(
+    "w-[calc(50%-1.5rem)] odd:ms-auto even:text-right ",
+    "even:group-data-[orientation=vertical]/timeline:ms-0 even:group-data-[orientation=vertical]/timeline:me-8 ",
+    "even:group-data-[orientation=vertical]/timeline:[&_[data-slot=timeline-indicator]]:-right-6 even:group-data-[orientation=vertical]/timeline:[&_[data-slot=timeline-indicator]]:left-auto even:group-data-[orientation=vertical]/timeline:[&_[data-slot=timeline-indicator]]:translate-x-1/2 ",
+    "even:group-data-[orientation=vertical]/timeline:[&_[data-slot=timeline-separator]]:-right-6 even:group-data-[orientation=vertical]/timeline:[&_[data-slot=timeline-separator]]:left-auto even:group-data-[orientation=vertical]/timeline:[&_[data-slot=timeline-separator]]:translate-x-1/2",
+);
+
+/// Milestones on both sides of a centred line.
+#[component]
+pub fn Timeline08() -> Element {
+    let number_value = 3u32;
+    rsx! {
+        Timeline { default_value: number_value, class: "w-full",
+            for item in ITEMS.iter() {
+                TimelineItem {
+                    key: "{item.id}",
+                    step: item.id,
+                    class: ALTERNATING_ITEM,
+                    TimelineHeader {
+                        TimelineSeparator { class: "bg-foreground/10" }
+                        TimelineDate { "{item.date}" }
+                        TimelineTitle { "{item.title}" }
+                        TimelineIndicator { class: DOT }
+                    }
+                }
+            }
+        }
+    }
+}

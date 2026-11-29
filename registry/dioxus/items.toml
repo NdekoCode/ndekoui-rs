@@ -1433,3 +1433,57 @@ crates = ["ndekoui-dioxus"]
 
 [input-45]
 crates = []
+
+[switch-06]
+crates = ["ndekoui-dioxus"]
+
+[switch-07]
+crates = ["ndekoui-dioxus"]
+
+[switch-12]
+crates = ["ndekoui-dioxus"]
+
+[switch-13]
+crates = ["ndekoui-dioxus"]
+
+[switch-14]
+crates = ["ndekoui-dioxus"]
+
+[input-14]
+crates = ["ndekoui-dioxus"]
+
+[input-15]
+crates = ["ndekoui-dioxus"]
+
+[input-16]
+crates = ["ndekoui-dioxus"]
+
+[input-17]
+crates = ["ndekoui-dioxus"]
+
+[input-18]
+crates = ["ndekoui-dioxus"]
+
+[input-20]
+crates = ["ndekoui-dioxus"]
+
+[input-21]
+crates = ["ndekoui-dioxus"]
+
+[input-33]
+crates = ["ndekoui-dioxus"]
+
+[input-57]
+crates = ["ndekoui-dioxus"]
+
+[timeline-01]
+crates = []
+
+[timeline-08]
+crates = []
+
+[button-26]
+crates = ["ndekoui-dioxus"]
+
+[select-41]
+crates = ["ndekoui-dioxus"]

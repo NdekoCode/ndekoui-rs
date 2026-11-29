@@ -113,6 +113,7 @@ use crate::components::button::button_21::Button21;
 use crate::components::button::button_22::Button22;
 use crate::components::button::button_23::Button23;
 use crate::components::button::button_25::Button25;
+use crate::components::button::button_26::Button26;
 use crate::components::button::button_27::Button27;
 use crate::components::button::button_28::Button28;
 use crate::components::button::button_29::Button29;
@@ -189,7 +190,14 @@ use crate::components::input::input_10::Input10;
 use crate::components::input::input_11::Input11;
 use crate::components::input::input_12::Input12;
 use crate::components::input::input_13::Input13;
+use crate::components::input::input_14::Input14;
+use crate::components::input::input_15::Input15;
+use crate::components::input::input_16::Input16;
+use crate::components::input::input_17::Input17;
+use crate::components::input::input_18::Input18;
 use crate::components::input::input_19::Input19;
+use crate::components::input::input_20::Input20;
+use crate::components::input::input_21::Input21;
 use crate::components::input::input_22::Input22;
 use crate::components::input::input_23::Input23;
 use crate::components::input::input_24::Input24;
@@ -199,11 +207,13 @@ use crate::components::input::input_27::Input27;
 use crate::components::input::input_30::Input30;
 use crate::components::input::input_31::Input31;
 use crate::components::input::input_32::Input32;
+use crate::components::input::input_33::Input33;
 use crate::components::input::input_44::Input44;
 use crate::components::input::input_45::Input45;
 use crate::components::input::input_46::Input46;
 use crate::components::input::input_53::Input53;
 use crate::components::input::input_54::Input54;
+use crate::components::input::input_57::Input57;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::pagination::pagination_01::Pagination01;
 use crate::components::pagination::pagination_02::Pagination02;
@@ -252,6 +262,7 @@ use crate::components::select::select_28::Select28;
 use crate::components::select::select_29::Select29;
 use crate::components::select::select_31::Select31;
 use crate::components::select::select_33::Select33;
+use crate::components::select::select_41::Select41;
 use crate::components::select::select_48::Select48;
 use crate::components::slider::slider_01::Slider01;
 use crate::components::slider::slider_02::Slider02;
@@ -286,10 +297,15 @@ use crate::components::switch::switch_02::Switch02;
 use crate::components::switch::switch_03::Switch03;
 use crate::components::switch::switch_04::Switch04;
 use crate::components::switch::switch_05::Switch05;
+use crate::components::switch::switch_06::Switch06;
+use crate::components::switch::switch_07::Switch07;
 use crate::components::switch::switch_08::Switch08;
 use crate::components::switch::switch_09::Switch09;
 use crate::components::switch::switch_10::Switch10;
 use crate::components::switch::switch_11::Switch11;
+use crate::components::switch::switch_12::Switch12;
+use crate::components::switch::switch_13::Switch13;
+use crate::components::switch::switch_14::Switch14;
 use crate::components::switch::switch_15::Switch15;
 use crate::components::switch::switch_16::Switch16;
 use crate::components::switch::switch_17::Switch17;
@@ -337,6 +353,8 @@ use crate::components::textarea::textarea_15::Textarea15;
 use crate::components::textarea::textarea_17::Textarea17;
 use crate::components::textarea::textarea_18::Textarea18;
 use crate::components::textarea::textarea_19::Textarea19;
+use crate::components::timeline::timeline_01::Timeline01;
+use crate::components::timeline::timeline_08::Timeline08;
 use crate::components::tooltip::tooltip_01::Tooltip01;
 use crate::components::tooltip::tooltip_02::Tooltip02;
 use crate::components::tooltip::tooltip_03::Tooltip03;
@@ -1204,6 +1222,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "button",
         category_name: "Button",
+        name: "button-26",
+        title: "Theme toggle",
+        width: PreviewWidth::Compact,
+        demo: button_26,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
         name: "button-27",
         title: "Vote buttons",
         width: PreviewWidth::Compact,
@@ -1812,10 +1838,66 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "input",
         category_name: "Input",
+        name: "input-14",
+        title: "Input with start add-on",
+        width: PreviewWidth::Compact,
+        demo: input_14,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-15",
+        title: "Input with end add-on",
+        width: PreviewWidth::Compact,
+        demo: input_15,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-16",
+        title: "Input with inline and end add-ons",
+        width: PreviewWidth::Compact,
+        demo: input_16,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-17",
+        title: "Input with start select",
+        width: PreviewWidth::Compact,
+        demo: input_17,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-18",
+        title: "Input with end select",
+        width: PreviewWidth::Compact,
+        demo: input_18,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
         name: "input-19",
         title: "Input with inline button",
         width: PreviewWidth::Compact,
         demo: input_19,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-20",
+        title: "Input with end icon button",
+        width: PreviewWidth::Compact,
+        demo: input_20,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-21",
+        title: "Input with end button",
+        width: PreviewWidth::Compact,
+        demo: input_21,
     },
     ComponentPage {
         category: "input",
@@ -1892,6 +1974,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "input",
         category_name: "Input",
+        name: "input-33",
+        title: "Input with inset label",
+        width: PreviewWidth::Compact,
+        demo: input_33,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
         name: "input-44",
         title: "Joined code input",
         width: PreviewWidth::Compact,
@@ -1928,6 +2018,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Copy to clipboard",
         width: PreviewWidth::Compact,
         demo: input_54,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-57",
+        title: "Range input",
+        width: PreviewWidth::Compact,
+        demo: input_57,
     },
     ComponentPage {
         category: "navbar",
@@ -2316,6 +2414,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "select",
         category_name: "Select",
+        name: "select-41",
+        title: "Searchable select",
+        width: PreviewWidth::Compact,
+        demo: select_41,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
         name: "select-48",
         title: "Native multiple select",
         width: PreviewWidth::Compact,
@@ -2588,6 +2694,22 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "switch",
         category_name: "Switch",
+        name: "switch-06",
+        title: "Thin track switch",
+        width: PreviewWidth::Compact,
+        demo: switch_06,
+    },
+    ComponentPage {
+        category: "switch",
+        category_name: "Switch",
+        name: "switch-07",
+        title: "Outlined track switch",
+        width: PreviewWidth::Compact,
+        demo: switch_07,
+    },
+    ComponentPage {
+        category: "switch",
+        category_name: "Switch",
         name: "switch-08",
         title: "Switch with state label",
         width: PreviewWidth::Compact,
@@ -2616,6 +2738,30 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Switch between icons",
         width: PreviewWidth::Compact,
         demo: switch_11,
+    },
+    ComponentPage {
+        category: "switch",
+        category_name: "Switch",
+        name: "switch-12",
+        title: "Segmented switch",
+        width: PreviewWidth::Compact,
+        demo: switch_12,
+    },
+    ComponentPage {
+        category: "switch",
+        category_name: "Switch",
+        name: "switch-13",
+        title: "Wide icon switch",
+        width: PreviewWidth::Compact,
+        demo: switch_13,
+    },
+    ComponentPage {
+        category: "switch",
+        category_name: "Switch",
+        name: "switch-14",
+        title: "Wide labelled switch",
+        width: PreviewWidth::Compact,
+        demo: switch_14,
     },
     ComponentPage {
         category: "switch",
@@ -2992,6 +3138,22 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Auto-growing textarea",
         width: PreviewWidth::Compact,
         demo: textarea_19,
+    },
+    ComponentPage {
+        category: "timeline",
+        category_name: "Timeline",
+        name: "timeline-01",
+        title: "Milestone timeline",
+        width: PreviewWidth::Wide,
+        demo: timeline_01,
+    },
+    ComponentPage {
+        category: "timeline",
+        category_name: "Timeline",
+        name: "timeline-08",
+        title: "Alternating timeline",
+        width: PreviewWidth::Wide,
+        demo: timeline_08,
     },
     ComponentPage {
         category: "tooltip",
@@ -3499,6 +3661,10 @@ fn button_25() -> AnyView {
     view! { <Button25 /> }.into_any()
 }
 
+fn button_26() -> AnyView {
+    view! { <Button26 /> }.into_any()
+}
+
 fn button_27() -> AnyView {
     view! { <Button27 /> }.into_any()
 }
@@ -3803,8 +3969,36 @@ fn input_13() -> AnyView {
     view! { <Input13 /> }.into_any()
 }
 
+fn input_14() -> AnyView {
+    view! { <Input14 /> }.into_any()
+}
+
+fn input_15() -> AnyView {
+    view! { <Input15 /> }.into_any()
+}
+
+fn input_16() -> AnyView {
+    view! { <Input16 /> }.into_any()
+}
+
+fn input_17() -> AnyView {
+    view! { <Input17 /> }.into_any()
+}
+
+fn input_18() -> AnyView {
+    view! { <Input18 /> }.into_any()
+}
+
 fn input_19() -> AnyView {
     view! { <Input19 /> }.into_any()
+}
+
+fn input_20() -> AnyView {
+    view! { <Input20 /> }.into_any()
+}
+
+fn input_21() -> AnyView {
+    view! { <Input21 /> }.into_any()
 }
 
 fn input_22() -> AnyView {
@@ -3843,6 +4037,10 @@ fn input_32() -> AnyView {
     view! { <Input32 /> }.into_any()
 }
 
+fn input_33() -> AnyView {
+    view! { <Input33 /> }.into_any()
+}
+
 fn input_44() -> AnyView {
     view! { <Input44 /> }.into_any()
 }
@@ -3861,6 +4059,10 @@ fn input_53() -> AnyView {
 
 fn input_54() -> AnyView {
     view! { <Input54 /> }.into_any()
+}
+
+fn input_57() -> AnyView {
+    view! { <Input57 /> }.into_any()
 }
 
 fn navbar_19() -> AnyView {
@@ -4055,6 +4257,10 @@ fn select_33() -> AnyView {
     view! { <Select33 /> }.into_any()
 }
 
+fn select_41() -> AnyView {
+    view! { <Select41 /> }.into_any()
+}
+
 fn select_48() -> AnyView {
     view! { <Select48 /> }.into_any()
 }
@@ -4191,6 +4397,14 @@ fn switch_05() -> AnyView {
     view! { <Switch05 /> }.into_any()
 }
 
+fn switch_06() -> AnyView {
+    view! { <Switch06 /> }.into_any()
+}
+
+fn switch_07() -> AnyView {
+    view! { <Switch07 /> }.into_any()
+}
+
 fn switch_08() -> AnyView {
     view! { <Switch08 /> }.into_any()
 }
@@ -4205,6 +4419,18 @@ fn switch_10() -> AnyView {
 
 fn switch_11() -> AnyView {
     view! { <Switch11 /> }.into_any()
+}
+
+fn switch_12() -> AnyView {
+    view! { <Switch12 /> }.into_any()
+}
+
+fn switch_13() -> AnyView {
+    view! { <Switch13 /> }.into_any()
+}
+
+fn switch_14() -> AnyView {
+    view! { <Switch14 /> }.into_any()
 }
 
 fn switch_15() -> AnyView {
@@ -4393,6 +4619,14 @@ fn textarea_18() -> AnyView {
 
 fn textarea_19() -> AnyView {
     view! { <Textarea19 /> }.into_any()
+}
+
+fn timeline_01() -> AnyView {
+    view! { <Timeline01 /> }.into_any()
+}
+
+fn timeline_08() -> AnyView {
+    view! { <Timeline08 /> }.into_any()
 }
 
 fn tooltip_01() -> AnyView {

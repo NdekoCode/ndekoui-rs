@@ -28,8 +28,22 @@ pub mod input_11;
 pub mod input_12;
 #[path = "../../../../../registry/dioxus/components/input/input_13.rs"]
 pub mod input_13;
+#[path = "../../../../../registry/dioxus/components/input/input_14.rs"]
+pub mod input_14;
+#[path = "../../../../../registry/dioxus/components/input/input_15.rs"]
+pub mod input_15;
+#[path = "../../../../../registry/dioxus/components/input/input_16.rs"]
+pub mod input_16;
+#[path = "../../../../../registry/dioxus/components/input/input_17.rs"]
+pub mod input_17;
+#[path = "../../../../../registry/dioxus/components/input/input_18.rs"]
+pub mod input_18;
 #[path = "../../../../../registry/dioxus/components/input/input_19.rs"]
 pub mod input_19;
+#[path = "../../../../../registry/dioxus/components/input/input_20.rs"]
+pub mod input_20;
+#[path = "../../../../../registry/dioxus/components/input/input_21.rs"]
+pub mod input_21;
 #[path = "../../../../../registry/dioxus/components/input/input_22.rs"]
 pub mod input_22;
 #[path = "../../../../../registry/dioxus/components/input/input_23.rs"]
@@ -48,6 +62,8 @@ pub mod input_30;
 pub mod input_31;
 #[path = "../../../../../registry/dioxus/components/input/input_32.rs"]
 pub mod input_32;
+#[path = "../../../../../registry/dioxus/components/input/input_33.rs"]
+pub mod input_33;
 #[path = "../../../../../registry/dioxus/components/input/input_44.rs"]
 pub mod input_44;
 #[path = "../../../../../registry/dioxus/components/input/input_45.rs"]
@@ -58,3 +74,5 @@ pub mod input_46;
 pub mod input_53;
 #[path = "../../../../../registry/dioxus/components/input/input_54.rs"]
 pub mod input_54;
+#[path = "../../../../../registry/dioxus/components/input/input_57.rs"]
+pub mod input_57;

@@ -313,6 +313,13 @@ const BRAND_FIELDS = new Map([
   ['hex', { rust: 'hex', type: 'str' }],
 ]);
 
+/** The fields of `ItemLabel`, the value and the label of an item a
+ * combobox's list draws. */
+const ITEM_LABEL_FIELDS = new Map([
+  ['value', { rust: 'value', type: 'String' }],
+  ['label', { rust: 'label', type: 'String' }],
+]);
+
 /** A part of `ui::table`: one element, with a class merged by `cn`, the
  * global attributes and those of its element in `elementProps`. */
 function tablePart(rust, elementProps) {
@@ -787,6 +794,34 @@ export const MODULES = {
           size: TOGGLE_SIZE,
           className: CLASS,
           value: { kind: 'string', rust: 'value' },
+          disabled: { kind: 'bool', rust: 'disabled' },
+        },
+        attributes: GLOBAL_ATTRIBUTES,
+        children: true,
+      },
+    },
+  },
+  // One toggle button on its own.
+  '@/registry/ndeko/ui/toggle': {
+    item: 'toggle',
+    path: 'ui::toggle',
+    exports: {
+      Toggle: {
+        kind: 'component',
+        rust: 'Toggle',
+        props: {
+          variant: TOGGLE_VARIANT,
+          size: TOGGLE_SIZE,
+          className: CLASS,
+          pressed: { kind: 'bool', rust: 'pressed' },
+          defaultPressed: { kind: 'bool', rust: 'default_pressed' },
+          onPressedChange: {
+            kind: 'event',
+            leptos: 'on_pressed_change',
+            dioxus: 'on_pressed_change',
+            event: 'value',
+            value: 'bool',
+          },
           disabled: { kind: 'bool', rust: 'disabled' },
         },
         attributes: GLOBAL_ATTRIBUTES,
@@ -1602,6 +1637,84 @@ export const MODULES = {
       },
     },
   },
+  // Base UI's bare input, inside a group the item draws around it.
+  '@base-ui/react/input': {
+    item: 'input',
+    crate: true,
+    exports: {
+      Input: {
+        kind: 'component',
+        rust: 'InputPrimitive',
+        crateUse: 'input::Input as InputPrimitive',
+        props: {
+          className: CLASS,
+          id: { kind: 'string', rust: 'id' },
+          disabled: { kind: 'bool', rust: 'disabled' },
+          defaultValue: { kind: 'string', rust: 'default_value' },
+          value: { kind: 'string', rust: 'value' },
+          onChange: {
+            kind: 'event',
+            leptos: 'on_value_change',
+            dioxus: 'on_value_change',
+            event: 'change',
+            value: 'String',
+          },
+        },
+        attributes: {
+          ...GLOBAL_ATTRIBUTES,
+          dioxusExtra: 'input',
+          elementProps: ['type', 'inputMode', 'readOnly', 'required', 'autoComplete'],
+        },
+        children: false,
+      },
+    },
+  },
+  // Base UI's switch drawn by an item with its own track and thumb.
+  '@base-ui/react/switch': {
+    item: 'switch',
+    crate: true,
+    exports: {
+      Switch: {
+        kind: 'namespace',
+        parts: {
+          Root: {
+            kind: 'component',
+            rust: 'SwitchRootPrimitive',
+            crateUse: 'switch::Switch as SwitchRootPrimitive',
+            context: true,
+            props: {
+              className: CLASS,
+              id: { kind: 'string', rust: 'id' },
+              checked: { kind: 'bool', rust: 'checked' },
+              defaultChecked: { kind: 'bool', rust: 'default_checked' },
+              disabled: { kind: 'bool', rust: 'disabled' },
+              readOnly: { kind: 'bool', rust: 'read_only' },
+              required: { kind: 'bool', rust: 'required' },
+              name: { kind: 'string', rust: 'name' },
+              value: { kind: 'string', rust: 'value' },
+              onCheckedChange: {
+                kind: 'event',
+                leptos: 'on_checked_change',
+                dioxus: 'on_checked_change',
+                event: 'value',
+                value: 'bool',
+              },
+            },
+            attributes: GLOBAL_ATTRIBUTES,
+            children: true,
+          },
+          Thumb: {
+            kind: 'component',
+            rust: 'SwitchThumbPrimitive',
+            crateUse: 'switch::SwitchThumb as SwitchThumbPrimitive',
+            props: { className: CLASS },
+            attributes: GLOBAL_ATTRIBUTES,
+            children: false,
+          },
+        },
+      },
+    },
+  },
   '@/registry/ndeko/ui/progress': {
     item: 'progress',
     path: 'ui::progress',
@@ -1964,6 +2077,42 @@ export const MODULES = {
       },
     },
   },
+  // A timeline of numbered steps, each done once the timeline reaches it.
+  // `value`, `onValueChange` and `orientation` have no row yet.
+  '@/registry/ndeko/ui/timeline': {
+    item: 'timeline',
+    path: 'ui::timeline',
+    exports: {
+      Timeline: {
+        kind: 'component',
+        rust: 'Timeline',
+        context: true,
+        props: {
+          defaultValue: { kind: 'number', rust: 'default_value', number: 'u32' },
+          className: CLASS,
+        },
+        attributes: GLOBAL_ATTRIBUTES,
+        children: true,
+      },
+      TimelineItem: {
+        kind: 'component',
+        rust: 'TimelineItem',
+        context: true,
+        props: {
+          step: { kind: 'number', rust: 'step', number: 'u32', required: true },
+          className: CLASS,
+        },
+        attributes: GLOBAL_ATTRIBUTES,
+        children: true,
+      },
+      TimelineHeader: plainPart('TimelineHeader'),
+      TimelineContent: plainPart('TimelineContent'),
+      TimelineDate: plainPart('TimelineDate'),
+      TimelineTitle: plainPart('TimelineTitle'),
+      TimelineIndicator: plainPart('TimelineIndicator'),
+      TimelineSeparator: { ...plainPart('TimelineSeparator'), children: false },
+    },
+  },
   '@/registry/ndeko/ui/live-region': {
     item: 'live-region',
     path: 'ui::live_region',
@@ -2072,6 +2221,80 @@ export const MODULES = {
         props: { className: CLASS },
         attributes: { leptos: 'none' },
         children: false,
+      },
+    },
+  },
+  // A field that filters a list of labelled values. The list draws its
+  // items with the function the item gives it as its only child, which
+  // takes each item as an `ItemLabel`. `value`, `onValueChange`, the chips
+  // and `ComboboxValue` have no row yet.
+  '@/registry/ndeko/ui/combobox': {
+    item: 'combobox',
+    path: 'ui::combobox',
+    structs: [['ItemLabel', ITEM_LABEL_FIELDS]],
+    exports: {
+      Combobox: {
+        kind: 'component',
+        rust: 'Combobox',
+        context: true,
+        props: {
+          items: { kind: 'item-labels', rust: 'items' },
+          multiple: { kind: 'bool', rust: 'multiple' },
+          disabled: { kind: 'bool', rust: 'disabled' },
+          name: { kind: 'string', rust: 'name' },
+        },
+        attributes: { leptos: 'none' },
+        children: true,
+      },
+      ComboboxSelectTrigger: {
+        kind: 'component',
+        rust: 'ComboboxSelectTrigger',
+        props: {
+          className: CLASS,
+          size: { kind: 'enum', rust: 'size', enum: 'ControlSize', enumPath: 'lib::recipes', values: CONTROL_SIZES },
+          placeholder: { kind: 'string', rust: 'placeholder' },
+          disabled: { kind: 'bool', rust: 'disabled' },
+        },
+        attributes: GLOBAL_ATTRIBUTES,
+        children: true,
+      },
+      ComboboxContent: {
+        kind: 'component',
+        rust: 'ComboboxContent',
+        props: {
+          className: CLASS,
+          sideOffset: { kind: 'number', rust: 'side_offset', number: 'f64' },
+          alignOffset: { kind: 'number', rust: 'align_offset', number: 'f64' },
+        },
+        attributes: GLOBAL_ATTRIBUTES,
+        childrenFn: true,
+      },
+      ComboboxInput: {
+        kind: 'component',
+        rust: 'ComboboxInput',
+        props: { className: CLASS, disabled: { kind: 'bool', rust: 'disabled' } },
+        attributes: { ...GLOBAL_ATTRIBUTES, dioxusQuoted: ['placeholder'] },
+        children: false,
+      },
+      ComboboxEmpty: { ...plainPart('ComboboxEmpty'), childrenFn: true },
+      ComboboxList: {
+        kind: 'component',
+        rust: 'ComboboxList',
+        eachChild: { rust: 'each', struct: 'ItemLabel' },
+        props: { className: CLASS },
+        attributes: GLOBAL_ATTRIBUTES,
+        children: true,
+      },
+      ComboboxItem: {
+        kind: 'component',
+        rust: 'ComboboxItem',
+        props: {
+          value: { kind: 'item-value', rust: 'value', field: 'value', required: true },
+          className: CLASS,
+          disabled: { kind: 'bool', rust: 'disabled' },
+        },
+        attributes: GLOBAL_ATTRIBUTES,
+        childrenFn: true,
       },
     },
   },
