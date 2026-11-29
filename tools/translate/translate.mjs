@@ -6,15 +6,15 @@
 // handlers, `useId`, helper functions, icons, and the parts of
 // `table.mjs`. Anything else stops it with a `Skip` that says why: it never
 // writes code it is not sure of.
-import { createRequire } from 'node:module';
 
+import { ndekouiRequire } from './paths.mjs';
 import { MODULES, REACT_EXPORTS } from './table.mjs';
 import {
   BOOLEAN_ATTRIBUTES, REACT_ATTRIBUTES, commentLines, cssProperty, dioxusAttribute, formatText, ident,
   jsxText, localName, pascal, rustString, screaming, singularPascal, snake, takesPixels,
 } from './names.mjs';
 
-const require = createRequire('/Users/ndekocode/Documents/Labs/Business/ndekoui/package.json');
+const require = ndekouiRequire;
 const ts = require('typescript');
 const K = ts.SyntaxKind;
 const { clsx } = require('clsx');

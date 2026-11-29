@@ -21,10 +21,11 @@ import textwrap
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-LANES = HERE.parent / "lanes"
+sys.path.insert(0, str(HERE))
+from paths import REPO, UPSTREAM, lanes_directory, ndekoui_directory  # noqa: E402
+LANES = lanes_directory()
 PAGES = HERE / "pages.mjs"
 TOOLS_PATH = os.path.expanduser("~/.cache/ndekoui-rs-tools/bin")
-UPSTREAM = os.path.expanduser("~/.cache/ndekoui-rs-tools/upstream-02233b0")
 FLAVOURS = ["leptos", "dioxus"]
 CHECKS = ["lint=passed", "same as ndekoui=passed", "unit tests=n/a"]
 LISTS = ["parity.json", "registry/leptos/items.toml", "registry/dioxus/items.toml"]
@@ -203,9 +204,9 @@ def commit_item(repo, target, ndekoui, upstream, result):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--repo", required=True)
+    parser.add_argument("--repo", default=str(REPO))
     parser.add_argument("--target", required=True)
-    parser.add_argument("--ndekoui", required=True)
+    parser.add_argument("--ndekoui", default=str(ndekoui_directory()))
     parser.add_argument("--results", required=True)
     parser.add_argument("--upstream", default=UPSTREAM)
     parser.add_argument("items", nargs="*")

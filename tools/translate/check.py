@@ -21,7 +21,9 @@ import tomllib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-LANES = HERE.parent / "lanes"
+sys.path.insert(0, str(HERE))
+from paths import REPO, lanes_directory  # noqa: E402
+LANES = lanes_directory()
 TOOLS_PATH = os.path.expanduser("~/.cache/ndekoui-rs-tools/bin")
 SKIPPED_DEPENDENCIES = {"console_error_panic_hook", "wasm-bindgen-test"}
 FLAVOURS = ["leptos", "dioxus"]
@@ -306,7 +308,7 @@ def markup(repo, work, target, entries):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--repo", required=True)
+    parser.add_argument("--repo", default=str(REPO))
     parser.add_argument("--target", required=True)
     parser.add_argument("--work", required=True)
     parser.add_argument("--out", required=True)

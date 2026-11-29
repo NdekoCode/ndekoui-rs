@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { ICONS, UPSTREAM } from './paths.mjs';
 import { Skip, translateFile } from './translate.mjs';
 import { snake } from './names.mjs';
 import { MODULES, REACT_EXPORTS } from './table.mjs';
@@ -399,6 +400,8 @@ function partOutputPath(part) {
 
 function main() {
   const options = parseArguments(process.argv.slice(2));
+  options.upstream ??= UPSTREAM;
+  options.icons ??= ICONS;
   const root = options.upstream;
   const icons = iconNames(options.icons);
   const items = registryItems(root);

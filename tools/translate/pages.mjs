@@ -28,12 +28,12 @@
 // Then it formats what it wrote: rustfmt, and dx fmt for Dioxus.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 
 import { commentLines, rustString, snake } from './names.mjs';
+import { ndekouiRequire, REPO, UPSTREAM } from './paths.mjs';
 
-const require = createRequire('/Users/ndekocode/Documents/Labs/Business/ndekoui/package.json');
+const require = ndekouiRequire;
 const ts = require('typescript');
 
 const FLAVOURS = ['leptos', 'dioxus'];
@@ -77,10 +77,8 @@ function parseArguments(argv) {
     const key = argv[index].replace(/^--/, '');
     options[key] = argv[index + 1];
   }
-  const hasBoth = options.upstream !== undefined && options.repo !== undefined;
-  if (!hasBoth) {
-    throw new Error('usage: node pages.mjs --upstream <ndekoui export> --repo <ndekoui-rs worktree>');
-  }
+  options.upstream ??= UPSTREAM;
+  options.repo ??= REPO;
   return options;
 }
 

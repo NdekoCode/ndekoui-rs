@@ -18,6 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { snake } from './names.mjs';
+import { ICONS, UPSTREAM } from './paths.mjs';
 import { Skip, translateFile } from './translate.mjs';
 
 const KINDS = ['blocks', 'templates'];
@@ -385,6 +386,8 @@ function printSummary(results) {
 
 function main() {
   const options = parseArguments(process.argv.slice(2));
+  options.upstream ??= UPSTREAM;
+  options.icons ??= ICONS;
   const root = options.upstream;
   const icons = iconNames(options.icons);
   const items = bundleItems(root);
