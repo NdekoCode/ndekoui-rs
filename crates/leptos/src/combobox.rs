@@ -31,9 +31,6 @@
 //! With its input inside the popup, a trigger drawn like a select's opens
 //! the list and the input takes the focus.
 
-// The parts land module by module: this goes once the last one is in.
-#![allow(dead_code, unused_imports)]
-
 use leptos::context::Provider;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
@@ -56,11 +53,13 @@ use crate::list_navigation::{ListNavigation, ListNavigationOptions, use_list_nav
 use crate::menu::{holds, page_order};
 use crate::motion::{TransitionPresence, use_transition_status};
 
+mod chips;
 mod input;
 mod item;
 mod popup;
 
 pub use crate::menu::{MenuGroup as ComboboxGroup, MenuGroupLabel as ComboboxGroupLabel};
+pub use chips::{ComboboxChip, ComboboxChipRemove, ComboboxChips};
 pub use input::{ComboboxClear, ComboboxIcon, ComboboxInput, ComboboxInputGroup, ComboboxTrigger};
 pub use item::{ComboboxItem, ComboboxItemIndicator};
 pub use popup::{ComboboxEmpty, ComboboxList, ComboboxPopup, ComboboxPortal, ComboboxPositioner};
