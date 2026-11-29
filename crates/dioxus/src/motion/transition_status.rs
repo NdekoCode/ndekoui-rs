@@ -26,8 +26,10 @@
 //!
 //! An element shown when the part is created draws at rest, unless the part
 //! asks for its entry. Shown later, it draws its starting look for the frame
-//! it first appears in, then drops it in the next frame callback, as Base
-//! UI sets its next state in `requestAnimationFrame`.
+//! it first appears in and drops it in a task posted after the next frame,
+//! as React renders the state Base UI sets in `requestAnimationFrame`, or at
+//! once on a discrete state change before that task, such as a field taking
+//! focus in that frame.
 //! Hidden, it takes its ending look, at once or a frame late. A script finds
 //! the element by its mark and answers once its finite animations have
 //! finished: a script keeps the time, since Dioxus desktop and mobile run
@@ -45,21 +47,47 @@ const MARK_SLOT: &str = "__MARK__";
 /// Where the script takes whether the change shows the element.
 const OPEN_SLOT: &str = "__OPEN__";
 
-/// Answers in the next frame callback, as Base UI sets its next state in
-/// `requestAnimationFrame`. Shown (`__OPEN__` is `true`), the element marked
-/// `__MARK__` drops its starting look inside that callback, since the
-/// answer reaches the state only after the frame is drawn; the state then
-/// catches up.
+/// Answers once the frame callback has run, as React renders the state Base
+/// UI sets in `requestAnimationFrame`. Hidden (`__OPEN__` is `false`), it
+/// answers inside the callback. Shown, the element marked `__MARK__` drops
+/// its starting look in a task posted after that frame, or earlier when
+/// `RENDER_DEFERRED_STEPS` runs, then the script answers: the answer reaches
+/// the state only after the page has drawn, and the state catches up.
 const WAIT_FOR_FRAME: &str = r#"
 await new Promise((resolve) => requestAnimationFrame(() => {
-  if (__OPEN__) {
+  if (!__OPEN__) {
+    resolve();
+    return;
+  }
+  const step = () => {
     const element = document.querySelector(`[data-ndekoui-transition="__MARK__"]`);
     if (element) {
       element.removeAttribute("data-starting-style");
     }
+    resolve();
+  };
+  globalThis.__ndekouiDeferredSteps ??= [];
+  globalThis.__ndekouiRenderDeferredSteps ??= () => {
+    const waiting = globalThis.__ndekouiDeferredSteps.splice(0);
+    for (const next of waiting) {
+      next();
+    }
+  };
+  const steps = globalThis.__ndekouiDeferredSteps;
+  steps.push(step);
+  const isFirst = steps.length === 1;
+  if (isFirst) {
+    const channel = new MessageChannel();
+    channel.port1.onmessage = globalThis.__ndekouiRenderDeferredSteps;
+    channel.port2.postMessage(null);
   }
-  resolve();
 }));
+return true;
+"#;
+
+/// Runs at once every entry step `WAIT_FOR_FRAME` keeps for its task.
+const RENDER_DEFERRED_STEPS: &str = r#"
+globalThis.__ndekouiRenderDeferredSteps?.();
 return true;
 "#;
 
@@ -239,6 +267,14 @@ impl TransitionPresence {
         let mut state = self.state;
         state.set(next);
     }
+}
+
+/// Moves on at once every entry step waiting for its task, as React renders
+/// the pending state together with a discrete update: call it when a focus
+/// or another discrete event changes a part's state, as Base UI's field
+/// `setFocused` does.
+pub(crate) fn render_deferred_steps() {
+    let _ = document::eval(RENDER_DEFERRED_STEPS);
 }
 
 /// Follows an element that `is_open` shows, and takes it out of the page

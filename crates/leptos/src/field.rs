@@ -36,7 +36,7 @@ use web_sys::{Element, HtmlInputElement};
 
 use crate::id::use_id;
 use crate::labelable::Labelable;
-use crate::motion::use_transition_status;
+use crate::motion::{render_deferred_steps, use_transition_status};
 
 pub use ndekoui_core::field::{ErrorMatch, ValidationMode, ValidityCheck};
 
@@ -138,8 +138,19 @@ impl FieldContext {
         let _ = self.filled.try_set(filled);
     }
 
+    /// Sets whether the control has focus. A change is a discrete update,
+    /// as Base UI's `setFocused` in a focus event: entry steps waiting for
+    /// their task move on with it, as React renders them together.
     pub(crate) fn set_focused(self, focused: bool) {
-        let _ = self.focused.try_set(focused);
+        let Some(current) = self.focused.try_get_untracked() else {
+            return;
+        };
+        let has_changed = current != focused;
+        if !has_changed {
+            return;
+        }
+        self.focused.set(focused);
+        render_deferred_steps();
     }
 
     /// Makes `control` the field's control, and keeps the value it starts

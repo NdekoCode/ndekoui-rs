@@ -6601,10 +6601,10 @@
       "leptos": "done",
       "dioxus": "done",
       "checks": {
-        "lint": { "result": "passed", "date": "2026-11-20" },
+        "lint": { "result": "passed", "date": "2026-11-24" },
         "same as ndekoui": { "result": "n/a", "date": "2026-11-20" },
-        "unit tests": { "result": "n/a", "date": "2026-11-20" },
-        "builds": { "result": "passed", "date": "2026-11-20" },
+        "unit tests": { "result": "passed", "date": "2026-11-24" },
+        "builds": { "result": "passed", "date": "2026-11-24" },
         "side by side": { "result": "n/a", "date": "2026-11-20" },
         "motion": { "result": "n/a", "date": "2026-11-20" },
         "engines": { "result": "n/a", "date": "2026-11-20" },

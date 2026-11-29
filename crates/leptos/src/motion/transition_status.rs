@@ -25,9 +25,13 @@
 //!
 //! An element shown when the part is created draws at rest, unless the part
 //! asks for its entry. Shown later, it draws its starting look for the frame
-//! it first appears in, then drops it in the next frame callback, as Base
-//! UI sets its next state in `requestAnimationFrame`. Hidden, it takes its ending look, at
-//! once or a frame late.
+//! it first appears in and drops it in a task posted after the next frame,
+//! as React renders the state Base UI sets in `requestAnimationFrame`. A
+//! discrete state change before that task, such as a field taking focus in
+//! that frame, drops it at once, as React renders the pending state with
+//! it. Hidden, it takes its ending look, at once or a frame late.
+
+use std::cell::RefCell;
 
 use js_sys::{Array, Promise, Reflect};
 use leptos::prelude::*;
@@ -41,6 +45,7 @@ use wasm_bindgen_futures::JsFuture;
 use web_sys::{Element, MutationObserver, MutationObserverInit};
 
 use super::slide::method_of;
+use super::timeline::post_task;
 
 const STARTING_STYLE: &str = "data-starting-style";
 const GET_ANIMATIONS: &str = "getAnimations";
@@ -168,10 +173,15 @@ impl TransitionPresence {
         }
     }
 
-    /// Moves the step on inside the frame callback, as Base UI sets its next
-    /// state in `requestAnimationFrame`: the frame drawn after it shows the
-    /// new step, never one more frame of the old look.
+    /// Moves the step on once the frame callback has run, as React renders
+    /// the state Base UI sets in `requestAnimationFrame`: an entry waits for
+    /// a task posted after that frame, or for a discrete state change before
+    /// it; any other step moves on inside the callback.
     fn after_frame(self, number: u64, is_open: bool) {
+        if is_open {
+            defer_step(move || self.draw_frame(number, is_open));
+            return;
+        }
         self.draw_frame(number, is_open);
     }
 
@@ -390,6 +400,36 @@ impl CompletionWatch {
             }
             complete(completion);
         });
+    }
+}
+
+thread_local! {
+    /// The entry steps waiting for their task, in the order their frames ran.
+    static DEFERRED_STEPS: RefCell<Vec<Box<dyn FnOnce()>>> = const { RefCell::new(Vec::new()) };
+}
+
+/// Runs `step` in a task posted after the frame, as React renders a state
+/// set outside an event, unless `render_deferred_steps` runs it first.
+fn defer_step(step: impl FnOnce() + 'static) {
+    let boxed: Box<dyn FnOnce()> = Box::new(step);
+    let waiting = DEFERRED_STEPS.with_borrow_mut(|steps| {
+        steps.push(boxed);
+        steps.len()
+    });
+    let is_first = waiting == 1;
+    if is_first {
+        post_task(render_deferred_steps);
+    }
+}
+
+/// Moves on at once every entry step waiting for its task, as React renders
+/// the pending state together with a discrete update: call it when a focus
+/// or another discrete event changes a part's state, as Base UI's field
+/// `setFocused` does.
+pub(crate) fn render_deferred_steps() {
+    let steps = DEFERRED_STEPS.with_borrow_mut(std::mem::take);
+    for step in steps {
+        step();
     }
 }
 

@@ -1169,7 +1169,7 @@ crates = ["ndekoui-leptos"]
 crates = ["ndekoui-leptos"]
 
 [use-character-limit]
-crates = []
+crates = ["ndekoui-leptos"]
 
 [popover]
 crates = ["ndekoui-leptos"]

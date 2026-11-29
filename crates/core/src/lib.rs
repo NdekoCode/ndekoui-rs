@@ -12,6 +12,7 @@ pub mod aria_interactions;
 pub mod autoplay;
 pub mod avatar;
 pub mod button;
+pub mod character_limit;
 pub mod checkable;
 pub mod checkbox_tree;
 pub mod collapsible;

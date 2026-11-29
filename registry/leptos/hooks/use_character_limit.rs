@@ -6,6 +6,7 @@
 
 use leptos::ev;
 use leptos::prelude::*;
+use ndekoui_leptos::character_limit::{fits_limit, js_length};
 
 /// The limit and the starting text of a field.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -34,17 +35,11 @@ impl CharacterLimit {
     /// `on:input`.
     pub fn handle_change(&self, event: &ev::Event) {
         let next_value = event_target_value(event);
-        let next_length = js_length(&next_value);
-        let fits_limit = next_length <= self.max_length;
-        if fits_limit {
+        let fits = fits_limit(&next_value, self.max_length);
+        if fits {
             self.text.set(next_value);
         }
     }
-}
-
-/// A string's length as JavaScript counts it, in UTF-16 code units.
-fn js_length(text: &str) -> usize {
-    text.encode_utf16().count()
 }
 
 /// A field limited to `options.max_length` characters.
