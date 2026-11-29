@@ -5571,7 +5571,7 @@
         "side by side": { "result": "passed", "date": "2026-11-20" },
         "motion": { "result": "not run", "date": "2026-11-20" },
         "engines": { "result": "passed", "date": "2026-11-20" },
-        "keyboard": { "result": "failed", "date": "2026-11-24", "note": "d38: the hover card's arrow carries data-instant=focus after keyboard focus in both flavours; React's arrow has none" },
+        "keyboard": { "result": "passed", "date": "2026-11-24", "note": "verifier on main 08a2729f: d38 closed, the hover card's arrow has only data-align, data-open, data-side after keyboard focus in both flavours and both engines, 3 of 3 runs, as React; focus, hover and rest captures loose 0 at 1440 and 375, light and dark" },
         "at rest": { "result": "passed", "date": "2026-11-20" },
         "worst case": { "result": "not run", "date": "2026-11-20" }
       }
