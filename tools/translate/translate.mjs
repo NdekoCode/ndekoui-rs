@@ -187,6 +187,26 @@ function rustType(type) {
   return type;
 }
 
+/** `if condition { if let … { … } }`, whose inner `if` is the whole body,
+ * as one `if condition && let … { … }`, as clippy asks. Null when the
+ * body holds more, or when the condition has an `||` a chain refuses. */
+function collapsedIf(conditionCode, inner) {
+  const last = inner.length - 1;
+  const opensInner = last > 0 && inner[0].startsWith('    if ');
+  const closesInner = last > 0 && inner[last] === '    }';
+  const hasOr = conditionCode.includes('||');
+  const body = inner.slice(1, last);
+  const isOwnLevel = (line) => /^ {4}\S/.test(line);
+  const holdsMore = body.some(isOwnLevel);
+  const isAlone = opensInner && closesInner && !holdsMore;
+  if (!isAlone || hasOr) {
+    return null;
+  }
+  const innerHead = inner[0].trim().slice('if '.length);
+  const bodyLines = body.map((line) => line.slice(4));
+  return [`if ${conditionCode} && ${innerHead}`, ...bodyLines, '}'];
+}
+
 /** A JSX text child holding only spaces and line breaks. */
 function isBlankText(child) {
   if (!ts.isJsxText(child)) {
@@ -4818,6 +4838,12 @@ class Unit {
     const thenStatements = this.statementsOf(statement.thenStatement);
     const lines = [`if ${condition.code} {`];
     const inner = this.block(thenStatements, { ...context, scope: new Scope(context.scope), isTop: false }, 1);
+    if (statement.elseStatement === undefined) {
+      const collapsed = collapsedIf(condition.code, inner);
+      if (collapsed !== null) {
+        return collapsed;
+      }
+    }
     lines.push(...inner);
     if (statement.elseStatement === undefined) {
       lines.push('}');
