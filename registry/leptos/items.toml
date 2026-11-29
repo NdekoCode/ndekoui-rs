@@ -1392,3 +1392,6 @@ crates = ["ndekoui-leptos"]
 
 [footers-04]
 crates = ["ndekoui-leptos"]
+
+[faqs-01]
+crates = []
