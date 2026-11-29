@@ -128,6 +128,12 @@ struct Select {
     item_elements: Signal<Vec<Element>, LocalStorage>,
     /// The highlighted item, by its place among the items.
     active: RwSignal<Option<usize>>,
+    /// The item that keeps its tab stop after Tab or Shift+Tab took the
+    /// focus out of the open list. Base UI's portal parks the tab stops
+    /// as the focus leaves and gives them back on the next open, so the
+    /// focus manager's first tab stop, and with it the highlight, can be
+    /// this item. The first item focus of that open spends it.
+    kept_tab_stop: RwSignal<Option<usize>>,
     /// The item that holds the value, by its place among the items.
     selected: Memo<Option<usize>>,
     /// Whether the user is typing, so Space types rather than picks.
@@ -164,12 +170,96 @@ impl Select {
             let recorded = closed_with.filter(|_| reaches);
             self.closed_with.set(recorded);
         }
+        if !open {
+            self.keep_tab_stop(reason);
+        }
         self.own_open.set(open);
         let leaves =
             reason == OpenChangeReason::FocusOut || reason == OpenChangeReason::OutsidePress;
         let leaves_field = !open && leaves;
         if leaves_field {
             self.blur_field();
+        }
+    }
+
+    /// Parks the highlighted item's tab stop as the focus leaves the open
+    /// popup for another element, as Base UI's portal does on `focusout`.
+    fn note_focus_leaving(self, event: &web_sys::FocusEvent) {
+        let is_open = self.open.get_untracked();
+        if !is_open {
+            return;
+        }
+        let next = event.related_target();
+        let next = next.and_then(|target| target.dyn_into::<Element>().ok());
+        let Some(next) = next else {
+            return;
+        };
+        let popup = self.popup.get_untracked();
+        let stays_inside = holds(popup.as_ref(), &next);
+        if stays_inside {
+            return;
+        }
+        let active = self.active.get_untracked();
+        self.kept_tab_stop.set(active);
+    }
+
+    /// Keeps the highlighted item's tab stop when the focus leaves the
+    /// open list, and drops it on any other close.
+    fn keep_tab_stop(self, reason: OpenChangeReason) {
+        let leaves_by_focus = reason == OpenChangeReason::FocusOut;
+        let mut kept = None;
+        if leaves_by_focus {
+            let active = self.active.get_untracked();
+            let parked = self.kept_tab_stop.get_untracked();
+            kept = active.or(parked);
+        }
+        self.kept_tab_stop.set(kept);
+    }
+
+    /// The item a new highlight lands on while the kept tab stop waits:
+    /// the focus manager focuses the first tab stop in page order as the
+    /// list opens, so the kept item wins over a later highlighted one and
+    /// gives way to an earlier one, which it then stops competing with.
+    fn first_tab_stop(self, index: Option<usize>) -> Option<usize> {
+        let index = index?;
+        let is_open = self.open.get_untracked();
+        let kept = self.kept_tab_stop.get_untracked();
+        let Some(kept) = kept.filter(|_| is_open) else {
+            return Some(index);
+        };
+        let kept_comes_first = kept < index;
+        if kept_comes_first {
+            return Some(kept);
+        }
+        self.drop_tab_stop();
+        Some(index)
+    }
+
+    /// Spends the kept tab stop once the focus comes into the open list.
+    /// A focus that comes in while the list is closed, as the focus
+    /// goes back after a close, leaves it for the next open.
+    fn spend_tab_stop(self) {
+        let is_open = self.open.get_untracked();
+        if !is_open {
+            return;
+        }
+        self.drop_tab_stop();
+    }
+
+    /// Whether a pointer opened the list, so the kept tab stop is one: a
+    /// key open highlights its own item first, which then competes with
+    /// the kept one in page order (see `first_tab_stop`).
+    fn opened_by_pointer(self) -> bool {
+        let method = self.open_method.get();
+        let is_keyboard = method == Some(InteractionType::Keyboard);
+        method.is_some() && !is_keyboard
+    }
+
+    /// Drops the kept tab stop.
+    fn drop_tab_stop(self) {
+        let has_kept = self.kept_tab_stop.get_untracked().is_some();
+        if has_kept {
+            self.kept_tab_stop.set(None);
         }
     }
 
@@ -378,6 +468,7 @@ pub fn SelectRoot(
         items: entries,
         item_elements,
         active: RwSignal::new(None),
+        kept_tab_stop: RwSignal::new(None),
         selected,
         typing: StoredValue::new(false),
         release: StoredValue::new(ReleaseGate::default()),
@@ -412,6 +503,7 @@ fn navigation_options(select: Select, highlights_on_hover: bool) -> ListNavigati
         if clears_closed {
             return;
         }
+        let index = select.first_tab_stop(index);
         select.highlight(index);
     });
     let on_open = Callback::new(move |event: Event| {

@@ -94,6 +94,13 @@ pub fn SelectItem(
         let active = (select.active)();
         index.is_some() && index == active
     });
+    let keeps_tab_stop = use_memo(move || {
+        let held = mark.read();
+        let index = select.index_of(&held);
+        let kept = (select.kept_tab_stop)();
+        let is_kept = index.is_some() && index == kept;
+        is_kept && select.opened_by_pointer()
+    });
     let selected = use_memo(move || {
         let value = (select.value)();
         let own = held_value.read();
@@ -113,7 +120,9 @@ pub fn SelectItem(
     let is_highlighted = highlighted();
     let is_selected = selected();
     let is_open = select.is_open();
-    let tab_index = item_tab_index(is_open, is_highlighted, false);
+    let is_kept = keeps_tab_stop();
+    let is_stop = is_highlighted || is_kept;
+    let tab_index = item_tab_index(is_open, is_stop, false);
     let composite = CompositeButtonState {
         disabled: is_disabled,
         focusable_when_disabled: Some(true),
@@ -151,6 +160,7 @@ pub fn SelectItem(
         let Some(index) = index else {
             return;
         };
+        select.spend_tab_stop();
         navigation.item_focus(index);
     };
     let blur = move |_event: FocusEvent| navigation.item_blur();
