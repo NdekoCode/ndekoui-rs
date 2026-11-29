@@ -174,15 +174,11 @@ impl TransitionPresence {
     }
 
     /// Moves the step on once the frame callback has run, as React renders
-    /// the state Base UI sets in `requestAnimationFrame`: an entry waits for
-    /// a task posted after that frame, or for a discrete state change before
-    /// it; any other step moves on inside the callback.
+    /// the state Base UI sets in `requestAnimationFrame`: the step, an entry
+    /// or a deferred ending, waits for a task posted after that frame, or for
+    /// a discrete state change before it.
     fn after_frame(self, number: u64, is_open: bool) {
-        if is_open {
-            defer_step(move || self.draw_frame(number, is_open));
-            return;
-        }
-        self.draw_frame(number, is_open);
+        defer_step(move || self.draw_frame(number, is_open));
     }
 
     fn draw_frame(self, number: u64, is_open: bool) {
@@ -404,7 +400,7 @@ impl CompletionWatch {
 }
 
 thread_local! {
-    /// The entry steps waiting for their task, in the order their frames ran.
+    /// The steps waiting for their task, in the order their frames ran.
     static DEFERRED_STEPS: RefCell<Vec<Box<dyn FnOnce()>>> = const { RefCell::new(Vec::new()) };
 }
 
@@ -422,7 +418,7 @@ fn defer_step(step: impl FnOnce() + 'static) {
     }
 }
 
-/// Moves on at once every entry step waiting for its task, as React renders
+/// Moves on at once every step waiting for its task, as React renders
 /// the pending state together with a discrete update: call it when a focus
 /// or another discrete event changes a part's state, as Base UI's field
 /// `setFocused` does.
