@@ -3036,7 +3036,7 @@
           "path": "registry/dioxus/ui/settle.rs",
           "type": "registry:ui",
           "target": "src/components/ui/settle.rs",
-          "sha256": "d8621877ed8280254dee83498a081023af76af24de0cc39ca171c96b11ceef54"
+          "sha256": "849e03526bde8fbc4d86d6e26b40cb968b940156f770f5f07c753ed3e6aae772"
         }
       ],
       "categories": [

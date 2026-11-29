@@ -3036,7 +3036,7 @@
           "path": "registry/leptos/ui/settle.rs",
           "type": "registry:ui",
           "target": "src/components/ui/settle.rs",
-          "sha256": "08664f89df684fe81d5516a60736057122c40644da05dc7a0b5fb7849c9fe83f"
+          "sha256": "b5c217ae930f68b3b311cf5f34c4bc5937dfaa1980003c6811049bd995949030"
         }
       ],
       "categories": [
