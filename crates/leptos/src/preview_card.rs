@@ -787,7 +787,6 @@ pub fn PreviewCardArrow(
     let side_name = move || anchored.side().as_str();
     let align_name = move || anchored.align().as_str();
     let uncentered = move || presence_attribute(anchored.arrow_uncentered());
-    let instant = move || instant_name(store);
     let content = children.map(|children| children());
     view! {
         <div
@@ -800,7 +799,6 @@ pub fn PreviewCardArrow(
             data-side=side_name
             data-align=align_name
             data-uncentered=uncentered
-            data-instant=instant
         >
             {content}
         </div>
