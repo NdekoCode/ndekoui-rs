@@ -1379,3 +1379,6 @@ crates = ["ndekoui-dioxus"]
 
 [chat-reasoning]
 crates = ["ndekoui-dioxus"]
+
+[chat-chain-of-thought]
+crates = ["ndekoui-dioxus"]

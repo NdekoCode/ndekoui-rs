@@ -1380,3 +1380,6 @@ crates = ["ndekoui-leptos"]
 
 [chat-reasoning]
 crates = ["ndekoui-leptos"]
+
+[chat-chain-of-thought]
+crates = ["ndekoui-leptos"]

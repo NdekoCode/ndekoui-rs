@@ -25,6 +25,8 @@ pub mod calendar_rac;
 pub mod call_status;
 #[path = "../../../../../registry/dioxus/ui/card.rs"]
 pub mod card;
+#[path = "../../../../../registry/dioxus/ui/chat_chain_of_thought.rs"]
+pub mod chat_chain_of_thought;
 #[path = "../../../../../registry/dioxus/ui/chat_code_block.rs"]
 pub mod chat_code_block;
 #[path = "../../../../../registry/dioxus/ui/chat_container.rs"]

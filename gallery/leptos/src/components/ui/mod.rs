@@ -25,6 +25,8 @@ pub mod calendar_rac;
 pub mod call_status;
 #[path = "../../../../../registry/leptos/ui/card.rs"]
 pub mod card;
+#[path = "../../../../../registry/leptos/ui/chat_chain_of_thought.rs"]
+pub mod chat_chain_of_thought;
 #[path = "../../../../../registry/leptos/ui/chat_code_block.rs"]
 pub mod chat_code_block;
 #[path = "../../../../../registry/leptos/ui/chat_container.rs"]
