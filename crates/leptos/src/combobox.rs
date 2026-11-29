@@ -63,6 +63,7 @@ mod popup;
 pub use crate::menu::{MenuGroup as ComboboxGroup, MenuGroupLabel as ComboboxGroupLabel};
 pub use input::{ComboboxClear, ComboboxIcon, ComboboxInput, ComboboxInputGroup, ComboboxTrigger};
 pub use item::{ComboboxItem, ComboboxItemIndicator};
+pub use popup::{ComboboxEmpty, ComboboxList, ComboboxPopup, ComboboxPortal, ComboboxPositioner};
 
 const TRUE: &str = "true";
 const LIST_SUFFIX: &str = "-list";
