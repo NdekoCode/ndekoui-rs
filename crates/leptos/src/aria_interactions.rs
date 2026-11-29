@@ -28,12 +28,12 @@ use leptos::ev;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use ndekoui_core::aria_interactions::{
-    CLICK_WAIT_MS, ClickShape, HoverTracker, ModalityKey, ModalityTracker, PointerShape,
-    PressCallback, PressResponse, PressTracker, is_press_key, is_virtual_click, is_virtual_pointer,
-    prevents_key_default,
+    ActiveElement, CLICK_WAIT_MS, ClickShape, HoverTracker, ModalityKey, ModalityTracker,
+    PointerShape, PressCallback, PressResponse, PressTracker, is_press_key, is_virtual_click,
+    is_virtual_pointer, key_reaches_rings, prevents_key_default,
 };
 pub use ndekoui_core::aria_interactions::{Modality, PressPointer};
-use web_sys::{Element, Event, EventTarget, FocusOptions, HtmlElement, Node};
+use web_sys::{Element, Event, EventTarget, FocusOptions, HtmlElement, HtmlInputElement, Node};
 
 use crate::listener::{BUBBLE, CAPTURE, Listener};
 
@@ -102,9 +102,34 @@ fn modality_key(event: &Event) {
         is_mac: is_mac(),
     };
     let changed = MODALITY.with_borrow_mut(|modality| modality.key(input));
-    if changed.is_some() {
+    let is_change = changed.is_some();
+    let reaches_rings = reaches_rings(&key);
+    if is_change && reaches_rings {
         notify_modality_change();
     }
+}
+
+/// Whether a key reaches the focused parts' rings, given what holds the
+/// focus now (`isKeyboardFocusEvent`).
+fn reaches_rings(key: &str) -> bool {
+    let active = document().active_element();
+    let input_type = active
+        .as_ref()
+        .and_then(|element| element.dyn_ref::<HtmlInputElement>())
+        .map(HtmlInputElement::type_);
+    let is_text_area = active
+        .as_ref()
+        .is_some_and(|element| element.tag_name() == "TEXTAREA");
+    let is_editable = active
+        .as_ref()
+        .and_then(|element| element.dyn_ref::<HtmlElement>())
+        .is_some_and(HtmlElement::is_content_editable);
+    let edits_text = is_text_area || is_editable;
+    let active = ActiveElement {
+        input_type: input_type.as_deref(),
+        edits_text,
+    };
+    key_reaches_rings(key, active)
 }
 
 /// `handlePointerEvent`.
