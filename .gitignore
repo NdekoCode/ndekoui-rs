@@ -11,4 +11,7 @@ node_modules
 .DS_Store
 .env
 .env.*
+# The worst-case pages that tools/worst-case/gen.mjs writes.
+/gallery/*/src/worst_case/generated/
+/tools/worst-case/src/generated/
 __pycache__/
