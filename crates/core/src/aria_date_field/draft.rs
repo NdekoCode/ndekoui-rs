@@ -1,8 +1,47 @@
 //! The value while it is being typed, each part empty or set (React
 //! Stately's `IncompleteDate`), and the whole value it stands for.
 
-use super::{FieldKind, FieldValue, MAX_YEAR, SegmentKind, TimeValue};
+use super::{FieldValue, MAX_YEAR, SegmentKind, TimeValue};
 use crate::date::{CalendarDate, days_in_month};
+
+/// The parts a field holds, and the clock of its hour.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(super) struct Layout {
+    /// The era, year, month and day.
+    pub(super) has_date: bool,
+    /// The hour, with its day period on a 12-hour clock.
+    pub(super) has_hour: bool,
+    /// The minute.
+    pub(super) has_minute: bool,
+    /// The hour runs from 1 to 12 with AM or PM, else from 0 to 23.
+    pub(super) is_twelve_hour: bool,
+}
+
+impl Layout {
+    /// The parts that make a value whole (`displaySegments`).
+    pub(super) fn value_segments(self) -> Vec<SegmentKind> {
+        let mut segments = Vec::new();
+        if self.has_date {
+            segments.extend([
+                SegmentKind::Era,
+                SegmentKind::Year,
+                SegmentKind::Month,
+                SegmentKind::Day,
+            ]);
+        }
+        if self.has_hour {
+            segments.push(SegmentKind::Hour);
+        }
+        let has_day_period = self.has_hour && self.is_twelve_hour;
+        if has_day_period {
+            segments.push(SegmentKind::DayPeriod);
+        }
+        if self.has_minute {
+            segments.push(SegmentKind::Minute);
+        }
+        segments
+    }
+}
 
 /// An era of the Gregorian calendar.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -84,13 +123,16 @@ impl Moment {
     pub(super) fn of_value(value: FieldValue, today: CalendarDate) -> Self {
         match value {
             FieldValue::Date(date) => Self::midnight(date),
-            FieldValue::Time(time) => {
-                let mut moment = Self::midnight(today);
-                moment.hour = time.hour();
-                moment.minute = time.minute();
-                moment
-            }
+            FieldValue::Time(time) => Self::midnight(today).at(time),
+            FieldValue::DateTime(date, time) => Self::midnight(date).at(time),
         }
+    }
+
+    /// The moment on the same day at `time`.
+    fn at(mut self, time: TimeValue) -> Self {
+        self.hour = time.hour();
+        self.minute = time.minute();
+        self
     }
 
     /// The year counted from the start of the common era, 0 for 1 BC.
@@ -123,18 +165,20 @@ impl Moment {
         self.minute
     }
 
-    /// The value a field of `kind` holds.
-    pub(super) fn field_value(self, kind: FieldKind) -> FieldValue {
-        match kind {
-            FieldKind::Date => FieldValue::Date(self.date()),
-            FieldKind::Time => {
-                let time = TimeValue {
-                    hour: self.hour,
-                    minute: self.minute,
-                };
-                FieldValue::Time(time)
-            }
+    /// The value a field of `layout` holds.
+    pub(super) fn field_value(self, layout: Layout) -> FieldValue {
+        let time = TimeValue {
+            hour: self.hour,
+            minute: self.minute,
+        };
+        let has_time = layout.has_hour;
+        if !layout.has_date {
+            return FieldValue::Time(time);
         }
+        if !has_time {
+            return FieldValue::Date(self.date());
+        }
+        FieldValue::DateTime(self.date(), time)
     }
 
     /// The part of `kind`, as a draft holds it.
@@ -166,6 +210,8 @@ impl Moment {
 /// The parts typed so far.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub(super) struct Draft {
+    /// The hour runs from 1 to 12 with a day period, else from 0 to 23.
+    is_twelve_hour: bool,
     era: Option<Era>,
     year: Option<i32>,
     month: Option<i32>,
@@ -176,30 +222,46 @@ pub(super) struct Draft {
 }
 
 impl Draft {
-    /// The parts of `value` a field of `kind` shows, the hour on a 12-hour
-    /// clock.
-    pub(super) fn of_value(kind: FieldKind, value: Option<Moment>) -> Self {
-        let Some(value) = value else {
-            return Self::default();
-        };
-        match kind {
-            FieldKind::Date => Self {
-                era: Some(value.era),
-                year: Some(value.year),
-                month: Some(value.month as i32),
-                day: Some(value.day as i32),
-                ..Self::default()
-            },
-            FieldKind::Time => {
-                let (day_period, hour) = to_twelve_hour(value.hour as i32);
-                Self {
-                    hour: Some(hour),
-                    day_period: Some(day_period),
-                    minute: Some(value.minute as i32),
-                    ..Self::default()
-                }
-            }
+    /// A draft with every part empty.
+    pub(super) fn empty(layout: Layout) -> Self {
+        Self {
+            is_twelve_hour: layout.is_twelve_hour,
+            ..Self::default()
         }
+    }
+
+    /// The parts of `value` a field of `layout` shows, the hour on its
+    /// clock.
+    pub(super) fn of_value(layout: Layout, value: Option<Moment>) -> Self {
+        let mut draft = Self::empty(layout);
+        let Some(value) = value else {
+            return draft;
+        };
+        if layout.has_date {
+            draft.era = Some(value.era);
+            draft.year = Some(value.year);
+            draft.month = Some(value.month as i32);
+            draft.day = Some(value.day as i32);
+        }
+        if layout.has_hour {
+            let (day_period, hour) = draft.on_clock(value.hour as i32);
+            draft.hour = Some(hour);
+            draft.day_period = day_period;
+        }
+        if layout.has_minute {
+            draft.minute = Some(value.minute as i32);
+        }
+        draft
+    }
+
+    /// `hour` of a day on the draft's clock: its day period, none on a
+    /// 24-hour clock, and the hour it shows (`toHourCycle`).
+    pub(super) fn on_clock(&self, hour: i32) -> (Option<i32>, i32) {
+        if !self.is_twelve_hour {
+            return (None, hour);
+        }
+        let (day_period, shown) = to_twelve_hour(hour);
+        (Some(day_period), shown)
     }
 
     /// The era.
@@ -242,11 +304,32 @@ impl Draft {
             SegmentKind::Year => (1, MAX_YEAR),
             SegmentKind::Month => (1, 12),
             SegmentKind::Day => (1, 31),
-            SegmentKind::Hour => (1, 12),
+            SegmentKind::Hour => self.hour_limits(),
             SegmentKind::DayPeriod => (0, 1),
             SegmentKind::Minute => (0, 59),
             SegmentKind::Literal => (0, 0),
         }
+    }
+
+    /// The draft with the hour, its day period and, for `layout`, the
+    /// minute of `time`.
+    pub(super) fn with_time_of_day(&self, time: TimeValue, layout: Layout) -> Self {
+        let mut next = *self;
+        let (day_period, hour) = self.on_clock(time.hour() as i32);
+        next.hour = Some(hour);
+        next.day_period = day_period;
+        if layout.has_minute {
+            next.minute = Some(time.minute() as i32);
+        }
+        next
+    }
+
+    /// The smallest and largest hour on the draft's clock.
+    pub(super) fn hour_limits(&self) -> (i32, i32) {
+        if self.is_twelve_hour {
+            return (1, 12);
+        }
+        (0, 23)
     }
 
     /// The value React Aria gives the segment of `kind`: an empty era
@@ -280,8 +363,8 @@ impl Draft {
     fn matches_part(&self, moment: Moment, kind: SegmentKind) -> bool {
         let is_hour_part = matches!(kind, SegmentKind::Hour | SegmentKind::DayPeriod);
         if is_hour_part {
-            let (day_period, hour) = to_twelve_hour(moment.hour as i32);
-            let is_same_period = self.day_period == Some(day_period);
+            let (day_period, hour) = self.on_clock(moment.hour as i32);
+            let is_same_period = self.day_period == day_period;
             let is_same_hour = self.hour == Some(hour);
             return is_same_period && is_same_hour;
         }
@@ -303,8 +386,8 @@ impl Draft {
         let lacks_period = self.day_period.is_none();
         let needs_period = is_hour && lacks_period;
         if needs_period {
-            let (day_period, _) = to_twelve_hour(placeholder.hour as i32);
-            self.day_period = Some(day_period);
+            let (day_period, _) = self.on_clock(placeholder.hour as i32);
+            self.day_period = day_period;
         }
         let is_year = kind == SegmentKind::Year;
         let lacks_era = self.era.is_none();
@@ -347,7 +430,8 @@ impl Draft {
             SegmentKind::Month => next.month = Some(cycle_value(value, amount, 1, 12, false)),
             SegmentKind::Day => next.day = Some(cycle_value(value, amount, 1, 31, false)),
             SegmentKind::Hour => {
-                next.hour = Some(cycle_value(value, amount, 1, 12, false));
+                let (min, max) = self.hour_limits();
+                next.hour = Some(cycle_value(value, amount, min, max, false));
                 next.fill_companions(kind, placeholder);
             }
             SegmentKind::DayPeriod => {
@@ -364,8 +448,8 @@ impl Draft {
         let mut next = *self;
         let is_hour = kind == SegmentKind::Hour;
         if is_hour {
-            let (day_period, hour) = to_twelve_hour(placeholder.hour as i32);
-            next.day_period = Some(day_period);
+            let (day_period, hour) = self.on_clock(placeholder.hour as i32);
+            next.day_period = day_period;
             next.hour = Some(hour);
             return next;
         }
@@ -401,26 +485,29 @@ impl Draft {
 
     /// The whole value: each empty part taken from `base`, then each part
     /// brought into range (`toValue`).
-    pub(super) fn to_moment(self, kind: FieldKind, base: Moment) -> Moment {
+    pub(super) fn to_moment(self, layout: Layout, base: Moment) -> Moment {
         let mut moment = base;
-        match kind {
-            FieldKind::Date => {
-                moment.era = self.era.unwrap_or(base.era);
-                moment.year = self.year.unwrap_or(base.year);
-                moment.month = non_negative(self.month, base.month);
-                moment.day = non_negative(self.day, base.day);
-            }
-            FieldKind::Time => {
-                moment.hour = self.day_hour() as u32;
-                moment.minute = non_negative(self.minute, base.minute);
-            }
+        if layout.has_date {
+            moment.era = self.era.unwrap_or(base.era);
+            moment.year = self.year.unwrap_or(base.year);
+            moment.month = non_negative(self.month, base.month);
+            moment.day = non_negative(self.day, base.day);
+        }
+        if layout.has_hour {
+            moment.hour = self.day_hour(base) as u32;
+            moment.minute = non_negative(self.minute, base.minute);
         }
         moment.constrain()
     }
 
-    /// The hour of the day the draft stands for: an empty hour is midnight,
-    /// or noon after PM.
-    fn day_hour(&self) -> i32 {
+    /// The hour of the day the draft stands for. On a 12-hour clock an
+    /// empty hour is midnight, or noon after PM; on a 24-hour clock it is
+    /// `base`'s.
+    fn day_hour(&self, base: Moment) -> i32 {
+        if !self.is_twelve_hour {
+            let hour = non_negative(self.hour, base.hour);
+            return hour as i32;
+        }
         let day_period = self.day_period.unwrap_or(0);
         let Some(hour) = self.hour else {
             let is_afternoon = day_period == 1;

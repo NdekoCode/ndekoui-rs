@@ -5,7 +5,8 @@
 //! [`DateFieldState::erase`]) and the field's labels.
 //!
 //! A date field edits a day (`granularity: 'day'`), a time field a time of
-//! day to the minute, on a 12-hour clock. The flavours keep the state and
+//! day to the minute, on a 12-hour clock; [`DateFieldState::with_clock`]
+//! adds a time to a date field and sets the clock. The flavours keep the state and
 //! the keys typed into the focused segment, and ask these functions what
 //! they become.
 //!
@@ -34,7 +35,7 @@ pub use keys::{GroupKey, KeyModifiers, SegmentKey, group_key, segment_key};
 
 use crate::date::CalendarDate;
 use crate::date_format::month_name;
-use draft::{Draft, Era, Moment};
+use draft::{Draft, Era, Layout, Moment};
 
 /// What a field edits.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -43,6 +44,28 @@ pub enum FieldKind {
     Date,
     /// A time of day: hour, minute and AM or PM.
     Time,
+}
+
+/// How fine a field's value is (`granularity`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Granularity {
+    /// To the day, a date field's own.
+    #[default]
+    Day,
+    /// To the hour.
+    Hour,
+    /// To the minute, a time field's own.
+    Minute,
+}
+
+/// The clock a field's hour follows (`hourCycle`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum HourCycle {
+    /// 1 to 12 with AM or PM, `en-US`'s own (`hourCycle={12}`).
+    #[default]
+    Twelve,
+    /// 0 to 23 (`hourCycle={24}`).
+    TwentyFour,
 }
 
 /// A segment's part of the value, as React Aria's `data-type` names it.
@@ -142,6 +165,14 @@ impl TimeValue {
         self.minute
     }
 
+    /// Reads `09:05` or `09:05:00`, the seconds left out.
+    pub fn parse_iso(text: &str) -> Option<Self> {
+        let mut parts = text.split(':');
+        let hour = parts.next()?.parse().ok()?;
+        let minute = parts.next()?.parse().ok()?;
+        Self::new(hour, minute)
+    }
+
     /// The time as `Time.toString` writes it: `09:05:00`.
     pub fn iso_string(self) -> String {
         format!("{:02}:{:02}:00", self.hour, self.minute)
@@ -155,6 +186,16 @@ pub enum FieldValue {
     Date(CalendarDate),
     /// A time field's time.
     Time(TimeValue),
+    /// A date field's day and time, with a time granularity.
+    DateTime(CalendarDate, TimeValue),
+}
+
+/// `2026-11-20T09:30` as its day and its time, when it has one.
+pub fn split_date_time(text: &str) -> (&str, Option<&str>) {
+    let Some((day, time)) = text.split_once('T') else {
+        return (text, None);
+    };
+    (day, Some(time))
 }
 
 /// One segment as the field shows it (React Aria's `DateSegment`).
@@ -212,6 +253,9 @@ pub const EMPTY_TEXT: &str = "Empty";
 /// The placeholder of an empty time segment: two en dashes.
 const TIME_PLACEHOLDER: &str = "\u{2013}\u{2013}";
 
+/// Between the day and the time: `11/20/2026, 09:30`.
+const DATE_TIME_SEPARATOR: &str = ", ";
+
 /// Starts the left-to-right isolate around a time.
 const LEFT_TO_RIGHT_ISOLATE: &str = "\u{2066}";
 
@@ -231,6 +275,8 @@ const MAX_YEAR: i32 = 9999;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DateFieldState {
     kind: FieldKind,
+    granularity: Granularity,
+    hour_cycle: HourCycle,
     value: Option<Moment>,
     draft: Draft,
     placeholder: Moment,
@@ -242,13 +288,61 @@ impl DateFieldState {
     pub fn new(kind: FieldKind, value: Option<FieldValue>, today: CalendarDate) -> Self {
         let placeholder = Moment::midnight(today);
         let value = value.map(|value| Moment::of_value(value, today));
-        let draft = Draft::of_value(kind, value);
-        Self {
-            kind,
-            value,
-            draft,
-            placeholder,
+        let mut granularity = Granularity::Day;
+        let is_time = kind == FieldKind::Time;
+        if is_time {
+            granularity = Granularity::Minute;
         }
+        let mut state = Self {
+            kind,
+            granularity,
+            hour_cycle: HourCycle::Twelve,
+            value,
+            draft: Draft::default(),
+            placeholder,
+        };
+        state.draft = Draft::of_value(state.layout(), value);
+        state
+    }
+
+    /// The field with its value as fine as `granularity` and its hour on
+    /// `hour_cycle` (`granularity`, `hourCycle`). A time field never stops
+    /// at the day: `Day` reads as `Minute` there.
+    pub fn with_clock(mut self, granularity: Granularity, hour_cycle: HourCycle) -> Self {
+        let is_time = self.kind == FieldKind::Time;
+        let is_day = granularity == Granularity::Day;
+        let lacks_time = is_time && is_day;
+        self.granularity = granularity;
+        if lacks_time {
+            self.granularity = Granularity::Minute;
+        }
+        self.hour_cycle = hour_cycle;
+        self.draft = Draft::of_value(self.layout(), self.value);
+        self
+    }
+
+    /// How fine the value is.
+    pub fn granularity(&self) -> Granularity {
+        self.granularity
+    }
+
+    /// The parts the field holds and the clock of its hour.
+    fn layout(&self) -> Layout {
+        let has_date = self.kind == FieldKind::Date;
+        let has_hour = self.granularity != Granularity::Day;
+        let has_minute = self.granularity == Granularity::Minute;
+        let is_twelve_hour = self.hour_cycle == HourCycle::Twelve;
+        Layout {
+            has_date,
+            has_hour,
+            has_minute,
+            is_twelve_hour,
+        }
+    }
+
+    /// Whether the hour runs from 1 to 12 with AM or PM.
+    fn is_twelve_hour(&self) -> bool {
+        self.hour_cycle == HourCycle::Twelve
     }
 
     /// What the field edits.
@@ -259,7 +353,7 @@ impl DateFieldState {
     /// The field's value.
     pub fn value(&self) -> Option<FieldValue> {
         let value = self.value?;
-        Some(value.field_value(self.kind))
+        Some(value.field_value(self.layout()))
     }
 
     /// Takes `today` as the day empty parts stand for.
@@ -277,51 +371,40 @@ impl DateFieldState {
             return;
         }
         self.value = value;
-        self.draft = Draft::of_value(self.kind, value);
+        self.draft = Draft::of_value(self.layout(), value);
     }
 
     /// The parts that make a value whole (`displaySegments`).
-    fn value_segments(&self) -> &'static [SegmentKind] {
-        match self.kind {
-            FieldKind::Date => &[
-                SegmentKind::Era,
-                SegmentKind::Year,
-                SegmentKind::Month,
-                SegmentKind::Day,
-            ],
-            FieldKind::Time => &[
-                SegmentKind::Hour,
-                SegmentKind::DayPeriod,
-                SegmentKind::Minute,
-            ],
-        }
+    fn value_segments(&self) -> Vec<SegmentKind> {
+        self.layout().value_segments()
     }
 
     /// The value the draft stands for, empty parts taken from the value or
     /// the placeholder (`dateValue`).
     fn shown_moment(&self) -> Moment {
         let base = self.value.unwrap_or(self.placeholder);
-        self.draft.to_moment(self.kind, base)
+        self.draft.to_moment(self.layout(), base)
     }
 
     /// Takes `next` as the draft, and the value when it is whole and valid
     /// (`setValue`).
     fn apply(&mut self, next: Draft) -> Option<ValueChange> {
         let segments = self.value_segments();
-        let is_cleared = next.is_cleared(segments);
+        let layout = self.layout();
+        let is_cleared = next.is_cleared(&segments);
         if is_cleared {
-            self.draft = Draft::default();
+            self.draft = Draft::empty(layout);
             return self.take_value(None);
         }
-        let is_complete = next.is_complete(segments);
+        let is_complete = next.is_complete(&segments);
         if is_complete {
             let base = self.value.unwrap_or(self.placeholder);
-            let moment = next.to_moment(self.kind, base);
-            let is_valid = next.matches(moment, segments);
+            let moment = next.to_moment(layout, base);
+            let is_valid = next.matches(moment, &segments);
             let is_new = self.value != Some(moment);
             let takes_value = is_valid && is_new;
             if takes_value {
-                self.draft = Draft::of_value(self.kind, Some(moment));
+                self.draft = Draft::of_value(layout, Some(moment));
                 return self.take_value(Some(moment));
             }
         }
@@ -368,9 +451,9 @@ impl DateFieldState {
 
     /// End: the segment's largest value.
     pub fn increment_to_max(&mut self, kind: SegmentKind) -> Option<ValueChange> {
-        let is_hour = kind == SegmentKind::Hour;
+        let is_twelve_hour = kind == SegmentKind::Hour && self.is_twelve_hour();
         let mut target = self.draft.limits(kind).1;
-        if is_hour {
+        if is_twelve_hour {
             target = HOUR_AT_END;
         }
         self.set_segment(kind, target)
@@ -378,9 +461,9 @@ impl DateFieldState {
 
     /// Home: the segment's smallest value.
     pub fn decrement_to_min(&mut self, kind: SegmentKind) -> Option<ValueChange> {
-        let is_hour = kind == SegmentKind::Hour;
+        let is_twelve_hour = kind == SegmentKind::Hour && self.is_twelve_hour();
         let mut target = self.draft.limits(kind).0;
-        if is_hour {
+        if is_twelve_hour {
             target = LAST_HOUR;
         }
         self.set_segment(kind, target)
@@ -389,6 +472,17 @@ impl DateFieldState {
     /// Gives `kind` the value `value`.
     pub fn set_segment(&mut self, kind: SegmentKind, value: i32) -> Option<ValueChange> {
         let next = self.draft.set(kind, value, self.placeholder);
+        self.apply(next)
+    }
+
+    /// Gives the hour and the minute the parts of `time`, as an autofilled
+    /// hidden input does; nothing for a field without a time.
+    pub fn set_time_of_day(&mut self, time: TimeValue) -> Option<ValueChange> {
+        let layout = self.layout();
+        if !layout.has_hour {
+            return None;
+        }
+        let next = self.draft.with_time_of_day(time, layout);
         self.apply(next)
     }
 
@@ -406,7 +500,7 @@ impl DateFieldState {
     /// the month's end brought back into it (`confirmPlaceholder`).
     pub fn confirm_placeholder(&mut self) -> Option<ValueChange> {
         let segments = self.value_segments();
-        let is_complete = self.draft.is_complete(segments);
+        let is_complete = self.draft.is_complete(&segments);
         if !is_complete {
             return None;
         }
@@ -416,21 +510,30 @@ impl DateFieldState {
         if is_new {
             change = self.take_value(Some(moment));
         }
-        self.draft = Draft::of_value(self.kind, self.value);
+        self.draft = Draft::of_value(self.layout(), self.value);
         change
     }
 
     /// The segments, in the order the field shows them.
     pub fn segments(&self) -> Vec<FieldSegment> {
-        match self.kind {
-            FieldKind::Date => self.date_segments(),
-            FieldKind::Time => self.time_segments(),
+        let moment = self.shown_moment();
+        let layout = self.layout();
+        let mut segments = Vec::new();
+        if layout.has_date {
+            segments.extend(self.date_segments(moment));
         }
+        let has_both = layout.has_date && layout.has_hour;
+        if has_both {
+            segments.push(literal(DATE_TIME_SEPARATOR));
+        }
+        if layout.has_hour {
+            segments.extend(self.time_segments(moment));
+        }
+        segments
     }
 
     /// `M/D/YYYY`, with the era after the year before the common era.
-    fn date_segments(&self) -> Vec<FieldSegment> {
-        let moment = self.shown_moment();
+    fn date_segments(&self, moment: Moment) -> Vec<FieldSegment> {
         let month = self.editable(SegmentKind::Month, moment);
         let day = self.editable(SegmentKind::Day, moment);
         let year = self.editable(SegmentKind::Year, moment);
@@ -444,27 +547,32 @@ impl DateFieldState {
         segments
     }
 
-    /// `h:mm AM`, the hour and minute in a left-to-right isolate.
-    fn time_segments(&self) -> Vec<FieldSegment> {
-        let moment = self.shown_moment();
+    /// `h:mm AM` or `HH:mm`, the hour and minute in a left-to-right
+    /// isolate.
+    fn time_segments(&self, moment: Moment) -> Vec<FieldSegment> {
         let hour = self.editable(SegmentKind::Hour, moment);
-        let minute = self.editable(SegmentKind::Minute, moment);
-        let day_period = self.editable(SegmentKind::DayPeriod, moment);
-        vec![
-            literal(LEFT_TO_RIGHT_ISOLATE),
-            hour,
-            literal(":"),
-            minute,
-            literal(POP_DIRECTIONAL_ISOLATE),
-            literal(" "),
-            day_period,
-        ]
+        let mut segments = vec![literal(LEFT_TO_RIGHT_ISOLATE), hour];
+        let has_minute = self.layout().has_minute;
+        if has_minute {
+            let minute = self.editable(SegmentKind::Minute, moment);
+            segments.push(literal(":"));
+            segments.push(minute);
+        }
+        segments.push(literal(POP_DIRECTIONAL_ISOLATE));
+        let is_twelve_hour = self.is_twelve_hour();
+        if is_twelve_hour {
+            let day_period = self.editable(SegmentKind::DayPeriod, moment);
+            segments.push(literal(" "));
+            segments.push(day_period);
+        }
+        segments
     }
 
     /// An editable segment of `kind`, `moment` being the shown value.
     fn editable(&self, kind: SegmentKind, moment: Moment) -> FieldSegment {
         let value = self.draft.get(kind);
-        let formatted = formatted_part(kind, value, moment);
+        let is_twelve_hour = self.is_twelve_hour();
+        let formatted = formatted_part(kind, value, moment, is_twelve_hour);
         let placeholder = placeholder_of(kind, &formatted);
         let is_placeholder = value.is_none();
         let mut text = formatted;
@@ -472,7 +580,13 @@ impl DateFieldState {
             text = placeholder.clone();
         }
         let (min, max) = self.draft.limits(kind);
-        let value_text = value_text_of(kind, &text, is_placeholder, moment);
+        let read = SegmentReading {
+            kind,
+            text: &text,
+            is_placeholder,
+            is_twelve_hour,
+        };
+        let value_text = read.value_text(moment);
         FieldSegment {
             kind,
             text,
@@ -660,7 +774,35 @@ impl DateFieldState {
                 let period = day_period_name(time.hour() as i32);
                 format!("Selected Time: {hour}:{minute:02} {period}")
             }
+            FieldValue::DateTime(date, time) => {
+                let month = month_name(date);
+                let day = date.day();
+                let year = date.year();
+                let time = self.time_text(time);
+                format!("Selected Date: {month} {day}, {year} at {time}")
+            }
         }
+    }
+
+    /// A time as the description writes it: `9:05 AM`, `09:05` on a 24-hour
+    /// clock, without the minute at the hour's granularity.
+    fn time_text(&self, time: TimeValue) -> String {
+        let hour = time.hour() as i32;
+        let has_minute = self.layout().has_minute;
+        let is_twelve_hour = self.is_twelve_hour();
+        let mut text = format!("{hour:02}");
+        if is_twelve_hour {
+            text = twelve_hour(hour).to_string();
+        }
+        if has_minute {
+            let minute = time.minute();
+            text = format!("{text}:{minute:02}");
+        }
+        if is_twelve_hour {
+            let period = day_period_name(hour);
+            text = format!("{text} {period}");
+        }
+        text
     }
 
     /// The value of the field's hidden input: `2026-12-25` or `09:05:00`.
@@ -671,6 +813,11 @@ impl DateFieldState {
         match value {
             FieldValue::Date(date) => date.iso_string(),
             FieldValue::Time(time) => time.iso_string(),
+            FieldValue::DateTime(date, time) => {
+                let day = date.iso_string();
+                let time = time.iso_string();
+                format!("{day}T{time}")
+            }
         }
     }
 }
@@ -691,12 +838,22 @@ fn literal(text: &str) -> FieldSegment {
 }
 
 /// The text of `kind`, as `formatToParts` writes `moment`, the draft's
-/// own number taking the place of the year, month, day and hour.
-fn formatted_part(kind: SegmentKind, value: Option<i32>, moment: Moment) -> String {
+/// own number taking the place of the year, month, day and hour. A
+/// 24-hour clock writes the hour with two digits.
+fn formatted_part(
+    kind: SegmentKind,
+    value: Option<i32>,
+    moment: Moment,
+    is_twelve_hour: bool,
+) -> String {
     let own = value.unwrap_or(0);
     match kind {
-        SegmentKind::Year | SegmentKind::Month | SegmentKind::Day | SegmentKind::Hour => {
-            own.to_string()
+        SegmentKind::Year | SegmentKind::Month | SegmentKind::Day => own.to_string(),
+        SegmentKind::Hour => {
+            if is_twelve_hour {
+                return own.to_string();
+            }
+            format!("{own:02}")
         }
         SegmentKind::Minute => format!("{:02}", moment.minute()),
         SegmentKind::DayPeriod => day_period_name(moment.hour() as i32).to_string(),
@@ -716,17 +873,27 @@ fn placeholder_of(kind: SegmentKind, formatted: &str) -> String {
     }
 }
 
-/// The `aria-valuetext` of a segment showing `text`.
-fn value_text_of(kind: SegmentKind, text: &str, is_placeholder: bool, moment: Moment) -> String {
-    if is_placeholder {
-        return EMPTY_TEXT.to_string();
+/// A segment as a screen reader reads it.
+struct SegmentReading<'a> {
+    kind: SegmentKind,
+    text: &'a str,
+    is_placeholder: bool,
+    is_twelve_hour: bool,
+}
+
+impl SegmentReading<'_> {
+    /// The `aria-valuetext` of the segment, `moment` being the shown value.
+    fn value_text(&self, moment: Moment) -> String {
+        if self.is_placeholder {
+            return EMPTY_TEXT.to_string();
+        }
+        let read = match self.kind {
+            SegmentKind::Month => month_text(self.text, moment),
+            SegmentKind::Hour => hour_text(moment, self.is_twelve_hour),
+            _ => self.text.to_string(),
+        };
+        read.replacen('-', "\u{2212}", 1)
     }
-    let read = match kind {
-        SegmentKind::Month => month_text(text, moment),
-        SegmentKind::Hour => hour_text(moment),
-        _ => text.to_string(),
-    };
-    read.replacen('-', "\u{2212}", 1)
 }
 
 /// The month's number and name: `12 – December`.
@@ -739,9 +906,13 @@ fn month_text(text: &str, moment: Moment) -> String {
     format!("{text} \u{2013} {name}")
 }
 
-/// The hour as `{ hour: 'numeric', hour12: true }` reads it: `12 AM`.
-fn hour_text(moment: Moment) -> String {
+/// The hour as `{ hour: 'numeric', hour12 }` reads it: `12 AM`, or `09`
+/// on a 24-hour clock.
+fn hour_text(moment: Moment, is_twelve_hour: bool) -> String {
     let hour = moment.hour() as i32;
+    if !is_twelve_hour {
+        return format!("{hour:02}");
+    }
     let shown = twelve_hour(hour);
     let period = day_period_name(hour);
     format!("{shown} {period}")
