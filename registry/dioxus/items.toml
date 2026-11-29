@@ -1385,3 +1385,15 @@ crates = ["ndekoui-dioxus"]
 
 [chat-steps]
 crates = ["ndekoui-dioxus"]
+
+[ctas-01]
+crates = ["ndekoui-dioxus"]
+
+[footers-04]
+crates = ["ndekoui-dioxus"]
+
+[faqs-01]
+crates = []
+
+[faqs-02]
+crates = []

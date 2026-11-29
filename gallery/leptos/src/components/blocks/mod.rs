@@ -2,12 +2,20 @@
 //! so the gallery shows the very code that `cargo ndekoui add` copies into a
 //! project. The translator's `pages.mjs` writes this file.
 
+#[path = "../../../../../registry/leptos/blocks/ctas/ctas_01/mod.rs"]
+pub mod ctas_01;
+#[path = "../../../../../registry/leptos/blocks/faqs/faqs_01/mod.rs"]
+pub mod faqs_01;
+#[path = "../../../../../registry/leptos/blocks/faqs/faqs_02/mod.rs"]
+pub mod faqs_02;
 #[path = "../../../../../registry/leptos/blocks/features/features_01/mod.rs"]
 pub mod features_01;
 #[path = "../../../../../registry/leptos/blocks/features/features_02/mod.rs"]
 pub mod features_02;
 #[path = "../../../../../registry/leptos/blocks/footers/footers_02/mod.rs"]
 pub mod footers_02;
+#[path = "../../../../../registry/leptos/blocks/footers/footers_04/mod.rs"]
+pub mod footers_04;
 #[path = "../../../../../registry/leptos/blocks/footers/footers_05/mod.rs"]
 pub mod footers_05;
 #[path = "../../../../../registry/leptos/blocks/heroes/heroes_01/mod.rs"]

@@ -6,9 +6,13 @@
 use dioxus::prelude::*;
 
 use super::BundlePage;
+use crate::components::blocks::ctas_01::Ctas01;
+use crate::components::blocks::faqs_01::Faqs01;
+use crate::components::blocks::faqs_02::Faqs02;
 use crate::components::blocks::features_01::Features01;
 use crate::components::blocks::features_02::Features02;
 use crate::components::blocks::footers_02::Footers02;
+use crate::components::blocks::footers_04::Footers04;
 use crate::components::blocks::footers_05::Footers05;
 use crate::components::blocks::heroes_01::Heroes01;
 use crate::components::blocks::logo_clouds_01::LogoClouds01;
@@ -18,6 +22,27 @@ use crate::components::blocks::logo_clouds_02::LogoClouds02;
 /// indexes. Each field keeps a line of its own.
 #[rustfmt::skip]
 pub const BUNDLE_PAGES: &[BundlePage] = &[
+    BundlePage {
+        kind: "blocks",
+        group: "ctas",
+        name: "ctas-01",
+        title: "Call to action band",
+        demo: ctas_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "faqs",
+        name: "faqs-01",
+        title: "Grouped questions beside the title",
+        demo: faqs_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "faqs",
+        name: "faqs-02",
+        title: "Centered questions with a contact line",
+        demo: faqs_02,
+    },
     BundlePage {
         kind: "blocks",
         group: "features",
@@ -38,6 +63,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "footers-02",
         title: "Compact footer",
         demo: footers_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "footers",
+        name: "footers-04",
+        title: "Footer with a folding sitemap",
+        demo: footers_04,
     },
     BundlePage {
         kind: "blocks",
@@ -69,6 +101,24 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
 ];
 
+fn ctas_01() -> Element {
+    rsx! {
+        Ctas01 {}
+    }
+}
+
+fn faqs_01() -> Element {
+    rsx! {
+        Faqs01 {}
+    }
+}
+
+fn faqs_02() -> Element {
+    rsx! {
+        Faqs02 {}
+    }
+}
+
 fn features_01() -> Element {
     rsx! {
         Features01 {}
@@ -84,6 +134,12 @@ fn features_02() -> Element {
 fn footers_02() -> Element {
     rsx! {
         Footers02 {}
+    }
+}
+
+fn footers_04() -> Element {
+    rsx! {
+        Footers04 {}
     }
 }
 
