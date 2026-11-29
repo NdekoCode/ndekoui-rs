@@ -7,6 +7,8 @@
 //! [`contains`] in the browser; [`base_equal`] stands for it where no
 //! collator runs, as on the server.
 
+use crate::popup::OpenChangeReason;
+
 /// Whether `item` holds `query`: some slice of `item` as long as `query`
 /// equals it by `equal`, as Base UI's filter `contains`. An empty query
 /// keeps every item.
@@ -357,9 +359,31 @@ pub fn input_after_close(input: ClosedInput<'_>) -> Option<String> {
     Some(input.selected_label.to_string())
 }
 
+/// Whether closing the list for `reason` tells the focus manager how it
+/// closed. Base UI's Combobox closes from an item press, a cancelled open
+/// or Enter with nothing highlighted through its own store, which skips
+/// the floating root's `openchange`, so the reference takes the focus back
+/// without a forced focus ring.
+pub fn close_reaches_focus_manager(reason: OpenChangeReason) -> bool {
+    let is_pick = reason == OpenChangeReason::ItemPress;
+    let is_cancel = reason == OpenChangeReason::CancelOpen;
+    let is_plain = reason == OpenChangeReason::None;
+    let through_store = is_pick || is_cancel || is_plain;
+    !through_store
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_floating_root_close_reaches_the_focus_manager() {
+        assert!(close_reaches_focus_manager(OpenChangeReason::EscapeKey));
+        assert!(close_reaches_focus_manager(OpenChangeReason::TriggerPress));
+        assert!(!close_reaches_focus_manager(OpenChangeReason::ItemPress));
+        assert!(!close_reaches_focus_manager(OpenChangeReason::CancelOpen));
+        assert!(!close_reaches_focus_manager(OpenChangeReason::None));
+    }
 
     fn owned(values: &[&str]) -> Vec<String> {
         values.iter().map(|value| value.to_string()).collect()

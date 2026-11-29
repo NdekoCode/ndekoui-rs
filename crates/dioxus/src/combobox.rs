@@ -36,7 +36,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::prelude::*;
 use ndekoui_core::combobox::{
-    ClosedInput, base_equal, filter_indices, input_after_close, toggled, without_index,
+    ClosedInput, base_equal, close_reaches_focus_manager, filter_indices, input_after_close,
+    toggled, without_index,
 };
 use ndekoui_core::dismiss::{OutsidePressEvents, PressMode};
 use ndekoui_core::list_navigation::{ListClose, ListOptions, OpeningHighlight};
@@ -46,6 +47,7 @@ pub use ndekoui_core::select::ItemLabel;
 
 use crate::dismiss::{DismissOptions, Dismissal, use_dismiss};
 use crate::field::FieldContext;
+use crate::focus_trap::use_focus_trap;
 use crate::id::use_id;
 use crate::labelable::use_labelable_id;
 use crate::list_navigation::{
@@ -242,8 +244,10 @@ impl Combobox {
             let mut open_method = self.open_method;
             open_method.set(interaction);
         } else {
+            let reaches = close_reaches_focus_manager(reason);
+            let recorded = interaction.filter(|_| reaches);
             let mut closed_with = self.closed_with;
-            closed_with.set(interaction);
+            closed_with.set(recorded);
         }
         let leaves =
             reason == OpenChangeReason::FocusOut || reason == OpenChangeReason::OutsidePress;
@@ -1031,6 +1035,10 @@ fn follow_combobox(combobox: Combobox) {
         on_dismiss: Some(on_dismiss),
         ..DismissOptions::new()
     });
+    // The trap lives with the root, so it still reads how the list closed
+    // once the popup has left the page and gives the focus back.
+    let inside_popup = (combobox.input_inside_popup)();
+    use_focus_trap(popup::trap_options(combobox, inside_popup));
     follow_field(combobox);
     // A closed list forgets what opened it. Effects run once the page has
     // the render, and never on the server.
