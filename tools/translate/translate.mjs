@@ -1,0 +1,10330 @@
+// Translates one ndekoui React file into a Leptos or a Dioxus Rust module.
+// It reads the file with the TypeScript compiler API, and writes Rust for
+// the constructs it knows: JSX elements and attributes, class strings,
+// `cn(...)` and `[...].join(' ')` recipes, module constants (texts, numbers,
+// arrays of objects as a struct), `.map` lists, `useState` with its
+// handlers, `useId`, helper functions, icons, and the parts of
+// `table.mjs`. Anything else stops it with a `Skip` that says why: it never
+// writes code it is not sure of.
+
+import { ndekouiRequire } from './paths.mjs';
+import { MODULES, REACT_EXPORTS } from './table.mjs';
+import {
+  BOOLEAN_ATTRIBUTES, REACT_ATTRIBUTES, commentLines, cssProperty, dioxusAttribute, formatText, ident,
+  jsxText, localName, pascal, rustString, screaming, singularPascal, snake, takesPixels,
+} from './names.mjs';
+
+const require = ndekouiRequire;
+const ts = require('typescript');
+const K = ts.SyntaxKind;
+const { clsx } = require('clsx');
+const { extendTailwindMerge } = require('tailwind-merge');
+
+/** ndekoui's own class merge (`lib/utils.ts`): Tailwind's, with the
+ * theme's hairline utilities in the width groups they replace. */
+const mergeClasses = extendTailwindMerge({
+  extend: {
+    classGroups: {
+      'border-w': ['hairline-border'],
+      'border-w-b': ['hairline-b'],
+      'border-w-t': ['hairline-t'],
+      'border-w-l': ['hairline-l'],
+      'border-w-r': ['hairline-r'],
+      'border-w-x': ['hairline-x'],
+      'border-w-y': ['hairline-y'],
+      'divide-y': ['hairline-divide-y'],
+      'divide-x': ['hairline-divide-x'],
+      'ring-w': ['hairline-ring'],
+    },
+  },
+});
+
+/** React's `cn(...)` of known texts, as the page gets it. */
+function mergedClasses(texts) {
+  const joined = clsx(texts);
+  return mergeClasses(joined);
+}
+
+export class Skip extends Error {
+  constructor(reason, missing = []) {
+    super(reason);
+    this.reason = reason;
+    this.missing = missing;
+  }
+}
+
+// `TRANSLATE_TRACE=1` prints where each skip comes from.
+const TRACES_SKIPS = process.env.TRANSLATE_TRACE === '1';
+
+function skip(reason) {
+  const failure = new Skip(reason);
+  if (TRACES_SKIPS) {
+    console.error(failure.stack);
+  }
+  throw failure;
+}
+
+function kindName(node) {
+  return K[node.kind];
+}
+
+/** The node under parentheses and type assertions. */
+function unwrap(node) {
+  let current = node;
+  for (;;) {
+    const isWrapper =
+      ts.isParenthesizedExpression(current) ||
+      ts.isAsExpression(current) ||
+      ts.isSatisfiesExpression(current) ||
+      ts.isNonNullExpression(current) ||
+      ts.isTypeAssertionExpression(current);
+    if (!isWrapper) {
+      return current;
+    }
+    current = current.expression;
+  }
+}
+
+function isJsx(node) {
+  const inner = unwrap(node);
+  return ts.isJsxElement(inner) || ts.isJsxSelfClosingElement(inner) || ts.isJsxFragment(inner);
+}
+
+/** Whether a function body returns JSX anywhere. */
+function returnsJsx(body) {
+  let found = false;
+  function visit(node) {
+    if (found) {
+      return;
+    }
+    const isNestedFunction =
+      ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isArrowFunction(node);
+    if (isNestedFunction && node !== body) {
+      return;
+    }
+    if (ts.isReturnStatement(node) && node.expression !== undefined && isJsx(node.expression)) {
+      found = true;
+      return;
+    }
+    ts.forEachChild(node, visit);
+  }
+  ts.forEachChild(body, visit);
+  return found;
+}
+
+const NUMBER_TYPES = new Set(['i32', 'f64', 'usize']);
+
+/** `Signal::derive` of a reading: a closure called with nothing,
+ * `is_first_step()`, goes in as itself, as clippy asks. */
+function derivedSignal(code) {
+  const called = /^([a-z_][a-z0-9_]*)\(\)$/.exec(code);
+  if (called !== null) {
+    return `Signal::derive(${called[1]})`;
+  }
+  return `Signal::derive(move || ${code})`;
+}
+
+/** Whether a value is a whole number written as is, such as `1`, which
+ * reads as a `usize` next to one. */
+function isWholeLiteral(item) {
+  const isWhole = item.type === 'i32';
+  return isWhole && /^\d+$/.test(item.code);
+}
+const TEXT_TYPES = new Set(['str', 'String']);
+
+function isNumber(type) {
+  return NUMBER_TYPES.has(type);
+}
+
+/** `ReactNode`, the type of a component's `children` prop. */
+function isReactNode(typeNode) {
+  const isReference = typeNode !== undefined && ts.isTypeReferenceNode(typeNode);
+  if (!isReference) {
+    return false;
+  }
+  return typeNode.typeName.getText() === 'ReactNode';
+}
+
+function isText(type) {
+  return TEXT_TYPES.has(type);
+}
+
+/** The Rust spelling of a translator type in a constant's type, where
+ * references are `'static` already. */
+function constType(type) {
+  if (type === 'str') {
+    return '&str';
+  }
+  if (type.startsWith('option:')) {
+    return `Option<${constType(type.slice('option:'.length))}>`;
+  }
+  if (type.startsWith('array:')) {
+    return `&[${constType(type.slice('array:'.length))}]`;
+  }
+  return rustType(type);
+}
+
+/** The Rust spelling of a translator type. */
+function rustType(type) {
+  if (type === 'str') {
+    return "&'static str";
+  }
+  if (type.startsWith('enum:')) {
+    return type.slice('enum:'.length);
+  }
+  if (type === 'style') {
+    return 'String';
+  }
+  if (type.startsWith('struct:')) {
+    return type.slice('struct:'.length);
+  }
+  if (type.startsWith('array:')) {
+    return `&'static [${rustType(type.slice('array:'.length))}]`;
+  }
+  if (type.startsWith('option:')) {
+    return `Option<${rustType(type.slice('option:'.length))}>`;
+  }
+  return type;
+}
+
+/** A JSX text child holding only spaces and line breaks. */
+function isBlankText(child) {
+  if (!ts.isJsxText(child)) {
+    return false;
+  }
+  return jsxText(child.text) === '';
+}
+
+/** A value as the Leptos `Signal` a motion part takes: a derived closure
+ * as it is, anything else read inside `Signal::derive`. */
+function signalOf(item) {
+  const derivedCall = /^([a-z_][a-z0-9_]*)\(\)$/.exec(item.code);
+  const followsState = item.reads.length > 0;
+  const isDerived = derivedCall !== null && followsState;
+  if (isDerived) {
+    return `Signal::derive(${derivedCall[1]})`;
+  }
+  return `Signal::derive(move || ${item.code})`;
+}
+
+/** The Rust type of a motion type: a `Variants` constant becomes the
+ * `PresenceMotion` its elements play. */
+function motionTypeOf(name) {
+  if (name === 'Variants') {
+    return 'PresenceMotion';
+  }
+  return name;
+}
+
+/** The SVG elements a component may draw outside an `<svg>` of its own,
+ * as a shape that another component's `<svg>` holds. */
+const SVG_CHILD_TAGS = new Set([
+  'circle', 'ellipse', 'line', 'path', 'polygon', 'polyline', 'rect', 'g', 'defs', 'linearGradient',
+  'radialGradient', 'stop', 'clipPath', 'mask',
+]);
+
+/** Whether a module path is the item's own, as `self::data` or
+ * `super::data`, rather than under `crate::components::`. */
+function isRelativePath(path) {
+  const isChild = path.startsWith('self::');
+  const isSibling = path.startsWith('super::');
+  return isChild || isSibling;
+}
+
+/** `pub ` for an item other modules reach, else nothing. */
+/** Whether `Name::Variant` appears in `text` as a value, not only as a
+ * pattern (followed by `=>` or `|`). */
+function variantIsBuilt(text, name, variant) {
+  const pattern = new RegExp(`\\b${name}::${variant}\\b(?!\\s*(=>|\\|))`);
+  return pattern.test(text);
+}
+
+/** A whole number of zero or more, as `1` in `[1, 2, 3]`: a step or a
+ * count, which Rust holds as `usize`. */
+/** `(_, index) => index`: an arrow giving back its second parameter. */
+function isIndexArrow(node) {
+  const isArrow = node !== undefined && ts.isArrowFunction(node);
+  const hasTwoParameters = isArrow && node.parameters.length === 2;
+  if (!hasTwoParameters) {
+    return false;
+  }
+  const second = node.parameters[1].name;
+  const body = unwrap(node.body);
+  const isNamed = ts.isIdentifier(second) && ts.isIdentifier(body);
+  if (!isNamed) {
+    return false;
+  }
+  return second.text === body.text;
+}
+
+function isCountLiteral(element) {
+  if (!ts.isNumericLiteral(element)) {
+    return false;
+  }
+  return /^[0-9]+$/.test(element.text);
+}
+
+/** Whether a JSX attribute's value is `{key}` or `{row.key}`. */
+function attributeReads(attribute, key) {
+  const initializer = attribute.initializer;
+  const isExpression = initializer !== undefined && ts.isJsxExpression(initializer);
+  if (!isExpression) {
+    return false;
+  }
+  const inner = unwrap(initializer.expression);
+  if (ts.isIdentifier(inner)) {
+    return inner.text === key;
+  }
+  if (ts.isPropertyAccessExpression(inner)) {
+    return inner.name.text === key;
+  }
+  return false;
+}
+
+/** The types a constant read from module rows may hold: values Rust
+ * copies out of a constant. */
+const SCALAR_CONSTANT_TYPES = new Set(['str', 'i32', 'f64', 'bool', 'u64', 'usize']);
+
+/** The text pattern a call's target names, else null. */
+function textPatternBinding(target, context) {
+  if (!ts.isIdentifier(target)) {
+    return null;
+  }
+  const binding = context.scope.get(target.text);
+  const isPattern = binding !== undefined && binding.kind === 'text-pattern';
+  if (!isPattern) {
+    return null;
+  }
+  return binding;
+}
+
+function visibilityOf(isPublic) {
+  if (isPublic) {
+    return 'pub ';
+  }
+  return '';
+}
+
+/** The type a struct record's function lends: its struct, or `str` for a
+ * record of texts. */
+function recordTypeOf(record) {
+  const holdsTexts = record.structName === null;
+  if (holdsTexts) {
+    return 'str';
+  }
+  return record.structName;
+}
+
+/** One arm's value in a struct record's function: a text as it is, a
+ * struct's value borrowed. */
+function recordValueOf(record, code) {
+  const holdsTexts = record.structName === null;
+  if (holdsTexts) {
+    return code;
+  }
+  return `&${code}`;
+}
+
+/** The locales of the flavour crates' number format, by their tags. */
+const NUMBER_LOCALES = { en: 'En', 'en-US': 'EnUs', 'en-IE': 'EnIe' };
+
+/** The marks around a field of a struct value, `fieldInit`'s. */
+const FIELD_OPEN = '\u0001';
+const FIELD_KEY = '\u0003';
+const FIELD_TEXT = '\u0002';
+const FIELD_CLOSE = '\u0004';
+const FIELD_INIT_PATTERN = /\u0001([^\u0003]*)\u0003([^\u0002]*)\u0002([^\u0001\u0004]*)\u0004(, )?/g;
+
+/** The compound assignments a helper function may make, by their Rust
+ * operators. */
+const COMPOUND_ASSIGNMENTS = {
+  [K.PlusEqualsToken]: '+=',
+  [K.MinusEqualsToken]: '-=',
+  [K.AsteriskEqualsToken]: '*=',
+};
+
+/** The text options of `Intl.NumberFormat` the number format takes, with
+ * their Rust field and the variant of each value. */
+const NUMBER_FORMAT_CHOICES = {
+  notation: { field: 'notation', variants: { standard: 'Notation::Standard', compact: 'Notation::Compact' } },
+  signDisplay: {
+    field: 'sign_display',
+    variants: {
+      auto: 'SignDisplay::Auto',
+      always: 'SignDisplay::Always',
+      exceptZero: 'SignDisplay::ExceptZero',
+      negative: 'SignDisplay::Negative',
+      never: 'SignDisplay::Never',
+    },
+  },
+  currencySign: {
+    field: 'currency_sign',
+    variants: { standard: 'CurrencySign::Standard', accounting: 'CurrencySign::Accounting' },
+  },
+};
+
+/** The digit options of `Intl.NumberFormat`, by their Rust fields. */
+const NUMBER_FORMAT_DIGITS = {
+  minimumIntegerDigits: 'minimum_integer_digits',
+  minimumFractionDigits: 'minimum_fraction_digits',
+  maximumFractionDigits: 'maximum_fraction_digits',
+};
+
+/** `useGrouping`'s texts, as the number format's `Grouping`. */
+const GROUPINGS = { auto: 'Grouping::Auto', always: 'Grouping::Always', min2: 'Grouping::Min2' };
+
+/** The enums a number format's field names: `style:
+ * NumberStyle::Currency(Currency::Usd),` names `NumberStyle` and
+ * `Currency`. */
+function enumsOfField(field) {
+  const names = [];
+  for (const match of field.matchAll(/\b([A-Z][A-Za-z]*)::/g)) {
+    names.push(match[1]);
+  }
+  return names;
+}
+
+/** The module function of a number format: its options, the format, and
+ * the number written, or as Rust prints it if the options were refused. */
+function numberFormatHelper(binding) {
+  const lines = [`fn ${binding.rust}(value: f64) -> String {`];
+  const hasFields = binding.fields.length > 0;
+  const hasConstant = binding.options !== null;
+  if (hasConstant) {
+    lines.push(`    let options = ${binding.options.rust};`);
+  } else if (hasFields) {
+    lines.push('    let options = NumberFormatOptions {');
+    for (const field of binding.fields) {
+      lines.push(`        ${field}`);
+    }
+    lines.push('        ..NumberFormatOptions::new()');
+    lines.push('    };');
+  } else {
+    lines.push('    let options = NumberFormatOptions::new();');
+  }
+  lines.push(`    let format = NumberFormat::new(NumberLocale::${binding.locale}, &options);`);
+  lines.push('    let Ok(format) = format else {');
+  lines.push('        return value.to_string();');
+  lines.push('    };');
+  lines.push('    format.format(value)');
+  lines.push('}');
+  return lines.join('\n');
+}
+
+/** `const PRICE_FORMAT: Intl.NumberFormatOptions = { … }`: the module
+ * constant of the options, built over `NumberFormatOptions::new()`. */
+function numberFormatOptionsConstant(binding) {
+  const lines = [`const ${binding.rust}: NumberFormatOptions = NumberFormatOptions {`];
+  for (const field of binding.fields) {
+    lines.push(`    ${field}`);
+  }
+  lines.push('    ..NumberFormatOptions::new()');
+  lines.push('};');
+  return lines.join('\n');
+}
+
+/** Whether a written type is `Intl.NumberFormatOptions`. */
+function isNumberFormatOptionsType(typeNode) {
+  const isReference = typeNode !== undefined && ts.isTypeReferenceNode(typeNode);
+  if (!isReference) {
+    return false;
+  }
+  const typeName = typeNode.typeName;
+  if (!ts.isQualifiedName(typeName)) {
+    return false;
+  }
+  const isIntl = ts.isIdentifier(typeName.left) && typeName.left.text === 'Intl';
+  const isOptions = typeName.right.text === 'NumberFormatOptions';
+  return isIntl && isOptions;
+}
+
+/** The currencies of the number format, by their codes. */
+const NUMBER_CURRENCIES = { USD: 'Usd', EUR: 'Eur' };
+
+/** `value.toLocaleString(locale)`, with Intl's default options, which the
+ * number format always takes. */
+const LOCALE_TEXT_HELPER = `fn locale_text(value: f64, locale: NumberLocale) -> String {
+    let options = NumberFormatOptions::new();
+    let format = NumberFormat::new(locale, &options);
+    let Ok(format) = format else {
+        return value.to_string();
+    };
+    format.format(value)
+}`;
+
+/** The number props of an icon, by their Rust names. */
+const ICON_NUMBER_PROPS = { size: 'size', strokeWidth: 'stroke_width' };
+
+/** JavaScript's case methods, by their Rust names. */
+const CASE_METHODS = { toUpperCase: 'to_uppercase', toLowerCase: 'to_lowercase' };
+
+const PRECEDENCE = { '||': 1, '&&': 2, '==': 3, '!=': 3, '<': 3, '>': 3, '<=': 3, '>=': 3, '+': 4, '-': 4, '*': 5, '/': 5, '%': 5 };
+const OPERATORS = {
+  [K.EqualsEqualsEqualsToken]: '==',
+  [K.EqualsEqualsToken]: '==',
+  [K.ExclamationEqualsEqualsToken]: '!=',
+  [K.ExclamationEqualsToken]: '!=',
+  [K.LessThanToken]: '<',
+  [K.GreaterThanToken]: '>',
+  [K.LessThanEqualsToken]: '<=',
+  [K.GreaterThanEqualsToken]: '>=',
+  [K.PlusToken]: '+',
+  [K.MinusToken]: '-',
+  [K.AsteriskToken]: '*',
+  [K.SlashToken]: '/',
+  [K.PercentToken]: '%',
+  [K.AmpersandAmpersandToken]: '&&',
+  [K.BarBarToken]: '||',
+};
+
+/** A value: its Rust code, its type, and its precedence (9 for a value
+ * that needs no parentheses). `reads` lists the state it reads, so Leptos
+ * knows to follow it. */
+function value(code, type, precedence = 9, reads = []) {
+  return { code, type, precedence, reads };
+}
+
+function readsOf(...values) {
+  const reads = new Set();
+  for (const item of values) {
+    for (const read of item.reads) {
+      reads.add(read);
+    }
+  }
+  return [...reads];
+}
+
+class Scope {
+  constructor(parent = null) {
+    this.parent = parent;
+    this.names = new Map();
+  }
+
+  get(name) {
+    if (this.names.has(name)) {
+      return this.names.get(name);
+    }
+    if (this.parent === null) {
+      return undefined;
+    }
+    return this.parent.get(name);
+  }
+
+  set(name, binding) {
+    this.names.set(name, binding);
+  }
+}
+
+/** The lets one function body gathers before its view, with unique names. */
+class Frame {
+  constructor(taken = new Set()) {
+    this.lines = [];
+    this.taken = new Set(taken);
+  }
+
+  name(given) {
+    // A keyword cannot name a binding that a Dioxus format string reads.
+    let base = given;
+    const isKeyword = ident(given) !== given;
+    if (isKeyword) {
+      base = `${given}_value`;
+    }
+    let candidate = base;
+    let index = 2;
+    while (this.taken.has(candidate)) {
+      candidate = `${base}_${index}`;
+      index += 1;
+    }
+    this.taken.add(candidate);
+    return candidate;
+  }
+
+  hoist(base, code) {
+    const name = this.name(base);
+    this.lines.push(`let ${name} = ${code};`);
+    return name;
+  }
+}
+
+/** Every use of the name `name` inside `node`, but its declaration. */
+function refUses(node, name) {
+  const uses = [];
+  const visit = (child) => {
+    const isUse = ts.isIdentifier(child) && child.text === name;
+    const isDeclaration = isUse && ts.isVariableDeclaration(child.parent) && child.parent.name === child;
+    if (isUse && !isDeclaration) {
+      uses.push(child);
+    }
+    ts.forEachChild(child, visit);
+  };
+  ts.forEachChild(node, visit);
+  return uses;
+}
+
+/** Whether a use of a ref is `ref={inputRef}` or `inputRef.current?.focus()`. */
+function isFocusRefUse(use) {
+  const holder = use.parent;
+  const isRefAttribute = ts.isJsxExpression(holder) && ts.isJsxAttribute(holder.parent) && holder.parent.name.getText() === 'ref';
+  if (isRefAttribute) {
+    return true;
+  }
+  const call = holder?.parent?.parent;
+  const isCall = call !== undefined && ts.isCallExpression(call);
+  if (!isCall) {
+    return false;
+  }
+  return focusTarget(call) === use.text;
+}
+
+/** The ref a call `inputRef.current?.focus()` focuses, else null. */
+function focusTarget(call) {
+  const callee = call.expression;
+  const isMethod = ts.isPropertyAccessExpression(callee) && callee.name.text === 'focus';
+  if (!isMethod) {
+    return null;
+  }
+  const holder = callee.expression;
+  const isCurrent = ts.isPropertyAccessExpression(holder) && holder.name.text === 'current';
+  if (!isCurrent) {
+    return null;
+  }
+  const hasArguments = call.arguments.length > 0;
+  const isName = ts.isIdentifier(holder.expression);
+  if (hasArguments || !isName) {
+    return null;
+  }
+  return holder.expression.text;
+}
+
+/** What differs between the flavours, word for word. */
+const FLAVOUR_TEXTS = {
+  leptos: {
+    crateName: 'ndekoui_leptos',
+    framework: 'use leptos::prelude::*;',
+    returnType: 'impl IntoView',
+    recordViewType: 'AnyView',
+  },
+  dioxus: {
+    crateName: 'ndekoui_dioxus',
+    framework: 'use dioxus::prelude::*;',
+    returnType: 'Element',
+    recordViewType: 'Element',
+  },
+};
+
+/** The statements of an arrow's body: its block's, or one statement
+ * holding the expression it returns. */
+function statementsOf(body) {
+  if (ts.isBlock(body)) {
+    return body.statements;
+  }
+  const statement = ts.factory.createExpressionStatement(body);
+  return [statement];
+}
+
+/** An optional flag an attribute writes as React does: `"true"` or
+ * `"false"` when it is there, no attribute when it is not. */
+function optionalFlagText(item) {
+  const code = `${item.code}.map(|flag| flag.to_string())`;
+  return value(code, 'option:String', 9, item.reads);
+}
+
+/** A length as the number type the translator gives JavaScript's numbers,
+ * as hand-written Rust in the repository does: `MARKS.len() as i32`. */
+/** `onValueChange={setFramework}`: an attribute whose value is the
+ * setter `name` itself. */
+function isSetterHandedToEvent(node, name) {
+  const isAttribute = ts.isJsxAttribute(node) && node.initializer !== undefined;
+  if (!isAttribute) {
+    return false;
+  }
+  const holder = node.initializer;
+  const holdsExpression = ts.isJsxExpression(holder) && holder.expression !== undefined;
+  if (!holdsExpression) {
+    return false;
+  }
+  const expression = holder.expression;
+  const isName = ts.isIdentifier(expression) && expression.text === name;
+  return isName;
+}
+
+/** Text tests and their Rust names. */
+/** The regular expressions of ndekoui's files that the core crate's
+ * `text_pattern` module tests, by their source: `PATTERN.test(text)` is
+ * the function called with the text. */
+const TEXT_PATTERNS = { '/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/': 'is_email_shaped' };
+
+const TEXT_TESTS = { startsWith: 'starts_with', endsWith: 'ends_with', includes: 'contains' };
+
+/** The translator type of a click's event, as a handler's parameter. */
+const MOUSE_EVENT = 'mouse-event';
+const KEYBOARD_EVENT = 'keyboard-event';
+
+/** The DOM's own text unions, which no file declares: a text in Rust. */
+const DOM_TEXT_TYPES = new Set(['ScrollBehavior']);
+
+/** `window.scrollTo({ … })`: its one object argument, else null. */
+function windowScrollOptions(call) {
+  const callee = call.expression;
+  const isMember = ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression);
+  if (!isMember) {
+    return null;
+  }
+  const isWindow = callee.expression.text === 'window';
+  const isScrollTo = callee.name.text === 'scrollTo';
+  const isWindowScroll = isWindow && isScrollTo;
+  if (!isWindowScroll) {
+    return null;
+  }
+  const [options] = call.arguments;
+  const hasOneObject = call.arguments.length === 1 && ts.isObjectLiteralExpression(unwrap(options));
+  if (!hasOneObject) {
+    skip('window.scrollTo with something else than one options object');
+  }
+  return unwrap(options);
+}
+
+const ARITHMETIC_OPERATORS = {
+  [K.PlusToken]: '+',
+  [K.MinusToken]: '-',
+  [K.AsteriskToken]: '*',
+  [K.SlashToken]: '/',
+};
+
+/** What `left operator right` gives, or undefined when a side is
+ * unknown. */
+function workedOutNumber(left, operator, right) {
+  const isEitherUnknown = left === undefined || right === undefined;
+  if (isEitherUnknown) {
+    return undefined;
+  }
+  if (operator === '+') {
+    return left + right;
+  }
+  if (operator === '-') {
+    return left - right;
+  }
+  if (operator === '*') {
+    return left * right;
+  }
+  return left / right;
+}
+
+/** A part of a worked-out constant as a `type`: a whole literal gains
+ * `.0` as a float, and another type is cast with `as`, which Rust allows
+ * in a constant. */
+function constantOperand(term, type) {
+  if (term.type === type) {
+    return term.code;
+  }
+  const isWholeLiteral = term.isLiteral === true && term.type === 'i32';
+  const isFloatTarget = type === 'f64';
+  if (isWholeLiteral && isFloatTarget) {
+    return `${term.code}.0`;
+  }
+  if (isWholeLiteral) {
+    return term.code;
+  }
+  let code = term.code;
+  const needsParentheses = term.precedence < 9;
+  if (needsParentheses) {
+    code = `(${code})`;
+  }
+  return `${code} as ${rustType(type)}`;
+}
+
+function lengthAsNumber(item) {
+  const isCall = item.precedence >= 9;
+  let code = item.code;
+  if (!isCall) {
+    code = `(${code})`;
+  }
+  const cast = value(`${code} as i32`, 'i32', 7, item.reads);
+  cast.isCast = true;
+  return cast;
+}
+
+/** Whether one of an icon's props reads state. */
+function iconReadsState(props) {
+  for (const prop of props) {
+    const items = [prop.value, prop.expr, prop.flag, prop.boolText, prop.optionalBoolText];
+    for (const item of items) {
+      const reads = item?.reads ?? [];
+      if (reads.length > 0) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/** Orders `[key, value]` pairs by their keys. */
+function byFirst(first, second) {
+  if (first[0] < second[0]) {
+    return -1;
+  }
+  if (first[0] > second[0]) {
+    return 1;
+  }
+  return 0;
+}
+
+/** A doc comment holding `text`, wrapped as the repository wraps them. */
+function docLines(text) {
+  const lines = commentLines('///', text);
+  return `${lines.join('\n')}\n`;
+}
+
+/** The attributes of a tag after its name, or nothing. */
+function attributesText(attrs) {
+  if (attrs.length === 0) {
+    return '';
+  }
+  return ` ${attrs.join(' ')}`;
+}
+
+/** A line after `pad`, or an empty line as it is. */
+function padded(line, pad) {
+  if (line === '') {
+    return line;
+  }
+  return `${pad}${line}`;
+}
+
+/** The struct a translator type holds (`struct:Tab`, `array:struct:Tab`,
+ * `option:struct:Tab`), or `null`. */
+function structNameOf(type) {
+  const match = /^(?:option:)?(?:array:)?struct:([A-Za-z0-9_]+)$/.exec(type);
+  if (match === null) {
+    return null;
+  }
+  return match[1];
+}
+
+/** `PartialEq` by address for a struct whose values are rows of static
+ * constants: the same row is the same value, whatever its fields hold
+ * (an icon is a function, which Rust does not compare). */
+function identityEquality(name) {
+  const lines = [
+    `impl PartialEq for ${name} {`,
+    '    fn eq(&self, other: &Self) -> bool {',
+    '        std::ptr::eq(self, other)',
+    '    }',
+    '}',
+  ];
+  return lines.join('\n');
+}
+
+/** `true` or `false` for a boolean literal. */
+function booleanText(node) {
+  if (node.kind === K.TrueKeyword) {
+    return 'true';
+  }
+  return 'false';
+}
+
+/** `text` after a separator, or nothing for an empty list. */
+function argumentsText(args) {
+  if (args.length === 0) {
+    return '';
+  }
+  return `, ${args.join(', ')}`;
+}
+
+/** `setTimeout(…)` or `window.setTimeout(…)` for one of `names`: the
+ * name, else null. */
+function timerKindOf(node, names) {
+  if (!ts.isCallExpression(node)) {
+    return null;
+  }
+  const callee = node.expression;
+  let name = null;
+  if (ts.isIdentifier(callee)) {
+    name = callee.text;
+  }
+  const isWindowMethod =
+    ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression) && callee.expression.text === 'window';
+  if (isWindowMethod) {
+    name = callee.name.text;
+  }
+  const isKnown = name !== null && names.includes(name);
+  if (!isKnown) {
+    return null;
+  }
+  return name;
+}
+
+/** The names a function body reads before any callback it makes: the
+ * reads an effect follows. */
+function directNames(body) {
+  const names = new Set();
+  const visit = (node) => {
+    const isFunction = ts.isArrowFunction(node) || ts.isFunctionExpression(node) || ts.isFunctionDeclaration(node);
+    if (isFunction) {
+      return;
+    }
+    if (ts.isIdentifier(node)) {
+      names.add(node.text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  ts.forEachChild(body, visit);
+  return names;
+}
+
+/** `head move || line tail`, or the closure over several lines. */
+function closureCall(head, lines, tail) {
+  const isOneLine = lines.length === 1;
+  if (isOneLine) {
+    const line = lines[0].trim().replace(/;$/, '');
+    return [`${head}move || ${line}${tail}`];
+  }
+  const body = lines.map((line) => `    ${line}`);
+  return [`${head}move || {`, ...body, `}${tail}`];
+}
+
+/** A function whose every return is an object with a literal `key` and
+ * JSX in its other fields, as `copyGlyphOf` returning
+ * `{ key: 'copied', icon: <CheckIcon /> }`: its keys and, per field, the
+ * JSX each key draws. Else null. */
+function glyphOf(statement) {
+  if (statement.body === undefined) {
+    return null;
+  }
+  const returned = [];
+  const visit = (node) => {
+    const isFunction = ts.isArrowFunction(node) || ts.isFunctionExpression(node) || ts.isFunctionDeclaration(node);
+    if (isFunction) {
+      return;
+    }
+    if (ts.isReturnStatement(node)) {
+      returned.push(node.expression);
+    }
+    ts.forEachChild(node, visit);
+  };
+  ts.forEachChild(statement.body, visit);
+  if (returned.length === 0) {
+    return null;
+  }
+  const fields = new Map();
+  for (const expression of returned) {
+    const isBare = expression === undefined;
+    if (isBare) {
+      return null;
+    }
+    const object = unwrap(expression);
+    const isObject = object !== undefined && ts.isObjectLiteralExpression(object);
+    if (!isObject) {
+      return null;
+    }
+    const entry = glyphEntryOf(object);
+    if (entry === null) {
+      return null;
+    }
+    for (const [field, node] of entry.views) {
+      const drawn = fields.get(field) ?? [];
+      drawn.push({ key: entry.key, node });
+      fields.set(field, drawn);
+    }
+  }
+  const hasViews = fields.size > 0;
+  if (!hasViews) {
+    return null;
+  }
+  return { fields, views: new Map() };
+}
+
+/** `{ key: 'copied', icon: <CheckIcon /> }`: its key and its JSX
+ * fields, else null. */
+function glyphEntryOf(object) {
+  let key = null;
+  const views = [];
+  for (const property of object.properties) {
+    const isNamed = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
+    if (!isNamed) {
+      return null;
+    }
+    const name = property.name.text;
+    const initializer = unwrap(property.initializer);
+    const isKey = name === 'key';
+    if (isKey) {
+      const isText = ts.isStringLiteral(initializer) || ts.isNoSubstitutionTemplateLiteral(initializer);
+      if (!isText) {
+        return null;
+      }
+      key = initializer.text;
+      continue;
+    }
+    if (!isJsx(initializer)) {
+      return null;
+    }
+    views.push([name, initializer]);
+  }
+  if (key === null) {
+    return null;
+  }
+  return { key, views };
+}
+
+/** The key a glyph function's `return { key: … }` gives, else null. */
+function glyphKeyOf(expression, glyph) {
+  const isGlyph = glyph !== undefined && glyph !== null;
+  if (!isGlyph) {
+    return null;
+  }
+  const object = unwrap(expression);
+  const isObject = object !== undefined && ts.isObjectLiteralExpression(object);
+  if (!isObject) {
+    return null;
+  }
+  const entry = glyphEntryOf(object);
+  if (entry === null) {
+    return null;
+  }
+  return entry.key;
+}
+
+/** The glyph function a component value holds, else null. */
+function glyphFunctionOfBinding(binding) {
+  if (binding === undefined) {
+    return null;
+  }
+  return binding.glyphFunction ?? null;
+}
+
+/** `await navigator.clipboard.writeText(text);`: the text, else null. */
+function clipboardTextOf(statement) {
+  const isStatement = statement !== undefined && ts.isExpressionStatement(statement);
+  if (!isStatement) {
+    return null;
+  }
+  const awaited = unwrap(statement.expression);
+  if (!ts.isAwaitExpression(awaited)) {
+    return null;
+  }
+  const call = unwrap(awaited.expression);
+  const isCall = ts.isCallExpression(call) && call.arguments.length === 1;
+  if (!isCall) {
+    return null;
+  }
+  const callee = call.expression.getText();
+  const isWrite = callee === 'navigator.clipboard.writeText';
+  if (!isWrite) {
+    return null;
+  }
+  return call.arguments[0];
+}
+
+/** Whether a function declaration is `async`. */
+function isAsyncFunction(node) {
+  const modifiers = node.modifiers ?? [];
+  return modifiers.some((modifier) => modifier.kind === K.AsyncKeyword);
+}
+
+/** A string literal, quoted or in backticks without parts. */
+function isTextLiteral(node) {
+  return ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
+}
+
+/** `ChangeEvent<HTMLInputElement>` or of a textarea: a handler that
+ * reads the new value. */
+function isChangeEventType(typeNode) {
+  const isReference = typeNode !== undefined && ts.isTypeReferenceNode(typeNode);
+  if (!isReference) {
+    return false;
+  }
+  const name = typeNode.typeName.getText();
+  return name === 'ChangeEvent' || name === 'React.ChangeEvent';
+}
+
+/** `KeyboardEvent<HTMLInputElement>`, a key press's event. */
+function isKeyboardEventType(typeNode) {
+  const isReference = typeNode !== undefined && ts.isTypeReferenceNode(typeNode);
+  if (!isReference) {
+    return false;
+  }
+  const name = typeNode.typeName.getText();
+  return name === 'KeyboardEvent' || name === 'React.KeyboardEvent';
+}
+
+/** The Rust type of a translator type, as a closure's parameter spells
+ * it. */
+function rustTypeOf(type) {
+  if (type === 'vec:f64') {
+    return 'Vec<f64>';
+  }
+  if (type === 'vec:String') {
+    return 'Vec<String>';
+  }
+  return type;
+}
+
+/** `React.MouseEvent<HTMLAnchorElement>`, a click's event. */
+function isMouseEventType(typeNode) {
+  const isReference = typeNode !== undefined && ts.isTypeReferenceNode(typeNode);
+  if (!isReference) {
+    return false;
+  }
+  const name = typeNode.typeName.getText();
+  return name === 'MouseEvent' || name === 'React.MouseEvent';
+}
+
+export function translateFile(input, flavour) {
+  const unit = new Unit(input, flavour);
+  return unit.run();
+}
+
+class Unit {
+  constructor(input, flavour) {
+    this.input = input;
+    this.flavour = flavour;
+    this.isLeptos = flavour === 'leptos';
+    this.texts = FLAVOUR_TEXTS[flavour];
+    this.crateName = this.texts.crateName;
+    this.source = ts.createSourceFile(input.file, input.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    this.scope = new Scope();
+    this.crateUses = new Set();
+    this.icons = new Set();
+    this.itemUses = new Map();
+    this.items = [];
+    // The module's own enums no other file sees, whose unbuilt variants
+    // rustc reports (markUnbuiltVariants).
+    this.privateEnums = [];
+    this.helpers = [];
+    this.helperNames = new Set();
+    // The module's own structs no other file sees, whose fields Leptos may
+    // drop (dropsField).
+    this.privateStructs = new Set();
+    // How many components the Leptos view is inside: their children are a
+    // closure, which cannot borrow a row.
+    this.partDepth = 0;
+    // The part depth at which the Leptos view entered children drawn more
+    // than once: a component nested deeper moves what it captures into its
+    // own closure, so an owned text there is kept in a `StoredValue`.
+    this.calledDepth = 0;
+    this.structs = new Map();
+    this.comparedStructs = new Set();
+    // The module of each struct another file of the item defines, by name.
+    this.structModules = new Map();
+    // The enums of unions of texts, by name: the module's own, built when
+    // first used, and those of the item's other files.
+    this.enums = new Map();
+    this.missing = [];
+    this.needsIconTypes = false;
+    this.functions = new Map();
+    this.component = null;
+    // What the file is: a `component` file of its own, the `index` of an
+    // item of several files, or one of its other `module`s. The last two
+    // export names for the item's other files (`siblings`, by the
+    // specifier that imports them), and the index declares the others.
+    this.kind = input.kind ?? 'component';
+    this.siblings = input.siblings ?? {};
+    this.childModules = input.modules ?? [];
+    this.exports = {};
+    // The plain functions a module file exports, translated even when the
+    // file itself never calls them.
+    this.exportedFunctions = [];
+    this.namedComponents = [];
+    this.currentFrame = null;
+    this.loopDepth = 0;
+  }
+
+  run() {
+    this.collect();
+    const components = this.translateComponents();
+    for (const binding of this.exportedFunctions) {
+      this.translateFunction(binding);
+    }
+    const code = this.render(components);
+    const namesCrate = code.includes(`${this.crateName}::`);
+    const exports = this.exportRow();
+    return { code, namesCrate, exports };
+  }
+
+  /** The file's components in their order: its default export and the
+   * components it exports by name. */
+  translateComponents() {
+    const nodes = [...this.namedComponents];
+    if (this.component !== null) {
+      nodes.push(this.component);
+    }
+    nodes.sort((first, second) => first.pos - second.pos);
+    const components = [];
+    for (const node of nodes) {
+      const component = this.translateComponent(node);
+      components.push(component);
+    }
+    return components;
+  }
+
+  /** What the file gives the item's other files, as a table row gives
+   * its exports, with the structs their fields read through. */
+  exportRow() {
+    const structs = [...this.structs.entries()];
+    const enums = [...this.enums.entries()];
+    return { exports: this.exports, structs, enums };
+  }
+
+  // ----- module level -----
+
+  collect() {
+    const statements = this.source.statements;
+    for (const statement of statements) {
+      if (ts.isImportDeclaration(statement)) {
+        this.collectImport(statement);
+      }
+    }
+    if (this.missing.length > 0) {
+      const names = this.missing.join(', ');
+      throw new Skip(`needs ${names}`, this.missing);
+    }
+    for (const statement of statements) {
+      this.collectStatement(statement);
+    }
+    const needsDefault = this.kind !== 'module';
+    const lacksDefault = this.component === null;
+    if (needsDefault && lacksDefault) {
+      skip('no default export component');
+    }
+  }
+
+  collectImport(statement) {
+    const module = statement.moduleSpecifier.text;
+    const clause = statement.importClause;
+    if (clause === undefined) {
+      const isStylesheet = /\.css$/.test(module);
+      if (isStylesheet) {
+        skip(`imports the stylesheet ${module}`);
+      }
+      return;
+    }
+    const sibling = this.siblings[module];
+    // The types a file may import: another file's, or a part's enum.
+    const typeRow = MODULES[module] ?? sibling;
+    if (clause.isTypeOnly) {
+      if (typeRow !== undefined) {
+        this.bindTypeImports(module, typeRow, clause);
+      }
+      return;
+    }
+    if (module === 'react') {
+      this.collectReactImport(clause);
+      return;
+    }
+    const row = MODULES[module] ?? this.siblings[module];
+    if (row === undefined) {
+      const hasValues = this.importsValues(clause);
+      if (hasValues) {
+        this.missing.push(module);
+      }
+      return;
+    }
+    if (clause.name !== undefined) {
+      skip(`default import from ${module}`);
+    }
+    const bindings = clause.namedBindings;
+    if (bindings === undefined) {
+      return;
+    }
+    if (!ts.isNamedImports(bindings)) {
+      skip(`namespace import of ${module}`);
+    }
+    for (const element of bindings.elements) {
+      const exported = (element.propertyName ?? element.name).text;
+      const local = element.name.text;
+      if (element.isTypeOnly) {
+        this.bindTypeImport(module, typeRow, exported, local);
+        continue;
+      }
+      this.bindImport(module, row, exported, local);
+    }
+  }
+
+  /** `import type { ShapeId } from './data'`: the types another file of the
+   * item exports, which this one reads. */
+  bindTypeImports(module, row, clause) {
+    const bindings = clause.namedBindings;
+    const isNamed = bindings !== undefined && ts.isNamedImports(bindings);
+    if (!isNamed) {
+      return;
+    }
+    for (const element of bindings.elements) {
+      const exported = (element.propertyName ?? element.name).text;
+      const local = element.name.text;
+      this.bindTypeImport(module, row, exported, local);
+    }
+  }
+
+  /** One type of another file of the item, when it gave the type a Rust
+   * form: its enum or its struct. */
+  bindTypeImport(module, row, exported, local) {
+    const exportRow = row.exports[exported];
+    if (exportRow === undefined) {
+      return;
+    }
+    const isMotionType = exportRow.kind === 'motion-type';
+    if (isMotionType) {
+      this.scope.set(local, { kind: 'motion-type', name: exportRow.name });
+      return;
+    }
+    const isType = exportRow.kind === 'enum-type' || exportRow.kind === 'struct-type';
+    if (!isType) {
+      return;
+    }
+    this.scope.set(local, { ...exportRow, module, row });
+    // A part's types are its enums: its structs come with its values.
+    const isPart = MODULES[module] !== undefined;
+    if (isPart) {
+      this.adoptEnums(row);
+      return;
+    }
+    this.adoptStructs(row);
+  }
+
+  importsValues(clause) {
+    if (clause.name !== undefined) {
+      return true;
+    }
+    const bindings = clause.namedBindings;
+    if (bindings === undefined) {
+      return false;
+    }
+    if (!ts.isNamedImports(bindings)) {
+      return true;
+    }
+    return bindings.elements.some((element) => !element.isTypeOnly);
+  }
+
+  collectReactImport(clause) {
+    const bindings = clause.namedBindings;
+    if (clause.name !== undefined) {
+      skip('imports React itself');
+    }
+    if (bindings === undefined) {
+      return;
+    }
+    if (!ts.isNamedImports(bindings)) {
+      skip('imports React as a namespace');
+    }
+    for (const element of bindings.elements) {
+      if (element.isTypeOnly) {
+        continue;
+      }
+      const exported = (element.propertyName ?? element.name).text;
+      const isKnown = REACT_EXPORTS.has(exported);
+      const isTypeName = /^[A-Z]/.test(exported);
+      if (isTypeName) {
+        continue;
+      }
+      if (!isKnown) {
+        this.missing.push(`react ${exported}`);
+        continue;
+      }
+      this.scope.set(element.name.text, { kind: 'hook', name: exported });
+    }
+  }
+
+  bindImport(module, row, exported, local) {
+    if (row.exports === 'icons') {
+      const knownIcons = this.input.icons;
+      const isKnownIcon = knownIcons === undefined || knownIcons.has(exported);
+      const isTypeName = exported === 'Icon' || exported === 'IconProps';
+      if (isTypeName) {
+        return;
+      }
+      if (!isKnownIcon) {
+        skip(`the icon ${exported} has no Rust version`);
+      }
+      this.scope.set(local, { kind: 'icon', rust: exported });
+      return;
+    }
+    const exportRow = row.exports[exported];
+    if (exportRow === undefined) {
+      const isTypeName = /^[A-Z][a-zA-Z]*(Props|Variant|Size|Type)$/.test(exported);
+      if (isTypeName) {
+        return;
+      }
+      this.missing.push(`${module}#${exported}`);
+      return;
+    }
+    const isNamespace = exportRow.kind === 'namespace';
+    if (isNamespace) {
+      this.scope.set(local, { kind: 'namespace', parts: exportRow.parts, module, row });
+      return;
+    }
+    this.scope.set(local, { ...exportRow, module, row });
+    this.adoptStructs(row);
+  }
+
+  /** The structs another file of the item defines, so the fields of its
+   * constants read here. */
+  adoptStructs(row) {
+    const structs = row.structs ?? [];
+    for (const [name, fields] of structs) {
+      this.structs.set(name, fields);
+      this.structModules.set(name, row.path);
+    }
+    this.adoptEnums(row);
+  }
+
+  adoptEnums(row) {
+    const enums = row.enums ?? [];
+    for (const [name, enumType] of enums) {
+      this.enums.set(name, enumType);
+    }
+  }
+
+  useItem(path, name) {
+    const names = this.itemUses.get(path) ?? new Set();
+    names.add(name);
+    this.itemUses.set(path, names);
+  }
+
+  useCrate(name) {
+    this.crateUses.add(name);
+  }
+
+  useIcon(name) {
+    this.icons.add(name);
+  }
+
+  collectStatement(statement) {
+    if (ts.isImportDeclaration(statement)) {
+      return;
+    }
+    const isDirective = ts.isExpressionStatement(statement) && ts.isStringLiteral(statement.expression);
+    if (isDirective) {
+      return;
+    }
+    const isTypeOnly = ts.isInterfaceDeclaration(statement);
+    if (isTypeOnly) {
+      return;
+    }
+    if (ts.isTypeAliasDeclaration(statement)) {
+      this.collectTypeAlias(statement);
+      return;
+    }
+    if (ts.isVariableStatement(statement)) {
+      this.collectVariables(statement);
+      return;
+    }
+    if (ts.isFunctionDeclaration(statement)) {
+      this.collectFunction(statement);
+      return;
+    }
+    if (ts.isExportDeclaration(statement)) {
+      skip('re-exports names');
+    }
+    if (ts.isExportAssignment(statement)) {
+      skip('export assignment');
+    }
+    skip(`module statement ${kindName(statement)}`);
+  }
+
+  isExported(node) {
+    const modifiers = ts.getModifiers(node) ?? [];
+    return modifiers.some((modifier) => modifier.kind === K.ExportKeyword);
+  }
+
+  isDefault(node) {
+    const modifiers = ts.getModifiers(node) ?? [];
+    return modifiers.some((modifier) => modifier.kind === K.DefaultKeyword);
+  }
+
+  /** The texts of a union of texts, with the texts of each union of the
+   * file it names spread in: `'all' | CategoryId`. Null when a member is
+   * something else. */
+  unionTexts(members) {
+    const values = [];
+    for (const member of members) {
+      const isText = ts.isLiteralTypeNode(member) && ts.isStringLiteral(member.literal);
+      if (isText) {
+        values.push(member.literal.text);
+        continue;
+      }
+      const isNamed = ts.isTypeReferenceNode(member) && ts.isIdentifier(member.typeName);
+      if (!isNamed) {
+        return null;
+      }
+      const binding = this.scope.get(member.typeName.text);
+      const isUnion = binding !== undefined && binding.kind === 'union-type';
+      if (!isUnion) {
+        return null;
+      }
+      values.push(...binding.values);
+    }
+    return values;
+  }
+
+  collectTypeAlias(statement) {
+    const name = statement.name.text;
+    const type = statement.type;
+    if (ts.isUnionTypeNode(type)) {
+      const members = type.types;
+      const values = this.unionTexts(members);
+      if (values !== null) {
+        this.scope.set(name, { kind: 'union-type', statement, rust: name, values, enumType: null });
+        return;
+      }
+      const areNumbers = members.every((member) => {
+        if (!ts.isLiteralTypeNode(member)) {
+          return false;
+        }
+        const literal = member.literal;
+        const isNumeric = ts.isNumericLiteral(literal);
+        const isNegative = ts.isPrefixUnaryExpression(literal) && ts.isNumericLiteral(literal.operand);
+        return isNumeric || isNegative;
+      });
+      if (areNumbers) {
+        this.scope.set(name, { kind: 'type', type: 'i32', alias: name });
+        this.items.push({ order: statement.pos, code: `type ${name} = i32;` });
+        return;
+      }
+    }
+    if (ts.isTypeLiteralNode(type)) {
+      this.scope.set(name, { kind: 'object-type', statement, literal: type, rust: name, struct: null });
+      return;
+    }
+    this.scope.set(name, { kind: 'type-unknown', name });
+  }
+
+  /** The enum of a union of texts, written once a field, a constant or a
+   * prop declares it: `type ShapeId = 'orbit' | 'peaks'` is `ShapeId`, with
+   * `'orbit'` as `ShapeId::Orbit`. */
+  enumOfType(binding) {
+    if (binding.enumType !== null) {
+      return binding.enumType;
+    }
+    const { statement, values, rust: name } = binding;
+    const variants = {};
+    const taken = new Set();
+    for (const text of values) {
+      const variant = pascal(text.replaceAll('-', '_'));
+      const isIdentifier = /^[A-Z][A-Za-z0-9]*$/.test(variant);
+      if (!isIdentifier) {
+        skip(`${name} has the value '${text}', which names no variant`);
+      }
+      if (taken.has(variant)) {
+        skip(`${name} has two values named ${variant}`);
+      }
+      taken.add(variant);
+      variants[text] = variant;
+    }
+    const isExported = this.isExported(statement);
+    const visibility = visibilityOf(isExported);
+    const lines = Object.values(variants).map((variant) => `    ${variant},`);
+    const code = `#[derive(Clone, Copy, PartialEq, Eq)]\n${visibility}enum ${name} {\n${lines.join('\n')}\n}`;
+    this.items.push({ order: statement.pos, code });
+    const enumType = { name, variants };
+    binding.enumType = enumType;
+    this.enums.set(name, enumType);
+    if (!isExported) {
+      this.privateEnums.push(enumType);
+    }
+    if (isExported) {
+      this.exports[name] = { kind: 'enum-type', rust: name, variants };
+    }
+    return enumType;
+  }
+
+  /** The enum a type name stands for, the module's own or another file's,
+   * or null. */
+  enumTypeOf(typeName) {
+    const binding = this.scope.get(typeName);
+    if (binding === undefined) {
+      return null;
+    }
+    if (binding.kind === 'union-type') {
+      return this.enumOfType(binding);
+    }
+    if (binding.kind === 'enum-type') {
+      this.useItem(binding.row.path, binding.rust);
+      return this.enums.get(binding.rust);
+    }
+    return null;
+  }
+
+  /** The enum of a type annotation that names one, or null. */
+  declaredEnum(typeNode) {
+    const isNamed = typeNode !== undefined && ts.isTypeReferenceNode(typeNode) && ts.isIdentifier(typeNode.typeName);
+    if (!isNamed) {
+      return null;
+    }
+    const hasArguments = typeNode.typeArguments !== undefined;
+    if (hasArguments) {
+      return null;
+    }
+    return this.enumTypeOf(typeNode.typeName.text);
+  }
+
+  /** A text written where an enum is expected, as its variant:
+   * `'peaks'` is `ShapeId::Peaks`. */
+  enumValue(type, node, owner) {
+    const name = type.slice('enum:'.length);
+    const enumType = this.enums.get(name);
+    const inner = unwrap(node);
+    const isText = ts.isStringLiteral(inner) || ts.isNoSubstitutionTemplateLiteral(inner);
+    // A number union, as `SeriesSlot`, names its variants by number.
+    const isNumber = ts.isNumericLiteral(inner);
+    const isKey = isText || isNumber;
+    if (!isKey) {
+      skip(`${owner} holds something else than a text of ${name}`);
+    }
+    const variant = enumType.variants[inner.text];
+    if (variant === undefined) {
+      skip(`${owner} holds '${inner.text}', which ${name} lacks`);
+    }
+    return `${name}::${variant}`;
+  }
+
+  /** The struct of an object type, written once a constant or a field
+   * declares it, since a type of props is no data. */
+  structOfType(binding) {
+    if (binding.struct === null) {
+      this.collectStructType(binding);
+    }
+    return binding.struct;
+  }
+
+  /** `type Feature = { title: string; shortcut?: string }`: a struct, with
+   * an `Option` for each optional field. */
+  collectStructType(binding) {
+    const { statement, literal, rust: name } = binding;
+    const isExported = this.isExported(statement);
+    const fieldTypes = new Map();
+    for (const member of literal.members) {
+      if (!ts.isPropertySignature(member)) {
+        skip(`type ${name} with ${kindName(member)}`);
+      }
+      const key = member.name.text;
+      if (key === undefined) {
+        skip(`type ${name} with a computed key`);
+      }
+      const owner = `${name}.${key}`;
+      let type = this.declaredFieldType(member.type, owner);
+      const isOptional = member.questionToken !== undefined;
+      if (isOptional) {
+        type = `option:${type}`;
+      }
+      fieldTypes.set(key, { rust: localName(key), type });
+    }
+    this.defineStruct(name, fieldTypes, isExported, statement.pos);
+    binding.struct = name;
+    if (isExported) {
+      this.exports[name] = { kind: 'struct-type', rust: name, struct: name };
+    }
+  }
+
+  /** The type of a field a type alias declares. */
+  declaredFieldType(node, owner) {
+    if (node === undefined) {
+      skip(`${owner} has no type`);
+    }
+    if (node.kind === K.StringKeyword) {
+      return 'str';
+    }
+    if (node.kind === K.BooleanKeyword) {
+      return 'bool';
+    }
+    if (node.kind === K.NumberKeyword) {
+      const key = owner.slice(owner.lastIndexOf('.') + 1);
+      return this.numberFieldType(key);
+    }
+    const isStringList = ts.isArrayTypeNode(node) && node.elementType.kind === K.StringKeyword;
+    if (isStringList) {
+      return 'array:str';
+    }
+    if (ts.isArrayTypeNode(node)) {
+      const element = this.declaredFieldType(node.elementType, owner);
+      const isNested = element.startsWith('array:') || element.startsWith('option:');
+      if (isNested) {
+        skip(`${owner} has the type ${node.getText(this.source)}`);
+      }
+      return `array:${element}`;
+    }
+    const isNamed = ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName);
+    if (!isNamed) {
+      skip(`${owner} has the type ${node.getText(this.source)}`);
+    }
+    const typeName = node.typeName.text;
+    if (this.importsIconType(typeName)) {
+      this.needsIconTypes = true;
+      return 'Icon';
+    }
+    const binding = this.scope.get(typeName);
+    const isObjectType = binding !== undefined && binding.kind === 'object-type';
+    if (isObjectType) {
+      const structName = this.structOfType(binding);
+      return `struct:${structName}`;
+    }
+    const enumType = this.enumTypeOf(typeName);
+    if (enumType !== null) {
+      return `enum:${enumType.name}`;
+    }
+    skip(`${owner} has the type ${typeName}`);
+  }
+
+  /** `number` for a field `key`: `i32` when every number the module
+   * writes under `key`, alone or in a list, is whole, `f64` when one has a
+   * fraction. */
+  numberFieldType(key) {
+    let hasFraction = false;
+    const noteNumber = (node) => {
+      const number = this.numberLiteral(unwrap(node));
+      const isFloat = number !== null && number.type === 'f64';
+      if (isFloat) {
+        hasFraction = true;
+      }
+    };
+    const visit = (node) => {
+      const isEntry = ts.isPropertyAssignment(node) && ts.isIdentifier(node.name) && node.name.text === key;
+      if (isEntry) {
+        const valueNode = unwrap(node.initializer);
+        noteNumber(valueNode);
+        if (ts.isArrayLiteralExpression(valueNode)) {
+          valueNode.elements.forEach(noteNumber);
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(this.source);
+    if (hasFraction) {
+      return 'f64';
+    }
+    const isCount = this.passesAsCount(key);
+    if (isCount) {
+      return 'usize';
+    }
+    return 'i32';
+  }
+
+  /** Whether a field `key` is given to a part's prop that takes a `usize`,
+   * as `step={step}` or `step={item.step}` on `StepperItem`. */
+  passesAsCount(key) {
+    let found = false;
+    const visit = (node) => {
+      if (ts.isJsxAttribute(node)) {
+        const isCountProp = this.isCountProp(node);
+        const readsKey = attributeReads(node, key);
+        if (isCountProp && readsKey) {
+          found = true;
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(this.source);
+    return found;
+  }
+
+  /** Whether a JSX attribute sets an imported part's `usize` prop. */
+  isCountProp(attribute) {
+    const opening = attribute.parent.parent;
+    const hasNamedTag = ts.isIdentifier(opening.tagName);
+    if (!hasNamedTag) {
+      return false;
+    }
+    const binding = this.scope.get(opening.tagName.text);
+    const isPart = binding !== undefined && binding.kind === 'component';
+    if (!isPart) {
+      return false;
+    }
+    const prop = binding.props[attribute.name.getText(this.source)];
+    if (prop === undefined) {
+      return false;
+    }
+    return prop.number === 'usize';
+  }
+
+  /** Whether the file imports `name` as the icons' `Icon` type. */
+  importsIconType(name) {
+    for (const statement of this.source.statements) {
+      const isIconsImport =
+        ts.isImportDeclaration(statement) && statement.moduleSpecifier.text === '@/registry/ndeko/lib/icons';
+      if (!isIconsImport) {
+        continue;
+      }
+      const bindings = statement.importClause?.namedBindings;
+      const elements = bindings?.elements ?? [];
+      for (const element of elements) {
+        const exported = (element.propertyName ?? element.name).text;
+        const isIconType = exported === 'Icon' && element.name.text === name;
+        if (isIconType) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /** A struct the module writes, at `order`, public with public fields
+   * when another module reads it. */
+  defineStruct(name, fieldTypes, isPublic, order) {
+    const binding = this.scope.get(name);
+    const isOwnType = binding !== undefined && binding.kind === 'object-type';
+    const isTaken = this.structs.has(name) || (binding !== undefined && !isOwnType);
+    if (isTaken) {
+      skip(`struct name ${name} is taken`);
+    }
+    this.structs.set(name, fieldTypes);
+    if (!isPublic) {
+      this.privateStructs.add(name);
+    }
+    this.items.push({ order, struct: { name, fieldTypes, isPublic } });
+  }
+
+  /** Whether the Leptos module drops a field of its own struct, which only
+   * a row's `key` reads in React: Leptos draws no keys. */
+  dropsField(structName, field) {
+    const isOwn = this.privateStructs.has(structName);
+    const isUnread = field.isRead !== true;
+    return this.isLeptos && isOwn && isUnread;
+  }
+
+  /** `name: value` of a struct value, marked so that `render` drops it
+   * with its field when no code reads the field. */
+  fieldInit(structName, key, text) {
+    const isOwn = this.privateStructs.has(structName);
+    const mayDrop = this.isLeptos && isOwn;
+    if (!mayDrop) {
+      return text;
+    }
+    return `${FIELD_OPEN}${structName}${FIELD_KEY}${key}${FIELD_TEXT}${text}${FIELD_CLOSE}`;
+  }
+
+  /** The module's text without the marks of `fieldInit`: each marked
+   * field kept, or dropped with its separator. Inner values first, so that
+   * a struct inside a struct resolves before its owner. */
+  resolveFieldInits(text) {
+    let resolved = text;
+    for (;;) {
+      const next = resolved.replace(FIELD_INIT_PATTERN, (match, structName, key, init, separator) => {
+        const field = this.structs.get(structName).get(key);
+        const isDropped = this.dropsField(structName, field);
+        if (isDropped) {
+          return '';
+        }
+        return `${init}${separator ?? ''}`;
+      });
+      if (next === resolved) {
+        return resolved;
+      }
+      resolved = next;
+    }
+  }
+
+  structCode(name, fieldTypes, isPublic) {
+    const visibility = visibilityOf(isPublic);
+    const lines = [];
+    for (const [key, field] of fieldTypes) {
+      const isDropped = this.dropsField(name, field);
+      if (isDropped) {
+        continue;
+      }
+      lines.push(`    ${visibility}${field.rust}: ${rustType(field.type)},`);
+    }
+    return `${visibility}struct ${name} {\n${lines.join('\n')}\n}`;
+  }
+
+  /** The translator type of a type annotation, with its Rust spelling. */
+  typeOf(node, owner) {
+    if (node === undefined) {
+      skip(`${owner} has no type`);
+    }
+    if (node.kind === K.StringKeyword) {
+      return { type: 'str', rust: '&str' };
+    }
+    if (node.kind === K.NumberKeyword) {
+      return { type: 'i32', rust: 'i32' };
+    }
+    if (node.kind === K.BooleanKeyword) {
+      return { type: 'bool', rust: 'bool' };
+    }
+    const isNullableBool = this.isNullableBool(node);
+    if (isNullableBool) {
+      return { type: 'bool', rust: 'bool' };
+    }
+    if (ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName)) {
+      const binding = this.scope.get(node.typeName.text);
+      const isDomText = binding === undefined && DOM_TEXT_TYPES.has(node.typeName.text);
+      if (isDomText) {
+        return { type: 'str', rust: rustType('str') };
+      }
+      const isMotionType = binding !== undefined && binding.kind === 'motion-type';
+      if (isMotionType) {
+        const rust = motionTypeOf(binding.name);
+        return { type: rust, rust };
+      }
+      const isAlias = binding !== undefined && binding.kind === 'type';
+      if (isAlias) {
+        return { type: binding.type, rust: binding.alias };
+      }
+      const enumType = this.declaredEnum(node);
+      if (enumType !== null) {
+        return { type: `enum:${enumType.name}`, rust: enumType.name };
+      }
+      const structName = this.namedStruct(node);
+      if (structName !== null) {
+        return { type: `struct:${structName}`, rust: `&'static ${structName}` };
+      }
+    }
+    if (ts.isArrayTypeNode(node)) {
+      const elementStruct = this.namedStruct(node.elementType);
+      if (elementStruct !== null) {
+        return { type: `array:struct:${elementStruct}`, rust: `&'static [${elementStruct}]` };
+      }
+    }
+    skip(`${owner} has the type ${node.getText(this.source)}`);
+  }
+
+  /** `boolean | null`, what `usePrefersReducedMotion` gives before it
+   * knows: a `bool` in Rust, false until then. */
+  isNullableBool(node) {
+    if (!ts.isUnionTypeNode(node)) {
+      return false;
+    }
+    if (node.types.length !== 2) {
+      return false;
+    }
+    const [first, second] = node.types;
+    const startsWithBool = first.kind === K.BooleanKeyword;
+    const isNull = ts.isLiteralTypeNode(second) && second.literal.kind === K.NullKeyword;
+    return startsWithBool && isNull;
+  }
+
+  /** The struct a type names, a local one or one the item's other files
+   * export, or null. */
+  namedStruct(node) {
+    const isNamed = ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName);
+    if (!isNamed) {
+      return null;
+    }
+    const binding = this.scope.get(node.typeName.text);
+    if (binding === undefined) {
+      return null;
+    }
+    if (binding.kind === 'object-type') {
+      return this.structOfType(binding);
+    }
+    if (binding.kind === 'struct-type') {
+      this.useItem(binding.row.path, binding.struct);
+      return binding.struct;
+    }
+    return null;
+  }
+
+  collectVariables(statement) {
+    const isConst = (statement.declarationList.flags & ts.NodeFlags.Const) !== 0;
+    if (!isConst) {
+      skip('module variable that is not const');
+    }
+    const isExported = this.isExported(statement);
+    const allowsExports = this.kind !== 'component';
+    if (isExported && !allowsExports) {
+      skip('exports a constant');
+    }
+    for (const declaration of statement.declarationList.declarations) {
+      this.collectConstant(declaration, statement.pos, isExported);
+    }
+  }
+
+  /** A constant other files of the item import. */
+  exportConstant(name, binding, isExported) {
+    if (isExported) {
+      this.exports[name] = binding;
+    }
+  }
+
+  collectConstant(declaration, order, isExported = false) {
+    if (!ts.isIdentifier(declaration.name)) {
+      skip('module constant with a pattern');
+    }
+    const name = declaration.name.text;
+    const initializer = declaration.initializer;
+    if (initializer === undefined) {
+      skip(`module constant ${name} without a value`);
+    }
+    const inner = unwrap(initializer);
+    const rust = screaming(name);
+    const isFormatOptions = isNumberFormatOptionsType(declaration.type);
+    if (isFormatOptions) {
+      if (isExported) {
+        skip(`exports the number format options ${name}`);
+      }
+      const fields = this.numberFormatFields(inner, name);
+      this.scope.set(name, { kind: 'number-format-options', rust, name, fields });
+      return;
+    }
+    const declaredEnum = this.declaredEnum(declaration.type);
+    if (declaredEnum !== null) {
+      const type = `enum:${declaredEnum.name}`;
+      const code = this.enumValue(type, inner, name);
+      const binding = { kind: 'const', rust, type };
+      this.scope.set(name, binding);
+      const visibility = visibilityOf(isExported);
+      this.items.push({ order, code: `${visibility}const ${rust}: ${declaredEnum.name} = ${code};` });
+      this.exportConstant(name, binding, isExported);
+      return;
+    }
+    const motionType = this.motionTypeName(declaration.type);
+    if (motionType !== null) {
+      if (isExported) {
+        skip(`exports the motion constant ${name}`);
+      }
+      this.collectMotionConstant(name, rust, motionType, inner, order);
+      return;
+    }
+    const viewRecord = this.viewRecordOf(declaration, inner, order);
+    if (viewRecord !== null) {
+      if (isExported) {
+        skip(`exports the record ${name}`);
+      }
+      this.scope.set(name, viewRecord);
+      return;
+    }
+    const numberFormat = this.numberFormatOf(inner, name);
+    if (numberFormat !== null) {
+      if (isExported) {
+        skip(`exports the number format ${name}`);
+      }
+      this.scope.set(name, numberFormat);
+      return;
+    }
+    const charsSource = this.charsSource(inner);
+    if (charsSource !== null) {
+      this.scope.set(name, { kind: 'chars', source: charsSource });
+      return;
+    }
+    const indexCount = this.indexCountOf(inner);
+    const isIndexes = indexCount !== null && !isExported;
+    if (isIndexes) {
+      const indexes = Array.from({ length: indexCount }, (_, index) => String(index));
+      this.scope.set(name, { kind: 'const', rust, type: 'array:usize', length: indexCount });
+      this.items.push({ order, code: `const ${rust}: [usize; ${indexCount}] = [${indexes.join(', ')}];` });
+      return;
+    }
+    const curve = this.curveConstantOf(inner, declaration.type, name);
+    if (curve !== null) {
+      this.useCrate('motion::CubicBezier');
+      const binding = { kind: 'const', rust, type: 'CubicBezier' };
+      this.scope.set(name, binding);
+      const visibility = visibilityOf(isExported);
+      this.items.push({ order, code: `${visibility}const ${rust}: CubicBezier = ${curve};` });
+      this.exportConstant(name, binding, isExported);
+      return;
+    }
+    if (ts.isArrayLiteralExpression(inner)) {
+      this.collectArray(name, rust, inner, order, declaration.type, isExported);
+      return;
+    }
+    const structRecord = this.structRecordOf(declaration, inner, order);
+    if (structRecord !== null) {
+      this.scope.set(name, structRecord);
+      if (isExported) {
+        // Other files call its function, so it is written now, public.
+        structRecord.isExported = true;
+        this.structRecordFunction(structRecord);
+        this.exports[name] = structRecord;
+      }
+      return;
+    }
+    const textRecord = this.textRecordOf(inner, declaration.type, isExported, name);
+    if (textRecord !== null) {
+      this.scope.set(name, textRecord);
+      return;
+    }
+    if (ts.isObjectLiteralExpression(inner)) {
+      this.collectObject(name, rust, inner, order, declaration.type, isExported);
+      return;
+    }
+    const pattern = this.textPatternOf(inner, name, isExported);
+    if (pattern !== null) {
+      this.scope.set(name, pattern);
+      return;
+    }
+    let constant = this.constantValue(inner, name);
+    const isDelay = constant.type === 'i32' && this.isTimerDelay(name);
+    const isWorkedOutDelay = isDelay && constant.isArithmetic === true;
+    if (isWorkedOutDelay) {
+      constant = this.constantArithmetic(inner, 'u64');
+    }
+    if (isDelay) {
+      constant.type = 'u64';
+    }
+    const binding = { kind: 'const', rust, type: constant.type, literal: constant.literal, number: constant.number };
+    this.scope.set(name, binding);
+    const typeText = constType(constant.type);
+    const visibility = visibilityOf(isExported);
+    this.items.push({ order, code: `${visibility}const ${rust}: ${typeText} = ${constant.code};` });
+    this.exportConstant(name, binding, isExported);
+  }
+
+  /** `Transition` or `Variants` when a constant is declared with motion's
+   * type, else null. */
+  motionTypeName(typeNode) {
+    if (typeNode === undefined) {
+      return null;
+    }
+    const isNamed = ts.isTypeReferenceNode(typeNode) && ts.isIdentifier(typeNode.typeName);
+    if (!isNamed) {
+      return null;
+    }
+    const binding = this.scope.get(typeNode.typeName.text);
+    const isMotionType = binding !== undefined && binding.kind === 'motion-type';
+    if (!isMotionType) {
+      return null;
+    }
+    return binding.name;
+  }
+
+  /** `const SWAP: Transition = { duration: 0.15, ease: [0.2, 0, 0, 1] }`
+   * becomes a `Transition` constant; `const LOOKS: Variants = { … }` the
+   * `PresenceMotion` the file's motion elements play with those looks. */
+  collectMotionConstant(name, rust, motionType, node, order) {
+    if (!ts.isObjectLiteralExpression(node)) {
+      skip(`motion constant ${name} that is not an object`);
+    }
+    if (motionType === 'Transition') {
+      const transition = this.motionTransition(node, name);
+      this.useCrate('motion::Transition');
+      const binding = { kind: 'const', rust, type: 'Transition', delay: transition.delay };
+      this.scope.set(name, binding);
+      this.items.push({ order, code: `const ${rust}: Transition = ${transition.code};` });
+      return;
+    }
+    const code = this.presenceMotionOf(node, name);
+    const binding = { kind: 'const', rust, type: 'PresenceMotion' };
+    this.scope.set(name, binding);
+    this.items.push({ order, code: `const ${rust}: PresenceMotion = ${code};` });
+  }
+
+  /** A motion transition's Rust form, and the delay it waits, which the
+   * presence carries apart. */
+  motionTransition(node, owner) {
+    const fields = new Map();
+    for (const property of node.properties) {
+      const isPlain = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
+      if (!isPlain) {
+        skip(`${owner} has a member that is not a plain property`);
+      }
+      fields.set(property.name.text, unwrap(property.initializer));
+    }
+    let delay = '0.0';
+    const delayNode = fields.get('delay');
+    if (delayNode !== undefined) {
+      delay = this.motionNumber(delayNode, owner);
+    }
+    const typeNode = fields.get('type');
+    const isSpring = typeNode !== undefined && ts.isStringLiteral(typeNode) && typeNode.text === 'spring';
+    const durationNode = fields.get('duration');
+    if (durationNode === undefined) {
+      skip(`${owner} has no duration`);
+    }
+    const duration = this.motionNumber(durationNode, owner);
+    const known = new Set(['delay', 'type', 'duration', 'bounce', 'ease']);
+    for (const key of fields.keys()) {
+      if (!known.has(key)) {
+        skip(`${owner} sets the transition's ${key}`);
+      }
+    }
+    if (isSpring) {
+      const bounceNode = fields.get('bounce');
+      if (bounceNode === undefined) {
+        skip(`${owner} is a spring without a bounce`);
+      }
+      const bounce = this.motionNumber(bounceNode, owner);
+      return { code: `Transition::spring(${duration}, ${bounce})`, delay };
+    }
+    if (typeNode !== undefined) {
+      skip(`${owner} has the transition type ${typeNode.getText(this.source)}`);
+    }
+    const isInstant = duration === '0.0' && !fields.has('ease');
+    if (isInstant) {
+      return { code: 'Transition::Instant', delay };
+    }
+    const easeNode = fields.get('ease');
+    const namedCurve = this.namedCurve(easeNode);
+    if (namedCurve !== null) {
+      return { code: `Transition::tween(${duration}, ${namedCurve})`, delay };
+    }
+    const isCurve = easeNode !== undefined && ts.isArrayLiteralExpression(easeNode) && easeNode.elements.length === 4;
+    if (!isCurve) {
+      skip(`${owner} has an ease that is not a cubic bezier`);
+    }
+    const points = easeNode.elements.map((element) => this.motionNumber(element, owner));
+    this.useCrate('motion::CubicBezier');
+    const curve = `CubicBezier::new(${points.join(', ')})`;
+    return { code: `Transition::tween(${duration}, ${curve})`, delay };
+  }
+
+  /** An ease that names a curve constant, as `ease: EASE_OUT_STRONG`
+   * from the motion presets: the constant's Rust name, or null. */
+  /** `const EASE: [number, number, number, number] = [0.23, 1, 0.32, 1]`:
+   * a cubic bezier's points, as motion's `CubicBezier`. Null for another
+   * constant. */
+  curveConstantOf(node, typeNode, name) {
+    const isTuple = typeNode !== undefined && ts.isTupleTypeNode(typeNode);
+    if (!isTuple) {
+      return null;
+    }
+    const takesNumbers = typeNode.elements.every((element) => element.kind === K.NumberKeyword);
+    const isCurveType = typeNode.elements.length === 4 && takesNumbers;
+    const isList = ts.isArrayLiteralExpression(node);
+    if (!isCurveType || !isList) {
+      return null;
+    }
+    const points = node.elements.map((element) => this.motionNumber(element, name));
+    return `CubicBezier::new(${points.join(', ')})`;
+  }
+
+  namedCurve(easeNode) {
+    const isName = easeNode !== undefined && ts.isIdentifier(easeNode);
+    if (!isName) {
+      return null;
+    }
+    const binding = this.scope.get(easeNode.text);
+    const isConstant = binding !== undefined && binding.kind === 'const';
+    const isCurveConstant = isConstant && binding.type === 'CubicBezier';
+    if (!isCurveConstant) {
+      return null;
+    }
+    this.useConstant(binding);
+    return binding.rust;
+  }
+
+  /** A number literal of a motion value, as a Rust `f64`. */
+  motionNumber(node, owner) {
+    const inner = unwrap(node);
+    const isNegative = ts.isPrefixUnaryExpression(inner) && inner.operator === K.MinusToken;
+    let literal = inner;
+    let sign = '';
+    if (isNegative) {
+      literal = unwrap(inner.operand);
+      sign = '-';
+    }
+    if (!ts.isNumericLiteral(literal)) {
+      skip(`${owner} has a motion value that is not a number`);
+    }
+    const text = literal.text;
+    const isWhole = /^[0-9]+$/.test(text);
+    if (isWhole) {
+      return `${sign}${text}.0`;
+    }
+    return `${sign}${text}`;
+  }
+
+  /** The labels and the transition the file's motion elements play their
+   * looks with: `initial`, `animate` and `exit` name a look of their
+   * `variants`. Every element of the file must give the same ones, as a
+   * `Variants` constant becomes one `PresenceMotion`. */
+  motionSpec() {
+    if (this.foundMotionSpec !== undefined) {
+      return this.foundMotionSpec;
+    }
+    const specs = [];
+    const visit = (node) => {
+      const isElement = ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node);
+      if (isElement) {
+        const spec = this.elementMotionSpec(node);
+        if (spec !== null) {
+          specs.push(spec);
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(this.source);
+    if (specs.length === 0) {
+      skip('Variants without a motion element');
+    }
+    const [first] = specs;
+    const firstText = JSON.stringify(first);
+    for (const spec of specs) {
+      const isSame = JSON.stringify(spec) === firstText;
+      if (!isSame) {
+        skip('motion elements play their looks differently');
+      }
+    }
+    this.foundMotionSpec = first;
+    return first;
+  }
+
+  /** A `motion.*` element's labels and transition name, or null for
+   * another element. */
+  elementMotionSpec(opening) {
+    const tag = opening.tagName;
+    const isMember = ts.isPropertyAccessExpression(tag) && ts.isIdentifier(tag.expression);
+    if (!isMember) {
+      return null;
+    }
+    const binding = this.scope.get(tag.expression.text);
+    const isMotion = binding !== undefined && binding.kind === 'motion';
+    if (!isMotion) {
+      return null;
+    }
+    const spec = { initial: null, animate: null, exit: null, transition: null };
+    for (const attribute of opening.attributes.properties) {
+      if (ts.isJsxSpreadAttribute(attribute)) {
+        skip('spread attributes on a motion element');
+      }
+      const name = attribute.name.getText(this.source);
+      const isLabel = name === 'initial' || name === 'animate' || name === 'exit';
+      const initializer = attribute.initializer;
+      if (isLabel) {
+        const isText = initializer !== undefined && ts.isStringLiteral(initializer);
+        if (!isText) {
+          skip(`motion element whose ${name} is not a look's name`);
+        }
+        spec[name] = initializer.text;
+        continue;
+      }
+      if (name === 'transition') {
+        const expression = initializer?.expression;
+        const isName = expression !== undefined && ts.isIdentifier(expression);
+        if (!isName) {
+          skip('motion element whose transition is not a constant');
+        }
+        spec.transition = expression.text;
+      }
+    }
+    const hasLabels = spec.initial !== null && spec.animate !== null && spec.exit !== null;
+    if (!hasLabels) {
+      skip('motion element without initial, animate and exit');
+    }
+    return spec;
+  }
+
+  /** A `Variants` constant as the `PresenceMotion` the file's elements
+   * play: its looks by their labels, the element's transition unless the
+   * look carries its own. */
+  presenceMotionOf(node, owner) {
+    const spec = this.motionSpec();
+    const looks = new Map();
+    for (const property of node.properties) {
+      const isLook = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
+      if (!isLook) {
+        skip(`${owner} has a look that is not a plain property`);
+      }
+      const look = unwrap(property.initializer);
+      if (!ts.isObjectLiteralExpression(look)) {
+        skip(`${owner} has a look that is not an object`);
+      }
+      looks.set(property.name.text, this.motionLook(look, `${owner}.${property.name.text}`));
+    }
+    const lookOf = (label) => {
+      const look = looks.get(label);
+      if (look === undefined) {
+        skip(`${owner} has no look ${label}`);
+      }
+      return look;
+    };
+    const initial = lookOf(spec.initial);
+    const animate = lookOf(spec.animate);
+    const exit = lookOf(spec.exit);
+    let elementTransition = null;
+    if (spec.transition !== null) {
+      elementTransition = this.scope.get(spec.transition);
+      const isTransition = elementTransition !== undefined && elementTransition.type === 'Transition';
+      if (!isTransition) {
+        skip(`the transition ${spec.transition} is not a Transition constant`);
+      }
+    }
+    const enter = animate.transition ?? elementTransition;
+    const leave = exit.transition ?? elementTransition;
+    const hasTransitions = enter !== null && leave !== null;
+    if (!hasTransitions) {
+      skip(`${owner} plays motion's default transition`);
+    }
+    this.useCrate('motion::PresenceMotion');
+    const fields = [
+      `initial: ${initial.code}`,
+      `animate: ${animate.code}`,
+      `exit: ${exit.code}`,
+      `transition: ${enter.rust}`,
+      `delay: ${enter.delay}`,
+      `exit_transition: ${leave.rust}`,
+      `exit_delay: ${leave.delay}`,
+    ];
+    return `PresenceMotion { ${fields.join(', ')} }`;
+  }
+
+  /** One look of a `Variants` constant: its `Target`, and the transition
+   * constant it carries, if any. */
+  motionLook(node, owner) {
+    const fields = [];
+    let transition = null;
+    for (const property of node.properties) {
+      const isPlain = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
+      if (!isPlain) {
+        skip(`${owner} has a member that is not a plain property`);
+      }
+      const key = property.name.text;
+      const initializer = unwrap(property.initializer);
+      if (key === 'transition') {
+        if (!ts.isIdentifier(initializer)) {
+          skip(`${owner} carries a transition that is not a constant`);
+        }
+        const binding = this.scope.get(initializer.text);
+        const isTransition = binding !== undefined && binding.type === 'Transition';
+        if (!isTransition) {
+          skip(`${owner} carries a transition that is not a Transition constant`);
+        }
+        transition = binding;
+        continue;
+      }
+      fields.push(this.targetField(key, initializer, owner));
+    }
+    this.useCrate('motion::Target');
+    fields.push('..Target::NONE');
+    return { code: `Target { ${fields.join(', ')} }`, transition };
+  }
+
+  /** One value of a look, as a field of `Target`. */
+  targetField(key, node, owner) {
+    const numbers = new Set(['opacity', 'x', 'y', 'scale']);
+    if (numbers.has(key)) {
+      return `${key}: Some(${this.motionNumber(node, owner)})`;
+    }
+    if (key === 'filter') {
+      if (!ts.isStringLiteral(node)) {
+        skip(`${owner} has a filter that is not a text`);
+      }
+      const blur = /^blur\(([0-9.]+)px\)$/.exec(node.text);
+      if (blur === null) {
+        skip(`${owner} has a filter other than a blur`);
+      }
+      const radius = blur[1];
+      const isWhole = /^[0-9]+$/.test(radius);
+      let code = radius;
+      if (isWhole) {
+        code = `${radius}.0`;
+      }
+      return `blur: Some(${code})`;
+    }
+    if (key === 'height') {
+      this.useCrate('motion::Length');
+      const isAuto = ts.isStringLiteral(node) && node.text === 'auto';
+      if (isAuto) {
+        return 'height: Some(Length::Auto)';
+      }
+      return `height: Some(Length::Px(${this.motionNumber(node, owner)}))`;
+    }
+    skip(`${owner} sets ${key}`);
+  }
+
+  /** `const SHAPES: Record<ShapeId, () => ReactNode> = { orbit: OrbitShape }`:
+   * the module's components by a variant of an enum, which becomes a
+   * function from the variant to its view, `shape_of`, on first use. Null
+   * for another constant. */
+  viewRecordOf(declaration, node, order) {
+    const typeNode = declaration.type;
+    const isRecord = typeNode !== undefined && ts.isTypeReferenceNode(typeNode) && typeNode.typeName.getText(this.source) === 'Record';
+    if (!isRecord) {
+      return null;
+    }
+    const [keyNode, valueNode] = typeNode.typeArguments ?? [];
+    const drawsViews = valueNode !== undefined && ts.isFunctionTypeNode(valueNode) && valueNode.parameters.length === 0;
+    if (!drawsViews) {
+      return null;
+    }
+    const enumType = this.declaredEnum(keyNode);
+    if (enumType === null) {
+      skip(`${declaration.name.text} has the type ${typeNode.getText(this.source)}`);
+    }
+    if (!ts.isObjectLiteralExpression(node)) {
+      skip(`${declaration.name.text} is no object literal`);
+    }
+    const entries = new Map();
+    for (const [key, entryNode] of this.objectEntries(node, declaration.name.text)) {
+      const entryInner = unwrap(entryNode);
+      if (!ts.isIdentifier(entryInner)) {
+        skip(`${declaration.name.text}.${key} is no component`);
+      }
+      entries.set(key, entryInner.text);
+    }
+    const base = snake(singularPascal(declaration.name.text));
+    return { kind: 'view-record', name: declaration.name.text, base, enumType, entries, order, rust: null };
+  }
+
+  /** `const MESSAGES: Record<MatchState, { text: string; tone: string }>
+   * = { empty: { … }, … }`: one value of a shared struct (`Message`) for
+   * each variant of an enum. It becomes a function from the variant to its
+   * value, `message_of`, written on first use. Null for another constant. */
+  structRecordOf(declaration, node, order) {
+    const typeNode = declaration.type;
+    const isRecord = typeNode !== undefined && ts.isTypeReferenceNode(typeNode) && typeNode.typeName.getText(this.source) === 'Record';
+    if (!isRecord) {
+      return null;
+    }
+    const [keyNode, valueNode] = typeNode.typeArguments ?? [];
+    const holdsObjects = valueNode !== undefined && ts.isTypeLiteralNode(valueNode);
+    const namedStruct = this.namedObjectType(valueNode);
+    const holdsNamedObjects = namedStruct !== null;
+    const holdsTexts = valueNode !== undefined && valueNode.kind === K.StringKeyword;
+    const isStructRecord = holdsObjects || holdsNamedObjects || holdsTexts;
+    if (!isStructRecord) {
+      return null;
+    }
+    const name = declaration.name.text;
+    const enumType = this.declaredEnum(keyNode);
+    if (enumType === null) {
+      skip(`${name} has the type ${typeNode.getText(this.source)}`);
+    }
+    if (!ts.isObjectLiteralExpression(node)) {
+      skip(`${name} is no object literal`);
+    }
+    const base = snake(singularPascal(name));
+    if (holdsTexts) {
+      return this.textsRecordOf(name, base, enumType, node, order);
+    }
+    let structName = singularPascal(name);
+    if (holdsNamedObjects) {
+      structName = namedStruct;
+    }
+    const values = new Map();
+    for (const [key, entryNode] of this.objectEntries(node, name)) {
+      const entry = unwrap(entryNode);
+      if (!ts.isObjectLiteralExpression(entry)) {
+        skip(`${name}.${key} is no object`);
+      }
+      const owner = `${name}.${key}`;
+      if (holdsNamedObjects) {
+        values.set(key, this.structValue(structName, entry, owner));
+        continue;
+      }
+      const field = this.nestedObject(structName, entry, owner, false, order);
+      values.set(key, field.code);
+    }
+    return { kind: 'struct-record', name, base, enumType, structName, values, order, rust: null };
+  }
+
+  /** `const LABELS: Record<Status, string> = { idle: 'Join', … }`: a text
+   * for each variant of an enum, as a struct record whose values are
+   * static texts: `label_of(status)` gives a `&'static str`. */
+  textsRecordOf(name, base, enumType, node, order) {
+    const values = new Map();
+    for (const [key, entryNode] of this.objectEntries(node, name)) {
+      const entry = unwrap(entryNode);
+      const isText = ts.isStringLiteral(entry) || ts.isNoSubstitutionTemplateLiteral(entry);
+      if (!isText) {
+        skip(`${name}.${key} is no text`);
+      }
+      values.set(key, rustString(entry.text));
+    }
+    return { kind: 'struct-record', name, base, enumType, structName: null, values, order, rust: null };
+  }
+
+  /** The struct of `Meta` in `Record<Presence, Meta>`, when `Meta` names
+   * an object type of the file or of another file of the item, else
+   * null. */
+  namedObjectType(typeNode) {
+    if (typeNode === undefined) {
+      return null;
+    }
+    const isNamed = ts.isTypeReferenceNode(typeNode) && ts.isIdentifier(typeNode.typeName);
+    if (!isNamed) {
+      return null;
+    }
+    const binding = this.scope.get(typeNode.typeName.text);
+    const isObjectType = binding !== undefined && binding.kind === 'object-type';
+    if (isObjectType) {
+      return this.structOfType(binding);
+    }
+    const isStructType = binding !== undefined && binding.kind === 'struct-type';
+    if (isStructType) {
+      return binding.struct;
+    }
+    return null;
+  }
+
+  /** The function of a struct record, written once: a match from each
+   * variant to its value, borrowed for the whole program. */
+  structRecordFunction(record) {
+    if (record.rust !== null) {
+      return record.rust;
+    }
+    const { name: enumName, variants } = record.enumType;
+    const rust = this.helperName(`${record.base}_of`);
+    const parameter = snake(enumName);
+    const arms = [];
+    for (const [text, variant] of Object.entries(variants)) {
+      const code = record.values.get(text);
+      if (code === undefined) {
+        skip(`${record.name} lacks ${text}`);
+      }
+      arms.push(`        ${enumName}::${variant} => ${recordValueOf(record, code)},`);
+    }
+    const visibility = visibilityOf(record.isExported === true);
+    const returned = recordTypeOf(record);
+    const lines = [
+      `${visibility}fn ${rust}(${parameter}: ${enumName}) -> &'static ${returned} {`,
+      `    match ${parameter} {`,
+      ...arms,
+      '    }',
+      '}',
+    ];
+    this.items.push({ order: record.order, code: lines.join('\n') });
+    record.rust = rust;
+    return rust;
+  }
+
+  /** The function of a record of components, written once: a match from
+   * each variant to its component's view. */
+  viewRecordFunction(record) {
+    if (record.rust !== null) {
+      return record.rust;
+    }
+    const { name: enumName, variants } = record.enumType;
+    const rust = this.helperName(`${record.base}_of`);
+    const parameter = record.base;
+    const arms = [];
+    for (const [text, variant] of Object.entries(variants)) {
+      const component = record.entries.get(text);
+      if (component === undefined) {
+        skip(`${record.name} lacks ${text}`);
+      }
+      const binding = this.scope.get(component);
+      const isLocalComponent = binding !== undefined && binding.kind === 'component' && binding.isLocal === true;
+      if (!isLocalComponent) {
+        skip(`${record.name}.${text} is no component of the file`);
+      }
+      const hasRequired = Object.values(binding.props).some((prop) => prop.required === true);
+      if (hasRequired) {
+        skip(`${record.name}.${text} takes props`);
+      }
+      if (this.isLeptos) {
+        arms.push(`        ${enumName}::${variant} => view! { <${binding.rust} /> }.into_any(),`);
+      } else {
+        arms.push(`        ${enumName}::${variant} => rsx! { ${binding.rust} {} },`);
+      }
+    }
+    const returnType = this.texts.recordViewType;
+    const lines = [
+      `fn ${rust}(${parameter}: ${enumName}) -> ${returnType} {`,
+      `    match ${parameter} {`,
+      ...arms,
+      '    }',
+      '}',
+    ];
+    this.items.push({ order: record.order, code: lines.join('\n') });
+    record.rust = rust;
+    return rust;
+  }
+
+  /** `SHAPES[shape]` in a component, kept as the call that draws the
+   * component it picks, or null for another initializer. */
+  viewPick(initializer, context) {
+    const inner = unwrap(initializer);
+    if (!ts.isElementAccessExpression(inner)) {
+      return null;
+    }
+    const object = unwrap(inner.expression);
+    if (!ts.isIdentifier(object)) {
+      return null;
+    }
+    const record = context.scope.get(object.text);
+    const isRecord = record !== undefined && record.kind === 'view-record';
+    if (!isRecord) {
+      return null;
+    }
+    const key = this.expression(inner.argumentExpression, context);
+    const keyType = `enum:${record.enumType.name}`;
+    if (key.type !== keyType) {
+      skip(`${record.name} read with a ${key.type}`);
+    }
+    if (key.reads.length > 0) {
+      skip(`${record.name} read with a value that follows state`);
+    }
+    const rust = this.viewRecordFunction(record);
+    return { kind: 'view-pick', code: `${rust}(${key.code})` };
+  }
+
+  /** The struct a constant declares as its type, or null without one. */
+  declaredStruct(typeNode, owner) {
+    if (typeNode === undefined) {
+      return null;
+    }
+    if (ts.isTypeLiteralNode(typeNode)) {
+      return this.inlineStruct(typeNode, owner);
+    }
+    const isNamed = ts.isTypeReferenceNode(typeNode) && ts.isIdentifier(typeNode.typeName);
+    if (isNamed) {
+      const binding = this.scope.get(typeNode.typeName.text);
+      const isObjectType = binding !== undefined && binding.kind === 'object-type';
+      if (isObjectType) {
+        return this.structOfType(binding);
+      }
+    }
+    skip(`${owner} has the type ${typeNode.getText(this.source)}`);
+  }
+
+  /** `const MOODS: { value: Mood; label: string }[]`: the struct its
+   * written type makes, named after the constant (`Mood`), or `MoodItem`
+   * when the file already has that name. */
+  inlineStruct(literal, owner) {
+    let statement = literal.parent;
+    while (statement !== undefined && !ts.isVariableStatement(statement)) {
+      statement = statement.parent;
+    }
+    if (statement === undefined) {
+      skip(`${owner} has the type ${literal.getText(this.source)}`);
+    }
+    let rust = singularPascal(owner);
+    const isTaken = this.scope.get(rust) !== undefined || this.structs.has(rust);
+    if (isTaken) {
+      rust = `${rust}Item`;
+    }
+    const binding = { kind: 'object-type', statement, literal, rust, struct: null };
+    return this.structOfType(binding);
+  }
+
+  /** The struct of the rows a constant declares, `Feature` for
+   * `Feature[]`, or null without a type. */
+  declaredRowStruct(typeNode, owner) {
+    if (typeNode === undefined) {
+      return null;
+    }
+    if (ts.isArrayTypeNode(typeNode)) {
+      return this.declaredStruct(typeNode.elementType, owner);
+    }
+    skip(`${owner} has the type ${typeNode.getText(this.source)}`);
+  }
+
+  /** `const HERO = { title: '…', announcement: { … } }`: one value of a
+   * struct, the declared one or one named after the constant. */
+  collectObject(name, rust, node, order, typeNode, isExported) {
+    let structName = this.declaredStruct(typeNode, name);
+    let code = '';
+    if (structName === null) {
+      structName = pascal(name);
+      code = this.objectStruct(structName, node, name, isExported, order);
+    } else {
+      code = this.structValue(structName, node, name);
+    }
+    const binding = { kind: 'const', rust, type: `struct:${structName}`, struct: structName };
+    this.scope.set(name, binding);
+    const visibility = visibilityOf(isExported);
+    this.items.push({ order, code: `${visibility}const ${rust}: ${structName} = ${code};` });
+    this.exportConstant(name, binding, isExported);
+  }
+
+  /** The plain properties of an object literal, as `[key, value node]`. */
+  objectEntries(node, owner) {
+    const entries = [];
+    for (const property of node.properties) {
+      const isPlain = ts.isPropertyAssignment(property) || ts.isShorthandPropertyAssignment(property);
+      if (!isPlain) {
+        skip(`object in ${owner} with ${kindName(property)}`);
+      }
+      const key = property.name.text;
+      if (key === undefined) {
+        skip(`object in ${owner} with a computed key`);
+      }
+      let valueNode = property.initializer;
+      if (ts.isShorthandPropertyAssignment(property)) {
+        valueNode = property.name;
+      }
+      entries.push([key, valueNode]);
+    }
+    return entries;
+  }
+
+  /** The struct of an object literal that declares no type, named
+   * `structName`, and the literal as its value. A nested object gets a
+   * struct of its own, `HeroAnnouncement` for `HERO.announcement`, unless
+   * every field holds an object of the same keys: those share one struct,
+   * `Action` for `ACTIONS.primary` and `ACTIONS.secondary`. */
+  objectStruct(structName, node, owner, isPublic, order) {
+    const entries = this.objectEntries(node, owner);
+    const sharedName = this.sharedShapeName(entries, owner);
+    const fieldTypes = new Map();
+    const values = [];
+    for (const [key, valueNode] of entries) {
+      const fieldOwner = `${owner}.${key}`;
+      const inner = unwrap(valueNode);
+      let field = null;
+      if (ts.isObjectLiteralExpression(inner)) {
+        let nestedName = `${structName}${pascal(key)}`;
+        if (sharedName !== null) {
+          nestedName = sharedName;
+        }
+        field = this.nestedObject(nestedName, inner, fieldOwner, isPublic, order);
+      } else {
+        field = this.fieldValue(valueNode, fieldOwner);
+      }
+      const rust = localName(key);
+      fieldTypes.set(key, { rust, type: field.type });
+      values.push(`${rust}: ${field.code}`);
+    }
+    this.defineStruct(structName, fieldTypes, isPublic, order);
+    return `${structName} { ${values.join(', ')} }`;
+  }
+
+  /** The one struct the fields of an object share when each holds an
+   * object with the same keys, or null. */
+  sharedShapeName(entries, owner) {
+    const hasSeveral = entries.length > 1;
+    if (!hasSeveral) {
+      return null;
+    }
+    let keys = null;
+    for (const [, valueNode] of entries) {
+      const inner = unwrap(valueNode);
+      if (!ts.isObjectLiteralExpression(inner)) {
+        return null;
+      }
+      const innerEntries = this.objectEntries(inner, owner);
+      const innerKeys = innerEntries.map(([key]) => key);
+      const entryKeys = innerKeys.join(',');
+      if (keys === null) {
+        keys = entryKeys;
+        continue;
+      }
+      if (entryKeys !== keys) {
+        return null;
+      }
+    }
+    return singularPascal(owner);
+  }
+
+  /** A nested object: a new struct, or a value of the shared one. */
+  nestedObject(structName, node, owner, isPublic, order) {
+    const type = `struct:${structName}`;
+    const isKnown = this.structs.has(structName);
+    if (isKnown) {
+      const code = this.structValue(structName, node, owner);
+      return { code, type };
+    }
+    const code = this.objectStruct(structName, node, owner, isPublic, order);
+    return { code, type };
+  }
+
+  /** An object literal as a value of the known struct `structName`: its
+   * fields in the struct's order, `None` for an optional one left out. */
+  structValue(structName, node, owner) {
+    const fieldTypes = this.structs.get(structName);
+    const given = new Map();
+    for (const [key, valueNode] of this.objectEntries(node, owner)) {
+      if (!fieldTypes.has(key)) {
+        skip(`${owner} has ${key}, which ${structName} lacks`);
+      }
+      given.set(key, valueNode);
+    }
+    const values = [];
+    for (const [key, field] of fieldTypes) {
+      const valueNode = given.get(key);
+      const code = this.fieldCode(field.type, valueNode, `${owner}.${key}`);
+      values.push(this.fieldInit(structName, key, `${field.rust}: ${code}`));
+    }
+    return `${structName} { ${values.join(', ')} }`;
+  }
+
+  /** A value written as a field of `type`: `Some(…)` for an optional
+   * one, `None` when it is left out. */
+  fieldCode(type, valueNode, owner) {
+    const isOptional = type.startsWith('option:');
+    if (valueNode === undefined) {
+      if (!isOptional) {
+        skip(`${owner} is missing`);
+      }
+      return 'None';
+    }
+    let inner = type;
+    if (isOptional) {
+      inner = type.slice('option:'.length);
+    }
+    const valueInner = unwrap(valueNode);
+    const isStruct = inner.startsWith('struct:');
+    const isObject = ts.isObjectLiteralExpression(valueInner);
+    const isEnum = inner.startsWith('enum:');
+    const isList = inner.startsWith('array:') && inner !== 'array:str';
+    const isListLiteral = ts.isArrayLiteralExpression(valueInner);
+    let code = '';
+    if (isStruct && isObject) {
+      code = this.structValue(inner.slice('struct:'.length), valueInner, owner);
+    } else if (isEnum) {
+      code = this.enumValue(inner, valueInner, owner);
+    } else if (isList && isListLiteral) {
+      code = this.listFieldCode(inner.slice('array:'.length), valueInner, owner);
+    } else {
+      const field = this.fieldValue(valueNode, owner);
+      const isSame = field.type === inner;
+      const isWidened = field.type === 'i32' && inner === 'f64';
+      const fits = isSame || isWidened;
+      if (!fits) {
+        skip(`${owner} holds a ${field.type} where its type says ${inner}`);
+      }
+      code = this.coerceConstant(field, inner);
+    }
+    if (isOptional) {
+      return `Some(${code})`;
+    }
+    return code;
+  }
+
+  /** A list written as a field: `&[FooterLink { … }, …]`, each element as
+   * a field of the list's element type. */
+  listFieldCode(element, node, owner) {
+    const codes = [];
+    node.elements.forEach((elementNode, index) => {
+      const code = this.fieldCode(element, elementNode, `${owner}[${index}]`);
+      codes.push(code);
+    });
+    return `&[${codes.join(', ')}]`;
+  }
+
+  /** `Array.from({ length: CODE_LENGTH }, (_, index) => index)`, the
+   * indexes below a whole number the module knows: how many, else null. */
+  indexCountOf(node) {
+    const isCall = ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression);
+    if (!isCall) {
+      return null;
+    }
+    const callee = node.expression;
+    const isArray = ts.isIdentifier(callee.expression) && callee.expression.text === 'Array';
+    const isArrayFrom = isArray && callee.name.text === 'from';
+    const hasTwoArguments = node.arguments.length === 2;
+    const isTwoArgumentFrom = isArrayFrom && hasTwoArguments;
+    if (!isTwoArgumentFrom) {
+      return null;
+    }
+    const [shape, mapper] = node.arguments.map(unwrap);
+    const count = this.lengthOfShape(shape);
+    if (count === null) {
+      return null;
+    }
+    const isIndexMapper = isIndexArrow(mapper);
+    if (!isIndexMapper) {
+      return null;
+    }
+    return count;
+  }
+
+  /** `{ length: 4 }` or `{ length: CODE_LENGTH }`: the whole number, else null. */
+  lengthOfShape(shape) {
+    const isObject = ts.isObjectLiteralExpression(shape);
+    const hasOneEntry = isObject && shape.properties.length === 1;
+    if (!hasOneEntry) {
+      return null;
+    }
+    const [entry] = shape.properties;
+    const isEntry = ts.isPropertyAssignment(entry) && ts.isIdentifier(entry.name);
+    const isLength = isEntry && entry.name.text === 'length';
+    if (!isLength) {
+      return null;
+    }
+    const lengthNode = unwrap(entry.initializer);
+    if (isCountLiteral(lengthNode)) {
+      return Number(lengthNode.text);
+    }
+    if (!ts.isIdentifier(lengthNode)) {
+      return null;
+    }
+    const binding = this.scope.get(lengthNode.text);
+    const isConstant = binding !== undefined && binding.kind === 'const';
+    const isWholeConstant = isConstant && binding.type === 'i32' && Number.isInteger(binding.number);
+    const isCount = isWholeConstant && binding.number >= 0;
+    if (!isCount) {
+      return null;
+    }
+    return binding.number;
+  }
+
+  /** `Array.from(LABEL)` for a text constant: its characters. */
+  charsSource(node) {
+    const isCall = ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression);
+    if (!isCall) {
+      return null;
+    }
+    const callee = node.expression;
+    const isArrayFrom =
+      ts.isIdentifier(callee.expression) && callee.expression.text === 'Array' && callee.name.text === 'from';
+    if (!isArrayFrom) {
+      return null;
+    }
+    const [argument] = node.arguments;
+    const hasOneArgument = node.arguments.length === 1 && ts.isIdentifier(argument);
+    if (!hasOneArgument) {
+      return null;
+    }
+    const binding = this.scope.get(argument.text);
+    const isTextConstant = binding !== undefined && binding.kind === 'const' && binding.type === 'str';
+    if (!isTextConstant) {
+      return null;
+    }
+    return binding.rust;
+  }
+
+  /** `const STATUS_VARIANTS = { Active: 'success', … } as const`: a text
+   * for each value of a union the module declares, keyed by those values,
+   * which only `STATUS_VARIANTS[account.status]` reads. It becomes a
+   * function from the union's enum, written on first use. Null for
+   * another constant. */
+  textRecordOf(node, typeNode, isExported, name) {
+    const isPlainObject = ts.isObjectLiteralExpression(node) && typeNode === undefined && !isExported;
+    if (!isPlainObject) {
+      return null;
+    }
+    const texts = new Map();
+    for (const property of node.properties) {
+      const isAssignment = ts.isPropertyAssignment(property);
+      if (!isAssignment) {
+        return null;
+      }
+      const key = property.name.text;
+      const initial = unwrap(property.initializer);
+      const isText = key !== undefined && ts.isStringLiteral(initial);
+      if (!isText) {
+        return null;
+      }
+      texts.set(key, initial.text);
+    }
+    const union = this.unionKeyedBy(texts);
+    if (union === null) {
+      return null;
+    }
+    return { kind: 'text-record', name, rust: snake(name), union, texts };
+  }
+
+  /** The union of texts the module declares whose values are exactly the
+   * keys of `texts`, or null. */
+  unionKeyedBy(texts) {
+    for (const binding of this.scope.names.values()) {
+      const isUnion = binding.kind === 'union-type';
+      if (!isUnion) {
+        continue;
+      }
+      const sameCount = binding.values.length === texts.size;
+      const coversKeys = binding.values.every((text) => texts.has(text));
+      const isKeyedByIt = sameCount && coversKeys;
+      if (isKeyedByIt) {
+        return binding;
+      }
+    }
+    return null;
+  }
+
+  /** `STATUS_VARIANTS[account.status]` given to an enum prop: the text
+   * record's function, from the key's enum to the prop's. Null when the
+   * prop is set to something else. */
+  textRecordProp(binding, name, prop, initializer, context) {
+    const isExpression = initializer !== undefined && ts.isJsxExpression(initializer) && initializer.expression !== undefined;
+    if (!isExpression) {
+      return null;
+    }
+    const access = unwrap(initializer.expression);
+    if (!ts.isElementAccessExpression(access)) {
+      return null;
+    }
+    const record = this.textRecordBinding(access.expression, context);
+    if (record === null) {
+      return null;
+    }
+    const key = this.textRecordKey(record, access.argumentExpression, context);
+    const enumName = key.type.slice('enum:'.length);
+    const enumType = this.enums.get(enumName);
+    const arms = [];
+    for (const [text, variant] of Object.entries(enumType.variants)) {
+      const propText = record.texts.get(text);
+      const propVariant = prop.values[propText];
+      if (propVariant === undefined) {
+        skip(`${record.name} gives ${name}='${propText}' on ${binding.rust}`);
+      }
+      arms.push(`        ${enumName}::${variant} => ${prop.enum}::${propVariant},`);
+    }
+    this.useEnum(binding, prop);
+    const helperName = `${record.rust}_of`;
+    const parameter = snake(enumName);
+    const code = [
+      `fn ${helperName}(${parameter}: ${enumName}) -> ${prop.enum} {`,
+      `    match ${parameter} {`,
+      ...arms,
+      '    }',
+      '}',
+    ].join('\n');
+    this.addHelper(helperName, code);
+    const call = `${helperName}(${key.code})`;
+    return { kind: 'enum', rust: prop.rust, code: call, isCall: true };
+  }
+
+  /** A value of a union's enum drawn as text, as React draws the union's
+   * text: `status_text(account.status)`, through a function written on
+   * first use. */
+  enumText(item) {
+    const enumName = item.type.slice('enum:'.length);
+    const enumType = this.enums.get(enumName);
+    const parameter = snake(enumName);
+    const helperName = `${parameter}_text`;
+    const arms = [];
+    for (const [text, variant] of Object.entries(enumType.variants)) {
+      arms.push(`        ${enumName}::${variant} => ${rustString(text)},`);
+    }
+    const code = [
+      `fn ${helperName}(${parameter}: ${enumName}) -> &'static str {`,
+      `    match ${parameter} {`,
+      ...arms,
+      '    }',
+      '}',
+    ].join('\n');
+    this.addHelper(helperName, code);
+    return value(`${helperName}(${item.code})`, 'str', 9, item.reads);
+  }
+
+  /** The text record `node` names, or null. */
+  textRecordBinding(node, context) {
+    const target = unwrap(node);
+    if (!ts.isIdentifier(target)) {
+      return null;
+    }
+    const binding = context.scope.get(target.text);
+    const isRecord = binding !== undefined && binding.kind === 'text-record';
+    if (!isRecord) {
+      return null;
+    }
+    return binding;
+  }
+
+  /** The key a text record is read by: a value of its union's enum that
+   * follows no state. */
+  textRecordKey(record, node, context) {
+    const key = this.expression(node, context);
+    const enumType = this.enumOfType(record.union);
+    const isKey = key.type === `enum:${enumType.name}`;
+    if (!isKey) {
+      skip(`${record.name} read by a ${key.type}`);
+    }
+    const followsState = key.reads.length > 0;
+    if (followsState) {
+      skip(`${record.name} read by state`);
+    }
+    return key;
+  }
+
+  /** `const AMOUNT_FORMAT = new Intl.NumberFormat('en-US', { … })`: a
+   * number format, which `AMOUNT_FORMAT.format(value)` calls as the module
+   * function `amount_format(value)`, written on first use. Null for another
+   * constant. */
+  numberFormatOf(node, name) {
+    const isNew = ts.isNewExpression(node);
+    if (!isNew) {
+      return null;
+    }
+    const callee = unwrap(node.expression);
+    const isIntl = ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression) && callee.expression.text === 'Intl';
+    const isNumberFormat = isIntl && callee.name.text === 'NumberFormat';
+    if (!isNumberFormat) {
+      return null;
+    }
+    const args = node.arguments ?? [];
+    const [localeNode, optionsNode] = args;
+    const hasLocaleText = localeNode !== undefined && ts.isStringLiteral(localeNode);
+    if (!hasLocaleText) {
+      skip(`number format ${name} without a locale text`);
+    }
+    const locale = NUMBER_LOCALES[localeNode.text];
+    if (locale === undefined) {
+      skip(`number format ${name} in the locale ${localeNode.text}`);
+    }
+    const options = this.numberFormatOptionsOf(optionsNode);
+    if (options !== null) {
+      return { kind: 'number-format', rust: snake(name), name, locale, fields: options.fields, options };
+    }
+    const fields = this.numberFormatFields(optionsNode, name);
+    return { kind: 'number-format', rust: snake(name), name, locale, fields, options: null };
+  }
+
+  /** The module's constant of number format options a node names, else
+   * null. */
+  numberFormatOptionsOf(node) {
+    if (node === undefined) {
+      return null;
+    }
+    const inner = unwrap(node);
+    if (!ts.isIdentifier(inner)) {
+      return null;
+    }
+    const binding = this.scope.get(inner.text);
+    const isOptions = binding !== undefined && binding.kind === 'number-format-options';
+    if (!isOptions) {
+      return null;
+    }
+    return binding;
+  }
+
+  /** Writes a constant of number format options on its first use, with
+   * the enums its fields name. */
+  useNumberFormatOptions(binding) {
+    this.useCrate('number_format::NumberFormatOptions');
+    for (const field of binding.fields) {
+      for (const enumName of enumsOfField(field)) {
+        this.useCrate(`number_format::${enumName}`);
+      }
+    }
+    this.addHelper(binding.rust, numberFormatOptionsConstant(binding));
+  }
+
+  /** The Rust fields of a number format's options object, in its order. */
+  numberFormatFields(node, name) {
+    if (node === undefined) {
+      return [];
+    }
+    const options = unwrap(node);
+    if (!ts.isObjectLiteralExpression(options)) {
+      skip(`number format ${name} with options ${kindName(options)}`);
+    }
+    const texts = {};
+    const fields = [];
+    for (const property of options.properties) {
+      const isAssignment = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
+      if (!isAssignment) {
+        skip(`number format ${name} with a computed option`);
+      }
+      const key = property.name.text;
+      const initial = unwrap(property.initializer);
+      const digitField = NUMBER_FORMAT_DIGITS[key];
+      if (digitField !== undefined) {
+        const isDigits = ts.isNumericLiteral(initial);
+        if (!isDigits) {
+          skip(`number format ${name}: ${key} is not a number`);
+        }
+        fields.push(`${digitField}: Some(${initial.text}),`);
+        continue;
+      }
+      if (key === 'useGrouping') {
+        fields.push(`use_grouping: ${this.groupingOf(initial, name)},`);
+        continue;
+      }
+      const isText = ts.isStringLiteral(initial);
+      if (!isText) {
+        skip(`number format ${name}: ${key} is not a text`);
+      }
+      texts[key] = initial.text;
+      const choice = NUMBER_FORMAT_CHOICES[key];
+      if (choice !== undefined) {
+        const variant = choice.variants[initial.text];
+        if (variant === undefined) {
+          skip(`number format ${name}: ${key} '${initial.text}'`);
+        }
+        fields.push(`${choice.field}: ${variant},`);
+        continue;
+      }
+      const isStyleOption = key === 'style' || key === 'currency';
+      if (!isStyleOption) {
+        skip(`number format ${name}: the option ${key}`);
+      }
+    }
+    const style = this.numberStyleOf(texts, name);
+    if (style !== null) {
+      fields.unshift(`style: ${style},`);
+    }
+    return fields;
+  }
+
+  /** `useGrouping`'s value, as the number format's `Grouping`. */
+  groupingOf(node, name) {
+    if (node.kind === K.FalseKeyword) {
+      return 'Grouping::Off';
+    }
+    if (node.kind === K.TrueKeyword) {
+      return 'Grouping::Always';
+    }
+    const isText = ts.isStringLiteral(node);
+    if (!isText) {
+      skip(`number format ${name}: useGrouping ${node.getText()}`);
+    }
+    const variant = GROUPINGS[node.text];
+    if (variant === undefined) {
+      skip(`number format ${name}: useGrouping ${node.getText()}`);
+    }
+    return variant;
+  }
+
+  /** `style` and `currency`, as the number format's `NumberStyle`; null for
+   * the default, `decimal`. */
+  numberStyleOf(texts, name) {
+    const style = texts.style ?? 'decimal';
+    const hasCurrency = texts.currency !== undefined;
+    if (style === 'decimal') {
+      if (hasCurrency) {
+        skip(`number format ${name}: a currency without its style`);
+      }
+      return null;
+    }
+    if (style === 'percent') {
+      return 'NumberStyle::Percent';
+    }
+    if (style !== 'currency') {
+      skip(`number format ${name}: style '${style}'`);
+    }
+    const currency = NUMBER_CURRENCIES[texts.currency];
+    if (currency === undefined) {
+      skip(`number format ${name}: currency ${texts.currency}`);
+    }
+    return `NumberStyle::Currency(Currency::${currency})`;
+  }
+
+  /** `AMOUNT_FORMAT.format(value)`: the module function of the number
+   * format, added on first use. */
+  numberFormatCall(binding, args, context) {
+    const hasOneArgument = args.length === 1;
+    if (!hasOneArgument) {
+      skip(`${binding.name}.format with ${args.length} arguments`);
+    }
+    const item = this.expression(args[0], context);
+    const isNumeric = isNumber(item.type);
+    if (!isNumeric) {
+      skip(`${binding.name}.format of a ${item.type}`);
+    }
+    this.useCrate('number_format::NumberFormat');
+    this.useCrate('number_format::NumberFormatOptions');
+    this.useCrate('number_format::NumberLocale');
+    for (const field of binding.fields) {
+      for (const enumName of enumsOfField(field)) {
+        this.useCrate(`number_format::${enumName}`);
+      }
+    }
+    if (binding.options !== null) {
+      this.useNumberFormatOptions(binding.options);
+    }
+    this.addHelper(binding.rust, numberFormatHelper(binding));
+    const float = this.floatLiteral(item);
+    return value(`${binding.rust}(${float.code})`, 'String', 9, item.reads);
+  }
+
+  /** A module constant's value: a text, a number, a boolean or a joined
+   * list of class strings. */
+  constantValue(node, name) {
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+      return { code: rustString(node.text), type: 'str', literal: node.text };
+    }
+    const number = this.numberLiteral(node);
+    if (number !== null) {
+      return number;
+    }
+    if (node.kind === K.TrueKeyword || node.kind === K.FalseKeyword) {
+      return { code: booleanText(node), type: 'bool' };
+    }
+    const joined = this.joinedClasses(node);
+    if (joined !== null) {
+      return { code: joined.code, type: 'str', literal: joined.text };
+    }
+    const merged = this.mergedConstant(node);
+    if (merged !== null) {
+      return { code: rustString(merged), type: 'str', literal: merged };
+    }
+    const filled = this.filledTemplate(node);
+    if (filled !== null) {
+      return { code: rustString(filled), type: 'str', literal: filled };
+    }
+    const workedOut = this.constantArithmetic(node, 'i32');
+    if (workedOut !== null) {
+      return workedOut;
+    }
+    const read = this.constantRead(node);
+    if (read !== null) {
+      return read;
+    }
+    skip(`module constant ${name}: ${kindName(node)}`);
+  }
+
+  /** `QUESTION_GROUPS[0].questions[0].id`: a text, a number or a flag
+   * read from module rows by literal indexes and fields, as the same
+   * constant expression in Rust. Null for anything else. */
+  constantRead(node) {
+    const isPath = ts.isElementAccessExpression(node) || ts.isPropertyAccessExpression(node);
+    if (!isPath) {
+      return null;
+    }
+    const path = this.constantPath(node);
+    if (path === null) {
+      return null;
+    }
+    const isScalar = SCALAR_CONSTANT_TYPES.has(path.type);
+    if (!isScalar) {
+      return null;
+    }
+    this.useConstant(path.binding);
+    return { code: path.code, type: path.type };
+  }
+
+  /** One step of a constant read: a module constant, a literal index into
+   * its rows, or a field of a row. Null when a step is something else. */
+  constantPath(node) {
+    if (ts.isIdentifier(node)) {
+      const binding = this.scope.get(node.text);
+      const isConstant = binding !== undefined && binding.kind === 'const';
+      if (!isConstant) {
+        return null;
+      }
+      return { code: binding.rust, type: binding.type, binding };
+    }
+    if (ts.isElementAccessExpression(node)) {
+      const index = unwrap(node.argumentExpression);
+      const isWholeIndex = ts.isNumericLiteral(index) && /^[0-9]+$/.test(index.text);
+      if (!isWholeIndex) {
+        return null;
+      }
+      const base = this.constantPath(unwrap(node.expression));
+      const isRows = base !== null && base.type.startsWith('array:');
+      if (!isRows) {
+        return null;
+      }
+      const type = base.type.slice('array:'.length);
+      return { code: `${base.code}[${index.text}]`, type, binding: base.binding };
+    }
+    if (ts.isPropertyAccessExpression(node)) {
+      const base = this.constantPath(unwrap(node.expression));
+      const isRow = base !== null && base.type.startsWith('struct:');
+      if (!isRow) {
+        return null;
+      }
+      const structName = base.type.slice('struct:'.length);
+      const fields = this.structs.get(structName);
+      const field = fields?.get(node.name.text);
+      if (field === undefined) {
+        return null;
+      }
+      field.isRead = true;
+      return { code: `${base.code}.${field.rust}`, type: field.type, binding: base.binding };
+    }
+    return null;
+  }
+
+  /** `SEGMENTS.length - 1`, `54 * HOUR_MS`, `SLIDE_MS / 1000`: a number
+   * worked out from numbers, other module constants and module arrays'
+   * lengths, as a Rust constant expression, else null. Whole numbers are
+   * `wholeType`; a division that leaves a remainder, or a float, makes
+   * the whole a `f64`, as JavaScript would. */
+  constantArithmetic(node, wholeType) {
+    const term = this.constantTerm(node, wholeType);
+    if (term === null) {
+      return null;
+    }
+    const isWhole = term.type !== 'f64';
+    let type = 'f64';
+    if (isWhole) {
+      type = wholeType;
+    }
+    const code = constantOperand(term, type);
+    return { code, type, number: term.number, isArithmetic: true };
+  }
+
+  /** One part of a worked-out constant: its code, its type, its number
+   * when known, and its precedence. Null for anything else. */
+  constantTerm(node, wholeType) {
+    if (ts.isParenthesizedExpression(node)) {
+      const inner = this.constantTerm(node.expression, wholeType);
+      if (inner === null) {
+        return null;
+      }
+      return { ...inner, code: `(${inner.code})`, precedence: 9 };
+    }
+    const literal = this.numberLiteral(node);
+    if (literal !== null) {
+      return { code: literal.code, type: literal.type, number: literal.number, precedence: 9, isLiteral: true };
+    }
+    if (ts.isIdentifier(node)) {
+      return this.constantName(node.text);
+    }
+    const isAccess = ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression);
+    const isLength = isAccess && node.name.text === 'length';
+    if (isLength) {
+      return this.constantLength(node.expression.text);
+    }
+    if (!ts.isBinaryExpression(node)) {
+      return null;
+    }
+    const operator = ARITHMETIC_OPERATORS[node.operatorToken.kind];
+    if (operator === undefined) {
+      return null;
+    }
+    const left = this.constantTerm(node.left, wholeType);
+    const right = this.constantTerm(node.right, wholeType);
+    const isEitherUnknown = left === null || right === null;
+    if (isEitherUnknown) {
+      return null;
+    }
+    const number = workedOutNumber(left.number, operator, right.number);
+    const areWhole = left.type !== 'f64' && right.type !== 'f64';
+    const isDivision = operator === '/';
+    const isExactDivision = isDivision && Number.isInteger(number);
+    const keepsWhole = !isDivision || isExactDivision;
+    const isWholeResult = areWhole && keepsWhole;
+    let type = 'f64';
+    if (isWholeResult) {
+      type = wholeType;
+    }
+    const leftCode = constantOperand(left, type);
+    const rightCode = constantOperand(right, type);
+    const code = `${leftCode} ${operator} ${rightCode}`;
+    return { code, type, number, precedence: PRECEDENCE[operator] };
+  }
+
+  /** A module constant holding a number, as a part of a worked-out
+   * constant, else null. */
+  constantName(name) {
+    const binding = this.scope.get(name);
+    const isConstant = binding !== undefined && binding.kind === 'const';
+    const isDelay = isConstant && binding.type === 'u64';
+    const isNumberType = isConstant && isNumber(binding.type);
+    const isNumberConstant = isNumberType || isDelay;
+    if (!isNumberConstant) {
+      return null;
+    }
+    return { code: binding.rust, type: binding.type, number: binding.number, precedence: 9 };
+  }
+
+  /** `MARKS.length` on a module array, as a part of a worked-out
+   * constant, else null. */
+  constantLength(name) {
+    const binding = this.scope.get(name);
+    const isConstant = binding !== undefined && binding.kind === 'const';
+    const isArray = isConstant && binding.type.startsWith('array:');
+    if (!isArray) {
+      return null;
+    }
+    return { code: `${binding.rust}.len()`, type: 'usize', number: binding.length, precedence: 9 };
+  }
+
+  /** `\`Copy ${INSTALL_COMMAND}\`` at module level, every part a known
+   * text: the text it makes, else null. */
+  filledTemplate(node) {
+    if (!ts.isTemplateExpression(node)) {
+      return null;
+    }
+    let text = node.head.text;
+    for (const span of node.templateSpans) {
+      const known = this.knownText(span.expression);
+      if (known === null) {
+        return null;
+      }
+      text += known;
+      text += span.literal.text;
+    }
+    return text;
+  }
+
+  /** `cn('a b', FOCUS_RING)` at module level: every argument a known
+   * text, so the merged text is the same on every render and the constant
+   * holds it, as React's page shows it. */
+  mergedConstant(node) {
+    const isCn = ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'cn';
+    if (!isCn) {
+      return null;
+    }
+    const texts = [];
+    for (const argument of node.arguments) {
+      const text = this.knownText(argument);
+      if (text === null) {
+        skip('cn of something else than known texts in a module constant');
+      }
+      texts.push(text);
+    }
+    return mergedClasses(texts);
+  }
+
+  /** A literal text, or a text constant whose text is known. */
+  knownText(node) {
+    const isLiteral = ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
+    if (isLiteral) {
+      return node.text;
+    }
+    if (!ts.isIdentifier(node)) {
+      return null;
+    }
+    const binding = this.scope.get(node.text);
+    const isTextConstant = binding !== undefined && binding.kind === 'const' && binding.type === 'str';
+    if (!isTextConstant) {
+      return null;
+    }
+    return binding.literal ?? null;
+  }
+
+  numberLiteral(node) {
+    const inner = unwrap(node);
+    if (ts.isNumericLiteral(inner)) {
+      return this.numberText(inner.text, '');
+    }
+    const isNegative =
+      ts.isPrefixUnaryExpression(inner) && inner.operator === K.MinusToken && ts.isNumericLiteral(inner.operand);
+    if (isNegative) {
+      return this.numberText(inner.operand.text, '-');
+    }
+    return null;
+  }
+
+  numberText(text, sign) {
+    const plain = text.replaceAll('_', '');
+    const isInteger = /^[0-9]+$/.test(plain);
+    if (isInteger) {
+      return { code: `${sign}${plain}`, type: 'i32', number: Number(`${sign}${plain}`) };
+    }
+    const isDecimal = /^[0-9]*\.[0-9]+$|^[0-9]+\.[0-9]*$/.test(plain);
+    if (!isDecimal) {
+      skip(`number literal ${text}`);
+    }
+    let decimal = plain;
+    if (decimal.startsWith('.')) {
+      decimal = `0${decimal}`;
+    }
+    if (decimal.endsWith('.')) {
+      decimal = `${decimal}0`;
+    }
+    return { code: `${sign}${decimal}`, type: 'f64', number: Number(`${sign}${decimal}`) };
+  }
+
+  /** `['a b', 'c'].join(' ')`: `concat!("a b ", "c")`, each class whole,
+   * with the joined text. A module constant of literal text in the list
+   * gives its text, since `concat!` takes only literals. */
+  joinedClasses(node) {
+    const isJoin =
+      ts.isCallExpression(node) &&
+      ts.isPropertyAccessExpression(node.expression) &&
+      node.expression.name.text === 'join' &&
+      ts.isArrayLiteralExpression(unwrap(node.expression.expression));
+    if (!isJoin) {
+      return null;
+    }
+    const [separatorNode] = node.arguments;
+    const isSpace = node.arguments.length === 1 && ts.isStringLiteral(separatorNode) && separatorNode.text === ' ';
+    if (!isSpace) {
+      skip('join with another separator than a space');
+    }
+    const elements = unwrap(node.expression.expression).elements;
+    const parts = [];
+    for (const element of elements) {
+      const isLiteral = ts.isStringLiteral(element) || ts.isNoSubstitutionTemplateLiteral(element);
+      if (isLiteral) {
+        parts.push({ literal: element.text });
+        continue;
+      }
+      if (ts.isIdentifier(element)) {
+        const binding = this.scope.get(element.text);
+        const isTextConstant = binding !== undefined && binding.kind === 'const' && binding.type === 'str';
+        const hasLiteral = isTextConstant && binding.literal !== undefined;
+        if (hasLiteral) {
+          parts.push({ literal: binding.literal });
+          continue;
+        }
+        if (isTextConstant) {
+          skip('join of class constants');
+        }
+      }
+      skip('join of something else than class strings');
+    }
+    const pieces = [];
+    for (let index = 0; index < parts.length; index++) {
+      const isLast = index === parts.length - 1;
+      let separator = ' ';
+      if (isLast) {
+        separator = '';
+      }
+      pieces.push(rustString(`${parts[index].literal}${separator}`));
+    }
+    const texts = parts.map((part) => part.literal);
+    const text = texts.join(' ');
+    if (pieces.length === 1) {
+      return { code: pieces[0], text };
+    }
+    return { code: `concat!(\n    ${pieces.join(',\n    ')},\n)`, text };
+  }
+
+  collectArray(name, rust, node, order, typeNode, isExported = false) {
+    const elements = node.elements;
+    if (elements.length === 0) {
+      skip(`empty module array ${name}`);
+    }
+    const areObjects = elements.every((element) => ts.isObjectLiteralExpression(unwrap(element)));
+    if (areObjects) {
+      const declared = this.declaredRowStruct(typeNode, name);
+      if (declared !== null) {
+        this.collectDeclaredRows(name, rust, elements, order, declared, isExported);
+        return;
+      }
+      this.collectStructArray(name, rust, elements, order, isExported);
+      return;
+    }
+    const areTexts = elements.every((element) => ts.isStringLiteral(element) || ts.isNoSubstitutionTemplateLiteral(element));
+    if (areTexts) {
+      const texts = elements.map((element) => rustString(element.text));
+      const count = elements.length;
+      if (isExported) {
+        const binding = { kind: 'const', rust, type: 'array:str', length: count, isSlice: true };
+        this.scope.set(name, binding);
+        this.items.push({ order, code: `pub const ${rust}: &[&str] = &[${texts.join(', ')}];` });
+        this.exportConstant(name, binding, isExported);
+        return;
+      }
+      this.scope.set(name, { kind: 'const', rust, type: 'array:str', length: count });
+      this.items.push({ order, code: `const ${rust}: [&str; ${count}] = [${texts.join(', ')}];` });
+      return;
+    }
+    const areCounts = elements.every(isCountLiteral);
+    if (areCounts && !isExported) {
+      const counts = elements.map((element) => element.text);
+      const count = elements.length;
+      this.scope.set(name, { kind: 'const', rust, type: 'array:usize', length: count });
+      this.items.push({ order, code: `const ${rust}: [usize; ${count}] = [${counts.join(', ')}];` });
+      return;
+    }
+    const areSpreads = elements.every((element) => ts.isSpreadElement(element));
+    if (areSpreads) {
+      this.collectChain(name, elements, isExported);
+      return;
+    }
+    const areNumbers = elements.every((element) => ts.isNumericLiteral(element));
+    const isLocalNumbers = areNumbers && !isExported;
+    if (isLocalNumbers) {
+      const owner = { rust };
+      const numbers = elements.map((element) => this.numberLiteralCode(owner, name, element));
+      const count = elements.length;
+      this.scope.set(name, { kind: 'const', rust, type: 'array:f64', length: count });
+      this.items.push({ order, code: `const ${rust}: [f64; ${count}] = [${numbers.join(', ')}];` });
+      return;
+    }
+    skip(`module array ${name} of mixed values`);
+  }
+
+  /** `const LOOP = [...MARKS, ...MARKS]`: the rows of other arrays one
+   * after the other. A list walks them as `MARKS.iter().chain(MARKS.iter())`,
+   * so the array has no Rust item of its own. */
+  collectChain(name, elements, isExported) {
+    if (isExported) {
+      skip(`exports the joined array ${name}`);
+    }
+    const parts = [];
+    for (const element of elements) {
+      const inner = unwrap(element.expression);
+      if (!ts.isIdentifier(inner)) {
+        skip(`${name} spreads ${kindName(inner)}`);
+      }
+      const binding = this.scope.get(inner.text);
+      const isRows = binding !== undefined && binding.kind === 'const' && binding.type.startsWith('array:struct:');
+      if (!isRows) {
+        skip(`${name} spreads ${inner.text}, which holds no rows`);
+      }
+      parts.push(binding);
+    }
+    const [first] = parts;
+    const isSameRow = parts.every((part) => part.type === first.type);
+    if (!isSameRow) {
+      skip(`${name} joins rows of different types`);
+    }
+    this.scope.set(name, { kind: 'chain', parts, type: first.type, struct: first.struct, row: first.row });
+  }
+
+  /** `const LINKS: FooterLink[] = [...]`: rows of the declared struct, as
+   * a slice another file can read. */
+  collectDeclaredRows(name, rust, elements, order, structName, isExported) {
+    const rowLines = [];
+    for (const element of elements) {
+      const code = this.structValue(structName, unwrap(element), name);
+      rowLines.push(`    ${code},`);
+    }
+    const binding = { kind: 'const', rust, type: `array:struct:${structName}`, struct: structName, isSlice: true };
+    this.scope.set(name, binding);
+    const visibility = visibilityOf(isExported);
+    const code = `${visibility}const ${rust}: &[${structName}] = &[\n${rowLines.join('\n')}\n];`;
+    this.items.push({ order, code });
+    this.exportConstant(name, binding, isExported);
+  }
+
+  collectStructArray(name, rust, elements, order, isExported = false) {
+    const structName = singularPascal(name);
+    const clash = this.scope.get(structName);
+    if (clash !== undefined) {
+      skip(`struct name ${structName} is taken`);
+    }
+    const fields = new Map();
+    const rows = [];
+    for (const element of elements) {
+      const object = unwrap(element);
+      const row = new Map();
+      for (const property of object.properties) {
+        const isPlain = ts.isPropertyAssignment(property) || ts.isShorthandPropertyAssignment(property);
+        if (!isPlain) {
+          skip(`object in ${name} with ${kindName(property)}`);
+        }
+        const key = property.name.text;
+        if (key === undefined) {
+          skip(`object in ${name} with a computed key`);
+        }
+        let valueNode = property.initializer;
+        if (ts.isShorthandPropertyAssignment(property)) {
+          valueNode = property.name;
+        }
+        const field = this.fieldValue(valueNode, `${name}.${key}`);
+        row.set(key, field);
+        const known = fields.get(key);
+        if (known === undefined) {
+          fields.set(key, field.type);
+          continue;
+        }
+        const merged = this.mergeFieldTypes(known, field.type, `${name}.${key}`);
+        fields.set(key, merged);
+      }
+      rows.push(row);
+    }
+    for (const row of rows) {
+      for (const key of fields.keys()) {
+        if (!row.has(key)) {
+          skip(`objects of ${name} have different keys`);
+        }
+      }
+    }
+    const fieldTypes = new Map();
+    for (const [key, inferred] of fields) {
+      const fieldName = localName(key);
+      let type = inferred;
+      const isCount = inferred === 'i32' && this.passesAsCount(key);
+      if (isCount) {
+        type = 'usize';
+      }
+      fieldTypes.set(key, { rust: fieldName, type });
+    }
+    if (!isExported) {
+      this.privateStructs.add(structName);
+    }
+    const rowLines = [];
+    for (const row of rows) {
+      const values = [];
+      for (const [key, field] of row) {
+        const fieldType = fieldTypes.get(key);
+        const code = this.coerceConstant(field, fieldType.type);
+        values.push(this.fieldInit(structName, key, `${fieldType.rust}: ${code}`));
+      }
+      rowLines.push(`    ${structName} { ${values.join(', ')} },`);
+    }
+    const count = rows.length;
+    let constant = `const ${rust}: [${structName}; ${count}] = [\n${rowLines.join('\n')}\n];`;
+    const binding = { kind: 'const', rust, type: `array:struct:${structName}`, struct: structName };
+    if (isExported) {
+      constant = `pub const ${rust}: &[${structName}] = &[\n${rowLines.join('\n')}\n];`;
+      binding.isSlice = true;
+    }
+    this.structs.set(structName, fieldTypes);
+    this.scope.set(name, binding);
+    const struct = { name: structName, fieldTypes, isPublic: isExported };
+    this.items.push({ order, struct, code: constant });
+    this.exportConstant(name, binding, isExported);
+  }
+
+  mergeFieldTypes(known, next, owner) {
+    if (known === next) {
+      return known;
+    }
+    const areNumbers = isNumber(known) && isNumber(next);
+    if (areNumbers) {
+      return 'f64';
+    }
+    skip(`${owner} holds values of different types`);
+  }
+
+  coerceConstant(field, type) {
+    const isWidened = field.type === 'i32' && type === 'f64';
+    if (isWidened) {
+      return `${field.code}.0`;
+    }
+    return field.code;
+  }
+
+  /** A value inside a module array: texts, numbers, booleans, icons, text
+   * constants and lists of texts. */
+  fieldValue(node, owner) {
+    const inner = unwrap(node);
+    if (ts.isStringLiteral(inner) || ts.isNoSubstitutionTemplateLiteral(inner)) {
+      return { code: rustString(inner.text), type: 'str' };
+    }
+    const number = this.numberLiteral(inner);
+    if (number !== null) {
+      return number;
+    }
+    if (inner.kind === K.TrueKeyword || inner.kind === K.FalseKeyword) {
+      return { code: booleanText(inner), type: 'bool' };
+    }
+    if (ts.isIdentifier(inner)) {
+      const binding = this.scope.get(inner.text);
+      if (binding === undefined) {
+        skip(`${owner} names ${inner.text}`);
+      }
+      if (binding.kind === 'icon') {
+        this.useIcon(binding.rust);
+        this.needsIconTypes = true;
+        return { code: binding.rust, type: 'Icon' };
+      }
+      if (binding.kind === 'const' && !binding.type.startsWith('array')) {
+        this.useConstant(binding);
+        return { code: binding.rust, type: binding.type };
+      }
+      skip(`${owner} names ${inner.text}, a ${binding.kind}`);
+    }
+    if (ts.isArrayLiteralExpression(inner)) {
+      const areTexts = inner.elements.every((element) => ts.isStringLiteral(element));
+      if (areTexts) {
+        const texts = inner.elements.map((element) => rustString(element.text));
+        return { code: `&[${texts.join(', ')}]`, type: 'array:str' };
+      }
+      const rows = this.declaredRows(node);
+      if (rows !== null) {
+        const type = `array:struct:${rows}`;
+        const code = this.listFieldCode(`struct:${rows}`, inner, owner);
+        return { code, type };
+      }
+    }
+    skip(`${owner} holds ${kindName(inner)}`);
+  }
+
+  /** The struct of rows a list declares with `satisfies InvoiceLine[]` or
+   * `as InvoiceLine[]`, or null. */
+  declaredRows(node) {
+    let current = node;
+    while (ts.isParenthesizedExpression(current)) {
+      current = current.expression;
+    }
+    const isTyped = ts.isSatisfiesExpression(current) || ts.isAsExpression(current);
+    if (!isTyped) {
+      return null;
+    }
+    const typeNode = current.type;
+    const isList = ts.isArrayTypeNode(typeNode) && ts.isTypeReferenceNode(typeNode.elementType);
+    if (!isList) {
+      return null;
+    }
+    const typeName = typeNode.elementType.typeName.getText(this.source);
+    const binding = this.scope.get(typeName);
+    const isObjectType = binding !== undefined && binding.kind === 'object-type';
+    if (!isObjectType) {
+      return null;
+    }
+    return this.structOfType(binding);
+  }
+
+  useConstant(binding) {
+    if (binding.module !== undefined) {
+      this.useItem(binding.row.path, binding.rust);
+    }
+  }
+
+  collectFunction(statement) {
+    const name = statement.name?.text;
+    const isDefault = this.isDefault(statement);
+    if (isDefault) {
+      if (this.component !== null) {
+        skip('two default exports');
+      }
+      this.component = statement;
+      return;
+    }
+    const isExported = this.isExported(statement);
+    const allowsExports = this.kind !== 'component';
+    const hasBody = statement.body !== undefined;
+    const isComponent = hasBody && returnsJsx(statement.body);
+    const isSharedComponent = isExported && isComponent && allowsExports;
+    if (isSharedComponent) {
+      this.namedComponents.push(statement);
+      this.exports[name] = this.componentRow(statement);
+      return;
+    }
+    const exportsPlainFunction = isExported && allowsExports && !isComponent;
+    if (isExported && !exportsPlainFunction) {
+      skip(`exports the function ${name}`);
+    }
+    if (statement.body === undefined) {
+      skip(`function ${name} without a body`);
+    }
+    if (isComponent) {
+      this.namedComponents.push(statement);
+      const row = this.componentRow(statement);
+      this.scope.set(name, { ...row, isLocal: true });
+      return;
+    }
+    const rust = localName(name);
+    const glyph = glyphOf(statement);
+    const binding = { kind: 'fn', rust, node: statement, translated: false, glyph, isExported: exportsPlainFunction };
+    this.scope.set(name, binding);
+    this.functions.set(name, binding);
+    this.items.push({ order: statement.pos, binding });
+    if (exportsPlainFunction) {
+      this.exportedFunctions.push(binding);
+      this.exports[name] = binding;
+    }
+  }
+
+  /** A module function, translated on its first use, so its return type is
+   * known to the calls. */
+  translateFunction(binding) {
+    if (binding.translated) {
+      return;
+    }
+    if (binding.translating) {
+      skip(`recursive function ${binding.rust}`);
+    }
+    binding.translating = true;
+    const node = binding.node;
+    const scope = new Scope(this.scope);
+    const params = [];
+    for (const parameter of node.parameters) {
+      if (!ts.isIdentifier(parameter.name)) {
+        skip(`function ${binding.rust} takes a pattern`);
+      }
+      const isOptional = parameter.questionToken !== undefined || parameter.initializer !== undefined;
+      if (isOptional) {
+        skip(`function ${binding.rust} has an optional parameter`);
+      }
+      const typed = this.typeOf(parameter.type, `parameter ${parameter.name.text}`);
+      const rust = localName(parameter.name.text);
+      scope.set(parameter.name.text, { kind: 'local', rust, type: typed.type });
+      params.push({ rust, type: typed.type, spelled: typed.rust });
+    }
+    const context = { scope, mode: 'function', frame: new Frame(), returns: [], isTop: true, glyph: binding.glyph };
+    const body = this.block(node.body.statements, context, 1);
+    let returnType = null;
+    if (binding.glyph === null) {
+      returnType = this.returnTypeOf(context.returns, binding.rust, node);
+    } else {
+      returnType = { type: 'str', rust: rustType('str') };
+    }
+    const fixedBody = this.fixReturns(body, context.returns, returnType);
+    const paramText = params.map((param) => `${param.rust}: ${param.spelled}`).join(', ');
+    let returnText = '';
+    if (returnType.rust !== null) {
+      returnText = ` -> ${returnType.rust}`;
+    }
+    binding.params = params;
+    binding.returnType = returnType.type;
+    let visibility = '';
+    if (binding.isExported) {
+      visibility = 'pub ';
+    }
+    binding.code = `${visibility}fn ${binding.rust}(${paramText})${returnText} {\n${fixedBody.join('\n')}\n}`;
+    binding.translated = true;
+  }
+
+  returnTypeOf(returns, owner, node) {
+    if (returns.length === 0) {
+      return { type: 'unit', rust: null };
+    }
+    if (node.type !== undefined) {
+      const declared = this.typeOf(node.type, `${owner}'s return`);
+      return { type: declared.type, rust: declared.rust };
+    }
+    const types = new Set(returns.map((entry) => entry.value.type));
+    const returnsNothing = types.has('undefined');
+    if (returnsNothing) {
+      return this.optionalReturnType(types, owner);
+    }
+    if (types.size === 1) {
+      const [type] = types;
+      return { type, rust: rustType(type) };
+    }
+    const areTexts = [...types].every(isText);
+    if (areTexts) {
+      return { type: 'String', rust: 'String' };
+    }
+    const areNumbers = [...types].every(isNumber);
+    if (areNumbers) {
+      return { type: 'f64', rust: 'f64' };
+    }
+    skip(`${owner} returns values of different types`);
+  }
+
+  /** A function that returns `undefined` on some paths and one type on
+   * the others: an `Option` of that type. */
+  optionalReturnType(types, owner) {
+    const others = [...types].filter((type) => type !== 'undefined');
+    if (others.length !== 1) {
+      skip(`${owner} returns undefined beside values of different types`);
+    }
+    const [type] = others;
+    const optional = `option:${type}`;
+    return { type: optional, rust: rustType(optional) };
+  }
+
+  /** Each return written with the function's return type. */
+  fixReturns(lines, returns, returnType) {
+    let fixed = lines.join('\n');
+    for (const entry of returns) {
+      const converted = this.convert(entry.value, returnType.type, 'return');
+      fixed = fixed.replace(entry.marker, converted);
+    }
+    return fixed.split('\n');
+  }
+
+  /** The variant of the enum `type` that `text` names. */
+  variantOfText(type, text, owner) {
+    const name = type.slice('enum:'.length);
+    const enumType = this.enums.get(name);
+    if (enumType === undefined) {
+      skip(`${owner} gives '${text}' where ${name} goes`);
+    }
+    const variant = enumType.variants[text];
+    if (variant === undefined) {
+      skip(`${owner} gives '${text}', which ${name} lacks`);
+    }
+    return `${name}::${variant}`;
+  }
+
+  /** `value` as `type`, or a skip when Rust cannot take it as is. */
+  convert(item, type, owner) {
+    if (item.type === type) {
+      return item.code;
+    }
+    const isOptional = type.startsWith('option:');
+    if (isOptional) {
+      if (item.type === 'undefined') {
+        return 'None';
+      }
+      const inner = type.slice('option:'.length);
+      const converted = this.convert(item, inner, owner);
+      return `Some(${converted})`;
+    }
+    const isTextWidening = item.type === 'str' && type === 'String';
+    if (isTextWidening) {
+      return `${this.parenthesised(item, 9)}.to_string()`;
+    }
+    const isNumberWidening = item.type === 'i32' && type === 'f64';
+    if (isNumberWidening) {
+      return `f64::from(${item.code})`;
+    }
+    const isUnsigned = type === 'usize' || type === 'u64';
+    const isCount = isUnsigned && isWholeLiteral(item);
+    if (isCount) {
+      return item.code;
+    }
+    const isLengthAsNumber = item.type === 'usize' && type === 'i32';
+    if (isLengthAsNumber) {
+      return lengthAsNumber(item).code;
+    }
+    // A constant whole number where a count goes, as a state counting in
+    // `usize` that starts at `FIRST_STEP`: its value is known, and never
+    // below zero.
+    const isNumberAsCount = item.type === 'i32' && type === 'usize';
+    const isKnownCount = Number.isInteger(item.number) && item.number >= 0;
+    const isCountConstant = isNumberAsCount && isKnownCount;
+    if (isCountConstant) {
+      return `usize::try_from(${item.code}).unwrap_or_default()`;
+    }
+    // `return 'match'` where the union `MatchState` goes: its variant.
+    const isEnum = type.startsWith('enum:');
+    const isVariantText = isEnum && item.type === 'str' && item.literal !== undefined;
+    if (isVariantText) {
+      return this.variantOfText(type, item.literal, owner);
+    }
+    const isTextNarrowing = item.type === 'String' && type === 'str';
+    if (isTextNarrowing) {
+      skip(`${owner} gives a String where a static text goes`);
+    }
+    skip(`${owner} gives ${item.type} where ${type} goes`);
+  }
+
+  parenthesised(item, precedence) {
+    if (item.precedence >= precedence) {
+      return item.code;
+    }
+    return `(${item.code})`;
+  }
+
+  // ----- statements -----
+
+  /** The lines of a block, indented by `depth` levels. */
+  block(statements, context, depth) {
+    const lines = [];
+    const pad = '    '.repeat(depth);
+    const count = statements.length;
+    for (let index = 0; index < count; index++) {
+      const statement = statements[index];
+      const isLast = index === count - 1;
+      const produced = this.statement(statement, context, depth, isLast);
+      for (const line of produced) {
+        lines.push(`${pad}${line}`);
+      }
+    }
+    return lines;
+  }
+
+  statement(statement, context, depth, isLast) {
+    if (ts.isVariableStatement(statement)) {
+      return this.localVariables(statement, context);
+    }
+    if (ts.isReturnStatement(statement)) {
+      const isTail = isLast && context.isTop === true;
+      return this.returnStatement(statement, context, isTail);
+    }
+    if (ts.isIfStatement(statement)) {
+      return this.ifStatement(statement, context, depth);
+    }
+    if (ts.isExpressionStatement(statement)) {
+      return this.expressionStatement(statement.expression, context);
+    }
+    if (ts.isForOfStatement(statement)) {
+      return this.forOfStatement(statement, context);
+    }
+    skip(`statement ${kindName(statement)}`);
+  }
+
+  localVariables(statement, context) {
+    const isConst = (statement.declarationList.flags & ts.NodeFlags.Const) !== 0;
+    if (!isConst) {
+      return this.mutableVariables(statement, context);
+    }
+    const lines = [];
+    for (const declaration of statement.declarationList.declarations) {
+      if (!ts.isIdentifier(declaration.name)) {
+        skip('local constant with a pattern');
+      }
+      const name = declaration.name.text;
+      const timer = this.timerStart(declaration.initializer, context);
+      if (timer !== null) {
+        const rust = localName(name);
+        context.scope.set(name, { kind: 'timer', rust });
+        lines.push(`let ${rust} = ${timer[0]}`, ...timer.slice(1));
+        continue;
+      }
+      const item = this.expression(declaration.initializer, context);
+      const rust = localName(name);
+      context.scope.set(name, { kind: 'local', rust, type: item.type, isRef: item.isRef === true });
+      lines.push(`let ${rust} = ${item.code};`);
+    }
+    return lines;
+  }
+
+  /** `let total = 0;` in a helper function: a mutable local, which only
+   * compound assignments change. */
+  mutableVariables(statement, context) {
+    const isFunction = context.mode === 'function';
+    if (!isFunction) {
+      skip('let variable outside a helper function');
+    }
+    const lines = [];
+    for (const declaration of statement.declarationList.declarations) {
+      const isPlain = ts.isIdentifier(declaration.name) && declaration.initializer !== undefined;
+      if (!isPlain) {
+        skip('let variable without a name and a value');
+      }
+      const name = declaration.name.text;
+      const item = this.expression(declaration.initializer, context);
+      const isNumeric = isNumber(item.type);
+      if (!isNumeric) {
+        skip(`let variable ${name} of a ${item.type}`);
+      }
+      const rust = localName(name);
+      context.scope.set(name, { kind: 'local', rust, type: item.type, isMutable: true });
+      lines.push(`let mut ${rust} = ${item.code};`);
+    }
+    return lines;
+  }
+
+  /** `for (const line of lines) { … }` over rows of a struct. */
+  forOfStatement(statement, context) {
+    const list = statement.initializer;
+    const isConstDeclaration = ts.isVariableDeclarationList(list) && (list.flags & ts.NodeFlags.Const) !== 0;
+    if (!isConstDeclaration) {
+      skip('for-of without one const row');
+    }
+    const [declaration] = list.declarations;
+    const hasOneName = list.declarations.length === 1 && ts.isIdentifier(declaration.name);
+    if (!hasOneName) {
+      skip('for-of without one const row');
+    }
+    const source = this.expression(statement.expression, context);
+    const isRows = source.type.startsWith('array:struct:');
+    if (!isRows) {
+      skip(`for-of over a ${source.type}`);
+    }
+    const struct = source.type.slice('array:struct:'.length);
+    const name = declaration.name.text;
+    const rust = localName(name);
+    const scope = new Scope(context.scope);
+    scope.set(name, { kind: 'item', rust, struct });
+    const bodyStatements = this.statementsOf(statement.statement);
+    const inner = this.block(bodyStatements, { ...context, scope, isTop: false }, 1);
+    const lines = [`for ${rust} in ${this.parenthesised(source, 9)}.iter() {`];
+    lines.push(...inner);
+    lines.push('}');
+    return lines;
+  }
+
+  returnStatement(statement, context, isTail) {
+    const isEffectBody = context.isEffectBody === true;
+    if (isEffectBody) {
+      return this.effectReturn(statement, context);
+    }
+    const isBare = statement.expression === undefined;
+    const isHandler = context.mode === 'handler';
+    // `if (event.key !== 'Enter') { return; }` in a handler: an early exit.
+    const isHandlerExit = isBare && isHandler && context.returns === undefined;
+    if (isHandlerExit) {
+      return ['return;'];
+    }
+    if (isBare) {
+      skip('return without a value');
+    }
+    let item = null;
+    const isUndefined = ts.isIdentifier(statement.expression) && statement.expression.text === 'undefined';
+    const glyphKey = glyphKeyOf(statement.expression, context.glyph);
+    if (glyphKey !== null) {
+      item = value(rustString(glyphKey), 'str');
+    } else if (isUndefined) {
+      item = value('None', 'undefined');
+    } else {
+      item = this.expression(statement.expression, context);
+    }
+    if (context.returns === undefined) {
+      skip('return inside a handler');
+    }
+    const marker = `\u0000return${context.returns.length}\u0000`;
+    context.returns.push({ value: item, marker });
+    if (isTail) {
+      return [marker];
+    }
+    return [`return ${marker};`];
+  }
+
+  ifStatement(statement, context, depth) {
+    const condition = this.expression(statement.expression, context);
+    if (condition.type !== 'bool') {
+      skip(`if on a ${condition.type}`);
+    }
+    const thenStatements = this.statementsOf(statement.thenStatement);
+    const lines = [`if ${condition.code} {`];
+    const inner = this.block(thenStatements, { ...context, scope: new Scope(context.scope), isTop: false }, 1);
+    lines.push(...inner);
+    if (statement.elseStatement === undefined) {
+      lines.push('}');
+      return lines;
+    }
+    const elseStatements = this.statementsOf(statement.elseStatement);
+    lines.push('} else {');
+    const elseLines = this.block(elseStatements, { ...context, scope: new Scope(context.scope), isTop: false }, 1);
+    lines.push(...elseLines);
+    lines.push('}');
+    return lines;
+  }
+
+  statementsOf(node) {
+    if (ts.isBlock(node)) {
+      return node.statements;
+    }
+    return [node];
+  }
+
+  expressionStatement(node, context) {
+    const inner = unwrap(node);
+    const isCompound = ts.isBinaryExpression(inner) && COMPOUND_ASSIGNMENTS[inner.operatorToken.kind] !== undefined;
+    if (isCompound) {
+      return this.compoundAssignment(inner, context);
+    }
+    if (!ts.isCallExpression(inner)) {
+      skip(`expression statement ${kindName(inner)}`);
+    }
+    const callee = inner.expression;
+    if (ts.isIdentifier(callee)) {
+      const binding = context.scope.get(callee.text);
+      const isSetter = binding !== undefined && binding.kind === 'setter';
+      if (isSetter) {
+        return this.setterCall(binding.state, inner.arguments, context);
+      }
+    }
+    const cleared = this.timerClear(inner, context);
+    if (cleared !== null) {
+      return [cleared];
+    }
+    const focused = this.focusCall(inner, context);
+    if (focused !== null) {
+      return focused;
+    }
+    const scrolled = this.windowScrollCall(inner, context);
+    if (scrolled !== null) {
+      return scrolled;
+    }
+    const item = this.expression(inner, context);
+    return [`${item.code};`];
+  }
+
+  /** `window.scrollTo({ top: 0, behavior })` in a handler: the flavour
+   * crate's `scroll_window_to(top, behavior)`, else null. */
+  windowScrollCall(call, context) {
+    const options = windowScrollOptions(call);
+    if (options === null) {
+      return null;
+    }
+    if (context.mode !== 'handler') {
+      skip('window.scrollTo outside a handler');
+    }
+    let top = null;
+    let behavior = null;
+    for (const property of options.properties) {
+      const isShorthand = ts.isShorthandPropertyAssignment(property);
+      const isAssignment = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
+      const isKnownShape = isShorthand || isAssignment;
+      if (!isKnownShape) {
+        skip('window.scrollTo with an option of another shape');
+      }
+      const key = property.name.text;
+      let written = property.name;
+      if (isAssignment) {
+        written = property.initializer;
+      }
+      const writtenInner = unwrap(written);
+      const isNumber = ts.isNumericLiteral(writtenInner);
+      const isWholeNumber = isNumber && Number.isInteger(Number(writtenInner.text));
+      const isTop = key === 'top';
+      const isWholeTop = isTop && isWholeNumber;
+      if (isWholeTop) {
+        const whole = Number(writtenInner.text);
+        top = `${whole}.0`;
+        continue;
+      }
+      const item = this.expression(written, context);
+      if (isTop) {
+        top = this.convert(item, 'f64', 'window.scrollTo top');
+        continue;
+      }
+      if (key === 'behavior') {
+        if (!isText(item.type)) {
+          skip(`window.scrollTo behavior set to a ${item.type}`);
+        }
+        behavior = item.code;
+        continue;
+      }
+      skip(`window.scrollTo with the option ${key}`);
+    }
+    const isComplete = top !== null && behavior !== null;
+    if (!isComplete) {
+      skip('window.scrollTo without top and behavior');
+    }
+    this.useCrate('window_scroll::scroll_window_to');
+    return [`scroll_window_to(${top}, ${behavior});`];
+  }
+
+  /** `total += lineTotalOf(line);` on a mutable local. */
+  compoundAssignment(node, context) {
+    const target = unwrap(node.left);
+    if (!ts.isIdentifier(target)) {
+      skip('compound assignment to a non-name');
+    }
+    const binding = context.scope.get(target.text);
+    const isMutable = binding !== undefined && binding.isMutable === true;
+    if (!isMutable) {
+      skip(`compound assignment to ${target.text}, which is not a let variable`);
+    }
+    const operator = COMPOUND_ASSIGNMENTS[node.operatorToken.kind];
+    const item = this.expression(node.right, context);
+    const code = this.convert(item, binding.type, target.text);
+    return [`${binding.rust} ${operator} ${code};`];
+  }
+
+  setterCall(state, args, context) {
+    if (context.mode !== 'handler') {
+      skip('state set outside a handler');
+    }
+    if (args.length !== 1) {
+      skip('setter with several arguments');
+    }
+    state.isSet = true;
+    const [argument] = args;
+    const inner = unwrap(argument);
+    const isUpdater = ts.isArrowFunction(inner) || ts.isFunctionExpression(inner);
+    if (isUpdater) {
+      return this.updaterCall(state, inner, context);
+    }
+    const updaterFunction = this.updaterFunctionOf(inner, context);
+    if (updaterFunction !== null) {
+      return this.functionUpdaterCall(state, updaterFunction);
+    }
+    const item = this.expression(argument, context);
+    let code = this.convert(item, state.type, `${state.rust}'s new value`);
+    // A local text the handler reads again after the set: the state takes
+    // a copy.
+    const isLocalText = item.type === 'String' && /^[a-z_][a-z0-9_]*$/.test(item.code);
+    if (isLocalText) {
+      code = `${item.code}.clone()`;
+    }
+    return [`${state.rust}.set(${code});`];
+  }
+
+  updaterCall(state, updater, context) {
+    const [parameter] = updater.parameters;
+    const hasOneName = updater.parameters.length === 1 && ts.isIdentifier(parameter.name);
+    if (!hasOneName) {
+      skip('updater with another shape');
+    }
+    if (!ts.isExpression(updater.body)) {
+      return this.blockUpdaterCall(state, updater, context);
+    }
+    const body = unwrap(updater.body);
+    const isToggle =
+      ts.isPrefixUnaryExpression(body) &&
+      body.operator === K.ExclamationToken &&
+      ts.isIdentifier(unwrap(body.operand)) &&
+      unwrap(body.operand).text === parameter.name.text;
+    if (isToggle) {
+      if (this.isLeptos) {
+        return [`${state.rust}.update(|current| *current = !*current);`];
+      }
+      return [`${state.rust}.toggle();`];
+    }
+    const scope = new Scope(context.scope);
+    scope.set(parameter.name.text, { kind: 'local', rust: '*current', type: state.type, isDeref: true });
+    const step = this.updaterStep(body, parameter.name.text);
+    const isNumberStep = step !== null && isNumber(state.type);
+    if (isNumberStep) {
+      const amount = this.expression(step.amount, { ...context, scope });
+      const amountCode = this.convert(amount, state.type, `${state.rust}'s update`);
+      const assignment = `*current ${step.operator} ${amountCode}`;
+      if (this.isLeptos) {
+        return [`${state.rust}.update(|current| ${assignment});`];
+      }
+      return [`${state.rust}.with_mut(|current| ${assignment});`];
+    }
+    const item = this.expression(updater.body, { ...context, scope });
+    const code = this.convert(item, state.type, `${state.rust}'s update`);
+    if (this.isLeptos) {
+      return [`${state.rust}.update(|current| *current = ${code});`];
+    }
+    return [`${state.rust}.with_mut(|current| *current = ${code});`];
+  }
+
+  /** `setProgress(nextProgressOf)`: the module function the setter
+   * takes as its updater, else null. */
+  updaterFunctionOf(node, context) {
+    if (!ts.isIdentifier(node)) {
+      return null;
+    }
+    const binding = context.scope.get(node.text);
+    const isFunction = binding !== undefined && binding.kind === 'fn';
+    if (!isFunction) {
+      return null;
+    }
+    return binding;
+  }
+
+  /** The state set to what the function makes of its current value. */
+  functionUpdaterCall(state, binding) {
+    this.translateFunction(binding);
+    const takesOne = binding.params.length === 1;
+    if (!takesOne) {
+      skip(`updater ${binding.rust} takes ${binding.params.length} values`);
+    }
+    const [param] = binding.params;
+    const fits = param.type === state.type && binding.returnType === state.type;
+    if (!fits) {
+      skip(`updater ${binding.rust} does not map a ${state.type} to a ${state.type}`);
+    }
+    binding.used = true;
+    if (this.isLeptos) {
+      return [`${state.rust}.update(|current| *current = ${binding.rust}(*current));`];
+    }
+    return [`${state.rust}.with_mut(|current| *current = ${binding.rust}(*current));`];
+  }
+
+  /** `(current) => { const lower = current - 1; return Math.max(MIN, lower); }`:
+   * the constants, then the value returned as the new state. */
+  blockUpdaterCall(state, updater, context) {
+    const [parameter] = updater.parameters;
+    const statements = updater.body.statements;
+    const lastIndex = statements.length - 1;
+    const last = statements[lastIndex];
+    const returnsValue = last !== undefined && ts.isReturnStatement(last) && last.expression !== undefined;
+    if (!returnsValue) {
+      skip('updater block without a final return');
+    }
+    const scope = new Scope(context.scope);
+    scope.set(parameter.name.text, { kind: 'local', rust: '*current', type: state.type, isDeref: true });
+    const updaterContext = { ...context, scope, isTop: false };
+    const lines = [];
+    for (const statement of statements.slice(0, lastIndex)) {
+      const isConstant = ts.isVariableStatement(statement);
+      if (!isConstant) {
+        skip(`updater block with a ${kindName(statement)}`);
+      }
+      lines.push(...this.localVariables(statement, updaterContext));
+    }
+    const item = this.expression(last.expression, updaterContext);
+    const code = this.convert(item, state.type, `${state.rust}'s update`);
+    lines.push(`*current = ${code};`);
+    let method = 'with_mut';
+    if (this.isLeptos) {
+      method = 'update';
+    }
+    const body = lines.map((line) => `    ${line}`);
+    return [`${state.rust}.${method}(|current| {`, ...body, '});'];
+  }
+
+  /** `(step) => step + 1`: the compound assignment it makes, `+=` with
+   * the amount, or null for another update. */
+  updaterStep(body, parameterName) {
+    const isBinary = ts.isBinaryExpression(body);
+    if (!isBinary) {
+      return null;
+    }
+    const left = unwrap(body.left);
+    const readsCurrent = ts.isIdentifier(left) && left.text === parameterName;
+    if (!readsCurrent) {
+      return null;
+    }
+    const operatorKind = body.operatorToken.kind;
+    if (operatorKind === K.PlusToken) {
+      return { operator: '+=', amount: body.right };
+    }
+    if (operatorKind === K.MinusToken) {
+      return { operator: '-=', amount: body.right };
+    }
+    return null;
+  }
+
+  // ----- expressions -----
+
+  expression(node, context) {
+    const inner = unwrap(node);
+    const narrowed = this.narrowedBinding(inner, context);
+    if (narrowed !== undefined) {
+      return this.read(narrowed, context, narrowed.rust);
+    }
+    if (ts.isStringLiteral(inner) || ts.isNoSubstitutionTemplateLiteral(inner)) {
+      const text = value(rustString(inner.text), 'str');
+      text.literal = inner.text;
+      return text;
+    }
+    const number = this.numberLiteral(inner);
+    if (number !== null) {
+      const isNegative = number.code.startsWith('-');
+      let precedence = 9;
+      if (isNegative) {
+        precedence = 8;
+      }
+      return value(number.code, number.type, precedence);
+    }
+    if (inner.kind === K.TrueKeyword) {
+      return value('true', 'bool');
+    }
+    if (inner.kind === K.FalseKeyword) {
+      return value('false', 'bool');
+    }
+    if (ts.isIdentifier(inner)) {
+      return this.identifier(inner.text, context);
+    }
+    if (ts.isPrefixUnaryExpression(inner)) {
+      return this.prefix(inner, context);
+    }
+    if (ts.isBinaryExpression(inner)) {
+      return this.binary(inner, context);
+    }
+    if (ts.isTemplateExpression(inner)) {
+      return this.template(inner, context);
+    }
+    if (ts.isCallExpression(inner)) {
+      return this.call(inner, context);
+    }
+    if (ts.isPropertyAccessExpression(inner)) {
+      return this.property(inner, context);
+    }
+    if (ts.isObjectLiteralExpression(inner)) {
+      return this.styleObject(inner, context);
+    }
+    if (ts.isElementAccessExpression(inner)) {
+      return this.elementAccess(inner, context);
+    }
+    skip(`expression ${kindName(inner)}`);
+  }
+
+  /** `inputValues[0]`, a text of a list of owned texts, as a hook's
+   * signal holds: a copy, and the borrow a `&str` parameter takes. Null
+   * for another list. */
+  textListEntry(node, context) {
+    const target = unwrap(node.expression);
+    if (!ts.isIdentifier(target)) {
+      return null;
+    }
+    const binding = context.scope.get(target.text);
+    const isTextSignal = binding !== undefined && binding.isHookSignal === true && binding.type === 'vec:String';
+    if (!isTextSignal) {
+      return null;
+    }
+    const list = this.expression(node.expression, context);
+    const index = this.expression(node.argumentExpression, context);
+    const indexCode = this.convert(index, 'usize', `${target.text}'s index`);
+    const reads = [...new Set([...list.reads, ...index.reads])];
+    const entry = `${this.parenthesised(list, 9)}[${indexCode}]`;
+    const text = value(`${entry}.clone()`, 'String', 9, reads);
+    text.borrow = `&${entry}`;
+    return text;
+  }
+
+  /** `PAYMENTS[0]`: a row of a struct list at a fixed index, borrowed.
+   * `BRANDS[brand]`: a record of a part by an enum, as its method,
+   * `brand.brand()`. */
+  elementAccess(node, context) {
+    const record = this.enumRecordOf(node.expression, context);
+    if (record !== null) {
+      return this.enumRecordEntry(record, node.argumentExpression, context);
+    }
+    const structRecord = this.structRecordEntry(node, context);
+    if (structRecord !== null) {
+      return structRecord;
+    }
+    const textEntry = this.textListEntry(node, context);
+    if (textEntry !== null) {
+      return textEntry;
+    }
+    const index = unwrap(node.argumentExpression);
+    const isFixed = ts.isNumericLiteral(index);
+    if (!isFixed) {
+      skip('element access at an index that is not a number');
+    }
+    const list = this.expression(node.expression, context);
+    const isRows = list.type.startsWith('array:struct:');
+    if (!isRows) {
+      skip(`element access on a ${list.type}`);
+    }
+    const struct = list.type.slice('array:struct:'.length);
+    const row = value(`&${this.parenthesised(list, 9)}[${index.text}]`, `struct:${struct}`, 8, list.reads);
+    row.isRef = true;
+    return row;
+  }
+
+  /** `MESSAGES[state]` on a struct record: its function called with the
+   * variant, else null. */
+  structRecordEntry(node, context) {
+    const object = unwrap(node.expression);
+    if (!ts.isIdentifier(object)) {
+      return null;
+    }
+    const record = context.scope.get(object.text);
+    const isRecord = record !== undefined && record.kind === 'struct-record';
+    if (!isRecord) {
+      return null;
+    }
+    const key = this.expression(node.argumentExpression, context);
+    const keyType = `enum:${record.enumType.name}`;
+    if (key.type !== keyType) {
+      skip(`${record.name} read with a ${key.type}`);
+    }
+    const isImported = record.module !== undefined;
+    if (isImported) {
+      this.useItem(record.row.path, record.rust);
+    }
+    const rust = this.structRecordFunction(record);
+    const holdsTexts = record.structName === null;
+    if (holdsTexts) {
+      return value(`${rust}(${key.code})`, 'str', 9, key.reads);
+    }
+    const entry = value(`${rust}(${key.code})`, `struct:${record.structName}`, 9, key.reads);
+    entry.isRef = true;
+    return entry;
+  }
+
+  /** The local that holds an optional value inside the JSX drawn when it
+   * is there, as `shortcut` for `feature.shortcut`. */
+  narrowedBinding(node, context) {
+    const narrowed = context.narrowed;
+    if (narrowed === undefined) {
+      return undefined;
+    }
+    const text = node.getText(this.source);
+    return narrowed.get(text);
+  }
+
+  identifier(name, context) {
+    if (name === 'undefined') {
+      skip('undefined value');
+    }
+    const binding = context.scope.get(name);
+    if (binding === undefined) {
+      skip(`unknown name ${name}`);
+    }
+    return this.read(binding, context, name);
+  }
+
+  read(binding, context, name) {
+    switch (binding.kind) {
+      case 'const': {
+        this.useConstant(binding);
+        const constant = value(binding.rust, binding.type);
+        constant.isRef = binding.isSlice === true;
+        constant.number = binding.number;
+        return constant;
+      }
+      case 'local': {
+        binding.used = true;
+        let precedence = 9;
+        if (binding.isDeref) {
+          precedence = 8;
+        }
+        const local = value(binding.rust, binding.type, precedence, binding.reads ?? []);
+        local.isRef = binding.isRef === true;
+        return local;
+      }
+      case 'field':
+        return value(binding.code, binding.type, 9, []);
+      case 'item': {
+        const row = value(binding.rust, `struct:${binding.struct}`);
+        row.isRef = true;
+        return row;
+      }
+      case 'state':
+        return this.readState(binding, context);
+      case 'derived':
+        return this.readDerived(binding, context);
+      case 'class-prop':
+        return this.readClassProp(binding, context);
+      default:
+        skip(`${name} used as a value (${binding.kind})`);
+    }
+  }
+
+  readState(binding, context) {
+    if (context.mode === 'function' || context.mode === 'list') {
+      skip(`${binding.rust} read outside the component body`);
+    }
+    if (!this.isLeptos) {
+      return value(`${binding.rust}()`, binding.type, 9, [binding.rust]);
+    }
+    const isHandler = context.mode === 'handler';
+    const isEffectBody = context.isEffectBody === true;
+    const isUntracked = isHandler && !isEffectBody;
+    let method = 'get';
+    if (isUntracked) {
+      method = 'get_untracked';
+    }
+    return value(`${binding.rust}.${method}()`, binding.type, 9, [binding.rust]);
+  }
+
+  /** The caller's class: a closure Leptos follows, a text in Dioxus. */
+  readClassProp(binding, context) {
+    if (context.mode === 'function' || context.mode === 'list') {
+      skip('className read outside the component body');
+    }
+    binding.used = true;
+    if (!this.isLeptos) {
+      return value(binding.rust, 'String', 9, []);
+    }
+    return value(`${binding.rust}()`, 'String', 9, ['class']);
+  }
+
+  readDerived(binding, context) {
+    if (context.mode === 'function' || context.mode === 'list') {
+      skip(`${binding.rust} read outside the component body`);
+    }
+    // An effect computes the derived values it reads at its start, under
+    // the same names.
+    const isInEffect = context.effect !== undefined;
+    if (isInEffect) {
+      return value(binding.rust, binding.type, 9, binding.reads);
+    }
+    if (!this.isLeptos) {
+      return value(binding.rust, binding.type, 9, binding.reads);
+    }
+    // A handler calls the derived closure when it runs, so it reads the
+    // value of that moment.
+    return value(`${binding.rust}()`, binding.type, 9, binding.reads);
+  }
+
+  prefix(node, context) {
+    const operand = this.expression(node.operand, context);
+    if (node.operator === K.ExclamationToken) {
+      if (operand.type !== 'bool') {
+        skip(`! on a ${operand.type}`);
+      }
+      return value(`!${this.parenthesised(operand, 8)}`, 'bool', 8, operand.reads);
+    }
+    if (node.operator === K.MinusToken) {
+      if (!isNumber(operand.type)) {
+        skip(`- on a ${operand.type}`);
+      }
+      return value(`-${this.parenthesised(operand, 8)}`, operand.type, 8, operand.reads);
+    }
+    skip(`prefix operator ${K[node.operator]}`);
+  }
+
+  binary(node, context) {
+    const operator = OPERATORS[node.operatorToken.kind];
+    if (operator === undefined) {
+      skip(`operator ${K[node.operatorToken.kind]}`);
+    }
+    const precedence = PRECEDENCE[operator];
+    const left = this.expression(node.left, context);
+    const right = this.expression(node.right, context);
+    const reads = readsOf(left, right);
+    const isLogical = operator === '&&' || operator === '||';
+    if (isLogical) {
+      const areBooleans = left.type === 'bool' && right.type === 'bool';
+      if (!areBooleans) {
+        skip(`${operator} between ${left.type} and ${right.type}`);
+      }
+      return value(this.joined(left, operator, right, precedence), 'bool', precedence, reads);
+    }
+    const isComparison = precedence === 3;
+    const emptyTest = this.emptyTextTest(left, operator, right, reads);
+    if (emptyTest !== null) {
+      return emptyTest;
+    }
+    if (isComparison) {
+      const variants = this.variantSides(node, left, right);
+      const pair = this.comparable(variants[0], variants[1]);
+      return value(this.joined(pair[0], operator, pair[1], precedence), 'bool', precedence, reads);
+    }
+    const areNumbers = isNumber(left.type) && isNumber(right.type);
+    if (!areNumbers) {
+      skip(`${operator} between ${left.type} and ${right.type}`);
+    }
+    if (operator === '/') {
+      skip('division');
+    }
+    const pair = this.comparable(left, right);
+    return value(this.joined(pair[0], operator, pair[1], precedence), pair[0].type, precedence, reads);
+  }
+
+  /** `theme === 'light'` on an enum: the text as the enum's variant,
+   * `ThemeName::Light`, on whichever side it stands. */
+  variantSides(node, left, right) {
+    const isLeftEnum = left.type.startsWith('enum:');
+    const isRightText = isTextLiteral(unwrap(node.right));
+    const isRightVariant = isLeftEnum && isRightText;
+    if (isRightVariant) {
+      const code = this.enumValue(left.type, node.right, node.getText(this.source));
+      return [left, value(code, left.type)];
+    }
+    const isRightEnum = right.type.startsWith('enum:');
+    const isLeftText = isTextLiteral(unwrap(node.left));
+    const isLeftVariant = isRightEnum && isLeftText;
+    if (isLeftVariant) {
+      const code = this.enumValue(right.type, node.left, node.getText(this.source));
+      return [value(code, right.type), right];
+    }
+    return [left, right];
+  }
+
+  /** `query !== ''` on an owned text: `!query.is_empty()`, as clippy
+   * asks. Null for another comparison. */
+  emptyTextTest(left, operator, right, reads) {
+    const isEquality = operator === '==' || operator === '!=';
+    const isEmptyRight = right.code === '""';
+    const isOwnedText = left.type === 'String';
+    const isEmptyTest = isEquality && isEmptyRight && isOwnedText;
+    if (!isEmptyTest) {
+      return null;
+    }
+    const test = `${this.parenthesised(left, 9)}.is_empty()`;
+    if (operator === '==') {
+      return value(test, 'bool', 9, reads);
+    }
+    return value(`!${test}`, 'bool', 8, reads);
+  }
+
+  /** Two values of one type, an integer widened next to a float, and a
+   * length next to an i32 written as one, as `MARKS.len() as i32`. */
+  comparable(left, right) {
+    if (left.type === right.type) {
+      return [left, right];
+    }
+    const isRightCountLiteral = left.type === 'usize' && isWholeLiteral(right);
+    if (isRightCountLiteral) {
+      return [left, value(right.code, 'usize', right.precedence, right.reads)];
+    }
+    const isLeftCountLiteral = right.type === 'usize' && isWholeLiteral(left);
+    if (isLeftCountLiteral) {
+      return [value(left.code, 'usize', left.precedence, left.reads), right];
+    }
+    const isLeftLength = left.type === 'usize' && right.type === 'i32';
+    if (isLeftLength) {
+      return [lengthAsNumber(left), right];
+    }
+    const isRightLength = left.type === 'i32' && right.type === 'usize';
+    if (isRightLength) {
+      return [left, lengthAsNumber(right)];
+    }
+    const areNumbers = isNumber(left.type) && isNumber(right.type);
+    if (areNumbers) {
+      const widen = (item) => {
+        if (item.type === 'f64') {
+          return item;
+        }
+        return value(`f64::from(${item.code})`, 'f64', 9, item.reads);
+      };
+      return [widen(left), widen(right)];
+    }
+    const areTexts = isText(left.type) && isText(right.type);
+    if (areTexts) {
+      return [left, right];
+    }
+    skip(`comparison between ${left.type} and ${right.type}`);
+  }
+
+  joined(left, operator, right, precedence) {
+    // Comparisons do not chain in Rust: both sides of one need parentheses
+    // around another comparison.
+    const isComparison = precedence === 3;
+    let leftPrecedence = precedence;
+    if (isComparison) {
+      leftPrecedence = precedence + 1;
+    }
+    let leftCode = this.parenthesised(left, leftPrecedence);
+    // `x as i32 < y` reads `i32<` as the start of generic arguments.
+    const isCastBeforeLess = left.isCast === true && operator.startsWith('<');
+    if (isCastBeforeLess) {
+      leftCode = `(${leftCode})`;
+    }
+    const rightCode = this.parenthesised(right, precedence + 1);
+    return `${leftCode} ${operator} ${rightCode}`;
+  }
+
+  /** A template literal: `format!`, with names written inline. */
+  template(node, context) {
+    let text = formatText(node.head.text);
+    const args = [];
+    const parts = [value('', 'str')];
+    for (const span of node.templateSpans) {
+      const item = this.expression(span.expression, context);
+      parts.push(item);
+      const isPrintable = isText(item.type) || isNumber(item.type) || item.type === 'char';
+      if (!isPrintable) {
+        skip(`template with a ${item.type}`);
+      }
+      if (item.type === 'f64') {
+        skip('template with a float');
+      }
+      const isName = /^[a-z_][a-z0-9_]*$/.test(item.code);
+      if (isName) {
+        text += `{${item.code}}`;
+      } else {
+        text += '{}';
+        args.push(item.code);
+      }
+      text += formatText(span.literal.text);
+    }
+    const reads = readsOf(...parts);
+    const argText = argumentsText(args);
+    return value(`format!("${text}"${argText})`, 'String', 9, reads);
+  }
+
+  property(node, context) {
+    const name = node.name.text;
+    const target = unwrap(node.expression);
+    const changed = this.changedValue(target, name, context);
+    if (changed !== null) {
+      return changed;
+    }
+    if (ts.isIdentifier(target)) {
+      const binding = context.scope.get(target.text);
+      const isItem = binding !== undefined && binding.kind === 'item';
+      if (isItem) {
+        return this.itemField(binding, name);
+      }
+      const isKeyEvent = binding !== undefined && binding.type === KEYBOARD_EVENT;
+      if (isKeyEvent) {
+        return this.keyEventField(binding, name);
+      }
+      const glyphFunction = glyphFunctionOfBinding(binding);
+      const isGlyph = glyphFunction !== null;
+      if (isGlyph) {
+        if (name !== 'key') {
+          skip(`${target.text}.${name} drawn outside its swap`);
+        }
+        return this.read(binding, context, target.text);
+      }
+      const isGlyphRow = binding !== undefined && binding.kind === 'glyph-row';
+      if (isGlyphRow) {
+        if (name !== 'key') {
+          skip(`${target.text}.${name} read as a value`);
+        }
+        return value(binding.rust, 'str');
+      }
+    }
+    const object = this.expression(node.expression, context);
+    if (name === 'length') {
+      const isArray = object.type.startsWith('array:');
+      if (isArray) {
+        return value(`${object.code}.len()`, 'usize', 9, object.reads);
+      }
+      // JavaScript counts a text in UTF-16 units.
+      const isTextLength = isText(object.type);
+      if (isTextLength) {
+        const units = `${this.parenthesised(object, 9)}.encode_utf16().count()`;
+        return value(units, 'usize', 9, object.reads);
+      }
+    }
+    const isStruct = object.type.startsWith('struct:');
+    if (isStruct) {
+      return this.structField(object, name);
+    }
+    skip(`property ${name} of a ${object.type}`);
+  }
+
+  /** `event.currentTarget.value` of a change handler's event: the new
+   * value the part gives, else null. */
+  changedValue(target, name, context) {
+    const isElement = ts.isPropertyAccessExpression(target) && ts.isIdentifier(target.expression);
+    if (!isElement) {
+      return null;
+    }
+    const binding = context.scope.get(target.expression.text);
+    const isChange = binding !== undefined && binding.kind === 'change-event';
+    if (!isChange) {
+      return null;
+    }
+    const element = target.name.text;
+    const readsValue = name === 'value' && (element === 'currentTarget' || element === 'target');
+    if (!readsValue) {
+      skip(`change event read as ${element}.${name}`);
+    }
+    return value(`${binding.rust}.clone()`, 'String');
+  }
+
+  /** A field of a struct value, such as `HERO.announcement`. */
+  structField(object, name) {
+    const structName = object.type.slice('struct:'.length);
+    const fields = this.structs.get(structName);
+    const field = fields?.get(name);
+    if (field === undefined) {
+      skip(`no field ${name} on ${structName}`);
+    }
+    field.isRead = true;
+    const fieldValue = value(`${this.parenthesised(object, 9)}.${field.rust}`, field.type, 9, object.reads);
+    // A list field is a `&'static [Row]`, already borrowed.
+    fieldValue.isRef = field.type.startsWith('array:');
+    return fieldValue;
+  }
+
+  itemField(binding, name) {
+    const fields = this.structs.get(binding.struct);
+    const field = fields.get(name);
+    if (field === undefined) {
+      skip(`no field ${name} on ${binding.struct}`);
+    }
+    field.isRead = true;
+    return value(`${binding.rust}.${field.rust}`, field.type);
+  }
+
+  call(node, context) {
+    const callee = unwrap(node.expression);
+    if (ts.isIdentifier(callee)) {
+      return this.namedCall(callee.text, node.arguments, context);
+    }
+    const isMath = ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression) && callee.expression.text === 'Math';
+    if (isMath) {
+      return this.mathCall(callee.name.text, node.arguments, context);
+    }
+    if (ts.isPropertyAccessExpression(callee)) {
+      return this.methodCall(callee, node.arguments, context);
+    }
+    skip(`call of ${kindName(callee)}`);
+  }
+
+  /** `Math.max(a, b)` or `Math.min(a, b)` on numbers of one type:
+   * `a.max(b)`. */
+  mathCall(name, args, context) {
+    const isPair = name === 'max' || name === 'min';
+    if (!isPair) {
+      skip(`Math.${name}`);
+    }
+    if (args.length !== 2) {
+      skip(`Math.${name} of ${args.length} values`);
+    }
+    const first = this.expression(args[0], context);
+    const second = this.expression(args[1], context);
+    const areNumbers = isNumber(first.type) && isNumber(second.type);
+    if (!areNumbers) {
+      skip(`Math.${name} of a ${first.type} and a ${second.type}`);
+    }
+    let type = first.type;
+    const isWidened = first.type !== second.type;
+    if (isWidened) {
+      type = 'f64';
+    }
+    const firstCode = this.convert(first, type, `Math.${name}`);
+    const secondCode = this.convert(second, type, `Math.${name}`);
+    let receiver = firstCode;
+    const isConverted = firstCode !== first.code;
+    const isNegative = firstCode.startsWith('-');
+    if (!isConverted) {
+      receiver = this.parenthesised(first, 9);
+    }
+    if (isNegative) {
+      receiver = `(${firstCode})`;
+    }
+    const reads = [...new Set([...first.reads, ...second.reads])];
+    return value(`${receiver}.${name}(${secondCode})`, type, 9, reads);
+  }
+
+  namedCall(name, args, context) {
+    if (name === 'Number') {
+      const [argument] = args;
+      const item = this.expression(argument, context);
+      if (item.type === 'bool') {
+        return value(`i32::from(${item.code})`, 'i32', 9, item.reads);
+      }
+      if (isNumber(item.type)) {
+        return item;
+      }
+      skip(`Number of a ${item.type}`);
+    }
+    if (name === 'String') {
+      const [argument] = args;
+      const item = this.expression(argument, context);
+      return value(`${this.parenthesised(item, 9)}.to_string()`, 'String', 9, item.reads);
+    }
+    const binding = context.scope.get(name);
+    if (binding === undefined) {
+      skip(`calls the unknown ${name}`);
+    }
+    if (binding.kind === 'cn') {
+      return this.cnCall(args, context);
+    }
+    if (binding.kind === 'fn') {
+      return this.functionCall(binding, args, context);
+    }
+    if (binding.kind === 'lib-fn') {
+      return this.libraryCall(binding, args, context);
+    }
+    if (binding.kind === 'handler') {
+      return this.handlerCall(binding, args, context);
+    }
+    if (binding.kind === 'hook-method') {
+      return this.hookMethodCall(binding, args, context);
+    }
+    skip(`calls ${name} (${binding.kind})`);
+  }
+
+  /** `seriesColorOf(agent.series)`: a function of a ported library item,
+   * its arguments converted to the types its Rust form takes. */
+  libraryCall(binding, args, context) {
+    const isTooMany = args.length > binding.params.length;
+    const leftOut = binding.params.slice(args.length);
+    const leavesOutRequired = leftOut.some((type) => !type.startsWith('option:'));
+    if (isTooMany || leavesOutRequired) {
+      skip(`${binding.rust} called with ${args.length} arguments`);
+    }
+    const codes = [];
+    const reads = [];
+    for (const [index, argument] of args.entries()) {
+      const item = this.expression(argument, context);
+      reads.push(...item.reads);
+      const type = binding.params[index];
+      codes.push(this.convert(item, type, `${binding.rust}'s argument`));
+    }
+    // An optional parameter the call leaves out is `None`.
+    for (const _type of leftOut) {
+      codes.push('None');
+    }
+    this.useItem(binding.row.path, binding.rust);
+    const code = `${binding.rust}(${codes.join(', ')})`;
+    return value(code, binding.returns, 9, [...new Set(reads)]);
+  }
+
+  cnCall(args, context) {
+    this.useCrate('cn');
+    const parts = [];
+    const reads = [];
+    for (const argument of args) {
+      const conditional = this.conditionalClass(argument, context);
+      if (conditional !== null) {
+        reads.push(...conditional.reads);
+        parts.push(conditional.code);
+        continue;
+      }
+      const item = this.expression(argument, context);
+      reads.push(...item.reads);
+      if (item.type === 'str') {
+        parts.push(item.code);
+        continue;
+      }
+      if (item.type === 'String') {
+        parts.push(`&${this.parenthesised(item, 9)}`);
+        continue;
+      }
+      skip(`cn of a ${item.type}`);
+    }
+    return value(`cn(&[${parts.join(', ')}])`, 'String', 9, [...new Set(reads)]);
+  }
+
+  /** `isRepeated && 'motion-reduce:hidden'` in a `cn`: the class when the
+   * flag is set and nothing otherwise, through the module's `class_when`.
+   * Null for another argument. */
+  conditionalClass(argument, context) {
+    const inner = unwrap(argument);
+    const isAnd = ts.isBinaryExpression(inner) && inner.operatorToken.kind === K.AmpersandAmpersandToken;
+    if (!isAnd) {
+      return null;
+    }
+    const flag = this.expression(inner.left, context);
+    if (flag.type !== 'bool') {
+      skip(`cn of && on a ${flag.type}`);
+    }
+    const classes = this.expression(inner.right, context);
+    if (classes.type !== 'str') {
+      skip(`cn of && giving a ${classes.type}`);
+    }
+    const helper = this.classWhenHelper();
+    const reads = [...new Set([...flag.reads, ...classes.reads])];
+    return value(`${helper}(${flag.code}, ${classes.code})`, 'str', 9, reads);
+  }
+
+  /** The module's `class_when`, written on first use. */
+  classWhenHelper() {
+    if (this.classWhenName !== undefined) {
+      return this.classWhenName;
+    }
+    const name = this.helperName('class_when');
+    const lines = [
+      '/// `class` when `is_set`, else nothing, as `is_set && class` gives `cn`.',
+      `fn ${name}(is_set: bool, class: &'static str) -> &'static str {`,
+      '    if is_set {',
+      '        return class;',
+      '    }',
+      '    ""',
+      '}',
+    ];
+    this.helpers.push(lines.join('\n'));
+    this.classWhenName = name;
+    return name;
+  }
+
+  functionCall(binding, args, context) {
+    this.translateFunction(binding);
+    const isImported = binding.module !== undefined;
+    if (isImported) {
+      this.useItem(binding.row.path, binding.rust);
+    }
+    if (args.length !== binding.params.length) {
+      skip(`${binding.rust} called with ${args.length} arguments`);
+    }
+    const codes = [];
+    const reads = [];
+    for (let index = 0; index < args.length; index++) {
+      const item = this.expression(args[index], context);
+      reads.push(...item.reads);
+      const param = binding.params[index];
+      codes.push(this.argument(item, param.type, binding.rust));
+    }
+    return value(`${binding.rust}(${codes.join(', ')})`, binding.returnType, 9, [...new Set(reads)]);
+  }
+
+  argument(item, type, owner) {
+    const isText = type === 'str';
+    if (isText && item.type === 'String') {
+      return `&${this.parenthesised(item, 9)}`;
+    }
+    const isSameType = item.type === type;
+    const isBorrowed = type.startsWith('struct:') || type.startsWith('array:struct:');
+    const needsBorrow = isSameType && isBorrowed && item.isRef !== true;
+    if (needsBorrow) {
+      return `&${this.parenthesised(item, 9)}`;
+    }
+    return this.convert(item, type, `${owner}'s argument`);
+  }
+
+  handlerCall(binding, args, context) {
+    if (context.mode !== 'handler') {
+      skip(`handler ${binding.rust} called outside a handler`);
+    }
+    if (args.length !== binding.params.length) {
+      skip(`${binding.rust} called with ${args.length} arguments`);
+    }
+    const codes = [];
+    for (let index = 0; index < args.length; index++) {
+      const item = this.expression(args[index], context);
+      codes.push(this.convert(item, binding.params[index].type, binding.rust));
+    }
+    return value(`${binding.rust}(${codes.join(', ')})`, 'unit');
+  }
+
+  methodCall(callee, args, context) {
+    const method = callee.name.text;
+    const target = unwrap(callee.expression);
+    const isArrayFrom = ts.isIdentifier(target) && target.text === 'Array' && method === 'from';
+    if (isArrayFrom) {
+      skip('Array.from outside a module constant');
+    }
+    const pattern = textPatternBinding(target, context);
+    const isPatternTest = pattern !== null && method === 'test';
+    if (isPatternTest) {
+      return this.textPatternCall(pattern, args, context);
+    }
+    const formatBinding = this.numberFormatBinding(target, context);
+    const isFormat = formatBinding !== null && method === 'format';
+    if (isFormat) {
+      return this.numberFormatCall(formatBinding, args, context);
+    }
+    const object = this.expression(callee.expression, context);
+    const isClick = object.type === MOUSE_EVENT;
+    const isPreventDefault = isClick && method === 'preventDefault' && args.length === 0;
+    if (isPreventDefault) {
+      return value(`${object.code}.prevent_default()`, 'unit', 9, object.reads);
+    }
+    const textTest = TEXT_TESTS[method];
+    const isTextTest = textTest !== undefined && isText(object.type) && args.length === 1;
+    if (isTextTest) {
+      return this.textTest(object, textTest, args[0], context);
+    }
+    const isCase = method === 'toUpperCase' || method === 'toLowerCase';
+    if (isCase && isText(object.type)) {
+      const rustMethod = CASE_METHODS[method];
+      return value(`${this.parenthesised(object, 9)}.${rustMethod}()`, 'String', 9, object.reads);
+    }
+    const isLocaleText = method === 'toLocaleString' && isNumber(object.type);
+    if (isLocaleText) {
+      return this.localeText(object, args);
+    }
+    // An owned copy: a `&str` trimmed from a value read in a closure would
+    // not outlive it.
+    const isTrim = method === 'trim' && isText(object.type) && args.length === 0;
+    if (isTrim) {
+      return value(`${this.parenthesised(object, 9)}.trim().to_string()`, 'String', 9, object.reads);
+    }
+    const isCharAt = method === 'charAt' && isText(object.type) && args.length === 1;
+    if (isCharAt) {
+      return this.charAt(object, args[0], context);
+    }
+    skip(`method ${method} on a ${object.type}`);
+  }
+
+  /** `day.label.charAt(0)`: the character at a whole index, as an owned
+   * text, empty past the end as in JavaScript. */
+  charAt(object, argument, context) {
+    const index = this.expression(argument, context);
+    const isWholeIndex = isWholeLiteral(index);
+    if (!isWholeIndex) {
+      skip('charAt at an index that is not a whole number');
+    }
+    let pick = `nth(${index.code})`;
+    const isFirst = index.code === '0';
+    if (isFirst) {
+      pick = 'next()';
+    }
+    const code = `${this.parenthesised(object, 9)}.chars().${pick}.map(String::from).unwrap_or_default()`;
+    return value(code, 'String', 9, object.reads);
+  }
+
+  /** `password.startsWith(confirmation)`: Rust's test of the same name
+   * on the text, given a borrowed text. */
+  textTest(object, rustMethod, argument, context) {
+    const item = this.expression(argument, context);
+    if (!isText(item.type)) {
+      skip(`${rustMethod} given a ${item.type}`);
+    }
+    let pattern = item.code;
+    const isOwned = item.type === 'String';
+    if (isOwned) {
+      pattern = `&${this.parenthesised(item, 9)}`;
+    }
+    const code = `${this.parenthesised(object, 9)}.${rustMethod}(${pattern})`;
+    const reads = [...new Set([...object.reads, ...item.reads])];
+    return value(code, 'bool', 9, reads);
+  }
+
+  /** The part's record by an enum that `node` names, or null. */
+  enumRecordOf(node, context) {
+    const target = unwrap(node);
+    if (!ts.isIdentifier(target)) {
+      return null;
+    }
+    const binding = context.scope.get(target.text);
+    const isRecord = binding !== undefined && binding.kind === 'enum-record';
+    if (!isRecord) {
+      return null;
+    }
+    return binding;
+  }
+
+  /** `BRANDS[brand]`: the entry of a variant, as the enum's method. */
+  enumRecordEntry(record, indexNode, context) {
+    const key = this.expression(indexNode, context);
+    const isKey = key.type === `enum:${record.enum}`;
+    if (!isKey) {
+      skip(`${record.enum} record read by a ${key.type}`);
+    }
+    return value(`${this.parenthesised(key, 9)}.${record.method}()`, `struct:${record.struct}`, 9, key.reads);
+  }
+
+  /** The number format `target` names, or null. */
+  /** `const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/`: a pattern the
+   * core crate tests, kept as a binding with no Rust item. Null for
+   * another constant. */
+  textPatternOf(node, name, isExported) {
+    if (!ts.isRegularExpressionLiteral(node)) {
+      return null;
+    }
+    const rust = TEXT_PATTERNS[node.text];
+    if (rust === undefined) {
+      skip(`module constant ${name}: the pattern ${node.text}`);
+    }
+    if (isExported) {
+      skip(`exports the pattern ${name}`);
+    }
+    return { kind: 'text-pattern', name, rust };
+  }
+
+  /** `EMAIL_PATTERN.test(trimmed)`: the core crate's test of the pattern,
+   * a flag. */
+  textPatternCall(pattern, args, context) {
+    const isOneText = args.length === 1;
+    if (!isOneText) {
+      skip(`${pattern.name}.test with ${args.length} arguments`);
+    }
+    const text = this.expression(args[0], context);
+    if (!isText(text.type)) {
+      skip(`${pattern.name}.test of a ${text.type}`);
+    }
+    this.useCrate(`text_pattern::${pattern.rust}`);
+    let argument = text.code;
+    const isOwned = text.type === 'String';
+    if (isOwned) {
+      argument = `&${this.parenthesised(text, 9)}`;
+    }
+    return value(`${pattern.rust}(${argument})`, 'bool', 9, text.reads);
+  }
+
+  numberFormatBinding(target, context) {
+    if (!ts.isIdentifier(target)) {
+      return null;
+    }
+    const binding = context.scope.get(target.text);
+    const isFormat = binding !== undefined && binding.kind === 'number-format';
+    if (!isFormat) {
+      return null;
+    }
+    return binding;
+  }
+
+  /** `count.toLocaleString('en-US')`: the number as Intl writes it, through
+   * the flavour crate's number format, with Intl's default options. */
+  localeText(object, args) {
+    const [localeNode] = args;
+    const hasOneText = args.length === 1 && ts.isStringLiteral(localeNode);
+    if (!hasOneText) {
+      skip('toLocaleString without one locale');
+    }
+    const variant = NUMBER_LOCALES[localeNode.text];
+    if (variant === undefined) {
+      skip(`toLocaleString in the locale ${localeNode.text}`);
+    }
+    this.useCrate('number_format::NumberFormat');
+    this.useCrate('number_format::NumberFormatOptions');
+    this.useCrate('number_format::NumberLocale');
+    this.addHelper('locale_text', LOCALE_TEXT_HELPER);
+    const float = this.floatLiteral(object);
+    const code = `locale_text(${float.code}, NumberLocale::${variant})`;
+    return value(code, 'String', 9, object.reads);
+  }
+
+  /** A helper the module needs once, whatever uses it. */
+  addHelper(name, code) {
+    const isAdded = this.helperNames.has(name);
+    if (isAdded) {
+      return;
+    }
+    this.helperNames.add(name);
+    this.helpers.push(code);
+  }
+
+  /** `{ transitionDelay: `${delay}ms` }`: the style text React writes. */
+  styleObject(node, context) {
+    const pieces = [];
+    const reads = [];
+    let isFirst = true;
+    for (const property of node.properties) {
+      if (!ts.isPropertyAssignment(property)) {
+        skip(`style with ${kindName(property)}`);
+      }
+      const key = property.name.text;
+      if (key === undefined) {
+        skip('style with a computed key');
+      }
+      const cssName = cssProperty(key);
+      const item = this.expression(property.initializer, context);
+      reads.push(...item.reads);
+      let separator = ';';
+      if (isFirst) {
+        separator = '';
+      }
+      isFirst = false;
+      if (item.type === 'str') {
+        const literal = /^"(.*)"$/.exec(item.code);
+        if (literal === null) {
+          skip('style with a text constant');
+        }
+        pieces.push({ text: `${separator}${cssName}:${literal[1]}` });
+        continue;
+      }
+      if (item.type === 'String') {
+        pieces.push({ text: `${separator}${cssName}:` });
+        pieces.push({ code: item.code, isFormat: item.code.startsWith('format!(') });
+        continue;
+      }
+      if (isNumber(item.type)) {
+        let unit = '';
+        if (takesPixels(key)) {
+          unit = 'px';
+        }
+        pieces.push({ text: `${separator}${cssName}:` });
+        pieces.push({ code: item.code });
+        pieces.push({ text: unit });
+        continue;
+      }
+      skip(`style value of type ${item.type}`);
+    }
+    return this.styleText(pieces, readsOf({ reads }));
+  }
+
+  styleText(pieces, reads) {
+    let format = '';
+    const args = [];
+    for (const piece of pieces) {
+      if (piece.text !== undefined) {
+        format += piece.text.replaceAll('{', '{{').replaceAll('}', '}}');
+        continue;
+      }
+      const inlined = /^format!\("([^"]*)"\)$/.exec(piece.code);
+      if (inlined !== null) {
+        format += inlined[1];
+        continue;
+      }
+      const isName = /^[a-z_][a-z0-9_]*$/.test(piece.code);
+      if (isName) {
+        format += `{${piece.code}}`;
+        continue;
+      }
+      format += '{}';
+      args.push(piece.code);
+    }
+    const hasArgs = /\{[^{}]*\}/.test(format.replaceAll('{{', '').replaceAll('}}', ''));
+    if (!hasArgs) {
+      const plain = format.replaceAll('{{', '{').replaceAll('}}', '}');
+      return value(rustString(plain), 'str', 9, reads);
+    }
+    const argText = argumentsText(args);
+    return value(`format!("${format}"${argText})`, 'style', 9, reads);
+  }
+
+  // ----- the component -----
+
+  /** The row another file of the item, or this one, draws a component
+   * by. */
+  componentRow(node) {
+    const props = {};
+    let takesChildren = false;
+    for (const prop of this.propsOf(node)) {
+      if (prop.isChildren) {
+        takesChildren = true;
+        continue;
+      }
+      if (prop.isClass) {
+        props[prop.name] = { kind: 'string', rust: 'class' };
+        continue;
+      }
+      props[prop.name] = { kind: 'value', rust: prop.rust, type: prop.type, required: true };
+    }
+    const attributes = { leptos: 'none', dioxus: 'none' };
+    return { kind: 'component', rust: node.name.text, props, attributes, children: takesChildren };
+  }
+
+  /** A component's props, from its one destructured parameter and the
+   * object type that parameter declares: `className`, and props of a text,
+   * a flag, a number or an enum, each required. */
+  propsOf(node) {
+    const props = [];
+    if (node.parameters.length === 0) {
+      return props;
+    }
+    const [parameter] = node.parameters;
+    const isPattern = node.parameters.length === 1 && ts.isObjectBindingPattern(parameter.name);
+    if (!isPattern) {
+      skip('the component takes props without a pattern');
+    }
+    const members = this.propMembers(parameter.type);
+    for (const element of parameter.name.elements) {
+      const hasRename = element.propertyName !== undefined;
+      const isPlain = !hasRename && element.initializer === undefined && element.dotDotDotToken === undefined;
+      if (!isPlain) {
+        skip('a prop with a rename or a default');
+      }
+      const name = element.name.text;
+      if (name === 'className') {
+        props.push({ name, isClass: true });
+        continue;
+      }
+      const member = members.get(name);
+      if (member === undefined) {
+        skip(`the component takes the prop ${name}`);
+      }
+      const isChildren = name === 'children' && isReactNode(member.type);
+      if (isChildren) {
+        props.push({ name, isChildren: true });
+        continue;
+      }
+      const isOptional = member.questionToken !== undefined;
+      if (isOptional) {
+        skip(`the component takes the optional prop ${name}`);
+      }
+      const typed = this.typeOf(member.type, `the prop ${name}`);
+      const isText = typed.type === 'str';
+      let spelled = typed.rust;
+      if (isText) {
+        spelled = rustType(typed.type);
+      }
+      props.push({ name, isClass: false, rust: localName(name), type: typed.type, spelled });
+    }
+    return props;
+  }
+
+  /** The members of the object type a component's props declare, by
+   * name: an inline type or a type alias of the file. */
+  propMembers(typeNode) {
+    const members = new Map();
+    if (typeNode === undefined) {
+      return members;
+    }
+    let literal = typeNode;
+    const isNamed = ts.isTypeReferenceNode(typeNode) && ts.isIdentifier(typeNode.typeName);
+    if (isNamed) {
+      const binding = this.scope.get(typeNode.typeName.text);
+      const isObjectType = binding !== undefined && binding.kind === 'object-type';
+      if (!isObjectType) {
+        return members;
+      }
+      literal = binding.literal;
+    }
+    if (!ts.isTypeLiteralNode(literal)) {
+      return members;
+    }
+    for (const member of literal.members) {
+      const isProperty = ts.isPropertySignature(member) && member.name !== undefined && ts.isIdentifier(member.name);
+      if (isProperty) {
+        members.set(member.name.text, member);
+      }
+    }
+    return members;
+  }
+
+  /** The Rust parameters of a component's props, with their bindings in
+   * its scope. A caller's class reads through `caller_classes`; another
+   * prop is a plain value. */
+  componentProps(node, scope) {
+    const props = [];
+    for (const prop of this.propsOf(node)) {
+      if (prop.isChildren) {
+        const binding = { kind: 'children-prop', rust: 'children' };
+        scope.set(prop.name, binding);
+        props.push({ name: prop.name, binding, isChildren: true });
+        continue;
+      }
+      if (prop.isClass) {
+        const binding = { kind: 'class-prop', rust: 'caller_classes', used: false };
+        scope.set(prop.name, binding);
+        props.push({ name: prop.name, binding, isClass: true });
+        continue;
+      }
+      const binding = { kind: 'local', rust: prop.rust, type: prop.type };
+      scope.set(prop.name, binding);
+      props.push({ name: prop.name, binding, isClass: false, rust: prop.rust, spelled: prop.spelled });
+    }
+    return props;
+  }
+
+  translateComponent(node) {
+    const name = node.name?.text;
+    if (name === undefined) {
+      skip('anonymous default export');
+    }
+    const scope = new Scope(this.scope);
+    const props = this.componentProps(node, scope);
+    const frame = new Frame();
+    const context = { scope, mode: 'render', frame, returns: undefined, componentScope: scope };
+    const statements = node.body.statements;
+    const states = [];
+    const handlers = [];
+    const effects = [];
+    const branches = [];
+    let returned = null;
+    for (let index = 0; index < statements.length; index++) {
+      const statement = statements[index];
+      const isLast = index === statements.length - 1;
+      if (ts.isIfStatement(statement)) {
+        branches.push(this.earlyReturn(statement, context));
+        continue;
+      }
+      if (ts.isReturnStatement(statement)) {
+        if (!isLast) {
+          skip('early return in the component');
+        }
+        returned = statement.expression;
+        continue;
+      }
+      if (ts.isFunctionDeclaration(statement)) {
+        handlers.push(this.declareHandler(statement, scope));
+        continue;
+      }
+      if (ts.isVariableStatement(statement)) {
+        this.componentVariables(statement, context, states);
+        continue;
+      }
+      const effect = this.effectCall(statement, scope);
+      if (effect !== null) {
+        effects.push(effect);
+        continue;
+      }
+      skip(`component statement ${kindName(statement)}`);
+    }
+    if (returned === null || returned === undefined) {
+      skip('the component returns nothing');
+    }
+    if (!isJsx(returned)) {
+      skip('the component returns something else than JSX');
+    }
+    this.markHandlerUses(node.body, scope);
+    const handlerLines = this.handlerLines(handlers, context);
+    const effectLines = [];
+    for (const effect of effects) {
+      effectLines.push(...this.effect(effect, context));
+    }
+    const view = this.jsxRoot(returned, context);
+    const isDefault = node === this.component;
+    const isLocal = !isDefault && !this.isExported(node);
+    return { name, states, handlerLines, effectLines, frame, view, props, isDefault, isLocal, branches };
+  }
+
+  /** `if (state === 'match') { return <CheckIcon />; }` before the
+   * component's last return: its test, read once from the props, and the
+   * view it draws instead. */
+  earlyReturn(statement, context) {
+    if (statement.elseStatement !== undefined) {
+      skip('component if with an else');
+    }
+    const body = statementsOf(statement.thenStatement);
+    const [only] = body;
+    const isOneReturn = body.length === 1 && ts.isReturnStatement(only);
+    if (!isOneReturn) {
+      skip('component if that does more than return');
+    }
+    const returned = only.expression;
+    const drawsJsx = returned !== undefined && isJsx(returned);
+    if (!drawsJsx) {
+      skip('component if returning something else than JSX');
+    }
+    const test = this.expression(statement.expression, context);
+    if (test.type !== 'bool') {
+      skip(`component if on a ${test.type}`);
+    }
+    // The component runs once in Leptos: a test that follows state would
+    // keep its first answer.
+    const followsState = test.reads.length > 0;
+    if (followsState) {
+      skip('component if on a value that follows state');
+    }
+    const view = this.jsxRoot(returned, context);
+    return { test, view };
+  }
+
+  componentVariables(statement, context, states) {
+    const isConst = (statement.declarationList.flags & ts.NodeFlags.Const) !== 0;
+    if (!isConst) {
+      skip('let variable in the component');
+    }
+    for (const declaration of statement.declarationList.declarations) {
+      const initializer = unwrap(declaration.initializer);
+      const isHookCall = ts.isCallExpression(initializer) && ts.isIdentifier(initializer.expression);
+      if (isHookCall) {
+        const binding = context.scope.get(initializer.expression.text);
+        const isHook = binding !== undefined && binding.kind === 'hook';
+        if (isHook) {
+          this.hook(binding.name, declaration, initializer, context, states);
+          continue;
+        }
+        const isStructHook = binding !== undefined && binding.kind === 'struct-hook';
+        if (isStructHook) {
+          this.structHook(binding, declaration, initializer, context);
+          continue;
+        }
+      }
+      if (!ts.isIdentifier(declaration.name)) {
+        skip('component constant with a pattern');
+      }
+      this.derived(declaration, context);
+    }
+  }
+
+  hook(hookName, declaration, call, context, states) {
+    if (hookName === 'useId') {
+      if (!ts.isIdentifier(declaration.name)) {
+        skip('useId into a pattern');
+      }
+      this.useCrate('use_id');
+      const rust = localName(declaration.name.text);
+      context.scope.set(declaration.name.text, { kind: 'local', rust, type: 'String', isId: true });
+      context.frame.taken.add(rust);
+      context.frame.lines.push(`let ${rust} = use_id();`);
+      return;
+    }
+    if (hookName === 'useState') {
+      this.state(declaration, call, context, states);
+      return;
+    }
+    if (hookName === 'usePrefersReducedMotion') {
+      this.reducedMotion(declaration, context);
+      return;
+    }
+    if (hookName === 'useRef') {
+      this.focusRef(declaration, call, context);
+      return;
+    }
+    skip(`hook ${hookName}`);
+  }
+
+  /** `const { sliderValue, … } = useSliderWithInput({ minValue: 0, … })`:
+   * the hook's call into one local (the row's `local`), its options as the
+   * row's struct, each `signal` field as a local copy of its signal read as
+   * a state, each `method` field as a call on the local. */
+  structHook(binding, declaration, call, context) {
+    const pattern = declaration.name;
+    if (!ts.isObjectBindingPattern(pattern)) {
+      skip(`${binding.rust} into something else than an object pattern`);
+    }
+    const local = localName(binding.local);
+    const options = this.structHookOptions(binding, call, context);
+    this.useItem(binding.row.path, binding.rust);
+    this.useItem(binding.row.path, binding.options.struct);
+    context.frame.taken.add(local);
+    context.frame.lines.push(`let ${local} = ${binding.rust}(${options});`);
+    for (const element of pattern.elements) {
+      const hasRename = element.propertyName !== undefined;
+      const isName = ts.isIdentifier(element.name);
+      const isPlain = isName && !hasRename;
+      if (!isPlain) {
+        skip(`${binding.rust} field renamed or nested`);
+      }
+      const name = element.name.text;
+      const field = binding.returns[name];
+      if (field === undefined) {
+        skip(`${binding.rust} field ${name}`);
+      }
+      if (field.kind === 'signal') {
+        const rust = localName(name);
+        context.frame.taken.add(rust);
+        context.frame.lines.push(`let ${rust} = ${local}.${field.rust};`);
+        context.scope.set(name, { kind: 'state', rust, type: field.type, isSet: false, spelled: null, isHookSignal: true });
+        continue;
+      }
+      context.scope.set(name, { kind: 'hook-method', rust: `${local}.${field.rust}`, params: field.params });
+    }
+  }
+
+  /** The options object of a struct hook, as the row's struct literal:
+   * every field written, the left-out ones at the row's default. */
+  structHookOptions(binding, call, context) {
+    const [argument] = call.arguments;
+    const isObject = argument !== undefined && ts.isObjectLiteralExpression(unwrap(argument));
+    if (!isObject) {
+      skip(`${binding.rust} without an options object`);
+    }
+    const given = new Map();
+    for (const property of unwrap(argument).properties) {
+      const isAssignment = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
+      if (!isAssignment) {
+        skip(`${binding.rust} option that is not a plain field`);
+      }
+      given.set(property.name.text, property.initializer);
+    }
+    const fields = [];
+    for (const [name, field] of Object.entries(binding.options.fields)) {
+      const initializer = given.get(name);
+      given.delete(name);
+      const code = this.structHookOption(binding, name, field, initializer, context);
+      fields.push(`${field.rust}: ${code}`);
+    }
+    for (const name of given.keys()) {
+      skip(`${binding.rust} option ${name}`);
+    }
+    return `${binding.options.struct} { ${fields.join(', ')} }`;
+  }
+
+  structHookOption(binding, name, field, initializer, context) {
+    const isOptional = field.type.startsWith('option:');
+    const isLeftOut = initializer === undefined;
+    if (isLeftOut && isOptional) {
+      return 'None';
+    }
+    if (isLeftOut) {
+      return field.default;
+    }
+    if (field.type === 'f64') {
+      const plainContext = { ...context, mode: 'function' };
+      const item = this.expression(initializer, plainContext);
+      return this.convert(item, 'f64', `${binding.rust}'s ${name}`);
+    }
+    if (field.type === 'option:vec:f64') {
+      const elements = this.constantNumbers(binding, name, initializer);
+      const owner = { rust: binding.rust };
+      const codes = elements.map((element) => this.numberLiteralCode(owner, name, element));
+      return `Some(vec![${codes.join(', ')}])`;
+    }
+    skip(`${binding.rust} option of type ${field.type}`);
+  }
+
+  /** The number literals of `[25]` or of a module constant that holds
+   * such a list, as `INITIAL_COMPRESSION`. */
+  constantNumbers(binding, name, initializer) {
+    let inner = unwrap(initializer);
+    if (ts.isIdentifier(inner)) {
+      const declared = this.moduleInitializerOf(inner.text);
+      if (declared === null) {
+        skip(`${binding.rust}'s ${name} set to ${inner.text}`);
+      }
+      this.dropInlinedConstant(binding, inner.text);
+      inner = unwrap(declared);
+    }
+    if (!ts.isArrayLiteralExpression(inner)) {
+      skip(`${binding.rust}'s ${name} is not a list`);
+    }
+    return [...inner.elements];
+  }
+
+  /** Takes the module constant `name` out of the file once its numbers
+   * are written where the file reads it, its only use. */
+  dropInlinedConstant(binding, name) {
+    const uses = refUses(this.source, name);
+    const isOnlyUse = uses.length === 1;
+    if (!isOnlyUse) {
+      skip(`${binding.rust}'s ${name} read elsewhere too`);
+    }
+    const constant = this.scope.get(name);
+    const prefix = `const ${constant.rust}:`;
+    const isOther = (item) => item.code === undefined || !item.code.startsWith(prefix);
+    this.items = this.items.filter(isOther);
+  }
+
+  /** The value of the module constant `name`, or null. */
+  moduleInitializerOf(name) {
+    for (const statement of this.source.statements) {
+      if (!ts.isVariableStatement(statement)) {
+        continue;
+      }
+      for (const declaration of statement.declarationList.declarations) {
+        const isNamed = ts.isIdentifier(declaration.name) && declaration.name.text === name;
+        if (isNamed) {
+          return declaration.initializer ?? null;
+        }
+      }
+    }
+    return null;
+  }
+
+  /** `validateAndUpdateValue(inputValues[0], 0)`: a struct hook's method,
+   * each argument in the Rust type it takes. */
+  hookMethodCall(binding, args, context) {
+    const takesAll = args.length === binding.params.length;
+    if (!takesAll) {
+      skip(`${binding.rust} called with ${args.length} arguments`);
+    }
+    const codes = [];
+    const reads = [];
+    for (const [index, argument] of args.entries()) {
+      const item = this.expression(argument, context);
+      reads.push(...item.reads);
+      codes.push(this.hookArgument(binding, binding.params[index], item));
+    }
+    return value(`${binding.rust}(${codes.join(', ')})`, 'unit', 9, [...new Set(reads)]);
+  }
+
+  hookArgument(binding, type, item) {
+    if (type === '&str') {
+      if (item.borrow !== undefined) {
+        return item.borrow;
+      }
+      if (item.type === 'String') {
+        return `&${this.parenthesised(item, 9)}`;
+      }
+      if (item.type === 'str') {
+        return item.code;
+      }
+      skip(`${binding.rust} given a ${item.type} for a text`);
+    }
+    if (type === 'usize') {
+      return this.convert(item, 'usize', `${binding.rust}'s index`);
+    }
+    skip(`${binding.rust} given a ${item.type} for a ${type}`);
+  }
+
+  /** A struct hook's method handed to an event as a name, as
+   * `onValueChange={handleSliderChange}` or `onClick={resetToDefault}`. */
+  hookMethodHandler(binding, name, valueType, context) {
+    const takesNothing = binding.params.length === 0;
+    if (takesNothing) {
+      return value(`move |_| ${binding.rust}()`, 'handler', 0);
+    }
+    const [param] = binding.params;
+    const isOne = binding.params.length === 1;
+    const isSameValue = isOne && param === valueType;
+    if (!isSameValue) {
+      skip(`event ${name} set to ${binding.rust}, which takes ${binding.params.join(', ')}`);
+    }
+    const spelled = rustTypeOf(valueType);
+    const code = `move |value: ${spelled}| ${binding.rust}(value)`;
+    const hoisted = context.frame.hoist(snake(`${name.slice(2)}_handler`), code);
+    return value(hoisted, 'handler');
+  }
+
+  /** `onChange={(event) => handleInputChange(event, 0)}` on a field whose
+   * row has a `rawEvent`: the element's own input event, handed on to a
+   * struct hook's method that reads it. Null for another handler. */
+  rawEventHandler(prop, name, initializer, context) {
+    if (prop.rawEvent === undefined) {
+      return null;
+    }
+    const expression = unwrap(initializer?.expression);
+    const isArrow = expression !== undefined && ts.isArrowFunction(expression);
+    if (!isArrow) {
+      return null;
+    }
+    const [parameter] = expression.parameters;
+    const isOneName = expression.parameters.length === 1 && ts.isIdentifier(parameter.name);
+    const body = unwrap(expression.body);
+    const isCall = ts.isCallExpression(body) && ts.isIdentifier(body.expression);
+    const isShape = isOneName && isCall;
+    if (!isShape) {
+      return null;
+    }
+    const binding = context.scope.get(body.expression.text);
+    const isMethod = binding !== undefined && binding.kind === 'hook-method';
+    if (!isMethod) {
+      return null;
+    }
+    const [eventArgument, ...rest] = body.arguments;
+    const passesEvent = eventArgument !== undefined && ts.isIdentifier(eventArgument) && eventArgument.text === parameter.name.text;
+    const takesEvent = binding.params[0] === 'input-event';
+    const isRaw = passesEvent && takesEvent;
+    if (!isRaw) {
+      return null;
+    }
+    const takesAll = rest.length === binding.params.length - 1;
+    if (!takesAll) {
+      skip(`${binding.rust} called with ${body.arguments.length} arguments`);
+    }
+    const handlerContext = { scope: context.scope, mode: 'handler', frame: context.frame, returns: undefined };
+    const codes = ['&event'];
+    for (const [index, argument] of rest.entries()) {
+      const item = this.expression(argument, handlerContext);
+      codes.push(this.hookArgument(binding, binding.params[index + 1], item));
+    }
+    let parameterText = 'event';
+    if (!this.isLeptos) {
+      parameterText = 'event: FormEvent';
+    }
+    const handler = value(`move |${parameterText}| ${binding.rust}(${codes.join(', ')})`, 'handler', 0);
+    return { kind: 'event', rust: prop.rawEvent[this.flavour], handler };
+  }
+
+  /** `const inputRef = useRef<HTMLInputElement>(null)`, which the file
+   * only hands to an `Input` (`ref={inputRef}`) and focuses
+   * (`inputRef.current?.focus()`): Leptos's `NodeRef`, Dioxus's signal of
+   * the mounted element. */
+  focusRef(declaration, call, context) {
+    if (!ts.isIdentifier(declaration.name)) {
+      skip('useRef into a pattern');
+    }
+    const typeArguments = call.typeArguments ?? [];
+    const typeName = typeArguments[0];
+    const isInputType = typeName !== undefined && ts.isTypeReferenceNode(typeName) && typeName.typeName.getText() === 'HTMLInputElement';
+    if (!isInputType) {
+      skip('useRef of something other than an input');
+    }
+    const name = declaration.name.text;
+    const body = declaration.parent.parent.parent;
+    const isFocusOnly = refUses(body, name).every(isFocusRefUse);
+    if (!isFocusOnly) {
+      skip(`ref ${name} read for more than focus`);
+    }
+    const rust = localName(name);
+    context.scope.set(name, { kind: 'focus-ref', rust });
+    context.frame.taken.add(rust);
+    if (this.isLeptos) {
+      context.frame.lines.push(`let ${rust} = NodeRef::<leptos::html::Input>::new();`);
+      return;
+    }
+    context.frame.lines.push(`let mut ${rust} = use_signal(|| None::<std::rc::Rc<MountedData>>);`);
+  }
+
+  /** `inputRef.current?.focus();` on a focus ref: the lines that focus
+   * the element, else null. */
+  focusCall(call, context) {
+    const target = focusTarget(call);
+    if (target === null) {
+      return null;
+    }
+    const binding = context.scope.get(target);
+    const isFocusRef = binding !== undefined && binding.kind === 'focus-ref';
+    if (!isFocusRef) {
+      return null;
+    }
+    if (this.isLeptos) {
+      return [
+        `if let Some(element) = ${binding.rust}.get_untracked() {`,
+        '    let _ = element.focus();',
+        '}',
+      ];
+    }
+    return [
+      `if let Some(element) = ${binding.rust}() {`,
+      '    spawn(async move {',
+      '        let _ = element.set_focus(true).await;',
+      '    });',
+      '}',
+    ];
+  }
+
+  /** `useEffect(…);` as a statement of the component: its call, else
+   * null. */
+  effectCall(statement, scope) {
+    if (!ts.isExpressionStatement(statement)) {
+      return null;
+    }
+    const call = unwrap(statement.expression);
+    const isNamedCall = ts.isCallExpression(call) && ts.isIdentifier(call.expression);
+    if (!isNamedCall) {
+      return null;
+    }
+    const binding = scope.get(call.expression.text);
+    const isEffect = binding !== undefined && binding.kind === 'hook' && binding.name === 'useEffect';
+    if (!isEffect) {
+      return null;
+    }
+    return call;
+  }
+
+  /** `useEffect(() => { … }, [deps])`: an effect that runs after the
+   * render and again when a dependency changes. Leptos: `Effect::new`,
+   * whose `on_cleanup` runs before the next run and on unmount. Dioxus:
+   * `use_effect`, or the crate's `use_cleanup_effect` when the effect
+   * returns a cleanup. The effect follows what it reads: its derived
+   * values are computed at its start, and a dependency it does not read
+   * is tracked on its own. */
+  effect(call, context) {
+    const [callback, dependencies] = call.arguments;
+    const callbackNode = unwrap(callback);
+    const isBlockArrow =
+      callbackNode !== undefined &&
+      ts.isArrowFunction(callbackNode) &&
+      callbackNode.parameters.length === 0 &&
+      ts.isBlock(callbackNode.body);
+    if (!isBlockArrow) {
+      skip('useEffect without a block arrow');
+    }
+    const list = unwrap(dependencies);
+    const hasList = list !== undefined && ts.isArrayLiteralExpression(list);
+    if (!hasList) {
+      skip('useEffect without a dependency list');
+    }
+    if (list.elements.length === 0) {
+      skip('useEffect that runs once');
+    }
+    const record = { hasCleanup: false };
+    const scope = new Scope(context.scope);
+    const effectContext = {
+      scope,
+      mode: 'handler',
+      frame: context.frame,
+      returns: undefined,
+      effect: record,
+      isEffectBody: true,
+    };
+    const body = callbackNode.body;
+    const lead = this.effectLead(body, list, effectContext);
+    const lines = this.block(body.statements, effectContext, 1);
+    let opening = null;
+    if (this.isLeptos) {
+      opening = 'Effect::new(move |_| {';
+    } else if (record.hasCleanup) {
+      this.useCrate('effect::use_cleanup_effect');
+      opening = 'use_cleanup_effect(move || {';
+    } else {
+      opening = 'use_effect(move || {';
+    }
+    const leadLines = lead.map((line) => `    ${line}`);
+    return [opening, ...leadLines, ...lines, '});'];
+  }
+
+  /** The lines an effect starts with: the derived values it reads, in
+   * the order the component declares them, then a read of each state
+   * dependency the body does not read before any callback. */
+  effectLead(body, list, context) {
+    const derived = this.effectDerived(body, list, context);
+    const lines = [];
+    for (const binding of derived) {
+      const item = this.expression(binding.node, context);
+      lines.push(`let ${binding.rust} = ${item.code};`);
+    }
+    const direct = directNames(body);
+    for (const element of list.elements) {
+      const dependency = unwrap(element);
+      if (!ts.isIdentifier(dependency)) {
+        skip(`useEffect dependency ${kindName(dependency)}`);
+      }
+      const binding = context.scope.get(dependency.text);
+      if (binding === undefined) {
+        skip(`unknown useEffect dependency ${dependency.text}`);
+      }
+      const isState = binding.kind === 'state';
+      const isRead = direct.has(dependency.text);
+      const isTrackedAlone = isState && !isRead;
+      if (isTrackedAlone) {
+        lines.push(this.trackLine(binding));
+        continue;
+      }
+      const isDerived = binding.kind === 'derived';
+      const isComputed = derived.includes(binding);
+      const isUnreadDerived = isDerived && !isComputed;
+      if (isUnreadDerived) {
+        skip(`useEffect dependency ${dependency.text} unread in its body`);
+      }
+    }
+    return lines;
+  }
+
+  /** The derived values an effect reads, with those they read, in the
+   * order the component declares them. */
+  effectDerived(body, list, context) {
+    const found = new Set();
+    const visit = (node) => {
+      if (ts.isIdentifier(node)) {
+        const binding = context.scope.get(node.text);
+        const isDerived = binding !== undefined && binding.kind === 'derived';
+        const isNew = isDerived && !found.has(binding);
+        if (isNew) {
+          found.add(binding);
+          visit(binding.node);
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(body);
+    visit(list);
+    const ordered = [...found];
+    ordered.sort((first, second) => first.order - second.order);
+    return ordered;
+  }
+
+  /** A state read for its change alone. */
+  trackLine(state) {
+    if (this.isLeptos) {
+      return `${state.rust}.track();`;
+    }
+    return `let _ = ${state.rust}.read();`;
+  }
+
+  /** `return;` ends the effect's run; `return () => …` hands its cleanup
+   * to the flavour's `on_cleanup`. */
+  effectReturn(statement, context) {
+    const returned = statement.expression;
+    if (returned === undefined) {
+      return ['return;'];
+    }
+    const cleanup = unwrap(returned);
+    const isArrow = ts.isArrowFunction(cleanup) && cleanup.parameters.length === 0;
+    if (!isArrow) {
+      skip(`useEffect returns ${kindName(cleanup)}`);
+    }
+    const cleanupContext = { ...context, scope: new Scope(context.scope), isEffectBody: false };
+    const statements = statementsOf(cleanup.body);
+    const lines = this.inlineHandlerLines(statements, cleanupContext, cleanup.body);
+    context.effect.hasCleanup = true;
+    if (!this.isLeptos) {
+      this.useCrate('effect::on_cleanup');
+    }
+    return closureCall('on_cleanup(', lines, ');');
+  }
+
+  /** `window.setTimeout(() => …, delay)` or `setInterval` in an effect:
+   * the crate's timer, as lines whose first line follows `let name = `,
+   * else null. */
+  timerStart(node, context) {
+    const call = unwrap(node);
+    const kind = timerKindOf(call, ['setTimeout', 'setInterval']);
+    if (kind === null) {
+      return null;
+    }
+    if (context.isEffectBody !== true) {
+      skip(`${kind} outside an effect`);
+    }
+    const [callback, delay] = call.arguments;
+    const callbackNode = unwrap(callback);
+    const isArrow =
+      callbackNode !== undefined &&
+      (ts.isArrowFunction(callbackNode) || ts.isFunctionExpression(callbackNode)) &&
+      callbackNode.parameters.length === 0;
+    if (!isArrow) {
+      skip(`${kind} without an arrow`);
+    }
+    if (delay === undefined) {
+      skip(`${kind} without a delay`);
+    }
+    const delayItem = this.expression(delay, context);
+    const delayCode = this.convert(delayItem, 'u64', `${kind}'s delay`);
+    const callbackContext = { ...context, scope: new Scope(context.scope), isEffectBody: false };
+    const statements = statementsOf(callbackNode.body);
+    const lines = this.inlineHandlerLines(statements, callbackContext, callbackNode.body);
+    let start = 'start_timeout';
+    if (kind === 'setInterval') {
+      start = 'start_interval';
+    }
+    this.useCrate(`effect::${start}`);
+    return closureCall(`${start}(`, lines, `, ${delayCode});`);
+  }
+
+  /** `window.clearTimeout(timer)` or `clearInterval` of a timer the
+   * effect started: its `clear()`, else null. */
+  timerClear(call, context) {
+    const kind = timerKindOf(call, ['clearTimeout', 'clearInterval']);
+    if (kind === null) {
+      return null;
+    }
+    const [argument] = call.arguments;
+    const timer = unwrap(argument);
+    const isName = timer !== undefined && ts.isIdentifier(timer);
+    if (!isName) {
+      skip(`${kind} of something else than a timer`);
+    }
+    const binding = context.scope.get(timer.text);
+    const isTimer = binding !== undefined && binding.kind === 'timer';
+    if (!isTimer) {
+      skip(`${kind} of ${timer.text}, which no effect started`);
+    }
+    return `${binding.rust}.clear();`;
+  }
+
+  /** Whether the file hands the constant `name` to `setTimeout` or
+   * `setInterval` as its delay: such a constant counts in `u64`. */
+  isTimerDelay(name) {
+    let found = false;
+    const visit = (node) => {
+      const kind = timerKindOf(node, ['setTimeout', 'setInterval']);
+      if (kind !== null) {
+        const delay = node.arguments[1];
+        const isName = delay !== undefined && ts.isIdentifier(delay) && delay.text === name;
+        if (isName) {
+          found = true;
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(this.source);
+    return found;
+  }
+
+  /** The glyph function `node` calls, as `copyGlyphOf(isCopied)`, else
+   * null. */
+  glyphFunctionOf(node, context) {
+    const call = unwrap(node);
+    const isNamedCall = ts.isCallExpression(call) && ts.isIdentifier(call.expression);
+    if (!isNamedCall) {
+      return null;
+    }
+    const binding = context.scope.get(call.expression.text);
+    const isGlyph = binding !== undefined && binding.kind === 'fn' && binding.glyph !== null;
+    if (!isGlyph) {
+      return null;
+    }
+    return binding;
+  }
+
+  /** `{glyph.icon}` inside the swap keyed by `glyph.key`: the call that
+   * draws the icon of the row's key, else null. */
+  glyphView(node, context) {
+    const isProperty = ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression);
+    if (!isProperty) {
+      return null;
+    }
+    const binding = context.scope.get(node.expression.text);
+    const isGlyphRow = binding !== undefined && binding.kind === 'glyph-row';
+    if (!isGlyphRow) {
+      return null;
+    }
+    const field = node.name.text;
+    const drawsField = binding.glyphFunction.glyph.fields.has(field);
+    if (!drawsField) {
+      return null;
+    }
+    const rust = this.glyphViewFunction(binding.glyphFunction, field);
+    return { type: 'view-call', code: `${rust}(${binding.rust})` };
+  }
+
+  /** The function drawing one JSX field of a glyph function from its key,
+   * written once: a match from each key to its view. */
+  glyphViewFunction(binding, field) {
+    const glyph = binding.glyph;
+    const known = glyph.views.get(field);
+    if (known !== undefined) {
+      return known;
+    }
+    const base = binding.rust.replace(/_of$/, '');
+    const rust = this.helperName(`${base}_${snake(field)}`);
+    const entries = glyph.fields.get(field);
+    const lastIndex = entries.length - 1;
+    const outerFrame = this.currentFrame;
+    const arms = [];
+    for (let index = 0; index < entries.length; index++) {
+      const entry = entries[index];
+      const isLast = index === lastIndex;
+      let pattern = rustString(entry.key);
+      if (isLast) {
+        pattern = '_';
+      }
+      const frame = new Frame();
+      const context = { scope: new Scope(this.scope), mode: 'list', frame, returns: undefined };
+      this.currentFrame = frame;
+      const tree = this.jsxRoot(entry.node, context);
+      arms.push(...this.glyphArm(pattern, tree));
+      const hoists = frame.lines.length > 0;
+      if (hoists) {
+        skip(`${binding.rust}'s ${field} needs values of its own`);
+      }
+    }
+    this.currentFrame = outerFrame;
+    const returnType = this.texts.recordViewType;
+    const lines = [`fn ${rust}(key: &str) -> ${returnType} {`, '    match key {', ...arms, '    }', '}'];
+    this.items.push({ order: binding.node.pos + 1, code: lines.join('\n') });
+    glyph.views.set(field, rust);
+    return rust;
+  }
+
+  /** One arm of a glyph's view function. */
+  glyphArm(pattern, tree) {
+    const pad = '        ';
+    if (!this.isLeptos) {
+      const lines = this.dioxusNode(tree, 3);
+      return [`${pad}${pattern} => rsx! {`, ...lines, `${pad}},`];
+    }
+    const lines = this.leptosView(tree, 2);
+    const first = lines[0].trim();
+    const isOneLine = lines.length === 1;
+    if (isOneLine) {
+      return [`${pad}${pattern} => ${first}.into_any(),`];
+    }
+    const middle = lines.slice(1, -1);
+    return [`${pad}${pattern} => ${first}`, ...middle, `${pad}}.into_any(),`];
+  }
+
+  /** An async handler that copies a text first:
+   * `await navigator.clipboard.writeText(text)`, inside `try` or not. The
+   * copy runs in a task; when it fails, the `catch` statements run and
+   * the rest does not, as the thrown error stops React's handler. */
+  clipboardHandlerBody(statements, context) {
+    let attempted = statements;
+    let caught = [];
+    const isTry = statements.length === 1 && ts.isTryStatement(statements[0]);
+    if (isTry) {
+      const statement = statements[0];
+      const hasFinally = statement.finallyBlock !== undefined;
+      if (hasFinally) {
+        skip('async handler with finally');
+      }
+      const catchClause = statement.catchClause;
+      const readsError = catchClause !== undefined && catchClause.variableDeclaration !== undefined;
+      if (readsError) {
+        skip('async handler that reads its error');
+      }
+      attempted = statement.tryBlock.statements;
+      if (catchClause !== undefined) {
+        caught = catchClause.block.statements;
+      }
+    }
+    const [first, ...rest] = attempted;
+    const text = clipboardTextOf(first);
+    if (text === null) {
+      skip('async handler that does not start by copying a text');
+    }
+    const item = this.expression(text, context);
+    const isCopiedText = isText(item.type);
+    if (!isCopiedText) {
+      skip(`copy of a ${item.type}`);
+    }
+    let argument = null;
+    let spawner = null;
+    if (this.isLeptos) {
+      argument = item.code;
+      if (item.type === 'String') {
+        argument = `&${this.parenthesised(item, 9)}`;
+      }
+      spawner = 'spawn_local';
+      this.useExternal('use leptos::task::spawn_local;');
+    } else {
+      argument = this.convert(item, 'String', 'the copied text');
+      spawner = 'spawn';
+    }
+    this.useCrate('clipboard::write_text');
+    const caughtLines = this.block(caught, context, 2);
+    const restLines = this.block(rest, context, 1);
+    return [
+      `    ${spawner}(async move {`,
+      `        let has_written = write_text(${argument}).await;`,
+      '        if !has_written {',
+      ...caughtLines.map((line) => `    ${line}`),
+      '            return;',
+      '        }',
+      ...restLines.map((line) => `    ${line}`),
+      '    });',
+    ];
+  }
+
+  /** A `use` line from outside the flavour crate, as `spawn_local`. */
+  useExternal(line) {
+    this.externalUses = this.externalUses ?? new Set();
+    this.externalUses.add(line);
+  }
+
+  /** `usePrefersReducedMotion()`: the flavour crate's hook, read as a
+   * state that nothing sets. */
+  reducedMotion(declaration, context) {
+    if (!ts.isIdentifier(declaration.name)) {
+      skip('usePrefersReducedMotion into a pattern');
+    }
+    this.useCrate('use_prefers_reduced_motion');
+    const rust = localName(declaration.name.text);
+    const binding = { kind: 'state', rust, type: 'bool', isSet: false, spelled: null };
+    context.scope.set(declaration.name.text, binding);
+    context.frame.taken.add(rust);
+    context.frame.lines.push(`let ${rust} = use_prefers_reduced_motion();`);
+  }
+
+  state(declaration, call, context, states) {
+    const pattern = declaration.name;
+    const isPair = ts.isArrayBindingPattern(pattern) && pattern.elements.length === 2;
+    if (!isPair) {
+      skip('useState into another pattern');
+    }
+    const [valueElement, setterElement] = pattern.elements;
+    const areNames = ts.isBindingElement(valueElement) && ts.isBindingElement(setterElement);
+    if (!areNames) {
+      skip('useState with a hole');
+    }
+    const [initial] = call.arguments;
+    if (initial === undefined) {
+      skip('useState without a value');
+    }
+    const isLazy = ts.isArrowFunction(unwrap(initial)) || ts.isFunctionExpression(unwrap(initial));
+    if (isLazy) {
+      skip('useState with a function');
+    }
+    const plainContext = { ...context, mode: 'function' };
+    const start = this.expression(initial, plainContext);
+    let type = start.type;
+    let spelled = null;
+    const [typeArgument] = call.typeArguments ?? [];
+    if (typeArgument !== undefined) {
+      const typed = this.typeOf(typeArgument, 'useState');
+      type = typed.type;
+      spelled = typed.rust;
+    }
+    const name = valueElement.name.text;
+    // A state given to a part's `usize` prop, as `value={currentStep}` on
+    // `Stepper`, counts in `usize`.
+    const isWholeNumber = type === 'i32';
+    const isCount = isWholeNumber && this.passesAsCount(name);
+    if (isCount) {
+      type = 'usize';
+    }
+    // A text state the component sets from a value it reads, as an
+    // input's new value, holds a `String`.
+    const isText = type === 'str';
+    const isOwned = isText && this.setsFromValue(setterElement.name.text);
+    if (isOwned) {
+      type = 'String';
+    }
+    const isSimple = ['bool', 'i32', 'usize', 'f64', 'str', 'String'].includes(type);
+    if (!isSimple) {
+      skip(`useState of a ${type}`);
+    }
+    const rust = localName(name);
+    const binding = { kind: 'state', rust, type, isSet: false, spelled };
+    context.scope.set(name, binding);
+    context.scope.set(setterElement.name.text, { kind: 'setter', state: binding });
+    context.frame.taken.add(rust);
+    const startCode = this.convert(start, type, `${rust}'s start`);
+    binding.start = startCode;
+    states.push(binding);
+  }
+
+  /** Whether the file calls the setter `name` with something else than
+   * a literal text, or hands it to an event, as
+   * `onValueChange={setFramework}`, which sets it from the event's value. */
+  setsFromValue(name) {
+    let found = false;
+    const visit = (node) => {
+      if (isSetterHandedToEvent(node, name)) {
+        found = true;
+      }
+      const isCall = ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === name;
+      if (isCall) {
+        const [argument] = node.arguments;
+        const isLiteral = argument !== undefined && isTextLiteral(unwrap(argument));
+        if (!isLiteral) {
+          found = true;
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(this.source);
+    return found;
+  }
+
+  derived(declaration, context) {
+    const name = declaration.name.text;
+    const pick = this.viewPick(declaration.initializer, context);
+    if (pick !== null) {
+      context.scope.set(name, pick);
+      return;
+    }
+    const rust = localName(name);
+    const item = this.expression(declaration.initializer, context);
+    const readsState = item.reads.length > 0;
+    context.frame.taken.add(rust);
+    if (!readsState) {
+      context.scope.set(name, { kind: 'local', rust, type: item.type });
+      context.frame.lines.push(`let ${rust} = ${item.code};`);
+      return;
+    }
+    const order = context.frame.lines.length;
+    const node = declaration.initializer;
+    const glyphFunction = this.glyphFunctionOf(node, context);
+    context.scope.set(name, { kind: 'derived', rust, type: item.type, reads: item.reads, node, order, glyphFunction });
+    if (this.isLeptos) {
+      context.frame.lines.push(`let ${rust} = move || ${item.code};`);
+      return;
+    }
+    context.frame.lines.push(`let ${rust} = ${item.code};`);
+  }
+
+  declareHandler(statement, scope) {
+    const name = statement.name.text;
+    const rust = localName(name);
+    const params = [];
+    for (const parameter of statement.parameters) {
+      if (!ts.isIdentifier(parameter.name)) {
+        skip(`handler ${name} takes a pattern`);
+      }
+      const isChange = isChangeEventType(parameter.type);
+      if (isChange) {
+        params.push({ name: parameter.name.text, rust: 'value', type: 'String', spelled: 'String', isChange: true });
+        continue;
+      }
+      const isKey = isKeyboardEventType(parameter.type);
+      if (isKey) {
+        const spelled = this.keyboardEventType();
+        params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: KEYBOARD_EVENT, spelled });
+        continue;
+      }
+      const isClick = isMouseEventType(parameter.type);
+      if (isClick) {
+        const spelled = this.mouseEventType();
+        params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: MOUSE_EVENT, spelled });
+        continue;
+      }
+      const typed = this.typeOf(parameter.type, `parameter ${parameter.name.text}`);
+      const isIndex = typed.type === 'i32' && this.isIndexParameter(statement, parameter.name.text, 0);
+      if (isIndex) {
+        params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: 'usize', spelled: 'usize' });
+        continue;
+      }
+      params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: typed.type, spelled: typed.rust });
+    }
+    const binding = { kind: 'handler', rust, node: statement, params, asEvent: false, calls: 0, mutates: false };
+    scope.set(name, binding);
+    return binding;
+  }
+
+  /** `event.key`, the key a press names, as a text: Leptos's
+   * `KeyboardEvent::key`, Dioxus's `Key` written out. */
+  keyEventField(binding, name) {
+    if (name !== 'key') {
+      skip(`${binding.rust}.${name} on a key press`);
+    }
+    if (this.isLeptos) {
+      return value(`${binding.rust}.key()`, 'String', 9, []);
+    }
+    return value(`${binding.rust}.key().to_string()`, 'String', 9, []);
+  }
+
+  /** Whether the number parameter `name` of the component's function
+   * `statement` only picks a list's entry (`inputValues[index]`) or goes
+   * on as an argument, and some use, here or in a function of the
+   * component it goes to, picks an entry: it then counts in `usize`. */
+  isIndexParameter(statement, name, depth) {
+    const isTooDeep = depth > 3;
+    if (isTooDeep) {
+      return false;
+    }
+    let picks = false;
+    for (const use of refUses(statement.body, name)) {
+      const parent = use.parent;
+      const isIndex = ts.isElementAccessExpression(parent) && parent.argumentExpression === use;
+      if (isIndex) {
+        picks = true;
+        continue;
+      }
+      const isArgument = ts.isCallExpression(parent) && parent.arguments.includes(use);
+      if (!isArgument) {
+        return false;
+      }
+      const position = parent.arguments.indexOf(use);
+      const callee = this.componentFunctionOf(statement, parent.expression);
+      if (callee === null) {
+        continue;
+      }
+      const calleeParameter = callee.parameters[position];
+      const isNamedParameter = calleeParameter !== undefined && ts.isIdentifier(calleeParameter.name);
+      const goesToIndex = isNamedParameter && this.isIndexParameter(callee, calleeParameter.name.text, depth + 1);
+      if (goesToIndex) {
+        picks = true;
+      }
+    }
+    return picks;
+  }
+
+  /** The function declared next to `statement` in the component that
+   * `callee` names, or null. */
+  componentFunctionOf(statement, callee) {
+    if (!ts.isIdentifier(callee)) {
+      return null;
+    }
+    const siblings = statement.parent.statements ?? [];
+    for (const sibling of siblings) {
+      const isNamed = ts.isFunctionDeclaration(sibling) && sibling.name?.text === callee.text;
+      if (isNamed) {
+        return sibling;
+      }
+    }
+    return null;
+  }
+
+  /** The Rust type of a key press's event in this flavour. */
+  keyboardEventType() {
+    if (this.isLeptos) {
+      return 'leptos::ev::KeyboardEvent';
+    }
+    return 'KeyboardEvent';
+  }
+
+  /** The Rust type of a click's event in this flavour. */
+  mouseEventType() {
+    if (this.isLeptos) {
+      return 'leptos::ev::MouseEvent';
+    }
+    return 'Event<MouseData>';
+  }
+
+  /** Which handlers JSX hands to an event, and which other code calls. */
+  markHandlerUses(body, scope) {
+    const visit = (node) => {
+      if (ts.isJsxAttribute(node) && node.initializer !== undefined && ts.isJsxExpression(node.initializer)) {
+        const expression = node.initializer.expression;
+        const isName = expression !== undefined && ts.isIdentifier(expression);
+        if (isName) {
+          const binding = scope.get(expression.text);
+          const isHandler = binding !== undefined && binding.kind === 'handler';
+          if (isHandler) {
+            binding.asEvent = true;
+          }
+        }
+      }
+      if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
+        const binding = scope.get(node.expression.text);
+        const isHandler = binding !== undefined && binding.kind === 'handler';
+        if (isHandler) {
+          binding.calls += 1;
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    ts.forEachChild(body, visit);
+  }
+
+  handlerLines(handlers, context) {
+    const ordered = this.orderHandlers(handlers);
+    const lines = [];
+    for (const handler of ordered) {
+      const isBoth = handler.asEvent && handler.calls > 0;
+      const isBothWithParams = isBoth && handler.params.length > 0;
+      if (isBothWithParams) {
+        skip(`handler ${handler.rust} is both called and handed to an event`);
+      }
+      const isUnused = !handler.asEvent && handler.calls === 0;
+      if (isUnused) {
+        skip(`handler ${handler.rust} is never used`);
+      }
+      const hasParams = handler.params.length > 0;
+      const hasOneParam = handler.params.length === 1;
+      // A handler that takes one value is checked where JSX hands it to
+      // an event: only a part's event that gives that value accepts it.
+      const readsEvent = handler.asEvent && hasParams && !hasOneParam;
+      if (readsEvent) {
+        skip(`handler ${handler.rust} reads its event`);
+      }
+      const scope = new Scope(context.scope);
+      for (const param of handler.params) {
+        if (param.isChange) {
+          scope.set(param.name, { kind: 'change-event', rust: param.rust });
+          continue;
+        }
+        scope.set(param.name, { kind: 'local', rust: param.rust, type: param.type });
+      }
+      const handlerContext = { scope, mode: 'handler', frame: context.frame, returns: undefined };
+      let body = null;
+      if (isAsyncFunction(handler.node)) {
+        body = this.clipboardHandlerBody(handler.node.body.statements, handlerContext);
+      } else {
+        body = this.block(handler.node.body.statements, handlerContext, 1);
+      }
+      handler.mutates = body.some((line) => /\.(set|update|toggle|with_mut)\(/.test(line)) || this.callsMutating(body, ordered);
+      const isCalled = handler.calls > 0;
+      // A handler other code calls takes no event, so no parameter.
+      let paramText = '_';
+      if (isCalled) {
+        paramText = '';
+      }
+      if (hasParams) {
+        const params = handler.params.map((param) => `${param.rust}: ${param.spelled}`);
+        paramText = params.join(', ');
+      }
+      const isDioxusCall = !this.isLeptos && isCalled;
+      const isMutable = isDioxusCall && handler.mutates;
+      let binding = `let ${handler.rust}`;
+      if (isMutable) {
+        binding = `let mut ${handler.rust}`;
+      }
+      context.frame.taken.add(handler.rust);
+      const isOneLine = body.length === 1;
+      if (isOneLine) {
+        const line = body[0].trim().replace(/;$/, '');
+        lines.push(`${binding} = move |${paramText}| ${line};`);
+        continue;
+      }
+      lines.push(`${binding} = move |${paramText}| {`);
+      lines.push(...body);
+      lines.push('};');
+    }
+    return lines;
+  }
+
+  callsMutating(body, handlers) {
+    for (const other of handlers) {
+      if (!other.mutates) {
+        continue;
+      }
+      const pattern = new RegExp(`\\b${other.rust}\\(`);
+      const callsIt = body.some((line) => pattern.test(line));
+      if (callsIt) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Handlers after the handlers they call, as closures need. */
+  orderHandlers(handlers) {
+    const ordered = [];
+    const placed = new Set();
+    const visiting = new Set();
+    const byName = new Map(handlers.map((handler) => [handler.node.name.text, handler]));
+    const place = (handler) => {
+      if (placed.has(handler)) {
+        return;
+      }
+      if (visiting.has(handler)) {
+        skip('handlers that call each other');
+      }
+      visiting.add(handler);
+      const visit = (node) => {
+        const isCall = ts.isCallExpression(node) && ts.isIdentifier(node.expression);
+        if (isCall) {
+          const callee = byName.get(node.expression.text);
+          if (callee !== undefined) {
+            place(callee);
+          }
+        }
+        ts.forEachChild(node, visit);
+      };
+      ts.forEachChild(handler.node.body, visit);
+      visiting.delete(handler);
+      placed.add(handler);
+      ordered.push(handler);
+    };
+    for (const handler of handlers) {
+      place(handler);
+    }
+    return ordered;
+  }
+
+  // ----- JSX -----
+
+  jsxRoot(node, context) {
+    const inner = unwrap(node);
+    const nodes = this.jsxNode(inner, context);
+    if (nodes.length === 0) {
+      skip('the component returns no node');
+    }
+    if (nodes.length > 1) {
+      return { type: 'fragment', nodes };
+    }
+    return nodes[0];
+  }
+
+  /** The view nodes one JSX node draws. */
+  jsxNode(node, context) {
+    if (ts.isJsxFragment(node)) {
+      return this.jsxChildren(node.children, context);
+    }
+    if (ts.isJsxElement(node)) {
+      return [this.jsxElement(node.openingElement, node.children, context)];
+    }
+    if (ts.isJsxSelfClosingElement(node)) {
+      return [this.jsxElement(node, [], context)];
+    }
+    skip(`JSX ${kindName(node)}`);
+  }
+
+  jsxChildren(children, context) {
+    const nodes = [];
+    for (const child of children) {
+      if (ts.isJsxText(child)) {
+        const text = jsxText(child.text);
+        if (text !== '') {
+          nodes.push({ type: 'text', text });
+        }
+        continue;
+      }
+      if (ts.isJsxExpression(child)) {
+        if (child.expression === undefined) {
+          continue;
+        }
+        nodes.push(...this.jsxExpressionChild(child.expression, context));
+        continue;
+      }
+      nodes.push(...this.jsxNode(child, context));
+    }
+    return nodes;
+  }
+
+  jsxExpressionChild(expression, context) {
+    const inner = unwrap(expression);
+    if (isJsx(inner)) {
+      return this.jsxNode(inner, context);
+    }
+    const glyphView = this.glyphView(inner, context);
+    if (glyphView !== null) {
+      return [glyphView];
+    }
+    const isAnd = ts.isBinaryExpression(inner) && inner.operatorToken.kind === K.AmpersandAmpersandToken;
+    const drawsWhen = isAnd && isJsx(inner.right);
+    if (drawsWhen) {
+      return [this.optionalNode(unwrap(inner.left), unwrap(inner.right), context)];
+    }
+    const writesWhen = isAnd && isTextLiteral(unwrap(inner.right));
+    if (writesWhen) {
+      return [this.textWhen(unwrap(inner.left), unwrap(inner.right), context)];
+    }
+    const isMap =
+      ts.isCallExpression(inner) && ts.isPropertyAccessExpression(inner.expression) && inner.expression.name.text === 'map';
+    if (isMap) {
+      return [this.list(inner, context)];
+    }
+    if (ts.isIdentifier(inner)) {
+      const binding = context.scope.get(inner.text);
+      const isChildrenProp = binding !== undefined && binding.kind === 'children-prop';
+      if (isChildrenProp) {
+        return [{ type: 'children' }];
+      }
+    }
+    let item = this.expression(inner, context);
+    const isEnum = item.type.startsWith('enum:');
+    if (isEnum) {
+      item = this.enumText(item);
+    }
+    const isPrintable = isText(item.type) || isNumber(item.type) || item.type === 'char';
+    if (!isPrintable) {
+      skip(`JSX child of type ${item.type}`);
+    }
+    return [{ type: 'value', value: item }];
+  }
+
+  /** `{isCopied && 'Link copied'}`: the text while the test holds,
+   * nothing otherwise, through the module's `text_when`. */
+  textWhen(left, right, context) {
+    const test = this.expression(left, context);
+    if (test.type !== 'bool') {
+      skip(`&& between ${test.type} and str`);
+    }
+    // Leptos draws an empty text as a space, so it gets no text at all.
+    let lines = [
+      "fn text_when(is_shown: bool, text: &'static str) -> &'static str {",
+      '    if is_shown {',
+      '        return text;',
+      '    }',
+      '    ""',
+      '}',
+    ];
+    if (this.isLeptos) {
+      lines = [
+        "fn text_when(is_shown: bool, text: &'static str) -> Option<&'static str> {",
+        '    if is_shown {',
+        '        return Some(text);',
+        '    }',
+        '    None',
+        '}',
+      ];
+    }
+    this.addHelper('text_when', lines.join('\n'));
+    const code = `text_when(${test.code}, ${rustString(right.text)})`;
+    return { type: 'value', value: value(code, 'str', 9, test.reads) };
+  }
+
+  /** `{feature.shortcut && <Kbd>{feature.shortcut}</Kbd>}`: the JSX drawn
+   * when an optional value is there, reading it by a local name. */
+  optionalNode(left, right, context) {
+    const test = this.expression(left, context);
+    const isBool = test.type === 'bool';
+    if (isBool) {
+      return this.whenNode(test, right, context);
+    }
+    // `plan.isPopular && …` on an optional flag draws only when it is true.
+    const isOptionalFlag = test.type === 'option:bool';
+    if (isOptionalFlag) {
+      const precedence = PRECEDENCE['=='];
+      const isTrue = value(`${this.parenthesised(test, precedence + 1)} == Some(true)`, 'bool', precedence, test.reads);
+      return this.whenNode(isTrue, right, context);
+    }
+    const isOption = test.type.startsWith('option:');
+    if (!isOption) {
+      skip(`&& on a ${test.type}`);
+    }
+    const followsState = test.reads.length > 0;
+    if (followsState) {
+      skip('&& on an optional value that follows state');
+    }
+    let base = left.getText(this.source);
+    if (ts.isPropertyAccessExpression(left)) {
+      base = left.name.text;
+    }
+    const local = localName(base);
+    const binding = { kind: 'local', rust: local, type: test.type.slice('option:'.length) };
+    const narrowed = new Map(context.narrowed ?? []);
+    const text = left.getText(this.source);
+    narrowed.set(text, binding);
+    const innerContext = { ...context, narrowed };
+    const nodes = this.jsxNode(right, innerContext);
+    return { type: 'option', test, local, nodes };
+  }
+
+  /** `{step < STEPS.length && <StepperSeparator />}`: the JSX drawn when a
+   * condition that follows no state holds. */
+  whenNode(test, right, context) {
+    const followsState = test.reads.length > 0;
+    if (followsState) {
+      skip('&& on a bool that follows state');
+    }
+    const nodes = this.jsxNode(right, context);
+    const isLazy = context.inContext === true;
+    return { type: 'when', test, nodes, isLazy };
+  }
+
+  tagName(node) {
+    const tag = node.tagName;
+    if (ts.isIdentifier(tag)) {
+      return tag.text;
+    }
+    skip(`JSX tag ${tag.getText(this.source)}`);
+  }
+
+  jsxElement(opening, children, context) {
+    const isMemberTag = ts.isPropertyAccessExpression(opening.tagName);
+    if (isMemberTag) {
+      const isMotionTag = this.isMotionTag(opening, context);
+      if (isMotionTag) {
+        skip('motion element outside AnimatePresence');
+      }
+      const namespacePart = this.namespacePart(opening.tagName, context);
+      if (namespacePart !== null) {
+        return this.part(namespacePart, opening.attributes, children, context);
+      }
+      return this.memberIcon(opening, children, context);
+    }
+    const tag = this.tagName(opening);
+    const isIntrinsic = /^[a-z]/.test(tag);
+    if (isIntrinsic) {
+      return this.intrinsic(tag, opening.attributes, children, context);
+    }
+    const binding = context.scope.get(tag);
+    if (binding === undefined) {
+      skip(`unknown component ${tag}`);
+    }
+    if (binding.kind === 'icon') {
+      return this.icon(binding.rust, opening.attributes, children, context);
+    }
+    if (binding.kind === 'local' && binding.type === 'Icon') {
+      return this.dynamicIcon(binding, opening.attributes, children, context);
+    }
+    if (binding.kind === 'field' && binding.type === 'Icon') {
+      return this.dynamicIcon(binding, opening.attributes, children, context);
+    }
+    if (binding.kind === 'component') {
+      return this.part(binding, opening.attributes, children, context);
+    }
+    if (binding.kind === 'animate-presence') {
+      return this.animatePresence(opening, children, context);
+    }
+    if (binding.kind === 'view-pick') {
+      const hasAttributes = opening.attributes.properties.length > 0;
+      const hasChildren = children.length > 0;
+      if (hasAttributes || hasChildren) {
+        skip(`${tag} drawn with props or children`);
+      }
+      return { type: 'view-call', code: binding.code };
+    }
+    skip(`JSX tag ${tag} (${binding.kind})`);
+  }
+
+  /** Whether a member tag is a motion element, `<motion.span>`. */
+  isMotionTag(opening, context) {
+    const tag = opening.tagName;
+    const isMember = ts.isPropertyAccessExpression(tag) && ts.isIdentifier(tag.expression);
+    if (!isMember) {
+      return false;
+    }
+    const binding = context.scope.get(tag.expression.text);
+    return binding !== undefined && binding.kind === 'motion';
+  }
+
+  /** `<AnimatePresence initial={false}>` around one motion element: shown
+   * under a condition, it becomes the presence part; keyed inside
+   * `mode='popLayout'`, the swap part. */
+  animatePresence(opening, children, context) {
+    let mode = null;
+    let startsAtRest = false;
+    for (const { name, initializer } of this.attributesOf(opening.attributes)) {
+      if (name === 'initial') {
+        const expression = initializer?.expression;
+        const isFalse = expression !== undefined && expression.kind === K.FalseKeyword;
+        if (!isFalse) {
+          skip('AnimatePresence with another initial');
+        }
+        startsAtRest = true;
+        continue;
+      }
+      if (name === 'mode') {
+        const isText = initializer !== undefined && ts.isStringLiteral(initializer);
+        if (!isText) {
+          skip('AnimatePresence whose mode is not a text');
+        }
+        mode = initializer.text;
+        continue;
+      }
+      skip(`AnimatePresence with ${name}`);
+    }
+    if (!startsAtRest) {
+      skip('AnimatePresence that plays its first children in');
+    }
+    const isInLoop = context.inLoop === true;
+    const isInBody = context.mode === 'render';
+    if (isInLoop || !isInBody) {
+      skip('AnimatePresence outside the component body');
+    }
+    const meaningful = children.filter((child) => !isBlankText(child));
+    if (meaningful.length !== 1) {
+      skip('AnimatePresence around several children');
+    }
+    const [child] = meaningful;
+    if (mode === null) {
+      return this.presence(child, context);
+    }
+    if (mode === 'popLayout') {
+      return this.swap(child, context);
+    }
+    skip(`AnimatePresence mode ${mode}`);
+  }
+
+  /** `{isShown && <motion.span …>}`: the presence part keeps the element
+   * until its exit look is reached. */
+  presence(child, context) {
+    if (!ts.isJsxExpression(child)) {
+      skip('AnimatePresence around an element shown always');
+    }
+    const expression = child.expression;
+    if (expression === undefined) {
+      skip('AnimatePresence around an element shown always');
+    }
+    const inner = unwrap(expression);
+    const isAnd = ts.isBinaryExpression(inner) && inner.operatorToken.kind === K.AmpersandAmpersandToken;
+    if (!isAnd) {
+      skip('AnimatePresence around something else than a condition');
+    }
+    const drawn = unwrap(inner.right);
+    const test = this.expression(unwrap(inner.left), context);
+    if (test.type !== 'bool') {
+      skip(`AnimatePresence shown by a ${test.type}`);
+    }
+    const motionElement = this.motionElement(drawn, context, context);
+    const element = motionElement.element;
+    const name = context.frame.name('presence');
+    this.useCrate('motion::use_presence');
+    let line = `let ${name} = use_presence(${test.code}, ${motionElement.motion.code});`;
+    if (this.isLeptos) {
+      const shown = signalOf(test);
+      const motion = signalOf(motionElement.motion);
+      line = `let ${name} = use_presence(${shown}, ${motion});`;
+    }
+    context.frame.lines.push(line);
+    return { type: 'presence', name, element };
+  }
+
+  /** `<motion.span key={label}>{label}</motion.span>` inside
+   * `mode='popLayout'`: the swap part keeps each keyed value in a row of
+   * its own, drawn by a row component, so the leaving value stays as it
+   * was while the new one enters. The row sees the keyed value only. */
+  swap(child, context) {
+    const isElement = ts.isJsxElement(child) || ts.isJsxSelfClosingElement(child);
+    if (!isElement) {
+      skip('AnimatePresence popLayout around something else than a motion element');
+    }
+    let opening = child;
+    if (ts.isJsxElement(child)) {
+      opening = child.openingElement;
+    }
+    const keyExpression = this.swapKey(opening);
+    let keyName = null;
+    let keyGlyph = null;
+    if (ts.isIdentifier(keyExpression)) {
+      keyName = keyExpression.text;
+    } else {
+      keyName = keyExpression.expression.text;
+      keyGlyph = glyphFunctionOfBinding(context.scope.get(keyName));
+    }
+    const keyItem = this.expression(keyExpression, context);
+    const isTextKey = keyItem.type === 'str' || keyItem.type === 'String';
+    if (!isTextKey) {
+      skip(`motion element keyed by a ${keyItem.type}`);
+    }
+    const itemName = localName(keyName);
+    const rowScope = new Scope(this.scope);
+    if (keyGlyph === null) {
+      rowScope.set(keyName, { kind: 'local', rust: itemName, type: keyItem.type });
+    } else {
+      rowScope.set(keyName, { kind: 'glyph-row', rust: itemName, glyphFunction: keyGlyph });
+    }
+    const rowFrame = new Frame([itemName, 'presence', 'motion']);
+    const rowContext = { scope: rowScope, mode: 'list', frame: rowFrame, returns: undefined };
+    const motionElement = this.motionElement(child, context, rowContext);
+    const name = context.frame.name('swap');
+    this.useCrate('motion::use_swap');
+    let keyOf = 'String::clone';
+    if (keyItem.type === 'str') {
+      keyOf = `|${itemName}: &&'static str| *${itemName}`;
+    }
+    const motion = motionElement.motion;
+    let motionCode = motion.code;
+    if (this.isLeptos) {
+      const value = signalOf(keyItem);
+      context.frame.lines.push(`let ${name} = use_swap(${value}, ${keyOf});`);
+      motionCode = context.frame.hoist(`${name}_motion`, signalOf(motion));
+    } else {
+      context.frame.lines.push(`let ${name} = use_swap(&${keyItem.code}, ${keyOf});`);
+      const rows = context.frame.hoist(`${name}_rows`, `${name}.rows()`);
+      return { type: 'swap', name, rows, itemName, itemType: keyItem.type, motion: motionCode, element: motionElement.element, frame: rowFrame };
+    }
+    return { type: 'swap', name, itemName, itemType: keyItem.type, motion: motionCode, element: motionElement.element, frame: rowFrame };
+  }
+
+  /** The name a swapped motion element is keyed by: `key={label}`. */
+  swapKey(opening) {
+    for (const attribute of opening.attributes.properties) {
+      const isKey = ts.isJsxAttribute(attribute) && attribute.name.getText(this.source) === 'key';
+      if (!isKey) {
+        continue;
+      }
+      const expression = attribute.initializer?.expression;
+      const isName = expression !== undefined && ts.isIdentifier(expression);
+      const isGlyphKey =
+        expression !== undefined &&
+        ts.isPropertyAccessExpression(expression) &&
+        ts.isIdentifier(expression.expression) &&
+        expression.name.text === 'key';
+      const isKnown = isName || isGlyphKey;
+      if (!isKnown) {
+        skip('motion element keyed by something else than a name');
+      }
+      return expression;
+    }
+    skip('swapped motion element without a key');
+  }
+
+  /** A `<motion.span>` drawn as its plain element, with the `PresenceMotion`
+   * its `variants` give. Its labels and transition are the file's, which
+   * the `Variants` constants already carry. The `variants` read in
+   * `context`; the element and its children in `elementContext`. */
+  motionElement(node, context, elementContext) {
+    const isElement = ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node);
+    if (!isElement) {
+      skip('AnimatePresence around something else than a motion element');
+    }
+    let opening = node;
+    let children = [];
+    if (ts.isJsxElement(node)) {
+      opening = node.openingElement;
+      children = node.children;
+    }
+    const isMotionTag = this.isMotionTag(opening, context);
+    if (!isMotionTag) {
+      skip('AnimatePresence around something else than a motion element');
+    }
+    const tag = opening.tagName.name.text;
+    const motionAttributes = new Set(['key', 'initial', 'animate', 'exit', 'transition']);
+    const kept = [];
+    let motion = null;
+    let key = null;
+    for (const attribute of opening.attributes.properties) {
+      if (ts.isJsxSpreadAttribute(attribute)) {
+        skip('spread attributes on a motion element');
+      }
+      const name = attribute.name.getText(this.source);
+      if (name === 'variants') {
+        const expression = attribute.initializer?.expression;
+        if (expression === undefined) {
+          skip('motion element whose variants are not an expression');
+        }
+        motion = this.expression(expression, context);
+        continue;
+      }
+      if (name === 'key') {
+        key = attribute.initializer;
+        continue;
+      }
+      if (motionAttributes.has(name)) {
+        continue;
+      }
+      if (name === 'style') {
+        skip('motion element with a style');
+      }
+      kept.push(attribute);
+    }
+    const playsLooks = motion !== null && motion.type === 'PresenceMotion';
+    if (!playsLooks) {
+      skip('motion element without Variants');
+    }
+    // Checks that the element plays the file's labels.
+    this.motionSpec();
+    const element = this.intrinsic(tag, { properties: kept }, children, elementContext);
+    return { element, motion, key, opening };
+  }
+
+  /** `<TabsPrimitive.List>`: a part of a namespace a primitive library
+   * exports, such as Base UI's `Tabs`, or null for another member tag. */
+  namespacePart(tagName, context) {
+    const owner = tagName.expression;
+    if (!ts.isIdentifier(owner)) {
+      return null;
+    }
+    const binding = context.scope.get(owner.text);
+    const isNamespace = binding !== undefined && binding.kind === 'namespace';
+    if (!isNamespace) {
+      return null;
+    }
+    const name = tagName.name.text;
+    const partRow = binding.parts[name];
+    if (partRow === undefined) {
+      throw new Skip(`part ${owner.text}.${name}`, [`${binding.module}#${name}`]);
+    }
+    return { ...partRow, module: binding.module, row: binding.row };
+  }
+
+  attributesOf(attributes) {
+    const list = [];
+    for (const attribute of attributes.properties) {
+      if (ts.isJsxSpreadAttribute(attribute)) {
+        skip('spread attributes');
+      }
+      const name = attribute.name.getText(this.source);
+      list.push({ name, initializer: attribute.initializer });
+    }
+    return list;
+  }
+
+  /** An attribute's value: a literal text, `true` when written alone, or
+   * an expression. */
+  attributeValue(initializer, context) {
+    if (initializer === undefined) {
+      return { isPresent: true, value: value('true', 'bool') };
+    }
+    if (ts.isStringLiteral(initializer)) {
+      return { literal: initializer.text, value: value(rustString(initializer.text), 'str') };
+    }
+    if (ts.isJsxExpression(initializer)) {
+      const expression = initializer.expression;
+      if (expression === undefined) {
+        skip('empty attribute expression');
+      }
+      if (isJsx(expression)) {
+        return { jsx: unwrap(expression) };
+      }
+      const item = this.expression(expression, context);
+      return { value: item };
+    }
+    skip(`attribute value ${kindName(initializer)}`);
+  }
+
+  /** A row's `key`. Dioxus writes it as text, which an enum has not, so a
+   * row keyed by an enum is keyed by its index, as unique in a fixed list. */
+  keyValue(initializer, context) {
+    if (this.isLeptos) {
+      return null;
+    }
+    const key = this.attributeValue(initializer, context).value;
+    const isEnum = key.type.startsWith('enum:');
+    if (!isEnum) {
+      return key;
+    }
+    const indexName = context.indexName ?? null;
+    if (indexName === null) {
+      skip('key of an enum in a list without an index');
+    }
+    return value(indexName, 'i32');
+  }
+
+  intrinsic(tag, attributes, children, context) {
+    const isSvg = tag === 'svg' || context.inSvg === true || SVG_CHILD_TAGS.has(tag);
+    const attrs = [];
+    let key = null;
+    for (const { name, initializer } of this.attributesOf(attributes)) {
+      if (name === 'key') {
+        key = this.keyValue(initializer, context);
+        continue;
+      }
+      if (name === 'ref' || name === 'dangerouslySetInnerHTML' || name === 'suppressHydrationWarning') {
+        skip(`attribute ${name}`);
+      }
+      const isEvent = /^on[A-Z]/.test(name);
+      if (isEvent) {
+        attrs.push(this.elementEvent(name, initializer, context));
+        continue;
+      }
+      const htmlName = this.htmlName(name, tag);
+      const parsed = this.attributeValue(initializer, context);
+      if (parsed.jsx !== undefined) {
+        skip(`JSX in attribute ${name}`);
+      }
+      if (htmlName === 'style') {
+        attrs.push({ kind: 'attr', name: 'style', ...this.styleValue(parsed) });
+        continue;
+      }
+      attrs.push({ kind: 'attr', name: htmlName, ...this.attrValue(htmlName, parsed) });
+    }
+    const isDefaultable = tag === 'option' && context.optionDefaults !== undefined;
+    if (isDefaultable) {
+      this.markSelected(attrs, context.optionDefaults);
+    }
+    const isVoid = ['input', 'br', 'img', 'hr', 'meta', 'link', 'area', 'col', 'embed', 'source', 'track', 'wbr'].includes(tag);
+    const childContext = { ...context, inSvg: isSvg, optionDefaults: undefined };
+    const nodes = this.jsxChildren(children, childContext);
+    if (isVoid && nodes.length > 0) {
+      skip(`children inside <${tag}>`);
+    }
+    const hasTextareaValue = tag === 'textarea' && attrs.some((attr) => attr.name === 'value' || attr.name === 'defaultValue');
+    if (hasTextareaValue) {
+      skip('textarea with a value');
+    }
+    return { type: 'element', tag, attrs, children: nodes, key, isSvg };
+  }
+
+  /** A native select's `defaultValue`: the texts of the options it selects. */
+  optionDefaults(name, initializer) {
+    const isLiteral = initializer !== undefined && ts.isStringLiteral(initializer);
+    if (isLiteral) {
+      return [initializer.text];
+    }
+    const expression = initializer?.expression;
+    const isExpressionText = expression !== undefined && ts.isStringLiteral(expression);
+    if (isExpressionText) {
+      return [expression.text];
+    }
+    const isArray = expression !== undefined && ts.isArrayLiteralExpression(expression);
+    if (!isArray) {
+      skip(`${name} that is not a text or an array of texts`);
+    }
+    const texts = [];
+    for (const element of expression.elements) {
+      if (!ts.isStringLiteral(element)) {
+        skip(`${name} with an item that is not a text`);
+      }
+      texts.push(element.text);
+    }
+    return texts;
+  }
+
+  /** Gives an `<option>` `selected` when its value is one of `defaults`. */
+  markSelected(attrs, defaults) {
+    const valueAttr = attrs.find((attr) => attr.name === 'value');
+    if (valueAttr === undefined) {
+      skip('option without a value inside a select with a default');
+    }
+    if (valueAttr.literal !== undefined) {
+      const isDefault = defaults.includes(valueAttr.literal);
+      if (isDefault) {
+        attrs.push({ kind: 'attr', name: 'selected', flag: value('true', 'bool') });
+      }
+      return;
+    }
+    const item = valueAttr.expr;
+    const isTextValue = item !== undefined && isText(item.type);
+    if (!isTextValue) {
+      skip('option value that is not a text inside a select with a default');
+    }
+    const left = this.parenthesised(item, 4);
+    const tests = defaults.map((text) => `${left} == "${formatText(text)}"`);
+    let precedence = PRECEDENCE['=='];
+    const hasSeveral = tests.length > 1;
+    if (hasSeveral) {
+      precedence = PRECEDENCE['||'];
+    }
+    const code = tests.join(' || ');
+    attrs.push({ kind: 'attr', name: 'selected', flag: value(code, 'bool', precedence, item.reads) });
+  }
+
+  htmlName(name, tag) {
+    const mapped = REACT_ATTRIBUTES[name];
+    if (mapped !== undefined) {
+      return mapped;
+    }
+    const isPlain = /^[a-z][a-z0-9]*$/.test(name) || /^(aria|data)-[a-z0-9-]+$/.test(name);
+    if (isPlain) {
+      return name;
+    }
+    const isSvgCamel = ['viewBox', 'preserveAspectRatio', 'gradientUnits', 'gradientTransform', 'patternUnits', 'stdDeviation', 'pathLength'].includes(name);
+    if (isSvgCamel) {
+      return name;
+    }
+    skip(`attribute ${name} on <${tag}>`);
+  }
+
+  /** An attribute's text, as React writes it, or its absence. */
+  attrValue(htmlName, parsed) {
+    if (parsed.literal !== undefined) {
+      return { literal: parsed.literal };
+    }
+    const item = parsed.value;
+    const isBooleanAttribute = BOOLEAN_ATTRIBUTES.has(htmlName);
+    if (isBooleanAttribute) {
+      if (item.type !== 'bool') {
+        skip(`${htmlName} set to a ${item.type}`);
+      }
+      return { flag: item };
+    }
+    const isWrittenAsText = htmlName.startsWith('aria-') || htmlName.startsWith('data-');
+    if (item.type === 'bool') {
+      if (!isWrittenAsText) {
+        skip(`${htmlName} set to a boolean`);
+      }
+      return { boolText: item };
+    }
+    if (item.type === 'option:bool') {
+      if (!isWrittenAsText) {
+        skip(`${htmlName} set to an optional boolean`);
+      }
+      if (item.reads.length > 0) {
+        skip(`${htmlName} set to an optional boolean that follows state`);
+      }
+      return { optionalBoolText: item };
+    }
+    const isPrintable = isText(item.type) || isNumber(item.type);
+    if (!isPrintable) {
+      skip(`${htmlName} set to a ${item.type}`);
+    }
+    if (item.type === 'f64') {
+      const isLiteralDecimal = /^-?[0-9]+\.[0-9]+$/.test(item.code);
+      if (!isLiteralDecimal) {
+        skip(`${htmlName} set to a float`);
+      }
+      const printed = String(Number(item.code));
+      return { literal: printed };
+    }
+    return { expr: item };
+  }
+
+  styleValue(parsed) {
+    if (parsed.literal !== undefined) {
+      return { literal: parsed.literal };
+    }
+    const item = parsed.value;
+    const isStyle = item.type === 'style' || item.type === 'str';
+    if (!isStyle) {
+      skip(`style set to a ${item.type}`);
+    }
+    return { expr: item };
+  }
+
+  elementEvent(name, initializer, context) {
+    const event = name.slice(2).toLowerCase();
+    const givesClick = name === 'onClick';
+    const handler = this.handlerOf(initializer, name, context, undefined, givesClick);
+    return { kind: 'event', event, handler };
+  }
+
+  /** The Rust handler of an event attribute: a handler of the component by
+   * name, or an inline arrow that ignores its event, or that hands a
+   * click's event on when `givesClick`, as
+   * `onClick={(event) => goToPage(event, nextPage)}`. */
+  handlerOf(initializer, name, context, valueType, givesClick = false) {
+    const isExpression = initializer !== undefined && ts.isJsxExpression(initializer) && initializer.expression !== undefined;
+    if (!isExpression) {
+      skip(`event ${name} without a handler`);
+    }
+    if (context.mode !== 'render') {
+      skip(`event ${name} inside a list`);
+    }
+    const expression = unwrap(initializer.expression);
+    if (ts.isIdentifier(expression)) {
+      const binding = context.scope.get(expression.text);
+      const isSetter = binding !== undefined && binding.kind === 'setter';
+      if (isSetter) {
+        return this.setterHandler(binding.state, name, valueType);
+      }
+      const isHookMethod = binding !== undefined && binding.kind === 'hook-method';
+      if (isHookMethod) {
+        return this.hookMethodHandler(binding, name, valueType, context);
+      }
+      const isHandler = binding !== undefined && binding.kind === 'handler';
+      if (!isHandler) {
+        skip(`event ${name} set to ${expression.text}`);
+      }
+      // A handler that other code calls too takes no event: the event
+      // calls it.
+      const isAlsoCalled = binding.calls > 0;
+      if (isAlsoCalled) {
+        if (binding.params.length > 0) {
+          skip(`handler ${binding.rust} is both called and handed to an event`);
+        }
+        return value(`move |_| ${binding.rust}()`, 'handler', 0);
+      }
+      const takesParams = binding.params.length > 0;
+      if (takesParams) {
+        this.checkValueHandler(binding, valueType);
+      }
+      return value(binding.rust, 'handler');
+    }
+    const isArrow = ts.isArrowFunction(expression) || ts.isFunctionExpression(expression);
+    if (!isArrow) {
+      skip(`event ${name} set to ${kindName(expression)}`);
+    }
+    const scope = new Scope(context.scope);
+    const parameter = this.clickParameter(expression, name, givesClick, scope, valueType);
+    const handlerContext = { scope, mode: 'handler', frame: context.frame, returns: undefined };
+    const statements = statementsOf(expression.body);
+    const lines = this.inlineHandlerLines(statements, handlerContext, expression.body);
+    const isOneLine = lines.length === 1;
+    if (isOneLine) {
+      const line = lines[0].trim().replace(/;$/, '');
+      return value(`move |${parameter}| ${line}`, 'handler', 0);
+    }
+    const body = lines.map((line) => `    ${line}`).join('\n');
+    const hoisted = context.frame.hoist(snake(`${name.slice(2)}_handler`), `move |${parameter}| {\n${body}\n}`);
+    return value(hoisted, 'handler');
+  }
+
+  /** The parameter of an inline event arrow: `_` when it takes none, the
+   * click's event, bound in `scope`, when it takes one and the event gives
+   * a click. */
+  clickParameter(arrow, name, givesClick, scope, valueType) {
+    const parameters = arrow.parameters;
+    if (parameters.length === 0) {
+      return '_';
+    }
+    const [parameter] = parameters;
+    const isOne = parameters.length === 1;
+    const isNamed = isOne && ts.isIdentifier(parameter.name);
+    const readsKey = isNamed && valueType === KEYBOARD_EVENT;
+    if (readsKey) {
+      const rust = localName(parameter.name.text);
+      scope.set(parameter.name.text, { kind: 'local', rust, type: KEYBOARD_EVENT });
+      return `${rust}: ${this.keyboardEventType()}`;
+    }
+    const readsClick = isNamed && givesClick;
+    if (!readsClick) {
+      skip(`event ${name} reads its event`);
+    }
+    const rust = localName(parameter.name.text);
+    scope.set(parameter.name.text, { kind: 'local', rust, type: MOUSE_EVENT });
+    return `${rust}: ${this.mouseEventType()}`;
+  }
+
+  /** A state's setter handed to an event, as `onValueChange={setStep}`:
+   * the event must give a value of the state's type. */
+  setterHandler(state, name, valueType) {
+    const isSameType = valueType !== undefined && state.type === valueType;
+    if (!isSameType) {
+      skip(`event ${name} sets ${state.rust} from a ${valueType}`);
+    }
+    state.isSet = true;
+    return value(`move |value: ${valueType}| ${state.rust}.set(value)`, 'handler', 0);
+  }
+
+  /** A handler with parameters handed to an event: the event must give
+   * one value of the type its one parameter takes, as a checkbox's
+   * `onCheckedChange` gives a `bool`. */
+  checkValueHandler(binding, valueType) {
+    const hasOneParam = binding.params.length === 1;
+    if (!hasOneParam) {
+      skip(`handler ${binding.rust} reads its event`);
+    }
+    const [param] = binding.params;
+    const givesValue = valueType !== undefined;
+    const isSameType = givesValue && param.type === valueType;
+    if (!isSameType) {
+      skip(`handler ${binding.rust} reads its event`);
+    }
+  }
+
+  inlineHandlerLines(statements, context, original) {
+    const isSynthetic = !ts.isBlock(original);
+    if (!isSynthetic) {
+      return this.block(statements, context, 0);
+    }
+    const [statement] = statements;
+    return this.expressionStatement(statement.expression, context);
+  }
+
+  icon(rust, attributes, children, context) {
+    if (children.length > 0) {
+      skip('children inside an icon');
+    }
+    this.useIcon(rust);
+    const props = this.iconProps(attributes, context);
+    return { type: 'icon', rust, props };
+  }
+
+  /** `<feature.icon />`: the icon a struct field holds. */
+  memberIcon(opening, children, context) {
+    const item = this.expression(opening.tagName, context);
+    if (item.type !== 'Icon') {
+      skip(`JSX tag of type ${item.type}`);
+    }
+    if (children.length > 0) {
+      skip('children inside an icon');
+    }
+    const props = this.iconProps(opening.attributes, context);
+    return { type: 'dynamic-icon', code: item.code, props };
+  }
+
+  dynamicIcon(binding, attributes, children, context) {
+    if (children.length > 0) {
+      skip('children inside an icon');
+    }
+    this.needsIconTypes = true;
+    binding.used = true;
+    const props = this.iconProps(attributes, context);
+    return { type: 'dynamic-icon', code: binding.code ?? binding.rust, props };
+  }
+
+  iconProps(attributes, context) {
+    const props = [];
+    for (const { name, initializer } of this.attributesOf(attributes)) {
+      const parsed = this.attributeValue(initializer, context);
+      if (name === 'className') {
+        props.push({ kind: 'class', ...this.textProp(parsed, 'className') });
+        continue;
+      }
+      if (name === 'fill') {
+        props.push({ kind: 'fill', ...this.textProp(parsed, 'fill') });
+        continue;
+      }
+      if (name === 'aria-hidden') {
+        const isTrue = parsed.literal === 'true' || parsed.value?.code === 'true';
+        if (!isTrue) {
+          skip('icon with aria-hidden other than true');
+        }
+        continue;
+      }
+      if (name === 'strokeWidth' || name === 'size') {
+        const isNumberValue = parsed.value !== undefined && isNumber(parsed.value.type);
+        if (!isNumberValue) {
+          skip(`icon ${name} that is not a number`);
+        }
+        const rust = ICON_NUMBER_PROPS[name];
+        props.push({ kind: 'number', rust, value: this.floatLiteral(parsed.value) });
+        continue;
+      }
+      if (name === 'key') {
+        skip('key on an icon');
+      }
+      const htmlName = this.htmlName(name, 'svg');
+      props.push({ kind: 'attr', name: htmlName, ...this.attrValue(htmlName, parsed) });
+    }
+    return props;
+  }
+
+  floatLiteral(item) {
+    if (item.type === 'f64') {
+      return item;
+    }
+    const isLiteral = /^-?[0-9]+$/.test(item.code);
+    if (isLiteral) {
+      return value(`${item.code}.0`, 'f64');
+    }
+    return value(`f64::from(${item.code})`, 'f64', 9, item.reads);
+  }
+
+  textProp(parsed, name) {
+    if (parsed.literal !== undefined) {
+      return { literal: parsed.literal };
+    }
+    const item = parsed.value;
+    // A text or nothing, as `aria-label={slotLabelOf(index)}`: the part's
+    // optional text prop takes it as it is.
+    const isOptionalText = item.type === 'option:String';
+    if (isOptionalText) {
+      return { expr: item };
+    }
+    if (!isText(item.type)) {
+      skip(`${name} set to a ${item.type}`);
+    }
+    return { expr: item };
+  }
+
+  part(binding, attributes, children, context) {
+    const rendered = this.renderedElementProp(binding, attributes);
+    if (rendered !== null) {
+      return this.renderedPart(binding, rendered, attributes, children, context);
+    }
+    const isLocal = binding.isLocal === true;
+    const isCratePart = binding.crateUse !== undefined;
+    if (isCratePart) {
+      this.useCrate(binding.crateUse);
+    }
+    const isItemPart = !isLocal && !isCratePart;
+    if (isItemPart) {
+      this.useItem(binding.row.path, binding.rust);
+    }
+    const props = [];
+    let key = null;
+    let optionDefaults;
+    for (const { name, initializer } of this.attributesOf(attributes)) {
+      if (name === 'key') {
+        key = this.keyValue(initializer, context);
+        continue;
+      }
+      const prop = binding.props[name];
+      const isOptionDefaults = prop?.kind === 'selected-options';
+      if (isOptionDefaults) {
+        optionDefaults = this.optionDefaults(name, initializer);
+        continue;
+      }
+      if (prop !== undefined) {
+        const translated = this.partProp(binding, name, prop, initializer, context);
+        const isSeveral = Array.isArray(translated);
+        if (isSeveral) {
+          props.push(...translated);
+          continue;
+        }
+        if (translated !== null) {
+          props.push(translated);
+        }
+        continue;
+      }
+      const elementProps = binding.attributes?.elementProps ?? [];
+      const isElementProp = elementProps.includes(name);
+      const isAttribute = /^(aria|data)-[a-z0-9-]+$/.test(name) || ['id', 'title', 'role', 'placeholder', 'name', 'style', 'tabIndex', 'hidden'].includes(name) || isElementProp;
+      if (!isAttribute) {
+        throw new Skip(`prop ${name} on ${binding.rust}`, [`${binding.module}#${binding.rust}.${name}`]);
+      }
+      const passes = binding.attributes?.leptos;
+      if (passes === 'none') {
+        skip(`attribute ${name} on ${binding.rust}`);
+      }
+      const htmlName = this.htmlName(name, binding.rust);
+      const isDioxusExtra = htmlName === 'placeholder' && binding.attributes?.dioxusExtra !== undefined;
+      const isGlobal = htmlName !== 'placeholder' && htmlName !== 'name';
+      if (!isGlobal && !isDioxusExtra) {
+        skip(`attribute ${name} on ${binding.rust}`);
+      }
+      const parsed = this.attributeValue(initializer, context);
+      if (htmlName === 'style') {
+        props.push({ kind: 'attr', name: 'style', ...this.styleValue(parsed) });
+        continue;
+      }
+      props.push({ kind: 'attr', name: htmlName, ...this.attrValue(htmlName, parsed) });
+    }
+    let childContext = context;
+    const providesContext = binding.context === true;
+    if (providesContext) {
+      childContext = { ...context, inContext: true };
+    }
+    const hasOptionDefaults = optionDefaults !== undefined;
+    if (hasOptionDefaults) {
+      childContext = { ...childContext, optionDefaults };
+    }
+    const nodes = this.jsxChildren(children, childContext);
+    const takesChildren = binding.children !== false;
+    if (!takesChildren && nodes.length > 0) {
+      skip(`children inside ${binding.rust}`);
+    }
+    const required = Object.entries(binding.props).filter(([, prop]) => prop.required);
+    for (const [name, prop] of required) {
+      const isGiven = props.some((entry) => entry.rust === prop.rust);
+      if (!isGiven) {
+        skip(`${binding.rust} without ${name}`);
+      }
+    }
+    const callsChildren = binding.childrenFn === true;
+    return { type: 'part', rust: binding.rust, props, children: nodes, key, takesChildren, callsChildren };
+  }
+
+  partProp(binding, name, prop, initializer, context) {
+    if (prop.kind === 'drop') {
+      return null;
+    }
+    if (prop.kind === 'event') {
+      return this.eventProp(prop, name, initializer, context);
+    }
+    if (prop.kind === 'texts') {
+      return this.textsProp(binding, name, prop, initializer);
+    }
+    if (prop.kind === 'numbers') {
+      return this.numbersProp(binding, name, prop, initializer);
+    }
+    if (prop.kind === 'item-labels') {
+      return this.itemLabelsProp(binding, name, prop, initializer);
+    }
+    if (prop.kind === 'node-ref') {
+      return this.nodeRefProp(binding, initializer, context);
+    }
+    if (prop.kind === 'number-format-options') {
+      return this.numberFormatOptionsProp(binding, name, prop, initializer);
+    }
+    if (prop.kind === 'hook-signal') {
+      return this.hookSignalProp(binding, name, prop, initializer, context);
+    }
+    if (prop.kind === 'enum') {
+      const looked = this.textRecordProp(binding, name, prop, initializer, context);
+      if (looked !== null) {
+        return looked;
+      }
+    }
+    const parsed = this.attributeValue(initializer, context);
+    if (prop.kind === 'enum') {
+      return this.enumProp(binding, name, prop, parsed);
+    }
+    if (prop.kind === 'string') {
+      return { kind: 'string', rust: prop.rust, ...this.textProp(parsed, name) };
+    }
+    if (prop.kind === 'bool') {
+      const item = parsed.value;
+      const isOptional = item.type === 'option:bool';
+      if (isOptional) {
+        const code = `${this.parenthesised(item, 9)}.unwrap_or_default()`;
+        const unwrapped = value(code, 'bool', 9, item.reads);
+        return { kind: 'bool', rust: prop.rust, value: unwrapped };
+      }
+      if (item.type !== 'bool') {
+        skip(`${name} on ${binding.rust} set to a ${item.type}`);
+      }
+      return { kind: 'bool', rust: prop.rust, value: item };
+    }
+    if (prop.kind === 'number') {
+      const item = parsed.value;
+      if (item === undefined || !isNumber(item.type)) {
+        skip(`${name} on ${binding.rust} is not a number`);
+      }
+      // A count prop, as `length={CODE_LENGTH}` on `OTPField`, takes a
+      // `usize`.
+      const isCountProp = prop.number === 'usize';
+      const isOtherNumber = item.type !== 'usize';
+      const needsCount = isCountProp && isOtherNumber;
+      if (needsCount) {
+        const count = this.convert(item, 'usize', `${name} on ${binding.rust}`);
+        const countItem = value(count, 'usize', 9, item.reads);
+        return { kind: 'number', rust: prop.rust, number: prop.number, value: countItem };
+      }
+      return { kind: 'number', rust: prop.rust, number: prop.number, value: item };
+    }
+    if (prop.kind === 'render-link') {
+      return this.renderLink(binding, parsed, context);
+    }
+    if (prop.kind === 'render-tag') {
+      return this.renderTag(binding, prop, parsed);
+    }
+    if (prop.kind === 'render-button') {
+      return this.renderButton(binding, prop, parsed, context);
+    }
+    if (prop.kind === 'view') {
+      return this.viewProp(binding, name, prop, parsed, context);
+    }
+    if (prop.kind === 'value') {
+      return this.valueProp(binding, name, prop, parsed);
+    }
+    skip(`prop kind ${prop.kind}`);
+  }
+
+  /** `value={sliderValue}`: a struct hook's signal the part follows, the
+   * signal itself in Leptos, its value in Dioxus. */
+  hookSignalProp(binding, name, prop, initializer, context) {
+    const expression = unwrap(initializer?.expression);
+    const isName = expression !== undefined && ts.isIdentifier(expression);
+    if (!isName) {
+      skip(`${name} on ${binding.rust} is not a hook's signal`);
+    }
+    const signal = context.scope.get(expression.text);
+    const isSignal = signal !== undefined && signal.isHookSignal === true && signal.type === prop.type;
+    if (!isSignal) {
+      skip(`${name} on ${binding.rust} set to ${expression.text}`);
+    }
+    if (this.isLeptos) {
+      return { kind: 'value', rust: prop.rust, value: value(signal.rust, prop.type) };
+    }
+    return { kind: 'value', rust: prop.rust, value: value(`${signal.rust}()`, prop.type, 9, [signal.rust]) };
+  }
+
+  /** `format={PRICE_FORMAT}`: a module constant of number format
+   * options, handed on as is. */
+  numberFormatOptionsProp(binding, name, prop, initializer) {
+    const expression = initializer?.expression;
+    const options = this.numberFormatOptionsOf(expression);
+    if (options === null) {
+      skip(`${name} on ${binding.rust} is no constant of number format options`);
+    }
+    this.useNumberFormatOptions(options);
+    return { kind: 'value', rust: prop.rust, value: value(options.rust, 'number-format-options') };
+  }
+
+  /** `ref={inputRef}` on a part: the focus ref it fills. */
+  nodeRefProp(binding, initializer, context) {
+    const expression = initializer?.expression;
+    const isName = expression !== undefined && ts.isIdentifier(expression);
+    if (!isName) {
+      skip(`ref on ${binding.rust} is not a name`);
+    }
+    const ref = context.scope.get(expression.text);
+    const isFocusRef = ref !== undefined && ref.kind === 'focus-ref';
+    if (!isFocusRef) {
+      skip(`ref on ${binding.rust} is not a focus ref`);
+    }
+    return { kind: 'node-ref', rust: ref.rust };
+  }
+
+  /** A prop of a component of the item, which takes a value of its own
+   * type as is. */
+  valueProp(binding, name, prop, parsed) {
+    const item = parsed.value;
+    if (item === undefined) {
+      skip(`${name} on ${binding.rust} is no value`);
+    }
+    const isEnum = prop.type.startsWith('enum:');
+    const isText = item.type === 'str' && /^"/.test(item.code);
+    if (isEnum && isText) {
+      skip(`${name} on ${binding.rust} set to a text`);
+    }
+    if (item.type !== prop.type) {
+      skip(`${name} on ${binding.rust} set to a ${item.type}`);
+    }
+    if (item.reads.length > 0) {
+      skip(`${name} on ${binding.rust} follows state`);
+    }
+    return { kind: 'value', rust: prop.rust, value: item };
+  }
+
+  /** The binding of a module text constant a node names, else null. */
+  textConstantOf(node) {
+    const inner = unwrap(node);
+    if (!ts.isIdentifier(inner)) {
+      return null;
+    }
+    const binding = this.scope.get(inner.text);
+    const isTextConstant = binding !== undefined && binding.kind === 'const' && binding.type === 'str';
+    if (!isTextConstant) {
+      return null;
+    }
+    return binding;
+  }
+
+  /** A prop that takes a list of texts written in place, as an
+   * accordion's `defaultValue={['export']}`: a `Vec<String>`. */
+  textsProp(binding, name, prop, initializer) {
+    const isExpression = initializer !== undefined && ts.isJsxExpression(initializer) && initializer.expression !== undefined;
+    if (!isExpression) {
+      skip(`${name} on ${binding.rust} is no list`);
+    }
+    const list = unwrap(initializer.expression);
+    const isList = ts.isArrayLiteralExpression(list);
+    if (!isList) {
+      skip(`${name} on ${binding.rust} set to ${kindName(list)}`);
+    }
+    const texts = [];
+    for (const element of list.elements) {
+      const constant = this.textConstantOf(element);
+      if (constant !== null) {
+        this.useConstant(constant);
+        texts.push(`${constant.rust}.to_string()`);
+        continue;
+      }
+      const isText = ts.isStringLiteral(element) || ts.isNoSubstitutionTemplateLiteral(element);
+      if (!isText) {
+        skip(`${name} on ${binding.rust} lists ${kindName(element)}`);
+      }
+      texts.push(`${rustString(element.text)}.to_string()`);
+    }
+    const code = `vec![${texts.join(', ')}]`;
+    return { kind: 'value', rust: prop.rust, value: value(code, 'vec:String') };
+  }
+
+  /** A prop that takes something to draw: one icon that reads no state. */
+  viewProp(binding, name, prop, parsed, context) {
+    if (parsed.jsx === undefined) {
+      skip(`${name} on ${binding.rust} is not an element`);
+    }
+    const nodes = this.jsxNode(parsed.jsx, context);
+    const [node] = nodes;
+    const isIcon = nodes.length === 1 && node.type === 'icon';
+    if (!isIcon) {
+      skip(`${name} on ${binding.rust} draws something else than an icon`);
+    }
+    if (iconReadsState(node.props)) {
+      skip(`${name} on ${binding.rust} reads state`);
+    }
+    return { kind: 'view', rust: prop.rust, node };
+  }
+
+  /** The `render` prop of a part the translator draws as its render
+   * element, or null. */
+  renderedElementProp(binding, attributes) {
+    const prop = binding.props.render;
+    const drawsElement = prop !== undefined && prop.kind === 'render-element';
+    if (!drawsElement) {
+      return null;
+    }
+    for (const { name } of this.attributesOf(attributes)) {
+      if (name === 'render') {
+        return prop;
+      }
+    }
+    return null;
+  }
+
+  /** `<Badge render={<a href='#' />} className={…}>`: the render element,
+   * with the part's slot and classes, then the caller's attributes. */
+  renderedPart(binding, prop, attributes, children, context) {
+    let element = null;
+    let variantCode = null;
+    let classProp = null;
+    const callerAttributes = [];
+    for (const attribute of attributes.properties) {
+      if (ts.isJsxSpreadAttribute(attribute)) {
+        skip('spread attributes');
+      }
+      const name = attribute.name.getText(this.source);
+      if (name === 'render') {
+        element = this.renderElement(binding, attribute.initializer, context);
+        continue;
+      }
+      if (name === prop.variant) {
+        const parsed = this.attributeValue(attribute.initializer, context);
+        const enumProp = binding.props[name];
+        variantCode = this.enumProp(binding, name, enumProp, parsed).code;
+        continue;
+      }
+      if (name === 'className') {
+        const parsed = this.attributeValue(attribute.initializer, context);
+        classProp = this.textProp(parsed, name);
+        continue;
+      }
+      const isAttribute = /^(aria|data)-[a-z0-9-]+$/.test(name) || name === 'key';
+      if (!isAttribute) {
+        throw new Skip(`prop ${name} on ${binding.rust} drawn as its render element`, [`${binding.module}#${binding.rust}.${name}`]);
+      }
+      callerAttributes.push(attribute);
+    }
+    if (variantCode === null) {
+      const variantProp = binding.props[prop.variant];
+      this.useEnum(binding, variantProp);
+      variantCode = `${variantProp.enum}::${prop.defaultVariant}`;
+    }
+    this.useItem(binding.row.path, prop.classes);
+    const classes = this.renderedClasses(prop, variantCode, classProp);
+    const slot = { kind: 'attr', name: 'data-slot', literal: prop.slot };
+    const classAttribute = { kind: 'attr', name: 'class', expr: classes };
+    const callerAttributeList = ts.factory.createJsxAttributes(callerAttributes);
+    const caller = this.intrinsic(element.tag, callerAttributeList, children, context);
+    const attrs = [...element.attrs, slot, classAttribute, ...caller.attrs];
+    return { ...caller, attrs };
+  }
+
+  /** The render element of a part: an intrinsic element without children,
+   * whose attributes the translator reads as on any element. */
+  renderElement(binding, initializer, context) {
+    const parsed = this.attributeValue(initializer, context);
+    const jsx = parsed.jsx;
+    const isSelfClosing = jsx !== undefined && ts.isJsxSelfClosingElement(jsx);
+    if (!isSelfClosing) {
+      skip(`render on ${binding.rust} is not one element`);
+    }
+    const tag = this.tagName(jsx);
+    const isIntrinsic = /^[a-z]/.test(tag);
+    if (!isIntrinsic) {
+      skip(`render on ${binding.rust} draws the component ${tag}`);
+    }
+    const element = this.intrinsic(tag, jsx.attributes, [], context);
+    const setsClass = element.attrs.some((attr) => attr.name === 'class');
+    if (setsClass) {
+      skip(`render on ${binding.rust} with its own className`);
+    }
+    return element;
+  }
+
+  /** `cn(classes(variant), className)`, as the part merges its classes. */
+  renderedClasses(prop, variantCode, classProp) {
+    const variantClasses = `&${prop.classes}(${variantCode})`;
+    const pieces = [variantClasses];
+    let reads = [];
+    if (classProp !== null && classProp.literal !== undefined) {
+      pieces.push(rustString(classProp.literal));
+    }
+    if (classProp !== null && classProp.expr !== undefined) {
+      const item = classProp.expr;
+      reads = item.reads;
+      let borrow = '';
+      if (item.type === 'String') {
+        borrow = '&';
+      }
+      pieces.push(`${borrow}${item.code}`);
+    }
+    this.useCrate('cn');
+    const code = `cn(&[${pieces.join(', ')}])`;
+    return value(code, 'String', 9, reads);
+  }
+
+  enumProp(binding, name, prop, parsed) {
+    // `<FieldError match>`: a prop written alone, which the row gives one
+    // variant (`present`).
+    const isPresentAlone = parsed.isPresent === true && prop.present !== undefined;
+    if (isPresentAlone) {
+      this.useEnum(binding, prop);
+      return { kind: 'enum', rust: prop.rust, code: `${prop.enum}::${prop.present}` };
+    }
+    if (parsed.literal === undefined) {
+      skip(`${name} on ${binding.rust} is not a literal`);
+    }
+    const variant = prop.values[parsed.literal];
+    if (variant === undefined) {
+      skip(`${name}='${parsed.literal}' on ${binding.rust}`);
+    }
+    this.useEnum(binding, prop);
+    return { kind: 'enum', rust: prop.rust, code: `${prop.enum}::${variant}` };
+  }
+
+  useEnum(binding, prop) {
+    if (prop.enumCrate === true) {
+      this.useCrate(prop.enum);
+      return;
+    }
+    if (typeof prop.enumCrate === 'string') {
+      this.useCrate(`${prop.enumCrate}::${prop.enum}`);
+      return;
+    }
+    const path = prop.enumPath ?? binding.row.path;
+    this.useItem(path, prop.enum);
+  }
+
+  eventProp(prop, name, initializer, context) {
+    const raw = this.rawEventHandler(prop, name, initializer, context);
+    if (raw !== null) {
+      return raw;
+    }
+    const givesClick = prop.event === 'MouseEvent';
+    const givesKey = prop.event === 'KeyboardEvent';
+    let valueType = prop.value;
+    if (givesKey) {
+      valueType = KEYBOARD_EVENT;
+    }
+    const handler = this.handlerOf(initializer, name, context, valueType, givesClick);
+    const rust = prop[this.flavour];
+    return { kind: 'event', rust, handler };
+  }
+
+  /** `render={<div />}` on a part whose Rust form takes the element it
+   * draws as an enum prop: the tag's variant, from the row's `tags`. */
+  renderTag(binding, prop, parsed) {
+    const jsx = parsed.jsx;
+    const isSelfClosing = jsx !== undefined && ts.isJsxSelfClosingElement(jsx);
+    if (!isSelfClosing) {
+      skip(`render on ${binding.rust} is not a self-closing element`);
+    }
+    const hasAttributes = jsx.attributes.properties.length > 0;
+    if (hasAttributes) {
+      skip(`render on ${binding.rust} with attributes`);
+    }
+    const tag = jsx.tagName.getText(this.source);
+    const variant = prop.tags[tag];
+    if (variant === undefined) {
+      skip(`render={<${tag} />} on ${binding.rust}`);
+    }
+    this.useEnum(binding, prop);
+    return { kind: 'enum', rust: prop.rust, code: `${prop.enum}::${variant}` };
+  }
+
+  renderLink(binding, parsed, context) {
+    const jsx = parsed.jsx;
+    if (jsx === undefined) {
+      skip(`render on ${binding.rust} is not JSX`);
+    }
+    const isAnchor = ts.isJsxSelfClosingElement(jsx) && ts.isIdentifier(jsx.tagName) && jsx.tagName.text === 'a';
+    if (!isAnchor) {
+      skip(`render on ${binding.rust} draws something else than <a />`);
+    }
+    let href = null;
+    for (const attribute of jsx.attributes.properties) {
+      const isHref = ts.isJsxAttribute(attribute) && attribute.name.getText(this.source) === 'href';
+      const hasValue = isHref && attribute.initializer !== undefined;
+      if (!hasValue) {
+        skip(`render on ${binding.rust} with another attribute than href`);
+      }
+      const hrefValue = this.attributeValue(attribute.initializer, context);
+      href = this.textProp(hrefValue, 'href');
+    }
+    if (href === null) {
+      skip(`render on ${binding.rust} without href`);
+    }
+    return { kind: 'string', rust: 'href', ...href };
+  }
+
+  /** `render={<Button variant='outline' />}` on a part that takes a
+   * button's classes: `button_variants(variant, size)`, then the Button's
+   * own className, as Base UI merges them. */
+  renderButton(binding, prop, parsed, context) {
+    const jsx = parsed.jsx;
+    const isSelfClosing = jsx !== undefined && ts.isJsxSelfClosingElement(jsx);
+    if (!isSelfClosing) {
+      skip(`render on ${binding.rust} is not one element`);
+    }
+    const tag = this.tagName(jsx);
+    if (tag === 'button') {
+      return this.renderPlainButton(binding, prop, jsx, context);
+    }
+    if (tag !== 'Button') {
+      skip(`render on ${binding.rust} draws ${tag}`);
+    }
+    const buttonRow = MODULES['@/registry/ndeko/ui/button'];
+    const buttonBinding = { ...buttonRow.exports.Button, row: buttonRow, module: '@/registry/ndeko/ui/button' };
+    let variantCode = 'ButtonVariant::Default';
+    let sizeCode = 'ButtonSize::Default';
+    let classProp = null;
+    const passed = [];
+    for (const { name, initializer } of this.attributesOf(jsx.attributes)) {
+      if (name === 'onClick') {
+        passed.push(this.renderClick(binding, initializer, context));
+        continue;
+      }
+      const buttonParsed = this.attributeValue(initializer, context);
+      if (name === 'variant') {
+        variantCode = this.enumProp(buttonBinding, name, buttonBinding.props.variant, buttonParsed).code;
+        continue;
+      }
+      if (name === 'size') {
+        sizeCode = this.enumProp(buttonBinding, name, buttonBinding.props.size, buttonParsed).code;
+        continue;
+      }
+      if (name === 'className') {
+        classProp = this.textProp(buttonParsed, name);
+        continue;
+      }
+      const buttonProp = prop.buttonProps?.[name];
+      if (buttonProp !== undefined) {
+        passed.push(this.renderButtonBool(binding, name, buttonProp, buttonParsed));
+        continue;
+      }
+      const isAriaOrData = /^(aria|data)-[a-z0-9-]+$/.test(name);
+      const passesAttributes = binding.attributes?.leptos === 'attr';
+      const isPassed = isAriaOrData && passesAttributes;
+      if (!isPassed) {
+        skip(`render on ${binding.rust} with ${name} on its Button`);
+      }
+      passed.push({ kind: 'attr', name, ...this.attrValue(name, buttonParsed) });
+    }
+    this.useItem(buttonRow.path, 'ButtonVariant');
+    this.useItem(buttonRow.path, 'ButtonSize');
+    const classes = { classes: 'button_variants' };
+    this.useItem(buttonRow.path, classes.classes);
+    const variants = `${variantCode}, ${sizeCode}`;
+    // Always merged, as React's Button merges its own classes: a size's
+    // `rounded-md` replaces the base `rounded-full`.
+    const merged = this.renderedClasses(classes, variants, classProp);
+    const buttonClass = { kind: 'string', rust: prop.rust, expr: merged };
+    return [buttonClass, ...passed];
+  }
+
+  /** `disabled={isCopied}` on a render Button: the part's own bool prop
+   * for it, from the row's `buttonProps`. */
+  renderButtonBool(binding, name, rust, parsed) {
+    const item = parsed.value;
+    const isBool = item !== undefined && item.type === 'bool';
+    if (!isBool) {
+      skip(`render on ${binding.rust} with ${name} on its Button not a bool`);
+    }
+    return { kind: 'bool', rust, value: item };
+  }
+
+  /** `items={FRAMEWORKS}`: rows of the module with a `value` and a
+   * `label` text, as the `ItemLabel` list the part takes, through a
+   * module helper (`frameworks_item_labels()`). */
+  itemLabelsProp(binding, name, prop, initializer) {
+    const expression = initializer?.expression;
+    if (expression === undefined) {
+      skip(`${name} on ${binding.rust} is not a name`);
+    }
+    const inner = unwrap(expression);
+    if (!ts.isIdentifier(inner)) {
+      skip(`${name} on ${binding.rust} set to ${kindName(inner)}`);
+    }
+    const rows = this.scope.get(inner.text);
+    const isConstant = rows !== undefined && rows.kind === 'const';
+    const isRows = isConstant && rows.type.startsWith('array:struct:');
+    if (!isRows) {
+      skip(`${name} on ${binding.rust} set to ${inner.text}, which holds no rows`);
+    }
+    const structName = rows.type.slice('array:struct:'.length);
+    const fields = this.structs.get(structName);
+    if (fields === undefined) {
+      skip(`${name} on ${binding.rust} reads rows of another file`);
+    }
+    const valueField = fields.get('value');
+    const labelField = fields.get('label');
+    const hasValue = valueField !== undefined && valueField.type === 'str';
+    const hasLabel = labelField !== undefined && labelField.type === 'str';
+    const isLabelled = hasValue && hasLabel;
+    if (!isLabelled) {
+      skip(`${name} on ${binding.rust}: ${structName} has no value and label texts`);
+    }
+    valueField.isRead = true;
+    labelField.isRead = true;
+    this.useConstant(rows);
+    this.useItem(binding.row.path, 'ItemLabel');
+    // The row helper names the struct: another file's is imported.
+    const structModule = this.structModules.get(structName);
+    if (structModule !== undefined) {
+      this.useItem(structModule, structName);
+    }
+    const helper = `${rows.rust.toLowerCase()}_item_labels`;
+    const rowHelper = `${snake(structName)}_item_label`;
+    const rowLines = [
+      `/// The label the trigger shows for one row's value.`,
+      `fn ${rowHelper}(row: &${structName}) -> ItemLabel {`,
+      `    ItemLabel::new(row.${valueField.rust}, row.${labelField.rust})`,
+      '}',
+    ];
+    this.addHelper(rowHelper, rowLines.join('\n'));
+    const lines = [
+      `/// The labels the trigger shows for the values of \`${rows.rust}\`.`,
+      `fn ${helper}() -> Vec<ItemLabel> {`,
+      `    ${rows.rust}.iter().map(${rowHelper}).collect()`,
+      '}',
+    ];
+    this.addHelper(helper, lines.join('\n'));
+    return { kind: 'value', rust: prop.rust, value: value(`${helper}()`, 'vec:ItemLabel') };
+  }
+
+  /** `defaultValue={[20, 70]}`: a literal list of numbers, given as a
+   * `vec!` of `f64`. A bare number is a list of one when the prop takes
+   * one (`single`), as Base UI reads `defaultValue={25}`. */
+  numbersProp(binding, name, prop, initializer) {
+    const expression = initializer?.expression;
+    if (expression === undefined) {
+      skip(`${name} on ${binding.rust} is not a list`);
+    }
+    const inner = unwrap(expression);
+    const isArray = ts.isArrayLiteralExpression(inner);
+    const isSingleAllowed = prop.single === true;
+    const isSingle = !isArray && isSingleAllowed;
+    let elements = [];
+    if (isArray) {
+      elements = [...inner.elements];
+    }
+    if (isSingle) {
+      elements = [inner];
+    }
+    const isList = isArray || isSingle;
+    if (!isList) {
+      skip(`${name} on ${binding.rust} set to ${kindName(inner)}`);
+    }
+    const codes = [];
+    for (const element of elements) {
+      codes.push(this.numberLiteralCode(binding, name, element));
+    }
+    const code = `vec![${codes.join(', ')}]`;
+    return { kind: 'value', rust: prop.rust, value: value(code, 'vec:f64') };
+  }
+
+  /** A number literal of a list, as an `f64` literal: `25.0`, `-0.5`. */
+  numberLiteralCode(binding, name, element) {
+    const inner = unwrap(element);
+    const isNumber = ts.isNumericLiteral(inner);
+    const isMinus = ts.isPrefixUnaryExpression(inner) && inner.operator === K.MinusToken;
+    const isNegative = isMinus && ts.isNumericLiteral(inner.operand);
+    let digits = null;
+    if (isNumber) {
+      digits = inner.text;
+    }
+    if (isNegative) {
+      digits = `-${inner.operand.text}`;
+    }
+    if (digits === null) {
+      skip(`${name} on ${binding.rust} lists ${kindName(inner)}`);
+    }
+    const isWhole = /^-?[0-9]+$/.test(digits);
+    if (isWhole) {
+      return `${digits}.0`;
+    }
+    return digits;
+  }
+
+  /** `onClick` on a part's render element: the part's own click event,
+   * which runs it as the element's does. */
+  renderClick(binding, initializer, context) {
+    const clickProp = binding.props.onClick;
+    const takesClick = clickProp !== undefined && clickProp.kind === 'event';
+    if (!takesClick) {
+      skip(`render on ${binding.rust} with onClick on its element`);
+    }
+    return this.eventProp(clickProp, 'onClick', initializer, context);
+  }
+
+  /** `render={<button type='button' className=… />}` on a part drawn as a
+   * button: the element's classes in place of a Button's, its click and
+   * its aria and data attributes given to the part. */
+  renderPlainButton(binding, prop, jsx, context) {
+    const passed = [];
+    // A part that draws its own button by default takes a flag to draw
+    // the bare element instead.
+    if (prop.plain !== undefined) {
+      passed.push({ kind: 'bool', rust: prop.plain, value: value('true', 'bool') });
+    }
+    for (const { name, initializer } of this.attributesOf(jsx.attributes)) {
+      if (name === 'onClick') {
+        passed.push(this.renderClick(binding, initializer, context));
+        continue;
+      }
+      const parsed = this.attributeValue(initializer, context);
+      if (name === 'type') {
+        const isButtonType = parsed.literal === 'button';
+        if (!isButtonType) {
+          skip(`render on ${binding.rust} with a button of type ${parsed.literal}`);
+        }
+        continue;
+      }
+      if (name === 'className') {
+        passed.push({ kind: 'string', rust: prop.rust, ...this.textProp(parsed, name) });
+        continue;
+      }
+      const isAriaOrData = /^(aria|data)-[a-z0-9-]+$/.test(name);
+      const passesAttributes = binding.attributes?.leptos === 'attr';
+      const isPassed = isAriaOrData && passesAttributes;
+      if (!isPassed) {
+        skip(`render on ${binding.rust} with ${name} on its button`);
+      }
+      passed.push({ kind: 'attr', name, ...this.attrValue(name, parsed) });
+    }
+    return passed;
+  }
+
+  /** `ITEMS.map((item, index) => <… />)`: a helper per row in Leptos, a
+   * keyed `for` in Dioxus. */
+  list(call, context) {
+    const source = this.listSource(call.expression.expression, context);
+    const [callback] = call.arguments;
+    const isCallback = call.arguments.length === 1 && (ts.isArrowFunction(callback) || ts.isFunctionExpression(callback));
+    if (!isCallback) {
+      skip('map with something else than an arrow');
+    }
+    const { declarations, jsx: body } = this.callbackParts(callback);
+    const [itemParameter, indexParameter] = callback.parameters;
+    if (callback.parameters.length > 2) {
+      skip('map callback with three parameters');
+    }
+    const rowName = this.rowName(itemParameter, source);
+    // A Leptos row is a helper function of the module, which sees the
+    // module's names only; a Dioxus row stays in the component.
+    let outerScope = context.scope;
+    if (this.isLeptos) {
+      outerScope = this.scope;
+    }
+    const scope = new Scope(outerScope);
+    let captured = [];
+    if (this.isLeptos) {
+      captured = this.capturedIds(context.scope, scope);
+    }
+    const fields = [];
+    this.bindRow(itemParameter, source, rowName, scope, fields);
+    let indexName = null;
+    if (indexParameter !== undefined) {
+      if (!ts.isIdentifier(indexParameter.name)) {
+        skip('map index with a pattern');
+      }
+      indexName = localName(indexParameter.name.text);
+      scope.set(indexParameter.name.text, { kind: 'local', rust: indexName, type: 'i32' });
+    }
+    let frame = context.frame;
+    let mode = context.mode;
+    if (this.isLeptos) {
+      const fieldNames = fields.map((field) => field.rust);
+      const capturedNames = captured.map((entry) => entry.rust);
+      frame = new Frame([rowName, indexName, ...fieldNames, ...capturedNames]);
+      mode = 'list';
+    }
+    // A Dioxus row that declares constants is a closure of its own, whose
+    // lines bind them before its `rsx!`.
+    const hasDeclarations = declarations.length > 0;
+    const hasOwnFrame = !this.isLeptos && hasDeclarations;
+    if (hasOwnFrame) {
+      frame = new Frame([...context.frame.taken, rowName, indexName]);
+    }
+    const listContext = { scope, mode, frame, returns: undefined, inLoop: true, indexName };
+    for (const declaration of declarations) {
+      this.derived(declaration, listContext);
+    }
+    const nodes = this.jsxNode(body, listContext);
+    if (nodes.length !== 1) {
+      skip('map row with several nodes');
+    }
+    const [row] = nodes;
+    const iterator = this.iteratorOf(source, indexName !== null);
+    if (this.isLeptos) {
+      return this.leptosList(source, row, rowName, indexName, fields, frame, iterator, context, captured);
+    }
+    let lines = [];
+    if (hasOwnFrame) {
+      lines = frame.lines;
+    }
+    return { type: 'for', pattern: this.dioxusPattern(rowName, indexName), iterator, row, lines };
+  }
+
+  /** The ids `useId` gave the component, which a Leptos row helper sees
+   * only as parameters: each one is bound afresh in the row's scope, so
+   * the helper takes those its row reads. */
+  capturedIds(componentScope, rowScope) {
+    const captured = [];
+    const seen = new Set();
+    let current = componentScope;
+    while (current !== null) {
+      for (const [name, binding] of current.names) {
+        const isId = binding.isId === true;
+        const isShadowed = seen.has(name);
+        seen.add(name);
+        if (!isId || isShadowed) {
+          continue;
+        }
+        const rowBinding = { kind: 'local', rust: binding.rust, type: 'String' };
+        rowScope.set(name, rowBinding);
+        captured.push(rowBinding);
+      }
+      current = current.parent;
+    }
+    return captured;
+  }
+
+  /** A map callback's row: the JSX it returns, after the constants it
+   * declares first. */
+  callbackParts(callback) {
+    const body = callback.body;
+    if (isJsx(body)) {
+      return { declarations: [], jsx: unwrap(body) };
+    }
+    if (!ts.isBlock(body)) {
+      skip('map callback returning something else than JSX');
+    }
+    const statements = body.statements;
+    const last = statements[statements.length - 1];
+    const endsWithJsx = last !== undefined && ts.isReturnStatement(last) && last.expression !== undefined && isJsx(last.expression);
+    if (!endsWithJsx) {
+      skip('map callback that does not end by returning JSX');
+    }
+    const declarations = [];
+    for (const statement of statements.slice(0, -1)) {
+      const isVariables = ts.isVariableStatement(statement);
+      const isConst = isVariables && (statement.declarationList.flags & ts.NodeFlags.Const) !== 0;
+      if (!isConst) {
+        skip(`map callback with ${kindName(statement)}`);
+      }
+      for (const declaration of statement.declarationList.declarations) {
+        if (!ts.isIdentifier(declaration.name)) {
+          skip('map callback constant with a pattern');
+        }
+        declarations.push(declaration);
+      }
+    }
+    return { declarations, jsx: unwrap(last.expression) };
+  }
+
+  /** What a list maps over: a module array, a list a row holds, or the
+   * characters of a text. */
+  listSource(node, context) {
+    const inner = unwrap(node);
+    if (ts.isPropertyAccessExpression(inner)) {
+      return this.fieldListSource(inner, context);
+    }
+    if (!ts.isIdentifier(inner)) {
+      skip(`map over ${kindName(inner)}`);
+    }
+    const binding = context.scope.get(inner.text);
+    if (binding === undefined) {
+      skip(`map over the unknown ${inner.text}`);
+    }
+    if (binding.kind === 'chars') {
+      return { kind: 'chars', text: binding.source, type: 'char' };
+    }
+    if (binding.kind === 'chain') {
+      return this.chainSource(binding, inner.text);
+    }
+    const isArray = binding.kind === 'const' && binding.type.startsWith('array:');
+    if (!isArray) {
+      skip(`map over ${inner.text} (${binding.kind})`);
+    }
+    this.useConstant(binding);
+    const element = binding.type.slice('array:'.length);
+    const isSlice = binding.isSlice === true;
+    if (element === 'str') {
+      return { kind: 'texts', array: binding.rust, type: 'str', name: inner.text, isSlice };
+    }
+    if (element === 'usize') {
+      return { kind: 'counts', array: binding.rust, type: 'usize', name: inner.text };
+    }
+    const module = binding.row?.path;
+    return { kind: 'structs', array: binding.rust, struct: binding.struct, type: element, name: inner.text, module };
+  }
+
+  /** `group.questions`: the rows a field holds, walked as
+   * `group.questions.iter()`. */
+  fieldListSource(node, context) {
+    const list = this.expression(node, context);
+    if (list.reads.length > 0) {
+      skip(`map over ${node.getText(this.source)}, which follows state`);
+    }
+    const isRows = list.type.startsWith('array:struct:');
+    if (!isRows) {
+      skip(`map over ${node.getText(this.source)} (${list.type})`);
+    }
+    const element = list.type.slice('array:'.length);
+    const struct = element.slice('struct:'.length);
+    const module = this.structModules.get(struct);
+    const name = node.name.text;
+    const items = `${this.parenthesised(list, 9)}.iter()`;
+    return { kind: 'structs', array: null, items, struct, type: element, name, module };
+  }
+
+  /** The rows of a joined array, as one iterator over its parts. */
+  chainSource(binding, name) {
+    const iterators = [];
+    for (const part of binding.parts) {
+      this.useConstant(part);
+      iterators.push(`${part.rust}.iter()`);
+    }
+    const [first, ...rest] = iterators;
+    const chained = rest.map((iterator) => `.chain(${iterator})`);
+    const items = `${first}${chained.join('')}`;
+    const element = binding.type.slice('array:'.length);
+    const module = binding.row?.path;
+    return { kind: 'structs', array: null, items, struct: binding.struct, type: element, name, module };
+  }
+
+  rowName(parameter, source) {
+    if (parameter === undefined) {
+      skip('map callback without a parameter');
+    }
+    if (ts.isIdentifier(parameter.name)) {
+      return localName(parameter.name.text);
+    }
+    if (source.kind === 'structs') {
+      const structName = snake(source.struct);
+      const keys = parameter.name.elements.map((element) => element.name.getText(this.source));
+      const isTakenByField = keys.includes(structName);
+      if (isTakenByField) {
+        return 'row';
+      }
+      return structName;
+    }
+    skip('map row pattern over something else than objects');
+  }
+
+  bindRow(parameter, source, rowName, scope, fields) {
+    if (ts.isIdentifier(parameter.name)) {
+      if (source.kind === 'structs') {
+        scope.set(parameter.name.text, { kind: 'item', rust: rowName, struct: source.struct });
+        return;
+      }
+      scope.set(parameter.name.text, { kind: 'local', rust: rowName, type: source.type });
+      return;
+    }
+    if (!ts.isObjectBindingPattern(parameter.name)) {
+      skip('map row with an array pattern');
+    }
+    const structFields = this.structs.get(source.struct);
+    for (const element of parameter.name.elements) {
+      const hasRename = element.propertyName !== undefined;
+      const isPlain = !hasRename && element.initializer === undefined && element.dotDotDotToken === undefined;
+      if (!isPlain) {
+        skip('map row pattern with renames or defaults');
+      }
+      const key = element.name.text;
+      const field = structFields.get(key);
+      if (field === undefined) {
+        skip(`no field ${key} on ${source.struct}`);
+      }
+      field.isRead = true;
+      const rust = localName(key);
+      const access = `${rowName}.${field.rust}`;
+      if (this.isLeptos) {
+        const binding = { kind: 'local', rust, type: field.type, used: false };
+        fields.push({ rust, access, binding });
+        scope.set(key, binding);
+        continue;
+      }
+      scope.set(key, { kind: 'field', code: access, rust: access, type: field.type });
+    }
+  }
+
+  iteratorOf(source, hasIndex) {
+    let items = `${source.array}.iter()`;
+    if (source.items !== undefined) {
+      items = source.items;
+    }
+    if (source.kind === 'chars') {
+      items = `${source.text}.chars()`;
+    }
+    const isArrayByValue = source.kind === 'texts' || source.kind === 'counts';
+    if (isArrayByValue) {
+      items = `${source.array}.into_iter()`;
+    }
+    const isTextSlice = source.kind === 'texts' && source.isSlice;
+    if (isTextSlice) {
+      items = `${source.array}.iter().copied()`;
+    }
+    if (!hasIndex) {
+      return items;
+    }
+    return `(0..).zip(${items})`;
+  }
+
+  dioxusPattern(rowName, indexName) {
+    if (indexName === null) {
+      return rowName;
+    }
+    return `(${indexName}, ${rowName})`;
+  }
+
+  leptosList(source, row, rowName, indexName, fields, frame, iterator, context, captured) {
+    let base = `${rowName}_of`;
+    const isTaken = this.helperNames.has(base) || this.scope.get(base) !== undefined;
+    const hasSource = source.name !== undefined;
+    if (isTaken && hasSource) {
+      const rowStruct = singularPascal(source.name);
+      base = `${snake(rowStruct)}_of`;
+    }
+    const helper = this.helperName(base);
+    let rowType = 'char';
+    if (source.kind === 'structs') {
+      rowType = `&'static ${source.struct}`;
+    }
+    const namesOtherStruct = source.kind === 'structs' && source.module !== undefined;
+    if (namesOtherStruct) {
+      this.useItem(source.module, source.struct);
+    }
+    if (source.kind === 'texts') {
+      rowType = "&'static str";
+    }
+    if (source.kind === 'counts') {
+      rowType = 'usize';
+    }
+    let parameter = `${rowName}: ${rowType}`;
+    if (indexName !== null) {
+      parameter = `(${indexName}, ${rowName}): (i32, ${rowType})`;
+    }
+    const fieldLines = [];
+    for (const field of fields) {
+      const isUsed = field.binding.used === true;
+      if (isUsed) {
+        fieldLines.push(`let ${field.rust} = ${field.access};`);
+      }
+    }
+    const outerFrame = this.currentFrame;
+    this.currentFrame = frame;
+    const view = this.leptosView(row, 1);
+    this.currentFrame = outerFrame;
+    const lines = [...fieldLines, ...frame.lines];
+    const bodyLines = lines.map((line) => this.indent(line, 1));
+    const readIds = captured.filter((entry) => entry.used === true);
+    const parameters = [parameter];
+    for (const entry of readIds) {
+      parameters.push(`${entry.rust}: String`);
+    }
+    const parameterList = parameters.join(', ');
+    const code = [
+      `fn ${helper}(${parameterList}) -> impl IntoView + use<> {`,
+      ...bodyLines,
+      ...view,
+      '}',
+    ].join('\n');
+    this.helpers.push(code);
+    const rowsBase = snake(source.name ?? `${rowName}s`);
+    const isLazy = context.inContext === true;
+    const readsIds = readIds.length > 0;
+    if (readsIds && isLazy) {
+      // Made lazily inside a part that gives a context: the closure keeps
+      // each id in a `StoredValue`, so the ids stay usable after it, and
+      // the closure stays a copy that children drawn again can call.
+      const rowsName = context.frame.name(rowsBase);
+      const copies = readIds.map((entry) => `    let ${entry.rust} = StoredValue::new(${entry.rust}.clone());`);
+      const clones = readIds.map((entry) => `${entry.rust}.get_value()`);
+      const callArguments = ['entry', ...clones].join(', ');
+      const closure = [
+        '{',
+        ...copies,
+        '    move || {',
+        `        let ${rowsName} = ${iterator}.map(|entry| ${helper}(${callArguments}));`,
+        `        ${rowsName}.collect_view()`,
+        '    }',
+        '}',
+      ].join('\n');
+      context.frame.lines.push(`let ${rowsName} = ${closure};`);
+      return { type: 'value', value: value(rowsName, 'view') };
+    }
+    if (readsIds) {
+      const clones = readIds.map((entry) => `${entry.rust}.clone()`);
+      const callArguments = ['entry', ...clones].join(', ');
+      const rows = context.frame.hoist(rowsBase, `${iterator}.map(|entry| ${helper}(${callArguments}))`);
+      context.frame.lines.push(`let ${rows} = ${rows}.collect_view();`);
+      return { type: 'value', value: value(rows, 'view') };
+    }
+    if (isLazy) {
+      // Drawn inside a part that gives its children a context: the rows
+      // are made when the part draws them, not before it exists.
+      const rowsName = context.frame.name(rowsBase);
+      const closure = [
+        `move || {`,
+        `    let ${rowsName} = ${iterator}.map(${helper});`,
+        `    ${rowsName}.collect_view()`,
+        '}',
+      ].join('\n');
+      context.frame.lines.push(`let ${rowsName} = ${closure};`);
+      return { type: 'value', value: value(rowsName, 'view') };
+    }
+    const rows = context.frame.hoist(rowsBase, `${iterator}.map(${helper})`);
+    context.frame.lines.push(`let ${rows} = ${rows}.collect_view();`);
+    return { type: 'value', value: value(rows, 'view') };
+  }
+
+  helperName(base) {
+    let candidate = base;
+    let index = 2;
+    while (this.helperNames.has(candidate) || this.scope.get(candidate) !== undefined) {
+      candidate = `${base}_${index}`;
+      index += 1;
+    }
+    this.helperNames.add(candidate);
+    return candidate;
+  }
+
+  indent(text, depth) {
+    const pad = '    '.repeat(depth);
+    const lines = text.split('\n');
+    const indented = lines.map((line) => padded(line, pad));
+    return indented.join('\n');
+  }
+
+  // ----- Leptos output -----
+
+  /** The `view!` of a node, as leptosfmt lays it out, at `depth`. */
+  leptosView(node, depth) {
+    const tree = this.leptosNode(node);
+    return this.leptosTreeView(tree, depth);
+  }
+
+  leptosTreeView(tree, depth) {
+    const pad = '    '.repeat(depth);
+    const oneLine = this.leptosOneLine(tree);
+    const inlineView = `view! { ${oneLine} }`;
+    const fitsInline = oneLine !== null && pad.length + inlineView.length <= 100;
+    if (fitsInline) {
+      return [`${pad}${inlineView}`];
+    }
+    const inner = this.leptosLines(tree, depth + 1);
+    return [`${pad}view! {`, ...inner, `${pad}}`];
+  }
+
+  leptosNode(node) {
+    switch (node.type) {
+      case 'element':
+        return { kind: 'tag', name: node.tag, attrs: this.leptosElementAttrs(node), children: this.leptosChildren(node.children) };
+      case 'part': {
+        const attrs = this.leptosPartAttrs(node);
+        this.partDepth += 1;
+        const outerCalls = this.inCalledChildren;
+        const outerCalledDepth = this.calledDepth;
+        const entersCalled = outerCalls !== true && node.callsChildren === true;
+        if (entersCalled) {
+          this.calledDepth = this.partDepth;
+        }
+        this.inCalledChildren = outerCalls === true || node.callsChildren;
+        const children = this.leptosChildren(node.children);
+        this.inCalledChildren = outerCalls;
+        this.calledDepth = outerCalledDepth;
+        this.partDepth -= 1;
+        return { kind: 'tag', name: node.rust, attrs, children };
+      }
+      case 'icon':
+        return { kind: 'tag', name: node.rust, attrs: this.leptosIconAttrs(node.props), children: [] };
+      case 'dynamic-icon':
+        return { kind: 'block', code: this.leptosDynamicIcon(node) };
+      case 'option':
+        return { kind: 'block', code: this.leptosOption(node) };
+      case 'when':
+        return { kind: 'block', code: this.leptosWhen(node) };
+      case 'text':
+        return { kind: 'text', code: rustString(node.text) };
+      case 'value':
+        return { kind: 'block', code: this.leptosValueChild(node.value) };
+      case 'view-call':
+        return { kind: 'block', code: `{${node.code}}` };
+      case 'children':
+        return { kind: 'block', code: '{children()}' };
+      case 'fragment':
+        return { kind: 'fragment', children: this.leptosChildren(node.nodes) };
+      case 'presence':
+        return this.leptosPresence(node);
+      case 'swap':
+        return this.leptosSwap(node);
+      default:
+        skip(`Leptos node ${node.type}`);
+    }
+  }
+
+  /** An element the presence part keeps until it has left: drawn under a
+   * `Show`, with the presence's style and node. */
+  leptosPresence(node) {
+    const name = node.name;
+    const outerCalls = this.inCalledChildren;
+    const outerCalledDepth = this.calledDepth;
+    if (outerCalls !== true) {
+      this.calledDepth = this.partDepth;
+    }
+    this.inCalledChildren = true;
+    const element = this.leptosNode(node.element);
+    this.inCalledChildren = outerCalls;
+    this.calledDepth = outerCalledDepth;
+    element.attrs.push(`style=move || ${name}.style()`);
+    element.attrs.push(`node_ref=${name}.node()`);
+    const attrs = [`when=move || ${name}.is_mounted()`];
+    return { kind: 'tag', name: 'Show', attrs, children: [element] };
+  }
+
+  /** The rows of a swap, each drawn by its row component. */
+  leptosSwap(node) {
+    const row = this.swapRowName();
+    this.rowComponents.push(this.leptosSwapRow(row, node));
+    let key = '|row| row.key';
+    if (node.itemType === 'String') {
+      key = '|row| row.key.clone()';
+    }
+    const attrs = [`each=move || ${node.name}.rows()`, `key=${key}`, 'let:row'];
+    const rowAttrs = [`${node.itemName}=row.item`, 'presence=row.presence', `motion=${node.motion}`];
+    const rowTag = { kind: 'tag', name: row, attrs: rowAttrs, children: [] };
+    return { kind: 'tag', name: 'For', attrs, children: [rowTag] };
+  }
+
+  /** The component of a swap's row: it plays its presence on the
+   * element, which draws the row's value. */
+  leptosSwapRow(row, node) {
+    const outerFrame = this.currentFrame;
+    this.currentFrame = node.frame;
+    const element = this.leptosNode(node.element);
+    element.attrs.push('style=move || presence.style()');
+    element.attrs.push('node_ref=presence.node()');
+    const viewLines = this.leptosTreeView(element, 1);
+    this.currentFrame = outerFrame;
+    this.useCrate('motion::use_row_presence');
+    this.useCrate('motion::PresenceRow');
+    const itemType = rustType(node.itemType);
+    const parameters = `${node.itemName}: ${itemType}, presence: PresenceRow, motion: Signal<PresenceMotion>`;
+    const lines = ['let presence = use_row_presence(presence, motion);', ...node.frame.lines];
+    const body = lines.map((line) => this.indent(line, 1)).join('\n');
+    return `/// One value of the swap, entering and leaving its place.\n#[component]\nfn ${row}(${parameters}) -> impl IntoView {\n${body}\n${viewLines.join('\n')}\n}`;
+  }
+
+  /** A unique name for the next swap row component of the module. */
+  swapRowName() {
+    this.swapRows = (this.swapRows ?? 0) + 1;
+    if (this.swapRows === 1) {
+      return 'SwapRow';
+    }
+    return `SwapRow${this.swapRows}`;
+  }
+
+  /** The view of an optional value, hoisted as
+   * `let shortcut = feature.shortcut.map(|shortcut| view! { … });`. */
+  leptosOption(node) {
+    if (node.nodes.length !== 1) {
+      skip('&& drawing several nodes');
+    }
+    const outerFrame = this.currentFrame;
+    const frame = new Frame([...outerFrame.taken, node.local]);
+    this.currentFrame = frame;
+    const viewLines = this.leptosView(node.nodes[0], 1);
+    this.currentFrame = outerFrame;
+    const frameLines = frame.lines.map((line) => this.indent(line, 1));
+    const body = [...frameLines, ...viewLines];
+    const code = `${node.test.code}.map(|${node.local}| {\n${body.join('\n')}\n})`;
+    const name = outerFrame.hoist(node.local, code);
+    return `{${name}}`;
+  }
+
+  /** The view drawn when a condition holds, hoisted as
+   * `let shows_separator = …;` then
+   * `let separator = shows_separator.then(|| view! { … });`. */
+  leptosWhen(node) {
+    if (node.nodes.length !== 1) {
+      skip('&& drawing several nodes');
+    }
+    const [drawn] = node.nodes;
+    let base = 'view';
+    if (drawn.rust !== undefined) {
+      base = snake(drawn.rust);
+    }
+    if (drawn.tag !== undefined) {
+      base = drawn.tag;
+    }
+    const outerFrame = this.currentFrame;
+    const condition = outerFrame.hoist(`shows_${base}`, node.test.code);
+    const frame = new Frame([...outerFrame.taken]);
+    this.currentFrame = frame;
+    const viewLines = this.leptosView(drawn, 1);
+    this.currentFrame = outerFrame;
+    const frameLines = frame.lines.map((line) => this.indent(line, 1));
+    const body = [...frameLines, ...viewLines];
+    let code = `${condition}.then(|| {\n${body.join('\n')}\n})`;
+    if (node.isLazy) {
+      code = `move || ${code}`;
+    }
+    const name = outerFrame.hoist(base, code);
+    return `{${name}}`;
+  }
+
+  leptosChildren(children) {
+    return children.map((child) => this.leptosNode(child));
+  }
+
+  /** A value the view reads: a closure when it follows state. */
+  leptosReactive(item, needsText) {
+    let code = item.code;
+    const isBool = item.type === 'bool';
+    if (needsText && isBool) {
+      code = `${this.parenthesised(item, 9)}.to_string()`;
+    }
+    const followsState = item.reads.length > 0;
+    if (!followsState) {
+      return code;
+    }
+    const derivedCall = /^([a-z_][a-z0-9_]*)\(\)$/.exec(code);
+    if (derivedCall !== null) {
+      return derivedCall[1];
+    }
+    return `move || ${code}`;
+  }
+
+  leptosValueChild(item) {
+    if (item.type === 'view') {
+      return `{${item.code}}`;
+    }
+    const followsState = item.reads.length > 0;
+    if (!followsState) {
+      const isOwned = item.type === 'String' && /^[a-z_][a-z0-9_]*$/.test(item.code);
+      if (isOwned) {
+        return `{${item.code}.clone()}`;
+      }
+      const isChar = item.type === 'char';
+      if (isChar) {
+        return `{${item.code}.to_string()}`;
+      }
+      const isFieldText = item.type === 'str' && /^[A-Za-z_][A-Za-z0-9_]*(\.[a-z_][a-z0-9_]*)+$/.test(item.code);
+      const isLocalRoot = /^[a-z_]/.test(item.code);
+      const isInPart = this.partDepth > 0;
+      const borrowsLocal = isFieldText && isLocalRoot && isInPart;
+      if (borrowsLocal) {
+        return `{${this.leptosHoisted(item, 'text')}}`;
+      }
+      if (isFieldText) {
+        return `{${item.code}}`;
+      }
+      const isOwnedText = item.type === 'String';
+      const isStoredText = isOwnedText && this.copiesThroughPart();
+      if (isStoredText) {
+        return `{${this.storedCopy(item.code, 'text')}}`;
+      }
+      const hoisted = this.leptosHoisted(item, 'text');
+      // A part that calls its children more than once (`ChildrenFn`) needs
+      // a copy of an owned text each time.
+      const isCalledAgain = this.inCalledChildren === true;
+      const needsCopy = isOwnedText && isCalledAgain;
+      if (needsCopy) {
+        return `{${hoisted}.clone()}`;
+      }
+      return `{${hoisted}}`;
+    }
+    return `{${this.leptosReactive(item, false)}}`;
+  }
+
+  /** Whether the Leptos view is inside a component nested in children
+   * drawn more than once: that component's own children closure would move
+   * an owned text out of the repeated closure. */
+  copiesThroughPart() {
+    const isCalledAgain = this.inCalledChildren === true;
+    const isNested = this.partDepth > this.calledDepth;
+    return isCalledAgain && isNested;
+  }
+
+  /** An owned text kept in a `StoredValue`, which every closure copies, and
+   * read anew each time the children are drawn. */
+  storedCopy(code, base) {
+    const stored = this.currentFrame.hoist(base, `StoredValue::new(${code})`);
+    return `${stored}.get_value()`;
+  }
+
+  /** A static expression for the view: a name or a path as is, anything
+   * else bound first. */
+  leptosHoisted(item, base) {
+    const isPlain = /^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*$/.test(item.code) || /^"/.test(item.code) || /^-?[0-9.]+$/.test(item.code);
+    if (isPlain) {
+      return item.code;
+    }
+    return this.currentFrame.hoist(base, item.code);
+  }
+
+  leptosAttrValue(attr, base) {
+    if (attr.literal !== undefined) {
+      return rustString(attr.literal);
+    }
+    if (attr.flag !== undefined) {
+      return this.leptosStaticOrReactive(attr.flag, false, base);
+    }
+    if (attr.boolText !== undefined) {
+      const item = attr.boolText;
+      const isLiteral = item.code === 'true' || item.code === 'false';
+      if (isLiteral) {
+        return rustString(item.code);
+      }
+      return this.leptosStaticOrReactive(item, true, base);
+    }
+    if (attr.optionalBoolText !== undefined) {
+      const text = optionalFlagText(attr.optionalBoolText);
+      return this.leptosHoisted(text, base);
+    }
+    const item = attr.expr;
+    return this.leptosStaticOrReactive(item, false, base);
+  }
+
+  leptosStaticOrReactive(item, needsText, base) {
+    const followsState = item.reads.length > 0;
+    if (followsState) {
+      return this.leptosReactive(item, needsText);
+    }
+    let code = item.code;
+    if (needsText) {
+      code = `${this.parenthesised(item, 9)}.to_string()`;
+    }
+    const isOwnedName = item.type === 'String' && /^[a-z_][a-z0-9_]*$/.test(code);
+    const isStored = item.type === 'String' && this.copiesThroughPart();
+    if (isStored && isOwnedName) {
+      return this.storedCopy(`${code}.clone()`, base);
+    }
+    if (isStored) {
+      return this.storedCopy(code, base);
+    }
+    if (isOwnedName) {
+      return `${code}.clone()`;
+    }
+    const hoisted = this.leptosHoisted(value(code, item.type), base);
+    // Children drawn more than once, such as a `Show`'s, copy an owned
+    // text each time.
+    const isOwned = item.type === 'String';
+    const isCalledAgain = this.inCalledChildren === true;
+    const needsCopy = isOwned && isCalledAgain;
+    if (needsCopy) {
+      return `${hoisted}.clone()`;
+    }
+    return hoisted;
+  }
+
+  leptosElementAttrs(node) {
+    const attrs = [];
+    for (const attr of node.attrs) {
+      if (attr.kind === 'event') {
+        attrs.push(`on:${attr.event}=${attr.handler.code}`);
+        continue;
+      }
+      const base = snake(attr.name.replaceAll('-', '_').replaceAll(':', '_'));
+      attrs.push(`${attr.name}=${this.leptosAttrValue(attr, base)}`);
+    }
+    return attrs;
+  }
+
+  leptosPartAttrs(node) {
+    const attrs = [];
+    for (const prop of node.props) {
+      attrs.push(this.leptosPartProp(prop));
+    }
+    return attrs;
+  }
+
+  leptosPartProp(prop) {
+    switch (prop.kind) {
+      case 'enum': {
+        // A call is bound first: the view may hold it in a closure.
+        if (prop.isCall === true) {
+          return `${prop.rust}=${this.currentFrame.hoist(snake(prop.rust), prop.code)}`;
+        }
+        return `${prop.rust}=${prop.code}`;
+      }
+      case 'string': {
+        if (prop.literal !== undefined) {
+          return `${prop.rust}=${rustString(prop.literal)}`;
+        }
+        const item = prop.expr;
+        if (item.reads.length > 0) {
+          return `${prop.rust}=${this.currentFrame.hoist(snake(prop.rust.replace('r#', '')), derivedSignal(this.textOf(item)))}`;
+        }
+        return `${prop.rust}=${this.leptosStaticOrReactive(item, false, snake(prop.rust.replace('r#', '')))}`;
+      }
+      case 'bool': {
+        const item = prop.value;
+        if (item.reads.length > 0) {
+          return `${prop.rust}=${this.currentFrame.hoist(prop.rust, derivedSignal(item.code))}`;
+        }
+        return `${prop.rust}=${item.code}`;
+      }
+      case 'number': {
+        const item = prop.value;
+        const converted = this.numberProp(prop, item);
+        if (item.reads.length > 0) {
+          const base = `${this.baseOf(item)}_value`;
+          return `${prop.rust}=${this.currentFrame.hoist(base, derivedSignal(converted.code))}`;
+        }
+        return `${prop.rust}=${this.leptosHoisted(converted, `${this.baseOf(item)}_value`)}`;
+      }
+      case 'event':
+        return `${prop.rust}=${prop.handler.code}`;
+      case 'node-ref':
+        return `node_ref=${prop.rust}`;
+      case 'value':
+        return `${prop.rust}=${this.leptosHoisted(prop.value, prop.rust)}`;
+      case 'view': {
+        const tree = this.leptosNode(prop.node);
+        const drawn = this.leptosOneLine(tree);
+        return `${prop.rust}=|| view! { ${drawn} }`;
+      }
+      case 'attr': {
+        const base = snake(prop.name.replaceAll('-', '_'));
+        const attributeName = ident(prop.name);
+        return `attr:${attributeName}=${this.leptosAttrValue(prop, base)}`;
+      }
+      default:
+        skip(`Leptos prop ${prop.kind}`);
+    }
+  }
+
+  /** A number given to a part's prop, as the type the prop takes. */
+  numberProp(prop, item) {
+    const takesFloat = prop.number === 'f64';
+    if (takesFloat) {
+      return this.floatLiteral(item);
+    }
+    // `delay=0` on an `Option<u32>` taken through `into`: a bare literal
+    // would be an i32.
+    const isUnsignedLiteral = prop.number === 'u32' && /^[0-9]+$/.test(item.code);
+    if (isUnsignedLiteral) {
+      return value(`${item.code}u32`, 'u32');
+    }
+    return item;
+  }
+
+  /** A class given as a literal or as an expression. */
+  classCode(prop) {
+    if (prop.literal !== undefined) {
+      return rustString(prop.literal);
+    }
+    return prop.expr.code;
+  }
+
+  textOf(item) {
+    if (item.type === 'str') {
+      return `${item.code}.to_string()`;
+    }
+    return item.code;
+  }
+
+  /** A short name for a value: the name it reads, or `value`. */
+  baseOf(item) {
+    const name = /^([a-z_][a-z0-9_]*)(\(\)|\.get\(\))?$/.exec(item.code);
+    if (name !== null) {
+      return name[1];
+    }
+    const constant = /^([A-Z_][A-Z0-9_]*)$/.exec(item.code);
+    if (constant !== null) {
+      return constant[1].toLowerCase();
+    }
+    return 'number';
+  }
+
+  leptosIconAttrs(props) {
+    const attrs = [];
+    for (const prop of props) {
+      if (prop.kind === 'class') {
+        attrs.push(`class=${this.leptosAttrValue(prop, 'icon_class')}`);
+        continue;
+      }
+      if (prop.kind === 'number') {
+        attrs.push(`${prop.rust}=${prop.value.code}`);
+        continue;
+      }
+      if (prop.kind === 'fill') {
+        attrs.push(`fill=${this.leptosAttrValue(prop, 'fill')}`);
+        continue;
+      }
+      const base = snake(prop.name.replaceAll('-', '_'));
+      attrs.push(`attr:${prop.name}=${this.leptosAttrValue(prop, base)}`);
+    }
+    return attrs;
+  }
+
+  leptosDynamicIcon(node) {
+    this.useCrate('icons::IconProps');
+    let builder = 'IconProps::builder()';
+    for (const prop of node.props) {
+      if (prop.kind === 'class') {
+        const classValue = this.classCode(prop);
+        builder += `.class(${classValue})`;
+        continue;
+      }
+      if (prop.kind === 'number') {
+        builder += `.${prop.rust}(${prop.value.code})`;
+        continue;
+      }
+      skip('icon from a list with another attribute than its class');
+    }
+    let callee = node.code;
+    const isField = node.code.includes('.');
+    if (isField) {
+      callee = `(${node.code})`;
+    }
+    const call = `${callee}(${builder}.build())`;
+    return `{${this.currentFrame.hoist('glyph', call)}}`;
+  }
+
+  /** A node on one line, or null when it has to break. */
+  leptosOneLine(tree) {
+    if (tree.kind === 'text' || tree.kind === 'block') {
+      return tree.code;
+    }
+    if (tree.kind === 'fragment') {
+      return null;
+    }
+    const attrs = attributesText(tree.attrs);
+    if (tree.children.length === 0) {
+      return `<${tree.name}${attrs} />`;
+    }
+    const hasTag = tree.children.some((child) => child.kind === 'tag');
+    if (hasTag) {
+      return null;
+    }
+    const inner = tree.children.map((child) => child.code).join(' ');
+    return `<${tree.name}${attrs}>${inner}</${tree.name}>`;
+  }
+
+  leptosLines(tree, depth) {
+    const pad = '    '.repeat(depth);
+    if (tree.kind === 'text' || tree.kind === 'block') {
+      return [`${pad}${tree.code}`];
+    }
+    if (tree.kind === 'fragment') {
+      const lines = [];
+      for (const child of tree.children) {
+        lines.push(...this.leptosLines(child, depth));
+      }
+      return lines;
+    }
+    const oneLine = this.leptosOneLine(tree);
+    const fits = oneLine !== null && pad.length + oneLine.length <= 100;
+    if (fits) {
+      return [`${pad}${oneLine}`];
+    }
+    const lines = [];
+    const attrs = attributesText(tree.attrs);
+    const isEmpty = tree.children.length === 0;
+    let close = '>';
+    if (isEmpty) {
+      close = ' />';
+    }
+    const openLine = `${pad}<${tree.name}${attrs}${close}`;
+    const openFits = openLine.length <= 100;
+    if (openFits) {
+      lines.push(openLine);
+    } else {
+      lines.push(`${pad}<${tree.name}`);
+      for (const attr of tree.attrs) {
+        lines.push(`${pad}    ${attr}`);
+      }
+      lines.push(`${pad}${close.trim()}`);
+    }
+    if (isEmpty) {
+      return lines;
+    }
+    for (const child of tree.children) {
+      lines.push(...this.leptosLines(child, depth + 1));
+    }
+    lines.push(`${pad}</${tree.name}>`);
+    return lines;
+  }
+
+  // ----- Dioxus output -----
+
+  dioxusNode(node, depth) {
+    const pad = '    '.repeat(depth);
+    switch (node.type) {
+      case 'element':
+        return this.dioxusTag(node.tag, this.dioxusElementAttrs(node), node.children, node.key, depth);
+      case 'part':
+        return this.dioxusTag(node.rust, this.dioxusPartAttrs(node), node.children, node.key, depth);
+      case 'icon':
+        return this.dioxusTag(node.rust, this.dioxusIconAttrs(node.props), [], null, depth);
+      case 'dynamic-icon':
+        return [`${pad}{${this.dioxusDynamicIcon(node)}}`];
+      case 'view-call':
+        return [`${pad}{${node.code}}`];
+      case 'children':
+        return [`${pad}{children}`];
+      case 'fragment': {
+        const lines = [];
+        for (const child of node.nodes) {
+          lines.push(...this.dioxusNode(child, depth));
+        }
+        return lines;
+      }
+      case 'presence':
+        return this.dioxusPresence(node, depth);
+      case 'swap':
+        return this.dioxusSwap(node, depth);
+      case 'when': {
+        const lines = [`${pad}if ${node.test.code} {`];
+        lines.push(...this.dioxusChildren(node.nodes, depth + 1));
+        lines.push(`${pad}}`);
+        return lines;
+      }
+      case 'option': {
+        const lines = [`${pad}if let Some(${node.local}) = ${node.test.code} {`];
+        lines.push(...this.dioxusChildren(node.nodes, depth + 1));
+        lines.push(`${pad}}`);
+        return lines;
+      }
+      case 'for': {
+        const hasLines = node.lines !== undefined && node.lines.length > 0;
+        if (hasLines) {
+          return this.dioxusMappedRows(node, depth);
+        }
+        const lines = [`${pad}for ${node.pattern} in ${node.iterator} {`];
+        this.loopDepth += 1;
+        lines.push(...this.dioxusNode(node.row, depth + 1));
+        this.loopDepth -= 1;
+        lines.push(`${pad}}`);
+        return lines;
+      }
+      default:
+        skip(`Dioxus node ${node.type}`);
+    }
+  }
+
+  /** An element the presence part keeps until it has left: drawn while
+   * mounted, with the presence's style and the mark it finds it by. */
+  dioxusPresence(node, depth) {
+    const pad = '    '.repeat(depth);
+    const name = node.name;
+    const element = node.element;
+    const attrs = this.dioxusElementAttrs(element);
+    attrs.push(`style: ${name}.style()`);
+    attrs.push(`"data-ndekoui-presence": ${name}.mark()`);
+    attrs.push(`onmounted: move |event| ${name}.on_mounted(event)`);
+    const lines = [`${pad}if ${name}.is_mounted() {`];
+    lines.push(...this.dioxusTag(element.tag, attrs, element.children, null, depth + 1));
+    lines.push(`${pad}}`);
+    return lines;
+  }
+
+  /** The rows of a swap, each drawn by its row component. */
+  dioxusSwap(node, depth) {
+    const pad = '    '.repeat(depth);
+    const row = this.swapRowName();
+    this.rowComponents.push(this.dioxusSwapRow(row, node));
+    const inner = '    '.repeat(depth + 1);
+    return [
+      `${pad}for row in ${node.rows} {`,
+      `${inner}${row} {`,
+      `${inner}    key: "{row.key}",`,
+      `${inner}    ${node.itemName}: row.item,`,
+      `${inner}    presence: row.presence,`,
+      `${inner}    motion: ${node.motion},`,
+      `${inner}}`,
+      `${pad}}`,
+    ];
+  }
+
+  /** The component of a swap's row: it plays its presence on the
+   * element, which draws the row's value. */
+  dioxusSwapRow(row, node) {
+    const outerFrame = this.currentFrame;
+    this.currentFrame = node.frame;
+    const element = node.element;
+    const attrs = this.dioxusElementAttrs(element);
+    attrs.push('style: presence.style()');
+    attrs.push('"data-ndekoui-pop": presence.pop_id()');
+    attrs.push('"data-ndekoui-presence": presence.mark()');
+    attrs.push('onmounted: move |event| presence.on_mounted(event)');
+    const tagLines = this.dioxusTag(element.tag, attrs, element.children, null, 2);
+    this.currentFrame = outerFrame;
+    this.useCrate('motion::use_row_presence');
+    this.useCrate('motion::PresenceRow');
+    const itemType = rustType(node.itemType);
+    const parameters = `${node.itemName}: ${itemType}, presence: PresenceRow, motion: PresenceMotion`;
+    const lines = ['let presence = use_row_presence(presence, motion);', ...node.frame.lines];
+    const body = lines.map((line) => this.indent(line, 1)).join('\n');
+    const view = ['    rsx! {', ...tagLines, '    }'].join('\n');
+    return `/// One value of the swap, entering and leaving its place.\n#[component]\nfn ${row}(${parameters}) -> Element {\n${body}\n${view}\n}`;
+  }
+
+  /** A row's key as a format string: a template as its own text,
+   * `"{mark.name}-{index}"`, another value inside one. */
+  dioxusKeyText(key) {
+    const formatString = this.dioxusFormatString(key.code);
+    if (formatString !== null) {
+      return formatString;
+    }
+    return this.dioxusFormat([{ type: 'value', value: key }]);
+  }
+
+  /** A list whose rows declare constants: an iterator of rows, each a
+   * closure that binds them before its `rsx!`, since a `for` in `rsx!`
+   * holds nodes only. */
+  dioxusMappedRows(node, depth) {
+    const pad = '    '.repeat(depth);
+    const lines = [`${pad}{`, `${pad}    ${node.iterator}`, `${pad}        .map(|${node.pattern}| {`];
+    for (const line of node.lines) {
+      lines.push(this.indent(line, depth + 3));
+    }
+    lines.push(`${pad}            rsx! {`);
+    this.loopDepth += 1;
+    lines.push(...this.dioxusNode(node.row, depth + 4));
+    this.loopDepth -= 1;
+    lines.push(`${pad}            }`);
+    lines.push(`${pad}        })`);
+    lines.push(`${pad}}`);
+    return lines;
+  }
+
+  dioxusTag(name, attrs, children, key, depth) {
+    const pad = '    '.repeat(depth);
+    const lines = [`${pad}${name} {`];
+    if (key !== null && key !== undefined) {
+      lines.push(`${pad}    key: ${this.dioxusKeyText(key)},`);
+    }
+    for (const attr of attrs) {
+      lines.push(`${pad}    ${attr},`);
+    }
+    lines.push(...this.dioxusChildren(children, depth + 1));
+    lines.push(`${pad}}`);
+    return lines;
+  }
+
+  /** Children, with each run of texts and printable values joined into one
+   * format string. */
+  dioxusChildren(children, depth) {
+    const pad = '    '.repeat(depth);
+    const lines = [];
+    for (const child of children) {
+      const isText = child.type === 'text';
+      const isInlineValue = child.type === 'value' && this.isFormatName(child.value);
+      // Each child is a text node of its own, as React draws `Sign in with
+      // {name}`: one format string would make them one node.
+      if (isText || isInlineValue) {
+        lines.push(`${pad}${this.dioxusFormat([child])}`);
+        continue;
+      }
+      if (child.type === 'value') {
+        lines.push(`${pad}{${this.dioxusHoisted(child.value, 'text')}}`);
+        continue;
+      }
+      lines.push(...this.dioxusNode(child, depth));
+    }
+    return lines;
+  }
+
+  /** Whether Dioxus can write a value inside a format string. */
+  isFormatName(item) {
+    const isName = /^[a-z_][a-z0-9_]*(\.[a-z_][a-z0-9_]*)*$/.test(item.code);
+    const isConstant = /^[A-Z_][A-Z0-9_]*(\.[a-z_][a-z0-9_]*)*$/.test(item.code);
+    const isCall = /^[a-z_][a-z0-9_]*\(\)$/.test(item.code);
+    const isWholeNumber = item.type === 'i32' || item.type === 'usize';
+    const isPrintable = isText(item.type) || isWholeNumber || item.type === 'char' || item.type === 'bool';
+    return (isName || isConstant || isCall) && isPrintable;
+  }
+
+  dioxusFormat(run) {
+    let text = '';
+    for (const part of run) {
+      if (part.type === 'text') {
+        text += formatText(part.text);
+        continue;
+      }
+      const item = part.value;
+      if (this.isFormatName(item)) {
+        text += `{${item.code}}`;
+        continue;
+      }
+      text += `{${this.dioxusHoisted(item, 'text')}}`;
+    }
+    return `"${text}"`;
+  }
+
+  dioxusHoisted(item, base) {
+    const isPlain = /^[A-Za-z_][A-Za-z0-9_]*(\.[a-z_][a-z0-9_]*)*$/.test(item.code) || /^"/.test(item.code);
+    if (isPlain) {
+      return item.code;
+    }
+    const isInLoop = this.loopDepth > 0;
+    if (isInLoop) {
+      return item.code;
+    }
+    return this.currentFrame.hoist(base, item.code);
+  }
+
+  dioxusAttrValue(attr, base) {
+    if (attr.literal !== undefined) {
+      return `"${formatText(attr.literal)}"`;
+    }
+    if (attr.flag !== undefined) {
+      return this.dioxusHoisted(attr.flag, base);
+    }
+    if (attr.boolText !== undefined) {
+      const item = attr.boolText;
+      const isLiteral = item.code === 'true' || item.code === 'false';
+      if (isLiteral) {
+        return `"${item.code}"`;
+      }
+      return this.dioxusValueText(item, base);
+    }
+    if (attr.optionalBoolText !== undefined) {
+      const text = optionalFlagText(attr.optionalBoolText);
+      return this.dioxusHoisted(text, base);
+    }
+    return this.dioxusValueText(attr.expr, base);
+  }
+
+  /** A value written into an attribute: a format string for names, a
+   * bound value for the rest. */
+  dioxusValueText(item, base) {
+    const isNumberLiteral = /^-?[0-9]+$/.test(item.code);
+    if (isNumberLiteral) {
+      return `"${item.code}"`;
+    }
+    const isStringLiteral = /^"/.test(item.code);
+    if (isStringLiteral) {
+      return item.code;
+    }
+    const isConstant = /^[A-Z_][A-Z0-9_]*(\.[a-z_][a-z0-9_]*)*$/.test(item.code);
+    if (isConstant && item.type === 'str') {
+      return item.code;
+    }
+    const formatString = this.dioxusFormatString(item.code);
+    if (formatString !== null) {
+      return formatString;
+    }
+    if (this.isFormatName(item)) {
+      return `"{${item.code}}"`;
+    }
+    const hoisted = this.dioxusHoisted(item, base);
+    const isName = /^[a-z_][a-z0-9_]*$/.test(hoisted);
+    if (isName && item.type !== 'String' && item.type !== 'style') {
+      return `"{${hoisted}}"`;
+    }
+    return hoisted;
+  }
+
+  /** `format!("Sign in with {}", provider.name)` as Dioxus writes it in
+   * place: `"Sign in with {provider.name}"`. Null for another call. */
+  dioxusFormatString(code) {
+    const match = /^format!\("((?:[^"\\]|\\.)*)"((?:, [^,()]+(?:\(\))?)*)\)$/.exec(code);
+    if (match === null) {
+      return null;
+    }
+    let args = [];
+    const hasArgs = match[2] !== '';
+    if (hasArgs) {
+      args = match[2].slice(2).split(', ');
+    }
+    const areNames = args.every((arg) => /^[a-z_][a-z0-9_]*(\.[a-z_][a-z0-9_]*)*(\(\))?$/.test(arg));
+    if (!areNames) {
+      return null;
+    }
+    let index = 0;
+    const text = match[1].replace(/\{\{|\}\}|\{\}/g, (token) => {
+      if (token !== '{}') {
+        return token;
+      }
+      const arg = args[index];
+      index += 1;
+      return `{${arg}}`;
+    });
+    return `"${text}"`;
+  }
+
+  dioxusElementAttrs(node) {
+    const attrs = [];
+    for (const attr of node.attrs) {
+      if (attr.kind === 'event') {
+        attrs.push(`on${attr.event}: ${attr.handler.code}`);
+        continue;
+      }
+      const base = snake(attr.name.replaceAll('-', '_').replaceAll(':', '_'));
+      const key = this.dioxusKey(attr.name, node.isSvg);
+      attrs.push(`${key}: ${this.dioxusAttrValue(attr, base)}`);
+    }
+    return attrs;
+  }
+
+  /** An attribute's name on a Dioxus element. SVG elements know no aria
+   * attributes, so those take their HTML name in quotes there. */
+  dioxusKey(name, isSvg) {
+    const isSvgAria = isSvg && name.startsWith('aria-');
+    if (isSvgAria) {
+      return JSON.stringify(name);
+    }
+    return dioxusAttribute(name);
+  }
+
+  dioxusPartAttrs(node) {
+    const attrs = [];
+    for (const prop of node.props) {
+      attrs.push(this.dioxusPartProp(prop));
+    }
+    return attrs;
+  }
+
+  dioxusPartProp(prop) {
+    switch (prop.kind) {
+      case 'enum':
+        return `${prop.rust}: ${prop.code}`;
+      case 'string': {
+        if (prop.literal !== undefined) {
+          return `${prop.rust}: "${formatText(prop.literal)}"`;
+        }
+        return `${prop.rust}: ${this.dioxusValueText(prop.expr, snake(prop.rust.replace('r#', '')))}`;
+      }
+      case 'bool':
+        return `${prop.rust}: ${this.dioxusHoisted(prop.value, prop.rust)}`;
+      case 'number': {
+        const item = prop.value;
+        const converted = this.numberProp(prop, item);
+        const isLiteral = /^-?[0-9.]+$/.test(converted.code);
+        if (isLiteral) {
+          return `${prop.rust}: ${converted.code}`;
+        }
+        return `${prop.rust}: ${this.dioxusHoisted(converted, `${this.baseOf(item)}_value`)}`;
+      }
+      case 'event':
+        return `${prop.rust}: ${prop.handler.code}`;
+      case 'node-ref':
+        return `onmounted: move |event: MountedEvent| ${prop.rust}.set(Some(event.data()))`;
+      case 'value':
+        return `${prop.rust}: ${this.dioxusHoisted(prop.value, prop.rust)}`;
+      case 'view': {
+        const icon = prop.node;
+        const attrs = this.dioxusIconAttrs(icon.props);
+        if (attrs.length === 0) {
+          return `${prop.rust}: rsx! { ${icon.rust} {} }`;
+        }
+        const attrText = attrs.join(', ');
+        return `${prop.rust}: rsx! { ${icon.rust} { ${attrText} } }`;
+      }
+      case 'attr': {
+        const base = snake(prop.name.replaceAll('-', '_'));
+        return `${dioxusAttribute(prop.name)}: ${this.dioxusAttrValue(prop, base)}`;
+      }
+      default:
+        skip(`Dioxus prop ${prop.kind}`);
+    }
+  }
+
+  dioxusIconAttrs(props) {
+    const attrs = [];
+    for (const prop of props) {
+      if (prop.kind === 'class') {
+        attrs.push(`class: ${this.dioxusAttrValue(prop, 'icon_class')}`);
+        continue;
+      }
+      if (prop.kind === 'number') {
+        attrs.push(`${prop.rust}: ${prop.value.code}`);
+        continue;
+      }
+      if (prop.kind === 'fill') {
+        attrs.push(`fill: ${this.dioxusAttrValue(prop, 'fill')}`);
+        continue;
+      }
+      const base = snake(prop.name.replaceAll('-', '_'));
+      attrs.push(`${dioxusAttribute(prop.name)}: ${this.dioxusAttrValue(prop, base)}`);
+    }
+    return attrs;
+  }
+
+  dioxusDynamicIcon(node) {
+    this.useCrate('icons::IconProps');
+    const fields = [];
+    for (const prop of node.props) {
+      if (prop.kind === 'class') {
+        const classValue = this.classCode(prop);
+        fields.push(`class: Some(${classValue}.to_string())`);
+        continue;
+      }
+      if (prop.kind === 'number') {
+        fields.push(`${prop.rust}: Some(${prop.value.code})`);
+        continue;
+      }
+      skip('icon from a list with another attribute than its class');
+    }
+    const isField = node.code.includes('.');
+    let callee = node.code;
+    if (isField) {
+      callee = `(${node.code})`;
+    }
+    if (fields.length === 0) {
+      return `${callee}(IconProps::default())`;
+    }
+    return `${callee}(IconProps { ${fields.join(', ')}, ..Default::default() })`;
+  }
+
+  // ----- output -----
+
+  render(components) {
+    this.rowComponents = [];
+    const componentCodes = [];
+    for (const component of components) {
+      const code = this.componentCode(component);
+      componentCodes.push(code);
+    }
+    const declarations = this.moduleDeclarations();
+    const items = this.moduleItems();
+    const hasComponents = components.length > 0;
+    const hasHelpers = this.helpers.length > 0;
+    this.drawsViews = hasComponents || hasHelpers;
+    const uses = this.useLines();
+    const sections = [declarations, uses, ...items, ...this.helpers, ...componentCodes, ...this.rowComponents];
+    const written = sections.filter((section) => section !== '');
+    const text = `${written.join('\n\n')}\n`;
+    const resolved = this.resolveFieldInits(text);
+    return this.markUnbuiltVariants(resolved);
+  }
+
+  /** React's union may list a value no row uses (`'Inactive'`): its variant
+   * stays, as in React's type, with an attribute that tells rustc why. A
+   * variant is built when it appears outside a pattern (`=>` or `|` after
+   * it). */
+  markUnbuiltVariants(text) {
+    let marked = text;
+    for (const { name, variants } of this.privateEnums) {
+      for (const variant of Object.values(variants)) {
+        const isBuilt = variantIsBuilt(marked, name, variant);
+        if (isBuilt) {
+          continue;
+        }
+        const declaration = new RegExp(`(enum ${name} \\{[^}]*?\\n)(    ${variant},)`);
+        const attribute = `    #[allow(dead_code, reason = "listed by React's type, never built here")]\n`;
+        marked = marked.replace(declaration, `$1${attribute}$2`);
+      }
+    }
+    return marked;
+  }
+
+  /** `pub mod data;` for each other file of an item, in its index. */
+  moduleDeclarations() {
+    const names = [...this.childModules].sort();
+    const lines = names.map((name) => `pub mod ${name};`);
+    return lines.join('\n');
+  }
+
+  /** The lines that read a component's props, before its body. */
+  propLines(props) {
+    const lines = [];
+    for (const prop of props) {
+      if (!prop.isClass) {
+        continue;
+      }
+      const isRead = prop.binding.used === true;
+      if (!isRead) {
+        continue;
+      }
+      if (this.isLeptos) {
+        lines.push('let caller_classes = move || {\n    let caller_class = class.get();\n    caller_class.unwrap_or_default()\n};');
+        continue;
+      }
+      lines.push('let caller_classes = class.unwrap_or_default();');
+    }
+    return lines;
+  }
+
+  /** The parameter of a component's `children` prop. */
+  childrenParameter() {
+    if (this.isLeptos) {
+      return 'children: Children';
+    }
+    return 'children: Element';
+  }
+
+  /** The Rust parameters of a component's props. */
+  parameterText(props) {
+    const parameters = [];
+    for (const prop of props) {
+      if (prop.isChildren) {
+        parameters.push(this.childrenParameter());
+        continue;
+      }
+      if (!prop.isClass) {
+        this.compareStructOf(prop.binding.type);
+        parameters.push(`${prop.rust}: ${prop.spelled}`);
+        continue;
+      }
+      if (this.isLeptos) {
+        parameters.push('#[prop(into, optional)] class: MaybeProp<String>');
+        continue;
+      }
+      parameters.push('#[props(into)] class: Option<String>');
+    }
+    return parameters.join(', ');
+  }
+
+  componentCode(component) {
+    const { name, states, handlerLines, effectLines, frame, view, props, isDefault, isLocal, branches } = component;
+    this.currentFrame = frame;
+    let viewLines = null;
+    if (this.isLeptos) {
+      viewLines = this.leptosView(view, 1);
+    } else {
+      viewLines = this.dioxusView(view);
+    }
+    const hasBranches = branches.length > 0;
+    if (hasBranches) {
+      viewLines = [...this.branchLines(branches), ...this.anyView(viewLines, '')];
+    }
+    const bodyLines = [];
+    for (const state of states) {
+      bodyLines.push(this.stateLine(state));
+    }
+    const preludeLines = frame.lines.slice(0, frame.lines.length);
+    const propLines = this.propLines(props);
+    const lines = [...propLines, ...this.orderedBody(bodyLines, preludeLines, handlerLines), ...effectLines];
+    const description = this.input.description;
+    let docs = '';
+    const hasDescription = isDefault && Boolean(description);
+    if (hasDescription) {
+      docs = docLines(description);
+    }
+    const returnType = this.texts.returnType;
+    const parameters = this.parameterText(props);
+    const body = lines.map((line) => this.indent(line, 1)).join('\n');
+    let separator = '\n';
+    if (body === '') {
+      separator = '';
+    }
+    const visibility = visibilityOf(!isLocal);
+    return `${docs}#[component]\n${visibility}fn ${name}(${parameters}) -> ${returnType} {\n${body}${separator}${viewLines.join('\n')}\n}`;
+  }
+
+  /** Each early return of a component: `if test { return view; }`. */
+  branchLines(branches) {
+    const lines = [];
+    for (const branch of branches) {
+      lines.push(`    if ${branch.test.code} {`);
+      let viewLines = null;
+      if (this.isLeptos) {
+        viewLines = this.leptosView(branch.view, 2);
+      } else {
+        const inner = this.dioxusNode(branch.view, 3);
+        viewLines = ['        rsx! {', ...inner, '        }'];
+      }
+      const returned = this.anyView(viewLines, ';');
+      const [first, ...rest] = returned;
+      const indent = first.match(/^ */)[0];
+      const statement = `${indent}return ${first.trimStart()}`;
+      lines.push(statement, ...rest);
+      lines.push('    }');
+    }
+    return lines;
+  }
+
+  /** A view among several a component returns: Leptos erases its type
+   * with `.into_any()`; then `ending` closes the line. */
+  anyView(viewLines, ending) {
+    const head = viewLines.slice(0, -1);
+    const last = viewLines[viewLines.length - 1];
+    let erased = last;
+    if (this.isLeptos) {
+      erased = `${last}.into_any()`;
+    }
+    return [...head, `${erased}${ending}`];
+  }
+
+  /** States first, then the component's own lines and handlers in the order
+   * they were met, then what the view binds. */
+  orderedBody(stateLines, frameLines, handlerLines) {
+    const handlerStart = this.handlerMark ?? frameLines.length;
+    const beforeHandlers = frameLines.slice(0, handlerStart);
+    const afterHandlers = frameLines.slice(handlerStart);
+    return [...stateLines, ...beforeHandlers, ...handlerLines, ...afterHandlers];
+  }
+
+  stateLine(state) {
+    if (this.isLeptos) {
+      if (state.spelled !== null) {
+        return `let ${state.rust}: RwSignal<${state.spelled}> = RwSignal::new(${state.start});`;
+      }
+      return `let ${state.rust} = RwSignal::new(${state.start});`;
+    }
+    let binding = `let ${state.rust}`;
+    if (state.isSet) {
+      binding = `let mut ${state.rust}`;
+    }
+    if (state.spelled !== null) {
+      return `${binding}: Signal<${state.spelled}> = use_signal(|| ${state.start});`;
+    }
+    return `${binding} = use_signal(|| ${state.start});`;
+  }
+
+  dioxusView(view) {
+    const lines = this.dioxusNode(view, 2);
+    return ['    rsx! {', ...lines, '    }'];
+  }
+
+  /** A Dioxus prop of a struct of the file: Dioxus compares props, so
+   * the struct gets a `PartialEq`. */
+  compareStructOf(type) {
+    if (this.isLeptos) {
+      return;
+    }
+    const name = structNameOf(type);
+    if (name === null) {
+      return;
+    }
+    this.comparedStructs.add(name);
+  }
+
+  moduleItems() {
+    const sorted = [...this.items].sort((first, second) => first.order - second.order);
+    const codes = [];
+    for (const item of sorted) {
+      if (item.struct !== undefined) {
+        const { name, fieldTypes, isPublic } = item.struct;
+        let structText = this.structCode(name, fieldTypes, isPublic);
+        const isCompared = this.comparedStructs.has(name);
+        if (isCompared) {
+          structText = `${structText}\n\n${identityEquality(name)}`;
+        }
+        const hasConstant = item.code !== undefined;
+        if (hasConstant) {
+          codes.push(`${structText}\n\n${item.code}`);
+          continue;
+        }
+        codes.push(structText);
+        continue;
+      }
+      if (item.binding !== undefined) {
+        if (!item.binding.translated) {
+          continue;
+        }
+        codes.push(item.binding.code);
+        continue;
+      }
+      codes.push(item.code);
+    }
+    return codes;
+  }
+
+  /** The flavour crate's names the module uses, by module: `cn` at the
+   * crate's root, `number_format` and `icons` grouped. The crate's root
+   * comes first, then its modules in the order of their names. */
+  crateModules() {
+    const modules = new Map();
+    const add = (module, name) => {
+      const names = modules.get(module) ?? new Set();
+      names.add(name);
+      modules.set(module, names);
+    };
+    for (const entry of this.crateUses) {
+      const parts = entry.split('::');
+      const name = parts.pop();
+      const module = parts.join('::');
+      add(module, name);
+    }
+    for (const icon of this.icons) {
+      add('icons', icon);
+    }
+    if (this.needsIconTypes) {
+      add('icons', 'Icon');
+    }
+    const entries = [...modules.entries()];
+    return entries.sort(byFirst);
+  }
+
+  useLines() {
+    const external = [];
+    const drawsViews = this.drawsViews === true;
+    if (drawsViews) {
+      external.push(this.texts.framework);
+    }
+    const externalUses = [...(this.externalUses ?? [])].sort();
+    external.push(...externalUses);
+    const modules = this.crateModules();
+    for (const [module, nameSet] of modules) {
+      const names = [...nameSet].sort();
+      const isRoot = module === '';
+      if (isRoot) {
+        for (const name of names) {
+          external.push(`use ${this.crateName}::${name};`);
+        }
+        continue;
+      }
+      const path = `${this.crateName}::${module}`;
+      if (names.length === 1) {
+        external.push(`use ${path}::${names[0]};`);
+        continue;
+      }
+      external.push(`use ${path}::{${names.join(', ')}};`);
+    }
+    const local = [];
+    const relative = [];
+    const paths = [...this.itemUses.keys()].sort();
+    for (const path of paths) {
+      const names = [...this.itemUses.get(path)].sort();
+      let modulePath = `crate::components::${path}`;
+      let group = local;
+      if (isRelativePath(path)) {
+        modulePath = path;
+        group = relative;
+      }
+      if (names.length === 1) {
+        group.push(`use ${modulePath}::${names[0]};`);
+        continue;
+      }
+      group.push(`use ${modulePath}::{${names.join(', ')}};`);
+    }
+    const groups = [];
+    if (external.length > 0) {
+      groups.push(external.join('\n'));
+    }
+    if (local.length > 0) {
+      groups.push(local.join('\n'));
+    }
+    if (relative.length > 0) {
+      groups.push(relative.join('\n'));
+    }
+    return groups.join('\n\n');
+  }
+}
