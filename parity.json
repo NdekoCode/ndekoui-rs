@@ -7575,8 +7575,8 @@
         "unit tests": { "result": "passed", "date": "2026-11-24" },
         "builds": { "result": "passed", "date": "2026-11-24" },
         "side by side": { "result": "passed", "date": "2026-11-24" },
-        "motion": { "result": "passed", "date": "2026-11-24" },
-        "engines": { "result": "passed", "date": "2026-11-24" },
+        "motion": { "result": "failed", "date": "2026-11-24", "note": "d30: with reduced motion in Chromium React paints one starting frame of an entering toast, Rust shows it at rest at once; normal motion matches" },
+        "engines": { "result": "failed", "date": "2026-11-24", "note": "d25: WebKit swipe of the front toast follows 20 px instead of 30, selects its text and snaps back where React dismisses it; Chromium matches" },
         "keyboard": { "result": "passed", "date": "2026-11-24" },
         "at rest": { "result": "passed", "date": "2026-11-24" },
         "worst case": { "result": "not run", "date": "2026-11-24" }
