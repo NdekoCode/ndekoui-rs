@@ -895,6 +895,64 @@ function argumentsText(args) {
   return `, ${args.join(', ')}`;
 }
 
+/** The format text and the arguments of `format!("{}ms", a * b)`, so that
+ * a style can take them into its own format, or null for other code. */
+function formatParts(code) {
+  const start = /^format!\("/.exec(code);
+  const ends = code.endsWith(')');
+  if (start === null || !ends) {
+    return null;
+  }
+  let index = start[0].length;
+  while (index < code.length && code[index] !== '"') {
+    if (code[index] === '\\') {
+      index += 1;
+    }
+    index += 1;
+  }
+  const format = code.slice(start[0].length, index);
+  const rest = code.slice(index + 1, -1);
+  const args = [];
+  if (rest === '') {
+    return { format, args };
+  }
+  if (!rest.startsWith(', ')) {
+    return null;
+  }
+  let depth = 0;
+  let isQuoted = false;
+  let current = '';
+  for (let position = 2; position < rest.length; position++) {
+    const character = rest[position];
+    const isEscape = isQuoted && character === '\\';
+    if (isEscape) {
+      current += character + rest[position + 1];
+      position += 1;
+      continue;
+    }
+    if (character === '"') {
+      isQuoted = !isQuoted;
+    }
+    const isOpen = !isQuoted && '([{'.includes(character);
+    const isClose = !isQuoted && ')]}'.includes(character);
+    if (isOpen) {
+      depth += 1;
+    }
+    if (isClose) {
+      depth -= 1;
+    }
+    const isSeparator = !isQuoted && depth === 0 && character === ',';
+    if (isSeparator) {
+      args.push(current.trim());
+      current = '';
+      continue;
+    }
+    current += character;
+  }
+  args.push(current.trim());
+  return { format, args };
+}
+
 /** `setTimeout(…)` or `window.setTimeout(…)` for one of `names`: the
  * name, else null. */
 function timerKindOf(node, names) {
@@ -5900,6 +5958,16 @@ class Unit {
       const inlined = /^format!\("([^"]*)"\)$/.exec(piece.code);
       if (inlined !== null) {
         format += inlined[1];
+        continue;
+      }
+      // A worked-out text, `format!("{}ms", …)`, joins the style's format.
+      let parts = null;
+      if (piece.isFormat) {
+        parts = formatParts(piece.code);
+      }
+      if (parts !== null) {
+        format += parts.format;
+        args.push(...parts.args);
         continue;
       }
       const isName = /^[a-z_][a-z0-9_]*$/.test(piece.code);
