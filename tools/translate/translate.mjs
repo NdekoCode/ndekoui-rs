@@ -7956,6 +7956,11 @@ class Unit {
       }
       props.push({ kind: 'attr', name: htmlName, quoted: isQuoted, ...this.attrValue(htmlName, parsed) });
     }
+    const each = this.eachChild(binding, children);
+    if (each !== null) {
+      props.push(each);
+      children = [];
+    }
     let childContext = context;
     const providesContext = binding.context === true;
     if (providesContext) {
@@ -7981,9 +7986,105 @@ class Unit {
     return { type: 'part', rust: binding.rust, props, children: nodes, key, takesChildren, callsChildren };
   }
 
+  /** `<ComboboxList>{(framework: Framework) => <ComboboxItem …/>}</ComboboxList>`:
+   * the only child of a part whose row has `eachChild` is a function that
+   * draws one item. It becomes a function of the module that takes the
+   * item as the row's struct (`ItemLabel`), handed to the part's `each`
+   * prop. Null for a part without the row, or with other children. */
+  eachChild(binding, children) {
+    const each = binding.eachChild;
+    if (each === undefined) {
+      return null;
+    }
+    const drawn = children.filter((child) => !isBlankText(child));
+    const [child] = drawn;
+    const isOneExpression = drawn.length === 1 && ts.isJsxExpression(child);
+    if (!isOneExpression) {
+      return null;
+    }
+    const callback = unwrap(child.expression);
+    const isArrow = callback !== undefined && ts.isArrowFunction(callback);
+    if (!isArrow) {
+      return null;
+    }
+    const [parameter] = callback.parameters;
+    const isOneName = callback.parameters.length === 1 && ts.isIdentifier(parameter.name);
+    if (!isOneName) {
+      skip(`${binding.rust}'s item function without one named parameter`);
+    }
+    const { declarations, jsx } = this.callbackParts(callback);
+    const hasDeclarations = declarations.length > 0;
+    if (hasDeclarations) {
+      skip(`${binding.rust}'s item function declares constants`);
+    }
+    const rowName = localName(parameter.name.text);
+    const scope = new Scope(this.scope);
+    scope.set(parameter.name.text, { kind: 'item', rust: rowName, struct: each.struct });
+    const frame = new Frame([rowName]);
+    const eachContext = { scope, mode: 'list', frame, returns: undefined, inLoop: true, indexName: null };
+    const nodes = this.jsxNode(jsx, eachContext);
+    if (nodes.length !== 1) {
+      skip(`${binding.rust}'s item function draws several nodes`);
+    }
+    const [row] = nodes;
+    this.useItem(binding.row.path, each.struct);
+    const helper = this.helperName(snake(`draw_${parameter.name.text}`));
+    const outerFrame = this.currentFrame;
+    this.currentFrame = frame;
+    let code;
+    if (this.isLeptos) {
+      code = this.leptosEachHelper(helper, rowName, each.struct, row, frame);
+    } else {
+      code = this.dioxusEachHelper(helper, rowName, each.struct, row, frame);
+    }
+    this.currentFrame = outerFrame;
+    this.helpers.push(code);
+    let handed = helper;
+    if (this.isLeptos) {
+      handed = `Callback::new(${helper})`;
+    }
+    return { kind: 'value', rust: each.rust, value: value(handed, 'handler') };
+  }
+
+  leptosEachHelper(helper, rowName, struct, row, frame) {
+    const view = this.leptosView(row, 1);
+    const last = view.length - 1;
+    view[last] = `${view[last]}.into_any()`;
+    const bodyLines = frame.lines.map((line) => this.indent(line, 1));
+    const lines = [`fn ${helper}(${rowName}: ${struct}) -> AnyView {`, ...bodyLines, ...view, '}'];
+    return lines.join('\n');
+  }
+
+  dioxusEachHelper(helper, rowName, struct, row, frame) {
+    const tagLines = this.dioxusNode(row, 2);
+    const bodyLines = frame.lines.map((line) => this.indent(line, 1));
+    const lines = [`fn ${helper}(${rowName}: ${struct}) -> Element {`, ...bodyLines, '    rsx! {', ...tagLines, '    }', '}'];
+    return lines.join('\n');
+  }
+
+  /** `value={framework}` on an item an `eachChild` function draws: the
+   * item's own value, `framework.value`. */
+  itemValueProp(binding, name, prop, initializer, context) {
+    const expression = unwrap(initializer?.expression);
+    const isName = expression !== undefined && ts.isIdentifier(expression);
+    if (!isName) {
+      skip(`${name} on ${binding.rust} is not an item`);
+    }
+    const item = context.scope.get(expression.text);
+    const isItem = item !== undefined && item.kind === 'item';
+    if (!isItem) {
+      skip(`${name} on ${binding.rust} set to ${expression.text}, which is no item`);
+    }
+    const field = this.itemField(item, prop.field);
+    return { kind: 'value', rust: prop.rust, value: field };
+  }
+
   partProp(binding, name, prop, initializer, context) {
     if (prop.kind === 'drop') {
       return null;
+    }
+    if (prop.kind === 'item-value') {
+      return this.itemValueProp(binding, name, prop, initializer, context);
     }
     if (prop.kind === 'event') {
       return this.eventProp(prop, name, initializer, context);
