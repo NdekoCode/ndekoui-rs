@@ -59,6 +59,8 @@ pub mod chat_thinking_bar;
 pub mod chat_tool;
 #[path = "../../../../../registry/dioxus/ui/checkbox.rs"]
 pub mod checkbox;
+#[path = "../../../../../registry/dioxus/ui/checkbox_tree.rs"]
+pub mod checkbox_tree;
 #[path = "../../../../../registry/dioxus/ui/chip.rs"]
 pub mod chip;
 #[path = "../../../../../registry/dioxus/ui/collapsible.rs"]
