@@ -1419,3 +1419,18 @@ crates = []
 
 [heroes-11]
 crates = ["ndekoui-leptos"]
+
+[tooltip-03]
+crates = ["ndekoui-leptos"]
+
+[dropdown-08]
+crates = ["ndekoui-leptos"]
+
+[radio-07]
+crates = ["ndekoui-leptos"]
+
+[slider-07]
+crates = ["ndekoui-leptos"]
+
+[input-45]
+crates = []

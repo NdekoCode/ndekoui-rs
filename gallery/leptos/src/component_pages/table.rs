@@ -172,6 +172,7 @@ use crate::components::dropdown::dropdown_03::Dropdown03;
 use crate::components::dropdown::dropdown_04::Dropdown04;
 use crate::components::dropdown::dropdown_05::Dropdown05;
 use crate::components::dropdown::dropdown_06::Dropdown06;
+use crate::components::dropdown::dropdown_08::Dropdown08;
 use crate::components::dropdown::dropdown_10::Dropdown10;
 use crate::components::dropdown::dropdown_11::Dropdown11;
 use crate::components::dropdown::dropdown_12::Dropdown12;
@@ -199,6 +200,7 @@ use crate::components::input::input_30::Input30;
 use crate::components::input::input_31::Input31;
 use crate::components::input::input_32::Input32;
 use crate::components::input::input_44::Input44;
+use crate::components::input::input_45::Input45;
 use crate::components::input::input_46::Input46;
 use crate::components::input::input_53::Input53;
 use crate::components::input::input_54::Input54;
@@ -214,6 +216,7 @@ use crate::components::radio::radio_01::Radio01;
 use crate::components::radio::radio_02::Radio02;
 use crate::components::radio::radio_03::Radio03;
 use crate::components::radio::radio_04::Radio04;
+use crate::components::radio::radio_07::Radio07;
 use crate::components::radio::radio_08::Radio08;
 use crate::components::radio::radio_11::Radio11;
 use crate::components::radio::radio_12::Radio12;
@@ -255,6 +258,7 @@ use crate::components::slider::slider_02::Slider02;
 use crate::components::slider::slider_03::Slider03;
 use crate::components::slider::slider_04::Slider04;
 use crate::components::slider::slider_05::Slider05;
+use crate::components::slider::slider_07::Slider07;
 use crate::components::slider::slider_09::Slider09;
 use crate::components::slider::slider_11::Slider11;
 use crate::components::slider::slider_15::Slider15;
@@ -335,6 +339,7 @@ use crate::components::textarea::textarea_18::Textarea18;
 use crate::components::textarea::textarea_19::Textarea19;
 use crate::components::tooltip::tooltip_01::Tooltip01;
 use crate::components::tooltip::tooltip_02::Tooltip02;
+use crate::components::tooltip::tooltip_03::Tooltip03;
 use crate::components::tooltip::tooltip_04::Tooltip04;
 use crate::components::tooltip::tooltip_05::Tooltip05;
 use crate::components::tooltip::tooltip_06::Tooltip06;
@@ -1671,6 +1676,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "dropdown",
         category_name: "Dropdown menu",
+        name: "dropdown-08",
+        title: "Menu with shortcuts",
+        width: PreviewWidth::Compact,
+        demo: dropdown_08,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
         name: "dropdown-10",
         title: "Account menu",
         width: PreviewWidth::Compact,
@@ -1887,6 +1900,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "input",
         category_name: "Input",
+        name: "input-45",
+        title: "Split code input",
+        width: PreviewWidth::Wide,
+        demo: input_45,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
         name: "input-46",
         title: "Spaced code input",
         width: PreviewWidth::Compact,
@@ -2003,6 +2024,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Radio group with descriptions",
         width: PreviewWidth::Compact,
         demo: radio_04,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-07",
+        title: "Colour swatches",
+        width: PreviewWidth::Compact,
+        demo: radio_07,
     },
     ComponentPage {
         category: "radio",
@@ -2331,6 +2360,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Slider with narrow thumb",
         width: PreviewWidth::Compact,
         demo: slider_05,
+    },
+    ComponentPage {
+        category: "slider",
+        category_name: "Slider",
+        name: "slider-07",
+        title: "Slider with ticks",
+        width: PreviewWidth::Compact,
+        demo: slider_07,
     },
     ComponentPage {
         category: "slider",
@@ -2971,6 +3008,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Dark tooltip",
         width: PreviewWidth::Compact,
         demo: tooltip_02,
+    },
+    ComponentPage {
+        category: "tooltip",
+        category_name: "Tooltip",
+        name: "tooltip-03",
+        title: "Tooltip on a disabled button",
+        width: PreviewWidth::Compact,
+        demo: tooltip_03,
     },
     ComponentPage {
         category: "tooltip",
@@ -3690,6 +3735,10 @@ fn dropdown_06() -> AnyView {
     view! { <Dropdown06 /> }.into_any()
 }
 
+fn dropdown_08() -> AnyView {
+    view! { <Dropdown08 /> }.into_any()
+}
+
 fn dropdown_10() -> AnyView {
     view! { <Dropdown10 /> }.into_any()
 }
@@ -3798,6 +3847,10 @@ fn input_44() -> AnyView {
     view! { <Input44 /> }.into_any()
 }
 
+fn input_45() -> AnyView {
+    view! { <Input45 /> }.into_any()
+}
+
 fn input_46() -> AnyView {
     view! { <Input46 /> }.into_any()
 }
@@ -3856,6 +3909,10 @@ fn radio_03() -> AnyView {
 
 fn radio_04() -> AnyView {
     view! { <Radio04 /> }.into_any()
+}
+
+fn radio_07() -> AnyView {
+    view! { <Radio07 /> }.into_any()
 }
 
 fn radio_08() -> AnyView {
@@ -4020,6 +4077,10 @@ fn slider_04() -> AnyView {
 
 fn slider_05() -> AnyView {
     view! { <Slider05 /> }.into_any()
+}
+
+fn slider_07() -> AnyView {
+    view! { <Slider07 /> }.into_any()
 }
 
 fn slider_09() -> AnyView {
@@ -4340,6 +4401,10 @@ fn tooltip_01() -> AnyView {
 
 fn tooltip_02() -> AnyView {
     view! { <Tooltip02 /> }.into_any()
+}
+
+fn tooltip_03() -> AnyView {
+    view! { <Tooltip03 /> }.into_any()
 }
 
 fn tooltip_04() -> AnyView {

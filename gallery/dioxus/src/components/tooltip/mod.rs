@@ -6,6 +6,8 @@
 pub mod tooltip_01;
 #[path = "../../../../../registry/dioxus/components/tooltip/tooltip_02.rs"]
 pub mod tooltip_02;
+#[path = "../../../../../registry/dioxus/components/tooltip/tooltip_03.rs"]
+pub mod tooltip_03;
 #[path = "../../../../../registry/dioxus/components/tooltip/tooltip_04.rs"]
 pub mod tooltip_04;
 #[path = "../../../../../registry/dioxus/components/tooltip/tooltip_05.rs"]

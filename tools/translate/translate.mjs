@@ -257,6 +257,15 @@ function isIndexArrow(node) {
   return second.text === body.text;
 }
 
+/** `number[]`, a list of numbers a prop takes. */
+function isNumberListType(node) {
+  const isList = node !== undefined && ts.isArrayTypeNode(node);
+  if (!isList) {
+    return false;
+  }
+  return node.elementType.kind === K.NumberKeyword;
+}
+
 function isCountLiteral(element) {
   if (!ts.isNumericLiteral(element)) {
     return false;
@@ -2191,6 +2200,10 @@ class Unit {
       if (elementStruct !== null) {
         return { type: `array:struct:${elementStruct}`, rust: `&'static [${elementStruct}]` };
       }
+      const isTextList = node.elementType.kind === K.StringKeyword;
+      if (isTextList) {
+        return { type: 'array:str', rust: "&'static [&'static str]" };
+      }
     }
     skip(`${owner} has the type ${node.getText(this.source)}`);
   }
@@ -2316,9 +2329,20 @@ class Unit {
     const indexCount = this.indexCountOf(inner);
     const isIndexes = indexCount !== null && !isExported;
     if (isIndexes) {
-      const indexes = Array.from({ length: indexCount }, (_, index) => String(index));
-      this.scope.set(name, { kind: 'const', rust, type: 'array:usize', length: indexCount });
+      const values = Array.from({ length: indexCount }, (_, index) => index);
+      const indexes = values.map(String);
+      this.scope.set(name, { kind: 'const', rust, type: 'array:usize', length: indexCount, values });
       this.items.push({ order, code: `const ${rust}: [usize; ${indexCount}] = [${indexes.join(', ')}];` });
+      return;
+    }
+    const mappedCounts = this.mappedCountsOf(inner);
+    const isMappedCounts = mappedCounts !== null && !isExported;
+    if (isMappedCounts) {
+      const count = mappedCounts.length;
+      const counts = mappedCounts.map(String);
+      this.scope.set(name, { kind: 'const', rust, type: 'array:usize', length: count, values: mappedCounts });
+      this.items.push({ order, code: `const ${rust}: [usize; ${count}] = [${counts.join(', ')}];` });
+      this.dropWrittenOutConstants(inner);
       return;
     }
     const curve = this.curveConstantOf(inner, declaration.type, name);
@@ -3287,6 +3311,9 @@ class Unit {
     if (isCountLiteral(lengthNode)) {
       return Number(lengthNode.text);
     }
+    if (ts.isBinaryExpression(lengthNode)) {
+      return this.workedOutCount(lengthNode);
+    }
     if (!ts.isIdentifier(lengthNode)) {
       return null;
     }
@@ -3298,6 +3325,130 @@ class Unit {
       return null;
     }
     return binding.number;
+  }
+
+  /** `MAX_MONTHS + 1`: the whole number at least zero it works out to
+   * from module constants, else null. */
+  workedOutCount(node) {
+    const worked = this.constantArithmetic(node, 'i32');
+    if (worked === null) {
+      return null;
+    }
+    const isWhole = Number.isInteger(worked.number);
+    const isCount = isWhole && worked.number >= 0;
+    if (!isCount) {
+      return null;
+    }
+    return worked.number;
+  }
+
+  /** `FIRST_GROUP.map((index) => index + GROUP_SIZE)` over a module
+   * array of counts: the counts it works out to, else null. */
+  mappedCountsOf(node) {
+    const isCall = ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression);
+    if (!isCall) {
+      return null;
+    }
+    const callee = node.expression;
+    const isMap = callee.name.text === 'map' && node.arguments.length === 1;
+    const isNamedList = isMap && ts.isIdentifier(callee.expression);
+    if (!isNamedList) {
+      return null;
+    }
+    const list = this.scope.get(callee.expression.text);
+    const isCountList = list !== undefined && list.kind === 'const' && list.type === 'array:usize';
+    const hasValues = isCountList && list.values !== undefined;
+    if (!hasValues) {
+      return null;
+    }
+    const mapper = unwrap(node.arguments[0]);
+    const isArrow = ts.isArrowFunction(mapper) && mapper.parameters.length === 1;
+    const isNamedParameter = isArrow && ts.isIdentifier(mapper.parameters[0].name);
+    if (!isNamedParameter) {
+      return null;
+    }
+    const parameter = mapper.parameters[0].name.text;
+    const counts = [];
+    for (const entry of list.values) {
+      const number = this.countTerm(unwrap(mapper.body), parameter, entry);
+      const isWhole = Number.isInteger(number);
+      const isCount = isWhole && number >= 0;
+      if (!isCount) {
+        return null;
+      }
+      counts.push(number);
+    }
+    return counts;
+  }
+
+  /** Takes out each module constant `mapping` reads once every read of
+   * it sits in a module array of counts written out as its numbers. */
+  dropWrittenOutConstants(mapping) {
+    const names = new Set();
+    const visit = (node) => {
+      if (ts.isIdentifier(node)) {
+        names.add(node.text);
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(mapping.arguments[0]);
+    for (const name of names) {
+      const binding = this.scope.get(name);
+      const isNumberConstant = binding !== undefined && binding.kind === 'const' && binding.type === 'i32';
+      if (!isNumberConstant) {
+        continue;
+      }
+      const uses = refUses(this.source, name);
+      const areWrittenOut = uses.every((use) => this.isInWrittenOutCounts(use));
+      if (!areWrittenOut) {
+        continue;
+      }
+      const prefix = `const ${binding.rust}:`;
+      const isOther = (item) => item.code === undefined || !item.code.startsWith(prefix);
+      this.items = this.items.filter(isOther);
+    }
+  }
+
+  /** Whether `use` sits in the value of a module array of counts the
+   * module writes out as numbers. */
+  isInWrittenOutCounts(use) {
+    let current = use.parent;
+    while (current !== undefined) {
+      const isDeclaration = ts.isVariableDeclaration(current) && ts.isIdentifier(current.name);
+      if (isDeclaration) {
+        const binding = this.scope.get(current.name.text);
+        const isCounts = binding !== undefined && binding.type === 'array:usize';
+        return isCounts && binding.values !== undefined;
+      }
+      current = current.parent;
+    }
+    return false;
+  }
+
+  /** The number `node` works out to when `parameter` is `entry`, from
+   * numbers and module constants; undefined for anything else. */
+  countTerm(node, parameter, entry) {
+    const isParameter = ts.isIdentifier(node) && node.text === parameter;
+    if (isParameter) {
+      return entry;
+    }
+    if (ts.isParenthesizedExpression(node)) {
+      return this.countTerm(node.expression, parameter, entry);
+    }
+    if (!ts.isBinaryExpression(node)) {
+      const term = this.constantTerm(node, 'i32');
+      if (term === null) {
+        return undefined;
+      }
+      return term.number;
+    }
+    const operator = ARITHMETIC_OPERATORS[node.operatorToken.kind];
+    if (operator === undefined) {
+      return undefined;
+    }
+    const left = this.countTerm(unwrap(node.left), parameter, entry);
+    const right = this.countTerm(unwrap(node.right), parameter, entry);
+    return workedOutNumber(left, operator, right);
   }
 
   /** `Array.from(LABEL)` for a text constant: its characters. */
@@ -4033,7 +4184,8 @@ class Unit {
     if (areCounts && !isExported) {
       const counts = elements.map((element) => element.text);
       const count = elements.length;
-      this.scope.set(name, { kind: 'const', rust, type: 'array:usize', length: count });
+      const values = counts.map(Number);
+      this.scope.set(name, { kind: 'const', rust, type: 'array:usize', length: count, values });
       this.items.push({ order, code: `const ${rust}: [usize; ${count}] = [${counts.join(', ')}];` });
       return;
     }
@@ -5921,8 +6073,13 @@ class Unit {
       isFirst = false;
       if (item.type === 'str') {
         const literal = /^"(.*)"$/.exec(item.code);
-        if (literal === null) {
-          skip('style with a text constant');
+        // A text read from a row or a constant, as `swatch.color`: its
+        // value goes in as it is.
+        const isReadText = literal === null;
+        if (isReadText) {
+          pieces.push({ text: `${separator}${cssName}:` });
+          pieces.push({ code: item.code });
+          continue;
         }
         pieces.push({ text: `${separator}${cssName}:${literal[1]}` });
         continue;
@@ -6003,6 +6160,16 @@ class Unit {
         props[prop.name] = { kind: 'string', rust: 'class' };
         continue;
       }
+      const isTextList = prop.type === 'array:str';
+      if (isTextList) {
+        props[prop.name] = { kind: 'text-slice', rust: prop.rust, type: prop.type, required: true };
+        continue;
+      }
+      const isCountList = prop.type === 'array:usize';
+      if (isCountList) {
+        props[prop.name] = { kind: 'count-slice', rust: prop.rust, type: prop.type, required: true };
+        continue;
+      }
       props[prop.name] = { kind: 'value', rust: prop.rust, type: prop.type, required: true };
     }
     const attributes = { leptos: 'none', dioxus: 'none' };
@@ -6046,6 +6213,11 @@ class Unit {
       const isOptional = member.questionToken !== undefined;
       if (isOptional) {
         skip(`the component takes the optional prop ${name}`);
+      }
+      const isCountList = isNumberListType(member.type);
+      if (isCountList) {
+        props.push({ name, isClass: false, rust: localName(name), type: 'array:usize', spelled: "&'static [usize]" });
+        continue;
       }
       const typed = this.typeOf(member.type, `the prop ${name}`);
       const isText = typed.type === 'str';
@@ -8419,6 +8591,12 @@ class Unit {
     if (prop.kind === 'texts') {
       return this.textsProp(binding, name, prop, initializer);
     }
+    if (prop.kind === 'text-slice') {
+      return this.textSliceProp(binding, name, prop, initializer);
+    }
+    if (prop.kind === 'count-slice') {
+      return this.countSliceProp(binding, name, prop, initializer);
+    }
     if (prop.kind === 'numbers') {
       return this.numbersProp(binding, name, prop, initializer);
     }
@@ -8604,6 +8782,47 @@ class Unit {
     }
     const code = `vec![${texts.join(', ')}]`;
     return { kind: 'value', rust: prop.rust, value: value(code, 'vec:String') };
+  }
+
+  /** `keys={['⌘', 'E']}` on a component of the file that takes a
+   * `string[]`: a borrowed array of static texts. */
+  textSliceProp(binding, name, prop, initializer) {
+    const isExpression = initializer !== undefined && ts.isJsxExpression(initializer) && initializer.expression !== undefined;
+    if (!isExpression) {
+      skip(`${name} on ${binding.rust} is no list`);
+    }
+    const list = unwrap(initializer.expression);
+    const isList = ts.isArrayLiteralExpression(list);
+    if (!isList) {
+      skip(`${name} on ${binding.rust} set to ${kindName(list)}`);
+    }
+    const texts = [];
+    for (const element of list.elements) {
+      const isText = ts.isStringLiteral(element) || ts.isNoSubstitutionTemplateLiteral(element);
+      if (!isText) {
+        skip(`${name} on ${binding.rust} lists ${kindName(element)}`);
+      }
+      texts.push(rustString(element.text));
+    }
+    const code = `&[${texts.join(', ')}]`;
+    return { kind: 'value', rust: prop.rust, value: value(code, 'array:str', 8) };
+  }
+
+  /** `slots={FIRST_GROUP}` on a component of the file that takes a
+   * `number[]`: a module array of counts, borrowed. */
+  countSliceProp(binding, name, prop, initializer) {
+    const expression = initializer?.expression;
+    const isName = expression !== undefined && ts.isIdentifier(unwrap(expression));
+    if (!isName) {
+      skip(`${name} on ${binding.rust} is not a module array`);
+    }
+    const list = this.scope.get(unwrap(expression).text);
+    const isCountList = list !== undefined && list.kind === 'const' && list.type === 'array:usize';
+    if (!isCountList) {
+      skip(`${name} on ${binding.rust} is not a module array of counts`);
+    }
+    this.useConstant(list);
+    return { kind: 'value', rust: prop.rust, value: value(`&${list.rust}`, 'array:usize', 8) };
   }
 
   /** A prop that takes something to draw: one icon that reads no state. */
@@ -9211,6 +9430,14 @@ class Unit {
     if (binding.kind === 'chain') {
       return this.chainSource(binding, inner.text);
     }
+    const isTextListProp = binding.kind === 'local' && binding.type === 'array:str';
+    if (isTextListProp) {
+      return { kind: 'texts', array: binding.rust, type: 'str', name: inner.text, isSlice: true };
+    }
+    const isCountListProp = binding.kind === 'local' && binding.type === 'array:usize';
+    if (isCountListProp) {
+      return { kind: 'counts', array: binding.rust, type: 'usize', name: inner.text, isSlice: true };
+    }
     const isArray = binding.kind === 'const' && binding.type.startsWith('array:');
     if (!isArray) {
       skip(`map over ${inner.text} (${binding.kind})`);
@@ -9330,7 +9557,12 @@ class Unit {
     if (isArrayByValue) {
       items = `${source.array}.into_iter()`;
     }
-    const isTextSlice = source.kind === 'texts' && source.isSlice;
+    const isSlice = source.isSlice === true;
+    const isTextSlice = source.kind === 'texts' && isSlice;
+    const isCountSlice = source.kind === 'counts' && isSlice;
+    if (isCountSlice) {
+      items = `${source.array}.iter().copied()`;
+    }
     if (isTextSlice) {
       items = `${source.array}.iter().copied()`;
     }
