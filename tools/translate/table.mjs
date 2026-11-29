@@ -794,6 +794,34 @@ export const MODULES = {
       },
     },
   },
+  // One toggle button on its own.
+  '@/registry/ndeko/ui/toggle': {
+    item: 'toggle',
+    path: 'ui::toggle',
+    exports: {
+      Toggle: {
+        kind: 'component',
+        rust: 'Toggle',
+        props: {
+          variant: TOGGLE_VARIANT,
+          size: TOGGLE_SIZE,
+          className: CLASS,
+          pressed: { kind: 'bool', rust: 'pressed' },
+          defaultPressed: { kind: 'bool', rust: 'default_pressed' },
+          onPressedChange: {
+            kind: 'event',
+            leptos: 'on_pressed_change',
+            dioxus: 'on_pressed_change',
+            event: 'value',
+            value: 'bool',
+          },
+          disabled: { kind: 'bool', rust: 'disabled' },
+        },
+        attributes: GLOBAL_ATTRIBUTES,
+        children: true,
+      },
+    },
+  },
   '@/registry/ndeko/ui/separator': {
     item: 'separator',
     path: 'ui::separator',
