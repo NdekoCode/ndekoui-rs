@@ -47,6 +47,8 @@ pub mod chat_motion;
 pub mod chat_prompt_input;
 #[path = "../../../../../registry/dioxus/ui/chat_prompt_suggestion.rs"]
 pub mod chat_prompt_suggestion;
+#[path = "../../../../../registry/dioxus/ui/chat_reasoning.rs"]
+pub mod chat_reasoning;
 #[path = "../../../../../registry/dioxus/ui/chat_response_stream.rs"]
 pub mod chat_response_stream;
 #[path = "../../../../../registry/dioxus/ui/chat_scroll_button.rs"]
