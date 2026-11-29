@@ -717,8 +717,16 @@ pub fn ComboboxTrigger(
     on_cleanup(move || {
         let _ = combobox.trigger.try_set(None);
     });
+    // Whether a pointer press precedes the next `click`, as Floating UI's
+    // `useClick` with its `mousedown` event: the press opens on
+    // `mousedown`, so only a click without one, from Enter or Space, opens.
+    let press_pointer = StoredValue::new(false);
     let track_pointer = move |event: ev::PointerEvent| {
         pointer_type.set_value(event.pointer_type());
+    };
+    let pointer_down = move |event: ev::PointerEvent| {
+        pointer_type.set_value(event.pointer_type());
+        press_pointer.set_value(true);
     };
     let on_mouse_down = Callback::new(move |event: ev::MouseEvent| {
         let locked = is_disabled.get_untracked();
@@ -743,7 +751,27 @@ pub fn ComboboxTrigger(
             false,
         );
     });
+    let on_click = Callback::new(move |event: ev::MouseEvent| {
+        let follows_press = press_pointer.get_value();
+        if follows_press {
+            press_pointer.set_value(false);
+            return;
+        }
+        let locked = is_disabled.get_untracked();
+        if locked {
+            return;
+        }
+        let is_open = combobox.open.get_untracked();
+        let as_event: &Event = event.as_ref();
+        combobox.set_open(
+            !is_open,
+            OpenChangeReason::TriggerPress,
+            Some(as_event.clone()),
+            false,
+        );
+    });
     let on_key_down = Callback::new(move |event: ev::KeyboardEvent| {
+        press_pointer.set_value(false);
         let key = event.key();
         let is_arrow = key == "ArrowDown" || key == "ArrowUp";
         if !is_arrow {
@@ -788,6 +816,7 @@ pub fn ComboboxTrigger(
                 role=role
                 on_mouse_down=on_mouse_down
                 on_key_down=on_key_down
+                on_click=on_click
                 attr:id=id
                 attr:aria-expanded=expanded
                 attr:aria-haspopup=has_popup
@@ -810,7 +839,7 @@ pub fn ComboboxTrigger(
                 attr:data-focused=move || part.field().and_then(FieldState::data_focused)
                 {..attrs}
                 {..}
-                on:pointerdown=track_pointer
+                on:pointerdown=pointer_down
                 on:pointerenter=track_pointer
                 on:focus=focus
                 on:blur=blur
