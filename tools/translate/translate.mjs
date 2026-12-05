@@ -374,6 +374,16 @@ function isText(type) {
   return TEXT_TYPES.has(type);
 }
 
+/** What a lazily made row hands its helper for a captured name: an id
+ * kept in a `StoredValue`, read with `get_value()`, or a state's signal
+ * as it is. */
+function lazyArgumentOf(entry) {
+  if (entry.isCaptured === true) {
+    return entry.argument;
+  }
+  return `${entry.rust}.get_value()`;
+}
+
 /** The list searches `rowTest` translates. */
 const ROW_SEARCHES = new Set(['find', 'some', 'findIndex']);
 
@@ -6161,6 +6171,9 @@ class Unit {
       skip('setter with several arguments');
     }
     state.isSet = true;
+    if (state.isCaptured === true) {
+      state.used = true;
+    }
     const [argument] = args;
     const inner = unwrap(argument);
     const isUpdater = ts.isArrowFunction(inner) || ts.isFunctionExpression(inner);
@@ -6605,8 +6618,13 @@ class Unit {
   }
 
   readState(binding, context) {
-    if (context.mode === 'function' || context.mode === 'list') {
+    const isCapturedInRow = context.mode === 'list' && binding.isCaptured === true;
+    const isOutside = context.mode === 'function' || context.mode === 'list';
+    if (isOutside && !isCapturedInRow) {
       skip(`${binding.rust} read outside the component body`);
+    }
+    if (binding.isCaptured === true) {
+      binding.used = true;
     }
     if (!this.isLeptos) {
       return value(`${binding.rust}()`, binding.type, 9, [binding.rust]);
@@ -9899,6 +9917,9 @@ class Unit {
       skip(`event ${name} sets ${state.rust} from a ${valueType}`);
     }
     state.isSet = true;
+    if (state.isCaptured === true) {
+      state.used = true;
+    }
     return value(`move |value: ${valueType}| ${state.rust}.set(value)`, 'handler', 0);
   }
 
@@ -11011,26 +11032,53 @@ class Unit {
     return { type: 'for', pattern: this.dioxusPattern(rowName, indexName), iterator, row, lines };
   }
 
-  /** The ids `useId` gave the component, which a Leptos row helper sees
-   * only as parameters: each one is bound afresh in the row's scope, so
-   * the helper takes those its row reads. */
+  /** The ids `useId` gave the component and its states, which a Leptos
+   * row helper sees only as parameters: each one is bound afresh in the
+   * row's scope, so the helper takes those its row reads. An id goes in
+   * as a `String` copy, a state as its `RwSignal`, which is `Copy`, with
+   * its setter. */
   capturedIds(componentScope, rowScope) {
     const captured = [];
     const seen = new Set();
+    const rowStates = new Map();
+    const setters = [];
     let current = componentScope;
     while (current !== null) {
       for (const [name, binding] of current.names) {
-        const isId = binding.isId === true;
         const isShadowed = seen.has(name);
         seen.add(name);
-        if (!isId || isShadowed) {
+        if (isShadowed) {
           continue;
         }
-        const rowBinding = { kind: 'local', rust: binding.rust, type: 'String' };
-        rowScope.set(name, rowBinding);
-        captured.push(rowBinding);
+        const isId = binding.isId === true;
+        if (isId) {
+          const rowBinding = { kind: 'local', rust: binding.rust, type: 'String', parameterType: 'String' };
+          rowBinding.argument = `${binding.rust}.clone()`;
+          rowScope.set(name, rowBinding);
+          captured.push(rowBinding);
+          continue;
+        }
+        const isState = binding.kind === 'state';
+        if (isState) {
+          const parameterType = `RwSignal<${rustType(binding.type)}>`;
+          const rowBinding = { ...binding, isCaptured: true, used: false, parameterType, argument: binding.rust };
+          rowScope.set(name, rowBinding);
+          rowStates.set(binding, rowBinding);
+          captured.push(rowBinding);
+          continue;
+        }
+        const isSetter = binding.kind === 'setter';
+        if (isSetter) {
+          setters.push({ name, binding });
+        }
       }
       current = current.parent;
+    }
+    for (const { name, binding } of setters) {
+      const rowState = rowStates.get(binding.state);
+      if (rowState !== undefined) {
+        rowScope.set(name, { ...binding, state: rowState });
+      }
     }
     return captured;
   }
@@ -11286,7 +11334,7 @@ class Unit {
     const readIds = captured.filter((entry) => entry.used === true);
     const parameters = [parameter];
     for (const entry of readIds) {
-      parameters.push(`${entry.rust}: String`);
+      parameters.push(`${entry.rust}: ${entry.parameterType}`);
     }
     const parameterList = parameters.join(', ');
     const code = [
@@ -11304,8 +11352,9 @@ class Unit {
       // each id in a `StoredValue`, so the ids stay usable after it, and
       // the closure stays a copy that children drawn again can call.
       const rowsName = context.frame.name(rowsBase);
-      const copies = readIds.map((entry) => `    let ${entry.rust} = StoredValue::new(${entry.rust}.clone());`);
-      const clones = readIds.map((entry) => `${entry.rust}.get_value()`);
+      const storedIds = readIds.filter((entry) => entry.isCaptured !== true);
+      const copies = storedIds.map((entry) => `    let ${entry.rust} = StoredValue::new(${entry.rust}.clone());`);
+      const clones = readIds.map(lazyArgumentOf);
       const callArguments = ['entry', ...clones].join(', ');
       const closure = [
         '{',
@@ -11320,7 +11369,7 @@ class Unit {
       return { type: 'value', value: value(rowsName, 'view') };
     }
     if (readsIds) {
-      const clones = readIds.map((entry) => `${entry.rust}.clone()`);
+      const clones = readIds.map((entry) => entry.argument);
       const callArguments = ['entry', ...clones].join(', ');
       const rows = context.frame.hoist(rowsBase, `${iterator}.map(|entry| ${helper}(${callArguments}))`);
       context.frame.lines.push(`let ${rows} = ${rows}.collect_view();`);
