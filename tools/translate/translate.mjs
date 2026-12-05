@@ -8002,6 +8002,9 @@ class Unit {
     if (context.mode !== 'handler') {
       skip(`handler ${binding.rust} called outside a handler`);
     }
+    if (binding.isCaptured === true) {
+      binding.used = true;
+    }
     if (args.length !== binding.params.length) {
       skip(`${binding.rust} called with ${args.length} arguments`);
     }
@@ -10844,7 +10847,9 @@ class Unit {
     if (!isExpression) {
       skip(`event ${name} without a handler`);
     }
-    if (context.mode !== 'render') {
+    // A Leptos row helper takes the handlers its events call.
+    const isRenderOrRow = context.mode === 'render' || context.mode === 'list';
+    if (!isRenderOrRow) {
       skip(`event ${name} inside a list`);
     }
     const expression = unwrap(initializer.expression);
@@ -12156,6 +12161,18 @@ class Unit {
         if (isSetter) {
           setters.push({ name, binding });
         }
+        // A handler the row's events call, as `toggleOne(account.id,
+        // checked)`: a `Copy` closure, taken through a named generic.
+        const isHandler = binding.kind === 'handler';
+        if (isHandler) {
+          const generic = pascal(binding.rust);
+          const spelled = binding.params.map((param) => param.spelled);
+          const bound = `Fn(${spelled.join(', ')}) + Copy + Send + Sync + 'static`;
+          const rowBinding = { ...binding, isCaptured: true, used: false, parameterType: generic, argument: binding.rust };
+          rowBinding.generic = { name: generic, bound };
+          rowScope.set(name, rowBinding);
+          captured.push(rowBinding);
+        }
       }
       current = current.parent;
     }
@@ -12443,8 +12460,16 @@ class Unit {
       parameters.push(`${entry.rust}: ${entry.parameterType}`);
     }
     const parameterList = parameters.join(', ');
+    const generics = readIds.filter((entry) => entry.generic !== undefined);
+    const genericNames = generics.map((entry) => entry.generic.name);
+    const genericBounds = generics.map((entry) => `${entry.generic.name}: ${entry.generic.bound}`);
+    let genericList = '';
+    if (generics.length > 0) {
+      genericList = `<${genericBounds.join(', ')}>`;
+    }
+    const captures = genericNames.join(', ');
     const code = [
-      `fn ${helper}(${parameterList}) -> impl IntoView + use<> {`,
+      `fn ${helper}${genericList}(${parameterList}) -> impl IntoView + use<${captures}> {`,
       ...bodyLines,
       ...view,
       '}',
@@ -12453,6 +12478,12 @@ class Unit {
     const rowsBase = snake(source.name ?? `${rowName}s`);
     const isLazy = context.inContext === true;
     const readsIds = readIds.length > 0;
+    // Rows that call a handler come after it: the handlers go before the
+    // first such list.
+    const callsHandler = generics.length > 0;
+    if (callsHandler) {
+      context.frame.handlerMark ??= context.frame.lines.length;
+    }
     if (readsIds && isLazy) {
       // Made lazily inside a part that gives a context: the closure keeps
       // each id in a `StoredValue`, so the ids stay usable after it, and
@@ -13700,7 +13731,7 @@ class Unit {
     }
     const preludeLines = frame.lines.slice(0, frame.lines.length);
     const propLines = this.propLines(props);
-    const lines = [...propLines, ...this.orderedBody(bodyLines, preludeLines, handlerLines), ...effectLines];
+    const lines = [...propLines, ...this.orderedBody(bodyLines, preludeLines, handlerLines, frame.handlerMark), ...effectLines];
     const description = this.input.description;
     let docs = '';
     const hasDescription = isDefault && Boolean(description);
@@ -13754,8 +13785,8 @@ class Unit {
 
   /** States first, then the component's own lines and handlers in the order
    * they were met, then what the view binds. */
-  orderedBody(stateLines, frameLines, handlerLines) {
-    const handlerStart = this.handlerMark ?? frameLines.length;
+  orderedBody(stateLines, frameLines, handlerLines, handlerMark) {
+    const handlerStart = handlerMark ?? frameLines.length;
     const beforeHandlers = frameLines.slice(0, handlerStart);
     const afterHandlers = frameLines.slice(handlerStart);
     return [...stateLines, ...beforeHandlers, ...handlerLines, ...afterHandlers];
