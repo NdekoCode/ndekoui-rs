@@ -6,3 +6,5 @@
 pub mod timeline_01;
 #[path = "../../../../../registry/leptos/components/timeline/timeline_08.rs"]
 pub mod timeline_08;
+#[path = "../../../../../registry/leptos/components/timeline/timeline_10.rs"]
+pub mod timeline_10;

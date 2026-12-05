@@ -1547,3 +1547,6 @@ crates = ["ndekoui-dioxus"]
 
 [stepper-09]
 crates = ["ndekoui-dioxus"]
+
+[timeline-10]
+crates = ["ndekoui-dioxus"]
