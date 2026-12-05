@@ -121,6 +121,7 @@ use crate::components::button::button_28::Button28;
 use crate::components::button::button_29::Button29;
 use crate::components::button::button_30::Button30;
 use crate::components::button::button_31::Button31;
+use crate::components::button::button_32::Button32;
 use crate::components::button::button_33::Button33;
 use crate::components::button::button_34::Button34;
 use crate::components::button::button_36::Button36;
@@ -1301,6 +1302,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Flip buttons",
         width: PreviewWidth::Compact,
         demo: button_31,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-32",
+        title: "Alignment toggle group",
+        width: PreviewWidth::Compact,
+        demo: button_32,
     },
     ComponentPage {
         category: "button",
@@ -3862,6 +3871,10 @@ fn button_30() -> AnyView {
 
 fn button_31() -> AnyView {
     view! { <Button31 /> }.into_any()
+}
+
+fn button_32() -> AnyView {
+    view! { <Button32 /> }.into_any()
 }
 
 fn button_33() -> AnyView {

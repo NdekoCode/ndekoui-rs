@@ -1550,3 +1550,6 @@ crates = ["ndekoui-dioxus"]
 
 [timeline-10]
 crates = ["ndekoui-dioxus"]
+
+[button-32]
+crates = ["ndekoui-dioxus"]
