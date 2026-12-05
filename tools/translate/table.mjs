@@ -790,6 +790,15 @@ export const MODULES = {
           travel: { kind: 'bool', rust: 'travel' },
           indicatorClassName: { kind: 'string', rust: 'indicator_class' },
           multiple: { kind: 'bool', rust: 'multiple' },
+          // The pressed values, as a list of texts the caller holds.
+          value: { kind: 'texts', rust: 'value' },
+          onValueChange: {
+            kind: 'event',
+            leptos: 'on_value_change',
+            dioxus: 'on_value_change',
+            event: 'value',
+            value: 'vec:String',
+          },
           disabled: { kind: 'bool', rust: 'disabled' },
           loopFocus: { kind: 'bool', rust: 'loop_focus' },
           orientation: {

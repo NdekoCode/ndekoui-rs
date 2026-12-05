@@ -11133,7 +11133,7 @@ class Unit {
       return this.eventProp(prop, name, initializer, context);
     }
     if (prop.kind === 'texts') {
-      return this.textsProp(binding, name, prop, initializer);
+      return this.textsProp(binding, name, prop, initializer, context);
     }
     if (prop.kind === 'text-slice') {
       return this.textSliceProp(binding, name, prop, initializer);
@@ -11324,9 +11324,24 @@ class Unit {
     return binding;
   }
 
+  /** `value={alignment}`: a list of texts the component holds, as a
+   * state. Leptos follows it through a derived signal, Dioxus reads it
+   * when it draws. */
+  textsStateProp(binding, name, prop, node, context) {
+    const item = this.expression(node, context);
+    if (item.type !== 'vec:String') {
+      skip(`${name} on ${binding.rust} set to a ${item.type}`);
+    }
+    if (this.isLeptos) {
+      const signal = value(derivedSignal(item.code), 'vec:String', 9, item.reads);
+      return { kind: 'value', rust: prop.rust, value: signal };
+    }
+    return { kind: 'value', rust: prop.rust, value: item };
+  }
+
   /** A prop that takes a list of texts written in place, as an
    * accordion's `defaultValue={['export']}`: a `Vec<String>`. */
-  textsProp(binding, name, prop, initializer) {
+  textsProp(binding, name, prop, initializer, context) {
     const isExpression = initializer !== undefined && ts.isJsxExpression(initializer) && initializer.expression !== undefined;
     if (!isExpression) {
       skip(`${name} on ${binding.rust} is no list`);
@@ -11334,7 +11349,7 @@ class Unit {
     const list = unwrap(initializer.expression);
     const isList = ts.isArrayLiteralExpression(list);
     if (!isList) {
-      skip(`${name} on ${binding.rust} set to ${kindName(list)}`);
+      return this.textsStateProp(binding, name, prop, list, context);
     }
     const texts = [];
     for (const element of list.elements) {
