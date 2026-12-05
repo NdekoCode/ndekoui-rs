@@ -1782,7 +1782,7 @@ function glyphKeyOf(expression, glyph) {
 /** `ROWS.map((row) => ({ value: row.value, label: <Label row={row} /> }))`:
  * the rows' name, the parameter, the field the value reads and the label's
  * JSX, or null for another shape. */
-function labelViewsOf(expression) {
+function labelViewsOf(expression, scope) {
   const call = unwrap(expression);
   const isMap =
     ts.isCallExpression(call) &&
@@ -1793,14 +1793,14 @@ function labelViewsOf(expression) {
   if (!isMap) {
     return null;
   }
-  const callback = call.arguments[0];
-  const isArrow = ts.isArrowFunction(callback) && callback.parameters.length === 1 && ts.isIdentifier(callback.parameters[0].name);
-  if (!isArrow) {
+  const callback = labelFunctionOf(call.arguments[0], scope);
+  const isOneParameter = callback !== null && callback.parameters.length === 1 && ts.isIdentifier(callback.parameters[0].name);
+  if (!isOneParameter) {
     return null;
   }
   const parameter = callback.parameters[0].name.text;
-  const object = unwrap(callback.body);
-  if (!ts.isObjectLiteralExpression(object)) {
+  const object = returnedObjectOf(callback.body);
+  if (object === null) {
     return null;
   }
   let valueField = null;
@@ -1870,6 +1870,43 @@ function returnsEmptyText(node) {
     found = returnsEmptyText(child);
   });
   return found;
+}
+
+/** The function a `map` is given: an arrow, or a function of the module
+ * named, `COUNTRIES.map(countryItemOf)`. Null for another argument. */
+function labelFunctionOf(argument, scope) {
+  if (ts.isArrowFunction(argument)) {
+    return argument;
+  }
+  if (!ts.isIdentifier(argument)) {
+    return null;
+  }
+  const binding = scope.get(argument.text);
+  const isFunction = binding?.kind === 'fn' && binding.node !== undefined && ts.isFunctionDeclaration(binding.node);
+  if (!isFunction) {
+    return null;
+  }
+  return binding.node;
+}
+
+/** The object a function body gives: `({ … })` or a block that only
+ * returns it. Null for another body. */
+function returnedObjectOf(body) {
+  let returned = body;
+  const isBlock = ts.isBlock(body);
+  if (isBlock) {
+    const [statement] = body.statements;
+    const isOneReturn = body.statements.length === 1 && ts.isReturnStatement(statement) && statement.expression !== undefined;
+    if (!isOneReturn) {
+      return null;
+    }
+    returned = statement.expression;
+  }
+  const object = unwrap(returned);
+  if (!ts.isObjectLiteralExpression(object)) {
+    return null;
+  }
+  return object;
 }
 
 /** `CONTINENTS.flatMap((continent) => continent.countries)`: the rows'
@@ -12572,7 +12609,7 @@ class Unit {
    * UI falls back to. */
   labelViewProp(binding, name, itemsName, computed) {
     const returned = computed.computer.node.body.statements[0].expression;
-    const labels = labelViewsOf(returned);
+    const labels = labelViewsOf(returned, this.scope);
     if (labels === null) {
       skip(`${name} on ${binding.rust} set to ${itemsName}, which holds no rows`);
     }
