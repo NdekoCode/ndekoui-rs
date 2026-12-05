@@ -1868,6 +1868,8 @@ class Unit {
     // rustc reports (markUnbuiltVariants).
     this.privateEnums = [];
     this.helpers = [];
+    // Derived values swapped rows work out again: see withoutSwapOnlyValues.
+    this.swapDerivedSources = [];
     this.helperNames = new Set();
     // The module's own structs no other file sees, whose fields Leptos may
     // drop (dropsField).
@@ -7302,6 +7304,8 @@ class Unit {
         return this.readState(binding, context);
       case 'derived':
         return this.readDerived(binding, context);
+      case 'swap-derived':
+        return this.readSwapDerived(binding, context);
       case 'class-prop':
         return this.readClassProp(binding, context);
       default:
@@ -7354,12 +7358,34 @@ class Unit {
     return value(`${binding.rust}()`, 'String', 9, ['class']);
   }
 
+  /** `tip` in a swapped row keyed by `tipIndex`, where `tip` is
+   * `TIPS[tipIndex]`: worked out again from the row's own key, once per
+   * row, so a leaving row keeps the value it entered with. */
+  readSwapDerived(binding, context) {
+    const frame = context.frame;
+    frame.swapDerived ??= new Map();
+    const known = frame.swapDerived.get(binding.rust);
+    if (known !== undefined) {
+      return known;
+    }
+    const item = this.expression(binding.node, context);
+    frame.taken.add(binding.rust);
+    frame.lines.push(`let ${binding.rust} = ${item.code};`);
+    const local = value(binding.rust, item.type, 9, item.reads);
+    if (item.isRef === true) {
+      local.isRef = true;
+    }
+    frame.swapDerived.set(binding.rust, local);
+    return local;
+  }
+
   readDerived(binding, context) {
     const isRowValue = context.mode === 'list' && binding.inRow === true;
     const isOutside = context.mode === 'function' || context.mode === 'list';
     if (isOutside && !isRowValue) {
       skip(`${binding.rust} read outside the component body`);
     }
+    binding.isRead = true;
     // An effect computes the derived values it reads at its start, under
     // the same names.
     const isInEffect = context.effect !== undefined;
@@ -10569,6 +10595,7 @@ class Unit {
     } else {
       rowScope.set(keyName, { kind: 'glyph-row', rust: itemName, glyphFunction: keyGlyph });
     }
+    this.bindSwapDerived(keyName, rowScope, context);
     const rowFrame = new Frame([itemName, 'presence', 'motion']);
     const rowContext = { scope: rowScope, mode: 'list', frame: rowFrame, returns: undefined };
     const motionElement = this.motionElement(child, context, rowContext);
@@ -10593,6 +10620,27 @@ class Unit {
       return { type: 'swap', name, rows, itemName, itemType: keyItem.type, motion: motionCode, element: motionElement.element, frame: rowFrame };
     }
     return { type: 'swap', name, itemName, itemType: keyItem.type, motion: motionCode, element: motionElement.element, frame: rowFrame };
+  }
+
+  /** In a row keyed by the state `keyName`, each derived value that
+   * reads that state alone is worked out again from the row's key. */
+  bindSwapDerived(keyName, rowScope, context) {
+    const keyBinding = context.scope.get(keyName);
+    const isStateKey = keyBinding !== undefined && keyBinding.kind === 'state';
+    if (!isStateKey) {
+      return;
+    }
+    for (let scope = context.scope; scope !== null; scope = scope.parent) {
+      for (const [name, binding] of scope.names) {
+        const isDerived = binding?.kind === 'derived';
+        const readsKeyOnly = isDerived && binding.reads.length === 1 && binding.reads[0] === keyBinding.rust;
+        const isShadowed = rowScope.names.has(name);
+        if (readsKeyOnly && !isShadowed) {
+          rowScope.set(name, { kind: 'swap-derived', rust: binding.rust, node: binding.node, type: binding.type });
+          this.swapDerivedSources.push({ binding, frame: context.frame });
+        }
+      }
+    }
   }
 
   /** The name a swapped motion element is keyed by: `key={label}`. */
@@ -13834,9 +13882,11 @@ class Unit {
     for (const state of states) {
       bodyLines.push(this.stateLine(state));
     }
-    const preludeLines = frame.lines.slice(0, frame.lines.length);
+    const preludeLines = this.withoutSwapOnlyValues(frame);
     const propLines = this.propLines(props);
-    const lines = [...propLines, ...this.orderedBody(bodyLines, preludeLines, handlerLines, frame.handlerMark), ...effectLines];
+    const orderedLines = this.orderedBody(bodyLines, preludeLines, handlerLines, frame.handlerMark);
+    const keptLines = orderedLines.filter((line) => line !== null);
+    const lines = [...propLines, ...keptLines, ...effectLines];
     const description = this.input.description;
     let docs = '';
     const hasDescription = isDefault && Boolean(description);
@@ -13890,6 +13940,24 @@ class Unit {
 
   /** States first, then the component's own lines and handlers in the order
    * they were met, then what the view binds. */
+  /** The component's lines, with null in place of each derived value
+   * only swapped rows read, as `tip` in rows keyed by `tipIndex`: they
+   * work it out again, and Rust warns of an unused one. */
+  withoutSwapOnlyValues(frame) {
+    const lines = frame.lines.slice(0, frame.lines.length);
+    for (const source of this.swapDerivedSources) {
+      const binding = source.binding;
+      const isHere = source.frame === frame;
+      const isUnread = binding.isRead !== true;
+      const isItsLine = lines[binding.order]?.startsWith(`let ${binding.rust} = `) === true;
+      const isSwapOnly = isHere && isUnread && isItsLine;
+      if (isSwapOnly) {
+        lines[binding.order] = null;
+      }
+    }
+    return lines;
+  }
+
   orderedBody(stateLines, frameLines, handlerLines, handlerMark) {
     const handlerStart = handlerMark ?? frameLines.length;
     const beforeHandlers = frameLines.slice(0, handlerStart);
