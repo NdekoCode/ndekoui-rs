@@ -56,6 +56,8 @@ pub mod select_28;
 pub mod select_29;
 #[path = "../../../../../registry/dioxus/components/select/select_31.rs"]
 pub mod select_31;
+#[path = "../../../../../registry/dioxus/components/select/select_32.rs"]
+pub mod select_32;
 #[path = "../../../../../registry/dioxus/components/select/select_33.rs"]
 pub mod select_33;
 #[path = "../../../../../registry/dioxus/components/select/select_36.rs"]

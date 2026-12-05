@@ -284,6 +284,7 @@ use crate::components::select::select_27::Select27;
 use crate::components::select::select_28::Select28;
 use crate::components::select::select_29::Select29;
 use crate::components::select::select_31::Select31;
+use crate::components::select::select_32::Select32;
 use crate::components::select::select_33::Select33;
 use crate::components::select::select_36::Select36;
 use crate::components::select::select_41::Select41;
@@ -2615,6 +2616,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Select with end mark",
         width: PreviewWidth::Compact,
         demo: select_31,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-32",
+        title: "Status select",
+        width: PreviewWidth::Compact,
+        demo: select_32,
     },
     ComponentPage {
         category: "select",
@@ -5157,6 +5166,12 @@ fn select_29() -> Element {
 fn select_31() -> Element {
     rsx! {
         Select31 {}
+    }
+}
+
+fn select_32() -> Element {
+    rsx! {
+        Select32 {}
     }
 }
 
