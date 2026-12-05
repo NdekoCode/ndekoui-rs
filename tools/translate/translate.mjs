@@ -2329,6 +2329,32 @@ function rustTypeOf(type) {
   if (isEnum) {
     return type.slice('enum:'.length);
   }
+  // A session action, as `NewsAction`.
+  const isAction = type.startsWith('action:');
+  if (isAction) {
+    return type.slice('action:'.length);
+  }
+  return type;
+}
+
+/** A field type as a value a person or a script fills holds it: a text
+ * owned, a list of texts owned. Lists of rows are not owned yet. */
+function ownedType(type, owner) {
+  if (type === 'str') {
+    return 'String';
+  }
+  if (type === 'array:str') {
+    return 'vec:String';
+  }
+  const isOptional = type.startsWith('option:');
+  if (isOptional) {
+    const inner = ownedType(type.slice('option:'.length), owner);
+    return `option:${inner}`;
+  }
+  const isBorrowed = type.startsWith('array:') || type.startsWith('struct:');
+  if (isBorrowed) {
+    skip(`${owner} holds a ${type}, which a state does not own yet`);
+  }
   return type;
 }
 
@@ -2401,6 +2427,8 @@ class Unit {
     // The structs of record fields, `RowSeats` for `seats: Record<PlanId,
     // number>`, with their key's enum and value type (recordFieldStruct).
     this.recordStructs = new Map();
+    // Session actions by enum name: each tag's variant and owned fields.
+    this.actionEnums = new Map();
     this.missing = [];
     this.needsIconTypes = false;
     this.functions = new Map();
@@ -2458,7 +2486,8 @@ class Unit {
     const enums = [...this.enums.entries()];
     const unions = [...this.unions.entries()];
     const records = [...this.recordStructs.entries()];
-    return { exports: this.exports, structs, enums, unions, records };
+    const actions = [...this.actionEnums.entries()];
+    return { exports: this.exports, structs, enums, unions, records, actions };
   }
 
   // ----- module level -----
@@ -2564,7 +2593,7 @@ class Unit {
       this.scope.set(local, { kind: 'motion-type', name: exportRow.name });
       return;
     }
-    const isType = exportRow.kind === 'enum-type' || exportRow.kind === 'struct-type';
+    const isType = exportRow.kind === 'enum-type' || exportRow.kind === 'struct-type' || exportRow.kind === 'action-type';
     if (!isType) {
       return;
     }
@@ -2672,6 +2701,10 @@ class Unit {
     const records = row.records ?? [];
     for (const [name, record] of records) {
       this.recordStructs.set(name, record);
+    }
+    const actions = row.actions ?? [];
+    for (const [name, action] of actions) {
+      this.actionEnums.set(name, action);
     }
     this.adoptEnums(row);
   }
@@ -2801,10 +2834,23 @@ class Unit {
         return;
       }
       const tag = unionTagOf(members);
+      const isAction = tag !== null && tag.key === 'type';
+      if (isAction) {
+        this.scope.set(name, { kind: 'action-union', statement, members, tag, rust: name, isWritten: false });
+        return;
+      }
       if (tag !== null) {
         this.scope.set(name, { kind: 'object-union', statement, members, tag, rust: name, struct: null });
         return;
       }
+    }
+    // `type UsageAction = { type: 'periodPicked'; period: PeriodId }`: a
+    // session action of one kind.
+    const singleTag = ts.isTypeLiteralNode(type) ? tagTextOf(type, 'type') : null;
+    if (singleTag !== null) {
+      const tag = { key: 'type', values: [singleTag] };
+      this.scope.set(name, { kind: 'action-union', statement, members: [type], tag, rust: name, isWritten: false });
+      return;
     }
     if (ts.isTypeLiteralNode(type)) {
       this.scope.set(name, { kind: 'object-type', statement, literal: type, rust: name, struct: null });
@@ -2956,6 +3002,75 @@ class Unit {
       this.collectStructType(binding);
     }
     return binding.struct;
+  }
+
+  /** The enum of a session's actions, a union of objects tagged by
+   * `type`, or null when `binding` is none: `{ type: 'read'; id: string }`
+   * is the variant `Read { id: String }`, and its fields own their values,
+   * since a person's typing or a script fills them. */
+  actionEnumOf(binding) {
+    if (binding === undefined) {
+      return null;
+    }
+    const isImported = binding.kind === 'action-type';
+    if (isImported) {
+      this.useItem(binding.row.path, binding.rust);
+      return binding.rust;
+    }
+    if (binding.kind !== 'action-union') {
+      return null;
+    }
+    const name = binding.rust;
+    if (binding.isWritten) {
+      return name;
+    }
+    binding.isWritten = true;
+    const { statement, members, tag } = binding;
+    const isExported = this.isExported(statement);
+    const variants = new Map();
+    const lines = [];
+    for (const [index, member] of members.entries()) {
+      const text = tag.values[index];
+      const variant = variantName(text);
+      const isIdentifier = /^[A-Z][A-Za-z0-9]*$/.test(variant);
+      if (!isIdentifier) {
+        skip(`${name} has the type '${text}', which names no variant`);
+      }
+      const fields = new Map();
+      for (const property of member.members) {
+        const isNamed = ts.isPropertySignature(property) && ts.isIdentifier(property.name);
+        if (!isNamed) {
+          skip(`action ${name} with ${kindName(property)}`);
+        }
+        const key = property.name.text;
+        if (key === tag.key) {
+          continue;
+        }
+        const owner = `${name}.${key}`;
+        let type = ownedType(this.declaredFieldType(property.type, owner), owner);
+        const isOptional = property.questionToken !== undefined;
+        if (isOptional) {
+          type = `option:${type}`;
+        }
+        fields.set(key, { rust: localName(key), type });
+      }
+      variants.set(text, { variant, fields });
+      const hasFields = fields.size > 0;
+      if (!hasFields) {
+        lines.push(`    ${variant},`);
+        continue;
+      }
+      const fieldTexts = [...fields.values()].map((field) => `${field.rust}: ${rustType(field.type)}`);
+      lines.push(`    ${variant} { ${fieldTexts.join(', ')} },`);
+    }
+    this.actionEnums.set(name, { variants });
+    const visibility = visibilityOf(isExported);
+    const code = `#[derive(Clone, Debug, PartialEq)]\n${visibility}enum ${name} {\n${lines.join('\n')}\n}`;
+    this.items.push({ order: statement.pos, code });
+    if (isExported) {
+      this.exports[name] = { kind: 'action-type', rust: name };
+    }
+    return name;
   }
 
   /** `type Feature = { title: string; shortcut?: string }`: a struct, with
@@ -3633,6 +3748,10 @@ class Unit {
       const isAlias = binding !== undefined && binding.kind === 'type';
       if (isAlias) {
         return { type: binding.type, rust: binding.alias };
+      }
+      const actionName = this.actionEnumOf(binding);
+      if (actionName !== null) {
+        return { type: `action:${actionName}`, rust: actionName };
       }
       const enumType = this.declaredEnum(node);
       if (enumType !== null) {
