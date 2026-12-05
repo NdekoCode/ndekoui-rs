@@ -338,6 +338,7 @@ function returnsJsx(body) {
 }
 
 const NUMBER_TYPES = new Set(['i32', 'f64', 'usize']);
+const UNSIGNED_TYPES = new Set(['usize', 'u32', 'u64']);
 /** The struct a function's returned object builds: `Range` for
  * `rangeOf`, `Totals` for `totals`. */
 function returnStructNameOf(node, rust) {
@@ -4338,7 +4339,11 @@ class Unit {
       const field = this.fieldValue(valueNode, owner);
       const isSame = field.type === inner;
       const isWidened = field.type === 'i32' && inner === 'f64';
-      const fits = isSame || isWidened;
+      // `id: 1` where the field counts in `u32`, as a step: the literal
+      // is never below zero, so it is written as it is.
+      const isUnsigned = UNSIGNED_TYPES.has(inner);
+      const isCountLiteral = isUnsigned && isWholeLiteral(field);
+      const fits = isSame || isWidened || isCountLiteral;
       if (!fits) {
         skip(`${owner} holds a ${field.type} where its type says ${inner}`);
       }
