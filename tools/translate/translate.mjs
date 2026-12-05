@@ -634,6 +634,13 @@ function isNumberListType(node) {
   return node.elementType.kind === K.NumberKeyword;
 }
 
+/** `readonly Slide[]`: a list nobody changes, which every Rust list is
+ * already. */
+function isReadonlyType(node) {
+  const isOperator = ts.isTypeOperatorNode(node);
+  return isOperator && node.operator === K.ReadonlyKeyword;
+}
+
 function isCountLiteral(element) {
   if (!ts.isNumericLiteral(element)) {
     return false;
@@ -2486,6 +2493,9 @@ class Unit {
     if (node === undefined) {
       skip(`${owner} has no type`);
     }
+    if (isReadonlyType(node)) {
+      return this.declaredFieldType(node.type, owner);
+    }
     const nullable = nullableInner(node);
     if (nullable !== null) {
       const inner = this.declaredFieldType(nullable, owner);
@@ -2888,6 +2898,9 @@ class Unit {
   typeOf(node, owner) {
     if (node === undefined) {
       skip(`${owner} has no type`);
+    }
+    if (isReadonlyType(node)) {
+      return this.typeOf(node.type, owner);
     }
     if (node.kind === K.StringKeyword) {
       return { type: 'str', rust: '&str' };
