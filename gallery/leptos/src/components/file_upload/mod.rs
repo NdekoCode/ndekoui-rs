@@ -8,3 +8,5 @@ pub mod file_upload_02;
 pub mod file_upload_03;
 #[path = "../../../../../registry/leptos/components/file_upload/file_upload_04.rs"]
 pub mod file_upload_04;
+#[path = "../../../../../registry/leptos/components/file_upload/file_upload_05.rs"]
+pub mod file_upload_05;
