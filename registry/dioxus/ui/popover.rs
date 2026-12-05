@@ -29,10 +29,19 @@ pub fn Popover(
     open: Option<bool>,
     #[props(default)] default_open: bool,
     on_open_change: Option<Callback<(bool, OpenChangeReason)>>,
+    /// Runs once the popover has finished opening or closing, with whether
+    /// it is open.
+    on_open_change_complete: Option<Callback<bool>>,
     children: Element,
 ) -> Element {
     rsx! {
-        PopoverRoot { open, default_open, on_open_change, {children} }
+        PopoverRoot {
+            open,
+            default_open,
+            on_open_change,
+            on_open_change_complete,
+            {children}
+        }
     }
 }
 

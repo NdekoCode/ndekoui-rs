@@ -29,10 +29,19 @@ pub fn Popover(
     #[prop(optional, into)] open: MaybeProp<bool>,
     #[prop(optional)] default_open: bool,
     #[prop(optional, into)] on_open_change: Option<Callback<(bool, OpenChangeReason)>>,
+    /// Runs once the popover has finished opening or closing, with whether
+    /// it is open.
+    #[prop(optional, into)]
+    on_open_change_complete: Option<Callback<bool>>,
     children: Children,
 ) -> impl IntoView {
     view! {
-        <PopoverRoot open=open default_open=default_open nostrip:on_open_change=on_open_change>
+        <PopoverRoot
+            open=open
+            default_open=default_open
+            nostrip:on_open_change=on_open_change
+            nostrip:on_open_change_complete=on_open_change_complete
+        >
             {children()}
         </PopoverRoot>
     }

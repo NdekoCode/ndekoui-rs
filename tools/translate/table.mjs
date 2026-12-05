@@ -2360,8 +2360,7 @@ export const MODULES = {
       },
     },
   },
-  // A popover opened by its trigger. `onOpenChange` and
-  // `onOpenChangeComplete` have no row yet.
+  // A popover opened by its trigger. `onOpenChange` has no row yet.
   '@/registry/ndeko/ui/popover': {
     item: 'popover',
     path: 'ui::popover',
@@ -2370,7 +2369,16 @@ export const MODULES = {
         kind: 'component',
         rust: 'Popover',
         context: true,
-        props: { defaultOpen: { kind: 'bool', rust: 'default_open' } },
+        props: {
+          defaultOpen: { kind: 'bool', rust: 'default_open' },
+          onOpenChangeComplete: {
+            kind: 'event',
+            leptos: 'on_open_change_complete',
+            dioxus: 'on_open_change_complete',
+            event: 'change',
+            value: 'bool',
+          },
+        },
         attributes: { leptos: 'none' },
         children: true,
       },
