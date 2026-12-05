@@ -1545,6 +1545,9 @@ class Unit {
     this.comparedStructs = new Set();
     // The module of each struct another file of the item defines, by name.
     this.structModules = new Map();
+    // The module of each enum another file of the item defines, so a use
+    // line names it when this file writes its name.
+    this.enumModules = new Map();
     // The enums of unions of texts, by name: the module's own, built when
     // first used, and those of the item's other files.
     this.enums = new Map();
@@ -1830,6 +1833,7 @@ class Unit {
     const enums = row.enums ?? [];
     for (const [name, enumType] of enums) {
       this.enums.set(name, enumType);
+      this.enumModules.set(name, row.path);
     }
   }
 
@@ -1982,6 +1986,7 @@ class Unit {
     const enumType = { name, variants };
     binding.enumType = enumType;
     this.enums.set(name, enumType);
+    this.enumModules.delete(name);
     if (!isExported) {
       this.privateEnums.push(enumType);
     }
@@ -4324,6 +4329,11 @@ class Unit {
     const enumType = this.enums.get(enumName);
     const parameter = snake(enumName);
     const helperName = `${parameter}_text`;
+    const enumModule = this.enumModules.get(enumName);
+    const isImported = enumModule !== undefined;
+    if (isImported) {
+      this.useItem(enumModule, enumName);
+    }
     const arms = [];
     for (const [text, variant] of Object.entries(enumType.variants)) {
       arms.push(`        ${enumName}::${variant} => ${rustString(text)},`);
