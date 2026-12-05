@@ -4,3 +4,5 @@
 
 #[path = "../../../../../registry/dioxus/components/file_upload/file_upload_02.rs"]
 pub mod file_upload_02;
+#[path = "../../../../../registry/dioxus/components/file_upload/file_upload_03.rs"]
+pub mod file_upload_03;
