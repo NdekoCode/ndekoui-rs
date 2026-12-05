@@ -14140,8 +14140,16 @@ class Unit {
     let motion = null;
     let key = null;
     for (const attribute of opening.attributes.properties) {
+      // `{...presence}`, a `PresenceMotion` a preset gives: the looks the
+      // element plays.
       if (ts.isJsxSpreadAttribute(attribute)) {
-        skip('spread attributes on a motion element');
+        const spread = this.expression(attribute.expression, context);
+        const isPresence = spread.type === 'PresenceMotion' && motion === null;
+        if (!isPresence) {
+          skip('spread attributes on a motion element');
+        }
+        motion = spread;
+        continue;
       }
       const name = attribute.name.getText(this.source);
       if (name === 'variants') {
