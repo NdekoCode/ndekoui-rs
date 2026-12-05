@@ -11807,7 +11807,8 @@ class Unit {
     }
     if (readsNumber) {
       const parsed = `value.parse::<${state.type}>()`;
-      return value(`move |value: String| if let Ok(number) = ${parsed} { ${state.rust}.set(number) }`, 'handler', 0);
+      // In braces: a view attribute does not take a bare `if let` body.
+      return value(`move |value: String| { if let Ok(number) = ${parsed} { ${state.rust}.set(number) } }`, 'handler', 0);
     }
     return value(`move |value: ${rustTypeOf(valueType)}| ${state.rust}.set(value)`, 'handler', 0);
   }
