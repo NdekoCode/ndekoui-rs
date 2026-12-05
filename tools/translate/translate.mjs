@@ -13875,12 +13875,14 @@ class Unit {
    * condition that follows no state holds. */
   whenNode(test, right, context) {
     const followsState = test.reads.length > 0;
-    if (followsState) {
+    // In a list row, the row's closures are built elsewhere.
+    const isInRow = context.mode === 'list';
+    if (followsState && isInRow) {
       skip('&& on a bool that follows state');
     }
     const nodes = this.jsxNode(right, context);
     const isLazy = context.inContext === true;
-    return { type: 'when', test, nodes, isLazy };
+    return { type: 'when', test, nodes, isLazy, followsState };
   }
 
   tagName(node) {
@@ -16846,7 +16848,11 @@ class Unit {
       base = drawn.tag;
     }
     const outerFrame = this.currentFrame;
-    const condition = outerFrame.hoist(`shows_${base}`, node.test.code);
+    // A test that follows state is read again inside the closure.
+    let condition = this.parenthesised(node.test, 9);
+    if (node.followsState !== true) {
+      condition = outerFrame.hoist(`shows_${base}`, node.test.code);
+    }
     const frame = new Frame([...outerFrame.taken]);
     this.currentFrame = frame;
     const viewLines = this.leptosView(drawn, 1);
@@ -16854,7 +16860,8 @@ class Unit {
     const frameLines = frame.lines.map((line) => this.indent(line, 1));
     const body = [...frameLines, ...viewLines];
     let code = `${condition}.then(|| {\n${body.join('\n')}\n})`;
-    if (node.isLazy) {
+    const isClosure = node.isLazy || node.followsState === true;
+    if (isClosure) {
       code = `move || ${code}`;
     }
     const name = outerFrame.hoist(base, code);
