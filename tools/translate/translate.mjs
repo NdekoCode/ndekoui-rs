@@ -10909,7 +10909,7 @@ class Unit {
       return this.viewProp(binding, name, prop, parsed, context);
     }
     if (prop.kind === 'value') {
-      return this.valueProp(binding, name, prop, parsed);
+      return this.valueProp(binding, name, prop, parsed, initializer);
     }
     skip(`prop kind ${prop.kind}`);
   }
@@ -10962,15 +10962,22 @@ class Unit {
 
   /** A prop of a component of the item, which takes a value of its own
    * type as is. */
-  valueProp(binding, name, prop, parsed) {
+  valueProp(binding, name, prop, parsed, initializer) {
     const item = parsed.value;
     if (item === undefined) {
       skip(`${name} on ${binding.rust} is no value`);
     }
     const isEnum = prop.type.startsWith('enum:');
     const isText = item.type === 'str' && /^"/.test(item.code);
-    if (isEnum && isText) {
-      skip(`${name} on ${binding.rust} set to a text`);
+    // `size='lg'` on a prop of the enum `Size`: its variant, `Size::Lg`.
+    const isEnumText = isEnum && isText;
+    if (isEnumText) {
+      let written = initializer;
+      if (ts.isJsxExpression(initializer)) {
+        written = initializer.expression;
+      }
+      const variant = this.enumValue(prop.type, written, `${name} on ${binding.rust}`);
+      return { kind: 'value', rust: prop.rust, value: value(variant, prop.type) };
     }
     if (item.type !== prop.type) {
       skip(`${name} on ${binding.rust} set to a ${item.type}`);
