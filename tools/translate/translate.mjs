@@ -595,7 +595,7 @@ function rustType(type) {
   if (type.startsWith('option:')) {
     return `Option<${rustType(type.slice('option:'.length))}>`;
   }
-  return type;
+  return rustTypeOf(type);
 }
 
 /** `if condition { if let … { … } }`, whose inner `if` is the whole body,
