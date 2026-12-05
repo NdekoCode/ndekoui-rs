@@ -410,6 +410,12 @@ const SVG_CHILD_TAGS = new Set([
   'radialGradient', 'stop', 'clipPath', 'mask',
 ]);
 
+/** Whether `code` reads the local `name`, not a longer name holding it. */
+function readsName(code, name) {
+  const pattern = new RegExp(`(^|[^A-Za-z0-9_.])${name}($|[^A-Za-z0-9_])`);
+  return pattern.test(code);
+}
+
 /** Whether a module path is the item's own, as `self::data` or
  * `super::data`, rather than under `crate::components::`. */
 function isRelativePath(path) {
@@ -1548,6 +1554,9 @@ class Unit {
     // The module of each enum another file of the item defines, so a use
     // line names it when this file writes its name.
     this.enumModules = new Map();
+    // The names `if let Some(name)` binds around the Dioxus nodes being
+    // written: a value that reads one stays in place, not hoisted above.
+    this.optionLocals = [];
     // The enums of unions of texts, by name: the module's own, built when
     // first used, and those of the item's other files.
     this.enums = new Map();
@@ -11501,7 +11510,9 @@ class Unit {
       }
       case 'option': {
         const lines = [`${pad}if let Some(${node.local}) = ${node.test.code} {`];
+        this.optionLocals.push(node.local);
         lines.push(...this.dioxusChildren(node.nodes, depth + 1));
+        this.optionLocals.pop();
         lines.push(`${pad}}`);
         return lines;
       }
@@ -11680,6 +11691,10 @@ class Unit {
     }
     const isInLoop = this.loopDepth > 0;
     if (isInLoop) {
+      return item.code;
+    }
+    const readsOptionLocal = this.optionLocals.some((local) => readsName(item.code, local));
+    if (readsOptionLocal) {
       return item.code;
     }
     return this.currentFrame.hoist(base, item.code);
