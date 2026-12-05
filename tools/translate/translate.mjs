@@ -384,6 +384,47 @@ function lazyArgumentOf(entry) {
   return `${entry.rust}.get_value()`;
 }
 
+/** The function name `f` of a call `f(…)`, else null. */
+function calleeNameOf(node) {
+  if (node === undefined) {
+    return null;
+  }
+  const inner = unwrap(node);
+  const isCall = ts.isCallExpression(inner) && ts.isIdentifier(inner.expression);
+  if (!isCall) {
+    return null;
+  }
+  return inner.expression.text;
+}
+
+/** The texts a function returns, when every return gives a text written
+ * as is (`'outline'`, `'outline' as const`), else null. */
+function returnedTextsOf(node) {
+  const texts = [];
+  let isPlain = true;
+  const visit = (child) => {
+    const isNested = ts.isFunctionLike(child) && child !== node;
+    if (isNested) {
+      return;
+    }
+    if (ts.isReturnStatement(child)) {
+      const isText = child.expression !== undefined && ts.isStringLiteral(unwrap(child.expression));
+      if (isText) {
+        texts.push(unwrap(child.expression).text);
+      } else {
+        isPlain = false;
+      }
+    }
+    ts.forEachChild(child, visit);
+  };
+  visit(node);
+  const hasTexts = texts.length > 0;
+  if (!isPlain || !hasTexts) {
+    return null;
+  }
+  return texts;
+}
+
 /** The list searches `rowTest` translates. */
 const ROW_SEARCHES = new Set(['find', 'some', 'findIndex']);
 
@@ -5486,6 +5527,8 @@ class Unit {
       returnType = { type: 'bool', rust: 'bool' };
     } else if (isGlyph) {
       returnType = { type: 'str', rust: rustType('str') };
+    } else if (binding.returnEnum !== undefined) {
+      returnType = this.variantReturnType(binding.returnEnum, context.returns);
     } else {
       returnType = this.returnTypeOf(context.returns, binding.rust, node);
     }
@@ -5555,6 +5598,18 @@ class Unit {
       return { type: 'f64', rust: 'f64' };
     }
     skip(`${owner} returns values of different types`);
+  }
+
+  /** The enum of the part prop a chooser function feeds: each returned
+   * text becomes its variant, `ButtonVariant::Outline`. */
+  variantReturnType(choice, returns) {
+    const { part, prop } = choice;
+    this.useEnum(part, prop);
+    for (const entry of returns) {
+      const text = JSON.parse(entry.value.code);
+      entry.value = value(`${prop.enum}::${prop.values[text]}`, `enum:${prop.enum}`);
+    }
+    return { type: `enum:${prop.enum}`, rust: prop.enum };
   }
 
   /** A function that returns `undefined` on some paths and one type on
@@ -7826,6 +7881,66 @@ class Unit {
     return props;
   }
 
+  /** `variant={actionVariant}` on a part, where the component wrote
+   * `const actionVariant = actionVariantOf(plan)` and the module function
+   * returns only texts the prop takes, as `'outline' as const`: the
+   * function returns the prop's enum instead of a text. */
+  markVariantFunctions(node) {
+    const callees = new Map();
+    const choices = [];
+    const visit = (child) => {
+      const isNamedDeclaration = ts.isVariableDeclaration(child) && ts.isIdentifier(child.name);
+      if (isNamedDeclaration) {
+        const callee = calleeNameOf(child.initializer);
+        if (callee !== null) {
+          callees.set(child.name.text, callee);
+        }
+      }
+      const isAttribute = ts.isJsxAttribute(child) && child.initializer !== undefined;
+      if (isAttribute) {
+        choices.push(child);
+      }
+      ts.forEachChild(child, visit);
+    };
+    visit(node.body);
+    for (const attribute of choices) {
+      this.markVariantFunction(attribute, callees);
+    }
+  }
+
+  markVariantFunction(attribute, callees) {
+    const element = attribute.parent.parent;
+    const tag = element.tagName;
+    if (!ts.isIdentifier(tag)) {
+      return;
+    }
+    const part = this.scope.get(tag.text);
+    const prop = part?.props?.[attribute.name.getText(this.source)];
+    const isEnumProp = prop !== undefined && prop.kind === 'enum';
+    const isExpression = ts.isJsxExpression(attribute.initializer);
+    if (!isEnumProp || !isExpression) {
+      return;
+    }
+    const expression = unwrap(attribute.initializer.expression);
+    let callee = calleeNameOf(expression);
+    if (ts.isIdentifier(expression)) {
+      callee = callees.get(expression.text) ?? null;
+    }
+    if (callee === null) {
+      return;
+    }
+    const chooser = this.scope.get(callee);
+    const isFunction = chooser !== undefined && chooser.kind === 'fn' && !chooser.translated;
+    if (!isFunction) {
+      return;
+    }
+    const texts = returnedTextsOf(chooser.node);
+    const fitsProp = texts !== null && texts.every((text) => prop.values[text] !== undefined);
+    if (fitsProp) {
+      chooser.returnEnum = { part, prop };
+    }
+  }
+
   translateComponent(node) {
     const name = node.name?.text;
     if (name === undefined) {
@@ -7833,6 +7948,7 @@ class Unit {
     }
     const scope = new Scope(this.scope);
     const props = this.componentProps(node, scope);
+    this.markVariantFunctions(node);
     const frame = new Frame();
     const context = { scope, mode: 'render', frame, returns: undefined, componentScope: scope };
     const statements = node.body.statements;
@@ -10641,6 +10757,13 @@ class Unit {
     if (isPresentAlone) {
       this.useEnum(binding, prop);
       return { kind: 'enum', rust: prop.rust, code: `${prop.enum}::${prop.present}` };
+    }
+    const chosen = parsed.value;
+    const isChosenVariant = parsed.literal === undefined && chosen !== undefined && chosen.type === `enum:${prop.enum}`;
+    const isFixedChoice = isChosenVariant && chosen.reads.length === 0;
+    if (isFixedChoice) {
+      this.useEnum(binding, prop);
+      return { kind: 'enum', rust: prop.rust, code: chosen.code };
     }
     if (parsed.literal === undefined) {
       skip(`${name} on ${binding.rust} is not a literal`);
