@@ -1778,6 +1778,11 @@ class Unit {
     // A number union, as `SeriesSlot`, names its variants by number.
     const isNumber = ts.isNumericLiteral(inner);
     const isKey = isText || isNumber;
+    // `from: FIRST_AGENT`, a constant of the same enum: its name.
+    const constant = this.enumConstantOf(inner, type);
+    if (constant !== null) {
+      return constant;
+    }
     if (!isKey) {
       skip(`${owner} holds something else than a text of ${name}`);
     }
@@ -1786,6 +1791,21 @@ class Unit {
       skip(`${owner} holds '${inner.text}', which ${name} lacks`);
     }
     return `${name}::${variant}`;
+  }
+
+  /** The Rust name of the module constant `node` names when it holds a
+   * value of the enum `type`, else null. */
+  enumConstantOf(node, type) {
+    if (!ts.isIdentifier(node)) {
+      return null;
+    }
+    const binding = this.scope.get(node.text);
+    const isConstant = binding !== undefined && binding.kind === 'const' && binding.type === type;
+    if (!isConstant) {
+      return null;
+    }
+    this.useConstant(binding);
+    return binding.rust;
   }
 
   /** The struct of an object type, written once a constant or a field
