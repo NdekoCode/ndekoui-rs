@@ -1616,3 +1616,6 @@ crates = ["ndekoui-dioxus"]
 
 [testimonials-03]
 crates = ["ndekoui-dioxus"]
+
+[stats-02]
+crates = ["ndekoui-dioxus"]

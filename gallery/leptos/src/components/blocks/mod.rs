@@ -32,5 +32,7 @@ pub mod logo_clouds_01;
 pub mod logo_clouds_02;
 #[path = "../../../../../registry/leptos/blocks/pricing/pricing_01/mod.rs"]
 pub mod pricing_01;
+#[path = "../../../../../registry/leptos/blocks/stats/stats_02/mod.rs"]
+pub mod stats_02;
 #[path = "../../../../../registry/leptos/blocks/testimonials/testimonials_03/mod.rs"]
 pub mod testimonials_03;

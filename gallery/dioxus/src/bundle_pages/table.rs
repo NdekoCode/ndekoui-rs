@@ -21,6 +21,7 @@ use crate::components::blocks::heroes_11::Heroes11;
 use crate::components::blocks::logo_clouds_01::LogoClouds01;
 use crate::components::blocks::logo_clouds_02::LogoClouds02;
 use crate::components::blocks::pricing_01::Pricing01;
+use crate::components::blocks::stats_02::Stats02;
 use crate::components::blocks::testimonials_03::Testimonials03;
 
 /// Every ported block's and template's page, in the order of their
@@ -134,6 +135,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "stats",
+        name: "stats-02",
+        title: "Results section",
+        demo: stats_02,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "testimonials",
         name: "testimonials-03",
         title: "One large quote",
@@ -228,6 +236,12 @@ fn logo_clouds_02() -> Element {
 fn pricing_01() -> Element {
     rsx! {
         Pricing01 {}
+    }
+}
+
+fn stats_02() -> Element {
+    rsx! {
+        Stats02 {}
     }
 }
 
