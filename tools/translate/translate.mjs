@@ -12944,7 +12944,9 @@ class Unit {
     }
     lines.push(`${pad}            rsx! {`);
     this.loopDepth += 1;
+    this.mappedRowsDepth = (this.mappedRowsDepth ?? 0) + 1;
     lines.push(...this.dioxusNode(node.row, depth + 4));
+    this.mappedRowsDepth -= 1;
     this.loopDepth -= 1;
     lines.push(`${pad}            }`);
     lines.push(`${pad}        })`);
@@ -13240,7 +13242,27 @@ class Unit {
     if (fields.length === 0) {
       return `${callee}(IconProps::default())`;
     }
+    // `dx fmt` cannot format a struct literal inside the `rsx!` of a row
+    // closure, so there the props come from their builder.
+    const isInRowClosure = (this.mappedRowsDepth ?? 0) > 0;
+    if (isInRowClosure) {
+      return `${callee}(${this.dioxusIconBuilder(node)})`;
+    }
     return `${callee}(IconProps { ${fields.join(', ')}, ..Default::default() })`;
+  }
+
+  /** `IconProps::builder().class("size-4").build()`: the props of an icon
+   * from a list, set one by one. */
+  dioxusIconBuilder(node) {
+    const setters = [];
+    for (const prop of node.props) {
+      if (prop.kind === 'class') {
+        setters.push(`.class(${this.classCode(prop)})`);
+        continue;
+      }
+      setters.push(`.${prop.rust}(${prop.value.code})`);
+    }
+    return `IconProps::builder()${setters.join('')}.build()`;
   }
 
   // ----- output -----
