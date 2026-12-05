@@ -7811,6 +7811,11 @@ class Unit {
         continue;
       }
       let binding = { kind: 'local', rust: prop.rust, type: prop.type };
+      // A row prop is a `&'static Row`, already borrowed.
+      const isBorrowedRow = prop.type.startsWith('struct:') && String(prop.spelled).startsWith('&');
+      if (isBorrowedRow) {
+        binding.isRef = true;
+      }
       // A `Signal` prop reads as a state nothing here sets.
       if (prop.isReactive) {
         binding = { kind: 'state', rust: prop.rust, type: prop.type, isSet: false, spelled: null };
