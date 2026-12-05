@@ -11375,9 +11375,8 @@ class Unit {
     const object = this.expression(initializer, context);
     const isStruct = object.type.startsWith('struct:');
     const isFixed = object.reads.length === 0;
-    const isConstantStruct = isStruct && isFixed;
-    if (!isConstantStruct) {
-      skip('component constant with a pattern');
+    if (!isStruct) {
+      skip(`component constant with a pattern on a ${object.type}`);
     }
     for (const element of pattern.elements) {
       const hasRename = element.propertyName !== undefined;
@@ -11389,7 +11388,11 @@ class Unit {
       }
       const name = element.name.text;
       const field = this.structField(object, name);
-      context.scope.set(name, { kind: 'const', rust: field.code, type: field.type, isRef: field.isRef === true });
+      if (isFixed) {
+        context.scope.set(name, { kind: 'const', rust: field.code, type: field.type, isRef: field.isRef === true });
+        continue;
+      }
+      this.derivedField(name, field, element, context);
     }
   }
 
@@ -11697,6 +11700,30 @@ class Unit {
       }
       context.frame.lines.push(`let ${rust} = ${item.code};`);
     }
+  }
+
+  /** A field of a value that follows state, as `const { person } =
+   * customer` on a prop: a derived value, a closure in Leptos. */
+  derivedField(name, item, node, context) {
+    // A struct field, as `person`, is lent from its row.
+    const isStruct = item.type.startsWith('struct:');
+    if (isStruct) {
+      item = value(`&${this.parenthesised(item, 8)}`, item.type, 8, item.reads);
+      item.isRef = true;
+    }
+    const rust = localName(name);
+    context.frame.taken.add(rust);
+    const order = context.frame.lines.length;
+    const derived = { kind: 'derived', rust, type: item.type, reads: item.reads, node, order, glyphFunction: null };
+    derived.frame = context.frame;
+    derived.isWhole = false;
+    derived.inRow = context.mode === 'list';
+    context.scope.set(name, derived);
+    if (this.isLeptos) {
+      context.frame.lines.push(`let ${rust} = move || ${item.code};`);
+      return;
+    }
+    context.frame.lines.push(`let ${rust} = ${item.code};`);
   }
 
   /** `act({ type: 'closed' })`: the action handed to the session,
