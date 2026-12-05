@@ -169,6 +169,7 @@ use crate::components::dialog::dialog_04::Dialog04;
 use crate::components::dialog::dialog_05::Dialog05;
 use crate::components::dialog::dialog_06::Dialog06;
 use crate::components::dialog::dialog_08::Dialog08;
+use crate::components::dialog::dialog_13::Dialog13;
 use crate::components::dialog::dialog_18::Dialog18;
 use crate::components::dropdown::dropdown_01::Dropdown01;
 use crate::components::dropdown::dropdown_02::Dropdown02;
@@ -1680,6 +1681,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Typed confirmation",
         width: PreviewWidth::Compact,
         demo: dialog_08,
+    },
+    ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
+        name: "dialog-13",
+        title: "Sign-up dialog",
+        width: PreviewWidth::Compact,
+        demo: dialog_13,
     },
     ComponentPage {
         category: "dialog",
@@ -4332,6 +4341,12 @@ fn dialog_06() -> Element {
 fn dialog_08() -> Element {
     rsx! {
         Dialog08 {}
+    }
+}
+
+fn dialog_13() -> Element {
+    rsx! {
+        Dialog13 {}
     }
 }
 
