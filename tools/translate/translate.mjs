@@ -2347,6 +2347,29 @@ function rustTypeOf(type) {
   return type;
 }
 
+/** `{ reducer, initial: INITIAL, resting: RESTING, script: SCRIPT,
+ * loopAfter: LOOP_AFTER_MS }`, what `useSession` takes. */
+function isSessionConfigNode(node) {
+  if (!ts.isObjectLiteralExpression(node)) {
+    return false;
+  }
+  const keys = new Set();
+  for (const property of node.properties) {
+    const isNamed = property.name !== undefined && ts.isIdentifier(property.name);
+    if (isNamed) {
+      keys.add(property.name.text);
+    }
+  }
+  return keys.has('reducer') && keys.has('script') && keys.has('initial');
+}
+
+/** The fields `useSession` hands as signals of a flag, by name. */
+const SESSION_FLAGS = new Map([
+  ['isAutoplaying', 'is_autoplaying'],
+  ['isFinished', 'is_finished'],
+  ['isInView', 'is_in_view'],
+]);
+
 /** A value lent to a call: as it is when already a borrow, else `&`. */
 function lentCode(item, code) {
   if (item.isRef === true) {
@@ -4545,6 +4568,11 @@ class Unit {
     const stateName = this.stateStructOf(declaration.type);
     if (stateName !== null) {
       this.collectStateConstant(name, stateName, inner, order, isExported);
+      return;
+    }
+    const isSessionConfig = isSessionConfigNode(inner) && !isExported;
+    if (isSessionConfig) {
+      this.scope.set(name, { kind: 'session-config', node: inner });
       return;
     }
     const scriptStep = this.scriptStepOf(declaration.type);
@@ -9509,6 +9537,10 @@ class Unit {
       if (isState) {
         return this.stateField(binding, name);
       }
+      const isStateSignal = binding !== undefined && binding.kind === 'state' && String(binding.type).startsWith('state:');
+      if (isStateSignal) {
+        return this.sessionStateField(binding, name, context);
+      }
       const isVariant = binding !== undefined && binding.kind === 'action-variant';
       if (isVariant) {
         const field = binding.fields.get(name);
@@ -9784,6 +9816,9 @@ class Unit {
     }
     if (binding.kind === 'lib-fn') {
       return this.libraryCall(binding, args, context);
+    }
+    if (binding.kind === 'session-act') {
+      return this.sessionAct(binding, args, context);
     }
     if (binding.kind === 'handler') {
       return this.handlerCall(binding, args, context);
@@ -10989,11 +11024,21 @@ class Unit {
           this.autoplay(binding, declaration, initializer, context);
           continue;
         }
+        const isSession = binding !== undefined && binding.kind === 'session-hook';
+        if (isSession) {
+          this.session(binding, declaration, initializer, context);
+          continue;
+        }
         const isPress = binding !== undefined && binding.kind === 'press-hook';
         if (isPress) {
           this.press(binding, declaration, initializer, context);
           continue;
         }
+      }
+      const isStateFields = ts.isObjectBindingPattern(declaration.name) && this.isSessionState(initializer, context);
+      if (isStateFields) {
+        this.sessionStateFields(declaration.name, initializer, context);
+        continue;
       }
       const isConstantFields = ts.isObjectBindingPattern(declaration.name) && ts.isIdentifier(initializer);
       if (isConstantFields) {
@@ -11132,6 +11177,257 @@ class Unit {
       }
       context.scope.set(name, { kind: 'state', rust, type: 'bool', isSet: false, spelled: null, isHookSignal: true, signalType });
     }
+  }
+
+  /** `const { ref, state, act, pressed } = useSession(SESSION)`: the
+   * session played into its reducer, `use_session(SessionConfig::new(…))`,
+   * each field read from it: the state and the pressed control as
+   * signals, `act` handing an action over. */
+  session(binding, declaration, call, context) {
+    const pattern = declaration.name;
+    if (!ts.isObjectBindingPattern(pattern)) {
+      skip('useSession into something else than an object pattern');
+    }
+    const hasOne = call.arguments.length === 1;
+    if (!hasOne) {
+      skip(`useSession with ${call.arguments.length} arguments`);
+    }
+    const config = this.sessionConfig(call.arguments[0], context);
+    const local = context.frame.name('session');
+    const body = declaration.parent.parent.parent;
+    let generics = '';
+    if (this.isLeptos) {
+      const tag = this.autoplayTag(body, pattern, context);
+      generics = `::<leptos::html::${pascal(tag)}, _, _>`;
+    }
+    this.useItem(binding.row.path, 'use_session');
+    this.useItem(binding.row.path, 'SessionConfig');
+    context.frame.lines.push(`let ${local} = use_session${generics}(${config.code});`);
+    let signalType = 'Memo';
+    if (this.isLeptos) {
+      signalType = 'Signal';
+    }
+    for (const element of pattern.elements) {
+      const hasRename = element.propertyName !== undefined;
+      const isPlain = ts.isIdentifier(element.name) && !hasRename;
+      if (!isPlain) {
+        skip('useSession field renamed or nested');
+      }
+      const name = element.name.text;
+      if (name === 'ref') {
+        context.scope.set(name, { kind: 'autoplay-ref', autoplay: local, kept: null });
+        continue;
+      }
+      if (name === 'restart') {
+        const restart = context.frame.name('restart');
+        if (this.isLeptos) {
+          context.frame.lines.push(`let ${restart} = move || ${local}.restart.run(());`);
+        } else {
+          context.frame.lines.push(`let ${restart} = move || ${local}.restart();`);
+        }
+        context.scope.set(name, { kind: 'hook-method', rust: restart, params: [] });
+        continue;
+      }
+      if (name === 'act') {
+        const act = context.frame.name('act');
+        if (this.isLeptos) {
+          context.frame.lines.push(`let ${act} = ${local}.act;`);
+        }
+        context.scope.set(name, { kind: 'session-act', rust: act, session: local, action: config.action });
+        continue;
+      }
+      const field = SESSION_FLAGS.get(name);
+      let type = 'bool';
+      let rustField = field;
+      if (name === 'pressed') {
+        type = 'option:str';
+        rustField = 'pressed';
+      }
+      if (name === 'state') {
+        type = config.state;
+        rustField = 'state';
+      }
+      if (rustField === undefined) {
+        skip(`useSession field ${name}`);
+      }
+      const rust = context.frame.name(localName(name));
+      if (this.isLeptos) {
+        context.frame.lines.push(`let ${rust} = ${local}.${rustField};`);
+      } else {
+        context.frame.lines.push(`let ${rust} = use_memo(move || ${local}.${rustField}());`);
+      }
+      context.scope.set(name, { kind: 'state', rust, type, isSet: false, spelled: null, isHookSignal: true, signalType });
+    }
+  }
+
+  /** What `useSession` takes, as `SessionConfig::new(reducer, initial(),
+   * resting(), script(), f64::from(LOOP_AFTER_MS))`, with the state type
+   * and the action enum it plays. */
+  sessionConfig(node, context) {
+    let config = unwrap(node);
+    if (ts.isIdentifier(config)) {
+      const binding = context.scope.get(config.text);
+      const isConfig = binding !== undefined && binding.kind === 'session-config';
+      if (!isConfig) {
+        skip(`useSession takes ${config.text}, which is no session`);
+      }
+      config = binding.node;
+    }
+    if (!isSessionConfigNode(config)) {
+      skip('useSession takes something else than a session');
+    }
+    const values = new Map();
+    for (const property of config.properties) {
+      let key = null;
+      let valueNode = null;
+      if (ts.isPropertyAssignment(property) && ts.isIdentifier(property.name)) {
+        key = property.name.text;
+        valueNode = unwrap(property.initializer);
+      }
+      if (ts.isShorthandPropertyAssignment(property)) {
+        key = property.name.text;
+        valueNode = property.name;
+      }
+      if (key === null) {
+        skip(`a session with ${kindName(property)}`);
+      }
+      values.set(key, valueNode);
+    }
+    const reducer = this.sessionFunction(values.get('reducer'), 'reducer');
+    const initial = this.expression(values.get('initial'), context);
+    const restingNode = values.get('resting') ?? values.get('initial');
+    const resting = this.expression(restingNode, context);
+    const script = this.expression(values.get('script'), context);
+    const loopNode = values.get('loopAfter');
+    if (loopNode === undefined) {
+      skip('a session without loopAfter');
+    }
+    const loopAfter = this.convert(this.expression(loopNode, context), 'f64', 'loopAfter');
+    const isState = initial.type.startsWith('state:') && resting.type === initial.type;
+    if (!isState) {
+      skip(`a session starting from a ${initial.type}`);
+    }
+    const isScript = script.type.startsWith('steps:');
+    if (!isScript) {
+      skip(`a session playing a ${script.type}`);
+    }
+    const actions = [...this.actionEnums.keys()];
+    const hasOneAction = actions.length === 1;
+    if (!hasOneAction) {
+      skip(`a session among ${actions.length} action enums`);
+    }
+    this.useItem(SESSION_PATH, 'SessionConfig');
+    let code = `SessionConfig::new(${reducer}, ${initial.code}, ${resting.code}, ${script.code}, ${loopAfter})`;
+    const holdNode = values.get('holdWhile');
+    if (holdNode !== undefined) {
+      const hold = this.sessionFunction(holdNode, 'holdWhile');
+      code = `${code}.hold_while(${hold})`;
+    }
+    const known = new Set(['reducer', 'initial', 'resting', 'script', 'loopAfter', 'holdWhile']);
+    for (const key of values.keys()) {
+      if (!known.has(key)) {
+        skip(`a session with ${key}`);
+      }
+    }
+    return { code, state: initial.type, action: actions[0] };
+  }
+
+  /** A module function a session names, as `reducer`: its Rust name. */
+  sessionFunction(node, key) {
+    const isName = node !== undefined && ts.isIdentifier(node);
+    if (!isName) {
+      skip(`a session's ${key} is no function name`);
+    }
+    const binding = this.scope.get(node.text);
+    const isFunction = binding !== undefined && binding.kind === 'fn';
+    if (!isFunction) {
+      skip(`a session's ${key} names ${node.text}, which is no function`);
+    }
+    if (binding.row !== undefined) {
+      this.useItem(binding.row.path, binding.rust);
+      return binding.rust;
+    }
+    this.translateFunction(binding);
+    return binding.rust;
+  }
+
+  /** Whether `node` reads a session's state signal, `state`. */
+  isSessionState(node, context) {
+    if (!ts.isIdentifier(node)) {
+      return false;
+    }
+    const binding = context.scope.get(node.text);
+    return binding !== undefined && binding.kind === 'state' && String(binding.type).startsWith('state:');
+  }
+
+  /** `state.isOpen` on a session's state signal: the field read inside
+   * it, a copy of it when the state owns it. */
+  sessionStateField(binding, name, context) {
+    const isOutside = context.mode === 'function' || context.mode === 'list';
+    if (isOutside) {
+      skip(`${binding.rust}.${name} read outside the component body`);
+    }
+    const structName = binding.type.slice('state:'.length);
+    const field = this.structs.get(structName)?.get(name);
+    if (field === undefined) {
+      skip(`${structName} has no field ${name}`);
+    }
+    const isCopied = isCopyType(field.type) || field.type.startsWith('enum:');
+    let copy = '.clone()';
+    if (isCopied) {
+      copy = '';
+    }
+    if (!this.isLeptos) {
+      return value(`${binding.rust}.read().${field.rust}${copy}`, field.type, 9, [binding.rust]);
+    }
+    const isHandler = context.mode === 'handler' && context.isEffectBody !== true;
+    let method = 'with';
+    if (isHandler) {
+      method = 'with_untracked';
+    }
+    return value(`${binding.rust}.${method}(|state| state.${field.rust}${copy})`, field.type, 9, [binding.rust]);
+  }
+
+  /** `const { isOpen, readIds } = state;` on a session's state: each field
+   * a value that follows the state. */
+  sessionStateFields(pattern, initializer, context) {
+    const binding = context.scope.get(initializer.text);
+    for (const element of pattern.elements) {
+      const hasRename = element.propertyName !== undefined;
+      const isPlain = ts.isIdentifier(element.name) && !hasRename;
+      if (!isPlain) {
+        skip('session state field renamed or nested');
+      }
+      const name = element.name.text;
+      const item = this.sessionStateField(binding, name, context);
+      const rust = localName(name);
+      context.frame.taken.add(rust);
+      const order = context.frame.lines.length;
+      const derived = { kind: 'derived', rust, type: item.type, reads: item.reads, node: element, order, glyphFunction: null };
+      derived.frame = context.frame;
+      derived.isWhole = false;
+      derived.inRow = context.mode === 'list';
+      context.scope.set(name, derived);
+      if (this.isLeptos) {
+        context.frame.lines.push(`let ${rust} = move || ${item.code};`);
+        continue;
+      }
+      context.frame.lines.push(`let ${rust} = ${item.code};`);
+    }
+  }
+
+  /** `act({ type: 'closed' })`: the action handed to the session,
+   * `act.run(NewsAction::Closed)`. */
+  sessionAct(binding, args, context) {
+    const hasOne = args.length === 1;
+    if (!hasOne) {
+      skip(`act with ${args.length} arguments`);
+    }
+    const action = this.actionValue(args[0], binding.action, context);
+    if (this.isLeptos) {
+      return value(`${binding.rust}.run(${action.code})`, 'unit', 9, action.reads);
+    }
+    return value(`${binding.session}.act(${action.code})`, 'unit', 9, action.reads);
   }
 
   /** The steps `useAutoplay` plays: the array literal it is given, or
