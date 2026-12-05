@@ -7979,6 +7979,12 @@ class Unit {
     if (isNumberAsDelay) {
       return `u64::try_from(${item.code}).unwrap_or_default()`;
     }
+    // A constant whole number never below zero, as `WORD_MS`, where a
+    // `u32` goes.
+    const isKnownUnsigned = item.type === 'i32' && type === 'u32' && Number.isInteger(item.number) && item.number >= 0;
+    if (isKnownUnsigned) {
+      return `u32::try_from(${item.code}).unwrap_or_default()`;
+    }
     const isNumberAsCount = item.type === 'i32' && type === 'usize';
     // A `findIndex` result used as a place: React reads an entry there,
     // so it found one.
@@ -15301,12 +15307,15 @@ class Unit {
       }
       // A count prop, as `length={CODE_LENGTH}` on `OTPField`, takes a
       // `usize`.
-      const isCountProp = prop.number === 'usize';
-      const isOtherNumber = item.type !== 'usize';
+      // A whole number a library item counts in `u32`, as `wordMs`.
+      // A number written as is, as `delay={0}`, already fits.
+      const isNamedUnsigned = prop.number === 'u32' && !isWholeLiteral(item);
+      const isCountProp = prop.number === 'usize' || isNamedUnsigned;
+      const isOtherNumber = item.type !== prop.number;
       const needsCount = isCountProp && isOtherNumber;
       if (needsCount) {
-        const count = this.convert(item, 'usize', `${name} on ${binding.rust}`);
-        const countItem = value(count, 'usize', 9, item.reads);
+        const count = this.convert(item, prop.number, `${name} on ${binding.rust}`);
+        const countItem = value(count, prop.number, 9, item.reads);
         return { kind: 'number', rust: prop.rust, number: prop.number, value: countItem };
       }
       return { kind: 'number', rust: prop.rust, number: prop.number, value: item };
