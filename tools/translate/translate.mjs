@@ -9969,7 +9969,11 @@ class Unit {
       } else {
         context.frame.lines.push(`let ${rust} = use_memo(move || ${local}.${field}());`);
       }
-      context.scope.set(name, { kind: 'state', rust, type: 'bool', isSet: false, spelled: null, isHookSignal: true });
+      let signalType = 'Memo';
+      if (this.isLeptos) {
+        signalType = 'Signal';
+      }
+      context.scope.set(name, { kind: 'state', rust, type: 'bool', isSet: false, spelled: null, isHookSignal: true, signalType });
     }
   }
 
@@ -10228,7 +10232,11 @@ class Unit {
       const rust = context.frame.name(localName(name));
       locals.set(name, rust);
       if (name === 'pressed') {
-        context.scope.set(name, { kind: 'state', rust, type: `option:${key.type}`, isSet: false, spelled: null, isHookSignal: true });
+        let signalType = 'ReadSignal';
+        if (this.isLeptos) {
+          signalType = 'Signal';
+        }
+        context.scope.set(name, { kind: 'state', rust, type: `option:${key.type}`, isSet: false, spelled: null, isHookSignal: true, signalType });
         continue;
       }
       context.scope.set(name, { kind: 'press', rust, keyType: key.type });
@@ -14088,7 +14096,9 @@ class Unit {
         }
         const isState = binding.kind === 'state';
         if (isState) {
-          const parameterType = `RwSignal<${rustType(binding.type)}>`;
+          // A hook's signal is read-only: its own type, as `Signal<bool>`.
+          const wrapper = binding.signalType ?? 'RwSignal';
+          const parameterType = `${wrapper}<${rustType(binding.type)}>`;
           const rowBinding = { ...binding, isCaptured: true, used: false, parameterType, argument: binding.rust };
           rowScope.set(name, rowBinding);
           rowStates.set(binding, rowBinding);
