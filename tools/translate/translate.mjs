@@ -241,6 +241,18 @@ function nullableInner(node) {
   return first;
 }
 
+/** Whether a node is a name or a chain of property reads, which an `if`
+ * can bind by name. */
+function isReadableNode(node) {
+  if (ts.isIdentifier(node)) {
+    return true;
+  }
+  if (!ts.isPropertyAccessExpression(node)) {
+    return false;
+  }
+  return isReadableNode(unwrap(node.expression));
+}
+
 /** Whether an expression is `null` or `undefined`. */
 function isAbsentLiteral(node) {
   const inner = unwrap(node);
@@ -5540,7 +5552,11 @@ class Unit {
   // ----- statements -----
 
   /** The lines of a block, indented by `depth` levels. */
-  block(statements, context, depth) {
+  block(statements, outerContext, depth) {
+    // A guard narrows the rest of its block only, so each block reads
+    // through its own copy of the narrowed names.
+    const narrowed = new Map(outerContext.narrowed ?? []);
+    const context = { ...outerContext, narrowed };
     const lines = [];
     const pad = '    '.repeat(depth);
     const count = statements.length;
@@ -5694,6 +5710,10 @@ class Unit {
   }
 
   ifStatement(statement, context, depth) {
+    const optionLines = this.optionIf(statement, context);
+    if (optionLines !== null) {
+      return optionLines;
+    }
     const thenScope = new Scope(context.scope);
     const narrowing = this.guardNarrowing(statement.expression, context);
     let condition = null;
@@ -5726,6 +5746,134 @@ class Unit {
     lines.push(...elseLines);
     lines.push('}');
     return lines;
+  }
+
+  /** `if (person)` or `if (meter.overagePrice !== null)` on an optional
+   * value: `if let Some(person) = person`, the value read by that name
+   * inside. `if (meter.overagePrice === null) { return …; }` with no else:
+   * `let Some(overage_price) = meter.overage_price else { return …; };`,
+   * the value read by that name in the rest of the block. Null for
+   * another test. */
+  optionIf(statement, context) {
+    const test = this.optionTest(statement.expression, context);
+    if (test === null) {
+      return null;
+    }
+    const { subject, isPresent, node } = test;
+    const followsState = subject.reads.length > 0;
+    if (followsState) {
+      skip('if on an optional value that follows state');
+    }
+    let base = node.getText(this.source);
+    if (ts.isPropertyAccessExpression(node)) {
+      base = node.name.text;
+    }
+    const local = localName(base);
+    const innerType = subject.type.slice('option:'.length);
+    const binding = { kind: 'local', rust: local, type: innerType };
+    binding.isRef = subject.isRef === true;
+    // A row held in the Option (a field of a borrowed row) derives no
+    // Copy: the `if let` borrows it instead of moving it out.
+    const isRow = innerType.startsWith('struct:');
+    const needsBorrow = isRow && !binding.isRef;
+    let subjectCode = subject.code;
+    if (needsBorrow) {
+      subjectCode = `&${this.parenthesised(subject, 9)}`;
+      binding.isRef = true;
+    }
+    const text = node.getText(this.source);
+    const hasElse = statement.elseStatement !== undefined;
+    const thenStatements = this.statementsOf(statement.thenStatement);
+    const head = `Some(${local}) = ${subjectCode}`;
+    if (isPresent) {
+      const thenContext = this.narrowedContext(context, node, text, binding);
+      const lines = [`if let ${head} {`];
+      lines.push(...this.block(thenStatements, thenContext, 1));
+      if (!hasElse) {
+        lines.push('}');
+        return lines;
+      }
+      const elseStatements = this.statementsOf(statement.elseStatement);
+      const elseContext = { ...context, scope: new Scope(context.scope), isTop: false };
+      lines.push('} else {');
+      lines.push(...this.block(elseStatements, elseContext, 1));
+      lines.push('}');
+      return lines;
+    }
+    const lastStatement = thenStatements[thenStatements.length - 1];
+    const endsInReturn = lastStatement !== undefined && ts.isReturnStatement(lastStatement);
+    const isGuard = endsInReturn && !hasElse;
+    if (!isGuard) {
+      skip('if on a missing optional value that does not return');
+    }
+    const elseContext = { ...context, scope: new Scope(context.scope), isTop: false };
+    const lines = [`let ${head} else {`];
+    lines.push(...this.block(thenStatements, elseContext, 1));
+    lines.push('};');
+    if (ts.isIdentifier(node)) {
+      context.scope.set(node.text, binding);
+    } else {
+      context.narrowed.set(text, binding);
+    }
+    return lines;
+  }
+
+  /** The context of a block that reads `node`, an optional value, by the
+   * local `binding`. */
+  narrowedContext(context, node, text, binding) {
+    const scope = new Scope(context.scope);
+    const narrowed = new Map(context.narrowed ?? []);
+    if (ts.isIdentifier(node)) {
+      scope.set(node.text, binding);
+    } else {
+      narrowed.set(text, binding);
+    }
+    return { ...context, scope, narrowed, isTop: false };
+  }
+
+  /** The optional value an `if` tests and whether it holds when the value
+   * is there: `person` (a row or an enum), `x !== null`, `x === null`,
+   * `x !== undefined`, `!person`. Null for another test. */
+  optionTest(expression, context) {
+    const inner = unwrap(expression);
+    const isNegation = ts.isPrefixUnaryExpression(inner) && inner.operator === K.ExclamationToken;
+    if (isNegation) {
+      const negated = this.optionTest(inner.operand, context);
+      const isTruthTest = negated !== null && negated.isTruth === true;
+      if (!isTruthTest) {
+        return null;
+      }
+      return { ...negated, isPresent: false, isTruth: false };
+    }
+    const absence = absenceTestOf(inner);
+    if (absence !== null) {
+      const isReadable = isReadableNode(absence.node);
+      if (!isReadable) {
+        return null;
+      }
+      const subject = this.expression(absence.node, context);
+      const isOptional = subject.type.startsWith('option:');
+      if (!isOptional) {
+        return null;
+      }
+      return { subject, isPresent: absence.isPresent, node: absence.node };
+    }
+    const isReadable = isReadableNode(inner);
+    if (!isReadable) {
+      return null;
+    }
+    const subject = this.expression(inner, context);
+    const isOptional = subject.type.startsWith('option:');
+    if (!isOptional) {
+      return null;
+    }
+    // A text, a number or a flag can be there and still be falsy.
+    const innerType = subject.type.slice('option:'.length);
+    const isAlwaysTruthy = innerType.startsWith('struct:') || innerType.startsWith('enum:');
+    if (!isAlwaysTruthy) {
+      return null;
+    }
+    return { subject, isPresent: true, node: inner, isTruth: true };
   }
 
   /** `if (isPackageManagerId(value))` on a text: the text as the enum,
