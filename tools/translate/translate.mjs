@@ -11928,6 +11928,13 @@ class Unit {
     if (isEnum) {
       return { expr: this.enumText(item) };
     }
+    // `value={star}` on a radio: a whole number, written as React writes
+    // it.
+    const isWholeNumber = item.type === 'i32' || item.type === 'usize';
+    if (isWholeNumber) {
+      const receiver = this.parenthesised(item, 9);
+      return { expr: value(`${receiver}.to_string()`, 'String', 9, item.reads) };
+    }
     if (!isText(item.type)) {
       skip(`${name} set to a ${item.type}`);
     }
