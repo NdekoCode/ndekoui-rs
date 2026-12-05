@@ -3168,6 +3168,24 @@ class Unit {
     }
   }
 
+  /** Imports each struct of another file that `spelled` names. */
+  useSiblingStructs(spelled) {
+    for (const match of spelled.matchAll(/[A-Z][A-Za-z0-9]*/g)) {
+      const name = match[0];
+      // A type the file imports by name comes from that file.
+      const imported = this.scope.get(name);
+      const isImported = imported !== undefined && imported.row !== undefined;
+      if (isImported) {
+        this.useItem(imported.row.path, name);
+        continue;
+      }
+      const module = this.structModules.get(name);
+      if (module !== undefined) {
+        this.useItem(module, name);
+      }
+    }
+  }
+
   /** The state struct `typeNode` names, written once, or null. */
   stateStructOf(typeNode) {
     const isNamed = typeNode !== undefined && ts.isTypeReferenceNode(typeNode) && ts.isIdentifier(typeNode.typeName);
@@ -7570,6 +7588,9 @@ class Unit {
     }
     binding.params = params;
     binding.returnType = returnType.type;
+    // A struct another file of the item gives, named in the signature.
+    const signature = [returnText, ...params.map((param) => param.spelled)].join(' ');
+    this.useSiblingStructs(signature);
     binding.returnsRef = returnType.isRef === true;
     let visibility = '';
     if (binding.isExported) {
