@@ -11114,11 +11114,17 @@ class Unit {
   }
 
   /** `group.questions`: the rows a field holds, walked as
-   * `group.questions.iter()`. */
+   * `group.questions.iter()`. `plan.features`, the texts a field holds,
+   * as `plan.features.iter().copied()`. */
   fieldListSource(node, context) {
     const list = this.expression(node, context);
     if (list.reads.length > 0) {
       skip(`map over ${node.getText(this.source)}, which follows state`);
+    }
+    const isTexts = list.type === 'array:str';
+    if (isTexts) {
+      const array = this.parenthesised(list, 9);
+      return { kind: 'texts', array, type: 'str', name: node.name.text, isSlice: true };
     }
     const isRows = list.type.startsWith('array:struct:');
     if (!isRows) {
