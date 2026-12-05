@@ -7966,6 +7966,10 @@ class Unit {
     if (emptyList !== null) {
       return emptyList;
     }
+    const optional = this.optionalComparison(node, left, operator, right, precedence, reads);
+    if (optional !== null) {
+      return optional;
+    }
     if (isComparison) {
       const variants = this.variantSides(node, left, right);
       const pair = this.comparable(variants[0], variants[1]);
@@ -7980,6 +7984,59 @@ class Unit {
     }
     const pair = this.comparable(left, right);
     return value(this.joined(pair[0], operator, pair[1], precedence), pair[0].type, precedence, reads);
+  }
+
+  /** `pressed === 'phrase'` on an optional value: the other side in
+   * `Some`, an optional text read with `as_deref()`. Null when no side
+   * or both sides are optional. */
+  optionalComparison(node, left, operator, right, precedence, reads) {
+    const isEquality = operator === '==' || operator === '!=';
+    const isLeftOptional = left.type.startsWith('option:');
+    const isRightOptional = right.type.startsWith('option:');
+    const isOneOptional = isLeftOptional !== isRightOptional;
+    const isOptionalEquality = isEquality && isOneOptional;
+    if (!isOptionalEquality) {
+      return null;
+    }
+    let optional = left;
+    let other = right;
+    let otherNode = node.right;
+    if (isRightOptional) {
+      optional = right;
+      other = left;
+      otherNode = node.left;
+    }
+    const inner = optional.type.slice('option:'.length);
+    let optionalCode = this.parenthesised(optional, 9);
+    const isTextInner = inner === 'String' && isText(other.type);
+    if (isTextInner) {
+      optionalCode = `${optionalCode}.as_deref()`;
+    }
+    const otherCode = this.optionalComparisonSide(inner, other, otherNode, node);
+    const optionalSide = value(optionalCode, optional.type, 9);
+    const someSide = value(`Some(${otherCode})`, optional.type, 9);
+    return value(this.joined(optionalSide, operator, someSide, precedence), 'bool', precedence, reads);
+  }
+
+  /** The value an optional value is compared with, as its inner type
+   * reads it: an enum's variant for a text, a borrowed text. */
+  optionalComparisonSide(inner, other, otherNode, node) {
+    const isEnumInner = inner.startsWith('enum:');
+    const isVariantText = isEnumInner && isTextLiteral(unwrap(otherNode));
+    if (isVariantText) {
+      return this.enumValue(inner, otherNode, node.getText(this.source));
+    }
+    const isTextInner = inner === 'String' && isText(other.type);
+    if (isTextInner) {
+      if (other.type === 'String') {
+        return `${this.parenthesised(other, 9)}.as_str()`;
+      }
+      return other.code;
+    }
+    if (other.type !== inner) {
+      skip(`comparison between option:${inner} and ${other.type}`);
+    }
+    return other.code;
   }
 
   /** `meter.overagePrice === null` on an optional value:
