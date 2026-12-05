@@ -1520,3 +1520,6 @@ crates = ["ndekoui-dioxus"]
 
 [radio-19]
 crates = ["ndekoui-dioxus"]
+
+[pricing-01]
+crates = ["ndekoui-dioxus"]
