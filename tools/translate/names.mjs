@@ -32,6 +32,20 @@ export function pascal(name) {
   return capitalised.join('');
 }
 
+/** The variant a text names: `'run.completed'` is `RunCompleted`,
+ * `'Earlier this week'` is `EarlierThisWeek`, and a text that starts with
+ * a digit takes a `V` first (`'24h'` is `V24h`). The text itself stays in
+ * the text function. */
+export function variantName(text) {
+  const words = text.replace(/[^A-Za-z0-9]+/g, '_');
+  const variant = pascal(words);
+  const startsWithDigit = /^[0-9]/.test(variant);
+  if (startsWithDigit) {
+    return `V${variant}`;
+  }
+  return variant;
+}
+
 /** A name Rust can bind: keywords take the raw form. */
 export function ident(name) {
   if (RUST_KEYWORDS.has(name)) {

@@ -11,7 +11,7 @@ import { ndekouiRequire } from './paths.mjs';
 import { MODULES, REACT_EXPORTS } from './table.mjs';
 import {
   BOOLEAN_ATTRIBUTES, REACT_ATTRIBUTES, commentLines, cssProperty, dioxusAttribute, formatText, ident,
-  jsxText, localName, pascal, rustString, screaming, singularPascal, snake, takesPixels,
+  jsxText, localName, pascal, rustString, screaming, singularPascal, snake, takesPixels, variantName,
 } from './names.mjs';
 
 const require = ndekouiRequire;
@@ -2063,7 +2063,7 @@ class Unit {
     const variants = {};
     const taken = new Set();
     for (const text of values) {
-      const variant = pascal(text.replaceAll('-', '_'));
+      const variant = variantName(text);
       const isIdentifier = /^[A-Z][A-Za-z0-9]*$/.test(variant);
       if (!isIdentifier) {
         skip(`${name} has the value '${text}', which names no variant`);
@@ -2217,7 +2217,7 @@ class Unit {
     for (let index = 0; index < members.length; index++) {
       const member = members[index];
       const text = tag.values[index];
-      const variant = pascal(text.replaceAll('-', '_'));
+      const variant = variantName(text);
       const isIdentifier = /^[A-Z][A-Za-z0-9]*$/.test(variant);
       if (!isIdentifier) {
         skip(`${name} has the tag '${text}', which names no variant`);
