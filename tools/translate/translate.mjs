@@ -7268,9 +7268,6 @@ class Unit {
   /** A module list declared as a list of an enum, as `FactId[]`: its
    * variants, in order. */
   collectDeclaredEnumList(name, rust, elements, order, enumType, isExported) {
-    if (isExported) {
-      skip(`exports ${name}, a list of ${enumType.name}`);
-    }
     const variants = [];
     for (const element of elements) {
       const variant = enumType.variants[element.text];
@@ -7280,6 +7277,14 @@ class Unit {
       variants.push(`${enumType.name}::${variant}`);
     }
     const count = elements.length;
+    // An exported one is a slice, which other files import.
+    if (isExported) {
+      const binding = { kind: 'const', rust, type: `array:enum:${enumType.name}`, length: count, isSlice: true };
+      this.scope.set(name, binding);
+      this.items.push({ order, code: `pub const ${rust}: &[${enumType.name}] = &[${variants.join(', ')}];` });
+      this.exportConstant(name, binding, isExported);
+      return;
+    }
     this.scope.set(name, { kind: 'const', rust, type: `array:enum:${enumType.name}`, length: count });
     this.items.push({ order, code: `const ${rust}: [${enumType.name}; ${count}] = [${variants.join(', ')}];` });
   }
