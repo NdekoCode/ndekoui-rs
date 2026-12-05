@@ -1833,6 +1833,45 @@ function labelViewsOf(expression) {
   return { rowsName, parameter, valueField, label };
 }
 
+/** Whether `node` calls a function of the module that returns an empty
+ * text on some path, `return '';`. */
+function callsEmptyTextFunction(node, scope) {
+  const isCall = ts.isCallExpression(node) && ts.isIdentifier(node.expression);
+  if (!isCall) {
+    return false;
+  }
+  const binding = scope.get(node.expression.text);
+  const isFunction = binding?.kind === 'fn' && binding.node?.body !== undefined;
+  if (!isFunction) {
+    return false;
+  }
+  return returnsEmptyText(binding.node.body);
+}
+
+/** Whether a `return ''` lies in `node`, outside its inner functions. */
+function returnsEmptyText(node) {
+  const isEmptyReturn =
+    ts.isReturnStatement(node) &&
+    node.expression !== undefined &&
+    ts.isStringLiteralLike(node.expression) &&
+    node.expression.text === '';
+  if (isEmptyReturn) {
+    return true;
+  }
+  const isInnerFunction = ts.isFunctionLike(node);
+  if (isInnerFunction) {
+    return false;
+  }
+  let found = false;
+  ts.forEachChild(node, (child) => {
+    if (found) {
+      return;
+    }
+    found = returnsEmptyText(child);
+  });
+  return found;
+}
+
 /** The name of the state whose Rust name is `rust`, or null. */
 function stateNameOf(rust, scope) {
   for (let current = scope; current !== null; current = current.parent) {
@@ -10479,7 +10518,26 @@ class Unit {
     if (!isPrintable) {
       skip(`JSX child of type ${item.type}`);
     }
+    const mayBeEmpty = this.isLeptos && item.type === 'str' && callsEmptyTextFunction(inner, context.scope);
+    if (mayBeEmpty) {
+      item = this.shownText(item);
+    }
     return [{ type: 'value', value: item }];
+  }
+
+  /** A text that may be empty, given to Leptos as no text when it is:
+   * Leptos draws an empty text as a space, React draws nothing. */
+  shownText(item) {
+    const lines = [
+      "fn shown_text(text: &'static str) -> Option<&'static str> {",
+      '    if text.is_empty() {',
+      '        return None;',
+      '    }',
+      '    Some(text)',
+      '}',
+    ];
+    this.addHelper('shown_text', lines.join('\n'));
+    return value(`shown_text(${item.code})`, 'str', 9, item.reads);
   }
 
   /** `{isCopied && 'Link copied'}`: the text while the test holds,
