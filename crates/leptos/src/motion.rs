@@ -50,7 +50,7 @@ pub use timeline::date_from_change;
 pub(crate) use transition_status::render_deferred_steps;
 pub use transition_status::{
     TransitionPresence, TransitionPresenceNode, use_open_change_complete, use_transition_status,
-    use_transition_status_with,
+    use_transition_status_then, use_transition_status_with,
 };
 pub use travel::{Travel, TravelGroup, TravelNode, use_travel, use_travel_group};
 pub use wheel::{DigitStrip, DigitStripNode, use_digit_wheel};
