@@ -3654,6 +3654,10 @@ class Unit {
     if (values === null) {
       return null;
     }
+    const wider = this.widerUnionEnum(values);
+    if (wider !== null) {
+      return wider;
+    }
     let statement = node.parent;
     while (statement !== undefined && !ts.isTypeAliasDeclaration(statement)) {
       statement = statement.parent;
@@ -3676,6 +3680,35 @@ class Unit {
     const binding = { kind: 'union-type', statement, rust: name, values, enumType: null };
     this.scope.set(name, binding);
     return this.enumOfType(binding);
+  }
+
+  /** The enum of a union the module declares that holds every one of
+   * `values`, as `Answer` for `'yes' | 'no'` beside `type Answer = 'none'
+   * | 'yes' | 'no'`, or null: a narrower union reads as the wider one. */
+  widerUnionOfNode(node) {
+    if (!ts.isUnionTypeNode(node)) {
+      return null;
+    }
+    const texts = this.unionTexts(node.types);
+    if (texts === null) {
+      return null;
+    }
+    return this.widerUnionEnum(texts);
+  }
+
+  widerUnionEnum(values) {
+    for (const binding of this.scope.names.values()) {
+      const isDeclared = binding.kind === 'union-type' && ts.isTypeAliasDeclaration(binding.statement) && binding.statement.name.text === binding.rust;
+      if (!isDeclared) {
+        continue;
+      }
+      const holdsAll = values.every((text) => binding.values.includes(text));
+      const isNarrower = holdsAll && values.length < binding.values.length;
+      if (isNarrower) {
+        return this.enumOfType(binding);
+      }
+    }
+    return null;
   }
 
   /** `number` for a field `key`: `i32` when every number the module
@@ -3931,6 +3964,10 @@ class Unit {
     const field = this.indexedFieldType(node);
     if (field !== null) {
       return field;
+    }
+    const wider = this.widerUnionOfNode(node);
+    if (wider !== null) {
+      return { type: `enum:${wider.name}`, rust: wider.name };
     }
     if (ts.isArrayTypeNode(node)) {
       const elementStruct = this.namedStruct(node.elementType);
