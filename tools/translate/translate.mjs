@@ -5840,6 +5840,11 @@ class Unit {
     if (isLength) {
       return this.constantLength(node.expression.text);
     }
+    // `Math.PI`, a float the standard library holds as a constant.
+    const isPi = isAccess && node.expression.text === 'Math' && node.name.text === 'PI';
+    if (isPi) {
+      return { code: 'std::f64::consts::PI', type: 'f64', number: Math.PI, precedence: 9 };
+    }
     if (!ts.isBinaryExpression(node)) {
       return null;
     }
