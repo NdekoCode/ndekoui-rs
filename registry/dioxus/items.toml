@@ -1619,3 +1619,6 @@ crates = ["ndekoui-dioxus"]
 
 [stats-02]
 crates = ["ndekoui-dioxus"]
+
+[heroes-08]
+crates = ["ndekoui-dioxus"]

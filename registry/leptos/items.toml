@@ -1620,3 +1620,6 @@ crates = ["ndekoui-leptos"]
 
 [stats-02]
 crates = ["ndekoui-leptos"]
+
+[heroes-08]
+crates = ["ndekoui-leptos"]
