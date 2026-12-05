@@ -2136,7 +2136,8 @@ class Unit {
     // rustc reports (markUnbuiltVariants).
     this.privateEnums = [];
     this.helpers = [];
-    // Derived values swapped rows work out again: see withoutSwapOnlyValues.
+    // Derived values swapped rows or effects work out again: see
+    // withoutSwapOnlyValues.
     this.swapDerivedSources = [];
     this.helperNames = new Set();
     // The module's own structs no other file sees, whose fields Leptos may
@@ -7764,13 +7765,14 @@ class Unit {
     if (isOutside && !isRowValue) {
       skip(`${binding.rust} read outside the component body`);
     }
-    binding.isRead = true;
     // An effect computes the derived values it reads at its start, under
-    // the same names.
+    // the same names: the component's own line may go unread.
     const isInEffect = context.effect !== undefined;
     if (isInEffect) {
+      this.swapDerivedSources.push({ binding, frame: binding.frame });
       return value(binding.rust, binding.type, 9, binding.reads);
     }
+    binding.isRead = true;
     if (!this.isLeptos) {
       return value(binding.rust, binding.type, 9, binding.reads);
     }
@@ -10270,6 +10272,7 @@ class Unit {
     const node = declaration.initializer;
     const glyphFunction = this.glyphFunctionOf(node, context);
     const binding = { kind: 'derived', rust, type: item.type, reads: item.reads, node, order, glyphFunction };
+    binding.frame = context.frame;
     // Declared in a Leptos row helper, from a state the row was handed.
     binding.inRow = context.mode === 'list';
     context.scope.set(name, binding);
