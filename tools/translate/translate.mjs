@@ -930,6 +930,21 @@ class Scope {
   set(name, binding) {
     this.names.set(name, binding);
   }
+
+  /** Whether a binding here or above is written `rust` in Rust, like an
+   * imported `meterOf` for `meter_of`. */
+  hasRust(rust) {
+    for (const binding of this.names.values()) {
+      const isWritten = binding?.rust === rust;
+      if (isWritten) {
+        return true;
+      }
+    }
+    if (this.parent === null) {
+      return false;
+    }
+    return this.parent.hasRust(rust);
+  }
 }
 
 /** The lets one function body gathers before its view, with unique names. */
@@ -11056,7 +11071,7 @@ class Unit {
 
   leptosList(source, row, rowName, indexName, fields, frame, iterator, context, captured) {
     let base = `${rowName}_of`;
-    const isTaken = this.helperNames.has(base) || this.scope.get(base) !== undefined;
+    const isTaken = this.isNameTaken(base);
     const hasSource = source.name !== undefined;
     if (isTaken && hasSource) {
       const rowStruct = singularPascal(source.name);
@@ -11155,10 +11170,22 @@ class Unit {
     return { type: 'value', value: value(rows, 'view') };
   }
 
+  /** Whether a module item already holds the Rust name: a helper, a
+   * binding of that name, or one written that way. */
+  isNameTaken(name) {
+    if (this.helperNames.has(name)) {
+      return true;
+    }
+    if (this.scope.get(name) !== undefined) {
+      return true;
+    }
+    return this.scope.hasRust(name);
+  }
+
   helperName(base) {
     let candidate = base;
     let index = 2;
-    while (this.helperNames.has(candidate) || this.scope.get(candidate) !== undefined) {
+    while (this.isNameTaken(candidate)) {
       candidate = `${base}_${index}`;
       index += 1;
     }
