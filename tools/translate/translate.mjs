@@ -3130,6 +3130,11 @@ class Unit {
       return;
     }
     let constant = this.literalConstant(inner);
+    const isComputed = constant === null && ts.isCallExpression(inner);
+    if (isComputed) {
+      this.collectComputedConstant(name, declaration, order, isExported);
+      return;
+    }
     if (constant === null) {
       skip(`module constant ${name}: ${kindName(inner)}`);
     }
@@ -3146,6 +3151,25 @@ class Unit {
     const typeText = constType(constant.type);
     const visibility = visibilityOf(isExported);
     this.items.push({ order, code: `${visibility}const ${rust}: ${typeText} = ${constant.code};` });
+    this.exportConstant(name, binding, isExported);
+  }
+
+  /** `const RESTING = restingOf()`: a constant a call works out when the
+   * module loads, as a function without parameters, `fn resting()`, which
+   * each read calls. The call's functions are pure, so every read gives
+   * the same value. */
+  collectComputedConstant(name, declaration, order, isExported) {
+    const returned = ts.factory.createReturnStatement(declaration.initializer);
+    const body = ts.factory.createBlock([returned]);
+    const node = { parameters: [], body, type: declaration.type };
+    const rust = localName(name);
+    const computer = { kind: 'fn', rust, node, translated: false, glyph: null, isExported };
+    this.items.push({ order, binding: computer });
+    const binding = { kind: 'computed', computer };
+    this.scope.set(name, binding);
+    if (isExported) {
+      this.exportedFunctions.push(computer);
+    }
     this.exportConstant(name, binding, isExported);
   }
 
@@ -6759,6 +6783,8 @@ class Unit {
       }
       case 'field':
         return value(binding.code, binding.type, 9, []);
+      case 'computed':
+        return this.computedRead(binding, context);
       case 'item': {
         const row = value(binding.rust, `struct:${binding.struct}`);
         row.isRef = true;
@@ -6773,6 +6799,17 @@ class Unit {
       default:
         skip(`${name} used as a value (${binding.kind})`);
     }
+  }
+
+  /** A read of a computed constant: a call of its function, imported
+   * with the constant when another file of the item exports it. */
+  computedRead(binding, context) {
+    let computer = binding.computer;
+    const isImported = binding.module !== undefined;
+    if (isImported) {
+      computer = { ...computer, module: binding.module, row: binding.row };
+    }
+    return this.functionCall(computer, [], context);
   }
 
   readState(binding, context) {
