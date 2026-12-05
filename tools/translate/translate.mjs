@@ -6562,6 +6562,12 @@ class Unit {
     if (isNumberWidening) {
       return `f64::from(${item.code})`;
     }
+    // `PRESS_LEAD_MS` where a delay in `f64` goes: a few hundred
+    // milliseconds, exact as a float.
+    const isDelayWidening = item.type === 'u64' && type === 'f64';
+    if (isDelayWidening) {
+      return `${this.parenthesised(item, 9)} as f64`;
+    }
     // `Math.floor(seconds / 60)` where an `i32` goes: already whole.
     const isRoundedFloat = item.type === 'f64' && item.isWhole === true;
     const isWholeNumber = isRoundedFloat && type === 'i32';
@@ -8555,6 +8561,9 @@ class Unit {
     if (binding.kind === 'hook-method') {
       return this.hookMethodCall(binding, args, context);
     }
+    if (binding.kind === 'press') {
+      return this.pressCall(binding, args, context);
+    }
     skip(`calls ${name} (${binding.kind})`);
   }
 
@@ -9600,6 +9609,11 @@ class Unit {
           this.structHook(binding, declaration, initializer, context);
           continue;
         }
+        const isPress = binding !== undefined && binding.kind === 'press-hook';
+        if (isPress) {
+          this.press(binding, declaration, initializer, context);
+          continue;
+        }
       }
       const isConstantFields = ts.isObjectBindingPattern(declaration.name) && ts.isIdentifier(initializer);
       if (isConstantFields) {
@@ -9662,6 +9676,82 @@ class Unit {
       const field = this.structField(object, name);
       context.scope.set(name, { kind: 'const', rust: field.code, type: field.type, isRef: field.isRef === true });
     }
+  }
+
+  /** `const { pressed, press } = usePress<'phrase'>()`: the flavour's
+   * `use_press`, keyed by a `String` for texts or by the enum it names.
+   * `pressed` reads as an optional state; `press(key)` runs the callback. */
+  press(binding, declaration, call, context) {
+    const pattern = declaration.name;
+    if (!ts.isObjectBindingPattern(pattern)) {
+      skip('usePress into something else than an object pattern');
+    }
+    const key = this.pressKey(call);
+    const locals = new Map([['pressed', '_'], ['press', '_']]);
+    for (const element of pattern.elements) {
+      const hasRename = element.propertyName !== undefined;
+      const isName = ts.isIdentifier(element.name);
+      const isPlain = isName && !hasRename;
+      if (!isPlain) {
+        skip('usePress field renamed or nested');
+      }
+      const name = element.name.text;
+      if (!locals.has(name)) {
+        skip(`usePress field ${name}`);
+      }
+      const rust = context.frame.name(localName(name));
+      locals.set(name, rust);
+      if (name === 'pressed') {
+        context.scope.set(name, { kind: 'state', rust, type: `option:${key.type}`, isSet: false, spelled: null, isHookSignal: true });
+        continue;
+      }
+      context.scope.set(name, { kind: 'press', rust, keyType: key.type });
+    }
+    this.useItem(binding.row.path, 'use_press');
+    const pair = `(${locals.get('pressed')}, ${locals.get('press')})`;
+    context.frame.lines.push(`let ${pair} = use_press::<${key.rust}>();`);
+  }
+
+  /** The key type of `usePress`: `String` for texts, else its enum. */
+  pressKey(call) {
+    const [typeArgument] = call.typeArguments ?? [];
+    if (typeArgument === undefined) {
+      skip('usePress without a key type');
+    }
+    const isString = typeArgument.kind === ts.SyntaxKind.StringKeyword;
+    const isLiteral = ts.isLiteralTypeNode(typeArgument) && ts.isStringLiteral(typeArgument.literal);
+    const isText = isString || isLiteral;
+    if (isText) {
+      return { type: 'String', rust: 'String' };
+    }
+    const typed = this.typeOf(typeArgument, 'usePress');
+    const isEnum = typed.type.startsWith('enum:');
+    if (!isEnum) {
+      skip(`usePress keyed by ${typed.type}`);
+    }
+    return typed;
+  }
+
+  /** `press('phrase')`: Leptos runs the callback, Dioxus calls it. */
+  pressCall(binding, args, context) {
+    if (args.length !== 1) {
+      skip(`${binding.rust} called with ${args.length} arguments`);
+    }
+    const [argument] = args;
+    const item = this.expression(argument, context);
+    const isEnumKey = binding.keyType.startsWith('enum:');
+    const isVariantText = isEnumKey && isTextLiteral(unwrap(argument));
+    let code = null;
+    if (isVariantText) {
+      code = this.enumValue(binding.keyType, unwrap(argument), binding.rust);
+    } else {
+      code = this.convert(item, binding.keyType, binding.rust);
+    }
+    let method = 'call';
+    if (this.isLeptos) {
+      method = 'run';
+    }
+    return value(`${binding.rust}.${method}(${code})`, 'unit', 9, item.reads);
   }
 
   /** `const { sliderValue, … } = useSliderWithInput({ minValue: 0, … })`:

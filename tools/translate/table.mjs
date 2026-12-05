@@ -2569,6 +2569,8 @@ export const MODULES = {
       pressedSolidOf: { kind: 'lib-fn', rust: 'pressed_solid_of', params: ['bool'], returns: 'str' },
       pressedQuietOf: { kind: 'lib-fn', rust: 'pressed_quiet_of', params: ['bool'], returns: 'str' },
       spokenUnless: { kind: 'lib-fn', rust: 'spoken_unless', params: ['bool', 'str'], returns: 'str' },
+      PRESS_LEAD_MS: { kind: 'const', rust: 'PRESS_LEAD_MS', type: 'u64' },
+      usePress: { kind: 'press-hook' },
     },
   },
   '@/registry/ndeko/lib/motion-presets': {
