@@ -1229,7 +1229,7 @@
           "path": "registry/leptos/ui/dropdown_menu.rs",
           "type": "registry:ui",
           "target": "src/components/ui/dropdown_menu.rs",
-          "sha256": "c533b0d69e81e37cc1999f6049cf30ec0f05dd43509ba127a5d965fc3204fc5c"
+          "sha256": "e61d3351295411a7cfea8b3db1c8d07d3df00e213974c208b4cafe977369c5af"
         }
       ],
       "categories": [
@@ -1382,7 +1382,7 @@
           "path": "registry/leptos/ui/select.rs",
           "type": "registry:ui",
           "target": "src/components/ui/select.rs",
-          "sha256": "499a2f63f596983410346a4a892b14bb8d40dea1119f0759fd854a0449e5aa26"
+          "sha256": "cb21c9fe45cfeb3ff8f47a63ee8a8df6faa0992049303ea129aaf0aa115d8347"
         }
       ],
       "categories": [
@@ -5586,6 +5586,69 @@
       ]
     },
     {
+      "name": "breadcrumb-01",
+      "type": "registry:component",
+      "title": "Collapsed breadcrumb",
+      "description": "A trail whose middle pages fold into a menu behind an ellipsis.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/breadcrumb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/breadcrumb/breadcrumb_01.rs",
+          "type": "registry:component",
+          "target": "src/components/breadcrumb/breadcrumb_01.rs",
+          "sha256": "fc5f73c3ff7841c0c9024e047df9c17533351b912dc8636b6b5ca4883739c831"
+        }
+      ],
+      "categories": [
+        "components",
+        "breadcrumb"
+      ]
+    },
+    {
+      "name": "breadcrumb-02",
+      "type": "registry:component",
+      "title": "Breadcrumb with folder menu",
+      "description": "A folder icon that opens the pages hidden from the trail.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/breadcrumb.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/breadcrumb/breadcrumb_02.rs",
+          "type": "registry:component",
+          "target": "src/components/breadcrumb/breadcrumb_02.rs",
+          "sha256": "0e36b8a26ed9fe92c9fc507874b2dbde04c9044b9d32479f0996cc588dde38ba"
+        }
+      ],
+      "categories": [
+        "components",
+        "breadcrumb"
+      ]
+    },
+    {
       "name": "breadcrumb-03",
       "type": "registry:component",
       "title": "Breadcrumb with home icon",
@@ -8264,6 +8327,37 @@
       ]
     },
     {
+      "name": "dropdown-07",
+      "type": "registry:component",
+      "title": "Radio menu",
+      "description": "One option at a time, marked when picked.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dropdown/dropdown_07.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_07.rs",
+          "sha256": "df6848a8d39a5fbdb509f234b5e6bf02318ee9d2ef627257441902ed77abc91b"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
       "name": "dropdown-08",
       "type": "registry:component",
       "title": "Menu with shortcuts",
@@ -8288,6 +8382,38 @@
           "type": "registry:component",
           "target": "src/components/dropdown/dropdown_08.rs",
           "sha256": "c2f43d1cd4a1832b5dde8877b7edd702d0c4f6738085387e8aed514b9193be46"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-09",
+      "type": "registry:component",
+      "title": "Menu with submenus",
+      "description": "Icons, shortcuts and submenus holding a radio group and checkboxes.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/kbd.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dropdown/dropdown_09.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_09.rs",
+          "sha256": "d6d44e297ab43361738c137a8e2a931b0a451853878b76b35334d4bcf4510ec3"
         }
       ],
       "categories": [
@@ -8383,6 +8509,69 @@
           "type": "registry:component",
           "target": "src/components/dropdown/dropdown_12.rs",
           "sha256": "f9bf28d0017b347e6221af6f29b9a0d9a567b30bf871af2ab9c525c1aeca90ce"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-13",
+      "type": "registry:component",
+      "title": "Help menu",
+      "description": "Links to documentation, support and contact.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dropdown/dropdown_13.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_13.rs",
+          "sha256": "9eb5537062d981f75f682ec1f9429edca1a7789eef9bd1b49f13572fbe9f258b"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-14",
+      "type": "registry:component",
+      "title": "Add block menu",
+      "description": "Block types on key cap tiles with a one line description.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/dropdown/dropdown_14.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_14.rs",
+          "sha256": "c36309cce4494541d4479c2460d32b1455a7d39c0f090b988a005960cd315863"
         }
       ],
       "categories": [
@@ -10036,6 +10225,37 @@
       ]
     },
     {
+      "name": "radio-19",
+      "type": "registry:component",
+      "title": "Theme picker",
+      "description": "Small sketches of the light, dark and system themes to pick from.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/radio/radio_19.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_19.rs",
+          "sha256": "10a2c1daca83ca835640878ae35a49f582f4b364cbe7257779af1fbdddd3c434"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
       "name": "select-01",
       "type": "registry:component",
       "title": "Native select",
@@ -10789,6 +11009,30 @@
           "type": "registry:component",
           "target": "src/components/select/select_33.rs",
           "sha256": "6a01c33fb4c64165dbaa2af7b49ef02a4e53297b1ec059b2610c2edff4b2ee93"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-36",
+      "type": "registry:component",
+      "title": "Select with descriptions",
+      "description": "Each plan has a line of detail in the list; the trigger keeps the name.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/select/select_36.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_36.rs",
+          "sha256": "12a0279fb44642f7a4354b7f60403c18935e5bb64d7e099443443ce51e6355a6"
         }
       ],
       "categories": [
@@ -13813,6 +14057,51 @@
           "type": "registry:component",
           "target": "src/components/blocks/ctas_01/data.rs",
           "sha256": "18680381640f2787f83b4a868d6b8513b5c49abd5d02bfad62d866806979a04b"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "ctas"
+      ]
+    },
+    {
+      "name": "ctas-02",
+      "type": "registry:block",
+      "title": "Install command card",
+      "description": "A card with a package manager switch, the matching install command and a copy button whose icon swaps to a check.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tooltip.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/blocks/ctas/ctas_02/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/ctas_02/mod.rs",
+          "sha256": "c798a68898795caa52e43e59d04e3dc565035e2781e08be4c558dbc7de03e21c"
+        },
+        {
+          "path": "registry/leptos/blocks/ctas/ctas_02/command_row.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/ctas_02/command_row.rs",
+          "sha256": "98a2a227cb48d842ed85369b143d7125e5602440371c8d7b8df32a0b649052c5"
+        },
+        {
+          "path": "registry/leptos/blocks/ctas/ctas_02/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/ctas_02/data.rs",
+          "sha256": "3909d16b95e38e6c7c33931a56c43ecd294aee7c00e54561f56f9f5a2f63f6c2"
         }
       ],
       "categories": [

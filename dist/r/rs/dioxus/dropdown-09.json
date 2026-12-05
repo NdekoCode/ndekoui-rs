@@ -1,0 +1,34 @@
+{
+  "name": "dropdown-09",
+  "type": "registry:component",
+  "title": "Menu with submenus",
+  "description": "Icons, shortcuts and submenus holding a radio group and checkboxes.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/kbd.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/dropdown/dropdown_09.rs",
+      "type": "registry:component",
+      "target": "src/components/dropdown/dropdown_09.rs",
+      "sha256": "568c05e3694d7067d312eaed4eacfe7a8266138bb2b9a6638d2ab10246335dc4",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::{ArchiveIcon, ChevronDownIcon, PlusIcon, Share2Icon, TrashIcon};\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup,\n    DropdownMenuItem, DropdownMenuItemVariant, DropdownMenuRadioGroup, DropdownMenuRadioItem,\n    DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent,\n    DropdownMenuSubTrigger, DropdownMenuTrigger,\n};\nuse crate::components::ui::kbd::{Kbd, KbdGroup};\n\n#[component]\nfn Shortcut(keys: &'static [&'static str]) -> Element {\n    rsx! {\n        DropdownMenuShortcut {\n            KbdGroup {\n                for key in keys.iter().copied() {\n                    Kbd { key: \"{key}\", \"{key}\" }\n                }\n            }\n        }\n    }\n}\n\n/// Icons, shortcuts and submenus holding a radio group and checkboxes.\n#[component]\npub fn Dropdown09() -> Element {\n    let mut framework = use_signal(|| \"nextjs\".to_string());\n    let mut has_email_notifications = use_signal(|| false);\n    let mut has_push_notifications = use_signal(|| true);\n    let class = cn(&[&button_variants(\n        ButtonVariant::Outline,\n        ButtonSize::Default,\n    )]);\n    let keys = &[\"⌘\", \"N\"];\n    let checked = has_email_notifications();\n    let checked_2 = has_push_notifications();\n    let keys_2 = &[\"⌘\", \"⌫\"];\n    rsx! {\n        DropdownMenu {\n            DropdownMenuTrigger { class,\n                \"Project\"\n                ChevronDownIcon { class: \"-me-1 opacity-60\" }\n            }\n            DropdownMenuContent {\n                DropdownMenuItem {\n                    PlusIcon {\n                    }\n                    \"New\"\n                    Shortcut { keys }\n                }\n                DropdownMenuSeparator {\n                }\n                DropdownMenuGroup {\n                    DropdownMenuSub {\n                        DropdownMenuSubTrigger { inset: true, \"Framework\" }\n                        DropdownMenuSubContent {\n                            DropdownMenuRadioGroup {\n                                value: \"{framework()}\",\n                                on_value_change: move |value: String| framework.set(value),\n                                DropdownMenuRadioItem { value: \"nextjs\", close_on_click: true, \"Next.js\" }\n                                DropdownMenuRadioItem {\n                                    value: \"sveltekit\",\n                                    close_on_click: true,\n                                    disabled: true,\n                                    \"SvelteKit\"\n                                }\n                                DropdownMenuRadioItem { value: \"remix\", close_on_click: true, \"Remix\" }\n                                DropdownMenuRadioItem { value: \"astro\", close_on_click: true, \"Astro\" }\n                            }\n                        }\n                    }\n                    DropdownMenuSub {\n                        DropdownMenuSubTrigger { inset: true, \"Notifications\" }\n                        DropdownMenuSubContent {\n                            DropdownMenuCheckboxItem {\n                                checked,\n                                on_checked_change: move |value: bool| has_email_notifications.set(value),\n                                \"Email\"\n                            }\n                            DropdownMenuCheckboxItem {\n                                checked: checked_2,\n                                on_checked_change: move |value: bool| has_push_notifications.set(value),\n                                \"Push\"\n                            }\n                        }\n                    }\n                }\n                DropdownMenuSeparator {\n                }\n                DropdownMenuGroup {\n                    DropdownMenuItem {\n                        Share2Icon {\n                        }\n                        \"Share\"\n                    }\n                    DropdownMenuItem {\n                        ArchiveIcon {\n                        }\n                        \"Archive\"\n                    }\n                }\n                DropdownMenuSeparator {\n                }\n                DropdownMenuItem { variant: DropdownMenuItemVariant::Destructive,\n                    TrashIcon {\n                    }\n                    \"Delete\"\n                    Shortcut { keys: keys_2 }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dropdown"
+  ]
+}

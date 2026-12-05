@@ -1,0 +1,33 @@
+{
+  "name": "dropdown-14",
+  "type": "registry:component",
+  "title": "Add block menu",
+  "description": "Block types on key cap tiles with a one line description.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/dropdown/dropdown_14.rs",
+      "type": "registry:component",
+      "target": "src/components/dropdown/dropdown_14.rs",
+      "sha256": "c36309cce4494541d4479c2460d32b1455a7d39c0f090b988a005960cd315863",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::{\n    Heading1Icon, Heading2Icon, Icon, IconProps, MinusIcon, PlusIcon, TextQuoteIcon, TypeIcon,\n};\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuGroupLabel, DropdownMenuItem,\n    DropdownMenuTrigger,\n};\n\nstruct BlockKind {\n    title: &'static str,\n    description: &'static str,\n    icon: Icon,\n}\n\nconst BLOCK_KINDS: &[BlockKind] = &[\n    BlockKind {\n        title: \"Text\",\n        description: \"Start writing with plain text\",\n        icon: TypeIcon,\n    },\n    BlockKind {\n        title: \"Quote\",\n        description: \"Capture a quote\",\n        icon: TextQuoteIcon,\n    },\n    BlockKind {\n        title: \"Divider\",\n        description: \"Visually divide blocks\",\n        icon: MinusIcon,\n    },\n    BlockKind {\n        title: \"Heading 1\",\n        description: \"Big section heading\",\n        icon: Heading1Icon,\n    },\n    BlockKind {\n        title: \"Heading 2\",\n        description: \"Medium section subheading\",\n        icon: Heading2Icon,\n    },\n];\n\nfn block_of(block: &'static BlockKind) -> impl IntoView + use<> {\n    let label = block.title;\n    let glyph = (block.icon)(IconProps::builder().build());\n    let text = block.title;\n    let text_2 = block.description;\n    view! {\n        <DropdownMenuItem label=label class=\"h-auto py-1.5\">\n            <span\n                class=\"keycap-3d flex size-8 shrink-0 items-center justify-center rounded-md\"\n                aria-hidden=\"true\"\n            >\n                {glyph}\n            </span>\n            <span class=\"flex min-w-0 flex-col gap-0.5\">\n                <span class=\"font-medium\">{text}</span>\n                <span class=\"text-muted-foreground truncate text-xs\">{text_2}</span>\n            </span>\n        </DropdownMenuItem>\n    }\n}\n\n/// Block types on key cap tiles with a one line description.\n#[component]\npub fn Dropdown14() -> impl IntoView {\n    let block_kinds = move || {\n        let block_kinds = BLOCK_KINDS.iter().map(block_of);\n        block_kinds.collect_view()\n    };\n    let class = cn(&[&button_variants(ButtonVariant::Ghost, ButtonSize::Icon)]);\n    view! {\n        <DropdownMenu>\n            <DropdownMenuTrigger class=class attr:aria-label=\"Add block\">\n                <PlusIcon />\n            </DropdownMenuTrigger>\n            <DropdownMenuContent class=\"w-64\">\n                <DropdownMenuGroup>\n                    <DropdownMenuGroupLabel>\"Add block\"</DropdownMenuGroupLabel>\n                    {block_kinds}\n                </DropdownMenuGroup>\n            </DropdownMenuContent>\n        </DropdownMenu>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dropdown"
+  ]
+}

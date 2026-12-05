@@ -1,0 +1,26 @@
+{
+  "name": "select-36",
+  "type": "registry:component",
+  "title": "Select with descriptions",
+  "description": "Each plan has a line of detail in the list; the trigger keeps the name.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/select/select_36.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_36.rs",
+      "sha256": "12a0279fb44642f7a4354b7f60403c18935e5bb64d7e099443443ce51e6355a6",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::select::{\n    ItemLabel, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,\n};\n\nstruct Plan {\n    value: &'static str,\n    label: &'static str,\n    description: &'static str,\n}\n\nconst PLANS: [Plan; 3] = [\n    Plan {\n        value: \"starter\",\n        label: \"Starter\",\n        description: \"For one person trying things out\",\n    },\n    Plan {\n        value: \"pro\",\n        label: \"Pro\",\n        description: \"For freelancers and small studios\",\n    },\n    Plan {\n        value: \"team\",\n        label: \"Team\",\n        description: \"For teams that share projects\",\n    },\n];\n\n/// The label the trigger shows for one row's value.\nfn plan_item_label(row: &Plan) -> ItemLabel {\n    ItemLabel::new(row.value, row.label)\n}\n\n/// The labels the trigger shows for the values of `PLANS`.\nfn plans_item_labels() -> Vec<ItemLabel> {\n    PLANS.iter().map(plan_item_label).collect()\n}\n\nfn plan_of(plan: &'static Plan) -> impl IntoView + use<> {\n    let value = plan.value;\n    let label = plan.label;\n    let text = plan.label;\n    let text_2 = plan.description;\n    view! {\n        <SelectItem value=value label=label class=\"h-auto py-1.5\">\n            <span class=\"flex min-w-0 flex-col gap-0.5\">\n                <span class=\"truncate\">{text}</span>\n                <span class=\"text-muted-foreground truncate text-xs\">{text_2}</span>\n            </span>\n        </SelectItem>\n    }\n}\n\n/// Each plan has a line of detail in the list; the trigger keeps the name.\n#[component]\npub fn Select36() -> impl IntoView {\n    let plans = move || {\n        let plans = PLANS.iter().map(plan_of);\n        plans.collect_view()\n    };\n    let items = plans_item_labels();\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Plan\"</FieldLabel>\n            <Select items=items default_value=\"pro\">\n                <SelectTrigger>\n                    <SelectValue placeholder=\"Pick a plan\" />\n                </SelectTrigger>\n                <SelectContent>{plans}</SelectContent>\n            </Select>\n        </Field>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

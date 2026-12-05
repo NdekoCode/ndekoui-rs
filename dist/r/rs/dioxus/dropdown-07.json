@@ -1,0 +1,33 @@
+{
+  "name": "dropdown-07",
+  "type": "registry:component",
+  "title": "Radio menu",
+  "description": "One option at a time, marked when picked.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/dropdown/dropdown_07.rs",
+      "type": "registry:component",
+      "target": "src/components/dropdown/dropdown_07.rs",
+      "sha256": "5707753cfa0c1f7e011c42080ddc4234c1de1a63c2091d8627db00fd3ff94226",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::ChevronDownIcon;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem,\n    DropdownMenuTrigger,\n};\n\n/// One option at a time, marked when picked.\n#[component]\npub fn Dropdown07() -> Element {\n    let mut framework = use_signal(|| \"nextjs\".to_string());\n    let class = cn(&[&button_variants(\n        ButtonVariant::Outline,\n        ButtonSize::Default,\n    )]);\n    rsx! {\n        DropdownMenu {\n            DropdownMenuTrigger { class,\n                \"Framework\"\n                ChevronDownIcon { class: \"-me-1 opacity-60\" }\n            }\n            DropdownMenuContent {\n                DropdownMenuRadioGroup {\n                    value: \"{framework()}\",\n                    on_value_change: move |value: String| framework.set(value),\n                    DropdownMenuRadioItem { value: \"nextjs\", close_on_click: true, \"Next.js\" }\n                    DropdownMenuRadioItem {\n                        value: \"sveltekit\",\n                        close_on_click: true,\n                        disabled: true,\n                        \"SvelteKit\"\n                    }\n                    DropdownMenuRadioItem { value: \"remix\", close_on_click: true, \"Remix\" }\n                    DropdownMenuRadioItem { value: \"astro\", close_on_click: true, \"Astro\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dropdown"
+  ]
+}

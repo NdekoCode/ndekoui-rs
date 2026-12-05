@@ -1,0 +1,34 @@
+{
+  "name": "breadcrumb-02",
+  "type": "registry:component",
+  "title": "Breadcrumb with folder menu",
+  "description": "A folder icon that opens the pages hidden from the trail.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/breadcrumb.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/breadcrumb/breadcrumb_02.rs",
+      "type": "registry:component",
+      "target": "src/components/breadcrumb/breadcrumb_02.rs",
+      "sha256": "0e36b8a26ed9fe92c9fc507874b2dbde04c9044b9d32479f0996cc588dde38ba",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::FoldersIcon;\nuse ndekoui_leptos::menu::MenuLinkItem;\n\nuse crate::components::lib::recipes::MENU_ITEM;\nuse crate::components::ui::breadcrumb::{\n    Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,\n};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuTrigger,\n};\n\nconst HIDDEN_PAGES: [&str; 3] = [\"Documentation\", \"Themes\", \"GitHub\"];\n\nconst MENU_TRIGGER: &str = \"hover:text-foreground focus-visible:ring-ring/50 data-popup-open:text-foreground flex size-5 items-center justify-center rounded-sm outline-none transition-colors focus-visible:ring-[3px]\";\n\nfn page_of(page: &'static str) -> impl IntoView + use<> {\n    view! { <MenuLinkItem href=\"#\" close_on_click=true class=MENU_ITEM>{page}</MenuLinkItem> }\n}\n\n/// A folder icon that opens the pages hidden from the trail.\n#[component]\npub fn Breadcrumb02() -> impl IntoView {\n    let hidden_pages = move || {\n        let hidden_pages = HIDDEN_PAGES.into_iter().map(page_of);\n        hidden_pages.collect_view()\n    };\n    view! {\n        <Breadcrumb>\n            <BreadcrumbList>\n                <BreadcrumbItem>\n                    <BreadcrumbLink href=\"#\">\"Home\"</BreadcrumbLink>\n                </BreadcrumbItem>\n                <BreadcrumbSeparator />\n                <BreadcrumbItem>\n                    <DropdownMenu>\n                        <DropdownMenuTrigger\n                            attr:aria-label=\"Show hidden folders\"\n                            class=MENU_TRIGGER\n                        >\n                            <FoldersIcon class=\"size-4\" />\n                        </DropdownMenuTrigger>\n                        <DropdownMenuContent>{hidden_pages}</DropdownMenuContent>\n                    </DropdownMenu>\n                </BreadcrumbItem>\n                <BreadcrumbSeparator />\n                <BreadcrumbItem>\n                    <BreadcrumbPage>\"Breadcrumb\"</BreadcrumbPage>\n                </BreadcrumbItem>\n            </BreadcrumbList>\n        </Breadcrumb>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "breadcrumb"
+  ]
+}

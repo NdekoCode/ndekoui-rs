@@ -1,0 +1,33 @@
+{
+  "name": "radio-19",
+  "type": "registry:component",
+  "title": "Theme picker",
+  "description": "Small sketches of the light, dark and system themes to pick from.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/radio/radio_19.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_19.rs",
+      "sha256": "10a2c1daca83ca835640878ae35a49f582f4b364cbe7257779af1fbdddd3c434",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::{CheckIcon, MinusIcon};\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\n#[derive(Clone, Copy, PartialEq, Eq)]\nenum ThemeName {\n    Light,\n    Dark,\n    System,\n}\n\nstruct Theme {\n    value: ThemeName,\n    label: &'static str,\n}\n\nconst THEMES: &[Theme] = &[\n    Theme {\n        value: ThemeName::Light,\n        label: \"Light\",\n    },\n    Theme {\n        value: ThemeName::Dark,\n        label: \"Dark\",\n    },\n    Theme {\n        value: ThemeName::System,\n        label: \"System\",\n    },\n];\n\nconst PREVIEW: &str = concat!(\n    \"relative block h-18 w-22 overflow-hidden rounded-lg shadow-[0_1px_2px_rgb(0_0_0/0.04)] hairline-ring ring-border transition-[box-shadow] duration-150 \",\n    \"peer-data-checked:shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_16px_-8px_color-mix(in_oklab,var(--primary)_35%,transparent)] peer-data-checked:ring-primary/45 \",\n    \"peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/25\",\n);\n\nconst STATE_GLYPH: &str = \"col-start-1 row-start-1 size-4 transition-[opacity,scale,filter] duration-150 ease-(--ease-out-strong)\";\n\nconst CHECKED_GLYPH: &str = concat!(\n    \"scale-60 opacity-0 blur-[2px] \",\n    \"group-has-data-checked/theme:scale-100 group-has-data-checked/theme:opacity-100 group-has-data-checked/theme:blur-[0px]\",\n);\n\nconst UNCHECKED_GLYPH: &str = \"group-has-data-checked/theme:scale-60 group-has-data-checked/theme:opacity-0 group-has-data-checked/theme:blur-[2px]\";\n\nconst LIGHT_WINDOW: &str = \"bg-white text-black/10\";\n\nconst DARK_WINDOW: &str = \"dark bg-background text-foreground/15\";\n\nfn theme_name_text(theme_name: ThemeName) -> &'static str {\n    match theme_name {\n        ThemeName::Light => \"light\",\n        ThemeName::Dark => \"dark\",\n        ThemeName::System => \"system\",\n    }\n}\n\nfn theme_of(theme: &'static Theme) -> impl IntoView + use<> {\n    let value = theme_name_text(theme.value);\n    let theme_2 = theme.value;\n    let icon_class = cn(&[STATE_GLYPH, CHECKED_GLYPH]);\n    let icon_class_2 = cn(&[STATE_GLYPH, UNCHECKED_GLYPH]);\n    view! {\n        <label class=\"group/theme flex cursor-pointer flex-col\">\n            <RadioGroupItem value=value class=\"sr-only\" />\n            <span class=PREVIEW>\n                <ThemeSketch theme=theme_2 />\n            </span>\n            <span\n                class=\"text-muted-foreground group-has-data-checked/theme:text-foreground mt-2 flex items-center gap-1 transition-colors duration-150\"\n            >\n                <span class=\"grid\">\n                    <CheckIcon class=icon_class />\n                    <MinusIcon class=icon_class_2 />\n                </span>\n                <span class=\"text-xs font-medium\">{theme.label}</span>\n            </span>\n        </label>\n    }\n}\n\n#[component]\nfn WindowSketch(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {\n    let caller_classes = move || {\n        let caller_class = class.get();\n        caller_class.unwrap_or_default()\n    };\n    view! {\n        <span class=move || cn(&[\"absolute inset-0 flex gap-1.5 p-2\", &caller_classes()])>\n            <span class=\"flex w-4 flex-col gap-1\">\n                <span class=\"h-1 rounded-full bg-current\" />\n                <span class=\"h-1 rounded-full bg-current\" />\n                <span class=\"h-1 rounded-full bg-current\" />\n            </span>\n            <span class=\"flex flex-1 flex-col gap-1\">\n                <span class=\"h-1.5 w-2/3 rounded-full bg-current\" />\n                <span class=\"h-1 rounded-full bg-current\" />\n                <span class=\"h-1 w-4/5 rounded-full bg-current\" />\n                <span class=\"bg-primary mt-auto h-2.5 w-6 rounded-full\" />\n            </span>\n        </span>\n    }\n}\n\n#[component]\nfn ThemeSketch(theme: ThemeName) -> impl IntoView {\n    let class = cn(&[DARK_WINDOW, \"[clip-path:inset(0_0_0_50%)]\"]);\n    if theme == ThemeName::Light {\n        return view! { <WindowSketch class=LIGHT_WINDOW /> }.into_any();\n    }\n    if theme == ThemeName::Dark {\n        return view! { <WindowSketch class=DARK_WINDOW /> }.into_any();\n    }\n    view! {\n        <WindowSketch class=LIGHT_WINDOW />\n        <WindowSketch class=class />\n    }\n    .into_any()\n}\n\n/// Small sketches of the light, dark and system themes to pick from.\n#[component]\npub fn Radio19() -> impl IntoView {\n    let caption_id = use_id();\n    let themes = move || {\n        let themes = THEMES.iter().map(theme_of);\n        themes.collect_view()\n    };\n    view! {\n        <div class=\"flex flex-col gap-3\">\n            <span\n                id=caption_id.clone()\n                class=\"text-foreground text-[13px] leading-none font-medium\"\n            >\n                \"Theme\"\n            </span>\n            <RadioGroup\n                default_value=\"light\"\n                attr:aria-labelledby=caption_id.clone()\n                class=\"flex gap-3\"\n            >\n                {themes}\n            </RadioGroup>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

@@ -1229,7 +1229,7 @@
           "path": "registry/dioxus/ui/dropdown_menu.rs",
           "type": "registry:ui",
           "target": "src/components/ui/dropdown_menu.rs",
-          "sha256": "cdc85b0b689acb2083c3c884d47be01962998bcce7cb6b858a5acc97a383a2cb"
+          "sha256": "8c63b1880ee5ef1236bcc3b071c4a92b2a9db9763dfeae128c34de2cb9eebab3"
         }
       ],
       "categories": [
@@ -1382,7 +1382,7 @@
           "path": "registry/dioxus/ui/select.rs",
           "type": "registry:ui",
           "target": "src/components/ui/select.rs",
-          "sha256": "afa295a703650228bb147738d8992017b2debf3f5c80012e54f354c57be5617b"
+          "sha256": "c285a95eed40cf25a45ec46ecae80927f14def9e929d63cc19169caec96e8764"
         }
       ],
       "categories": [
@@ -5598,6 +5598,69 @@
       ]
     },
     {
+      "name": "breadcrumb-01",
+      "type": "registry:component",
+      "title": "Collapsed breadcrumb",
+      "description": "A trail whose middle pages fold into a menu behind an ellipsis.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/breadcrumb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/breadcrumb/breadcrumb_01.rs",
+          "type": "registry:component",
+          "target": "src/components/breadcrumb/breadcrumb_01.rs",
+          "sha256": "06a3f7c4278b46ac16311c61815da08b89a4083345faa7bb23f9674c0c08339e"
+        }
+      ],
+      "categories": [
+        "components",
+        "breadcrumb"
+      ]
+    },
+    {
+      "name": "breadcrumb-02",
+      "type": "registry:component",
+      "title": "Breadcrumb with folder menu",
+      "description": "A folder icon that opens the pages hidden from the trail.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/breadcrumb.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/breadcrumb/breadcrumb_02.rs",
+          "type": "registry:component",
+          "target": "src/components/breadcrumb/breadcrumb_02.rs",
+          "sha256": "c670f22e9f5c110b45dfea6e3626578954d6a06f15fba9594eea40b8efa89879"
+        }
+      ],
+      "categories": [
+        "components",
+        "breadcrumb"
+      ]
+    },
+    {
       "name": "breadcrumb-03",
       "type": "registry:component",
       "title": "Breadcrumb with home icon",
@@ -8276,6 +8339,37 @@
       ]
     },
     {
+      "name": "dropdown-07",
+      "type": "registry:component",
+      "title": "Radio menu",
+      "description": "One option at a time, marked when picked.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dropdown/dropdown_07.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_07.rs",
+          "sha256": "5707753cfa0c1f7e011c42080ddc4234c1de1a63c2091d8627db00fd3ff94226"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
       "name": "dropdown-08",
       "type": "registry:component",
       "title": "Menu with shortcuts",
@@ -8300,6 +8394,38 @@
           "type": "registry:component",
           "target": "src/components/dropdown/dropdown_08.rs",
           "sha256": "536af822afd8d2ace948849845ae457fd0d81fc2fb798f9d9d97291482e16958"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-09",
+      "type": "registry:component",
+      "title": "Menu with submenus",
+      "description": "Icons, shortcuts and submenus holding a radio group and checkboxes.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/kbd.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dropdown/dropdown_09.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_09.rs",
+          "sha256": "568c05e3694d7067d312eaed4eacfe7a8266138bb2b9a6638d2ab10246335dc4"
         }
       ],
       "categories": [
@@ -8395,6 +8521,69 @@
           "type": "registry:component",
           "target": "src/components/dropdown/dropdown_12.rs",
           "sha256": "b485c177186fff89c804a7aeffa324c6e2511639663b6a1cc75e7474a12aae08"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-13",
+      "type": "registry:component",
+      "title": "Help menu",
+      "description": "Links to documentation, support and contact.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dropdown/dropdown_13.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_13.rs",
+          "sha256": "98113cbfcaab0dfc2400b35998fd4509cf5446bb017923322cbc0163468ab67c"
+        }
+      ],
+      "categories": [
+        "components",
+        "dropdown"
+      ]
+    },
+    {
+      "name": "dropdown-14",
+      "type": "registry:component",
+      "title": "Add block menu",
+      "description": "Block types on key cap tiles with a one line description.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/dropdown/dropdown_14.rs",
+          "type": "registry:component",
+          "target": "src/components/dropdown/dropdown_14.rs",
+          "sha256": "26cd03abc11f42dd4fbf888b9c80052d5662fcd0c31dd317c914d39834407a34"
         }
       ],
       "categories": [
@@ -10048,6 +10237,37 @@
       ]
     },
     {
+      "name": "radio-19",
+      "type": "registry:component",
+      "title": "Theme picker",
+      "description": "Small sketches of the light, dark and system themes to pick from.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/radio/radio_19.rs",
+          "type": "registry:component",
+          "target": "src/components/radio/radio_19.rs",
+          "sha256": "c481156db66698aa3f2b1961a4d82197c96c2803d7fbde282eeb0771ad87cee6"
+        }
+      ],
+      "categories": [
+        "components",
+        "radio"
+      ]
+    },
+    {
       "name": "select-01",
       "type": "registry:component",
       "title": "Native select",
@@ -10801,6 +11021,30 @@
           "type": "registry:component",
           "target": "src/components/select/select_33.rs",
           "sha256": "aff1834f838f5b95f75e7028aab2acae8a2ab9e992a4cf20ccdb8d66910843da"
+        }
+      ],
+      "categories": [
+        "components",
+        "select"
+      ]
+    },
+    {
+      "name": "select-36",
+      "type": "registry:component",
+      "title": "Select with descriptions",
+      "description": "Each plan has a line of detail in the list; the trigger keeps the name.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/components/select/select_36.rs",
+          "type": "registry:component",
+          "target": "src/components/select/select_36.rs",
+          "sha256": "4312331f46604eb702942b531edb4fabaf8470ed0340baa6e6929e01146f8d8b"
         }
       ],
       "categories": [
@@ -13825,6 +14069,51 @@
           "type": "registry:component",
           "target": "src/components/blocks/ctas_01/data.rs",
           "sha256": "18680381640f2787f83b4a868d6b8513b5c49abd5d02bfad62d866806979a04b"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "ctas"
+      ]
+    },
+    {
+      "name": "ctas-02",
+      "type": "registry:block",
+      "title": "Install command card",
+      "description": "A card with a package manager switch, the matching install command and a copy button whose icon swaps to a check.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tooltip.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/blocks/ctas/ctas_02/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/ctas_02/mod.rs",
+          "sha256": "0b14053325a11a40d4bc631fc1e1e93fdb05884df2946da82f342295022e7ebe"
+        },
+        {
+          "path": "registry/dioxus/blocks/ctas/ctas_02/command_row.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/ctas_02/command_row.rs",
+          "sha256": "dcf02e9a7366909e46cf17a6635c000ccf1e516a8ca69c91cc1b150b7a5afb23"
+        },
+        {
+          "path": "registry/dioxus/blocks/ctas/ctas_02/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/ctas_02/data.rs",
+          "sha256": "3909d16b95e38e6c7c33931a56c43ecd294aee7c00e54561f56f9f5a2f63f6c2"
         }
       ],
       "categories": [

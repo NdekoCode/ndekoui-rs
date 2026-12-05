@@ -1,0 +1,34 @@
+{
+  "name": "dropdown-13",
+  "type": "registry:component",
+  "title": "Help menu",
+  "description": "Links to documentation, support and contact.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/dropdown/dropdown_13.rs",
+      "type": "registry:component",
+      "target": "src/components/dropdown/dropdown_13.rs",
+      "sha256": "98113cbfcaab0dfc2400b35998fd4509cf5446bb017923322cbc0163468ab67c",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::{BookIcon, InfoIcon, LifeBuoyIcon, MessageCircleMoreIcon};\nuse ndekoui_dioxus::menu::MenuLinkItem;\n\nuse crate::components::lib::recipes::MENU_ITEM;\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuGroupLabel,\n    DropdownMenuTrigger,\n};\n\n/// Links to documentation, support and contact.\n#[component]\npub fn Dropdown13() -> Element {\n    let class = cn(&[&button_variants(ButtonVariant::Ghost, ButtonSize::Icon)]);\n    rsx! {\n        DropdownMenu {\n            DropdownMenuTrigger { class, aria_label: \"Get help\", InfoIcon {\n            } }\n            DropdownMenuContent {\n                DropdownMenuGroup {\n                    DropdownMenuGroupLabel { \"Need help?\" }\n                    MenuLinkItem { href: \"#\", close_on_click: true, class: MENU_ITEM,\n                        BookIcon {\n                        }\n                        \"Documentation\"\n                    }\n                    MenuLinkItem { href: \"#\", close_on_click: true, class: MENU_ITEM,\n                        LifeBuoyIcon {\n                        }\n                        \"Support\"\n                    }\n                    MenuLinkItem { href: \"#\", close_on_click: true, class: MENU_ITEM,\n                        MessageCircleMoreIcon {\n                        }\n                        \"Contact us\"\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dropdown"
+  ]
+}

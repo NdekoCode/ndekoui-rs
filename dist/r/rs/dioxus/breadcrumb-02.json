@@ -1,0 +1,34 @@
+{
+  "name": "breadcrumb-02",
+  "type": "registry:component",
+  "title": "Breadcrumb with folder menu",
+  "description": "A folder icon that opens the pages hidden from the trail.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/breadcrumb.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/breadcrumb/breadcrumb_02.rs",
+      "type": "registry:component",
+      "target": "src/components/breadcrumb/breadcrumb_02.rs",
+      "sha256": "c670f22e9f5c110b45dfea6e3626578954d6a06f15fba9594eea40b8efa89879",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::FoldersIcon;\nuse ndekoui_dioxus::menu::MenuLinkItem;\n\nuse crate::components::lib::recipes::MENU_ITEM;\nuse crate::components::ui::breadcrumb::{\n    Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,\n};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuTrigger,\n};\n\nconst HIDDEN_PAGES: [&str; 3] = [\"Documentation\", \"Themes\", \"GitHub\"];\n\nconst MENU_TRIGGER: &str = \"hover:text-foreground focus-visible:ring-ring/50 data-popup-open:text-foreground flex size-5 items-center justify-center rounded-sm outline-none transition-colors focus-visible:ring-[3px]\";\n\n/// A folder icon that opens the pages hidden from the trail.\n#[component]\npub fn Breadcrumb02() -> Element {\n    rsx! {\n        Breadcrumb {\n            BreadcrumbList {\n                BreadcrumbItem {\n                    BreadcrumbLink { href: \"#\", \"Home\" }\n                }\n                BreadcrumbSeparator {\n                }\n                BreadcrumbItem {\n                    DropdownMenu {\n                        DropdownMenuTrigger {\n                            aria_label: \"Show hidden folders\",\n                            class: MENU_TRIGGER,\n                            FoldersIcon { class: \"size-4\" }\n                        }\n                        DropdownMenuContent {\n                            for page in HIDDEN_PAGES.into_iter() {\n                                MenuLinkItem {\n                                    key: \"{page}\",\n                                    href: \"#\",\n                                    close_on_click: true,\n                                    class: MENU_ITEM,\n                                    \"{page}\"\n                                }\n                            }\n                        }\n                    }\n                }\n                BreadcrumbSeparator {\n                }\n                BreadcrumbItem {\n                    BreadcrumbPage { \"Breadcrumb\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "breadcrumb"
+  ]
+}
