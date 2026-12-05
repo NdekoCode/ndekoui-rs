@@ -6925,7 +6925,8 @@ class Unit {
 
   /** `lane?.label` on a row found or not: `lane.map(|lane| lane.label)`,
    * the field when there is a row. Only fields Rust copies out of a
-   * borrowed row. */
+   * borrowed row. A row held in an Option of its own, `meter.owner`, is
+   * read through `as_ref()`, so the map does not move it out. */
   optionalField(object, name) {
     const structName = object.type.slice('option:struct:'.length);
     const fields = this.structs.get(structName);
@@ -6938,7 +6939,12 @@ class Unit {
     }
     field.isRead = true;
     const row = localName(structName);
-    const code = `${this.parenthesised(object, 9)}.map(|${row}| ${row}.${field.rust})`;
+    let subject = this.parenthesised(object, 9);
+    const isOwnedRow = object.isRef !== true;
+    if (isOwnedRow) {
+      subject = `${subject}.as_ref()`;
+    }
+    const code = `${subject}.map(|${row}| ${row}.${field.rust})`;
     return value(code, `option:${field.type}`, 9, object.reads);
   }
 
