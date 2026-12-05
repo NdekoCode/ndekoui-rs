@@ -1547,6 +1547,39 @@ function timerKindOf(node, names) {
   return name;
 }
 
+/** The start of a list-of-texts state: `vec!["center".to_string()]` for
+ * `['center']`, `Vec::new()` for `[]` typed `string[]`, else null. */
+function textListStart(initial, typeArgument) {
+  if (!ts.isArrayLiteralExpression(initial)) {
+    return null;
+  }
+  const isEmpty = initial.elements.length === 0;
+  if (isEmpty) {
+    const isTextList = typeArgument !== undefined && isTextArrayType(typeArgument);
+    if (!isTextList) {
+      return null;
+    }
+    return 'Vec::new()';
+  }
+  const texts = [];
+  for (const element of initial.elements) {
+    if (!ts.isStringLiteral(element)) {
+      return null;
+    }
+    texts.push(`${rustString(element.text)}.to_string()`);
+  }
+  return `vec![${texts.join(', ')}]`;
+}
+
+/** Whether a type node is `string[]`. */
+function isTextArrayType(typeNode) {
+  const isArray = ts.isArrayTypeNode(typeNode);
+  if (!isArray) {
+    return false;
+  }
+  return typeNode.elementType.kind === K.StringKeyword;
+}
+
 /** The name `window.setTimeout(finishLoading, delay)` hands its callback
  * by, else null. */
 function delayedHandlerName(node) {
@@ -7252,6 +7285,10 @@ class Unit {
     if (emptyTest !== null) {
       return emptyTest;
     }
+    const emptyList = this.emptyListTest(left, operator, right, reads);
+    if (emptyList !== null) {
+      return emptyList;
+    }
     if (isComparison) {
       const variants = this.variantSides(node, left, right);
       const pair = this.comparable(variants[0], variants[1]);
@@ -7339,6 +7376,26 @@ class Unit {
       return [value(code, right.type), right];
     }
     return [left, right];
+  }
+
+  /** `next.length > 0` on an owned list: `!next.is_empty()`, as clippy
+   * asks; `=== 0` is `is_empty()`. Null for another comparison. */
+  emptyListTest(left, operator, right, reads) {
+    const list = left.lengthOf;
+    const isZeroRight = right.code === '0';
+    const isListLength = list !== undefined && isZeroRight;
+    if (!isListLength) {
+      return null;
+    }
+    const test = `${this.parenthesised(list, 9)}.is_empty()`;
+    if (operator === '==') {
+      return value(test, 'bool', 9, reads);
+    }
+    const isNotEmpty = operator === '>' || operator === '!=';
+    if (!isNotEmpty) {
+      return null;
+    }
+    return value(`!${test}`, 'bool', 8, reads);
   }
 
   /** `query !== ''` on a text: `!query.is_empty()`, as clippy asks.
@@ -7492,6 +7549,12 @@ class Unit {
       const isArray = object.type.startsWith('array:');
       if (isArray) {
         return value(`${object.code}.len()`, 'usize', 9, object.reads);
+      }
+      const isOwnedList = object.type.startsWith('vec:');
+      if (isOwnedList) {
+        const length = value(`${this.parenthesised(object, 9)}.len()`, 'usize', 9, object.reads);
+        length.lengthOf = object;
+        return length;
       }
       // JavaScript counts a text in UTF-16 units.
       const isTextLength = isText(object.type);
@@ -9462,10 +9525,15 @@ class Unit {
       skip('useState with a function');
     }
     const plainContext = { ...context, mode: 'function' };
+    const [typeArgument] = call.typeArguments ?? [];
+    const texts = textListStart(unwrap(initial), typeArgument);
+    if (texts !== null) {
+      this.textListState(valueElement, setterElement, texts, context, states);
+      return;
+    }
     const start = this.expression(initial, plainContext);
     let type = start.type;
     let spelled = null;
-    const [typeArgument] = call.typeArguments ?? [];
     if (typeArgument !== undefined) {
       const typed = this.typeOf(typeArgument, 'useState');
       type = typed.type;
@@ -9501,6 +9569,19 @@ class Unit {
     context.frame.taken.add(rust);
     const startCode = this.convert(start, type, `${rust}'s start`);
     binding.start = startCode;
+    states.push(binding);
+  }
+
+  /** `useState(['center'])` or `useState<string[]>([])`: a state that
+   * holds a list of owned texts, `Vec<String>`. */
+  textListState(valueElement, setterElement, start, context, states) {
+    const name = valueElement.name.text;
+    const rust = localName(name);
+    const binding = { kind: 'state', rust, type: 'vec:String', isSet: false, spelled: null };
+    context.scope.set(name, binding);
+    context.scope.set(setterElement.name.text, { kind: 'setter', state: binding });
+    context.frame.taken.add(rust);
+    binding.start = start;
     states.push(binding);
   }
 
@@ -9584,6 +9665,13 @@ class Unit {
       const isUnknown = parameter.type !== undefined && parameter.type.kind === K.UnknownKeyword;
       if (isUnknown) {
         params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: 'String', spelled: 'String' });
+        continue;
+      }
+      // `nextAlignment: string[]` from a part's change event, as a toggle
+      // group's pressed values: an owned list of texts.
+      const isTextList = parameter.type !== undefined && isTextArrayType(parameter.type);
+      if (isTextList) {
+        params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: 'vec:String', spelled: 'Vec<String>' });
         continue;
       }
       const typed = this.typeOf(parameter.type, `parameter ${parameter.name.text}`);
@@ -10695,7 +10783,7 @@ class Unit {
     if (state.isCaptured === true) {
       state.used = true;
     }
-    return value(`move |value: ${valueType}| ${state.rust}.set(value)`, 'handler', 0);
+    return value(`move |value: ${rustTypeOf(valueType)}| ${state.rust}.set(value)`, 'handler', 0);
   }
 
   /** A handler with parameters handed to an event: the event must give
