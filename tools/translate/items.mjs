@@ -254,6 +254,7 @@ function outputPath(file) {
 /** What the attributes of `markUnread` say. */
 const UNBUILT_REASON = "listed by React's type, never built here";
 const UNREAD_REASON = "React reads it, this flavour does not";
+const WRITTEN_OUT_REASON = "React reads it, this item writes its value out instead";
 
 function deadCodeAttribute(indent, reason) {
   return `${indent}#[allow(dead_code, reason = "${reason}")]`;
@@ -272,7 +273,8 @@ function withoutUncalledMethods(text, uncalled) {
 
 /** The public items of an item's files that no file of the item uses, as
  * rustc reports them once the item's module is private: a method no file
- * calls, a field no file reads, a variant no file builds. Each gets an
+ * calls, a field no file reads, a variant no file builds, a constant no
+ * file names. Each gets an
  * `allow(dead_code)` saying why it is there. */
 function markUnread(codes) {
   const all = codes.map((entry) => entry.code).join('\n');
@@ -297,6 +299,16 @@ function markUnread(codes) {
       }
       if (line === '}') {
         owner = null;
+      }
+      // A constant whose value another file wrote out, as `COLUMNS` in a
+      // style text: no file names it any more.
+      const constant = /^pub const ([A-Z_0-9]+): /.exec(line);
+      if (constant !== null) {
+        const mentions = all.match(new RegExp(`\\b${constant[1]}\\b`, 'g')) ?? [];
+        const isNamedElsewhere = mentions.length > 1;
+        if (!isNamedElsewhere) {
+          marked.push(deadCodeAttribute('', WRITTEN_OUT_REASON));
+        }
       }
       const method = /^    pub fn ([a-z_0-9]+)\(&self\)/.exec(line);
       const isUncalled = method !== null && uncalled.has(method[1]);
