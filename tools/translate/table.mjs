@@ -233,6 +233,7 @@ const BRAND_TILE_SIZES = { sm: 'Sm', md: 'Md', lg: 'Lg', xl: 'Xl', '2xl': 'Xxl' 
 
 /** A mesh tile's sizes, as `MeshTileSize`'s variants. */
 const MESH_TILE_SIZES = { sm: 'Sm', md: 'Md', lg: 'Lg' };
+const COMPANY_MARK_SIZES = { sm: 'Sm', md: 'Md', lg: 'Lg' };
 
 const BRAND_SLUGS = {
   box: 'Box',
@@ -1347,6 +1348,26 @@ export const MODULES = {
         children: false,
       },
       BrandTileSize: { kind: 'enum-type', rust: 'BrandTileSize' },
+    },
+  },
+  // The mark of a company that has no logo: a shape and a colour drawn from its name.
+  '@/registry/ndeko/ui/company-mark': {
+    item: 'company-mark',
+    path: 'ui::company_mark',
+    enums: [['CompanyMarkSize', { name: 'CompanyMarkSize', variants: COMPANY_MARK_SIZES }]],
+    exports: {
+      CompanyMark: {
+        kind: 'component',
+        rust: 'CompanyMark',
+        props: {
+          seed: { kind: 'string', rust: 'seed' },
+          size: { kind: 'enum', rust: 'size', enum: 'CompanyMarkSize', enumPath: 'ui::company_mark', values: COMPANY_MARK_SIZES },
+          title: { kind: 'string', rust: 'title' },
+          className: CLASS,
+        },
+        children: false,
+      },
+      CompanyMarkSize: { kind: 'enum-type', rust: 'CompanyMarkSize' },
     },
   },
   // A picture drawn from a name, for an entity without a logo.
