@@ -10741,6 +10741,10 @@ class Unit {
     if (isCopyKey) {
       keyOf = `|${itemName}: &${rustType(keyItem.type)}| *${itemName}`;
     }
+    // Leptos' `For` keys its rows by a hashed key.
+    if (isEnumKey) {
+      this.deriveHash(keyItem.type.slice('enum:'.length));
+    }
     const motion = motionElement.motion;
     let motionCode = motion.code;
     if (this.isLeptos) {
@@ -10753,6 +10757,28 @@ class Unit {
       return { type: 'swap', name, rows, itemName, itemType: keyItem.type, motion: motionCode, element: motionElement.element, frame: rowFrame };
     }
     return { type: 'swap', name, itemName, itemType: keyItem.type, motion: motionCode, element: motionElement.element, frame: rowFrame };
+  }
+
+  /** Adds `Hash` to the derives of the file's enum `name`, written
+   * already, as a key of rows needs it. */
+  deriveHash(name) {
+    const plain = `#[derive(Clone, Copy, PartialEq, Eq)]\n`;
+    const hashed = `#[derive(Clone, Copy, PartialEq, Eq, Hash)]\n`;
+    for (const item of this.items) {
+      const declares = typeof item.code === 'string' && item.code.includes(`enum ${name} {`);
+      if (!declares) {
+        continue;
+      }
+      if (item.code.includes(hashed)) {
+        return;
+      }
+      if (!item.code.includes(plain)) {
+        skip(`${name} keys rows but its derives are not the plain ones`);
+      }
+      item.code = item.code.replace(plain, hashed);
+      return;
+    }
+    skip(`${name} keys rows but the file does not declare it`);
   }
 
   /** In a row keyed by the state `keyName`, each derived value that
