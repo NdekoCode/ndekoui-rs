@@ -78,6 +78,20 @@ function kindName(node) {
   return K[node.kind];
 }
 
+/** A look of a `Variants` constant as a `Target`. When the transition that
+ * moves the element to it gives opacity a transition of its own, the look
+ * carries that one as its `opacity_transition`. */
+function lookCode(look, transition) {
+  const fields = [...look.fields];
+  const hasOpacityTransition = transition !== null && transition.opacity !== undefined;
+  const takesOpacityTransition = hasOpacityTransition && look.setsOpacity;
+  if (takesOpacityTransition) {
+    fields.push(`opacity_transition: Some(${transition.opacity})`);
+  }
+  fields.push('..Target::NONE');
+  return `Target { ${fields.join(', ')} }`;
+}
+
 /** The node under parentheses and type assertions. */
 function unwrap(node) {
   let current = node;
@@ -2495,6 +2509,11 @@ class Unit {
       skip(`motion constant ${name} that is not an object`);
     }
     if (motionType === 'Transition') {
+      const spread = this.spreadTransition(node, name);
+      if (spread !== null) {
+        this.collectSpreadTransition(name, rust, spread, order);
+        return;
+      }
       const transition = this.motionTransition(node, name);
       this.useCrate('motion::Transition');
       const binding = { kind: 'const', rust, type: 'Transition', delay: transition.delay };
@@ -2565,6 +2584,63 @@ class Unit {
     this.useCrate('motion::CubicBezier');
     const curve = `CubicBezier::new(${points.join(', ')})`;
     return { code: `Transition::tween(${duration}, ${curve})`, delay };
+  }
+
+  /** `{ ...SIZE_SPRING, opacity: { duration: 0.2, ease } }`: a transition
+   * constant spread, with the transition opacity takes instead. Its parts,
+   * or null for a transition that spreads nothing. */
+  spreadTransition(node, owner) {
+    const spreads = node.properties.filter((property) => ts.isSpreadAssignment(property));
+    if (spreads.length === 0) {
+      return null;
+    }
+    const [spread] = spreads;
+    const spreadName = unwrap(spread.expression);
+    const spreadsOne = spreads.length === 1 && ts.isIdentifier(spreadName);
+    if (!spreadsOne) {
+      skip(`${owner} spreads more than one transition constant`);
+    }
+    const base = this.scope.get(spreadName.text);
+    const isTransition = base !== undefined && base.type === 'Transition';
+    if (!isTransition) {
+      skip(`${owner} spreads ${spreadName.text}, which is not a Transition constant`);
+    }
+    let opacityNode = null;
+    for (const property of node.properties) {
+      if (property === spread) {
+        continue;
+      }
+      const isPlain = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
+      const isOpacity = isPlain && property.name.text === 'opacity';
+      if (!isOpacity) {
+        skip(`${owner} has a member that is not a plain property`);
+      }
+      opacityNode = unwrap(property.initializer);
+    }
+    const isOpacityObject = opacityNode !== null && ts.isObjectLiteralExpression(opacityNode);
+    if (!isOpacityObject) {
+      skip(`${owner} spreads a transition without a transition of its opacity`);
+    }
+    return { base, opacityNode };
+  }
+
+  /** A spread transition as two constants: the one it spreads, under its
+   * own name, and `<NAME>_OPACITY`, the one opacity moves with. A look
+   * that carries it gives the second as its `opacity_transition`. */
+  collectSpreadTransition(name, rust, spread, order) {
+    const opacity = this.motionTransition(spread.opacityNode, `${name}.opacity`);
+    const hasOwnDelay = opacity.delay !== '0.0';
+    if (hasOwnDelay) {
+      skip(`${name}.opacity waits a delay of its own`);
+    }
+    this.useCrate('motion::Transition');
+    const base = spread.base;
+    this.useConstant(base);
+    const opacityRust = `${rust}_OPACITY`;
+    const binding = { kind: 'const', rust, type: 'Transition', delay: base.delay, opacity: opacityRust };
+    this.scope.set(name, binding);
+    this.items.push({ order, code: `const ${rust}: Transition = ${base.rust};` });
+    this.items.push({ order, code: `const ${opacityRust}: Transition = ${opacity.code};` });
   }
 
   /** An ease that names a curve constant, as `ease: EASE_OUT_STRONG`
@@ -2746,9 +2822,9 @@ class Unit {
     }
     this.useCrate('motion::PresenceMotion');
     const fields = [
-      `initial: ${initial.code}`,
-      `animate: ${animate.code}`,
-      `exit: ${exit.code}`,
+      `initial: ${lookCode(initial, null)}`,
+      `animate: ${lookCode(animate, enter)}`,
+      `exit: ${lookCode(exit, leave)}`,
       `transition: ${enter.rust}`,
       `delay: ${enter.delay}`,
       `exit_transition: ${leave.rust}`,
@@ -2784,8 +2860,8 @@ class Unit {
       fields.push(this.targetField(key, initializer, owner));
     }
     this.useCrate('motion::Target');
-    fields.push('..Target::NONE');
-    return { code: `Target { ${fields.join(', ')} }`, transition };
+    const setsOpacity = fields.some((field) => field.startsWith('opacity:'));
+    return { fields, transition, setsOpacity };
   }
 
   /** One value of a look, as a field of `Target`. */
