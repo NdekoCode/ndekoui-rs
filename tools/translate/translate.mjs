@@ -2909,6 +2909,10 @@ class Unit {
       if (isTextList) {
         return { type: 'array:str', rust: "&'static [&'static str]" };
       }
+      const elementEnum = this.declaredEnum(node.elementType);
+      if (elementEnum !== null) {
+        return { type: `array:enum:${elementEnum.name}`, rust: `&'static [${elementEnum.name}]` };
+      }
     }
     skip(`${owner} has the type ${node.getText(this.source)}`);
   }
@@ -11272,6 +11276,15 @@ class Unit {
     if (isCountListProp) {
       return { kind: 'counts', array: binding.rust, type: 'usize', name: inner.text, isSlice: true };
     }
+    const isEnumList = binding.type !== undefined && binding.type.startsWith('array:enum:');
+    const isEnumListName = isEnumList && (binding.kind === 'local' || binding.kind === 'const');
+    if (isEnumListName) {
+      if (binding.kind === 'const') {
+        this.useConstant(binding);
+      }
+      const element = binding.type.slice('array:'.length);
+      return { kind: 'enums', array: binding.rust, type: element, name: inner.text, isSlice: true };
+    }
     const isArray = binding.kind === 'const' && binding.type.startsWith('array:');
     if (!isArray) {
       skip(`map over ${inner.text} (${binding.kind})`);
@@ -11301,6 +11314,12 @@ class Unit {
     if (isTexts) {
       const array = this.parenthesised(list, 9);
       return { kind: 'texts', array, type: 'str', name: node.name.text, isSlice: true };
+    }
+    const isEnums = list.type.startsWith('array:enum:');
+    if (isEnums) {
+      const array = this.parenthesised(list, 9);
+      const element = list.type.slice('array:'.length);
+      return { kind: 'enums', array, type: element, name: node.name.text, isSlice: true };
     }
     const isRows = list.type.startsWith('array:struct:');
     if (!isRows) {
@@ -11398,7 +11417,9 @@ class Unit {
       items = `${source.array}.into_iter()`;
     }
     const isSlice = source.isSlice === true;
-    const isTextSlice = source.kind === 'texts' && isSlice;
+    const isEnumSlice = source.kind === 'enums';
+    const isTextListSlice = source.kind === 'texts' && isSlice;
+    const isTextSlice = isTextListSlice || isEnumSlice;
     const isCountSlice = source.kind === 'counts' && isSlice;
     if (isCountSlice) {
       items = `${source.array}.iter().copied()`;
@@ -11441,6 +11462,9 @@ class Unit {
     }
     if (source.kind === 'counts') {
       rowType = 'usize';
+    }
+    if (source.kind === 'enums') {
+      rowType = source.type.slice('enum:'.length);
     }
     let parameter = `${rowName}: ${rowType}`;
     if (indexName !== null) {
