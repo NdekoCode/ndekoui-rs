@@ -4993,7 +4993,10 @@ class Unit {
       return;
     }
     let constant = this.literalConstant(inner);
-    const isComputed = constant === null && ts.isCallExpression(inner);
+    // `toolCountOf(…)`, or a template that reads such calls: worked out
+    // by a function, as React works it out when the module loads.
+    const isWorkedOut = ts.isCallExpression(inner) || ts.isTemplateExpression(inner);
+    const isComputed = constant === null && isWorkedOut;
     if (isComputed) {
       this.collectComputedConstant(name, declaration, order, isExported);
       return;
