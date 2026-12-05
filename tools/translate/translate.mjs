@@ -14469,7 +14469,13 @@ class Unit {
         // as a local component's `rating` prop: `Copy`, so it goes in as
         // it is.
         const isPlainLocal = binding.kind === 'local' && binding.isDeref !== true;
-        const isCopyValue = isPlainLocal && isCopyType(binding.type);
+        // An optional one, as a `pressed: FactId | null` prop, is `Copy` too.
+        let valueType = binding.type ?? '';
+        const isOptional = valueType.startsWith('option:');
+        if (isOptional) {
+          valueType = valueType.slice('option:'.length);
+        }
+        const isCopyValue = isPlainLocal && isCopyType(valueType);
         if (isCopyValue) {
           const parameterType = rustType(binding.type);
           const rowBinding = { ...binding, isCaptured: true, used: false, parameterType, argument: binding.rust };
