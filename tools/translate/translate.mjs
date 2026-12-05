@@ -9932,7 +9932,13 @@ class Unit {
       skip(`no field ${name} on ${structName}`);
     }
     field.isRead = true;
-    const fieldValue = value(`${this.parenthesised(object, 9)}.${field.rust}`, field.type, 9, object.reads);
+    // `&CUSTOMERS[index]`: a field read borrows by itself.
+    let receiver = this.parenthesised(object, 9);
+    const borrowed = /^&([A-Z][A-Z0-9_]*\[[a-z_][a-z0-9_]*\])$/.exec(object.code);
+    if (borrowed !== null) {
+      receiver = borrowed[1];
+    }
+    const fieldValue = value(`${receiver}.${field.rust}`, field.type, 9, object.reads);
     // A list field is a `&'static [Row]`, already borrowed.
     fieldValue.isRef = field.type.startsWith('array:');
     return fieldValue;
