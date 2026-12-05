@@ -12457,11 +12457,15 @@ class Unit {
     }
     if (item.type === 'f64') {
       const isLiteralDecimal = /^-?[0-9]+\.[0-9]+$/.test(item.code);
-      if (!isLiteralDecimal) {
-        skip(`${htmlName} set to a float`);
+      if (isLiteralDecimal) {
+        const printed = String(Number(item.code));
+        return { literal: printed };
       }
-      const printed = String(Number(item.code));
-      return { literal: printed };
+      // A worked-out float, as `CIRCUMFERENCE`: written as React writes a
+      // number, `326.7256359733385`, `52` for a whole one.
+      this.useCrate('progress::number_text');
+      const printed = value(`number_text(${item.code})`, 'String', 9, item.reads);
+      return { expr: printed };
     }
     return { expr: item };
   }
