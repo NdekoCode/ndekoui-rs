@@ -3207,7 +3207,16 @@ class Unit {
     if (variant === undefined) {
       skip(`${owner} holds '${inner.text}', which ${name} lacks`);
     }
+    this.useSiblingEnum(name);
     return `${name}::${variant}`;
+  }
+
+  /** Imports the enum `name` when another file of the item gives it. */
+  useSiblingEnum(name) {
+    const module = this.enumModules.get(name);
+    if (module !== undefined) {
+      this.useItem(module, name);
+    }
   }
 
   /** The Rust name of the module constant `node` names when it holds a
@@ -7912,6 +7921,7 @@ class Unit {
     if (variant === undefined) {
       skip(`${owner} gives '${text}', which ${name} lacks`);
     }
+    this.useSiblingEnum(name);
     return `${name}::${variant}`;
   }
 
