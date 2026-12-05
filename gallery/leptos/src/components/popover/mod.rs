@@ -8,5 +8,7 @@ pub mod popover_01;
 pub mod popover_04;
 #[path = "../../../../../registry/leptos/components/popover/popover_05.rs"]
 pub mod popover_05;
+#[path = "../../../../../registry/leptos/components/popover/popover_06.rs"]
+pub mod popover_06;
 #[path = "../../../../../registry/leptos/components/popover/popover_07.rs"]
 pub mod popover_07;

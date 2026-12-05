@@ -1568,3 +1568,6 @@ crates = ["ndekoui-dioxus"]
 
 [popover-05]
 crates = ["ndekoui-dioxus"]
+
+[popover-06]
+crates = ["ndekoui-dioxus"]

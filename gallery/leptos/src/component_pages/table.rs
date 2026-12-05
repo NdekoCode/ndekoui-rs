@@ -237,6 +237,7 @@ use crate::components::pagination::pagination_05::Pagination05;
 use crate::components::popover::popover_01::Popover01;
 use crate::components::popover::popover_04::Popover04;
 use crate::components::popover::popover_05::Popover05;
+use crate::components::popover::popover_06::Popover06;
 use crate::components::popover::popover_07::Popover07;
 use crate::components::radio::radio_01::Radio01;
 use crate::components::radio::radio_02::Radio02;
@@ -2235,6 +2236,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Tips popover",
         width: PreviewWidth::Compact,
         demo: popover_05,
+    },
+    ComponentPage {
+        category: "popover",
+        category_name: "Popover",
+        name: "popover-06",
+        title: "Tips with navigation",
+        width: PreviewWidth::Compact,
+        demo: popover_06,
     },
     ComponentPage {
         category: "popover",
@@ -4380,6 +4389,10 @@ fn popover_04() -> AnyView {
 
 fn popover_05() -> AnyView {
     view! { <Popover05 /> }.into_any()
+}
+
+fn popover_06() -> AnyView {
+    view! { <Popover06 /> }.into_any()
 }
 
 fn popover_07() -> AnyView {
