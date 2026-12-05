@@ -186,6 +186,7 @@ use crate::components::dropdown::dropdown_13::Dropdown13;
 use crate::components::dropdown::dropdown_14::Dropdown14;
 use crate::components::file_upload::file_upload_02::FileUpload02;
 use crate::components::file_upload::file_upload_03::FileUpload03;
+use crate::components::file_upload::file_upload_04::FileUpload04;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -1814,6 +1815,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Avatar drop area",
         width: PreviewWidth::Wide,
         demo: file_upload_03,
+    },
+    ComponentPage {
+        category: "file-upload",
+        category_name: "File upload",
+        name: "file-upload-04",
+        title: "Image drop zone",
+        width: PreviewWidth::Wide,
+        demo: file_upload_04,
     },
     ComponentPage {
         category: "input",
@@ -4416,6 +4425,12 @@ fn file_upload_02() -> Element {
 fn file_upload_03() -> Element {
     rsx! {
         FileUpload03 {}
+    }
+}
+
+fn file_upload_04() -> Element {
+    rsx! {
+        FileUpload04 {}
     }
 }
 
