@@ -473,8 +473,10 @@ function searchedValueOf(body, name) {
 /** A type Rust copies out of a borrow: a static text, a number, a
  * flag or an enum. */
 function isCopyType(type) {
-  const isPlain = type === 'str' || type === 'bool' || isNumber(type);
-  return isPlain || type.startsWith('enum:');
+  const isStaticText = type === 'str';
+  const isFlag = type === 'bool';
+  const isEnum = type.startsWith('enum:');
+  return isStaticText || isFlag || isNumber(type) || isEnum;
 }
 
 /** A value child in Dioxus markup. A whole number is no node of its own,
@@ -639,6 +641,21 @@ function isNumberListType(node) {
 function isReadonlyType(node) {
   const isOperator = ts.isTypeOperatorNode(node);
   return isOperator && node.operator === K.ReadonlyKeyword;
+}
+
+/** A tuple member with a label, a `?` or a rest, which a list cannot
+ * carry. */
+function isMarkedTupleMember(element) {
+  const isNamed = ts.isNamedTupleMember(element);
+  const isOptional = ts.isOptionalTypeNode(element);
+  const isRest = ts.isRestTypeNode(element);
+  return isNamed || isOptional || isRest;
+}
+
+/** `key: …` in an object literal. */
+function isEntryOf(node, key) {
+  const isNamedEntry = ts.isPropertyAssignment(node) && ts.isIdentifier(node.name);
+  return isNamedEntry && node.name.text === key;
 }
 
 function isCountLiteral(element) {
@@ -2592,8 +2609,9 @@ class Unit {
   /** A tuple whose members share one type (`[string, string, string]`) as
    * a list of that type. */
   tupleFieldType(node, owner) {
-    const hasLabels = node.elements.some((element) => ts.isNamedTupleMember(element) || ts.isOptionalTypeNode(element) || ts.isRestTypeNode(element));
-    if (hasLabels || node.elements.length === 0) {
+    const hasLabels = node.elements.some(isMarkedTupleMember);
+    const isEmpty = node.elements.length === 0;
+    if (hasLabels || isEmpty) {
       skip(`${owner} has the type ${node.getText(this.source)}`);
     }
     const types = node.elements.map((element) => this.declaredFieldType(element, owner));
@@ -2654,7 +2672,7 @@ class Unit {
   objectsUnderKey(key) {
     const objects = [];
     const visit = (node) => {
-      const isEntry = ts.isPropertyAssignment(node) && ts.isIdentifier(node.name) && node.name.text === key;
+      const isEntry = isEntryOf(node, key);
       if (isEntry) {
         objects.push(unwrap(node.initializer));
       }
@@ -2742,7 +2760,7 @@ class Unit {
       }
     };
     const visit = (node) => {
-      const isEntry = ts.isPropertyAssignment(node) && ts.isIdentifier(node.name) && node.name.text === key;
+      const isEntry = isEntryOf(node, key);
       if (isEntry) {
         const valueNode = unwrap(node.initializer);
         noteNumber(valueNode);
@@ -8083,8 +8101,9 @@ class Unit {
       return;
     }
     const chooser = this.scope.get(callee);
-    const isFunction = chooser !== undefined && chooser.kind === 'fn' && !chooser.translated;
-    if (!isFunction) {
+    const isFunction = chooser !== undefined && chooser.kind === 'fn';
+    const isWaiting = isFunction && !chooser.translated;
+    if (!isWaiting) {
       return;
     }
     const texts = returnedTextsOf(chooser.node);
@@ -10912,7 +10931,8 @@ class Unit {
       return { kind: 'enum', rust: prop.rust, code: `${prop.enum}::${prop.present}` };
     }
     const chosen = parsed.value;
-    const isChosenVariant = parsed.literal === undefined && chosen !== undefined && chosen.type === `enum:${prop.enum}`;
+    const isComputed = parsed.literal === undefined && chosen !== undefined;
+    const isChosenVariant = isComputed && chosen.type === `enum:${prop.enum}`;
     const isFixedChoice = isChosenVariant && chosen.reads.length === 0;
     if (isFixedChoice) {
       this.useEnum(binding, prop);
@@ -11426,7 +11446,8 @@ class Unit {
       return { kind: 'counts', array: binding.rust, type: 'usize', name: inner.text, isSlice: true };
     }
     const isEnumList = binding.type !== undefined && binding.type.startsWith('array:enum:');
-    const isEnumListName = isEnumList && (binding.kind === 'local' || binding.kind === 'const');
+    const isNamedList = binding.kind === 'local' || binding.kind === 'const';
+    const isEnumListName = isEnumList && isNamedList;
     if (isEnumListName) {
       if (binding.kind === 'const') {
         this.useConstant(binding);
