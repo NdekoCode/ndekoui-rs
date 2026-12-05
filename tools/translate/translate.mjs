@@ -9720,6 +9720,13 @@ class Unit {
     context.scope.set(setterElement.name.text, { kind: 'setter', state: binding });
     context.frame.taken.add(rust);
     binding.start = start;
+    // An empty list says nothing of its entries: the type is written, and
+    // Dioxus takes `Vec::new` itself, as clippy asks.
+    const isEmpty = start === 'Vec::new()';
+    if (isEmpty) {
+      binding.spelled = 'Vec<String>';
+      binding.startFunction = 'Vec::new';
+    }
     states.push(binding);
   }
 
@@ -13751,10 +13758,14 @@ class Unit {
     if (state.isSet) {
       binding = `let mut ${state.rust}`;
     }
-    if (state.spelled !== null) {
-      return `${binding}: Signal<${state.spelled}> = use_signal(|| ${state.start});`;
+    let start = `|| ${state.start}`;
+    if (state.startFunction !== undefined) {
+      start = state.startFunction;
     }
-    return `${binding} = use_signal(|| ${state.start});`;
+    if (state.spelled !== null) {
+      return `${binding}: Signal<${state.spelled}> = use_signal(${start});`;
+    }
+    return `${binding} = use_signal(${start});`;
   }
 
   dioxusView(view) {
