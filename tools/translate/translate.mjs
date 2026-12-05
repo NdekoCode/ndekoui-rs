@@ -3593,6 +3593,77 @@ class Unit {
     skip(`${owner} has the type ${node.getText(this.source)}`);
   }
 
+  /** `onPick: (fact: FactId) => void`: a callback the component calls
+   * with the one value it hands over, or with nothing. Leptos's
+   * `Callback`, Dioxus's `EventHandler`. Null for another type. */
+  callbackProp(node, name) {
+    const isFunction = node !== undefined && ts.isFunctionTypeNode(node);
+    if (!isFunction) {
+      return null;
+    }
+    const returnsNothing = node.type.kind === K.VoidKeyword;
+    if (!returnsNothing) {
+      skip(`the prop ${name} returns a value`);
+    }
+    const isOneOrNone = node.parameters.length <= 1;
+    if (!isOneOrNone) {
+      skip(`the prop ${name} hands over more than one value`);
+    }
+    let param = null;
+    let type = 'callback:';
+    let inner = '()';
+    const [parameter] = node.parameters;
+    if (parameter !== undefined) {
+      param = this.typeOf(parameter.type, `the value the prop ${name} hands over`);
+      type = `callback:${param.type}`;
+      inner = rustType(param.type);
+    }
+    let spelled = `Callback<${inner}>`;
+    if (!this.isLeptos) {
+      spelled = `EventHandler<${inner}>`;
+    }
+    return { name, isClass: false, rust: localName(name), type, spelled, isReactive: false, isCallback: true, param };
+  }
+
+  /** `onPick(next)` on a callback prop: Leptos runs it, Dioxus calls it. */
+  callbackPropCall(binding, args, context) {
+    let expected = 0;
+    if (binding.param !== null) {
+      expected = 1;
+    }
+    if (args.length !== expected) {
+      skip(`${binding.rust} called with ${args.length} arguments`);
+    }
+    let argument = '()';
+    const reads = [];
+    if (binding.param !== null) {
+      const item = this.expression(args[0], context);
+      reads.push(...item.reads);
+      argument = this.convert(item, binding.param.type, binding.rust);
+    }
+    let method = 'call';
+    if (this.isLeptos) {
+      method = 'run';
+    }
+    return value(`${binding.rust}.${method}(${argument})`, 'unit', 9, reads);
+  }
+
+  /** `onClick={onEdit}`: the event calls the callback prop, with the
+   * value the event gives when the callback takes one. */
+  callbackPropHandler(binding, name, valueType) {
+    let method = 'call';
+    if (this.isLeptos) {
+      method = 'run';
+    }
+    if (binding.param === null) {
+      return value(`move |_| ${binding.rust}.${method}(())`, 'handler', 0);
+    }
+    if (valueType !== binding.param.type) {
+      skip(`event ${name} gives ${valueType} to ${binding.rust}`);
+    }
+    return value(`move |value: ${rustType(valueType)}| ${binding.rust}.${method}(value)`, 'handler', 0);
+  }
+
   /** A prop's type: `FactId | null` as an optional enum and `string |
    * null` as an optional owned text, as `usePress` gives them; else its
    * type. */
@@ -8648,6 +8719,9 @@ class Unit {
     if (binding.kind === 'press') {
       return this.pressCall(binding, args, context);
     }
+    if (binding.kind === 'callback-prop') {
+      return this.callbackPropCall(binding, args, context);
+    }
     skip(`calls ${name} (${binding.kind})`);
   }
 
@@ -9305,6 +9379,14 @@ class Unit {
         props[prop.name] = { kind: 'count-slice', rust: prop.rust, type: prop.type, required: true };
         continue;
       }
+      if (prop.isCallback) {
+        let valueType;
+        if (prop.param !== null) {
+          valueType = prop.param.type;
+        }
+        props[prop.name] = { kind: 'event', leptos: prop.rust, dioxus: prop.rust, event: 'value', value: valueType };
+        continue;
+      }
       const isReactive = prop.isReactive === true;
       const isRequired = prop.isOptional !== true;
       let passedType = prop.type;
@@ -9366,6 +9448,11 @@ class Unit {
       const isOptional = member.questionToken !== undefined || hasDefault;
       if (isOptional) {
         props.push(this.optionalProp(node, name, member, defaultNode));
+        continue;
+      }
+      const callback = this.callbackProp(member.type, name);
+      if (callback !== null) {
+        props.push(callback);
         continue;
       }
       const isCountList = isNumberListType(member.type);
@@ -9498,6 +9585,12 @@ class Unit {
         const binding = { kind: 'class-prop', rust: 'caller_classes', used: false };
         scope.set(prop.name, binding);
         props.push({ name: prop.name, binding, isClass: true });
+        continue;
+      }
+      if (prop.isCallback) {
+        const binding = { kind: 'callback-prop', rust: prop.rust, type: prop.type, param: prop.param };
+        scope.set(prop.name, binding);
+        props.push({ name: prop.name, binding, isClass: false, rust: prop.rust, spelled: prop.spelled, isCallback: true });
         continue;
       }
       let binding = { kind: 'local', rust: prop.rust, type: prop.type };
@@ -12410,6 +12503,10 @@ class Unit {
       const isHookMethod = binding !== undefined && binding.kind === 'hook-method';
       if (isHookMethod) {
         return this.hookMethodHandler(binding, name, valueType, context);
+      }
+      const isCallbackProp = binding !== undefined && binding.kind === 'callback-prop';
+      if (isCallbackProp) {
+        return this.callbackPropHandler(binding, name, valueType);
       }
       const isHandler = binding !== undefined && binding.kind === 'handler';
       if (!isHandler) {
@@ -15514,6 +15611,11 @@ class Unit {
       }
       if (prop.isSlot) {
         parameters.push(this.slotParameter(prop));
+        continue;
+      }
+      const isLeptosCallback = prop.isCallback === true && this.isLeptos;
+      if (isLeptosCallback) {
+        parameters.push(`#[prop(into)] ${prop.rust}: ${prop.spelled}`);
         continue;
       }
       if (!prop.isClass) {
