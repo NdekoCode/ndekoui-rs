@@ -12667,6 +12667,21 @@ class Unit {
       }
       codes.push(item.code);
     }
+    // A row struct of another file of the item, which a Dioxus prop here
+    // takes: its comparison by address is written here, where it is
+    // needed, since the file declaring it does not know.
+    const declared = new Set();
+    for (const item of sorted) {
+      if (item.struct !== undefined) {
+        declared.add(item.struct.name);
+      }
+    }
+    for (const name of [...this.comparedStructs].sort()) {
+      const isImported = !declared.has(name);
+      if (isImported) {
+        codes.push(identityEquality(name));
+      }
+    }
     return codes;
   }
 
