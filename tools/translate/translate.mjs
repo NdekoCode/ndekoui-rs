@@ -2386,6 +2386,17 @@ function lentCode(item, code) {
   return `&${code}`;
 }
 
+/** `Pick<MotionProps, 'initial' | 'animate' | 'exit' | 'transition'>`. */
+function isPresencePropsType(type) {
+  const isPick = ts.isTypeReferenceNode(type) && ts.isIdentifier(type.typeName) && type.typeName.text === 'Pick';
+  if (!isPick) {
+    return false;
+  }
+  const [picked] = type.typeArguments ?? [];
+  const isMotionProps = picked !== undefined && ts.isTypeReferenceNode(picked) && ts.isIdentifier(picked.typeName) && picked.typeName.text === 'MotionProps';
+  return isMotionProps;
+}
+
 /** Where a block finds the session hook and its types. */
 const SESSION_PATH = 'hooks::use_session';
 
@@ -2946,6 +2957,13 @@ class Unit {
   collectTypeAlias(statement) {
     const name = statement.name.text;
     const type = statement.type;
+    // `type PresenceProps = Pick<MotionProps, 'initial' | 'animate' | …>`:
+    // what a motion element spreads to come and go.
+    const isPresenceProps = isPresencePropsType(type);
+    if (isPresenceProps) {
+      this.scope.set(name, { kind: 'motion-type', name: 'PresenceProps' });
+      return;
+    }
     const stepArgs = sessionStepArgsOf(type);
     if (stepArgs !== null) {
       this.scope.set(name, { kind: 'step-type', statement, rust: name, args: stepArgs, state: null, action: null });
@@ -4652,6 +4670,11 @@ class Unit {
     }
     const motionType = this.motionTypeName(declaration.type);
     if (motionType !== null) {
+      const isPresence = motionType === 'PresenceProps';
+      if (isPresence) {
+        this.collectPresenceProps(name, rust, inner, order, isExported);
+        return;
+      }
       if (isExported) {
         skip(`exports the motion constant ${name}`);
       }
@@ -5264,6 +5287,73 @@ class Unit {
       `exit_delay: ${leave.delay}`,
     ];
     return `PresenceMotion { ${fields.join(', ')} }`;
+  }
+
+  /** `const FADE_PRESENCE: PresenceProps = { initial, animate, exit,
+   * transition }`: the `PresenceMotion` a motion element spreads. */
+  collectPresenceProps(name, rust, node, order, isExported) {
+    if (!ts.isObjectLiteralExpression(node)) {
+      skip(`presence ${name} that is not an object`);
+    }
+    const fields = new Map();
+    for (const property of node.properties) {
+      const isPlain = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
+      if (!isPlain) {
+        skip(`${name} has a member that is not a plain property`);
+      }
+      fields.set(property.name.text, unwrap(property.initializer));
+    }
+    const lookOf = (key) => {
+      const look = fields.get(key);
+      const isObject = look !== undefined && ts.isObjectLiteralExpression(look);
+      if (!isObject) {
+        skip(`${name}.${key} is not an object`);
+      }
+      return this.motionLook(look, `${name}.${key}`);
+    };
+    const initial = lookOf('initial');
+    const animate = lookOf('animate');
+    const exit = lookOf('exit');
+    let elementTransition = null;
+    const transitionNode = fields.get('transition');
+    if (transitionNode !== undefined) {
+      const isName = ts.isIdentifier(transitionNode);
+      if (isName) {
+        elementTransition = this.scope.get(transitionNode.text);
+      }
+      const isTransition = elementTransition !== undefined && elementTransition !== null && elementTransition.type === 'Transition';
+      if (!isTransition) {
+        skip(`${name}.transition is not a Transition constant`);
+      }
+      this.useConstant(elementTransition);
+    }
+    const known = new Set(['initial', 'animate', 'exit', 'transition']);
+    for (const key of fields.keys()) {
+      if (!known.has(key)) {
+        skip(`${name} with ${key}`);
+      }
+    }
+    const enter = animate.transition ?? elementTransition;
+    const leave = exit.transition ?? elementTransition;
+    const hasTransitions = enter !== null && leave !== null;
+    if (!hasTransitions) {
+      skip(`${name} plays motion's default transition`);
+    }
+    this.useCrate('motion::PresenceMotion');
+    const parts = [
+      `initial: ${lookCode(initial, null)}`,
+      `animate: ${lookCode(animate, enter)}`,
+      `exit: ${lookCode(exit, leave)}`,
+      `transition: ${enter.rust}`,
+      `delay: ${enter.delay}`,
+      `exit_transition: ${leave.rust}`,
+      `exit_delay: ${leave.delay}`,
+    ];
+    const binding = { kind: 'const', rust, type: 'PresenceMotion' };
+    this.scope.set(name, binding);
+    const visibility = visibilityOf(isExported);
+    this.items.push({ order, code: `${visibility}const ${rust}: PresenceMotion = PresenceMotion { ${parts.join(', ')} };` });
+    this.exportConstant(name, binding, isExported);
   }
 
   /** One look of a `Variants` constant: its `Target`, and the transition
