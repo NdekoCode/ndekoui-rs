@@ -2445,6 +2445,23 @@ function isIndexOnlyArrow(node) {
   return isUnusedEntry && isNamedIndex && isExpressionBody;
 }
 
+/** `{ initial: {…}, animate: {…}, exit: {…} }`, with an optional
+ * `transition`: the looks of a presence written in place. */
+function isPresenceObject(node) {
+  const names = new Set();
+  for (const property of node.properties) {
+    const isPlain = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
+    if (!isPlain) {
+      return false;
+    }
+    names.add(property.name.text);
+  }
+  const known = ['initial', 'animate', 'exit', 'transition'];
+  const isKnown = [...names].every((name) => known.includes(name));
+  const hasLooks = names.has('initial') && names.has('animate') && names.has('exit');
+  return isKnown && hasLooks;
+}
+
 /** `Pick<MotionProps, 'initial' | 'animate' | 'exit' | 'transition'>`. */
 function isPresencePropsType(type) {
   const isPick = ts.isTypeReferenceNode(type) && ts.isIdentifier(type.typeName) && type.typeName.text === 'Pick';
@@ -8273,6 +8290,10 @@ class Unit {
         return steps;
       }
     }
+    const isPresenceReturn = isReturnedObject && isPresenceObject(unwrap(expression));
+    if (isPresenceReturn) {
+      return value(this.presenceCode(unwrap(expression), 'presence'), 'PresenceMotion');
+    }
     if (isReturnedObject) {
       const built = this.returnedObject(unwrap(expression), context);
       if (built !== null) {
@@ -9013,6 +9034,11 @@ class Unit {
       const stateObject = this.stateObjectOf(inner, null, context);
       if (stateObject !== null) {
         return stateObject;
+      }
+      // `{ initial, animate, exit }` returned by a function, as `liftOf`.
+      const isPresence = isPresenceObject(inner);
+      if (isPresence) {
+        return value(this.presenceCode(inner, 'presence'), 'PresenceMotion');
       }
       return this.styleObject(inner, context);
     }
