@@ -23,6 +23,10 @@ pub const HERO: Hero = Hero {
     secondary_action: "Browse the integrations",
 };
 
+#[allow(
+    dead_code,
+    reason = "React reads it, this item writes its value out instead"
+)]
 pub const COLUMNS: i32 = 21;
 
 pub const CELLS: &[GridCell] = &[
