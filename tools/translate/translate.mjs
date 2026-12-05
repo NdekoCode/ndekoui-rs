@@ -2334,6 +2334,11 @@ function rustTypeOf(type) {
   if (isAction) {
     return type.slice('action:'.length);
   }
+  // A session's steps, as `Vec<Step>`.
+  const isSteps = type.startsWith('steps:');
+  if (isSteps) {
+    return `Vec<${type.slice('steps:'.length)}>`;
+  }
   // A session state, as `NewsState`.
   const isState = type.startsWith('state:');
   if (isState) {
@@ -3970,6 +3975,10 @@ class Unit {
       return { type: `enum:${wider.name}`, rust: wider.name };
     }
     if (ts.isArrayTypeNode(node)) {
+      const step = this.scriptStepOf(node);
+      if (step !== null) {
+        return { type: `steps:${step.rust}`, rust: `Vec<${step.rust}>` };
+      }
       const elementStruct = this.namedStruct(node.elementType);
       if (elementStruct !== null) {
         return { type: `array:struct:${elementStruct}`, rust: `&'static [${elementStruct}]` };
@@ -4210,18 +4219,99 @@ class Unit {
     }
     const rust = snake(name.toLowerCase());
     const context = { scope: this.scope, mode: 'function', frame: new Frame(), returns: [], isTop: true };
-    const lines = [];
-    for (const element of node.elements) {
-      const code = this.scriptStep(element, step, context);
-      lines.push(`        ${code},`);
-    }
-    const type = `script:${step.rust}`;
+    const steps = this.stepsList(node, step, context, '    ');
+    const type = `steps:${step.rust}`;
     const binding = { kind: 'state-fn', rust, type };
     this.scope.set(name, binding);
     const visibility = visibilityOf(isExported);
-    const body = `    vec![\n${lines.join('\n')}\n    ]`;
-    this.items.push({ order, code: `${visibility}fn ${rust}() -> Vec<${step.rust}> {\n${body}\n}` });
+    this.items.push({ order, code: `${visibility}fn ${rust}() -> Vec<${step.rust}> {\n    ${steps.code}\n}` });
     this.exportConstant(name, binding, isExported);
+  }
+
+  /** A written list of steps: `vec![…]`, or, with spread step lists in it
+   * (`...typing(REASON, 1100)`), the runs of steps and the spread lists
+   * joined, `[vec![…], typing(REASON, 1100)].concat()`. */
+  stepsList(node, step, context, indent) {
+    const parts = [];
+    const reads = [];
+    let run = [];
+    const closeRun = () => {
+      const hasRun = run.length > 0;
+      if (!hasRun) {
+        return;
+      }
+      const lines = run.map((code) => `${indent}    ${code},`);
+      parts.push(`vec![\n${lines.join('\n')}\n${indent}]`);
+      run = [];
+    };
+    for (const element of node.elements) {
+      if (ts.isSpreadElement(element)) {
+        closeRun();
+        const spread = this.expression(element.expression, context);
+        const isSteps = spread.type === `steps:${step.rust}`;
+        if (!isSteps) {
+          skip(`a list of ${step.rust} spreads a ${spread.type}`);
+        }
+        reads.push(...spread.reads);
+        parts.push(spread.code);
+        continue;
+      }
+      run.push(this.scriptStep(element, step, context));
+    }
+    closeRun();
+    const type = `steps:${step.rust}`;
+    const isOne = parts.length === 1;
+    if (isOne) {
+      return value(parts[0], type, 9, [...new Set(reads)]);
+    }
+    const isEmpty = parts.length === 0;
+    if (isEmpty) {
+      return value('Vec::new()', type, 9, []);
+    }
+    return value(`[${parts.join(', ')}].concat()`, type, 9, [...new Set(reads)]);
+  }
+
+  /** The steps a function returns for a list of steps, or null: a written
+   * list, or `prefixes.map((value, index) => ({ … }))`, a step per text,
+   * as the demonstration types it. */
+  stepsOf(node, step, context) {
+    if (ts.isArrayLiteralExpression(node)) {
+      return this.stepsList(node, step, context, '    ');
+    }
+    const isCall = ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression);
+    const isMap = isCall && node.expression.name.text === 'map' && node.arguments.length === 1;
+    if (!isMap) {
+      return null;
+    }
+    const arrow = unwrap(node.arguments[0]);
+    const isArrow = ts.isArrowFunction(arrow) && !ts.isBlock(arrow.body);
+    if (!isArrow) {
+      return null;
+    }
+    const list = this.expression(node.expression.expression, context);
+    const isTexts = list.type === 'vec:String';
+    if (!isTexts) {
+      skip(`steps mapped from a ${list.type}`);
+    }
+    const names = arrow.parameters.map((parameter) => parameter.name);
+    const areNamed = names.every((name) => ts.isIdentifier(name));
+    if (!areNamed) {
+      skip('steps mapped with a pattern');
+    }
+    const scope = new Scope(context.scope);
+    const [entry, index] = names;
+    const entryRust = localName(entry.text);
+    scope.set(entry.text, { kind: 'local', rust: entryRust, type: 'String' });
+    let closure = `|${entryRust}|`;
+    let iterator = `${this.parenthesised(list, 9)}.into_iter()`;
+    if (index !== undefined) {
+      const indexRust = localName(index.text);
+      scope.set(index.text, { kind: 'local', rust: indexRust, type: 'usize' });
+      closure = `|(${indexRust}, ${entryRust})|`;
+      iterator = `${iterator}.enumerate()`;
+    }
+    const code = this.scriptStep(arrow.body, step, { ...context, scope });
+    return value(`${iterator}.map(${closure} ${code}).collect()`, `steps:${step.rust}`, 9, list.reads);
   }
 
   /** One step of a script: `{ after: 2000, by: 'demo', press: 'trigger',
@@ -7406,6 +7496,10 @@ class Unit {
     }
     const context = { scope, mode: 'function', frame: new Frame(), returns: [], isTop: true, glyph: binding.glyph };
     context.returnStruct = this.declaredReturnStruct(node);
+    const stepList = this.scriptStepOf(node.type);
+    if (stepList !== null) {
+      context.stepList = stepList;
+    }
     context.returnStructName = returnStructNameOf(node, binding.rust);
     context.returnStructOrder = node.pos;
     context.returnStructPublic = binding.isExported === true;
@@ -7608,6 +7702,12 @@ class Unit {
     // A constant whole number where a count goes, as a state counting in
     // `usize` that starts at `FIRST_STEP`: its value is known, and never
     // below zero.
+    // A whole number where a delay in `u64` goes, as `startAfter`: never
+    // below zero.
+    const isNumberAsDelay = item.type === 'i32' && type === 'u64';
+    if (isNumberAsDelay) {
+      return `u64::try_from(${item.code}).unwrap_or_default()`;
+    }
     const isNumberAsCount = item.type === 'i32' && type === 'usize';
     const isKnownCount = Number.isInteger(item.number) && item.number >= 0;
     const isCountConstant = isNumberAsCount && isKnownCount;
@@ -7846,6 +7946,13 @@ class Unit {
     const stateObject = this.stateObjectOf(unwrap(expression), null, context);
     if (stateObject !== null) {
       return stateObject;
+    }
+    const isStepList = context.stepList !== undefined;
+    if (isStepList) {
+      const steps = this.stepsOf(unwrap(expression), context.stepList, context);
+      if (steps !== null) {
+        return steps;
+      }
     }
     if (isReturnedObject) {
       const built = this.returnedObject(unwrap(expression), context);

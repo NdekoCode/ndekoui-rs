@@ -2572,6 +2572,8 @@ export const MODULES = {
       pressedQuietOf: { kind: 'lib-fn', rust: 'pressed_quiet_of', params: ['bool'], returns: 'str' },
       spokenUnless: { kind: 'lib-fn', rust: 'spoken_unless', params: ['bool', 'str'], returns: 'str' },
       PRESS_LEAD_MS: { kind: 'const', rust: 'PRESS_LEAD_MS', type: 'u64' },
+      keyDelayOf: { kind: 'lib-fn', rust: 'key_delay_of', params: ['usize', 'u64', 'u64'], returns: 'u64' },
+      prefixesOf: { kind: 'lib-fn', rust: 'prefixes_of', params: ['str'], returns: 'vec:String' },
       usePress: { kind: 'press-hook' },
     },
   },
@@ -2647,6 +2649,12 @@ export const MODULES = {
     },
   },
   // A piece's own demonstration: its steps play while it is on screen.
+  // Plays a scripted session into a reducer while the block is on screen.
+  '@/registry/ndeko/hooks/use-session': {
+    item: 'use-session',
+    path: 'hooks::use_session',
+    exports: { useSession: { kind: 'session-hook' } },
+  },
   '@/registry/ndeko/hooks/use-autoplay': {
     item: 'use-autoplay',
     path: 'hooks::use_autoplay',
