@@ -457,6 +457,13 @@ function derivedSignal(code) {
 
 /** Whether a value is a whole number written as is, such as `1`, which
  * reads as a `usize` next to one. */
+/** A whole `i32`, or a float a rounding made whole. */
+function isWholeNumber(item) {
+  const isInteger = item.type === 'i32';
+  const isRoundedFloat = item.type === 'f64' && item.isWhole === true;
+  return isInteger || isRoundedFloat;
+}
+
 function isWholeLiteral(item) {
   const isWhole = item.type === 'i32';
   return isWhole && /^\d+$/.test(item.code);
@@ -8349,8 +8356,16 @@ class Unit {
     }
     let type = first.type;
     const isWidened = first.type !== second.type;
+    // `Math.min(totalPages, atLeastFirst)` with `totalPages` a rounded
+    // float: both are whole, so the pair stays whole.
+    const areWhole = isWholeNumber(first) && isWholeNumber(second);
+    const hasInteger = first.type === 'i32' || second.type === 'i32';
+    const staysWhole = isWidened && areWhole && hasInteger;
     if (isWidened) {
       type = 'f64';
+    }
+    if (staysWhole) {
+      type = 'i32';
     }
     const firstCode = this.convert(first, type, `Math.${name}`);
     const secondCode = this.convert(second, type, `Math.${name}`);
