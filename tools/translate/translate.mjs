@@ -10787,6 +10787,10 @@ class Unit {
     if (isRowTest) {
       return this.rowTest(object, method, args[0], context);
     }
+    const isListSlice = object.type.startsWith('array:') && method === 'slice';
+    if (isListSlice) {
+      return this.listSlice(object, args, context);
+    }
     skip(`method ${method} on a ${object.type}`);
   }
 
@@ -10900,6 +10904,28 @@ class Unit {
    * clippy asks. */
   /** `ORDER.indexOf(cellIndex)` or `STEPS.includes(step)` on a list of
    * copied values: `position` as an `i32`, -1 when missing, or `contains`. */
+  /** `brands.slice(0, SLOTS.length)`: the first entries of a list, at
+   * most as many as it has, as JavaScript stops at its end. */
+  listSlice(object, args, context) {
+    const [start, end] = args;
+    const startsAtZero = start !== undefined && start.kind === K.NumericLiteral && start.text === '0';
+    const isTaken = startsAtZero && end !== undefined && args.length === 2;
+    if (!isTaken) {
+      skip('slice of a list from another place than its start');
+    }
+    const isNamed = /^[A-Za-z_][A-Za-z0-9_]*$/.test(object.code);
+    if (!isNamed) {
+      skip('slice of a list worked out in place');
+    }
+    const count = this.expression(end, context);
+    const countCode = this.convert(count, 'usize', 'a slice end');
+    const length = `${object.code}.len()`;
+    const code = `&${object.code}[..${this.parenthesised(value(countCode, 'usize', 9), 9)}.min(${length})]`;
+    const sliced = value(code, object.type, 9, readsOf(object, count));
+    sliced.isRef = true;
+    return sliced;
+  }
+
   listValueSearch(object, method, argument, context) {
     const elementType = listEntryType(object.type);
     if (method === 'includes') {
