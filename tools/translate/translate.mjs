@@ -12919,11 +12919,18 @@ class Unit {
     }
     const valueField = fields.get('value');
     const labelField = fields.get('label');
-    const hasValue = valueField !== undefined && valueField.type === 'str';
+    const hasTextValue = valueField !== undefined && valueField.type === 'str';
+    // `{ value: 25, label: '25' }`: a number the item writes as its text.
+    const hasNumberValue = valueField !== undefined && (valueField.type === 'i32' || valueField.type === 'usize');
+    const hasValue = hasTextValue || hasNumberValue;
     const hasLabel = labelField !== undefined && labelField.type === 'str';
     const isLabelled = hasValue && hasLabel;
     if (!isLabelled) {
       skip(`${name} on ${binding.rust}: ${structName} has no value and label texts`);
+    }
+    let valueCode = `row.${valueField.rust}`;
+    if (hasNumberValue) {
+      valueCode = `row.${valueField.rust}.to_string()`;
     }
     valueField.isRead = true;
     labelField.isRead = true;
@@ -12939,7 +12946,7 @@ class Unit {
     const rowLines = [
       `/// The label the trigger shows for one row's value.`,
       `fn ${rowHelper}(row: &${structName}) -> ItemLabel {`,
-      `    ItemLabel::new(row.${valueField.rust}, row.${labelField.rust})`,
+      `    ItemLabel::new(${valueCode}, row.${labelField.rust})`,
       '}',
     ];
     this.addHelper(rowHelper, rowLines.join('\n'));
