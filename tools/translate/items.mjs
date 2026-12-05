@@ -225,6 +225,7 @@ function siblingRows(item, files, file, exportsOf) {
       unions: translated.unions,
       records: translated.records,
       actions: translated.actions,
+      enumOrigins: translated.enumOrigins,
     };
   }
   for (const specifier of relativeImports(file.source)) {
@@ -239,6 +240,7 @@ function siblingRows(item, files, file, exportsOf) {
       unions: translated.unions,
       records: translated.records,
       actions: translated.actions,
+      enumOrigins: translated.enumOrigins,
     };
   }
   return rows;

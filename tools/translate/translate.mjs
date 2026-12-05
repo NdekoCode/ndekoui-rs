@@ -2790,6 +2790,8 @@ class Unit {
     // The enums of unions of texts, by name: the module's own, built when
     // first used, and those of the item's other files.
     this.enums = new Map();
+    // The part each enum taken from a part comes from, by name.
+    this.enumOrigins = new Map();
     // The unions of object types, by the name of their enum (unionOfType).
     this.unions = new Map();
     // The structs of record fields, `RowSeats` for `seats: Record<PlanId,
@@ -2859,7 +2861,8 @@ class Unit {
     const unions = [...this.unions.entries()];
     const records = [...this.recordStructs.entries()];
     const actions = [...this.actionEnums.entries()];
-    return { exports: this.exports, structs, enums, unions, records, actions };
+    const enumOrigins = [...this.enumOrigins.entries()];
+    return { exports: this.exports, structs, enums, unions, records, actions, enumOrigins };
   }
 
   // ----- module level -----
@@ -2974,7 +2977,7 @@ class Unit {
     // A part's types are its enums: its structs come with its values.
     const isPart = MODULES[module] !== undefined;
     if (isPart) {
-      this.adoptEnums(row);
+      this.adoptEnums(row, true);
       return;
     }
     this.adoptStructs(row);
@@ -3086,10 +3089,22 @@ class Unit {
     this.adoptEnums(row);
   }
 
-  adoptEnums(row) {
+  adoptEnums(row, isPart = false) {
     const enums = row.enums ?? [];
+    // A sibling names the part each enum it took from a part comes from,
+    // as `BrandSlug` from `lib::brand_logos`: it is imported from there.
+    const origins = new Map(row.enumOrigins ?? []);
     for (const [name, enumType] of enums) {
       this.enums.set(name, enumType);
+      let origin = origins.get(name);
+      if (isPart) {
+        origin = row.path;
+      }
+      if (origin !== undefined) {
+        this.enumOrigins.set(name, origin);
+        this.enumModules.set(name, origin);
+        continue;
+      }
       // A sibling lists the enums it took from another file too: the
       // first file that gives the enum, as `./data`, stays its module.
       const isKnown = this.enumModules.has(name);
