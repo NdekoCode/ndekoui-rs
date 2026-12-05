@@ -9811,10 +9811,19 @@ class Unit {
     }
     const codes = [];
     const reads = [];
+    let ownsResult = false;
     for (const [index, argument] of args.entries()) {
       const item = this.expression(argument, context);
       reads.push(...item.reads);
       const type = binding.params[index];
+      // `spokenUnless(isAutoplaying, state.spoken)`: a text the function
+      // borrows and may hand back, lent, and the result owned.
+      const isLentText = index === binding.lends && item.type === 'String';
+      if (isLentText) {
+        codes.push(lentCode(item, this.parenthesised(item, 9)));
+        ownsResult = true;
+        continue;
+      }
       codes.push(this.convert(item, type, `${binding.rust}'s argument`));
     }
     // An optional parameter the call leaves out is `None`.
@@ -9823,6 +9832,9 @@ class Unit {
     }
     this.useItem(binding.row.path, binding.rust);
     const code = `${binding.rust}(${codes.join(', ')})`;
+    if (ownsResult) {
+      return value(`${code}.to_string()`, 'String', 9, [...new Set(reads)]);
+    }
     return value(code, binding.returns, 9, [...new Set(reads)]);
   }
 
