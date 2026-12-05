@@ -5230,6 +5230,11 @@ class Unit {
       this.collectNumbers(name, rust, elements, order, isExported);
       return;
     }
+    const named = this.namedElementsOf(elements);
+    if (named !== null) {
+      this.collectNamedElements(name, rust, named, order, isExported);
+      return;
+    }
     skip(`module array ${name} of mixed values`);
   }
 
@@ -5260,6 +5265,59 @@ class Unit {
     }
     binding.isSlice = true;
     this.items.push({ order, code: `pub const ${rust}: &[${type}] = &[${list}];` });
+    this.exportConstant(name, binding, isExported);
+  }
+
+  /** `[AMA, JONAS]`: module rows, or texts, each named by a module
+   * constant of the same type. Null for anything else. */
+  namedElementsOf(elements) {
+    const bindings = [];
+    for (const element of elements) {
+      const inner = unwrap(element);
+      if (!ts.isIdentifier(inner)) {
+        return null;
+      }
+      const binding = this.scope.get(inner.text);
+      const isConstant = binding !== undefined && binding.kind === 'const';
+      if (!isConstant) {
+        return null;
+      }
+      const isBorrowed = binding.isRef === true;
+      if (isBorrowed) {
+        return null;
+      }
+      bindings.push(binding);
+    }
+    const types = new Set(bindings.map((binding) => binding.type));
+    if (types.size !== 1) {
+      return null;
+    }
+    const [type] = types;
+    const isRow = type.startsWith('struct:');
+    const isText = type === 'str';
+    const isNamedType = isRow || isText;
+    if (!isNamedType) {
+      return null;
+    }
+    return { type, bindings };
+  }
+
+  /** A module array of named rows or texts, as a slice of the constants:
+   * `&[AMA, JONAS]`, which Rust copies in when it compiles. */
+  collectNamedElements(name, rust, named, order, isExported) {
+    for (const element of named.bindings) {
+      this.useConstant(element);
+    }
+    const names = named.bindings.map((element) => element.rust);
+    const binding = { kind: 'const', rust, type: `array:${named.type}`, length: names.length, isSlice: true };
+    const isRow = named.type.startsWith('struct:');
+    if (isRow) {
+      binding.struct = named.type.slice('struct:'.length);
+    }
+    this.scope.set(name, binding);
+    const elementType = constType(named.type);
+    const visibility = visibilityOf(isExported);
+    this.items.push({ order, code: `${visibility}const ${rust}: &[${elementType}] = &[${names.join(', ')}];` });
     this.exportConstant(name, binding, isExported);
   }
 
