@@ -7062,6 +7062,12 @@ class Unit {
     }
     const lines = [];
     for (const declaration of statement.declarationList.declarations) {
+      const isListPattern = ts.isArrayBindingPattern(declaration.name);
+      if (isListPattern) {
+        const patternLines = this.textListPattern(declaration, context);
+        lines.push(...patternLines);
+        continue;
+      }
       if (!ts.isIdentifier(declaration.name)) {
         skip('local constant with a pattern');
       }
@@ -7079,6 +7085,37 @@ class Unit {
       binding.isWhole = item.isWhole === true;
       context.scope.set(name, binding);
       lines.push(`let ${rust} = ${item.code};`);
+    }
+    return lines;
+  }
+
+  /** `const [next] = values;` on a list of texts, as a toggle group's
+   * pressed values: each named entry as an owned text, empty past the end
+   * where JavaScript gives `undefined`. */
+  textListPattern(declaration, context) {
+    const item = this.expression(declaration.initializer, context);
+    const isTextList = item.type === 'vec:String';
+    if (!isTextList) {
+      skip(`local list pattern on a ${item.type}`);
+    }
+    const lines = [];
+    for (const [index, element] of declaration.name.elements.entries()) {
+      if (ts.isOmittedExpression(element)) {
+        continue;
+      }
+      const isPlain = ts.isIdentifier(element.name) && element.dotDotDotToken === undefined && element.initializer === undefined;
+      if (!isPlain) {
+        skip('local list pattern with a rest, a default or a nested pattern');
+      }
+      const name = element.name.text;
+      const rust = localName(name);
+      context.scope.set(name, { kind: 'local', rust, type: 'String' });
+      let entry = `get(${index})`;
+      if (index === 0) {
+        entry = 'first()';
+      }
+      const code = `${this.parenthesised(item, 9)}.${entry}.cloned().unwrap_or_default()`;
+      lines.push(`let ${rust} = ${code};`);
     }
     return lines;
   }
