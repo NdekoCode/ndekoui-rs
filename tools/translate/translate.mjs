@@ -6932,7 +6932,61 @@ class Unit {
     if (ts.isElementAccessExpression(inner)) {
       return this.elementAccess(inner, context);
     }
+    if (ts.isArrayLiteralExpression(inner)) {
+      const list = this.textListValue(inner, context);
+      if (list !== null) {
+        return list;
+      }
+    }
     skip(`expression ${kindName(inner)}`);
+  }
+
+  /** A list of texts written in place in a function body: `['center']`
+   * as `vec!["center".to_string()]`, `[]` as `Vec::new()`, and
+   * `[...others, value]` as `[others, vec![value.to_string()]].concat()`.
+   * Null when an element is no text and no list of texts. */
+  textListValue(node, context) {
+    if (node.elements.length === 0) {
+      return value('Vec::new()', 'vec:String');
+    }
+    const parts = [];
+    const reads = [];
+    let plain = [];
+    const closePlain = () => {
+      if (plain.length > 0) {
+        parts.push(`vec![${plain.join(', ')}]`);
+      }
+      plain = [];
+    };
+    for (const element of node.elements) {
+      if (ts.isSpreadElement(element)) {
+        const list = this.expression(element.expression, context);
+        if (list.type !== 'vec:String') {
+          return null;
+        }
+        reads.push(...list.reads);
+        closePlain();
+        parts.push(list.code);
+        continue;
+      }
+      const isLiteral = ts.isStringLiteral(element) || ts.isNoSubstitutionTemplateLiteral(element);
+      if (isLiteral) {
+        plain.push(`${rustString(element.text)}.to_string()`);
+        continue;
+      }
+      const item = this.expression(element, context);
+      if (!isText(item.type)) {
+        return null;
+      }
+      reads.push(...item.reads);
+      plain.push(`${this.parenthesised(item, 9)}.to_string()`);
+    }
+    closePlain();
+    const allReads = [...new Set(reads)];
+    if (parts.length === 1) {
+      return value(parts[0], 'vec:String', 9, allReads);
+    }
+    return value(`[${parts.join(', ')}].concat()`, 'vec:String', 9, allReads);
   }
 
   /** `inputValues[0]`, a text of a list of owned texts, as a hook's
@@ -7926,6 +7980,49 @@ class Unit {
     return value(`${binding.rust}(${codes.join(', ')})`, 'unit');
   }
 
+  /** `selection.includes(option.value)` on a list of owned texts: an
+   * `any` over its entries for a `&str`, `contains` for a `String`. */
+  textListIncludes(list, argument, context) {
+    const item = this.expression(argument, context);
+    const reads = [...new Set([...list.reads, ...item.reads])];
+    const receiver = this.parenthesised(list, 9);
+    if (item.type === 'String') {
+      return value(`${receiver}.contains(&${this.parenthesised(item, 9)})`, 'bool', 9, reads);
+    }
+    if (item.type !== 'str') {
+      skip(`includes of a ${item.type} on a list of texts`);
+    }
+    return value(`${receiver}.iter().any(|entry| entry == ${item.code})`, 'bool', 9, reads);
+  }
+
+  /** `current.filter((widget) => widget !== value)` on a list of owned
+   * texts: the entries that pass, copied into a new list. */
+  textListFilter(list, argument, context) {
+    const test = unwrap(argument);
+    const isArrow = ts.isArrowFunction(test) && test.parameters.length === 1;
+    if (!isArrow) {
+      skip('filter of a list of texts without a one-parameter arrow');
+    }
+    const [parameter] = test.parameters;
+    if (!ts.isIdentifier(parameter.name)) {
+      skip('filter of a list of texts with a pattern');
+    }
+    if (!ts.isExpression(test.body)) {
+      skip('filter of a list of texts with a block');
+    }
+    const rust = localName(parameter.name.text);
+    const scope = new Scope(context.scope);
+    scope.set(parameter.name.text, { kind: 'local', rust: `**${rust}`, type: 'String', isDeref: true });
+    const passes = this.expression(test.body, { ...context, scope });
+    if (passes.type !== 'bool') {
+      skip(`filter of a list of texts by a ${passes.type}`);
+    }
+    const reads = [...new Set([...list.reads, ...passes.reads])];
+    const receiver = this.parenthesised(list, 9);
+    const code = `${receiver}.iter().filter(|${rust}| ${passes.code}).cloned().collect::<Vec<String>>()`;
+    return value(code, 'vec:String', 9, reads);
+  }
+
   methodCall(callee, args, context) {
     const method = callee.name.text;
     const target = unwrap(callee.expression);
@@ -7972,6 +8069,16 @@ class Unit {
     const isCharAt = method === 'charAt' && isText(object.type) && args.length === 1;
     if (isCharAt) {
       return this.charAt(object, args[0], context);
+    }
+    const isTextList = object.type === 'vec:String';
+    const isOneArgument = args.length === 1;
+    const isTextListIncludes = isTextList && method === 'includes' && isOneArgument;
+    if (isTextListIncludes) {
+      return this.textListIncludes(object, args[0], context);
+    }
+    const isTextListFilter = isTextList && method === 'filter' && isOneArgument;
+    if (isTextListFilter) {
+      return this.textListFilter(object, args[0], context);
     }
     const isRows = object.type.startsWith('array:struct:');
     const isCopyList = object.type.startsWith('array:') && isCopyType(object.type.slice('array:'.length));
