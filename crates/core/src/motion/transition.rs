@@ -190,22 +190,48 @@ pub(super) fn transition_declarations(
     transition: &Transition,
     delay: f64,
 ) -> Vec<String> {
+    let mut moves = Vec::new();
+    for property in properties {
+        moves.push((*property, transition));
+    }
+    property_transition_declarations(&moves, delay)
+}
+
+/// `transition` for each property with its own transition, each starting
+/// `delay` seconds late. When one of them is a spring, a first declaration
+/// gives the springs' fallbacks, which an engine that reads `linear()`
+/// replaces with the next declaration.
+pub(super) fn property_transition_declarations(
+    moves: &[(&str, &Transition)],
+    delay: f64,
+) -> Vec<String> {
     let mut declarations = Vec::new();
-    let fallback = transition.css_fallback_timing();
-    if let Some(timing) = fallback {
-        let declaration = transition_declaration(properties, &timing, delay);
+    let mut fallbacks = Vec::new();
+    let mut timings = Vec::new();
+    let mut has_fallback = false;
+    for (property, transition) in moves {
+        let timing = transition.css_timing();
+        let fallback = transition.css_fallback_timing();
+        if fallback.is_some() {
+            has_fallback = true;
+        }
+        let fallback_timing = fallback.unwrap_or_else(|| timing.clone());
+        fallbacks.push((*property, fallback_timing));
+        timings.push((*property, timing));
+    }
+    if has_fallback {
+        let declaration = transition_declaration(&fallbacks, delay);
         declarations.push(declaration);
     }
-    let timing = transition.css_timing();
-    let declaration = transition_declaration(properties, &timing, delay);
+    let declaration = transition_declaration(&timings, delay);
     declarations.push(declaration);
     declarations
 }
 
-fn transition_declaration(properties: &[&str], timing: &CssTiming, delay: f64) -> String {
+fn transition_declaration(timings: &[(&str, CssTiming)], delay: f64) -> String {
     let delay_text = delay_text(delay);
     let mut entries = Vec::new();
-    for property in properties {
+    for (property, timing) in timings {
         let entry = timing.transition(property);
         let delayed = format!("{entry}{delay_text}");
         entries.push(delayed);
