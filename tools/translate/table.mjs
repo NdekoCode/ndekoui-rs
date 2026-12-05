@@ -790,6 +790,8 @@ export const MODULES = {
       ToggleGroup: {
         kind: 'component',
         rust: 'ToggleGroup',
+        // Its items read the group's pressed values from its context.
+        context: true,
         props: {
           variant: TOGGLE_VARIANT,
           size: TOGGLE_SIZE,
