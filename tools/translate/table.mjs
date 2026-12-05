@@ -2261,6 +2261,20 @@ export const MODULES = {
       TimelineSeparator: { ...plainPart('TimelineSeparator'), children: false },
     },
   },
+  // Lets the live durations inside it tick only while it is on screen.
+  '@/registry/ndeko/ui/live-duration': {
+    item: 'live-duration',
+    path: 'ui::live_duration',
+    exports: {
+      ClockGate: {
+        kind: 'component',
+        rust: 'ClockGate',
+        props: { isActive: { kind: 'bool', rust: 'is_active' } },
+        attributes: { leptos: 'none' },
+        children: true,
+      },
+    },
+  },
   '@/registry/ndeko/ui/live-region': {
     item: 'live-region',
     path: 'ui::live_region',
