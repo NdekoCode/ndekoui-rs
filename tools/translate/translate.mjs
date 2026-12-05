@@ -1382,7 +1382,7 @@ function numberOfLength(item) {
 /** Whether one of an icon's props reads state. */
 function iconReadsState(props) {
   for (const prop of props) {
-    const items = [prop.value, prop.expr, prop.flag, prop.boolText, prop.optionalBoolText];
+    const items = [prop.value, prop.expr, prop.flag, prop.boolText, prop.optionalBoolText, prop.optionalText];
     for (const item of items) {
       const reads = item?.reads ?? [];
       if (reads.length > 0) {
@@ -10836,6 +10836,14 @@ class Unit {
       }
       return { optionalBoolText: item };
     }
+    // `data-state={rowStateOf(isSelected)}`: a text or no attribute.
+    const isOptionalText = item.type === 'option:str' || item.type === 'option:String';
+    if (isOptionalText) {
+      if (!isWrittenAsText) {
+        skip(`${htmlName} set to an optional text`);
+      }
+      return { optionalText: item };
+    }
     const isPrintable = isText(item.type) || isNumber(item.type);
     if (!isPrintable) {
       skip(`${htmlName} set to a ${item.type}`);
@@ -11115,7 +11123,7 @@ class Unit {
     const item = parsed.value;
     // A text or nothing, as `aria-label={slotLabelOf(index)}`: the part's
     // optional text prop takes it as it is.
-    const isOptionalText = item.type === 'option:String';
+    const isOptionalText = item.type === 'option:String' || item.type === 'option:str';
     if (isOptionalText) {
       return { expr: item };
     }
@@ -12881,6 +12889,9 @@ class Unit {
       const text = optionalFlagText(attr.optionalBoolText);
       return this.leptosHoisted(text, base);
     }
+    if (attr.optionalText !== undefined) {
+      return this.leptosStaticOrReactive(attr.optionalText, false, base);
+    }
     const item = attr.expr;
     return this.leptosStaticOrReactive(item, false, base);
   }
@@ -13399,6 +13410,9 @@ class Unit {
     if (attr.optionalBoolText !== undefined) {
       const text = optionalFlagText(attr.optionalBoolText);
       return this.dioxusHoisted(text, base);
+    }
+    if (attr.optionalText !== undefined) {
+      return this.dioxusHoisted(attr.optionalText, base);
     }
     return this.dioxusValueText(attr.expr, base);
   }
