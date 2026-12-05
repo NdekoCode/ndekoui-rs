@@ -223,6 +223,45 @@ function importerElementSpec(opening, source, playsModuleLooks) {
 
 /** The type `T | null` holds besides null, or null when `node` is no such
  * union: `number | null` gives the `number` node. */
+/** The type of a handler's `parameter` declared `T | null` when the
+ * handler starts by returning for null: `if (page === null) { return; }`;
+ * null otherwise. */
+function nullGuardedType(statement, parameter) {
+  const inner = nullableInner(parameter.type);
+  if (inner === null) {
+    return null;
+  }
+  const first = statement.body?.statements[0];
+  const isIf = first !== undefined && ts.isIfStatement(first) && first.elseStatement === undefined;
+  if (!isIf) {
+    return null;
+  }
+  const test = unwrap(first.expression);
+  const isStrictNull =
+    ts.isBinaryExpression(test) &&
+    test.operatorToken.kind === K.EqualsEqualsEqualsToken &&
+    ts.isIdentifier(test.left) &&
+    test.left.text === parameter.name.text &&
+    test.right.kind === K.NullKeyword;
+  if (!isStrictNull) {
+    return null;
+  }
+  let returned = first.thenStatement;
+  const isBlock = ts.isBlock(returned);
+  if (isBlock) {
+    const isOne = returned.statements.length === 1;
+    if (!isOne) {
+      return null;
+    }
+    returned = returned.statements[0];
+  }
+  const returnsNothing = ts.isReturnStatement(returned) && returned.expression === undefined;
+  if (!returnsNothing) {
+    return null;
+  }
+  return inner;
+}
+
 function nullableInner(node) {
   if (node === undefined) {
     return null;
@@ -10363,6 +10402,7 @@ class Unit {
     const name = statement.name.text;
     const rust = localName(name);
     const params = [];
+    let skipsNullGuard = false;
     for (const parameter of statement.parameters) {
       if (!ts.isIdentifier(parameter.name)) {
         skip(`handler ${name} takes a pattern`);
@@ -10404,6 +10444,16 @@ class Unit {
         params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: 'vec:String', spelled: 'Vec<String>' });
         continue;
       }
+      // `function selectPage(page: number | null) { if (page === null) {
+      // return; } ... }`: the handler takes the value, and the event that
+      // calls it leaves out the absent one.
+      const guarded = nullGuardedType(statement, parameter);
+      if (guarded !== null) {
+        const typed = this.typeOf(guarded, `parameter ${parameter.name.text}`);
+        params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: typed.type, spelled: typed.rust });
+        skipsNullGuard = true;
+        continue;
+      }
       const typed = this.typeOf(parameter.type, `parameter ${parameter.name.text}`);
       const isIndex = typed.type === 'i32' && this.isIndexParameter(statement, parameter.name.text, 0);
       if (isIndex) {
@@ -10413,6 +10463,7 @@ class Unit {
       params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: typed.type, spelled: typed.rust });
     }
     const binding = { kind: 'handler', rust, node: statement, params, asEvent: false, calls: 0, mutates: false };
+    binding.skipsNullGuard = skipsNullGuard;
     scope.set(name, binding);
     return binding;
   }
@@ -10598,10 +10649,14 @@ class Unit {
       }
       const handlerContext = { scope, mode: 'handler', frame: context.frame, returns: undefined };
       let body = null;
+      let statements = handler.node.body.statements;
+      if (handler.skipsNullGuard) {
+        statements = statements.slice(1);
+      }
       if (isAsyncFunction(handler.node)) {
-        body = this.clipboardHandlerBody(handler.node.body.statements, handlerContext);
+        body = this.clipboardHandlerBody(statements, handlerContext);
       } else {
-        body = this.block(handler.node.body.statements, handlerContext, 1);
+        body = this.block(statements, handlerContext, 1);
       }
       handler.mutates = body.some((line) => /\.(set|update|toggle|with_mut)\(/.test(line)) || this.callsMutating(body, ordered);
       const isCalled = handler.calls > 0;
