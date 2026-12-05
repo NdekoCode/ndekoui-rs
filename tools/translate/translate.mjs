@@ -9936,7 +9936,12 @@ class Unit {
     const args = [];
     const parts = [value('', 'str')];
     for (const span of node.templateSpans) {
-      const item = this.expression(span.expression, context);
+      let item = this.expression(span.expression, context);
+      // `connect-${app.id}` on an enum: the text React writes.
+      const isEnum = item.type.startsWith('enum:');
+      if (isEnum) {
+        item = this.enumText(item);
+      }
       parts.push(item);
       const isPrintable = isText(item.type) || isNumber(item.type) || item.type === 'char';
       if (!isPrintable) {
