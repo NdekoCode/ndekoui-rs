@@ -8016,6 +8016,34 @@ class Unit {
     return value(`${binding.rust}(${codes.join(', ')})`, 'unit');
   }
 
+  /** `ACCOUNTS.map((account) => account.id)` outside a view: the text
+   * each row gives, in a list of owned texts. */
+  rowTextsMap(rows, argument, context) {
+    const mapper = unwrap(argument);
+    const isArrow = ts.isArrowFunction(mapper) && mapper.parameters.length === 1;
+    if (!isArrow) {
+      skip('map of rows without a one-parameter arrow');
+    }
+    const [parameter] = mapper.parameters;
+    const isNamed = ts.isIdentifier(parameter.name);
+    const isExpressionBody = ts.isExpression(mapper.body);
+    const isPlain = isNamed && isExpressionBody;
+    if (!isPlain) {
+      skip('map of rows with a pattern or a block');
+    }
+    const rust = localName(parameter.name.text);
+    const scope = new Scope(context.scope);
+    const rowType = rows.type.slice('array:'.length);
+    scope.set(parameter.name.text, { kind: 'local', rust, type: rowType, isRef: true });
+    const item = this.expression(mapper.body, { ...context, scope });
+    if (!isText(item.type)) {
+      skip(`map of rows to a ${item.type}`);
+    }
+    const text = `${this.parenthesised(item, 9)}.to_string()`;
+    const code = `${rows.code}.iter().map(|${rust}| ${text}).collect::<Vec<String>>()`;
+    return value(code, 'vec:String', 9, rows.reads);
+  }
+
   /** `selection.includes(option.value)` on a list of owned texts: an
    * `any` over its entries for a `&str`, `contains` for a `String`. */
   textListIncludes(list, argument, context) {
@@ -8117,6 +8145,10 @@ class Unit {
       return this.textListFilter(object, args[0], context);
     }
     const isRows = object.type.startsWith('array:struct:');
+    const isRowsMap = isRows && method === 'map' && isOneArgument;
+    if (isRowsMap) {
+      return this.rowTextsMap(object, args[0], context);
+    }
     const isCopyList = object.type.startsWith('array:') && isCopyType(object.type.slice('array:'.length));
     const isSearchable = isRows || isCopyList;
     const isRowSearch = ROW_SEARCHES.has(method);
