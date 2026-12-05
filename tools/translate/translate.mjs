@@ -7066,7 +7066,7 @@ class Unit {
     const index = unwrap(node.argumentExpression);
     const isFixed = ts.isNumericLiteral(index);
     if (!isFixed) {
-      skip('element access at an index that is not a number');
+      return this.computedEntry(node, context);
     }
     const list = this.expression(node.expression, context);
     const isRows = list.type.startsWith('array:struct:');
@@ -7075,6 +7075,32 @@ class Unit {
     }
     const struct = list.type.slice('array:struct:'.length);
     const row = value(`&${this.parenthesised(list, 9)}[${index.text}]`, `struct:${struct}`, 8, list.reads);
+    row.isRef = true;
+    return row;
+  }
+
+  /** `TIPS[tipIndex]`: a row of a constant list at an index worked out
+   * when the page runs, borrowed; an entry of a list of copied values,
+   * as `RATINGS[index]`, copied. */
+  computedEntry(node, context) {
+    const list = this.expression(node.expression, context);
+    const isRows = list.type.startsWith('array:struct:');
+    const isCopyList = list.type.startsWith('array:') && isCopyType(list.type.slice('array:'.length));
+    if (!isRows && !isCopyList) {
+      skip(`element access at a computed index on a ${list.type}`);
+    }
+    const index = this.expression(node.argumentExpression, context);
+    if (!isNumber(index.type)) {
+      skip(`element access at a ${index.type} index`);
+    }
+    const indexCode = this.convert(index, 'usize', 'the index');
+    const reads = [...new Set([...list.reads, ...index.reads])];
+    const entry = `${this.parenthesised(list, 9)}[${indexCode}]`;
+    const entryType = list.type.slice('array:'.length);
+    if (isCopyList) {
+      return value(entry, entryType, 9, reads);
+    }
+    const row = value(`&${entry}`, entryType, 8, reads);
     row.isRef = true;
     return row;
   }
