@@ -3520,6 +3520,29 @@ class Unit {
     skip(`${owner} has the type ${node.getText(this.source)}`);
   }
 
+  /** A prop's type: `FactId | null` as an optional enum and `string |
+   * null` as an optional owned text, as `usePress` gives them; else its
+   * type. */
+  propTypeOf(node, name) {
+    const owner = `the prop ${name}`;
+    const inner = nullableInner(node);
+    const isNullableBool = this.isNullableBool(node);
+    const isOther = inner === null || isNullableBool;
+    if (isOther) {
+      return this.typeOf(node, owner);
+    }
+    const isText = inner.kind === K.StringKeyword;
+    if (isText) {
+      return { type: 'option:String', rust: 'Option<String>' };
+    }
+    const typed = this.typeOf(inner, owner);
+    const isEnum = typed.type.startsWith('enum:');
+    if (!isEnum) {
+      skip(`${owner} has the type ${node.getText(this.source)}`);
+    }
+    return { type: `option:${typed.type}`, rust: `Option<${typed.rust}>` };
+  }
+
   /** `boolean | null`, what `usePrefersReducedMotion` gives before it
    * knows: a `bool` in Rust, false until then. */
   isNullableBool(node) {
@@ -9246,7 +9269,7 @@ class Unit {
         props.push({ name, isClass: false, rust: localName(name), type: 'array:usize', spelled: "&'static [usize]" });
         continue;
       }
-      const typed = this.typeOf(member.type, `the prop ${name}`);
+      const typed = this.propTypeOf(member.type, name);
       const isText = typed.type === 'str';
       let spelled = typed.rust;
       if (isText) {
