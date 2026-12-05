@@ -2049,6 +2049,10 @@ class Unit {
       }
       return `array:${element}`;
     }
+    const inlineEnum = this.inlineUnionEnum(node, owner);
+    if (inlineEnum !== null) {
+      return `enum:${inlineEnum.name}`;
+    }
     const isNamed = ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName);
     if (!isNamed) {
       skip(`${owner} has the type ${node.getText(this.source)}`);
@@ -2074,6 +2078,41 @@ class Unit {
       return `enum:${enumType.name}`;
     }
     skip(`${owner} has the type ${typeName}`);
+  }
+
+  /** `kind: 'dimension' | 'measure'` in a type of the module: the enum of
+   * that union, named after the type and the field, `FieldKind`, as
+   * public as the type. Null for another type. */
+  inlineUnionEnum(node, owner) {
+    if (!ts.isUnionTypeNode(node)) {
+      return null;
+    }
+    const values = this.unionTexts(node.types);
+    if (values === null) {
+      return null;
+    }
+    let statement = node.parent;
+    while (statement !== undefined && !ts.isTypeAliasDeclaration(statement)) {
+      statement = statement.parent;
+    }
+    if (statement === undefined) {
+      skip(`${owner} has a union of texts outside a type of the module`);
+    }
+    const dot = owner.lastIndexOf('.');
+    const structName = owner.slice(0, dot);
+    const key = owner.slice(dot + 1);
+    const name = `${structName}${pascal(key)}`;
+    const known = this.scope.get(name);
+    if (known !== undefined) {
+      const isSameUnion = known.kind === 'union-type' && known.values.join('|') === values.join('|');
+      if (!isSameUnion) {
+        skip(`${owner} names its union ${name}, which the module has`);
+      }
+      return this.enumOfType(known);
+    }
+    const binding = { kind: 'union-type', statement, rust: name, values, enumType: null };
+    this.scope.set(name, binding);
+    return this.enumOfType(binding);
   }
 
   /** `number` for a field `key`: `i32` when every number the module
