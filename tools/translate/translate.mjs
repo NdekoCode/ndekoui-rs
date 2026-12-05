@@ -11560,9 +11560,11 @@ class Unit {
         continue;
       }
       // `nextAlignment: string[]` from a part's change event, as a toggle
-      // group's pressed values: an owned list of texts.
+      // group's pressed values: an owned list of texts. `values: unknown[]`
+      // is the same list, which a type guard then tests.
       const isTextList = parameter.type !== undefined && isTextArrayType(parameter.type);
-      if (isTextList) {
+      const isUnknownList = parameter.type !== undefined && ts.isArrayTypeNode(parameter.type) && parameter.type.elementType.kind === K.UnknownKeyword;
+      if (isTextList || isUnknownList) {
         params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: 'vec:String', spelled: 'Vec<String>' });
         continue;
       }
