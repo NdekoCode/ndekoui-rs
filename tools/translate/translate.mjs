@@ -3182,7 +3182,6 @@ class Unit {
     if (binding.isWritten) {
       return name;
     }
-    binding.isWritten = true;
     const { statement, members, tag } = binding;
     const isExported = this.isExported(statement);
     const variants = new Map();
@@ -3222,6 +3221,7 @@ class Unit {
       lines.push(`    ${variant} { ${fieldTexts.join(', ')} },`);
     }
     this.actionEnums.set(name, { variants });
+    binding.isWritten = true;
     const visibility = visibilityOf(isExported);
     const code = `#[derive(Clone, PartialEq)]\n${visibility}enum ${name} {\n${lines.join('\n')}\n}`;
     this.items.push({ order: statement.pos, code });
@@ -4413,7 +4413,7 @@ class Unit {
       const code = this.convert(item, `action:${enumName}`, `an action of ${enumName}`);
       return value(code, `action:${enumName}`, 9, item.reads);
     }
-    const variants = this.actionEnums.get(enumName).variants;
+    const variants = this.actionVariants(enumName);
     let text = null;
     const written = new Map();
     for (const property of inner.properties) {
@@ -12573,7 +12573,7 @@ class Unit {
       skip('switch on an action before the end of its function');
     }
     const enumName = binding.type.slice('action:'.length);
-    const variants = this.actionEnums.get(enumName).variants;
+    const variants = this.actionVariants(enumName);
     const lines = [`match ${binding.rust} {`];
     let labels = [];
     for (const clause of statement.caseBlock.clauses) {
@@ -12626,6 +12626,15 @@ class Unit {
     }
     lines.push('}');
     return lines;
+  }
+
+  /** The variants of the action enum `enumName`, by the text of their type. */
+  actionVariants(enumName) {
+    const known = this.actionEnums.get(enumName);
+    if (known === undefined) {
+      skip(`the actions ${enumName} are not written`);
+    }
+    return known.variants;
   }
 
   /** One variant as a `match` pattern: its name alone, or with the fields
