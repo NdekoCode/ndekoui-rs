@@ -501,9 +501,75 @@ function visibilityOf(isPublic) {
   return '';
 }
 
+/** The key and value of a record type: `Record<K, V>`, `Partial<Record<K,
+ * V>>`, or `Record<Exclude<K, 'a'>, V>`, the last two partial since a key
+ * of `K` can miss. Null for another type. */
+function recordShapeOf(typeNode, source) {
+  const recordNode = partialInner(typeNode, source);
+  const isPartial = recordNode !== typeNode;
+  const isRecord = isGenericNamed(recordNode, 'Record', source);
+  if (!isRecord) {
+    return null;
+  }
+  const [keyNode, valueNode] = recordNode.typeArguments ?? [];
+  const isExcluding = isGenericNamed(keyNode, 'Exclude', source);
+  if (isExcluding) {
+    const [enumNode] = keyNode.typeArguments ?? [];
+    return { keyNode: enumNode, valueNode, isPartial: true };
+  }
+  return { keyNode, valueNode, isPartial };
+}
+
+/** `Record<K, V>` in `Partial<Record<K, V>>`, else the type itself. */
+function partialInner(typeNode, source) {
+  const isPartial = isGenericNamed(typeNode, 'Partial', source);
+  if (!isPartial) {
+    return typeNode;
+  }
+  const [inner] = typeNode.typeArguments ?? [];
+  if (inner === undefined) {
+    return typeNode;
+  }
+  return inner;
+}
+
+/** Whether a type annotation is `name<…>`. */
+function isGenericNamed(typeNode, name, source) {
+  const isReference = typeNode !== undefined && ts.isTypeReferenceNode(typeNode);
+  if (!isReference) {
+    return false;
+  }
+  return typeNode.typeName.getText(source) === name;
+}
+
 /** The type a struct record's function returns: its icon or value as it
- * is, a text or a struct's value borrowed for the whole program. */
+ * is, a text or a struct's value borrowed for the whole program, in an
+ * `Option` when a key can miss. */
 function recordReturnTypeOf(record) {
+  const entryType = recordEntryTypeOf(record);
+  if (record.isOptional === true) {
+    return `Option<${entryType}>`;
+  }
+  return entryType;
+}
+
+/** The translator type of one value of a struct record, and whether it is
+ * borrowed: a list is a `&'static [T]`, a struct's value a `&'static`. */
+function recordEntryOf(record) {
+  const holdsValues = record.valueType !== undefined;
+  if (holdsValues) {
+    const isList = record.valueType.startsWith('array:');
+    return { type: record.valueType, isRef: isList };
+  }
+  const holdsTexts = record.structName === null;
+  if (holdsTexts) {
+    return { type: 'str', isRef: false };
+  }
+  return { type: `struct:${record.structName}`, isRef: true };
+}
+
+/** The type of one value of a struct record (recordReturnTypeOf). */
+function recordEntryTypeOf(record) {
   const holdsIcons = record.valueType === 'Icon';
   if (holdsIcons) {
     return 'Icon';
@@ -3345,11 +3411,11 @@ class Unit {
    * value, `message_of`, written on first use. Null for another constant. */
   structRecordOf(declaration, node, order) {
     const typeNode = declaration.type;
-    const isRecord = typeNode !== undefined && ts.isTypeReferenceNode(typeNode) && typeNode.typeName.getText(this.source) === 'Record';
-    if (!isRecord) {
+    const shape = recordShapeOf(typeNode, this.source);
+    if (shape === null) {
       return null;
     }
-    const [keyNode, valueNode] = typeNode.typeArguments ?? [];
+    const { keyNode, valueNode, isPartial } = shape;
     const holdsObjects = valueNode !== undefined && ts.isTypeLiteralNode(valueNode);
     const namedStruct = this.namedObjectType(valueNode);
     const holdsNamedObjects = namedStruct !== null;
@@ -3362,20 +3428,36 @@ class Unit {
       return null;
     }
     const name = declaration.name.text;
+    const isTextKeyed = keyNode !== undefined && keyNode.kind === K.StringKeyword;
     const enumType = this.declaredEnum(keyNode);
-    if (enumType === null) {
+    const hasKey = isTextKeyed || enumType !== null;
+    if (!hasKey) {
       skip(`${name} has the type ${typeNode.getText(this.source)}`);
     }
     if (!ts.isObjectLiteralExpression(node)) {
       skip(`${name} is no object literal`);
     }
     const base = snake(singularPascal(name));
+    // A text key or a partial record can miss a key: its function gives
+    // an `Option`.
+    const isOptional = isTextKeyed || isPartial;
+    const holds = { holdsTexts, holdsIcons, valueType, holdsNamedObjects, namedStruct };
+    const record = this.structRecordValues(name, base, enumType, node, order, holds);
+    record.isOptional = isOptional;
+    return record;
+  }
+
+  /** The record of `structRecordOf` with its values: texts, icons,
+   * values of `valueType`, or structs. */
+  structRecordValues(name, base, enumType, node, order, holds) {
+    const { holdsTexts, holdsIcons, valueType, holdsNamedObjects, namedStruct } = holds;
     if (holdsTexts) {
       return this.textsRecordOf(name, base, enumType, node, order);
     }
     if (holdsIcons) {
       return this.iconsRecordOf(name, base, enumType, node, order);
     }
+    const holdsValues = valueType !== null;
     if (holdsValues) {
       return this.valuesRecordOf(name, base, enumType, valueType, node, order);
     }
@@ -3531,17 +3613,8 @@ class Unit {
     if (record.rust !== null) {
       return record.rust;
     }
-    const { name: enumName, variants } = record.enumType;
     const rust = this.helperName(`${record.base}_of`);
-    const parameter = snake(enumName);
-    const arms = [];
-    for (const [text, variant] of Object.entries(variants)) {
-      const code = record.values.get(text);
-      if (code === undefined) {
-        skip(`${record.name} lacks ${text}`);
-      }
-      arms.push(`        ${enumName}::${variant} => ${recordValueOf(record, code)},`);
-    }
+    const { parameter, parameterType, arms } = this.structRecordArms(record);
     const visibility = visibilityOf(record.isExported === true);
     const returnType = recordReturnTypeOf(record);
     const holdsIcons = record.valueType === 'Icon';
@@ -3552,7 +3625,7 @@ class Unit {
       }
     }
     const lines = [
-      `${visibility}fn ${rust}(${parameter}: ${enumName}) -> ${returnType} {`,
+      `${visibility}fn ${rust}(${parameter}: ${parameterType}) -> ${returnType} {`,
       `    match ${parameter} {`,
       ...arms,
       '    }',
@@ -3561,6 +3634,46 @@ class Unit {
     this.items.push({ order: record.order, code: lines.join('\n') });
     record.rust = rust;
     return rust;
+  }
+
+  /** The parameter and the match arms of a struct record's function: one
+   * arm per variant of its enum, or per text key, each value in `Some`
+   * when a key can miss, then `_ => None` for the keys it lacks. */
+  structRecordArms(record) {
+    const isOptional = record.isOptional === true;
+    const isTextKeyed = record.enumType === null;
+    if (isTextKeyed) {
+      const arms = [];
+      for (const [text, code] of record.values) {
+        const valueCode = recordValueOf(record, code);
+        arms.push(`        ${rustString(text)} => Some(${valueCode}),`);
+      }
+      arms.push('        _ => None,');
+      return { parameter: 'key', parameterType: '&str', arms };
+    }
+    const { name: enumName, variants } = record.enumType;
+    const arms = [];
+    let lacksSome = false;
+    for (const [text, variant] of Object.entries(variants)) {
+      const code = record.values.get(text);
+      const isMissing = code === undefined;
+      if (isMissing && isOptional) {
+        lacksSome = true;
+        continue;
+      }
+      if (isMissing) {
+        skip(`${record.name} lacks ${text}`);
+      }
+      let valueCode = recordValueOf(record, code);
+      if (isOptional) {
+        valueCode = `Some(${valueCode})`;
+      }
+      arms.push(`        ${enumName}::${variant} => ${valueCode},`);
+    }
+    if (lacksSome) {
+      arms.push('        _ => None,');
+    }
+    return { parameter: snake(enumName), parameterType: enumName, arms };
   }
 
   /** The function of a record of components, written once: a match from
@@ -5992,11 +6105,31 @@ class Unit {
       return null;
     }
     const key = this.expression(node.argumentExpression, context);
+    const isTextKeyed = record.enumType === null;
+    if (isTextKeyed) {
+      const textKey = value(this.textKeyCode(record, key), 'str', 9, key.reads);
+      return this.structRecordCall(record, textKey);
+    }
     const keyType = `enum:${record.enumType.name}`;
     if (key.type !== keyType) {
       skip(`${record.name} read with a ${key.type}`);
     }
     return this.structRecordCall(record, key);
+  }
+
+  /** A text key of a record (`VALUE_BRAND[label]`) as the `&str` its
+   * function takes. */
+  textKeyCode(record, key) {
+    if (key.borrow !== undefined) {
+      return key.borrow;
+    }
+    if (key.type === 'str') {
+      return key.code;
+    }
+    if (key.type === 'String') {
+      return `&${this.parenthesised(key, 9)}`;
+    }
+    skip(`${record.name} read with a ${key.type}`);
   }
 
   /** `row.seats[plan]` on a record field (recordFieldStruct): its `get`
@@ -6044,6 +6177,11 @@ class Unit {
       return null;
     }
     const text = node.name.text;
+    const isTextKeyed = record.enumType === null;
+    if (isTextKeyed) {
+      const textKey = value(rustString(text), 'str');
+      return this.structRecordCall(record, textKey);
+    }
     const variant = record.enumType.variants[text];
     if (variant === undefined) {
       skip(`${record.name}.${text} names no variant of ${record.enumType.name}`);
@@ -6052,26 +6190,24 @@ class Unit {
     return this.structRecordCall(record, key);
   }
 
-  /** A struct record's function called with a key of its enum. */
+  /** A struct record's function called with a key of its enum, or a text
+   * key: its value, in an `Option` when a key can miss. */
   structRecordCall(record, key) {
     const isImported = record.module !== undefined;
     if (isImported) {
       this.useItem(record.row.path, record.rust);
     }
     const rust = this.structRecordFunction(record);
-    const holdsValues = record.valueType !== undefined;
-    if (holdsValues) {
-      const entry = value(`${rust}(${key.code})`, record.valueType, 9, key.reads);
-      // A list is a `&'static [T]`, already borrowed.
-      entry.isRef = record.valueType.startsWith('array:');
-      return entry;
+    const code = `${rust}(${key.code})`;
+    const { type, isRef } = recordEntryOf(record);
+    let entryType = type;
+    if (record.isOptional === true) {
+      entryType = `option:${type}`;
     }
-    const holdsTexts = record.structName === null;
-    if (holdsTexts) {
-      return value(`${rust}(${key.code})`, 'str', 9, key.reads);
+    const entry = value(code, entryType, 9, key.reads);
+    if (isRef) {
+      entry.isRef = true;
     }
-    const entry = value(`${rust}(${key.code})`, `struct:${record.structName}`, 9, key.reads);
-    entry.isRef = true;
     return entry;
   }
 
