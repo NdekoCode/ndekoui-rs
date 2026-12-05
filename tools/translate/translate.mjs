@@ -1173,6 +1173,29 @@ function isAsyncFunction(node) {
 }
 
 /** A string literal, quoted or in backticks without parts. */
+/** `function isRole(value: unknown): value is Role`: the parameter's name
+ * and the type it tests for, else null. */
+function typeGuardOf(node) {
+  const predicate = node.type;
+  const isPredicate = predicate !== undefined && ts.isTypePredicateNode(predicate);
+  if (!isPredicate) {
+    return null;
+  }
+  const hasOneParameter = node.parameters.length === 1;
+  if (!hasOneParameter) {
+    return null;
+  }
+  const [parameter] = node.parameters;
+  const isUnknown = parameter.type !== undefined && parameter.type.kind === K.UnknownKeyword;
+  const isNamed = ts.isIdentifier(parameter.name) && ts.isIdentifier(predicate.parameterName);
+  const isSameName = isNamed && parameter.name.text === predicate.parameterName.text;
+  const isGuard = isUnknown && isSameName && predicate.type !== undefined;
+  if (!isGuard) {
+    return null;
+  }
+  return { name: parameter.name.text, type: predicate.type };
+}
+
 /** `[{ … }, { … }]`: a list literal whose elements are all objects. */
 function isObjectList(node) {
   if (!ts.isArrayLiteralExpression(node)) {
@@ -4544,6 +4567,7 @@ class Unit {
     }
     binding.translating = true;
     const node = binding.node;
+    const guardType = this.guardEnumOf(node, binding.rust);
     const scope = new Scope(this.scope);
     const params = [];
     for (const parameter of node.parameters) {
@@ -4554,7 +4578,12 @@ class Unit {
       if (isOptional) {
         skip(`function ${binding.rust} has an optional parameter`);
       }
-      const typed = this.typeOf(parameter.type, `parameter ${parameter.name.text}`);
+      let typed = null;
+      if (guardType === null) {
+        typed = this.typeOf(parameter.type, `parameter ${parameter.name.text}`);
+      } else {
+        typed = { type: `enum:${guardType.name}`, rust: guardType.name };
+      }
       const rust = localName(parameter.name.text);
       scope.set(parameter.name.text, { kind: 'local', rust, type: typed.type });
       params.push({ rust, type: typed.type, spelled: typed.rust });
@@ -4562,11 +4591,16 @@ class Unit {
     const context = { scope, mode: 'function', frame: new Frame(), returns: [], isTop: true, glyph: binding.glyph };
     const body = this.block(node.body.statements, context, 1);
     let returnType = null;
-    if (binding.glyph === null) {
-      returnType = this.returnTypeOf(context.returns, binding.rust, node);
-    } else {
+    const isGuard = guardType !== null;
+    const isGlyph = binding.glyph !== null;
+    if (isGuard) {
+      returnType = { type: 'bool', rust: 'bool' };
+    } else if (isGlyph) {
       returnType = { type: 'str', rust: rustType('str') };
+    } else {
+      returnType = this.returnTypeOf(context.returns, binding.rust, node);
     }
+    binding.guard = guardType;
     const fixedBody = this.fixReturns(body, context.returns, returnType);
     const paramText = params.map((param) => `${param.rust}: ${param.spelled}`).join(', ');
     let returnText = '';
@@ -4581,6 +4615,22 @@ class Unit {
     }
     binding.code = `${visibility}fn ${binding.rust}(${paramText})${returnText} {\n${fixedBody.join('\n')}\n}`;
     binding.translated = true;
+  }
+
+  /** The enum a type guard tests for, as `PackageManagerId` for
+   * `(value: unknown): value is PackageManagerId`, else null. The guard
+   * takes the enum: a text becomes one before the test, where an `if`
+   * narrows with it. */
+  guardEnumOf(node, owner) {
+    const guard = typeGuardOf(node);
+    if (guard === null) {
+      return null;
+    }
+    const enumType = this.declaredEnum(guard.type);
+    if (enumType === null) {
+      skip(`${owner} guards ${guard.type.getText(this.source)}`);
+    }
+    return enumType;
   }
 
   returnTypeOf(returns, owner, node) {
@@ -4864,13 +4914,21 @@ class Unit {
   }
 
   ifStatement(statement, context, depth) {
-    const condition = this.expression(statement.expression, context);
+    const thenScope = new Scope(context.scope);
+    const narrowing = this.guardNarrowing(statement.expression, context);
+    let condition = null;
+    if (narrowing === null) {
+      condition = this.expression(statement.expression, context);
+    } else {
+      condition = value(narrowing.code, 'bool');
+      thenScope.set(narrowing.name, narrowing.binding);
+    }
     if (condition.type !== 'bool') {
       skip(`if on a ${condition.type}`);
     }
     const thenStatements = this.statementsOf(statement.thenStatement);
     const lines = [`if ${condition.code} {`];
-    const inner = this.block(thenStatements, { ...context, scope: new Scope(context.scope), isTop: false }, 1);
+    const inner = this.block(thenStatements, { ...context, scope: thenScope, isTop: false }, 1);
     if (statement.elseStatement === undefined) {
       const collapsed = collapsedIf(condition.code, inner);
       if (collapsed !== null) {
@@ -4888,6 +4946,76 @@ class Unit {
     lines.push(...elseLines);
     lines.push('}');
     return lines;
+  }
+
+  /** `if (isPackageManagerId(value))` on a text: the text as the enum,
+   * then the guard's test, as
+   * `let Some(value) = package_manager_id_from_text(&value) && is_package_manager_id(value)`,
+   * with `value` the enum inside. Null for another test. */
+  guardNarrowing(expression, context) {
+    const inner = unwrap(expression);
+    const isCall = ts.isCallExpression(inner) && ts.isIdentifier(inner.expression);
+    const hasOneArgument = isCall && inner.arguments.length === 1;
+    if (!hasOneArgument) {
+      return null;
+    }
+    const binding = context.scope.get(inner.expression.text);
+    const isFunction = binding !== undefined && binding.kind === 'fn';
+    if (!isFunction) {
+      return null;
+    }
+    const isGuardNode = binding.node !== undefined && typeGuardOf(binding.node) !== null;
+    if (!isGuardNode) {
+      return null;
+    }
+    const [argument] = inner.arguments;
+    if (!ts.isIdentifier(argument)) {
+      skip(`${binding.rust} on something else than a name`);
+    }
+    const subject = this.expression(argument, context);
+    if (!isText(subject.type)) {
+      skip(`${binding.rust} on a ${subject.type}`);
+    }
+    this.translateFunction(binding);
+    const isImported = binding.module !== undefined;
+    if (isImported) {
+      this.useItem(binding.row.path, binding.rust);
+    }
+    const enumName = binding.guard.name;
+    const fromText = this.enumFromTextHelper(enumName);
+    let textCode = subject.code;
+    if (subject.type === 'String') {
+      textCode = `&${this.parenthesised(subject, 9)}`;
+    }
+    const rust = localName(argument.text);
+    const code = `let Some(${rust}) = ${fromText}(${textCode}) && ${binding.rust}(${rust})`;
+    const narrowed = { kind: 'local', rust, type: `enum:${enumName}` };
+    return { code, name: argument.text, binding: narrowed };
+  }
+
+  /** The enum value a text spells, as React's union does, through
+   * `package_manager_id_from_text`, a function written on first use: the
+   * name of that function. */
+  enumFromTextHelper(enumName) {
+    const enumType = this.enumTypeOf(enumName);
+    if (enumType === null) {
+      skip(`a ${enumName} from a text, which the module does not name`);
+    }
+    const helperName = `${snake(enumName)}_from_text`;
+    const arms = [];
+    for (const [text, variant] of Object.entries(enumType.variants)) {
+      arms.push(`        ${rustString(text)} => Some(${enumName}::${variant}),`);
+    }
+    const code = [
+      `fn ${helperName}(text: &str) -> Option<${enumName}> {`,
+      '    match text {',
+      ...arms,
+      '        _ => None,',
+      '    }',
+      '}',
+    ].join('\n');
+    this.addHelper(helperName, code);
+    return helperName;
   }
 
   statementsOf(node) {
@@ -7418,6 +7546,13 @@ class Unit {
       if (isClick) {
         const spelled = this.mouseEventType();
         params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: MOUSE_EVENT, spelled });
+        continue;
+      }
+      // `value: unknown` from a part's change event, as Tabs' value: the
+      // text the event gives, which a type guard then tests.
+      const isUnknown = parameter.type !== undefined && parameter.type.kind === K.UnknownKeyword;
+      if (isUnknown) {
+        params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: 'String', spelled: 'String' });
         continue;
       }
       const typed = this.typeOf(parameter.type, `parameter ${parameter.name.text}`);
