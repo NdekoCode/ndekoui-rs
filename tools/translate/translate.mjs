@@ -6248,6 +6248,17 @@ class Unit {
       this.collectVariantList(name, rust, elements, order, listUnion, isExported);
       return;
     }
+    // `const DEMO_ORDER: FactId[] = ['hourly', …]`: a list of the enum.
+    let declaredItem = null;
+    const isArrayType = typeNode !== undefined && ts.isArrayTypeNode(typeNode);
+    if (isArrayType) {
+      declaredItem = this.declaredEnum(typeNode.elementType);
+    }
+    const isDeclaredEnumList = areTexts && declaredItem !== null;
+    if (isDeclaredEnumList) {
+      this.collectDeclaredEnumList(name, rust, elements, order, declaredItem, isExported);
+      return;
+    }
     if (areTexts) {
       const texts = elements.map((element) => rustString(element.text));
       const count = elements.length;
@@ -6278,6 +6289,25 @@ class Unit {
       return;
     }
     skip(`module array ${name} of mixed values`);
+  }
+
+  /** A module list declared as a list of an enum, as `FactId[]`: its
+   * variants, in order. */
+  collectDeclaredEnumList(name, rust, elements, order, enumType, isExported) {
+    if (isExported) {
+      skip(`exports ${name}, a list of ${enumType.name}`);
+    }
+    const variants = [];
+    for (const element of elements) {
+      const variant = enumType.variants[element.text];
+      if (variant === undefined) {
+        skip(`${name} lists ${element.text}, no ${enumType.name}`);
+      }
+      variants.push(`${enumType.name}::${variant}`);
+    }
+    const count = elements.length;
+    this.scope.set(name, { kind: 'const', rust, type: `array:enum:${enumType.name}`, length: count });
+    this.items.push({ order, code: `const ${rust}: [${enumType.name}; ${count}] = [${variants.join(', ')}];` });
   }
 
   /** `MERGE_METHODS` when a union spells its entries: the variants of
