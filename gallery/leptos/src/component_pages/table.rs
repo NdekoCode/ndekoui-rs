@@ -84,6 +84,7 @@ use crate::components::banner::banner_07::Banner07;
 use crate::components::banner::banner_08::Banner08;
 use crate::components::banner::banner_09::Banner09;
 use crate::components::banner::banner_11::Banner11;
+use crate::components::breadcrumb::breadcrumb_01::Breadcrumb01;
 use crate::components::breadcrumb::breadcrumb_03::Breadcrumb03;
 use crate::components::breadcrumb::breadcrumb_04::Breadcrumb04;
 use crate::components::breadcrumb::breadcrumb_05::Breadcrumb05;
@@ -993,6 +994,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Newsletter banner",
         width: PreviewWidth::Full,
         demo: banner_11,
+    },
+    ComponentPage {
+        category: "breadcrumb",
+        category_name: "Breadcrumb",
+        name: "breadcrumb-01",
+        title: "Collapsed breadcrumb",
+        width: PreviewWidth::Wide,
+        demo: breadcrumb_01,
     },
     ComponentPage {
         category: "breadcrumb",
@@ -3606,6 +3615,10 @@ fn banner_09() -> AnyView {
 
 fn banner_11() -> AnyView {
     view! { <Banner11 /> }.into_any()
+}
+
+fn breadcrumb_01() -> AnyView {
+    view! { <Breadcrumb01 /> }.into_any()
 }
 
 fn breadcrumb_03() -> AnyView {
