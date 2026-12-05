@@ -8017,7 +8017,7 @@
         "unit tests": { "result": "n/a", "date": "2026-11-24" },
         "builds": { "result": "passed", "date": "2026-11-24" },
         "side by side": { "result": "passed", "date": "2026-11-24" },
-        "motion": { "result": "passed", "date": "2026-11-24", "note": "load transition: React's site shell stops transitions at hydration (next-themes disableTransitionOnChange); Rust shells play the full stagger; question open. Hover and focus captures match React" },
+        "motion": { "result": "not run", "date": "2026-11-24", "note": "load transition: React's site shell stops transitions at hydration (next-themes disableTransitionOnChange); Rust shells play the full stagger; question open" },
         "engines": { "result": "passed", "date": "2026-11-24" },
         "keyboard": { "result": "passed", "date": "2026-11-24" },
         "at rest": { "result": "passed", "date": "2026-11-24" },
