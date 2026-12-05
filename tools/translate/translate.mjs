@@ -367,7 +367,8 @@ function isReactNode(typeNode) {
   if (!isReference) {
     return false;
   }
-  return typeNode.typeName.getText() === 'ReactNode';
+  const name = typeNode.typeName.getText();
+  return name === 'ReactNode' || name === 'React.ReactNode';
 }
 
 function isText(type) {
