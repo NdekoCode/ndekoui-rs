@@ -2601,6 +2601,11 @@ export const MODULES = {
       SLOW_SPRING: { kind: 'const', rust: 'SLOW_SPRING', type: 'Transition', delay: '0.0' },
       INSTANT: { kind: 'const', rust: 'INSTANT', type: 'Transition', delay: '0.0' },
       FADE: { kind: 'const', rust: 'FADE', type: 'Transition', delay: '0.0' },
+      springOf: { kind: 'lib-fn', rust: 'spring_of', params: ['bool'], returns: 'Transition' },
+      slowSpringOf: { kind: 'lib-fn', rust: 'slow_spring_of', params: ['bool'], returns: 'Transition' },
+      rowPresenceOf: { kind: 'lib-fn', rust: 'row_presence_of', params: ['bool'], returns: 'PresenceMotion' },
+      risePresenceOf: { kind: 'lib-fn', rust: 'rise_presence_of', params: ['bool'], returns: 'PresenceMotion' },
+      fadePresence: { kind: 'lib-fn', rust: 'fade_presence', params: [], returns: 'PresenceMotion' },
     },
   },
   '@/registry/ndeko/lib/utils': {
