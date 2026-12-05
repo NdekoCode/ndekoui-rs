@@ -1628,3 +1628,6 @@ crates = ["ndekoui-dioxus"]
 
 [heroes-09]
 crates = ["ndekoui-dioxus"]
+
+[testimonials-05]
+crates = ["ndekoui-dioxus"]

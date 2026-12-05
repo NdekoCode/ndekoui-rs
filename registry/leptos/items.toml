@@ -1629,3 +1629,6 @@ crates = ["ndekoui-leptos"]
 
 [heroes-09]
 crates = ["ndekoui-leptos"]
+
+[testimonials-05]
+crates = ["ndekoui-leptos"]

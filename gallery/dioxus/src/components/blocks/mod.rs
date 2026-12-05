@@ -42,3 +42,5 @@ pub mod pricing_01;
 pub mod stats_02;
 #[path = "../../../../../registry/dioxus/blocks/testimonials/testimonials_03/mod.rs"]
 pub mod testimonials_03;
+#[path = "../../../../../registry/dioxus/blocks/testimonials/testimonials_05/mod.rs"]
+pub mod testimonials_05;
