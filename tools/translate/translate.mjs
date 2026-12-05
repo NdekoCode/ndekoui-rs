@@ -14413,7 +14413,10 @@ class Unit {
     // `data-state={rowStateOf(isSelected)}`: a text or no attribute.
     const isOptionalText = item.type === 'option:str' || item.type === 'option:String';
     if (isOptionalText) {
-      if (!isWrittenAsText) {
+      // A missing class writes no class, in both libraries.
+      const isClass = htmlName === 'class';
+      const takesOptional = isWrittenAsText || isClass;
+      if (!takesOptional) {
         skip(`${htmlName} set to an optional text`);
       }
       return { optionalText: item };
@@ -16798,6 +16801,14 @@ class Unit {
         continue;
       }
       const base = snake(attr.name.replaceAll('-', '_').replaceAll(':', '_'));
+      // Leptos writes `class=""` for a missing class; a custom attribute
+      // writes none, as React.
+      const isOptionalClass = attr.name === 'class' && attr.optionalText !== undefined;
+      if (isOptionalClass) {
+        this.useExternal('use leptos::attr::custom::custom_attribute;');
+        attrs.push(`{..custom_attribute("class", ${this.leptosAttrValue(attr, base)})}`);
+        continue;
+      }
       attrs.push(`${attr.name}=${this.leptosAttrValue(attr, base)}`);
     }
     return attrs;
