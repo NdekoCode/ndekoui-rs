@@ -847,6 +847,15 @@ function lengthAsNumber(item) {
   return cast;
 }
 
+/** A length as the `i32` JavaScript counts it in, any other number as
+ * it is. */
+function numberOfLength(item) {
+  if (item.type === 'usize') {
+    return lengthAsNumber(item);
+  }
+  return item;
+}
+
 /** Whether one of an icon's props reads state. */
 function iconReadsState(props) {
   for (const prop of props) {
@@ -5694,10 +5703,18 @@ class Unit {
       skip(`${operator} between ${left.type} and ${right.type}`);
     }
     if (operator === '/') {
-      skip('division');
+      return this.division(left, right, precedence, reads);
     }
     const pair = this.comparable(left, right);
     return value(this.joined(pair[0], operator, pair[1], precedence), pair[0].type, precedence, reads);
+  }
+
+  /** `hours / CHART.maxHours`: JavaScript divides numbers as floats, so
+   * both sides are `f64`, a length as its `i32` first. */
+  division(left, right, precedence, reads) {
+    const dividend = this.floatLiteral(numberOfLength(left));
+    const divisor = this.floatLiteral(numberOfLength(right));
+    return value(this.joined(dividend, '/', divisor, precedence), 'f64', precedence, reads);
   }
 
   /** `found ?? fallback`: the optional value, else the other one, as
