@@ -384,6 +384,41 @@ function positionOf(iterator, closure, reads) {
   return value(code, 'i32', 9, reads);
 }
 
+/** Whether `node` names `name` anywhere. */
+function mentionsName(node, name) {
+  if (ts.isIdentifier(node)) {
+    return node.text === name;
+  }
+  let found = false;
+  ts.forEachChild(node, (child) => {
+    if (mentionsName(child, name)) {
+      found = true;
+    }
+  });
+  return found;
+}
+
+/** The other side of `tag === value` (or `value === tag`), where `tag`
+ * is the test's parameter, else null. */
+function searchedValueOf(body, name) {
+  const test = unwrap(body);
+  const isEquality = ts.isBinaryExpression(test) && test.operatorToken.kind === K.EqualsEqualsEqualsToken;
+  if (!isEquality) {
+    return null;
+  }
+  const left = unwrap(test.left);
+  const right = unwrap(test.right);
+  const isLeftParameter = ts.isIdentifier(left) && left.text === name;
+  const isRightParameter = ts.isIdentifier(right) && right.text === name;
+  if (isLeftParameter && !mentionsName(right, name)) {
+    return right;
+  }
+  if (isRightParameter && !mentionsName(left, name)) {
+    return left;
+  }
+  return null;
+}
+
 /** A type Rust copies out of a borrow: a static text, a number, a
  * flag or an enum. */
 function isCopyType(type) {
@@ -7345,6 +7380,11 @@ class Unit {
     }
     const elementType = object.type.slice('array:'.length);
     const name = arrow.parameters[0].name.text;
+    const searched = searchedValueOf(arrow.body, name);
+    const isMembership = method === 'some' && searched !== null;
+    if (isMembership) {
+      return this.listContains(object, searched, elementType, context);
+    }
     const rust = localName(name);
     const scope = new Scope(context.scope);
     scope.set(name, { kind: 'local', rust, type: elementType });
@@ -7362,6 +7402,23 @@ class Unit {
       return positionOf(iterator, closure, reads);
     }
     return value(`${iterator}.copied().find(${closure})`, `option:${elementType}`, 9, reads);
+  }
+
+  /** `TAGS.some((tag) => tag === value)`: `TAGS.contains(&value)`, as
+   * clippy asks. */
+  listContains(object, searchedNode, elementType, context) {
+    const searched = this.expression(searchedNode, context);
+    const isSameType = searched.type === elementType;
+    const isOwnedText = searched.type === 'String' && elementType === 'str';
+    if (!isSameType && !isOwnedText) {
+      skip(`some comparing a ${elementType} with a ${searched.type}`);
+    }
+    let argument = `&${this.parenthesised(searched, 9)}`;
+    if (isOwnedText) {
+      argument = `&${this.parenthesised(searched, 9)}.as_str()`;
+    }
+    const reads = readsOf(object, searched);
+    return value(`${this.parenthesised(object, 9)}.contains(${argument})`, 'bool', 9, reads);
   }
 
   /** `day.label.charAt(0)`: the character at a whole index, as an owned
