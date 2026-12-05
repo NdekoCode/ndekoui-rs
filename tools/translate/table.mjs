@@ -887,6 +887,14 @@ export const MODULES = {
         props: {
           className: CLASS,
           defaultValue: { kind: 'string', rust: 'default_value' },
+          value: { kind: 'string', rust: 'value' },
+          onChange: {
+            kind: 'event',
+            leptos: 'on_value_change',
+            dioxus: 'on_value_change',
+            event: 'change',
+            value: 'String',
+          },
         },
         attributes: {
           ...GLOBAL_ATTRIBUTES,
