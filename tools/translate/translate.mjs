@@ -10043,13 +10043,16 @@ class Unit {
       if (isEnum) {
         item = this.enumText(item);
       }
+      // A float, as `${seconds}s`: written as React writes a number.
+      const isFloat = item.type === 'f64';
+      if (isFloat) {
+        this.useCrate('progress::number_text');
+        item = value(`number_text(${item.code})`, 'String', 9, item.reads);
+      }
       parts.push(item);
       const isPrintable = isText(item.type) || isNumber(item.type) || item.type === 'char';
       if (!isPrintable) {
         skip(`template with a ${item.type}`);
-      }
-      if (item.type === 'f64') {
-        skip('template with a float');
       }
       const isName = /^[a-z_][a-z0-9_]*$/.test(item.code);
       if (isName) {
