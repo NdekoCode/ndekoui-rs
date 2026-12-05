@@ -16626,7 +16626,9 @@ class Unit {
         skip('map index with a pattern');
       }
       indexName = localName(indexParameter.name.text);
-      scope.set(indexParameter.name.text, { kind: 'local', rust: indexName, type: 'i32' });
+      // A row's place is never negative: read as a place, as `SLOTS[index]`,
+      // it is a count.
+      scope.set(indexParameter.name.text, { kind: 'local', rust: indexName, type: 'i32', isPosition: true });
     }
     let frame = context.frame;
     let mode = context.mode;
