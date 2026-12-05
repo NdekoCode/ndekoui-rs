@@ -1258,7 +1258,7 @@
           "path": "registry/leptos/ui/animated_size.rs",
           "type": "registry:ui",
           "target": "src/components/ui/animated_size.rs",
-          "sha256": "becd2e590b1d25534035313ea63d29a882d5d79086895dd27642d44d5542c2d0"
+          "sha256": "8a9104e46d47d887f9fed547114eb482d95db87d6a116867ef2d883ae62bcb84"
         }
       ],
       "categories": [
@@ -3213,7 +3213,7 @@
           "path": "registry/leptos/core/word_roll.rs",
           "type": "registry:component",
           "target": "src/components/core/word_roll.rs",
-          "sha256": "3c6983ffb1f82918fe4d3da2491ea8b30a09d0d8e02e64b2bb7bb71a70d58760"
+          "sha256": "6f4950819e27778bb26514c29b46f84ce615fe75757207cc3e7559cd5a6bfbd0"
         }
       ],
       "categories": [
@@ -14606,6 +14606,48 @@
       "categories": [
         "blocks",
         "logo-clouds"
+      ]
+    },
+    {
+      "name": "pricing-01",
+      "type": "registry:block",
+      "title": "Two plans with a billing switch",
+      "description": "A monthly and yearly segmented switch whose thumb travels while the digits of both prices roll to their new value, over two plans with example prices.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/chip.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-number.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-word-roll.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/wash.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/blocks/pricing/pricing_01/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/pricing_01/mod.rs",
+          "sha256": "f1a520ea62f026c982bda1329ed91499d6a2ac7e112f9f449b67a03d8df2cad5"
+        },
+        {
+          "path": "registry/leptos/blocks/pricing/pricing_01/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/pricing_01/data.rs",
+          "sha256": "d9741733ca98166f65d5a4ad767d5a88d55d7dfcd930186b0df430a006fe5aaf"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "pricing"
       ]
     }
   ]

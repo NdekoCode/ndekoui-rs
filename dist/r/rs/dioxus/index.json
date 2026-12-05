@@ -14619,6 +14619,48 @@
         "blocks",
         "logo-clouds"
       ]
+    },
+    {
+      "name": "pricing-01",
+      "type": "registry:block",
+      "title": "Two plans with a billing switch",
+      "description": "A monthly and yearly segmented switch whose thumb travels while the digits of both prices roll to their new value, over two plans with example prices.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/chip.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-number.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-word-roll.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/wash.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/blocks/pricing/pricing_01/mod.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/pricing_01/mod.rs",
+          "sha256": "861f83439632a7173d405c29b3891cd1a6d766233df84536f3ca1ca748d4da86"
+        },
+        {
+          "path": "registry/dioxus/blocks/pricing/pricing_01/data.rs",
+          "type": "registry:component",
+          "target": "src/components/blocks/pricing_01/data.rs",
+          "sha256": "9996fbd4e82a1179d704d0e48b18e6178d0f8b0840bc8786011a28e29acacd2d"
+        }
+      ],
+      "categories": [
+        "blocks",
+        "pricing"
+      ]
     }
   ]
 }
