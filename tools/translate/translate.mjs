@@ -1498,6 +1498,7 @@ const TEXT_TESTS = { startsWith: 'starts_with', endsWith: 'ends_with', includes:
 
 /** The translator type of a click's event, as a handler's parameter. */
 const MOUSE_EVENT = 'mouse-event';
+const POINTER_EVENT = 'pointer-event';
 const KEYBOARD_EVENT = 'keyboard-event';
 const SUBMIT_EVENT = 'submit-event';
 
@@ -2559,6 +2560,16 @@ function isMouseEventType(typeNode) {
   }
   const name = typeNode.typeName.getText();
   return name === 'MouseEvent' || name === 'React.MouseEvent';
+}
+
+/** `React.PointerEvent<HTMLDivElement>`, a pointer's event. */
+function isPointerEventType(typeNode) {
+  const isReference = typeNode !== undefined && ts.isTypeReferenceNode(typeNode);
+  if (!isReference) {
+    return false;
+  }
+  const name = typeNode.typeName.getText();
+  return name === 'PointerEvent' || name === 'React.PointerEvent';
 }
 
 export function translateFile(input, flavour) {
@@ -9775,6 +9786,10 @@ class Unit {
       if (isKeyEvent) {
         return this.keyEventField(binding, name);
       }
+      const isPointerEvent = binding !== undefined && binding.type === POINTER_EVENT;
+      if (isPointerEvent) {
+        return this.pointerEventField(binding, name);
+      }
       const glyphFunction = glyphFunctionOfBinding(binding);
       const isGlyph = glyphFunction !== null;
       if (isGlyph) {
@@ -12994,6 +13009,12 @@ class Unit {
         params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: MOUSE_EVENT, spelled });
         continue;
       }
+      const isPointer = isPointerEventType(parameter.type);
+      if (isPointer) {
+        const spelled = this.pointerEventType();
+        params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: POINTER_EVENT, spelled });
+        continue;
+      }
       const isSubmit = isSubmitEventType(parameter.type);
       if (isSubmit) {
         const spelled = this.submitEventType();
@@ -13343,6 +13364,25 @@ class Unit {
       return 'leptos::ev::SubmitEvent';
     }
     return 'FormEvent';
+  }
+
+  /** The Rust type of a pointer's event in this flavour. */
+  pointerEventType() {
+    if (this.isLeptos) {
+      return 'leptos::ev::PointerEvent';
+    }
+    return 'Event<PointerData>';
+  }
+
+  /** `event.pointerType`, `'mouse'`, `'pen'` or `'touch'`, as a text. */
+  pointerEventField(binding, name) {
+    if (name !== 'pointerType') {
+      skip(`${binding.rust}.${name} on a pointer event`);
+    }
+    if (this.isLeptos) {
+      return value(`${binding.rust}.pointer_type()`, 'String', 9, []);
+    }
+    return value(`${binding.rust}.data().pointer_type()`, 'String', 9, []);
   }
 
   /** The Rust type of a click's event in this flavour. */
@@ -14563,6 +14603,10 @@ class Unit {
     if (name === 'onSubmit') {
       valueType = SUBMIT_EVENT;
     }
+    const isPointer = name.startsWith('onPointer');
+    if (isPointer) {
+      valueType = POINTER_EVENT;
+    }
     const handler = this.handlerOf(initializer, name, context, valueType, givesClick);
     return { kind: 'event', event, handler };
   }
@@ -14672,7 +14716,14 @@ class Unit {
     }
     // `(checked) => toggleOne(account.id, checked)`: the value the event
     // gives, as a checkbox's state.
-    const isValueEvent = valueType !== undefined && valueType !== MOUSE_EVENT && valueType !== KEYBOARD_EVENT;
+    const readsPointer = isNamed && valueType === POINTER_EVENT;
+    if (readsPointer) {
+      const rust = localName(parameter.name.text);
+      scope.set(parameter.name.text, { kind: 'local', rust, type: POINTER_EVENT });
+      return `${rust}: ${this.pointerEventType()}`;
+    }
+    const isEventObject = valueType === MOUSE_EVENT || valueType === KEYBOARD_EVENT || valueType === POINTER_EVENT;
+    const isValueEvent = valueType !== undefined && !isEventObject;
     const readsValue = isNamed && !givesClick && isValueEvent;
     if (readsValue) {
       const rust = localName(parameter.name.text);
