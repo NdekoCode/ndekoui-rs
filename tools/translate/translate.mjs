@@ -6536,7 +6536,8 @@ class Unit {
     const guardType = this.guardEnumOf(node, binding.rust);
     const scope = new Scope(this.scope);
     const params = [];
-    for (const parameter of node.parameters) {
+    const floatParams = binding.floatParams ?? new Set();
+    for (const [index, parameter] of node.parameters.entries()) {
       if (!ts.isIdentifier(parameter.name)) {
         skip(`function ${binding.rust} takes a pattern`);
       }
@@ -6549,6 +6550,10 @@ class Unit {
         typed = this.typeOf(parameter.type, `parameter ${parameter.name.text}`);
       } else {
         typed = { type: `enum:${guardType.name}`, rust: guardType.name };
+      }
+      const isFloatParam = typed.type === 'i32' && floatParams.has(index);
+      if (isFloatParam) {
+        typed = { type: 'f64', rust: 'f64' };
       }
       const rust = localName(parameter.name.text);
       scope.set(parameter.name.text, { kind: 'local', rust, type: typed.type });
@@ -8830,6 +8835,8 @@ class Unit {
   }
 
   functionCall(binding, args, context) {
+    const items = args.map((argument) => this.expression(argument, context));
+    this.markFloatParams(binding, items);
     this.translateFunction(binding);
     const isImported = binding.module !== undefined;
     if (isImported) {
@@ -8841,7 +8848,7 @@ class Unit {
     const codes = [];
     const reads = [];
     for (let index = 0; index < args.length; index++) {
-      const item = this.expression(args[index], context);
+      const item = items[index];
       reads.push(...item.reads);
       const param = binding.params[index];
       codes.push(this.argument(item, param.type, binding.rust));
@@ -8851,6 +8858,26 @@ class Unit {
       result.isRef = true;
     }
     return result;
+  }
+
+  /** A module function's `number` parameter that its first call hands a
+   * float, as `shownOf(isRolled, result.value)`: an `f64` parameter. */
+  markFloatParams(binding, items) {
+    const isLocal = binding.node !== undefined && binding.translated !== true;
+    if (!isLocal) {
+      return;
+    }
+    binding.floatParams ??= new Set();
+    const parameters = binding.node.parameters;
+    for (let index = 0; index < items.length; index++) {
+      const parameter = parameters[index];
+      const isNumberParameter = parameter !== undefined && parameter.type !== undefined && parameter.type.kind === K.NumberKeyword;
+      const isFloat = items[index].type === 'f64';
+      const takesFloat = isNumberParameter && isFloat;
+      if (takesFloat) {
+        binding.floatParams.add(index);
+      }
+    }
   }
 
   argument(item, type, owner) {
