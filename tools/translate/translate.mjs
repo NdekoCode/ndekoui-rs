@@ -10754,7 +10754,12 @@ class Unit {
     } else {
       context.frame.lines.push(`let ${name} = use_swap(&${keyItem.code}, ${keyOf});`);
       const rows = context.frame.hoist(`${name}_rows`, `${name}.rows()`);
-      return { type: 'swap', name, rows, itemName, itemType: keyItem.type, motion: motionCode, element: motionElement.element, frame: rowFrame };
+      // Dioxus keys its rows by a text, which an enum is written as.
+      let keyText = 'row.key';
+      if (isEnumKey) {
+        keyText = this.enumText(value('row.key', keyItem.type)).code;
+      }
+      return { type: 'swap', name, rows, keyText, itemName, itemType: keyItem.type, motion: motionCode, element: motionElement.element, frame: rowFrame };
     }
     return { type: 'swap', name, itemName, itemType: keyItem.type, motion: motionCode, element: motionElement.element, frame: rowFrame };
   }
@@ -13530,7 +13535,7 @@ class Unit {
     return [
       `${pad}for row in ${node.rows} {`,
       `${inner}${row} {`,
-      `${inner}    key: "{row.key}",`,
+      `${inner}    key: "{${node.keyText}}",`,
       `${inner}    ${node.itemName}: row.item,`,
       `${inner}    presence: row.presence,`,
       `${inner}    motion: ${node.motion},`,
