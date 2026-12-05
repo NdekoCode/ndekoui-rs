@@ -221,6 +221,31 @@ function importerElementSpec(opening, source, playsModuleLooks) {
   return spec;
 }
 
+/** The type `T | null` holds besides null, or null when `node` is no such
+ * union: `number | null` gives the `number` node. */
+function nullableInner(node) {
+  if (node === undefined) {
+    return null;
+  }
+  if (!ts.isUnionTypeNode(node)) {
+    return null;
+  }
+  if (node.types.length !== 2) {
+    return null;
+  }
+  const [first, second] = node.types;
+  const isNull = ts.isLiteralTypeNode(second) && second.literal.kind === K.NullKeyword;
+  if (!isNull) {
+    return null;
+  }
+  return first;
+}
+
+/** Whether an expression is the literal `null`. */
+function isNullLiteral(node) {
+  return node.kind === K.NullKeyword;
+}
+
 /** The node under parentheses and type assertions. */
 function unwrap(node) {
   let current = node;
@@ -2294,6 +2319,15 @@ class Unit {
     if (node === undefined) {
       skip(`${owner} has no type`);
     }
+    const nullable = nullableInner(node);
+    if (nullable !== null) {
+      const inner = this.declaredFieldType(nullable, owner);
+      const isNested = inner.startsWith('option:');
+      if (isNested) {
+        skip(`${owner} has the type ${node.getText(this.source)}`);
+      }
+      return `option:${inner}`;
+    }
     if (node.kind === K.StringKeyword) {
       return 'str';
     }
@@ -3990,6 +4024,10 @@ class Unit {
       inner = type.slice('option:'.length);
     }
     const valueInner = unwrap(valueNode);
+    const isNone = isOptional && isNullLiteral(valueInner);
+    if (isNone) {
+      return 'None';
+    }
     const isStruct = inner.startsWith('struct:');
     const isObject = ts.isObjectLiteralExpression(valueInner);
     const isEnum = inner.startsWith('enum:');
