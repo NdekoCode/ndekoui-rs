@@ -556,7 +556,9 @@ const ROW_SEARCHES = new Set(['find', 'some', 'findIndex']);
  * when nothing passes. */
 function positionOf(iterator, closure, reads) {
   const code = `${iterator}.position(${closure}).map_or(-1, |index| index as i32)`;
-  return value(code, 'i32', 9, reads);
+  const found = value(code, 'i32', 9, reads);
+  found.isPosition = true;
+  return found;
 }
 
 /** Whether `node` names `name` anywhere. */
@@ -7978,6 +7980,12 @@ class Unit {
       return `u64::try_from(${item.code}).unwrap_or_default()`;
     }
     const isNumberAsCount = item.type === 'i32' && type === 'usize';
+    // A `findIndex` result used as a place: React reads an entry there,
+    // so it found one.
+    const isFoundPlace = isNumberAsCount && item.isPosition === true;
+    if (isFoundPlace) {
+      return `usize::try_from(${item.code}).unwrap_or_default()`;
+    }
     const isKnownCount = Number.isInteger(item.number) && item.number >= 0;
     const isCountConstant = isNumberAsCount && isKnownCount;
     if (isCountConstant) {
@@ -8077,6 +8085,7 @@ class Unit {
       const rust = localName(name);
       const binding = { kind: 'local', rust, type: item.type, isRef: item.isRef === true };
       binding.isWhole = item.isWhole === true;
+      binding.isPosition = item.isPosition === true;
       context.scope.set(name, binding);
       lines.push(`let ${rust} = ${item.code};`);
     }
@@ -9287,6 +9296,7 @@ class Unit {
         const local = value(binding.rust, binding.type, precedence, binding.reads ?? []);
         local.isRef = binding.isRef === true;
         local.isWhole = binding.isWhole === true;
+        local.isPosition = binding.isPosition === true;
         return local;
       }
       case 'field':
@@ -12962,7 +12972,7 @@ class Unit {
     const readsState = item.reads.length > 0;
     context.frame.taken.add(rust);
     if (!readsState) {
-      context.scope.set(name, { kind: 'local', rust, type: item.type });
+      context.scope.set(name, { kind: 'local', rust, type: item.type, isPosition: item.isPosition === true });
       context.frame.lines.push(`let ${rust} = ${item.code};`);
       return;
     }
