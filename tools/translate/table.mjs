@@ -908,7 +908,7 @@ export const MODULES = {
         attributes: {
           ...GLOBAL_ATTRIBUTES,
           dioxusExtra: 'textarea',
-          elementProps: ['required', 'rows', 'disabled', 'readOnly'],
+          elementProps: ['required', 'rows', 'disabled', 'readOnly', 'maxLength'],
         },
         children: false,
       },
