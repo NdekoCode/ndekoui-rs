@@ -1848,6 +1848,37 @@ function callsEmptyTextFunction(node, scope) {
   return returnsEmptyText(binding.node.body);
 }
 
+/** Whether `node` reads a field, `state.announcement`, that an object of
+ * the module sets to an empty text, `announcement: ''`. */
+function readsEmptyTextField(node, source) {
+  if (!ts.isPropertyAccessExpression(node)) {
+    return false;
+  }
+  const name = node.name.text;
+  return setsEmptyTextField(source, name);
+}
+
+/** Whether an object in `node` sets the field `name` to an empty text. */
+function setsEmptyTextField(node, name) {
+  const isEmptyField =
+    ts.isPropertyAssignment(node) &&
+    ts.isIdentifier(node.name) &&
+    node.name.text === name &&
+    ts.isStringLiteralLike(node.initializer) &&
+    node.initializer.text === '';
+  if (isEmptyField) {
+    return true;
+  }
+  let found = false;
+  ts.forEachChild(node, (child) => {
+    if (found) {
+      return;
+    }
+    found = setsEmptyTextField(child, name);
+  });
+  return found;
+}
+
 /** Whether a `return ''` lies in `node`, outside its inner functions. */
 function returnsEmptyText(node) {
   const isEmptyReturn =
@@ -10650,7 +10681,9 @@ class Unit {
     if (!isPrintable) {
       skip(`JSX child of type ${item.type}`);
     }
-    const mayBeEmpty = this.isLeptos && item.type === 'str' && callsEmptyTextFunction(inner, context.scope);
+    const callsEmptyText = callsEmptyTextFunction(inner, context.scope);
+    const readsEmptyText = readsEmptyTextField(inner, this.source);
+    const mayBeEmpty = this.isLeptos && item.type === 'str' && (callsEmptyText || readsEmptyText);
     if (mayBeEmpty) {
       item = this.shownText(item);
     }
