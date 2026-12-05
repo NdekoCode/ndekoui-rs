@@ -294,6 +294,62 @@ function isNullLiteral(node) {
 }
 
 /** The node under parentheses and type assertions. */
+/** The type a constant is declared or cast with: `React.CSSProperties`
+ * for `const A: React.CSSProperties = …` and `const B = { … } as
+ * React.CSSProperties`, else undefined. */
+function declaredOrCastType(declaration) {
+  if (declaration.type !== undefined) {
+    return declaration.type;
+  }
+  let current = declaration.initializer;
+  while (current !== undefined && ts.isParenthesizedExpression(current)) {
+    current = current.expression;
+  }
+  const isCast = current !== undefined && ts.isAsExpression(current);
+  if (!isCast) {
+    return undefined;
+  }
+  return current.type;
+}
+
+/** Whether `typeNode` is React's style type, `CSSProperties`. */
+function isStyleType(typeNode) {
+  if (typeNode === undefined) {
+    return false;
+  }
+  const isReference = ts.isTypeReferenceNode(typeNode);
+  if (!isReference) {
+    return false;
+  }
+  const typeName = typeNode.typeName;
+  if (ts.isIdentifier(typeName)) {
+    return typeName.text === 'CSSProperties';
+  }
+  const isReactMember = ts.isIdentifier(typeName.left) && typeName.left.text === 'React';
+  return isReactMember && typeName.right.text === 'CSSProperties';
+}
+
+/** One style declaration React writes for a literal: `--gem:var(--primary)`,
+ * `width:12px`, `opacity:0.5`, else null. A number takes `px` unless the
+ * property is unitless or the number is 0, as React writes it. */
+function literalStyleDeclaration(key, valueNode) {
+  const cssName = cssProperty(key);
+  if (ts.isStringLiteral(valueNode)) {
+    return `${cssName}:${valueNode.text}`;
+  }
+  if (!ts.isNumericLiteral(valueNode)) {
+    return null;
+  }
+  const number = Number(valueNode.text);
+  let unit = '';
+  const isZero = number === 0;
+  const takesUnit = takesPixels(key) && !isZero;
+  if (takesUnit) {
+    unit = 'px';
+  }
+  return `${cssName}:${number}${unit}`;
+}
+
 function unwrap(node) {
   let current = node;
   for (;;) {
@@ -3074,6 +3130,15 @@ class Unit {
       this.scope.set(name, { kind: 'number-format-options', rust, name, fields });
       return;
     }
+    const style = this.styleConstantOf(declaration, inner);
+    if (style !== null) {
+      const binding = { kind: 'const', rust, type: 'str', literal: style };
+      this.scope.set(name, binding);
+      const visibility = visibilityOf(isExported);
+      this.items.push({ order, code: `${visibility}const ${rust}: &str = ${rustString(style)};` });
+      this.exportConstant(name, binding, isExported);
+      return;
+    }
     const declaredEnum = this.declaredEnum(declaration.type);
     if (declaredEnum !== null) {
       const type = `enum:${declaredEnum.name}`;
@@ -3205,6 +3270,37 @@ class Unit {
     const visibility = visibilityOf(isExported);
     this.items.push({ order, code: `${visibility}const ${rust}: ${typeText} = ${constant.code};` });
     this.exportConstant(name, binding, isExported);
+  }
+
+  /** `const BRAND = { '--gem': 'var(--primary)' } as React.CSSProperties`,
+   * or a constant declared `CSSProperties`, whose values are literal texts
+   * and numbers: the style text React writes, else null. */
+  styleConstantOf(declaration, inner) {
+    const typeNode = declaredOrCastType(declaration);
+    const isStyle = isStyleType(typeNode);
+    if (!isStyle) {
+      return null;
+    }
+    if (!ts.isObjectLiteralExpression(inner)) {
+      return null;
+    }
+    const declarations = [];
+    for (const property of inner.properties) {
+      if (!ts.isPropertyAssignment(property)) {
+        return null;
+      }
+      const key = property.name.text;
+      if (key === undefined) {
+        return null;
+      }
+      const valueNode = unwrap(property.initializer);
+      const text = literalStyleDeclaration(key, valueNode);
+      if (text === null) {
+        return null;
+      }
+      declarations.push(text);
+    }
+    return declarations.join(';');
   }
 
   /** `const RESTING = restingOf()`: a constant a call works out when the
