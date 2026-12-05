@@ -1493,3 +1493,6 @@ crates = ["ndekoui-dioxus"]
 
 [radio-05]
 crates = ["ndekoui-dioxus"]
+
+[ctas-02]
+crates = ["ndekoui-dioxus"]

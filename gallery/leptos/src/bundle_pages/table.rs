@@ -7,6 +7,7 @@ use leptos::prelude::*;
 
 use super::BundlePage;
 use crate::components::blocks::ctas_01::Ctas01;
+use crate::components::blocks::ctas_02::Ctas02;
 use crate::components::blocks::faqs_01::Faqs01;
 use crate::components::blocks::faqs_02::Faqs02;
 use crate::components::blocks::features_01::Features01;
@@ -30,6 +31,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "ctas-01",
         title: "Call to action band",
         demo: ctas_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "ctas",
+        name: "ctas-02",
+        title: "Install command card",
+        demo: ctas_02,
     },
     BundlePage {
         kind: "blocks",
@@ -119,6 +127,10 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
 
 fn ctas_01() -> AnyView {
     view! { <Ctas01 /> }.into_any()
+}
+
+fn ctas_02() -> AnyView {
+    view! { <Ctas02 /> }.into_any()
 }
 
 fn faqs_01() -> AnyView {
