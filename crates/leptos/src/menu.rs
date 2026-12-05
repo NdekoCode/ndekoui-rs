@@ -52,7 +52,7 @@ mod submenu;
 mod trigger;
 
 pub use item::{
-    MenuCheckboxItem, MenuCheckboxItemIndicator, MenuGroup, MenuGroupLabel, MenuItem,
+    MenuCheckboxItem, MenuCheckboxItemIndicator, MenuGroup, MenuGroupLabel, MenuItem, MenuLinkItem,
     MenuRadioGroup, MenuRadioItem, MenuRadioItemIndicator,
 };
 pub use popup::{MenuPopup, MenuPortal, MenuPositioner};

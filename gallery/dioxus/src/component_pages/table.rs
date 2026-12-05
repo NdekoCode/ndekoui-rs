@@ -84,6 +84,8 @@ use crate::components::banner::banner_07::Banner07;
 use crate::components::banner::banner_08::Banner08;
 use crate::components::banner::banner_09::Banner09;
 use crate::components::banner::banner_11::Banner11;
+use crate::components::breadcrumb::breadcrumb_01::Breadcrumb01;
+use crate::components::breadcrumb::breadcrumb_02::Breadcrumb02;
 use crate::components::breadcrumb::breadcrumb_03::Breadcrumb03;
 use crate::components::breadcrumb::breadcrumb_04::Breadcrumb04;
 use crate::components::breadcrumb::breadcrumb_05::Breadcrumb05;
@@ -174,10 +176,14 @@ use crate::components::dropdown::dropdown_03::Dropdown03;
 use crate::components::dropdown::dropdown_04::Dropdown04;
 use crate::components::dropdown::dropdown_05::Dropdown05;
 use crate::components::dropdown::dropdown_06::Dropdown06;
+use crate::components::dropdown::dropdown_07::Dropdown07;
 use crate::components::dropdown::dropdown_08::Dropdown08;
+use crate::components::dropdown::dropdown_09::Dropdown09;
 use crate::components::dropdown::dropdown_10::Dropdown10;
 use crate::components::dropdown::dropdown_11::Dropdown11;
 use crate::components::dropdown::dropdown_12::Dropdown12;
+use crate::components::dropdown::dropdown_13::Dropdown13;
+use crate::components::dropdown::dropdown_14::Dropdown14;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -264,6 +270,7 @@ use crate::components::select::select_28::Select28;
 use crate::components::select::select_29::Select29;
 use crate::components::select::select_31::Select31;
 use crate::components::select::select_33::Select33;
+use crate::components::select::select_36::Select36;
 use crate::components::select::select_41::Select41;
 use crate::components::select::select_48::Select48;
 use crate::components::slider::slider_01::Slider01;
@@ -992,6 +999,22 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "breadcrumb",
         category_name: "Breadcrumb",
+        name: "breadcrumb-01",
+        title: "Collapsed breadcrumb",
+        width: PreviewWidth::Wide,
+        demo: breadcrumb_01,
+    },
+    ComponentPage {
+        category: "breadcrumb",
+        category_name: "Breadcrumb",
+        name: "breadcrumb-02",
+        title: "Breadcrumb with folder menu",
+        width: PreviewWidth::Wide,
+        demo: breadcrumb_02,
+    },
+    ComponentPage {
+        category: "breadcrumb",
+        category_name: "Breadcrumb",
         name: "breadcrumb-03",
         title: "Breadcrumb with home icon",
         width: PreviewWidth::Wide,
@@ -1712,10 +1735,26 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "dropdown",
         category_name: "Dropdown menu",
+        name: "dropdown-07",
+        title: "Radio menu",
+        width: PreviewWidth::Compact,
+        demo: dropdown_07,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
         name: "dropdown-08",
         title: "Menu with shortcuts",
         width: PreviewWidth::Compact,
         demo: dropdown_08,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-09",
+        title: "Menu with submenus",
+        width: PreviewWidth::Compact,
+        demo: dropdown_09,
     },
     ComponentPage {
         category: "dropdown",
@@ -1740,6 +1779,22 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Avatar menu",
         width: PreviewWidth::Compact,
         demo: dropdown_12,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-13",
+        title: "Help menu",
+        width: PreviewWidth::Compact,
+        demo: dropdown_13,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-14",
+        title: "Add block menu",
+        width: PreviewWidth::Compact,
+        demo: dropdown_14,
     },
     ComponentPage {
         category: "input",
@@ -2428,6 +2483,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Select with prefix",
         width: PreviewWidth::Compact,
         demo: select_33,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-36",
+        title: "Select with descriptions",
+        width: PreviewWidth::Compact,
+        demo: select_36,
     },
     ComponentPage {
         category: "select",
@@ -3717,6 +3780,18 @@ fn banner_11() -> Element {
     }
 }
 
+fn breadcrumb_01() -> Element {
+    rsx! {
+        Breadcrumb01 {}
+    }
+}
+
+fn breadcrumb_02() -> Element {
+    rsx! {
+        Breadcrumb02 {}
+    }
+}
+
 fn breadcrumb_03() -> Element {
     rsx! {
         Breadcrumb03 {}
@@ -4257,9 +4332,21 @@ fn dropdown_06() -> Element {
     }
 }
 
+fn dropdown_07() -> Element {
+    rsx! {
+        Dropdown07 {}
+    }
+}
+
 fn dropdown_08() -> Element {
     rsx! {
         Dropdown08 {}
+    }
+}
+
+fn dropdown_09() -> Element {
+    rsx! {
+        Dropdown09 {}
     }
 }
 
@@ -4278,6 +4365,18 @@ fn dropdown_11() -> Element {
 fn dropdown_12() -> Element {
     rsx! {
         Dropdown12 {}
+    }
+}
+
+fn dropdown_13() -> Element {
+    rsx! {
+        Dropdown13 {}
+    }
+}
+
+fn dropdown_14() -> Element {
+    rsx! {
+        Dropdown14 {}
     }
 }
 
@@ -4794,6 +4893,12 @@ fn select_31() -> Element {
 fn select_33() -> Element {
     rsx! {
         Select33 {}
+    }
+}
+
+fn select_36() -> Element {
+    rsx! {
+        Select36 {}
     }
 }
 

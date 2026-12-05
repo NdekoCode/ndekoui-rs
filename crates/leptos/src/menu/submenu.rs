@@ -3,6 +3,7 @@
 
 use leptos::context::Provider;
 use leptos::ev;
+use leptos::html;
 use leptos::prelude::*;
 use ndekoui_core::button::{ButtonElement, ButtonState, PressEvent, press};
 use ndekoui_core::hover_intent::{HoverSettings, OpenedWith, TriggerId};
@@ -10,7 +11,7 @@ use ndekoui_core::menu::{MenuLevel, submenu_trigger_tab_index};
 use ndekoui_core::popup::OpenChangeReason;
 use web_sys::Element;
 
-use super::item::{element_of, item_key_down, join_menu};
+use super::item::{ItemNode, element_of, item_key_down, join_menu_at};
 use super::{MenuContext, MenuSettings, OpenRequest, start_menu, use_menu};
 use crate::button::{KeyReading, bool_text, handle_key, handle_press, presence};
 use crate::dialog::{click_interaction, interaction_of};
@@ -128,8 +129,8 @@ pub fn MenuSubmenuTrigger(
         let from_parent = parent.menu.disabled.get();
         own || from_root || from_parent
     });
-    let parts = join_menu(parent, is_disabled);
-    let node = parts.node;
+    let node = NodeRef::<html::Div>::new();
+    let parts = join_menu_at(parent, is_disabled, ItemNode::Div(node));
     let highlighted = parts.highlighted;
     let trigger = SubmenuTrigger {
         context,

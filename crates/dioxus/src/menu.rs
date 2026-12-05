@@ -28,6 +28,7 @@
 //! each submenu root hold the menu's behaviour, so the focus goes back to
 //! the trigger once the popup has left the page.
 
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::prelude::*;
@@ -61,7 +62,7 @@ mod submenu;
 mod trigger;
 
 pub use item::{
-    MenuCheckboxItem, MenuCheckboxItemIndicator, MenuGroup, MenuGroupLabel, MenuItem,
+    MenuCheckboxItem, MenuCheckboxItemIndicator, MenuGroup, MenuGroupLabel, MenuItem, MenuLinkItem,
     MenuRadioGroup, MenuRadioItem, MenuRadioItemIndicator,
 };
 pub(crate) use item::{click_as_mouse, item_key_down, stop_typed_space};
@@ -241,6 +242,9 @@ struct Menu {
     popup_in_page: Signal<bool>,
     /// The items, in page order.
     items: Signal<Vec<PageItem>>,
+    /// The labels items were given for typing, by their marks, as Base
+    /// UI's `label` prop of an item.
+    labels: CopyValue<HashMap<String, String>>,
     /// Counts the items that joined or left, for the effect that reads
     /// them.
     item_changes: Signal<u64>,
@@ -354,6 +358,19 @@ impl Menu {
     fn item_mark(self, item: u64) -> String {
         let menu = self.number;
         format!("{menu}-{item}")
+    }
+
+    /// Gives the item `mark` the label typing matches, or takes it back.
+    fn set_label(self, mark: &str, label: Option<String>) {
+        let mut labels = self.labels;
+        let Ok(mut held) = labels.try_write() else {
+            return;
+        };
+        let Some(label) = label else {
+            held.remove(mark);
+            return;
+        };
+        held.insert(mark.to_string(), label);
     }
 
     /// An item joined or left.
@@ -695,6 +712,7 @@ fn start_menu(settings: MenuSettings, tree: MenuTree, parent: Option<u32>) -> Me
             popup_id: CopyValue::new(popup_id),
             popup_in_page: Signal::new(false),
             items: Signal::new(Vec::new()),
+            labels: CopyValue::new(HashMap::new()),
             item_changes: Signal::new(0),
             active: Signal::new(None),
             typing: CopyValue::new(false),
@@ -849,10 +867,13 @@ fn typeahead_options(menu: Menu) -> TypeaheadOptions {
 /// The items as the typeahead reads them: an item typing reaches shows.
 fn typeahead_entries(menu: Menu) -> Vec<TypeaheadEntry> {
     let items = menu.items.read();
+    let labels = menu.labels.read();
     let mut entries = Vec::with_capacity(items.len());
     for item in items.iter() {
+        let given = labels.get(&item.mark).cloned();
+        let label = given.or_else(|| item.label.clone());
         let entry = TypeaheadEntry {
-            label: item.label.clone(),
+            label,
             available: !item.hidden,
         };
         entries.push(entry);

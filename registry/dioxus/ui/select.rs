@@ -178,6 +178,9 @@ pub fn SelectItem(
     #[props(into)] value: String,
     #[props(into)] class: Option<String>,
     #[props(default)] disabled: bool,
+    /// The text typing matches, instead of the item's own text.
+    #[props(into)]
+    label: Option<String>,
     children: Element,
 ) -> Element {
     let caller_classes = class.unwrap_or_default();
@@ -187,6 +190,7 @@ pub fn SelectItem(
             value,
             class: classes,
             disabled,
+            label,
             "data-slot": "select-item",
             SelectItemText { class: ITEM_TEXT, {children} }
             SelectItemIndicator { class: ITEM_INDICATOR, SelectedMark {} }

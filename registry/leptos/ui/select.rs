@@ -205,6 +205,9 @@ pub fn SelectItem(
     #[prop(into)] value: String,
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] disabled: Signal<bool>,
+    /// The text typing matches, instead of the item's own text.
+    #[prop(into, optional)]
+    label: Option<String>,
     children: Children,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {
@@ -216,6 +219,7 @@ pub fn SelectItem(
             value=value
             class=classes
             disabled=disabled
+            nostrip:label=label
             attr:data-slot="select-item"
         >
             <SelectItemText class=ITEM_TEXT>{children()}</SelectItemText>

@@ -1493,3 +1493,24 @@ crates = ["ndekoui-dioxus"]
 
 [radio-05]
 crates = ["ndekoui-dioxus"]
+
+[dropdown-07]
+crates = ["ndekoui-dioxus"]
+
+[dropdown-09]
+crates = ["ndekoui-dioxus"]
+
+[dropdown-14]
+crates = ["ndekoui-dioxus"]
+
+[select-36]
+crates = []
+
+[dropdown-13]
+crates = ["ndekoui-dioxus"]
+
+[breadcrumb-01]
+crates = ["ndekoui-dioxus"]
+
+[breadcrumb-02]
+crates = ["ndekoui-dioxus"]

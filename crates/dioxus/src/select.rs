@@ -36,6 +36,7 @@
 //! the webview: the items carry a `data-ndekoui-select-item` mark, by
 //! which a script reads their order and their text, and focuses them.
 
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::prelude::*;
@@ -234,6 +235,9 @@ struct Select {
     has_list: Signal<bool>,
     items: Signal<Vec<PageItem>>,
     values: Signal<Vec<ItemValue>>,
+    /// The labels items were given for typing, by their marks, as Base
+    /// UI's `label` prop of an item.
+    given_labels: CopyValue<HashMap<String, String>>,
     item_changes: Signal<u64>,
     active: Signal<Option<usize>>,
     /// The item that keeps its tab stop after Tab or Shift+Tab took the
@@ -536,6 +540,19 @@ impl Select {
         held.push(ItemValue { mark, value });
     }
 
+    /// Gives the item `mark` the label typing matches, or takes it back.
+    fn set_label(self, mark: &str, label: Option<String>) {
+        let mut given_labels = self.given_labels;
+        let Ok(mut held) = given_labels.try_write() else {
+            return;
+        };
+        let Some(label) = label else {
+            held.remove(mark);
+            return;
+        };
+        held.insert(mark.to_string(), label);
+    }
+
     fn leave_value(self, mark: &str) {
         let mut values = self.values;
         let Ok(mut held) = values.try_write() else {
@@ -705,6 +722,7 @@ pub fn SelectRoot(
         has_list: Signal::new(false),
         items: Signal::new(Vec::new()),
         values: Signal::new(Vec::new()),
+        given_labels: CopyValue::new(HashMap::new()),
         item_changes: Signal::new(0),
         active: Signal::new(None),
         kept_tab_stop: Signal::new(None),
@@ -889,10 +907,13 @@ fn typeahead_options(select: Select) -> TypeaheadOptions {
 /// disabled, shown or not, as Base UI's `isElementDisabled` reads it.
 fn typeahead_entries(select: Select) -> Vec<TypeaheadEntry> {
     let items = select.items.read();
+    let given_labels = select.given_labels.read();
     let mut entries = Vec::with_capacity(items.len());
     for item in items.iter() {
+        let given = given_labels.get(&item.mark).cloned();
+        let label = given.or_else(|| item.label.clone());
         let entry = TypeaheadEntry {
-            label: item.label.clone(),
+            label,
             available: !item.disabled,
         };
         entries.push(entry);

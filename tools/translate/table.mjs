@@ -1654,6 +1654,31 @@ export const MODULES = {
       },
     },
   },
+  // Base UI's menu link, drawn inside a dropdown menu's content.
+  '@base-ui/react/menu': {
+    item: 'dropdown-menu',
+    crate: true,
+    exports: {
+      Menu: {
+        kind: 'namespace',
+        parts: {
+          LinkItem: {
+            kind: 'component',
+            rust: 'MenuLinkItem',
+            crateUse: 'menu::MenuLinkItem',
+            props: {
+              className: CLASS,
+              href: { kind: 'string', rust: 'href' },
+              closeOnClick: { kind: 'bool', rust: 'close_on_click' },
+              label: { kind: 'string', rust: 'label' },
+            },
+            attributes: GLOBAL_ATTRIBUTES,
+            children: true,
+          },
+        },
+      },
+    },
+  },
   // Base UI's bare input, inside a group the item draws around it.
   '@base-ui/react/input': {
     item: 'input',
@@ -1995,6 +2020,7 @@ export const MODULES = {
           disabled: { kind: 'bool', rust: 'disabled' },
           closeOnClick: { kind: 'bool', rust: 'close_on_click' },
           onClick: { kind: 'event', leptos: 'on_click', dioxus: 'onclick', event: 'MouseEvent' },
+          label: { kind: 'string', rust: 'label' },
         },
         attributes: { leptos: 'none' },
         children: true,
@@ -2043,6 +2069,7 @@ export const MODULES = {
           value: { kind: 'string', rust: 'value' },
           className: CLASS,
           disabled: { kind: 'bool', rust: 'disabled' },
+          closeOnClick: { kind: 'bool', rust: 'close_on_click' },
         },
         attributes: { leptos: 'none' },
         children: true,
@@ -2219,6 +2246,7 @@ export const MODULES = {
           value: { kind: 'string', rust: 'value', required: true },
           className: CLASS,
           disabled: { kind: 'bool', rust: 'disabled' },
+          label: { kind: 'string', rust: 'label' },
         },
         attributes: { leptos: 'none' },
         children: true,

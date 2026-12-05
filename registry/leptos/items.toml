@@ -1494,3 +1494,24 @@ crates = ["ndekoui-leptos"]
 
 [radio-05]
 crates = ["ndekoui-leptos"]
+
+[dropdown-07]
+crates = ["ndekoui-leptos"]
+
+[dropdown-09]
+crates = ["ndekoui-leptos"]
+
+[dropdown-14]
+crates = ["ndekoui-leptos"]
+
+[select-36]
+crates = []
+
+[dropdown-13]
+crates = ["ndekoui-leptos"]
+
+[breadcrumb-01]
+crates = ["ndekoui-leptos"]
+
+[breadcrumb-02]
+crates = ["ndekoui-leptos"]

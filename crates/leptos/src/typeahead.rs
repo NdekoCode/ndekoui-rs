@@ -28,6 +28,9 @@ const NATIVELY_DISABLED: &str = ":disabled";
 const DISABLED: &str = "disabled";
 const ARIA_DISABLED: &str = "aria-disabled";
 const TRUE: &str = "true";
+/// The property an item's element keeps its given label in, out of its
+/// markup: Base UI's composite list reads `label` before the text.
+const GIVEN_LABEL: &str = "ndekouiLabel";
 
 /// Which items the typing can reach.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -219,11 +222,28 @@ fn modifiers_of(event: &KeyboardEvent) -> Modifiers {
     }
 }
 
-/// The text of each item, as Base UI's composite list reads its labels.
+/// Gives an item the label typing matches instead of its text, as Base
+/// UI's `label` prop of an item does. Nothing reaches the markup.
+pub(crate) fn give_label(element: &Element, label: &str) {
+    let key = GIVEN_LABEL.into();
+    let value = label.into();
+    let _ = js_sys::Reflect::set(element, &key, &value);
+}
+
+/// The label an item was given, if any.
+fn given_label(element: &Element) -> Option<String> {
+    let key = GIVEN_LABEL.into();
+    let held = js_sys::Reflect::get(element, &key).ok()?;
+    held.as_string()
+}
+
+/// The label of each item, as Base UI's composite list reads its labels:
+/// the given label, else the item's text.
 fn labels_of(elements: &[Element]) -> Vec<Option<String>> {
     let mut labels = Vec::with_capacity(elements.len());
     for element in elements {
-        let label = element.text_content();
+        let given = given_label(element);
+        let label = given.or_else(|| element.text_content());
         labels.push(label);
     }
     labels
