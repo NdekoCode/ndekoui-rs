@@ -3463,7 +3463,10 @@ class Unit {
       const module = this.structModules.get(name);
       if (module !== undefined) {
         this.useItem(module, name);
+        continue;
       }
+      // An enum a list of the signature holds, as `Vec<BrandSlug>`.
+      this.useSiblingEnum(name);
     }
   }
 
