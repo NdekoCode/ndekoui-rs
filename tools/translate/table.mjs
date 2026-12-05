@@ -1189,6 +1189,7 @@ export const MODULES = {
             values: { up: 'Up', down: 'Down' },
           },
           accessibleText: { kind: 'string', rust: 'accessible_text' },
+          labels: { kind: 'texts', rust: 'labels' },
           className: CLASS,
         },
         attributes: { leptos: 'none', dioxus: 'none' },
