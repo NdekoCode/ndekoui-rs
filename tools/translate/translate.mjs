@@ -10558,7 +10558,8 @@ class Unit {
     }
     const keyItem = this.expression(keyExpression, context);
     const isTextKey = keyItem.type === 'str' || keyItem.type === 'String';
-    if (!isTextKey) {
+    const isIndexKey = keyItem.type === 'usize';
+    if (!isTextKey && !isIndexKey) {
       skip(`motion element keyed by a ${keyItem.type}`);
     }
     const itemName = localName(keyName);
@@ -10576,6 +10577,9 @@ class Unit {
     let keyOf = 'String::clone';
     if (keyItem.type === 'str') {
       keyOf = `|${itemName}: &&'static str| *${itemName}`;
+    }
+    if (isIndexKey) {
+      keyOf = `|${itemName}: &usize| *${itemName}`;
     }
     const motion = motionElement.motion;
     let motionCode = motion.code;
