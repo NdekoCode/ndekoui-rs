@@ -2894,6 +2894,14 @@ class Unit {
       }
       return `height: Some(Length::Px(${this.motionNumber(node, owner)}))`;
     }
+    const paddings = new Map([
+      ['paddingTop', 'padding_top'],
+      ['paddingBottom', 'padding_bottom'],
+    ]);
+    const padding = paddings.get(key);
+    if (padding !== undefined) {
+      return `${padding}: Some(${this.motionNumber(node, owner)})`;
+    }
     skip(`${owner} sets ${key}`);
   }
 
