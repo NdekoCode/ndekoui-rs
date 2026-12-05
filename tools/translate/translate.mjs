@@ -338,6 +338,8 @@ function returnsJsx(body) {
 }
 
 const NUMBER_TYPES = new Set(['i32', 'f64', 'usize']);
+// The `Math` functions that round or drop the sign of one number.
+const MATH_ROUNDINGS = new Set(['ceil', 'floor', 'round', 'abs']);
 
 /** `Signal::derive` of a reading: a closure called with nothing,
  * `is_first_step()`, goes in as itself, as clippy asks. */
@@ -7294,6 +7296,10 @@ class Unit {
   /** `Math.max(a, b)` or `Math.min(a, b)` on numbers of one type:
    * `a.max(b)`. */
   mathCall(name, args, context) {
+    const isRounding = MATH_ROUNDINGS.has(name);
+    if (isRounding) {
+      return this.mathRounding(name, args, context);
+    }
     const isPair = name === 'max' || name === 'min';
     if (!isPair) {
       skip(`Math.${name}`);
@@ -7325,6 +7331,37 @@ class Unit {
     }
     const reads = [...new Set([...first.reads, ...second.reads])];
     return value(`${receiver}.${name}(${secondCode})`, type, 9, reads);
+  }
+
+  /** `Math.ceil(x)`, `Math.floor(x)`, `Math.round(x)`, `Math.abs(x)` on
+   * one number. A whole number is already rounded, so it stays as it is.
+   * JavaScript rounds a half up, toward the larger number, where Rust's
+   * `round` goes away from zero: `Math.round(x)` is `(x + 0.5).floor()`. */
+  mathRounding(name, args, context) {
+    if (args.length !== 1) {
+      skip(`Math.${name} of ${args.length} values`);
+    }
+    const number = this.expression(args[0], context);
+    if (!isNumber(number.type)) {
+      skip(`Math.${name} of a ${number.type}`);
+    }
+    const isWhole = number.type !== 'f64';
+    const isWholeAbs = isWhole && name === 'abs';
+    const isSigned = number.type === 'i32';
+    if (isWholeAbs && isSigned) {
+      const receiver = this.parenthesised(number, 9);
+      return value(`${receiver}.abs()`, number.type, 9, number.reads);
+    }
+    if (isWhole) {
+      return number;
+    }
+    if (name === 'round') {
+      const sum = this.parenthesised(number, PRECEDENCE['+']);
+      const half = `(${sum} + 0.5)`;
+      return value(`${half}.floor()`, 'f64', 9, number.reads);
+    }
+    const receiver = this.parenthesised(number, 9);
+    return value(`${receiver}.${name}()`, 'f64', 9, number.reads);
   }
 
   namedCall(name, args, context) {
