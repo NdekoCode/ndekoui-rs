@@ -2386,6 +2386,38 @@ function lentCode(item, code) {
   return `&${code}`;
 }
 
+/** Whether the number `name` counts places in a list in `body`: it picks
+ * an entry (`CUSTOMERS[index]`), or it, or a local worked out from it
+ * (`const next = index + 1`), meets a list's `.length`. */
+function isPlaceParameter(body, name) {
+  if (body === undefined) {
+    return false;
+  }
+  const names = new Set([name]);
+  const isPlaceName = (node) => ts.isIdentifier(node) && names.has(node.text);
+  const isLength = (node) => ts.isPropertyAccessExpression(node) && node.name.text === 'length';
+  let isPlace = false;
+  const visit = (node) => {
+    const isDeclaration = ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer !== undefined;
+    if (isDeclaration) {
+      const initializer = unwrap(node.initializer);
+      const isStep = ts.isBinaryExpression(initializer) && isPlaceName(unwrap(initializer.left));
+      if (isStep) {
+        names.add(node.name.text);
+      }
+    }
+    const isPick = ts.isElementAccessExpression(node) && isPlaceName(unwrap(node.argumentExpression));
+    const isBinary = ts.isBinaryExpression(node);
+    const meetsLength = isBinary && isPlaceName(unwrap(node.left)) && isLength(unwrap(node.right));
+    if (isPick || meetsLength) {
+      isPlace = true;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(body);
+  return isPlace;
+}
+
 /** `Pick<MotionProps, 'initial' | 'animate' | 'exit' | 'transition'>`. */
 function isPresencePropsType(type) {
   const isPick = ts.isTypeReferenceNode(type) && ts.isIdentifier(type.typeName) && type.typeName.text === 'Pick';
@@ -7655,6 +7687,11 @@ class Unit {
       const isFloatParam = typed.type === 'i32' && floatParams.has(index);
       if (isFloatParam) {
         typed = { type: 'f64', rust: 'f64' };
+      }
+      // A place in a list, read against its length or picking an entry.
+      const isPlaceParam = typed.type === 'i32' && isPlaceParameter(node.body, parameter.name.text);
+      if (isPlaceParam) {
+        typed = { type: 'usize', rust: 'usize' };
       }
       const rust = localName(parameter.name.text);
       // In a session's module, texts come from its state and its actions:
