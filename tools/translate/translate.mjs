@@ -653,6 +653,10 @@ function rustType(type) {
   if (type.startsWith('option:')) {
     return `Option<${rustType(type.slice('option:'.length))}>`;
   }
+  // An owned list, as `Vec<BrandSlug>`.
+  if (type.startsWith('vec:')) {
+    return `Vec<${rustType(type.slice('vec:'.length))}>`;
+  }
   return rustTypeOf(type);
 }
 
@@ -10780,6 +10784,10 @@ class Unit {
     if (isRowsFilter) {
       return this.rowsFilter(object, args[0], context);
     }
+    const isRowsFlatMap = isRows && method === 'flatMap' && isOneArgument;
+    if (isRowsFlatMap) {
+      return this.rowsFlatMap(object, args[0], context);
+    }
     const isRowsMap = isRows && method === 'map' && isOneArgument;
     const isIndexMap = isRowsMap && isIndexOnlyArrow(args[0]);
     if (isIndexMap) {
@@ -10919,6 +10927,35 @@ class Unit {
    * clippy asks. */
   /** `ORDER.indexOf(cellIndex)` or `STEPS.includes(step)` on a list of
    * copied values: `position` as an `i32`, -1 when missing, or `contains`. */
+  /** `AREAS.flatMap((area) => area.brands)`: the entries of a list each
+   * row holds, one after the other, copied into one list. */
+  rowsFlatMap(object, argument, context) {
+    const arrow = unwrap(argument);
+    const isArrow = ts.isArrowFunction(arrow) && arrow.parameters.length === 1;
+    const isNamed = isArrow && ts.isIdentifier(arrow.parameters[0].name);
+    if (!isNamed) {
+      skip('flatMap of rows without a one-parameter arrow');
+    }
+    if (ts.isBlock(arrow.body)) {
+      skip('flatMap of rows with a function body');
+    }
+    const struct = object.type.slice('array:struct:'.length);
+    const name = arrow.parameters[0].name.text;
+    const rust = localName(name);
+    const scope = new Scope(context.scope);
+    scope.set(name, { kind: 'item', rust, struct });
+    const held = this.expression(arrow.body, { ...context, scope });
+    const entryType = listEntryType(held.type);
+    const isCopyList = held.type.startsWith('array:') && isCopyType(entryType);
+    if (!isCopyList) {
+      skip(`flatMap of rows into a ${held.type}`);
+    }
+    const entries = `${this.parenthesised(held, 9)}.iter().copied()`;
+    const flattened = `${this.parenthesised(object, 9)}.iter().flat_map(|${rust}| ${entries})`;
+    const code = `${flattened}.collect::<Vec<${rustType(entryType)}>>()`;
+    return value(code, `vec:${entryType}`, 9, readsOf(object, held));
+  }
+
   /** `brands.slice(0, SLOTS.length)`: the first entries of a list, at
    * most as many as it has, as JavaScript stops at its end. */
   listSlice(object, args, context) {
