@@ -501,18 +501,22 @@ function visibilityOf(isPublic) {
   return '';
 }
 
-/** The type a struct record's function lends: its struct, or `str` for a
- * record of texts. */
-function recordTypeOf(record) {
+/** The type a struct record's function returns: its icon or value as it
+ * is, a text or a struct's value borrowed for the whole program. */
+function recordReturnTypeOf(record) {
   const holdsIcons = record.valueType === 'Icon';
   if (holdsIcons) {
     return 'Icon';
   }
+  const holdsValues = record.valueType !== undefined;
+  if (holdsValues) {
+    return rustType(record.valueType);
+  }
   const holdsTexts = record.structName === null;
   if (holdsTexts) {
-    return 'str';
+    return "&'static str";
   }
-  return record.structName;
+  return `&'static ${record.structName}`;
 }
 
 /** The texts of a property that every member of a union of object types
@@ -574,8 +578,8 @@ function isSharedFieldType(type) {
 /** One arm's value in a struct record's function: a text as it is, a
  * struct's value borrowed. */
 function recordValueOf(record, code) {
-  const holdsIcons = record.valueType === 'Icon';
-  if (holdsIcons) {
+  const holdsValues = record.valueType !== undefined;
+  if (holdsValues) {
     return code;
   }
   const holdsTexts = record.structName === null;
@@ -740,6 +744,15 @@ const OPERATORS = {
 /** A value: its Rust code, its type, and its precedence (9 for a value
  * that needs no parentheses). `reads` lists the state it reads, so Leptos
  * knows to follow it. */
+/** The statement at the top of the file that holds a node. */
+function topStatementOf(node) {
+  let statement = node;
+  while (!ts.isSourceFile(statement.parent)) {
+    statement = statement.parent;
+  }
+  return statement;
+}
+
 function value(code, type, precedence = 9, reads = []) {
   return { code, type, precedence, reads };
 }
@@ -1471,6 +1484,9 @@ class Unit {
     this.enums = new Map();
     // The unions of object types, by the name of their enum (unionOfType).
     this.unions = new Map();
+    // The structs of record fields, `RowSeats` for `seats: Record<PlanId,
+    // number>`, with their key's enum and value type (recordFieldStruct).
+    this.recordStructs = new Map();
     this.missing = [];
     this.needsIconTypes = false;
     this.functions = new Map();
@@ -1526,7 +1542,8 @@ class Unit {
     const structs = [...this.structs.entries()];
     const enums = [...this.enums.entries()];
     const unions = [...this.unions.entries()];
-    return { exports: this.exports, structs, enums, unions };
+    const records = [...this.recordStructs.entries()];
+    return { exports: this.exports, structs, enums, unions, records };
   }
 
   // ----- module level -----
@@ -1735,6 +1752,10 @@ class Unit {
     const unions = row.unions ?? [];
     for (const [name, union] of unions) {
       this.unions.set(name, union);
+    }
+    const records = row.records ?? [];
+    for (const [name, record] of records) {
+      this.recordStructs.set(name, record);
     }
     this.adoptEnums(row);
   }
@@ -2223,6 +2244,10 @@ class Unit {
     if (!isNamed) {
       skip(`${owner} has the type ${node.getText(this.source)}`);
     }
+    const recordStruct = this.recordFieldStruct(node, owner);
+    if (recordStruct !== null) {
+      return `struct:${recordStruct}`;
+    }
     const typeName = node.typeName.text;
     if (this.importsIconType(typeName)) {
       this.needsIconTypes = true;
@@ -2244,6 +2269,94 @@ class Unit {
       return `enum:${enumType.name}`;
     }
     skip(`${owner} has the type ${typeName}`);
+  }
+
+  /** `seats: Record<PlanId, number>` in a type of the module: a struct
+   * named after the type and the field, `RowSeats`, with one field per
+   * variant of the key's enum and a `get(key)` method (recordGetCode), as
+   * public as the type. Null for another type. */
+  recordFieldStruct(node, owner) {
+    const isRecord = node.typeName.text === 'Record';
+    const hasTwoArguments = node.typeArguments?.length === 2;
+    const isKeyedRecord = isRecord && hasTwoArguments;
+    if (!isKeyedRecord) {
+      return null;
+    }
+    const [keyNode, valueNode] = node.typeArguments;
+    const enumType = this.declaredEnum(keyNode);
+    if (enumType === null) {
+      return null;
+    }
+    const dot = owner.lastIndexOf('.');
+    const field = owner.slice(dot + 1);
+    const name = `${owner.slice(0, dot)}${pascal(field)}`;
+    let valueType = null;
+    const holdsNumbers = valueNode.kind === K.NumberKeyword;
+    if (holdsNumbers) {
+      const objects = this.objectsUnderKey(field);
+      valueType = this.recordNumberType(objects);
+    } else {
+      valueType = this.declaredFieldType(valueNode, `${name}.value`);
+    }
+    const isOptional = valueType.startsWith('option:');
+    if (isOptional) {
+      skip(`${owner} holds optional values`);
+    }
+    const fieldTypes = new Map();
+    for (const [text, variant] of Object.entries(enumType.variants)) {
+      // `get` reads every field, so Leptos keeps them all.
+      fieldTypes.set(text, { rust: localName(variant), type: valueType, isRead: true });
+    }
+    const statement = topStatementOf(node);
+    const isPublic = this.isExported(statement);
+    this.defineStruct(name, fieldTypes, isPublic, statement.pos);
+    this.recordStructs.set(name, { enumType, valueType });
+    return name;
+  }
+
+  /** The object literals the module writes under a key, as the values of
+   * every `seats: { … }`. */
+  objectsUnderKey(key) {
+    const objects = [];
+    const visit = (node) => {
+      const isEntry = ts.isPropertyAssignment(node) && ts.isIdentifier(node.name) && node.name.text === key;
+      if (isEntry) {
+        objects.push(unwrap(node.initializer));
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(this.source);
+    return objects;
+  }
+
+  /** The `impl` of a record struct (recordFieldStruct): `get(key)` gives
+   * the field of the key's variant, a struct borrowed, another value as
+   * it is. */
+  recordGetCode(name, fieldTypes, isPublic) {
+    const { enumType, valueType } = this.recordStructs.get(name);
+    const visibility = visibilityOf(isPublic);
+    const isBorrowed = valueType.startsWith('struct:');
+    let returnType = rustType(valueType);
+    let borrow = '';
+    if (isBorrowed) {
+      returnType = `&${returnType}`;
+      borrow = '&';
+    }
+    const arms = [];
+    for (const [text, field] of fieldTypes) {
+      const variant = enumType.variants[text];
+      arms.push(`            ${enumType.name}::${variant} => ${borrow}self.${field.rust},`);
+    }
+    const lines = [
+      `impl ${name} {`,
+      `    ${visibility}fn get(&self, key: ${enumType.name}) -> ${returnType} {`,
+      '        match key {',
+      ...arms,
+      '        }',
+      '    }',
+      '}',
+    ];
+    return lines.join('\n');
   }
 
   /** `kind: 'dimension' | 'measure'` in a type of the module: the enum of
@@ -3242,7 +3355,9 @@ class Unit {
     const holdsNamedObjects = namedStruct !== null;
     const holdsTexts = valueNode !== undefined && valueNode.kind === K.StringKeyword;
     const holdsIcons = this.isIconTypeNode(valueNode);
-    const isStructRecord = holdsObjects || holdsNamedObjects || holdsTexts || holdsIcons;
+    const valueType = this.recordValueType(valueNode, node, declaration.name.text);
+    const holdsValues = valueType !== null;
+    const isStructRecord = holdsObjects || holdsNamedObjects || holdsTexts || holdsIcons || holdsValues;
     if (!isStructRecord) {
       return null;
     }
@@ -3260,6 +3375,9 @@ class Unit {
     }
     if (holdsIcons) {
       return this.iconsRecordOf(name, base, enumType, node, order);
+    }
+    if (holdsValues) {
+      return this.valuesRecordOf(name, base, enumType, valueType, node, order);
     }
     let structName = singularPascal(name);
     if (holdsNamedObjects) {
@@ -3296,6 +3414,63 @@ class Unit {
       values.set(key, rustString(entry.text));
     }
     return { kind: 'struct-record', name, base, enumType, structName: null, values, order, rust: null };
+  }
+
+  /** The translator type of a record's values that are numbers, flags,
+   * enum variants or lists, `i32` for `Record<PlanId, number>` whose
+   * numbers are whole, or null for another value type. */
+  recordValueType(valueNode, node, owner) {
+    if (valueNode === undefined) {
+      return null;
+    }
+    if (valueNode.kind === K.NumberKeyword) {
+      return this.recordNumberType([node]);
+    }
+    if (valueNode.kind === K.BooleanKeyword) {
+      return 'bool';
+    }
+    const isList = ts.isArrayTypeNode(valueNode);
+    if (isList) {
+      return this.declaredFieldType(valueNode, owner);
+    }
+    const enumType = this.declaredEnum(valueNode);
+    if (enumType !== null) {
+      return `enum:${enumType.name}`;
+    }
+    return null;
+  }
+
+  /** `f64` when one value of the objects has a fraction, else `i32`. */
+  recordNumberType(objects) {
+    for (const node of objects) {
+      if (!ts.isObjectLiteralExpression(node)) {
+        continue;
+      }
+      for (const property of node.properties) {
+        const isAssignment = ts.isPropertyAssignment(property);
+        if (!isAssignment) {
+          continue;
+        }
+        const number = this.numberLiteral(unwrap(property.initializer));
+        const hasFraction = number !== null && number.type === 'f64';
+        if (hasFraction) {
+          return 'f64';
+        }
+      }
+    }
+    return 'i32';
+  }
+
+  /** `const PLAN_RANK: Record<PlanId, number> = { free: 0, … }`: a value
+   * of `valueType` for each variant of an enum, as a struct record whose
+   * function gives the value itself: `plan_rank_of(plan)`. */
+  valuesRecordOf(name, base, enumType, valueType, node, order) {
+    const values = new Map();
+    for (const [key, entryNode] of this.objectEntries(node, name)) {
+      const code = this.fieldCode(valueType, entryNode, `${name}.${key}`);
+      values.set(key, code);
+    }
+    return { kind: 'struct-record', name, base, enumType, structName: null, valueType, values, order, rust: null };
   }
 
   /** Whether a type annotation names the icons' `Icon` type. */
@@ -3368,11 +3543,9 @@ class Unit {
       arms.push(`        ${enumName}::${variant} => ${recordValueOf(record, code)},`);
     }
     const visibility = visibilityOf(record.isExported === true);
-    const returned = recordTypeOf(record);
-    let returnType = `&'static ${returned}`;
+    const returnType = recordReturnTypeOf(record);
     const holdsIcons = record.valueType === 'Icon';
     if (holdsIcons) {
-      returnType = returned;
       this.needsIconTypes = true;
       for (const icon of record.values.values()) {
         this.useIcon(icon);
@@ -5786,6 +5959,10 @@ class Unit {
     if (textEntry !== null) {
       return textEntry;
     }
+    const recordEntry = this.recordFieldEntry(node, context);
+    if (recordEntry !== null) {
+      return recordEntry;
+    }
     const index = unwrap(node.argumentExpression);
     const isFixed = ts.isNumericLiteral(index);
     if (!isFixed) {
@@ -5819,14 +5996,75 @@ class Unit {
     if (key.type !== keyType) {
       skip(`${record.name} read with a ${key.type}`);
     }
+    return this.structRecordCall(record, key);
+  }
+
+  /** `row.seats[plan]` on a record field (recordFieldStruct): its `get`
+   * called with the variant, else null. */
+  recordFieldEntry(node, context) {
+    const index = unwrap(node.argumentExpression);
+    const isFixed = ts.isNumericLiteral(index);
+    if (isFixed) {
+      return null;
+    }
+    const object = this.expression(node.expression, context);
+    const isStruct = object.type.startsWith('struct:');
+    if (!isStruct) {
+      return null;
+    }
+    const name = object.type.slice('struct:'.length);
+    const record = this.recordStructs.get(name);
+    if (record === undefined) {
+      return null;
+    }
+    const key = this.expression(node.argumentExpression, context);
+    const keyType = `enum:${record.enumType.name}`;
+    if (key.type !== keyType) {
+      skip(`${name} read with a ${key.type}`);
+    }
+    const reads = [...new Set([...object.reads, ...key.reads])];
+    const code = `${this.parenthesised(object, 9)}.get(${key.code})`;
+    const entry = value(code, record.valueType, 9, reads);
+    const isStructValue = record.valueType.startsWith('struct:');
+    const isListValue = record.valueType.startsWith('array:');
+    entry.isRef = isStructValue || isListValue;
+    return entry;
+  }
+
+  /** `DIMENSION_VALUES.day` on a struct record: its function called with
+   * the variant of the key, else null. */
+  structRecordField(node, context) {
+    const object = unwrap(node.expression);
+    if (!ts.isIdentifier(object)) {
+      return null;
+    }
+    const record = context.scope.get(object.text);
+    const isRecord = record !== undefined && record.kind === 'struct-record';
+    if (!isRecord) {
+      return null;
+    }
+    const text = node.name.text;
+    const variant = record.enumType.variants[text];
+    if (variant === undefined) {
+      skip(`${record.name}.${text} names no variant of ${record.enumType.name}`);
+    }
+    const key = value(`${record.enumType.name}::${variant}`, `enum:${record.enumType.name}`);
+    return this.structRecordCall(record, key);
+  }
+
+  /** A struct record's function called with a key of its enum. */
+  structRecordCall(record, key) {
     const isImported = record.module !== undefined;
     if (isImported) {
       this.useItem(record.row.path, record.rust);
     }
     const rust = this.structRecordFunction(record);
-    const holdsIcons = record.valueType === 'Icon';
-    if (holdsIcons) {
-      return value(`${rust}(${key.code})`, 'Icon', 9, key.reads);
+    const holdsValues = record.valueType !== undefined;
+    if (holdsValues) {
+      const entry = value(`${rust}(${key.code})`, record.valueType, 9, key.reads);
+      // A list is a `&'static [T]`, already borrowed.
+      entry.isRef = record.valueType.startsWith('array:');
+      return entry;
     }
     const holdsTexts = record.structName === null;
     if (holdsTexts) {
@@ -6196,6 +6434,10 @@ class Unit {
         }
         return value(binding.rust, 'str');
       }
+    }
+    const recordField = this.structRecordField(node, context);
+    if (recordField !== null) {
+      return recordField;
     }
     const object = this.expression(node.expression, context);
     if (name === 'length') {
@@ -11731,6 +11973,10 @@ class Unit {
         const isCompared = this.comparedStructs.has(name);
         if (isCompared) {
           structText = `${structText}\n\n${identityEquality(name)}`;
+        }
+        const isRecord = this.recordStructs.has(name);
+        if (isRecord) {
+          structText = `${structText}\n\n${this.recordGetCode(name, fieldTypes, isPublic)}`;
         }
         const hasConstant = item.code !== undefined;
         if (hasConstant) {
