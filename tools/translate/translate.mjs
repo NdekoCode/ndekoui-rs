@@ -5375,6 +5375,17 @@ class Unit {
     if (!ts.isObjectLiteralExpression(node)) {
       skip(`presence ${name} that is not an object`);
     }
+    const code = this.presenceCode(node, name);
+    const binding = { kind: 'const', rust, type: 'PresenceMotion' };
+    this.scope.set(name, binding);
+    const visibility = visibilityOf(isExported);
+    this.items.push({ order, code: `${visibility}const ${rust}: PresenceMotion = ${code};` });
+    this.exportConstant(name, binding, isExported);
+  }
+
+  /** `{ initial, animate, exit, transition }`, the looks a motion element
+   * spreads to come and go, as a `PresenceMotion`. */
+  presenceCode(node, name) {
     const fields = new Map();
     for (const property of node.properties) {
       const isPlain = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
@@ -5429,11 +5440,7 @@ class Unit {
       `exit_transition: ${leave.rust}`,
       `exit_delay: ${leave.delay}`,
     ];
-    const binding = { kind: 'const', rust, type: 'PresenceMotion' };
-    this.scope.set(name, binding);
-    const visibility = visibilityOf(isExported);
-    this.items.push({ order, code: `${visibility}const ${rust}: PresenceMotion = PresenceMotion { ${parts.join(', ')} };` });
-    this.exportConstant(name, binding, isExported);
+    return `PresenceMotion { ${parts.join(', ')} }`;
   }
 
   /** One look of a `Variants` constant: its `Target`, and the transition
