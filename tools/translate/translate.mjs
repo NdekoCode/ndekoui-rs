@@ -14226,6 +14226,39 @@ class Unit {
     return owner;
   }
 
+  /** Whether the JSX `node` is, or holds, a `<motion.…>` element. */
+  holdsMotionNode(node, context) {
+    if (this.isMotionNode(node, context)) {
+      return true;
+    }
+    let found = false;
+    ts.forEachChild(node, (child) => {
+      if (this.holdsMotionNode(child, context)) {
+        found = true;
+      }
+    });
+    return found;
+  }
+
+  /** Whether the JSX `node` is a `<motion.…>` element. */
+  isMotionNode(node, context) {
+    let opening = null;
+    if (ts.isJsxElement(node)) {
+      opening = node.openingElement;
+    }
+    if (ts.isJsxSelfClosingElement(node)) {
+      opening = node;
+    }
+    if (opening === null) {
+      return false;
+    }
+    const isMember = ts.isPropertyAccessExpression(opening.tagName);
+    if (!isMember) {
+      return false;
+    }
+    return this.isMotionTag(opening, context);
+  }
+
   /** `<AnimatePresence initial={false}>` around one motion element: shown
    * under a condition, it becomes the presence part; keyed inside
    * `mode='popLayout'`, the swap part. */
@@ -14295,6 +14328,13 @@ class Unit {
       skip('AnimatePresence around something else than a condition');
     }
     const drawn = unwrap(inner.right);
+    // `{isConnected && <span>…</span>}`: an element that plays no looks
+    // of its own, and holds no motion element of the file, shows and hides
+    // at once. A part inside plays the looks its Rust port has.
+    const isPlainElement = isJsx(drawn) && !this.holdsMotionNode(drawn, context);
+    if (isPlainElement) {
+      return this.optionalNode(inner.left, unwrap(inner.right), context);
+    }
     const test = this.expression(unwrap(inner.left), context);
     if (test.type !== 'bool') {
       skip(`AnimatePresence shown by a ${test.type}`);
