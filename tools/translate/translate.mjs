@@ -6701,6 +6701,10 @@ class Unit {
     const isNumberStep = step !== null && isNumber(state.type);
     if (isNumberStep) {
       const amount = this.expression(step.amount, { ...context, scope });
+      const signedStep = this.signedCountStep(state, step, amount);
+      if (signedStep !== null) {
+        return signedStep;
+      }
       const amountCode = this.convert(amount, state.type, `${state.rust}'s update`);
       const assignment = `*current ${step.operator} ${amountCode}`;
       if (this.isLeptos) {
@@ -6784,6 +6788,26 @@ class Unit {
 
   /** `(step) => step + 1`: the compound assignment it makes, `+=` with
    * the amount, or null for another update. */
+  /** `setStep((previous) => previous + stepCount)` on a `usize` state with
+   * an `i32` name that can be below zero, as `moveBy(-1)`: a signed add
+   * that stops at zero, else null. */
+  signedCountStep(state, step, amount) {
+    const isCountState = state.type === 'usize';
+    const isSignedName = amount.type === 'i32' && /^[a-z_][a-z0-9_]*$/.test(amount.code);
+    const isAdd = step.operator === '+=';
+    const isSignedAdd = isCountState && isSignedName && isAdd;
+    if (!isSignedAdd) {
+      return null;
+    }
+    const offset = `${amount.code}_offset`;
+    const offsetLine = `let ${offset} = isize::try_from(${amount.code}).unwrap_or_default();`;
+    const assignment = `*current = current.saturating_add_signed(${offset})`;
+    if (this.isLeptos) {
+      return [offsetLine, `${state.rust}.update(|current| ${assignment});`];
+    }
+    return [offsetLine, `${state.rust}.with_mut(|current| ${assignment});`];
+  }
+
   updaterStep(body, parameterName) {
     const isBinary = ts.isBinaryExpression(body);
     if (!isBinary) {
