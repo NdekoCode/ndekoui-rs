@@ -53,6 +53,16 @@ export class Skip extends Error {
   }
 }
 
+/** A prop of a component of the item given a value that follows state,
+ * which the component's Leptos file takes as a `Signal` once told: the
+ * item's files are then translated again. */
+export class ReactiveProp extends Skip {
+  constructor(component, prop) {
+    super(`${prop} on ${component} follows state`);
+    this.reactiveProp = `${component}.${prop}`;
+  }
+}
+
 // `TRANSLATE_TRACE=1` prints where each skip comes from.
 const TRACES_SKIPS = process.env.TRANSLATE_TRACE === '1';
 
@@ -1305,6 +1315,7 @@ class Unit {
     // specifier that imports them), and the index declares the others.
     this.kind = input.kind ?? 'component';
     this.siblings = input.siblings ?? {};
+    this.reactiveProps = input.reactiveProps ?? new Set();
     this.childModules = input.modules ?? [];
     this.exports = {};
     // The plain functions a module file exports, translated even when the
@@ -6434,7 +6445,8 @@ class Unit {
         props[prop.name] = { kind: 'count-slice', rust: prop.rust, type: prop.type, required: true };
         continue;
       }
-      props[prop.name] = { kind: 'value', rust: prop.rust, type: prop.type, required: true };
+      const isReactive = prop.isReactive === true;
+      props[prop.name] = { kind: 'value', rust: prop.rust, type: prop.type, required: true, isReactive };
     }
     const attributes = { leptos: 'none', dioxus: 'none' };
     return { kind: 'component', rust: node.name.text, props, attributes, children: takesChildren };
@@ -6489,7 +6501,11 @@ class Unit {
       if (isText) {
         spelled = rustType(typed.type);
       }
-      props.push({ name, isClass: false, rust: localName(name), type: typed.type, spelled });
+      const isReactive = this.isLeptos && this.reactiveProps.has(`${node.name.text}.${name}`);
+      if (isReactive) {
+        spelled = `Signal<${spelled}>`;
+      }
+      props.push({ name, isClass: false, rust: localName(name), type: typed.type, spelled, isReactive });
     }
     return props;
   }
@@ -6541,7 +6557,11 @@ class Unit {
         props.push({ name: prop.name, binding, isClass: true });
         continue;
       }
-      const binding = { kind: 'local', rust: prop.rust, type: prop.type };
+      let binding = { kind: 'local', rust: prop.rust, type: prop.type };
+      // A `Signal` prop reads as a state nothing here sets.
+      if (prop.isReactive) {
+        binding = { kind: 'state', rust: prop.rust, type: prop.type, isSet: false, spelled: null };
+      }
       scope.set(prop.name, binding);
       props.push({ name: prop.name, binding, isClass: false, rust: prop.rust, spelled: prop.spelled });
     }
@@ -9124,9 +9144,23 @@ class Unit {
       skip(`${name} on ${binding.rust} set to a ${item.type}`);
     }
     if (item.reads.length > 0) {
-      skip(`${name} on ${binding.rust} follows state`);
+      return this.stateProp(binding, name, prop, item);
     }
     return { kind: 'value', rust: prop.rust, value: item };
+  }
+
+  /** A prop of a component of the item given a value that follows state.
+   * Dioxus draws the component again with the new value. Leptos runs the
+   * component once, so it hands a `Signal` the component reads. */
+  stateProp(binding, name, prop, item) {
+    if (!this.isLeptos) {
+      return { kind: 'value', rust: prop.rust, value: item };
+    }
+    if (prop.isReactive !== true) {
+      throw new ReactiveProp(binding.rust, name);
+    }
+    const code = signalOf(item);
+    return { kind: 'value', rust: prop.rust, value: value(code, prop.type) };
   }
 
   /** The binding of a module text constant a node names, else null. */
