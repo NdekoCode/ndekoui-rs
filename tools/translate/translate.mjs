@@ -11836,9 +11836,29 @@ class Unit {
         code += `.on_reset(${reset})`;
         continue;
       }
+      if (name === 'isEnabled') {
+        const enabled = this.autoplayEnabled(property.initializer, context);
+        code += `.enabled(${enabled})`;
+        continue;
+      }
       skip(`useAutoplay option ${name}`);
     }
     return code;
+  }
+
+  /** `isEnabled: !isReading`: a flag the demonstration plays under. Leptos
+   * follows it as a signal; Dioxus reads it again at each render. */
+  autoplayEnabled(node, context) {
+    const item = this.expression(node, context);
+    if (item.type !== 'bool') {
+      skip(`useAutoplay isEnabled set to a ${item.type}`);
+    }
+    const followsState = item.reads.length > 0;
+    const isLeptosSignal = this.isLeptos && followsState;
+    if (isLeptosSignal) {
+      return derivedSignal(item.code);
+    }
+    return item.code;
   }
 
   /** The element a `ref` from `useAutoplay` marks, which Leptos's
