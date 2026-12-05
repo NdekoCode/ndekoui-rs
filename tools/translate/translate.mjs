@@ -2396,7 +2396,11 @@ function lentCode(item, code) {
 
 /** Whether the number `name` counts places in a list in `body`: it picks
  * an entry (`CUSTOMERS[index]`), or it, or a local worked out from it
- * (`const next = index + 1`), meets a list's `.length`. */
+ * (`const next = index + 1`), is worked out with a list's `.length`
+ * (`next % CUSTOMERS.length`). A comparison with a length alone, as
+ * `index >= MARKS.length`, keeps the caller's number. */
+const ARITHMETIC_TOKENS = new Set([K.PercentToken, K.PlusToken, K.MinusToken, K.AsteriskToken, K.SlashToken]);
+
 function isPlaceParameter(body, name) {
   if (body === undefined) {
     return false;
@@ -2415,8 +2419,8 @@ function isPlaceParameter(body, name) {
       }
     }
     const isPick = ts.isElementAccessExpression(node) && isPlaceName(unwrap(node.argumentExpression));
-    const isBinary = ts.isBinaryExpression(node);
-    const meetsLength = isBinary && isPlaceName(unwrap(node.left)) && isLength(unwrap(node.right));
+    const isArithmetic = ts.isBinaryExpression(node) && ARITHMETIC_TOKENS.has(node.operatorToken.kind);
+    const meetsLength = isArithmetic && isPlaceName(unwrap(node.left)) && isLength(unwrap(node.right));
     if (isPick || meetsLength) {
       isPlace = true;
     }
