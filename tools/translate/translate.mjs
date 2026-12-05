@@ -2370,6 +2370,14 @@ const SESSION_FLAGS = new Map([
   ['isInView', 'is_in_view'],
 ]);
 
+/** A copied value handed on: read out of a borrow, `*row`, else as it is. */
+function copiedCode(item, code) {
+  if (item.isRef === true) {
+    return `*${code}`;
+  }
+  return item.code;
+}
+
 /** A value lent to a call: as it is when already a borrow, else `&`. */
 function lentCode(item, code) {
   if (item.isRef === true) {
@@ -3168,6 +3176,22 @@ class Unit {
     }
   }
 
+  /** Whether a component of the item holds the struct `name` in a state,
+   * as `useState<Change>`, and every field of it is copied: the struct is
+   * then copied too, a value rather than a borrowed row. */
+  isStateCopy(name) {
+    const stateTypes = this.input.stateTypes;
+    const isHeld = stateTypes !== undefined && stateTypes.has(name);
+    if (!isHeld) {
+      return false;
+    }
+    const fields = this.structs.get(name);
+    if (fields === undefined) {
+      return false;
+    }
+    return [...fields.values()].every((field) => isCopyType(field.type));
+  }
+
   /** Imports each struct of another file that `spelled` names. */
   useSiblingStructs(spelled) {
     for (const match of spelled.matchAll(/[A-Z][A-Za-z0-9]*/g)) {
@@ -3964,6 +3988,10 @@ class Unit {
     if (isCopied) {
       derive = '#[derive(Clone, Copy)]\n';
     }
+    const isStateCopy = this.isStateCopy(name);
+    if (isStateCopy) {
+      derive = '#[derive(Clone, Copy, PartialEq)]\n';
+    }
     const isState = this.stateStructs.has(name);
     if (isState) {
       derive = '#[derive(Clone, PartialEq)]\n';
@@ -4020,6 +4048,10 @@ class Unit {
         return { type: `enum:${enumType.name}`, rust: enumType.name };
       }
       const structName = this.namedStruct(node);
+      const isValue = structName !== null && this.isStateCopy(structName);
+      if (isValue) {
+        return { type: `struct:${structName}`, rust: structName };
+      }
       if (structName !== null) {
         return { type: `struct:${structName}`, rust: `&'static ${structName}` };
       }
@@ -7627,6 +7659,10 @@ class Unit {
       const isAnyBuilt = returns.some((entry) => entry.value.isBuilt === true);
       const isAnyRow = returns.some((entry) => entry.value.isRef === true);
       const isMixed = isAnyBuilt && isAnyRow;
+      const isValueStruct = isStruct && this.isStateCopy(declared.type.slice('struct:'.length));
+      if (isValueStruct) {
+        return { type: declared.type, rust: rustType(declared.type) };
+      }
       if (isMixed) {
         skip(`${owner} returns both a row and a struct it builds`);
       }
@@ -10037,6 +10073,11 @@ class Unit {
       return `&${this.parenthesised(item, 9)}`;
     }
     const isSameType = item.type === type;
+    // A copied struct, as a state holds `Change`: handed as a value.
+    const isCopiedStruct = isSameType && type.startsWith('struct:') && this.isStateCopy(type.slice('struct:'.length));
+    if (isCopiedStruct) {
+      return copiedCode(item, this.parenthesised(item, 8));
+    }
     const isSessionValue = type.startsWith('state:') || type.startsWith('action:');
     const isBorrowed = type.startsWith('struct:') || type.startsWith('array:struct:') || isSessionValue;
     // A borrowed state handed on as it is, `retried(state)`.
@@ -12632,7 +12673,9 @@ class Unit {
     const isSimpleInner = ['bool', 'i32', 'usize', 'f64', 'str'].includes(optionalInner);
     const isEnumInner = optionalInner.startsWith('enum:');
     const isOptionalState = isSimpleInner || isEnumInner;
-    const isStateType = isSimple || isEnum || isOptionalState;
+    // A copied struct, as `useState<Change>(INITIAL_CHANGE)`.
+    const isStructState = type.startsWith('struct:') && this.isStateCopy(type.slice('struct:'.length));
+    const isStateType = isSimple || isEnum || isOptionalState || isStructState;
     if (!isStateType) {
       skip(`useState of a ${type}`);
     }
@@ -17620,7 +17663,7 @@ class Unit {
       if (item.struct !== undefined) {
         const { name, fieldTypes, isPublic } = item.struct;
         let structText = this.structCode(name, fieldTypes, isPublic);
-        const isCompared = this.comparedStructs.has(name);
+        const isCompared = this.comparedStructs.has(name) && !this.isStateCopy(name);
         if (isCompared) {
           structText = `${structText}\n\n${identityEquality(name)}`;
         }
@@ -17656,7 +17699,9 @@ class Unit {
     }
     for (const name of [...this.comparedStructs].sort()) {
       const isImported = !declared.has(name);
-      if (isImported) {
+      // A copied struct a state holds compares by its fields already.
+      const isStateCopy = this.isStateCopy(name);
+      if (isImported && !isStateCopy) {
         codes.push(identityEquality(name));
       }
     }

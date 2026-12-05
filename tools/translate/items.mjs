@@ -340,6 +340,18 @@ function markUnread(codes) {
   }
 }
 
+/** The types an item's files hold in a state, as `Change` for
+ * `useState<Change>(…)`: a struct among them is copied, in every file. */
+function stateTypesOf(files) {
+  const names = new Set();
+  for (const file of files) {
+    for (const match of file.source.matchAll(/useState<([A-Z][A-Za-z0-9]*)>/g)) {
+      names.add(match[1]);
+    }
+  }
+  return names;
+}
+
 /** The name of the component the index exports by default. */
 function componentOf(code) {
   const match = code.match(/^#\[component\]\npub fn ([A-Za-z0-9_]+)\(/m);
@@ -353,6 +365,7 @@ function translateItem(root, item, icons) {
     throw new Skip('it has no index file, or several');
   }
   const ordered = inImportOrder(files);
+  const stateTypes = stateTypesOf(files);
   const others = files.filter((file) => !file.isIndex);
   const modules = others.map((file) => file.module);
   const outputs = {};
@@ -372,7 +385,7 @@ function translateItem(root, item, icons) {
         description = item.description;
         childModules = modules;
       }
-      const input = { source: file.source, file: file.upstream, description, icons, kind, siblings, modules: childModules, reactiveProps, ownedTextProps };
+      const input = { source: file.source, file: file.upstream, description, icons, kind, siblings, modules: childModules, reactiveProps, ownedTextProps, stateTypes };
       let translated = null;
       try {
         translated = translateFile(input, flavour);
