@@ -302,6 +302,20 @@ function isText(type) {
   return TEXT_TYPES.has(type);
 }
 
+/** A value child in Dioxus markup. A whole number is no node of its own,
+ * so it goes through a format string, as React prints it. */
+function dioxusChildValue(code, type) {
+  const isWholeNumber = type === 'i32' || type === 'usize';
+  if (!isWholeNumber) {
+    return `{${code}}`;
+  }
+  const fitsFormatString = !/["{}]/.test(code);
+  if (fitsFormatString) {
+    return `"{${code}}"`;
+  }
+  return `{${code}.to_string()}`;
+}
+
 /** The Rust spelling of a translator type in a constant's type, where
  * references are `'static` already. */
 function constType(type) {
@@ -11235,7 +11249,8 @@ class Unit {
         continue;
       }
       if (child.type === 'value') {
-        lines.push(`${pad}{${this.dioxusHoisted(child.value, 'text')}}`);
+        const hoisted = this.dioxusHoisted(child.value, 'text');
+        lines.push(`${pad}${dioxusChildValue(hoisted, child.value.type)}`);
         continue;
       }
       lines.push(...this.dioxusNode(child, depth));
