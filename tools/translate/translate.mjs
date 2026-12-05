@@ -1314,8 +1314,10 @@ function autoplayStepFields(element) {
   return fields;
 }
 
-/** `ORDER.map(() => ({ after: SWAP_EVERY_MS, run: advance }))`: the same
- * step once per entry of a list, as `{ list, step }`, else null. */
+/** `ORDER.map(() => ({ after: SWAP_EVERY_MS, run: advance }))`, or
+ * `DEMO_ORDER.flatMap((fact) => [{ after, run }, …])`: the same steps for
+ * each entry of a list, as `{ list, steps, parameter, isFlat }`, else
+ * null. `parameter` names the entry, or is null. */
 function mappedAutoplayStep(node) {
   if (node === undefined) {
     return null;
@@ -1325,20 +1327,40 @@ function mappedAutoplayStep(node) {
   if (!isCall) {
     return null;
   }
-  const isMap = call.expression.name.text === 'map' && call.arguments.length === 1;
-  if (!isMap) {
+  const method = call.expression.name.text;
+  const isMapping = method === 'map' || method === 'flatMap';
+  const hasOneArgument = call.arguments.length === 1;
+  if (!isMapping || !hasOneArgument) {
     return null;
   }
   const arrow = unwrap(call.arguments[0]);
-  const isPlainArrow = ts.isArrowFunction(arrow) && arrow.parameters.length === 0;
-  if (!isPlainArrow) {
+  if (!ts.isArrowFunction(arrow)) {
     return null;
   }
-  const fields = autoplayStepFields(arrow.body);
-  if (fields === null) {
+  const parameters = arrow.parameters;
+  const hasNoParameter = parameters.length === 0;
+  const hasNamedParameter = parameters.length === 1 && ts.isIdentifier(parameters[0].name);
+  if (!hasNoParameter && !hasNamedParameter) {
     return null;
   }
-  return { list: call.expression.expression, step: arrow.body };
+  let parameter = null;
+  if (hasNamedParameter) {
+    parameter = parameters[0].name.text;
+  }
+  const isFlat = method === 'flatMap';
+  let steps = [arrow.body];
+  if (isFlat) {
+    const body = unwrap(arrow.body);
+    if (!ts.isArrayLiteralExpression(body)) {
+      return null;
+    }
+    steps = [...body.elements];
+  }
+  const areSteps = steps.length > 0 && steps.every((step) => autoplayStepFields(step) !== null);
+  if (!areSteps) {
+    return null;
+  }
+  return { list: call.expression.expression, steps, parameter, isFlat };
 }
 
 /** Whether `node` is a list of autoplay steps, `[{ after, run }, …]`, or
@@ -10287,8 +10309,9 @@ class Unit {
     return `vec![${steps.join(', ')}]`;
   }
 
-  /** The same step once per entry of a list:
-   * `ORDER.iter().map(|_| AutoplayStep::new(…)).collect()`. */
+  /** The same steps for each entry of a list:
+   * `ORDER.iter().map(|_| AutoplayStep::new(…)).collect()`, or
+   * `flat_map(|&fact| [AutoplayStep::new(…), …])` for several. */
   mappedAutoplaySteps(mapped, context) {
     const plainContext = { ...context, mode: 'function' };
     const list = this.expression(mapped.list, plainContext);
@@ -10300,11 +10323,31 @@ class Unit {
     if (followsState) {
       skip('autoplay steps mapped over a list that follows state');
     }
-    const fields = autoplayStepFields(mapped.step);
-    const after = this.autoplayDelay(fields.after, context);
-    const run = this.autoplayAction(fields.run, 'step', context);
-    const step = `AutoplayStep::new(${after}, ${run})`;
-    return `${this.parenthesised(list, 9)}.iter().map(|_| ${step}).collect::<Vec<_>>()`;
+    let entry = '_';
+    let stepContext = context;
+    if (mapped.parameter !== null) {
+      const elementType = list.type.slice(list.type.indexOf(':') + 1);
+      if (!isCopyType(elementType)) {
+        skip(`autoplay steps mapped over a ${list.type}`);
+      }
+      const rust = localName(mapped.parameter);
+      const scope = new Scope(context.scope);
+      scope.set(mapped.parameter, { kind: 'local', rust, type: elementType });
+      stepContext = { ...context, scope };
+      entry = `&${rust}`;
+    }
+    const steps = [];
+    for (const node of mapped.steps) {
+      const fields = autoplayStepFields(node);
+      const after = this.autoplayDelay(fields.after, stepContext);
+      const run = this.autoplayAction(fields.run, 'step', stepContext);
+      steps.push(`AutoplayStep::new(${after}, ${run})`);
+    }
+    const iterator = `${this.parenthesised(list, 9)}.iter()`;
+    if (mapped.isFlat) {
+      return `${iterator}.flat_map(|${entry}| [${steps.join(', ')}]).collect::<Vec<_>>()`;
+    }
+    return `${iterator}.map(|${entry}| ${steps[0]}).collect::<Vec<_>>()`;
   }
 
   /** A delay of the autoplay, in milliseconds as `f64`, fixed once. */
