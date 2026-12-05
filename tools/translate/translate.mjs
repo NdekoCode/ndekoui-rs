@@ -15109,12 +15109,40 @@ class Unit {
     if (parsed.literal !== undefined) {
       return { literal: parsed.literal };
     }
-    const item = parsed.value;
+    let item = parsed.value;
+    // `style={slot}`, a row whose fields are CSS properties: each field
+    // written as its property.
+    const isStruct = item.type.startsWith('struct:');
+    if (isStruct) {
+      item = this.structStyle(item);
+    }
     const isStyle = item.type === 'style' || item.type === 'str';
     if (!isStyle) {
       skip(`style set to a ${item.type}`);
     }
     return { expr: item };
+  }
+
+  /** A row whose fields are CSS properties with texts, as `{ left: '50%',
+   * top: '15%' }`: the style that sets them. */
+  structStyle(item) {
+    const structName = item.type.slice('struct:'.length);
+    const fields = this.structs.get(structName);
+    if (fields === undefined) {
+      skip(`style set to the unknown struct ${structName}`);
+    }
+    const pieces = [];
+    let separator = '';
+    for (const [key, field] of fields) {
+      if (field.type !== 'str') {
+        skip(`style set to a struct whose ${key} is a ${field.type}`);
+      }
+      field.isRead = true;
+      pieces.push({ text: `${separator}${cssProperty(key)}:` });
+      pieces.push({ code: `${this.parenthesised(item, 9)}.${field.rust}` });
+      separator = ';';
+    }
+    return this.styleText(pieces, readsOf(item));
   }
 
   elementEvent(name, initializer, context) {
