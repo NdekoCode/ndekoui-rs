@@ -15400,7 +15400,7 @@ class Unit {
   /** A prop of a component of the item, which takes a value of its own
    * type as is. */
   valueProp(binding, name, prop, parsed, initializer) {
-    const item = parsed.value;
+    let item = parsed.value;
     if (item === undefined) {
       skip(`${name} on ${binding.rust} is no value`);
     }
@@ -15430,6 +15430,13 @@ class Unit {
     if (isNamedText) {
       const copy = value(`${item.code}.clone()`, 'String', 9, item.reads);
       return { kind: 'value', rust: prop.rust, value: copy };
+    }
+    // A place in a list where the component counts in another number,
+    // as `position={featuredIndex}`.
+    const isPlaceAsNumber = item.type === 'usize' && isNumber(prop.type);
+    if (isPlaceAsNumber) {
+      const code = this.convert(item, prop.type, `${name} on ${binding.rust}`);
+      item = value(code, prop.type, 9, item.reads);
     }
     if (item.type !== prop.type) {
       skip(`${name} on ${binding.rust} set to a ${item.type}`);
