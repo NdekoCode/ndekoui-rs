@@ -337,6 +337,7 @@ use crate::components::table::table_04::Table04;
 use crate::components::table::table_05::Table05;
 use crate::components::table::table_06::Table06;
 use crate::components::table::table_07::Table07;
+use crate::components::table::table_08::Table08;
 use crate::components::table::table_09::Table09;
 use crate::components::table::table_10::Table10;
 use crate::components::tabs::tabs_01::Tabs01;
@@ -3037,6 +3038,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "table",
         category_name: "Table",
+        name: "table-08",
+        title: "Card table",
+        width: PreviewWidth::Full,
+        demo: table_08,
+    },
+    ComponentPage {
+        category: "table",
+        category_name: "Table",
         name: "table-09",
         title: "Vertical table",
         width: PreviewWidth::Full,
@@ -5421,6 +5430,12 @@ fn table_06() -> Element {
 fn table_07() -> Element {
     rsx! {
         Table07 {}
+    }
+}
+
+fn table_08() -> Element {
+    rsx! {
+        Table08 {}
     }
 }
 
