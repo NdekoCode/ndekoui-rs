@@ -1282,6 +1282,13 @@ function refUses(node, name) {
   return uses;
 }
 
+/** The digit counts of number format options, by their Rust field. */
+const DIGIT_OPTIONS = {
+  minimumIntegerDigits: 'minimum_integer_digits',
+  minimumFractionDigits: 'minimum_fraction_digits',
+  maximumFractionDigits: 'maximum_fraction_digits',
+};
+
 /** The states `useAutoplay` gives, by their Rust field. */
 const AUTOPLAY_SIGNALS = { isAutoplaying: 'is_autoplaying', isInView: 'is_in_view' };
 
@@ -5533,6 +5540,65 @@ class Unit {
       return null;
     }
     return binding;
+  }
+
+  /** `formatOf(result.fractionDigits)`, a module function that returns
+   * `{ minimumFractionDigits: digits, … }`: the options written at the
+   * call, each digit count read from its argument. Null for another
+   * expression. */
+  builtNumberFormat(node, context) {
+    const call = unwrap(node);
+    const isNamedCall = call !== undefined && ts.isCallExpression(call) && ts.isIdentifier(call.expression);
+    if (!isNamedCall) {
+      return null;
+    }
+    const binding = context.scope.get(call.expression.text);
+    const isFunction = binding !== undefined && binding.kind === 'fn' && binding.node !== undefined;
+    if (!isFunction) {
+      return null;
+    }
+    const statements = binding.node.body?.statements ?? [];
+    const [only] = statements;
+    const returnsObject = statements.length === 1 && ts.isReturnStatement(only) && only.expression !== undefined && ts.isObjectLiteralExpression(unwrap(only.expression));
+    if (!returnsObject) {
+      return null;
+    }
+    const parameters = binding.node.parameters.map((parameter) => parameter.name.getText(this.source));
+    const fields = [];
+    const reads = [];
+    for (const property of unwrap(only.expression).properties) {
+      const isAssignment = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
+      if (!isAssignment) {
+        skip(`${binding.rust} returns options that are not plain fields`);
+      }
+      const field = DIGIT_OPTIONS[property.name.text];
+      if (field === undefined) {
+        skip(`${binding.rust} returns the option ${property.name.text}`);
+      }
+      const digits = this.digitOption(property.initializer, parameters, call.arguments, context, reads);
+      fields.push(`${field}: Some(${digits})`);
+    }
+    this.useCrate('number_format::NumberFormatOptions');
+    const code = `NumberFormatOptions { ${fields.join(', ')}, ..NumberFormatOptions::new() }`;
+    return value(code, 'number-format-options', 9, reads);
+  }
+
+  /** One digit count of built number format options: a literal, or the
+   * argument a parameter names, as a `u8`. */
+  digitOption(node, parameters, args, context, reads) {
+    const inner = unwrap(node);
+    const isLiteral = ts.isNumericLiteral(inner);
+    if (isLiteral) {
+      return inner.text;
+    }
+    const index = parameters.indexOf(inner.getText(this.source));
+    const isParameter = ts.isIdentifier(inner) && index >= 0 && index < args.length;
+    if (!isParameter) {
+      skip(`number format digits from ${kindName(inner)}`);
+    }
+    const item = this.expression(args[index], context);
+    reads.push(...item.reads);
+    return `u8::try_from(${item.code}).unwrap_or_default()`;
   }
 
   /** Writes a constant of number format options on its first use, with
@@ -13099,7 +13165,7 @@ class Unit {
       return this.nodeRefProp(binding, initializer, context);
     }
     if (prop.kind === 'number-format-options') {
-      return this.numberFormatOptionsProp(binding, name, prop, initializer);
+      return this.numberFormatOptionsProp(binding, name, prop, initializer, context);
     }
     if (prop.kind === 'hook-signal') {
       return this.hookSignalProp(binding, name, prop, initializer, context);
@@ -13216,8 +13282,12 @@ class Unit {
 
   /** `format={PRICE_FORMAT}`: a module constant of number format
    * options, handed on as is. */
-  numberFormatOptionsProp(binding, name, prop, initializer) {
+  numberFormatOptionsProp(binding, name, prop, initializer, context) {
     const expression = initializer?.expression;
+    const built = this.builtNumberFormat(expression, context);
+    if (built !== null) {
+      return { kind: 'value', rust: prop.rust, value: built };
+    }
     const options = this.numberFormatOptionsOf(expression);
     if (options === null) {
       skip(`${name} on ${binding.rust} is no constant of number format options`);
