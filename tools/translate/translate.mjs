@@ -2445,6 +2445,16 @@ function isIndexOnlyArrow(node) {
   return isUnusedEntry && isNamedIndex && isExpressionBody;
 }
 
+/** Whether a type node is `React.CSSProperties` or `CSSProperties`. */
+function isStyleTypeNode(node) {
+  const isReference = ts.isTypeReferenceNode(node);
+  if (!isReference) {
+    return false;
+  }
+  const name = node.typeName.getText();
+  return name === 'React.CSSProperties' || name === 'CSSProperties';
+}
+
 /** Whether `type` is an owned list of one enum's values, `vec:enum:…`. */
 function isEnumListType(type) {
   return type.startsWith('vec:enum:');
@@ -7993,7 +8003,9 @@ class Unit {
     if (returns.length === 0) {
       return { type: 'unit', rust: null };
     }
-    if (node.type !== undefined) {
+    // `React.CSSProperties`: the style the function returns says its type.
+    const isDeclared = node.type !== undefined && !isStyleTypeNode(node.type);
+    if (isDeclared) {
       const declared = this.typeOf(node.type, `${owner}'s return`);
       // A struct built by the function, `return { low, high }`, is its own.
       const isStruct = declared.type.startsWith('struct:');
