@@ -9949,6 +9949,16 @@ class Unit {
         context.scope.set(name, { kind: 'autoplay-ref', autoplay: local, kept: null });
         continue;
       }
+      if (name === 'restart') {
+        const restart = context.frame.name('restart');
+        if (this.isLeptos) {
+          context.frame.lines.push(`let ${restart} = move || ${local}.restart.run(());`);
+        } else {
+          context.frame.lines.push(`let ${restart} = move || ${local}.restart();`);
+        }
+        context.scope.set(name, { kind: 'hook-method', rust: restart, params: [] });
+        continue;
+      }
       const field = AUTOPLAY_SIGNALS[name];
       if (field === undefined) {
         skip(`useAutoplay field ${name}`);
