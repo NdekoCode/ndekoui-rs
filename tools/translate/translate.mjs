@@ -6752,13 +6752,13 @@ class Unit {
     return [left, right];
   }
 
-  /** `query !== ''` on an owned text: `!query.is_empty()`, as clippy
-   * asks. Null for another comparison. */
+  /** `query !== ''` on a text: `!query.is_empty()`, as clippy asks.
+   * Null for another comparison. */
   emptyTextTest(left, operator, right, reads) {
     const isEquality = operator === '==' || operator === '!=';
     const isEmptyRight = right.code === '""';
-    const isOwnedText = left.type === 'String';
-    const isEmptyTest = isEquality && isEmptyRight && isOwnedText;
+    const isTextLeft = isText(left.type);
+    const isEmptyTest = isEquality && isEmptyRight && isTextLeft;
     if (!isEmptyTest) {
       return null;
     }
