@@ -14814,7 +14814,12 @@ class Unit {
     if (parsed.literal !== undefined) {
       return { literal: parsed.literal };
     }
-    const item = parsed.value;
+    let item = parsed.value;
+    // `data-app-item={app.id}` on an enum: the text React writes.
+    const isEnum = item.type.startsWith('enum:');
+    if (isEnum) {
+      item = this.enumText(item);
+    }
     const isBooleanAttribute = BOOLEAN_ATTRIBUTES.has(htmlName);
     if (isBooleanAttribute) {
       if (item.type !== 'bool') {
