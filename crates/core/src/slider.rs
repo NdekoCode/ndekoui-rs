@@ -665,14 +665,27 @@ fn restored_neighbour(
 /// The `aria-valuetext` Base UI gives a thumb by default: for a range of two
 /// thumbs, `8 start range` and `24 end range`; otherwise none.
 pub fn default_value_text(values: &[f64], index: usize) -> Option<String> {
-    let is_pair = values.len() == 2;
-    if !is_pair {
-        return None;
-    }
+    formatted_value_text(values, index, None)
+}
+
+/// The `aria-valuetext` Base UI gives a thumb of a slider with `format`:
+/// for a range of two thumbs, `8 GB start range` and `24 GB end range`;
+/// for one thumb, its value in `format`, and none without a format.
+pub fn formatted_value_text(
+    values: &[f64],
+    index: usize,
+    format: Option<&NumberFormatOptions>,
+) -> Option<String> {
     let value = values.get(index)?;
-    let written = format_number(*value);
-    let end = range_end_name(index);
-    Some(format!("{written} {end} range"))
+    let is_pair = values.len() == 2;
+    if is_pair {
+        let written = formatted_number(*value, format);
+        let end = range_end_name(index);
+        return Some(format!("{written} {end} range"));
+    }
+    let format = format?;
+    let written = formatted_number(*value, Some(format));
+    Some(written)
 }
 
 fn range_end_name(index: usize) -> &'static str {
@@ -685,7 +698,13 @@ fn range_end_name(index: usize) -> &'static str {
 /// A value written as Base UI's `formatNumber` writes it without options:
 /// `Intl.NumberFormat` for the default locale.
 pub fn format_number(value: f64) -> String {
-    let options = NumberFormatOptions::default();
+    formatted_number(value, None)
+}
+
+/// A value written as Base UI's `formatNumber` writes it with `format`, or
+/// without options when there is none.
+pub fn formatted_number(value: f64, format: Option<&NumberFormatOptions>) -> String {
+    let options = format.copied().unwrap_or_default();
     let locale = NumberLocale::default();
     let formatted = NumberFormat::new(locale, &options);
     match formatted {
