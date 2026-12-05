@@ -3713,6 +3713,17 @@ class Unit {
         return this.enumOfType(binding);
       }
     }
+    // An enum another file of the item gives, as `Answer` from `./session`.
+    for (const [name, module] of this.enumModules) {
+      const enumType = this.enums.get(name);
+      const texts = Object.keys(enumType.variants);
+      const holdsAll = values.every((text) => texts.includes(text));
+      const isNarrower = holdsAll && values.length < texts.length;
+      if (isNarrower) {
+        this.useItem(module, name);
+        return enumType;
+      }
+    }
     return null;
   }
 
