@@ -20,6 +20,8 @@ pub mod radio_07;
 pub mod radio_08;
 #[path = "../../../../../registry/leptos/components/radio/radio_09.rs"]
 pub mod radio_09;
+#[path = "../../../../../registry/leptos/components/radio/radio_10.rs"]
+pub mod radio_10;
 #[path = "../../../../../registry/leptos/components/radio/radio_11.rs"]
 pub mod radio_11;
 #[path = "../../../../../registry/leptos/components/radio/radio_12.rs"]

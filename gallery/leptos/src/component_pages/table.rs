@@ -251,6 +251,7 @@ use crate::components::radio::radio_06::Radio06;
 use crate::components::radio::radio_07::Radio07;
 use crate::components::radio::radio_08::Radio08;
 use crate::components::radio::radio_09::Radio09;
+use crate::components::radio::radio_10::Radio10;
 use crate::components::radio::radio_11::Radio11;
 use crate::components::radio::radio_12::Radio12;
 use crate::components::radio::radio_13::Radio13;
@@ -2357,6 +2358,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Payment card picker",
         width: PreviewWidth::Compact,
         demo: radio_09,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-10",
+        title: "Provider picker",
+        width: PreviewWidth::Compact,
+        demo: radio_10,
     },
     ComponentPage {
         category: "radio",
@@ -4526,6 +4535,10 @@ fn radio_08() -> AnyView {
 
 fn radio_09() -> AnyView {
     view! { <Radio09 /> }.into_any()
+}
+
+fn radio_10() -> AnyView {
+    view! { <Radio10 /> }.into_any()
 }
 
 fn radio_11() -> AnyView {
