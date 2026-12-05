@@ -6040,7 +6040,42 @@ class Unit {
         return { code, type };
       }
     }
+    if (isJsx(inner)) {
+      return this.viewField(inner, owner);
+    }
     skip(`${owner} holds ${kindName(inner)}`);
+  }
+
+  /** `icon: <SendIcon className='opacity-60' />` in a module constant: a
+   * function that draws the element, which `{state.icon}` calls. */
+  viewField(node, owner) {
+    const path = owner.split('.').slice(1).join('_');
+    const helper = this.helperName(`${snake(path)}_view`);
+    const frame = new Frame([]);
+    const fieldContext = { scope: new Scope(this.scope), mode: 'list', frame, returns: undefined, inLoop: true, indexName: null };
+    const nodes = this.jsxNode(node, fieldContext);
+    if (nodes.length !== 1) {
+      skip(`${owner} draws several nodes`);
+    }
+    const [drawn] = nodes;
+    const outerFrame = this.currentFrame;
+    this.currentFrame = frame;
+    const bodyLines = frame.lines.map((line) => this.indent(line, 1));
+    let lines;
+    let type = 'fn() -> AnyView';
+    if (this.isLeptos) {
+      const view = this.leptosView(drawn, 1);
+      const last = view.length - 1;
+      view[last] = `${view[last]}.into_any()`;
+      lines = [`fn ${helper}() -> AnyView {`, ...bodyLines, ...view, '}'];
+    } else {
+      const tagLines = this.dioxusNode(drawn, 2);
+      lines = [`fn ${helper}() -> Element {`, ...bodyLines, '    rsx! {', ...tagLines, '    }', '}'];
+      type = 'fn() -> Element';
+    }
+    this.currentFrame = outerFrame;
+    this.helpers.push(lines.join('\n'));
+    return { code: helper, type };
   }
 
   /** `Mark: MastercardMark`, a component of the file without props held
@@ -10603,6 +10638,10 @@ class Unit {
       }
     }
     let item = this.expression(inner, context);
+    const isViewFunction = item.type === 'fn() -> AnyView' || item.type === 'fn() -> Element';
+    if (isViewFunction) {
+      return [{ type: 'view-call', code: `(${item.code})()` }];
+    }
     const isEnum = item.type.startsWith('enum:');
     if (isEnum) {
       item = this.enumText(item);
