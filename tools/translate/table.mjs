@@ -1369,6 +1369,23 @@ export const MODULES = {
       MeshTileSize: { kind: 'enum-type', rust: 'MeshTileSize' },
     },
   },
+  // The button that plays a demonstration again once it ends.
+  '@/registry/ndeko/ui/replay-button': {
+    item: 'replay-button',
+    path: 'ui::replay_button',
+    exports: {
+      ReplayButton: {
+        kind: 'component',
+        rust: 'ReplayButton',
+        props: {
+          isShown: { kind: 'bool', rust: 'is_shown' },
+          onReplay: { kind: 'event', leptos: 'on_replay', dioxus: 'on_replay', event: 'value' },
+          label: { kind: 'string', rust: 'label' },
+        },
+        children: false,
+      },
+    },
+  },
   '@/registry/ndeko/ui/otp-field': {
     item: 'otp-field',
     path: 'ui::otp_field',
