@@ -2334,7 +2334,37 @@ function rustTypeOf(type) {
   if (isAction) {
     return type.slice('action:'.length);
   }
+  // A session state, as `NewsState`.
+  const isState = type.startsWith('state:');
+  if (isState) {
+    return type.slice('state:'.length);
+  }
   return type;
+}
+
+/** Where a block finds the session hook and its types. */
+const SESSION_PATH = 'hooks::use_session';
+
+/** The text a string literal holds, or null. */
+function textLiteralOf(node) {
+  const isText = ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
+  if (!isText) {
+    return null;
+  }
+  return node.text;
+}
+
+/** The state and action types of `SessionStep<NewsState, NewsAction>`, or
+ * null when `type` is no session step. */
+function sessionStepArgsOf(type) {
+  const isReference = ts.isTypeReferenceNode(type) && ts.isIdentifier(type.typeName);
+  const isStep = isReference && type.typeName.text === 'SessionStep';
+  const args = type.typeArguments ?? [];
+  const hasBoth = args.length === 2;
+  if (!isStep || !hasBoth) {
+    return null;
+  }
+  return args;
 }
 
 /** The return statement a case holds alone, or null. */
@@ -2866,6 +2896,11 @@ class Unit {
   collectTypeAlias(statement) {
     const name = statement.name.text;
     const type = statement.type;
+    const stepArgs = sessionStepArgsOf(type);
+    if (stepArgs !== null) {
+      this.scope.set(name, { kind: 'step-type', statement, rust: name, args: stepArgs, state: null, action: null });
+      return;
+    }
     const isListUnion = listUnionSourceOf(type) !== null;
     if (isListUnion) {
       // Registered with its list by collectListUnions.
@@ -3175,7 +3210,7 @@ class Unit {
     }
     this.actionEnums.set(name, { variants });
     const visibility = visibilityOf(isExported);
-    const code = `#[derive(Clone, Debug, PartialEq)]\n${visibility}enum ${name} {\n${lines.join('\n')}\n}`;
+    const code = `#[derive(Clone, PartialEq)]\n${visibility}enum ${name} {\n${lines.join('\n')}\n}`;
     this.items.push({ order: statement.pos, code });
     if (isExported) {
       this.exports[name] = { kind: 'action-type', rust: name };
@@ -3827,7 +3862,7 @@ class Unit {
     }
     const isState = this.stateStructs.has(name);
     if (isState) {
-      derive = '#[derive(Clone, Debug, PartialEq)]\n';
+      derive = '#[derive(Clone, PartialEq)]\n';
     }
     return `${derive}${visibility}struct ${name} {\n${lines.join('\n')}\n}`;
   }
@@ -4074,6 +4109,239 @@ class Unit {
   }
 
   /** A constant other files of the item import. */
+  /** The step type `typeNode` names (`Step`), written once as the alias
+   * `type Step = SessionStep<NewsState, NewsAction>`, or null. */
+  stepTypeOf(typeNode) {
+    const isNamed = typeNode !== undefined && ts.isTypeReferenceNode(typeNode) && ts.isIdentifier(typeNode.typeName);
+    if (!isNamed) {
+      return null;
+    }
+    const binding = this.scope.get(typeNode.typeName.text);
+    const isStep = binding !== undefined && binding.kind === 'step-type';
+    if (!isStep) {
+      return null;
+    }
+    if (binding.state !== null) {
+      return binding;
+    }
+    const [stateNode, actionNode] = binding.args;
+    const state = this.stateStructOf(stateNode);
+    if (state === null) {
+      skip(`${binding.rust} steps through ${stateNode.getText(this.source)}, which is no state`);
+    }
+    const action = this.typeOf(actionNode, `${binding.rust}'s action`);
+    const isAction = action.type.startsWith('action:');
+    if (!isAction) {
+      skip(`${binding.rust} plays ${actionNode.getText(this.source)}, which is no action`);
+    }
+    binding.state = state;
+    binding.action = action.type.slice('action:'.length);
+    this.useItem(SESSION_PATH, 'SessionStep');
+    const visibility = visibilityOf(this.isExported(binding.statement));
+    this.items.push({ order: binding.statement.pos, code: `${visibility}type ${binding.rust} = SessionStep<${state}, ${binding.action}>;` });
+    return binding;
+  }
+
+  /** The step type of a list type, `Step[]` or `readonly Step[]`, or null. */
+  scriptStepOf(typeNode) {
+    let list = typeNode;
+    const isReadonly = list !== undefined && ts.isTypeOperatorNode(list) && list.operator === K.ReadonlyKeyword;
+    if (isReadonly) {
+      list = list.type;
+    }
+    const isList = list !== undefined && ts.isArrayTypeNode(list);
+    if (!isList) {
+      return null;
+    }
+    return this.stepTypeOf(list.elementType);
+  }
+
+  /** `export const SCRIPT: Step[] = [ … ]`: the steps a session plays, as
+   * a function that builds them, `script()`, since an action owns its
+   * values and a test may hold a closure. */
+  collectScript(name, step, node, order, isExported) {
+    if (!ts.isArrayLiteralExpression(node)) {
+      skip(`${name} is no list of steps`);
+    }
+    const rust = snake(name.toLowerCase());
+    const context = { scope: this.scope, mode: 'function', frame: new Frame(), returns: [], isTop: true };
+    const lines = [];
+    for (const element of node.elements) {
+      const code = this.scriptStep(element, step, context);
+      lines.push(`        ${code},`);
+    }
+    const type = `script:${step.rust}`;
+    const binding = { kind: 'state-fn', rust, type };
+    this.scope.set(name, binding);
+    const visibility = visibilityOf(isExported);
+    const body = `    vec![\n${lines.join('\n')}\n    ]`;
+    this.items.push({ order, code: `${visibility}fn ${rust}() -> Vec<${step.rust}> {\n${body}\n}` });
+    this.exportConstant(name, binding, isExported);
+  }
+
+  /** One step of a script: `{ after: 2000, by: 'demo', press: 'trigger',
+   * action: { type: 'opened' } }` as `SessionStep::new(2000.0,
+   * NewsAction::Opened).by(StepBy::Demo).press("trigger")`. */
+  scriptStep(node, step, context) {
+    const inner = unwrap(node);
+    if (!ts.isObjectLiteralExpression(inner)) {
+      skip(`a step of ${step.rust} written as ${kindName(inner)}`);
+    }
+    let after = null;
+    let action = null;
+    const calls = [];
+    for (const property of inner.properties) {
+      const isAssigned = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
+      if (!isAssigned) {
+        skip(`a step of ${step.rust} with ${kindName(property)}`);
+      }
+      const key = property.name.text;
+      const valueNode = unwrap(property.initializer);
+      if (key === 'after') {
+        after = this.stepDelay(valueNode, context);
+        continue;
+      }
+      if (key === 'action') {
+        action = this.actionValue(valueNode, step.action, context).code;
+        continue;
+      }
+      if (key === 'by') {
+        const by = textLiteralOf(valueNode);
+        if (by === null) {
+          skip(`${step.rust}.by holds no text`);
+        }
+        const isAgent = by === 'agent';
+        if (!isAgent) {
+          this.useItem(SESSION_PATH, 'StepBy');
+          calls.push(`.by(StepBy::${variantName(by)})`);
+        }
+        continue;
+      }
+      if (key === 'press') {
+        const press = textLiteralOf(valueNode);
+        if (press === null) {
+          skip(`${step.rust}.press holds no text`);
+        }
+        calls.push(`.press(${rustString(press)})`);
+        continue;
+      }
+      if (key === 'isAnswered') {
+        calls.push(`.answered_when(${this.stateTest(valueNode, step)})`);
+        continue;
+      }
+      skip(`${step.rust} with the field ${key}`);
+    }
+    const isWhole = after !== null && action !== null;
+    if (!isWhole) {
+      skip(`a step of ${step.rust} without its delay or its action`);
+    }
+    return `SessionStep::new(${after}, ${action})${calls.join('')}`;
+  }
+
+  /** A step's delay as an `f64`: `2000.0` for `2000`. */
+  stepDelay(node, context) {
+    const isNumber = ts.isNumericLiteral(node);
+    if (isNumber) {
+      const digits = node.text.replaceAll('_', '');
+      const isWhole = /^[0-9]+$/.test(digits);
+      if (isWhole) {
+        return `${digits}.0`;
+      }
+      return digits;
+    }
+    const item = this.expression(node, context);
+    return this.convert(item, 'f64', 'a step delay');
+  }
+
+  /** A test on the state a step or a hold reads, `hasRetried`: the module
+   * function that takes the state, named as it is. */
+  stateTest(node, step) {
+    if (!ts.isIdentifier(node)) {
+      skip(`${step.rust}.isAnswered holds ${kindName(node)}`);
+    }
+    const binding = this.scope.get(node.text);
+    const isFunction = binding !== undefined && binding.kind === 'fn';
+    if (!isFunction) {
+      skip(`${step.rust}.isAnswered names ${node.text}, which is no function`);
+    }
+    this.translateFunction(binding);
+    return binding.rust;
+  }
+
+  /** An action written for `enumName`: `{ type: 'read', id }` as
+   * `NewsAction::Read { id: id.to_string() }`, any other value as it
+   * converts. */
+  actionValue(node, enumName, context) {
+    const inner = unwrap(node);
+    if (!ts.isObjectLiteralExpression(inner)) {
+      const item = this.expression(inner, context);
+      const code = this.convert(item, `action:${enumName}`, `an action of ${enumName}`);
+      return value(code, `action:${enumName}`, 9, item.reads);
+    }
+    const variants = this.actionEnums.get(enumName).variants;
+    let text = null;
+    const written = new Map();
+    for (const property of inner.properties) {
+      let key = null;
+      let valueNode = null;
+      if (ts.isPropertyAssignment(property) && ts.isIdentifier(property.name)) {
+        key = property.name.text;
+        valueNode = property.initializer;
+      }
+      if (ts.isShorthandPropertyAssignment(property)) {
+        key = property.name.text;
+        valueNode = property.name;
+      }
+      if (key === null) {
+        skip(`an action of ${enumName} written with ${kindName(property)}`);
+      }
+      if (key === 'type') {
+        text = textLiteralOf(unwrap(valueNode));
+        continue;
+      }
+      written.set(key, valueNode);
+    }
+    if (text === null) {
+      skip(`an action of ${enumName} without a written type`);
+    }
+    const variant = variants.get(text);
+    if (variant === undefined) {
+      skip(`${enumName} has no type '${text}'`);
+    }
+    const parts = [];
+    const reads = [];
+    for (const [key, field] of variant.fields) {
+      const valueNode = written.get(key);
+      if (valueNode === undefined) {
+        const isOptional = field.type.startsWith('option:');
+        if (!isOptional) {
+          skip(`an action '${text}' without ${key}`);
+        }
+        parts.push(`${field.rust}: None`);
+        continue;
+      }
+      const item = this.stateFieldValue(field.type, valueNode, `${enumName}.${key}`, context);
+      reads.push(...item.reads);
+      const isShorthand = item.code === field.rust;
+      if (isShorthand) {
+        parts.push(field.rust);
+        continue;
+      }
+      parts.push(`${field.rust}: ${item.code}`);
+    }
+    for (const key of written.keys()) {
+      const isField = variant.fields.has(key);
+      if (!isField) {
+        skip(`an action '${text}' with ${key}, which ${enumName} lacks`);
+      }
+    }
+    const hasFields = parts.length > 0;
+    if (!hasFields) {
+      return value(`${enumName}::${variant.variant}`, `action:${enumName}`, 9, []);
+    }
+    return value(`${enumName}::${variant.variant} { ${parts.join(', ')} }`, `action:${enumName}`, 9, [...new Set(reads)]);
+  }
+
   /** `export const INITIAL: NewsState = { … }`: a state owns its values,
    * which no constant holds, so a function gives it, `initial()`. */
   collectStateConstant(name, stateName, node, order, isExported) {
@@ -4131,6 +4399,11 @@ class Unit {
     const stateName = this.stateStructOf(declaration.type);
     if (stateName !== null) {
       this.collectStateConstant(name, stateName, inner, order, isExported);
+      return;
+    }
+    const scriptStep = this.scriptStepOf(declaration.type);
+    if (scriptStep !== null) {
+      this.collectScript(name, scriptStep, inner, order, isExported);
       return;
     }
     const declaredEnum = this.declaredEnum(declaration.type);
@@ -9498,7 +9771,13 @@ class Unit {
       return `&${this.parenthesised(item, 9)}`;
     }
     const isSameType = item.type === type;
-    const isBorrowed = type.startsWith('struct:') || type.startsWith('array:struct:');
+    const isSessionValue = type.startsWith('state:') || type.startsWith('action:');
+    const isBorrowed = type.startsWith('struct:') || type.startsWith('array:struct:') || isSessionValue;
+    // A borrowed state handed on as it is, `retried(state)`.
+    const isHandedOn = isSameType && isSessionValue && item.isRef === true;
+    if (isHandedOn) {
+      return item.code;
+    }
     const needsBorrow = isSameType && isBorrowed && item.isRef !== true;
     if (needsBorrow) {
       return `&${this.parenthesised(item, 9)}`;
@@ -12051,6 +12330,10 @@ class Unit {
       return value('None', type, 9, []);
     }
     const item = this.expression(inner, context);
+    const isEmptyText = item.code === '""' && type === 'String';
+    if (isEmptyText) {
+      return value('String::new()', type, 9, []);
+    }
     const code = this.convert(item, type, owner);
     return value(code, type, 9, item.reads);
   }
