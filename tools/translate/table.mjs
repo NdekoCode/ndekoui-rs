@@ -228,6 +228,9 @@ function paginationLink(rust, isPlainLink) {
 
 /** The products of `lib::brand_logos`, by their keys in ndekoui's
  * `BRANDS`, as `BrandSlug` variants. */
+/** A brand tile's sizes, as `BrandTileSize`'s variants. */
+const BRAND_TILE_SIZES = { sm: 'Sm', md: 'Md', lg: 'Lg', xl: 'Xl', '2xl': 'Xxl' };
+
 const BRAND_SLUGS = {
   box: 'Box',
   confluence: 'Confluence',
@@ -1321,6 +1324,26 @@ export const MODULES = {
         },
         children: false,
       },
+    },
+  },
+  // A product's mark on a key cap tile (blocks' integration rows).
+  '@/registry/ndeko/ui/brand-tile': {
+    item: 'brand-tile',
+    path: 'ui::brand_tile',
+    enums: [['BrandTileSize', { name: 'BrandTileSize', variants: BRAND_TILE_SIZES }]],
+    exports: {
+      BrandTile: {
+        kind: 'component',
+        rust: 'BrandTile',
+        props: {
+          brand: { kind: 'value', rust: 'brand', type: 'enum:BrandSlug' },
+          size: { kind: 'enum', rust: 'size', enum: 'BrandTileSize', enumPath: 'ui::brand_tile', values: BRAND_TILE_SIZES },
+          title: { kind: 'string', rust: 'title' },
+          className: CLASS,
+        },
+        children: false,
+      },
+      BrandTileSize: { kind: 'enum-type', rust: 'BrandTileSize' },
     },
   },
   '@/registry/ndeko/ui/otp-field': {
