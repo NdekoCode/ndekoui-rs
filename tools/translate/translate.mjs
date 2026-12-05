@@ -1580,6 +1580,50 @@ function isTextArrayType(typeNode) {
   return typeNode.elementType.kind === K.StringKeyword;
 }
 
+/** `X` in `(typeof X)[number]`, else null. */
+function listUnionSourceOf(typeNode) {
+  const isIndexed = ts.isIndexedAccessTypeNode(typeNode);
+  if (!isIndexed) {
+    return null;
+  }
+  const isNumberIndex = typeNode.indexType.kind === K.NumberKeyword;
+  let object = typeNode.objectType;
+  while (ts.isParenthesizedTypeNode(object)) {
+    object = object.type;
+  }
+  const isTypeQuery = ts.isTypeQueryNode(object) && ts.isIdentifier(object.exprName);
+  if (!isNumberIndex || !isTypeQuery) {
+    return null;
+  }
+  return object.exprName.text;
+}
+
+/** The texts of the module constant `name`, `['merge', 'squash'] as
+ * const`, else null. */
+function textListOfConstant(statements, name) {
+  for (const statement of statements) {
+    if (!ts.isVariableStatement(statement)) {
+      continue;
+    }
+    for (const declaration of statement.declarationList.declarations) {
+      const isNamed = ts.isIdentifier(declaration.name) && declaration.name.text === name;
+      if (!isNamed || declaration.initializer === undefined) {
+        continue;
+      }
+      const list = unwrap(declaration.initializer);
+      if (!ts.isArrayLiteralExpression(list)) {
+        return null;
+      }
+      const areTexts = list.elements.every((element) => ts.isStringLiteral(element));
+      if (!areTexts) {
+        return null;
+      }
+      return list.elements.map((element) => element.text);
+    }
+  }
+  return null;
+}
+
 /** Whether a handler takes one value, of an enum. */
 function isEnumHandler(handler) {
   const hasOneParam = handler.params.length === 1;
@@ -1985,6 +2029,7 @@ class Unit {
       const names = this.missing.join(', ');
       throw new Skip(`needs ${names}`, this.missing);
     }
+    this.collectListUnions(statements);
     for (const statement of statements) {
       this.collectStatement(statement);
     }
@@ -2279,6 +2324,11 @@ class Unit {
   collectTypeAlias(statement) {
     const name = statement.name.text;
     const type = statement.type;
+    const isListUnion = listUnionSourceOf(type) !== null;
+    if (isListUnion) {
+      // Registered with its list by collectListUnions.
+      return;
+    }
     if (ts.isUnionTypeNode(type)) {
       const members = type.types;
       const values = this.unionTexts(members);
@@ -2311,6 +2361,32 @@ class Unit {
       return;
     }
     this.scope.set(name, { kind: 'type-unknown', name });
+  }
+
+  /** `type MergeMethod = (typeof MERGE_METHODS)[number]` over a module
+   * list of texts: the union of those texts, an enum, and the list holds
+   * its variants. Registered before the module's statements, since the
+   * list comes first. */
+  collectListUnions(statements) {
+    this.listUnions = new Map();
+    for (const statement of statements) {
+      const isAlias = ts.isTypeAliasDeclaration(statement);
+      if (!isAlias) {
+        continue;
+      }
+      const listName = listUnionSourceOf(statement.type);
+      if (listName === null) {
+        continue;
+      }
+      const texts = textListOfConstant(statements, listName);
+      if (texts === null) {
+        skip(`${statement.name.text} spells the entries of ${listName}, which holds no texts`);
+      }
+      const name = statement.name.text;
+      const binding = { kind: 'union-type', statement, rust: name, values: texts, enumType: null };
+      this.scope.set(name, binding);
+      this.listUnions.set(listName, binding);
+    }
   }
 
   /** The enum of a union of texts, written once a field, a constant or a
@@ -5464,6 +5540,11 @@ class Unit {
       return;
     }
     const areTexts = elements.every((element) => ts.isStringLiteral(element) || ts.isNoSubstitutionTemplateLiteral(element));
+    const listUnion = this.listUnions?.get(name);
+    if (areTexts && listUnion !== undefined) {
+      this.collectVariantList(name, rust, elements, order, listUnion, isExported);
+      return;
+    }
     if (areTexts) {
       const texts = elements.map((element) => rustString(element.text));
       const count = elements.length;
@@ -5494,6 +5575,19 @@ class Unit {
       return;
     }
     skip(`module array ${name} of mixed values`);
+  }
+
+  /** `MERGE_METHODS` when a union spells its entries: the variants of
+   * that union's enum, in order. */
+  collectVariantList(name, rust, elements, order, union, isExported) {
+    if (isExported) {
+      skip(`exports ${name}, the entries of the union ${union.rust}`);
+    }
+    const enumType = this.enumOfType(union);
+    const variants = elements.map((element) => `${enumType.name}::${enumType.variants[element.text]}`);
+    const count = elements.length;
+    this.scope.set(name, { kind: 'const', rust, type: `array:enum:${enumType.name}`, length: count });
+    this.items.push({ order, code: `const ${rust}: [${enumType.name}; ${count}] = [${variants.join(', ')}];` });
   }
 
   /** A module array of number literals: whole ones (`[3, 5]`) as counts,
