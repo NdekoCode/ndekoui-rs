@@ -243,6 +243,7 @@ use crate::components::popover::popover_04::Popover04;
 use crate::components::popover::popover_05::Popover05;
 use crate::components::popover::popover_06::Popover06;
 use crate::components::popover::popover_07::Popover07;
+use crate::components::popover::popover_08::Popover08;
 use crate::components::radio::radio_01::Radio01;
 use crate::components::radio::radio_02::Radio02;
 use crate::components::radio::radio_03::Radio03;
@@ -2295,6 +2296,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Share popover",
         width: PreviewWidth::Compact,
         demo: popover_07,
+    },
+    ComponentPage {
+        category: "popover",
+        category_name: "Popover",
+        name: "popover-08",
+        title: "Feedback popover",
+        width: PreviewWidth::Compact,
+        demo: popover_08,
     },
     ComponentPage {
         category: "radio",
@@ -4512,6 +4521,10 @@ fn popover_06() -> AnyView {
 
 fn popover_07() -> AnyView {
     view! { <Popover07 /> }.into_any()
+}
+
+fn popover_08() -> AnyView {
+    view! { <Popover08 /> }.into_any()
 }
 
 fn radio_01() -> AnyView {
