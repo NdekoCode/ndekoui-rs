@@ -6915,7 +6915,31 @@ class Unit {
     if (isStruct) {
       return this.structField(object, name);
     }
+    const isOptionalRow = object.type.startsWith('option:struct:');
+    const isChained = node.questionDotToken !== undefined;
+    if (isOptionalRow && isChained) {
+      return this.optionalField(object, name);
+    }
     skip(`property ${name} of a ${object.type}`);
+  }
+
+  /** `lane?.label` on a row found or not: `lane.map(|lane| lane.label)`,
+   * the field when there is a row. Only fields Rust copies out of a
+   * borrowed row. */
+  optionalField(object, name) {
+    const structName = object.type.slice('option:struct:'.length);
+    const fields = this.structs.get(structName);
+    const field = fields?.get(name);
+    if (field === undefined) {
+      skip(`no field ${name} on ${structName}`);
+    }
+    if (!isCopyType(field.type)) {
+      skip(`${name} of an optional ${structName} as a ${field.type}`);
+    }
+    field.isRead = true;
+    const row = localName(structName);
+    const code = `${this.parenthesised(object, 9)}.map(|${row}| ${row}.${field.rust})`;
+    return value(code, `option:${field.type}`, 9, object.reads);
   }
 
   /** `event.currentTarget.value` of a change handler's event: the new
@@ -7264,6 +7288,10 @@ class Unit {
    * `iter().any(…)`, `iter().find(…)`, which gives a row or nothing, and
    * `iter().position(…)`, -1 when nothing passes, as in JavaScript. */
   rowTest(object, method, argument, context) {
+    const isRows = object.type.startsWith('array:struct:');
+    if (!isRows) {
+      return this.listTest(object, method, argument, context);
+    }
     const arrow = unwrap(argument);
     const isArrow = ts.isArrowFunction(arrow);
     const hasOneParameter = isArrow && arrow.parameters.length === 1;
@@ -7288,42 +7316,14 @@ class Unit {
     if (method === 'some') {
       return value(`${iterator}.any(|${rust}| ${test.code})`, 'bool', 9, reads);
     }
-    const isRows = object.type.startsWith('array:struct:');
-    if (!isRows) {
-      return this.listTest(object, method, argument, context);
+    if (method === 'findIndex') {
+      return positionOf(iterator, `|${rust}| ${test.code}`, reads);
     }
     const found = value(`${iterator}.find(|${rust}| ${test.code})`, `option:struct:${struct}`, 9, reads);
     found.isRef = true;
     return found;
   }
 
-  /** `day.label.charAt(0)`: the character at a whole index, as an owned
-   * text, empty past the end as in JavaScript. */
-  charAt(object, argument, context) {
-    const index = this.expression(argument, context);
-    const isWholeIndex = isWholeLiteral(index);
-    if (!isWholeIndex) {
-      skip('charAt at an index that is not a whole number');
-    }
-    let pick = `nth(${index.code})`;
-    const isFirst = index.code === '0';
-    if (isFirst) {
-      pick = 'next()';
-    }
-    const code = `${this.parenthesised(object, 9)}.chars().${pick}.map(String::from).unwrap_or_default()`;
-    return value(code, 'String', 9, object.reads);
-  }
-
-  /** `password.startsWith(confirmation)`: Rust's test of the same name
-   * on the text, given a borrowed text. */
-    if (method === 'findIndex') {
-      return positionOf(iterator, `|${rust}| ${test.code}`, reads);
-    }
-  textTest(object, rustMethod, argument, context) {
-    const item = this.expression(argument, context);
-    if (!isText(item.type)) {
-      skip(`${rustMethod} given a ${item.type}`);
-    }
   /** `FIELD_ORDER.some((field) => field === value)` on a list of texts,
    * numbers or enums: each value copied out, `iter().any(|&field| …)`. */
   listTest(object, method, argument, context) {
@@ -7358,6 +7358,30 @@ class Unit {
     return value(`${iterator}.copied().find(${closure})`, `option:${elementType}`, 9, reads);
   }
 
+  /** `day.label.charAt(0)`: the character at a whole index, as an owned
+   * text, empty past the end as in JavaScript. */
+  charAt(object, argument, context) {
+    const index = this.expression(argument, context);
+    const isWholeIndex = isWholeLiteral(index);
+    if (!isWholeIndex) {
+      skip('charAt at an index that is not a whole number');
+    }
+    let pick = `nth(${index.code})`;
+    const isFirst = index.code === '0';
+    if (isFirst) {
+      pick = 'next()';
+    }
+    const code = `${this.parenthesised(object, 9)}.chars().${pick}.map(String::from).unwrap_or_default()`;
+    return value(code, 'String', 9, object.reads);
+  }
+
+  /** `password.startsWith(confirmation)`: Rust's test of the same name
+   * on the text, given a borrowed text. */
+  textTest(object, rustMethod, argument, context) {
+    const item = this.expression(argument, context);
+    if (!isText(item.type)) {
+      skip(`${rustMethod} given a ${item.type}`);
+    }
     let pattern = item.code;
     const isOwned = item.type === 'String';
     if (isOwned) {
