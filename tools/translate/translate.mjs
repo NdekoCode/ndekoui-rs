@@ -13223,7 +13223,9 @@ class Unit {
     const lines = [];
     for (const handler of ordered) {
       const isBoth = handler.asEvent && handler.calls > 0;
-      const isBothWithParams = isBoth && handler.params.length > 0;
+      // One that takes a value, as `pick(agent)`, is both: its value is
+      // the one the event hands over.
+      const isBothWithParams = isBoth && handler.params.length > 1;
       if (isBothWithParams) {
         skip(`handler ${handler.rust} is both called and handed to an event`);
       }
@@ -14388,6 +14390,16 @@ class Unit {
       // calls it.
       const isAlsoCalled = binding.calls > 0;
       if (isAlsoCalled) {
+        const takesOne = binding.params.length === 1;
+        if (takesOne) {
+          this.checkValueHandler(binding, valueType);
+          // Dioxus takes the closure as it is; Leptos's view wraps it.
+          if (!this.isLeptos) {
+            return value(binding.rust, 'handler');
+          }
+          const [param] = binding.params;
+          return value(`move |${param.rust}| ${binding.rust}(${param.rust})`, 'handler', 0);
+        }
         if (binding.params.length > 0) {
           skip(`handler ${binding.rust} is both called and handed to an event`);
         }
