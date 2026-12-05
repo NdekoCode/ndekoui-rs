@@ -1738,6 +1738,8 @@ class Unit {
     // own closure, so an owned text there is kept in a `StoredValue`.
     this.calledDepth = 0;
     this.structs = new Map();
+    // The structs of object types written inside a field, by type node.
+    this.inlineStructs = new Map();
     this.comparedStructs = new Set();
     // The module of each struct another file of the item defines, by name.
     this.structModules = new Map();
@@ -2518,6 +2520,9 @@ class Unit {
     if (ts.isTupleTypeNode(node)) {
       return this.tupleFieldType(node, owner);
     }
+    if (ts.isTypeLiteralNode(node)) {
+      return `struct:${this.fieldInlineStruct(node, owner)}`;
+    }
     const inlineEnum = this.inlineUnionEnum(node, owner);
     if (inlineEnum !== null) {
       return `enum:${inlineEnum.name}`;
@@ -2551,6 +2556,27 @@ class Unit {
       return `enum:${enumType.name}`;
     }
     skip(`${owner} has the type ${typeName}`);
+  }
+
+  /** `items: { term: string; text: string }[]` in `ListContentBlock`: a
+   * struct of its own, named after the type and the field,
+   * `ListContentBlockItem`. */
+  fieldInlineStruct(node, owner) {
+    const known = this.inlineStructs.get(node);
+    if (known !== undefined) {
+      return known;
+    }
+    const dot = owner.lastIndexOf('.');
+    const ownerName = owner.slice(0, dot);
+    const field = owner.slice(dot + 1);
+    const name = `${pascal(ownerName)}${singularPascal(field)}`;
+    let statement = node;
+    while (!ts.isSourceFile(statement.parent)) {
+      statement = statement.parent;
+    }
+    const binding = { kind: 'object-type', statement, literal: node, rust: name, struct: null };
+    this.inlineStructs.set(node, name);
+    return this.structOfType(binding);
   }
 
   /** A tuple whose members share one type (`[string, string, string]`) as
