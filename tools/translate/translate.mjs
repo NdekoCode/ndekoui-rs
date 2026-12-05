@@ -1282,6 +1282,64 @@ function refUses(node, name) {
   return uses;
 }
 
+/** The states `useAutoplay` gives, by their Rust field. */
+const AUTOPLAY_SIGNALS = { isAutoplaying: 'is_autoplaying', isInView: 'is_in_view' };
+
+/** The fields of one autoplay step, `{ after, run }`, else null. */
+function autoplayStepFields(element) {
+  const node = unwrap(element);
+  const isObject = node !== undefined && ts.isObjectLiteralExpression(node);
+  if (!isObject) {
+    return null;
+  }
+  const fields = {};
+  for (const property of node.properties) {
+    const isAssignment = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
+    if (!isAssignment) {
+      return null;
+    }
+    fields[property.name.text] = property.initializer;
+  }
+  const names = Object.keys(fields).sort().join(',');
+  if (names !== 'after,run') {
+    return null;
+  }
+  return fields;
+}
+
+/** Whether `node` is a list of autoplay steps, `[{ after, run }, …]`. */
+function isAutoplayStepList(node) {
+  const isList = node !== undefined && ts.isArrayLiteralExpression(node);
+  if (!isList) {
+    return false;
+  }
+  const hasSteps = node.elements.length > 0;
+  if (!hasSteps) {
+    return false;
+  }
+  return node.elements.every((element) => autoplayStepFields(element) !== null);
+}
+
+/** Whether `node` names a component handler anywhere inside it. */
+function namesHandler(node, scope) {
+  if (node === undefined) {
+    return false;
+  }
+  let found = false;
+  const visit = (child) => {
+    if (ts.isIdentifier(child)) {
+      const binding = scope.get(child.text);
+      const isHandler = binding !== undefined && binding.kind === 'handler';
+      if (isHandler) {
+        found = true;
+      }
+    }
+    ts.forEachChild(child, visit);
+  };
+  visit(node);
+  return found;
+}
+
 /** Whether a use of a ref is `ref={inputRef}` or `inputRef.current?.focus()`. */
 function isFocusRefUse(use) {
   const holder = use.parent;
@@ -9537,6 +9595,10 @@ class Unit {
         effects.push(effect);
         continue;
       }
+      const isKeptHeight = this.keptHeight(statement, context);
+      if (isKeptHeight) {
+        continue;
+      }
       skip(`component statement ${kindName(statement)}`);
     }
     if (returned === null || returned === undefined) {
@@ -9609,6 +9671,11 @@ class Unit {
           this.structHook(binding, declaration, initializer, context);
           continue;
         }
+        const isAutoplay = binding !== undefined && binding.kind === 'autoplay-hook';
+        if (isAutoplay) {
+          this.autoplay(binding, declaration, initializer, context);
+          continue;
+        }
         const isPress = binding !== undefined && binding.kind === 'press-hook';
         if (isPress) {
           this.press(binding, declaration, initializer, context);
@@ -9622,6 +9689,13 @@ class Unit {
       }
       if (!ts.isIdentifier(declaration.name)) {
         skip('component constant with a pattern');
+      }
+      // `const steps = [{ after, run }, …]`: read where `useAutoplay`
+      // takes it.
+      const isSteps = isAutoplayStepList(initializer);
+      if (isSteps) {
+        context.scope.set(declaration.name.text, { kind: 'autoplay-steps', node: initializer });
+        continue;
       }
       this.derived(declaration, context);
     }
@@ -9676,6 +9750,292 @@ class Unit {
       const field = this.structField(object, name);
       context.scope.set(name, { kind: 'const', rust: field.code, type: field.type, isRef: field.isRef === true });
     }
+  }
+
+  /** `const { ref, isAutoplaying } = useAutoplay(steps, { loopAfter, onReset })`:
+   * the flavour's `use_autoplay`, the steps as `AutoplayStep`s, the
+   * options through `AutoplayOptions`' builders. `ref` marks the element
+   * it follows; `isAutoplaying` and `isInView` read as states. Its
+   * closures come after the handlers they hand over or call. */
+  autoplay(binding, declaration, call, context) {
+    const pattern = declaration.name;
+    if (!ts.isObjectBindingPattern(pattern)) {
+      skip('useAutoplay into something else than an object pattern');
+    }
+    const [stepsArgument, optionsArgument] = call.arguments;
+    const stepsNode = this.autoplayStepsNode(stepsArgument, context);
+    const handsHandlers = namesHandler(stepsNode, context.scope) || namesHandler(optionsArgument, context.scope);
+    const steps = this.autoplaySteps(stepsNode, context);
+    const options = this.autoplayOptions(optionsArgument, context);
+    const local = context.frame.name('autoplay');
+    const body = declaration.parent.parent.parent;
+    let generics = '';
+    if (this.isLeptos) {
+      const tag = this.autoplayTag(body, pattern, context);
+      generics = `::<leptos::html::${pascal(tag)}>`;
+    }
+    this.useItem(binding.row.path, 'use_autoplay');
+    this.useItem(binding.row.path, 'AutoplayStep');
+    this.useItem(binding.row.path, 'AutoplayOptions');
+    if (handsHandlers) {
+      context.frame.handlerMark ??= context.frame.lines.length;
+    }
+    context.frame.lines.push(`let ${local} = use_autoplay${generics}(${steps}, ${options});`);
+    for (const element of pattern.elements) {
+      const hasRename = element.propertyName !== undefined;
+      const isName = ts.isIdentifier(element.name);
+      const isPlain = isName && !hasRename;
+      if (!isPlain) {
+        skip('useAutoplay field renamed or nested');
+      }
+      const name = element.name.text;
+      if (name === 'ref') {
+        context.scope.set(name, { kind: 'autoplay-ref', autoplay: local, kept: null });
+        continue;
+      }
+      const field = AUTOPLAY_SIGNALS[name];
+      if (field === undefined) {
+        skip(`useAutoplay field ${name}`);
+      }
+      const rust = context.frame.name(localName(name));
+      if (this.isLeptos) {
+        context.frame.lines.push(`let ${rust} = ${local}.${field};`);
+      } else {
+        context.frame.lines.push(`let ${rust} = use_memo(move || ${local}.${field}());`);
+      }
+      context.scope.set(name, { kind: 'state', rust, type: 'bool', isSet: false, spelled: null, isHookSignal: true });
+    }
+  }
+
+  /** The steps `useAutoplay` plays: the array literal it is given, or
+   * the one a component constant holds. */
+  autoplayStepsNode(argument, context) {
+    const node = unwrap(argument);
+    if (node === undefined) {
+      skip('useAutoplay without steps');
+    }
+    if (isAutoplayStepList(node)) {
+      return node;
+    }
+    if (!ts.isIdentifier(node)) {
+      skip(`useAutoplay steps from ${kindName(node)}`);
+    }
+    const binding = context.scope.get(node.text);
+    const isSteps = binding !== undefined && binding.kind === 'autoplay-steps';
+    if (!isSteps) {
+      skip(`useAutoplay steps from ${node.text}`);
+    }
+    return binding.node;
+  }
+
+  /** Each `{ after, run }` as `AutoplayStep::new(after, run)`. */
+  autoplaySteps(list, context) {
+    const steps = [];
+    for (const element of list.elements) {
+      const fields = autoplayStepFields(element);
+      const after = this.autoplayDelay(fields.after, context);
+      const run = this.autoplayAction(fields.run, 'step', context);
+      steps.push(`AutoplayStep::new(${after}, ${run})`);
+    }
+    return `vec![${steps.join(', ')}]`;
+  }
+
+  /** A delay of the autoplay, in milliseconds as `f64`, fixed once. */
+  autoplayDelay(node, context) {
+    const plainContext = { ...context, mode: 'function' };
+    const item = this.expression(node, plainContext);
+    const followsState = item.reads.length > 0;
+    if (followsState) {
+      skip('autoplay delay that follows state');
+    }
+    return this.convert(item, 'f64', 'useAutoplay');
+  }
+
+  /** A step's `run` or the `onReset` option: an arrow as a closure that
+   * takes nothing, a component handler that takes nothing as itself. */
+  autoplayAction(node, name, context) {
+    const expression = unwrap(node);
+    if (ts.isIdentifier(expression)) {
+      return this.handedHandler(expression, `autoplay ${name}`, context);
+    }
+    const isArrow = ts.isArrowFunction(expression) && expression.parameters.length === 0;
+    if (!isArrow) {
+      skip(`autoplay ${name} set to ${kindName(expression)}`);
+    }
+    const scope = new Scope(context.scope);
+    const handlerContext = { scope, mode: 'handler', frame: context.frame, returns: undefined };
+    const statements = statementsOf(expression.body);
+    const lines = this.inlineHandlerLines(statements, handlerContext, expression.body);
+    const isOneLine = lines.length === 1;
+    if (isOneLine) {
+      const line = lines[0].trim().replace(/;$/, '');
+      return `move || ${line}`;
+    }
+    return `move || {\n${lines.join('\n')}\n}`;
+  }
+
+  /** A component handler handed over as a closure that takes nothing: it
+   * counts as called elsewhere, so it takes no event. */
+  handedHandler(name, owner, context) {
+    const binding = context.scope.get(name.text);
+    const isHandler = binding !== undefined && binding.kind === 'handler';
+    if (!isHandler) {
+      skip(`${owner} set to ${name.text}`);
+    }
+    const takesArguments = binding.params.length > 0;
+    if (takesArguments) {
+      skip(`${owner} set to ${binding.rust}, which takes arguments`);
+    }
+    binding.calls += 1;
+    binding.delayedCalls = (binding.delayedCalls ?? 0) + 1;
+    return binding.rust;
+  }
+
+  /** `{ loopAfter, onReset }` through `AutoplayOptions`' builders. */
+  autoplayOptions(argument, context) {
+    let code = 'AutoplayOptions::new()';
+    if (argument === undefined) {
+      return code;
+    }
+    const node = unwrap(argument);
+    if (!ts.isObjectLiteralExpression(node)) {
+      skip('useAutoplay options that are no object');
+    }
+    for (const property of node.properties) {
+      const isAssignment = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
+      if (!isAssignment) {
+        skip('useAutoplay option that is not a plain field');
+      }
+      const name = property.name.text;
+      if (name === 'loopAfter') {
+        const delay = this.autoplayDelay(property.initializer, context);
+        code += `.loop_after(${delay})`;
+        continue;
+      }
+      if (name === 'onReset') {
+        const reset = this.autoplayAction(property.initializer, 'onReset', context);
+        code += `.on_reset(${reset})`;
+        continue;
+      }
+      skip(`useAutoplay option ${name}`);
+    }
+    return code;
+  }
+
+  /** The element a `ref` from `useAutoplay` marks, which Leptos's
+   * `NodeRef` names. Its other uses can only be `useKeptHeight(ref)`. */
+  autoplayTag(body, pattern, context) {
+    let tag = null;
+    for (const use of refUses(body, 'ref')) {
+      const holder = use.parent;
+      const isPatternName = ts.isBindingElement(holder) && holder.parent === pattern;
+      if (isPatternName) {
+        continue;
+      }
+      const isAttributeName = ts.isJsxAttribute(holder) && holder.name === use;
+      if (isAttributeName) {
+        continue;
+      }
+      const isRefAttribute = ts.isJsxExpression(holder) && ts.isJsxAttribute(holder.parent) && holder.parent.name.getText() === 'ref';
+      if (isRefAttribute) {
+        const opening = holder.parent.parent.parent;
+        const tagName = opening.tagName.getText();
+        const isIntrinsic = /^[a-z]+$/.test(tagName);
+        if (!isIntrinsic) {
+          skip(`useAutoplay ref on <${tagName}>`);
+        }
+        if (tag !== null) {
+          skip('useAutoplay ref on two elements');
+        }
+        tag = tagName;
+        continue;
+      }
+      const isCall = ts.isCallExpression(holder) && ts.isIdentifier(holder.expression);
+      let callee;
+      if (isCall) {
+        callee = context.scope.get(holder.expression.text);
+      }
+      const isKeptHeight = callee !== undefined && callee.kind === 'kept-height-hook';
+      if (!isKeptHeight) {
+        skip('useAutoplay ref used for more than its element and its kept height');
+      }
+    }
+    if (tag === null) {
+      skip('useAutoplay ref on no element');
+    }
+    return tag;
+  }
+
+  /** `useKeptHeight(ref)` on the `ref` of `useAutoplay`: Leptos hands the
+   * autoplay's `NodeRef` to `use_kept_height`; Dioxus keeps a box whose
+   * mark and `onmounted` event go on the same element. False for another
+   * statement. */
+  keptHeight(statement, context) {
+    if (!ts.isExpressionStatement(statement)) {
+      return false;
+    }
+    const call = unwrap(statement.expression);
+    const isNamedCall = ts.isCallExpression(call) && ts.isIdentifier(call.expression);
+    if (!isNamedCall) {
+      return false;
+    }
+    const binding = context.scope.get(call.expression.text);
+    const isKeptHeight = binding !== undefined && binding.kind === 'kept-height-hook';
+    if (!isKeptHeight) {
+      return false;
+    }
+    const target = unwrap(call.arguments[0]);
+    const isName = target !== undefined && ts.isIdentifier(target);
+    if (!isName) {
+      skip('useKeptHeight on something else than a name');
+    }
+    const ref = context.scope.get(target.text);
+    const isAutoplayRef = ref !== undefined && ref.kind === 'autoplay-ref';
+    if (!isAutoplayRef) {
+      skip(`useKeptHeight on ${target.text}, which no useAutoplay gives`);
+    }
+    this.useItem(binding.row.path, 'use_kept_height');
+    if (this.isLeptos) {
+      context.frame.lines.push(`use_kept_height(${ref.autoplay}.node_ref);`);
+      return true;
+    }
+    const kept = context.frame.name('kept');
+    ref.kept = kept;
+    context.frame.lines.push(`let ${kept} = use_kept_height();`);
+    return true;
+  }
+
+  /** `ref={ref}` from `useAutoplay` on an element: Leptos's `node_ref`;
+   * Dioxus's marks, the kept box's too, and the `onmounted` event that
+   * starts them. */
+  autoplayRefAttrs(initializer, context) {
+    const expression = initializer?.expression;
+    const isName = expression !== undefined && ts.isIdentifier(expression);
+    let ref;
+    if (isName) {
+      ref = context.scope.get(expression.text);
+    }
+    const isAutoplayRef = ref !== undefined && ref.kind === 'autoplay-ref';
+    if (!isAutoplayRef) {
+      skip('attribute ref');
+    }
+    if (this.isLeptos) {
+      return [{ kind: 'raw', code: `node_ref=${ref.autoplay}.node_ref` }];
+    }
+    const attrs = [{ kind: 'raw', code: `"data-ndekoui-autoplay": ${ref.autoplay}.mark()` }];
+    if (ref.kept === null) {
+      attrs.push({ kind: 'raw', code: `onmounted: move |event| ${ref.autoplay}.on_mounted(event)` });
+      return attrs;
+    }
+    attrs.push({ kind: 'raw', code: `"data-ndekoui-kept-height": ${ref.kept}.mark()` });
+    const mounted = [
+      'onmounted: move |event| {',
+      `    ${ref.autoplay}.on_mounted(event.clone());`,
+      `    ${ref.kept}.on_mounted(event);`,
+      '}',
+    ];
+    attrs.push({ kind: 'raw', code: mounted.join('\n') });
+    return attrs;
   }
 
   /** `const { pressed, press } = usePress<'phrase'>()`: the flavour's
@@ -11815,7 +12175,11 @@ class Unit {
         key = this.keyValue(initializer, context);
         continue;
       }
-      if (name === 'ref' || name === 'dangerouslySetInnerHTML' || name === 'suppressHydrationWarning') {
+      if (name === 'ref') {
+        attrs.push(...this.autoplayRefAttrs(initializer, context));
+        continue;
+      }
+      if (name === 'dangerouslySetInnerHTML' || name === 'suppressHydrationWarning') {
         skip(`attribute ${name}`);
       }
       const isEvent = /^on[A-Z]/.test(name);
@@ -14303,6 +14667,10 @@ class Unit {
         attrs.push(`on:${attr.event}=${attr.handler.code}`);
         continue;
       }
+      if (attr.kind === 'raw') {
+        attrs.push(attr.code);
+        continue;
+      }
       const base = snake(attr.name.replaceAll('-', '_').replaceAll(':', '_'));
       attrs.push(`${attr.name}=${this.leptosAttrValue(attr, base)}`);
     }
@@ -14855,6 +15223,10 @@ class Unit {
     for (const attr of node.attrs) {
       if (attr.kind === 'event') {
         attrs.push(`on${attr.event}: ${attr.handler.code}`);
+        continue;
+      }
+      if (attr.kind === 'raw') {
+        attrs.push(attr.code);
         continue;
       }
       const base = snake(attr.name.replaceAll('-', '_').replaceAll(':', '_'));

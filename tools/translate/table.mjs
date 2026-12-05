@@ -2644,6 +2644,18 @@ export const MODULES = {
       },
     },
   },
+  // A piece's own demonstration: its steps play while it is on screen.
+  '@/registry/ndeko/hooks/use-autoplay': {
+    item: 'use-autoplay',
+    path: 'hooks::use_autoplay',
+    exports: { useAutoplay: { kind: 'autoplay-hook' } },
+  },
+  // The tallest height a looping piece reached, kept as its minimum.
+  '@/registry/ndeko/hooks/use-kept-height': {
+    item: 'use-kept-height',
+    path: 'hooks::use_kept_height',
+    exports: { useKeptHeight: { kind: 'kept-height-hook' } },
+  },
   '@/registry/ndeko/hooks/use-prefers-reduced-motion': {
     item: 'use-prefers-reduced-motion',
     crate: true,
