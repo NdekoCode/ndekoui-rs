@@ -1,0 +1,6 @@
+//! The components of the `file_upload` category, read from the registry itself,
+//! so the gallery shows the very code that `cargo ndekoui add` copies into a
+//! project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/dioxus/components/file_upload/file_upload_02.rs"]
+pub mod file_upload_02;

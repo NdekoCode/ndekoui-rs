@@ -1524,3 +1524,6 @@ crates = ["ndekoui-leptos"]
 
 [pricing-01]
 crates = ["ndekoui-leptos"]
+
+[file-upload-02]
+crates = ["ndekoui-leptos"]

@@ -184,6 +184,7 @@ use crate::components::dropdown::dropdown_11::Dropdown11;
 use crate::components::dropdown::dropdown_12::Dropdown12;
 use crate::components::dropdown::dropdown_13::Dropdown13;
 use crate::components::dropdown::dropdown_14::Dropdown14;
+use crate::components::file_upload::file_upload_02::FileUpload02;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -1796,6 +1797,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Add block menu",
         width: PreviewWidth::Compact,
         demo: dropdown_14,
+    },
+    ComponentPage {
+        category: "file-upload",
+        category_name: "File upload",
+        name: "file-upload-02",
+        title: "Avatar upload button",
+        width: PreviewWidth::Wide,
+        demo: file_upload_02,
     },
     ComponentPage {
         category: "input",
@@ -4033,6 +4042,10 @@ fn dropdown_13() -> AnyView {
 
 fn dropdown_14() -> AnyView {
     view! { <Dropdown14 /> }.into_any()
+}
+
+fn file_upload_02() -> AnyView {
+    view! { <FileUpload02 /> }.into_any()
 }
 
 fn input_01() -> AnyView {

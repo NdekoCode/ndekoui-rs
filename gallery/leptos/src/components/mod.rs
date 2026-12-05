@@ -13,6 +13,7 @@ pub mod checkbox;
 pub mod core;
 pub mod dialog;
 pub mod dropdown;
+pub mod file_upload;
 pub mod hooks;
 pub mod input;
 pub mod lib;
