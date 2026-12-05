@@ -972,6 +972,45 @@ const NUMBER_FORMAT_DIGITS = {
   maximumFractionDigits: 'maximum_fraction_digits',
 };
 
+/** The units of `style: 'unit'` the number format writes, as its
+ * `MeasureUnit`. */
+const NUMBER_UNITS = { gigabyte: 'Gigabyte', percent: 'Percent' };
+
+/** The keys an untyped constant of number format options may hold, as
+ * `{ style: 'unit', unit: 'gigabyte' } as const`. */
+const NUMBER_FORMAT_KEYS = new Set([
+  'style',
+  'currency',
+  'unit',
+  'useGrouping',
+  ...Object.keys(NUMBER_FORMAT_CHOICES),
+  ...Object.keys(NUMBER_FORMAT_DIGITS),
+]);
+
+/** An object of `Intl.NumberFormat` options without its type: every key
+ * one the number format takes, with a `style`. */
+function isUntypedNumberFormatOptions(node) {
+  const isObject = node !== undefined && ts.isObjectLiteralExpression(node);
+  if (!isObject) {
+    return false;
+  }
+  let hasStyle = false;
+  for (const property of node.properties) {
+    const isAssignment = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
+    if (!isAssignment) {
+      return false;
+    }
+    const key = property.name.text;
+    if (!NUMBER_FORMAT_KEYS.has(key)) {
+      return false;
+    }
+    if (key === 'style') {
+      hasStyle = true;
+    }
+  }
+  return hasStyle;
+}
+
 /** `useGrouping`'s texts, as the number format's `Grouping`. */
 const GROUPINGS = { auto: 'Grouping::Auto', always: 'Grouping::Always', min2: 'Grouping::Min2' };
 
@@ -3495,7 +3534,8 @@ class Unit {
     }
     const inner = unwrap(initializer);
     const rust = screaming(name);
-    const isFormatOptions = isNumberFormatOptionsType(declaration.type);
+    const isTypedFormatOptions = isNumberFormatOptionsType(declaration.type);
+    const isFormatOptions = isTypedFormatOptions || isUntypedNumberFormatOptions(inner);
     if (isFormatOptions) {
       if (isExported) {
         skip(`exports the number format options ${name}`);
@@ -5303,7 +5343,7 @@ class Unit {
         fields.push(`${choice.field}: ${variant},`);
         continue;
       }
-      const isStyleOption = key === 'style' || key === 'currency';
+      const isStyleOption = key === 'style' || key === 'currency' || key === 'unit';
       if (!isStyleOption) {
         skip(`number format ${name}: the option ${key}`);
       }
@@ -5339,14 +5379,28 @@ class Unit {
   numberStyleOf(texts, name) {
     const style = texts.style ?? 'decimal';
     const hasCurrency = texts.currency !== undefined;
+    const hasUnit = texts.unit !== undefined;
     if (style === 'decimal') {
       if (hasCurrency) {
         skip(`number format ${name}: a currency without its style`);
       }
+      if (hasUnit) {
+        skip(`number format ${name}: a unit without its style`);
+      }
       return null;
+    }
+    if (hasUnit && style !== 'unit') {
+      skip(`number format ${name}: a unit without its style`);
     }
     if (style === 'percent') {
       return 'NumberStyle::Percent';
+    }
+    if (style === 'unit') {
+      const unit = NUMBER_UNITS[texts.unit];
+      if (unit === undefined) {
+        skip(`number format ${name}: unit ${texts.unit}`);
+      }
+      return `NumberStyle::Unit(MeasureUnit::${unit})`;
     }
     if (style !== 'currency') {
       skip(`number format ${name}: style '${style}'`);
