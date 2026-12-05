@@ -1314,8 +1314,40 @@ function autoplayStepFields(element) {
   return fields;
 }
 
-/** Whether `node` is a list of autoplay steps, `[{ after, run }, …]`. */
+/** `ORDER.map(() => ({ after: SWAP_EVERY_MS, run: advance }))`: the same
+ * step once per entry of a list, as `{ list, step }`, else null. */
+function mappedAutoplayStep(node) {
+  if (node === undefined) {
+    return null;
+  }
+  const call = unwrap(node);
+  const isCall = ts.isCallExpression(call) && ts.isPropertyAccessExpression(call.expression);
+  if (!isCall) {
+    return null;
+  }
+  const isMap = call.expression.name.text === 'map' && call.arguments.length === 1;
+  if (!isMap) {
+    return null;
+  }
+  const arrow = unwrap(call.arguments[0]);
+  const isPlainArrow = ts.isArrowFunction(arrow) && arrow.parameters.length === 0;
+  if (!isPlainArrow) {
+    return null;
+  }
+  const fields = autoplayStepFields(arrow.body);
+  if (fields === null) {
+    return null;
+  }
+  return { list: call.expression.expression, step: arrow.body };
+}
+
+/** Whether `node` is a list of autoplay steps, `[{ after, run }, …]`, or
+ * the same step mapped over a list. */
 function isAutoplayStepList(node) {
+  const mapped = mappedAutoplayStep(node);
+  if (mapped !== null) {
+    return true;
+  }
   const isList = node !== undefined && ts.isArrayLiteralExpression(node);
   if (!isList) {
     return false;
@@ -10184,6 +10216,10 @@ class Unit {
 
   /** Each `{ after, run }` as `AutoplayStep::new(after, run)`. */
   autoplaySteps(list, context) {
+    const mapped = mappedAutoplayStep(list);
+    if (mapped !== null) {
+      return this.mappedAutoplaySteps(mapped, context);
+    }
     const steps = [];
     for (const element of list.elements) {
       const fields = autoplayStepFields(element);
@@ -10192,6 +10228,26 @@ class Unit {
       steps.push(`AutoplayStep::new(${after}, ${run})`);
     }
     return `vec![${steps.join(', ')}]`;
+  }
+
+  /** The same step once per entry of a list:
+   * `ORDER.iter().map(|_| AutoplayStep::new(…)).collect()`. */
+  mappedAutoplaySteps(mapped, context) {
+    const plainContext = { ...context, mode: 'function' };
+    const list = this.expression(mapped.list, plainContext);
+    const isList = list.type.startsWith('array:') || list.type.startsWith('vec:');
+    if (!isList) {
+      skip(`autoplay steps mapped over a ${list.type}`);
+    }
+    const followsState = list.reads.length > 0;
+    if (followsState) {
+      skip('autoplay steps mapped over a list that follows state');
+    }
+    const fields = autoplayStepFields(mapped.step);
+    const after = this.autoplayDelay(fields.after, context);
+    const run = this.autoplayAction(fields.run, 'step', context);
+    const step = `AutoplayStep::new(${after}, ${run})`;
+    return `${this.parenthesised(list, 9)}.iter().map(|_| ${step}).collect::<Vec<_>>()`;
   }
 
   /** A delay of the autoplay, in milliseconds as `f64`, fixed once. */
