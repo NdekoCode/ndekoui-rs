@@ -5975,7 +5975,47 @@ class Unit {
     if (isCharAt) {
       return this.charAt(object, args[0], context);
     }
+    const isRows = object.type.startsWith('array:struct:');
+    const isRowSearch = method === 'find' || method === 'some';
+    const hasOneArgument = args.length === 1;
+    const isRowTest = isRows && isRowSearch && hasOneArgument;
+    if (isRowTest) {
+      return this.rowTest(object, method, args[0], context);
+    }
     skip(`method ${method} on a ${object.type}`);
+  }
+
+  /** `FEATURES.some((feature) => feature.id === value)` and `.find(…)` on
+   * rows of a struct: `iter().any(…)`, and `iter().find(…)`, which gives a
+   * row or nothing. */
+  rowTest(object, method, argument, context) {
+    const arrow = unwrap(argument);
+    const isArrow = ts.isArrowFunction(arrow);
+    const hasOneParameter = isArrow && arrow.parameters.length === 1;
+    const isNamedParameter = hasOneParameter && ts.isIdentifier(arrow.parameters[0].name);
+    if (!isNamedParameter) {
+      skip(`${method} with another function than one taking a row`);
+    }
+    if (ts.isBlock(arrow.body)) {
+      skip(`${method} with a function body`);
+    }
+    const struct = object.type.slice('array:struct:'.length);
+    const name = arrow.parameters[0].name.text;
+    const rust = localName(name);
+    const scope = new Scope(context.scope);
+    scope.set(name, { kind: 'item', rust, struct });
+    const test = this.expression(arrow.body, { ...context, scope });
+    if (test.type !== 'bool') {
+      skip(`${method} with a test giving ${test.type}`);
+    }
+    const reads = readsOf(object, test);
+    const iterator = `${this.parenthesised(object, 9)}.iter()`;
+    if (method === 'some') {
+      return value(`${iterator}.any(|${rust}| ${test.code})`, 'bool', 9, reads);
+    }
+    const found = value(`${iterator}.find(|${rust}| ${test.code})`, `option:struct:${struct}`, 9, reads);
+    found.isRef = true;
+    return found;
   }
 
   /** `day.label.charAt(0)`: the character at a whole index, as an owned
