@@ -13048,7 +13048,7 @@ class Unit {
         continue;
       }
       const typed = this.typeOf(parameter.type, `parameter ${parameter.name.text}`);
-      const isIndex = typed.type === 'i32' && this.isIndexParameter(statement, parameter.name.text, 0);
+      const isIndex = typed.type === 'i32' && this.isIndexParameter(statement, parameter.name.text, 0, scope);
       if (isIndex) {
         params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: 'usize', spelled: 'usize' });
         continue;
@@ -13303,7 +13303,7 @@ class Unit {
    * `statement` only picks a list's entry (`inputValues[index]`) or goes
    * on as an argument, and some use, here or in a function of the
    * component it goes to, picks an entry: it then counts in `usize`. */
-  isIndexParameter(statement, name, depth) {
+  isIndexParameter(statement, name, depth, scope = null) {
     const isTooDeep = depth > 3;
     if (isTooDeep) {
       return false;
@@ -13320,6 +13320,13 @@ class Unit {
       if (!isArgument) {
         return false;
       }
+      // `setFeaturedIndex(index)`: it sets a state that counts places.
+      const setter = this.setterOfCallee(parent.expression, scope);
+      const setsPlace = setter !== null && setter.state.type === 'usize';
+      if (setsPlace) {
+        picks = true;
+        continue;
+      }
       const position = parent.arguments.indexOf(use);
       const callee = this.componentFunctionOf(statement, parent.expression);
       if (callee === null) {
@@ -13333,6 +13340,20 @@ class Unit {
       }
     }
     return picks;
+  }
+
+  /** The state setter `callee` names in `scope`, or null. */
+  setterOfCallee(callee, scope) {
+    const isName = scope !== null && ts.isIdentifier(callee);
+    if (!isName) {
+      return null;
+    }
+    const binding = scope.get(callee.text);
+    const isSetter = binding !== undefined && binding.kind === 'setter';
+    if (!isSetter) {
+      return null;
+    }
+    return binding;
   }
 
   /** The function declared next to `statement` in the component that
