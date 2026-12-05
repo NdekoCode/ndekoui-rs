@@ -288,6 +288,7 @@ use crate::components::select::select_32::Select32;
 use crate::components::select::select_33::Select33;
 use crate::components::select::select_36::Select36;
 use crate::components::select::select_37::Select37;
+use crate::components::select::select_38::Select38;
 use crate::components::select::select_41::Select41;
 use crate::components::select::select_48::Select48;
 use crate::components::slider::slider_01::Slider01;
@@ -2649,6 +2650,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Country select",
         width: PreviewWidth::Compact,
         demo: select_37,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-38",
+        title: "Select with avatars",
+        width: PreviewWidth::Compact,
+        demo: select_38,
     },
     ComponentPage {
         category: "select",
@@ -5199,6 +5208,12 @@ fn select_36() -> Element {
 fn select_37() -> Element {
     rsx! {
         Select37 {}
+    }
+}
+
+fn select_38() -> Element {
+    rsx! {
+        Select38 {}
     }
 }
 
