@@ -5220,31 +5220,47 @@ class Unit {
       this.items.push({ order, code: `const ${rust}: [&str; ${count}] = [${texts.join(', ')}];` });
       return;
     }
-    const areCounts = elements.every(isCountLiteral);
-    if (areCounts && !isExported) {
-      const counts = elements.map((element) => element.text);
-      const count = elements.length;
-      const values = counts.map(Number);
-      this.scope.set(name, { kind: 'const', rust, type: 'array:usize', length: count, values });
-      this.items.push({ order, code: `const ${rust}: [usize; ${count}] = [${counts.join(', ')}];` });
-      return;
-    }
     const areSpreads = elements.every((element) => ts.isSpreadElement(element));
     if (areSpreads) {
       this.collectChain(name, elements, isExported);
       return;
     }
-    const areNumbers = elements.every((element) => ts.isNumericLiteral(element));
-    const isLocalNumbers = areNumbers && !isExported;
-    if (isLocalNumbers) {
-      const owner = { rust };
-      const numbers = elements.map((element) => this.numberLiteralCode(owner, name, element));
-      const count = elements.length;
-      this.scope.set(name, { kind: 'const', rust, type: 'array:f64', length: count });
-      this.items.push({ order, code: `const ${rust}: [f64; ${count}] = [${numbers.join(', ')}];` });
+    const areNumbers = elements.every((element) => this.numberLiteral(element) !== null);
+    if (areNumbers) {
+      this.collectNumbers(name, rust, elements, order, isExported);
       return;
     }
     skip(`module array ${name} of mixed values`);
+  }
+
+  /** A module array of number literals: whole ones (`[3, 5]`) as counts,
+   * `usize`, any other numbers as `f64`. An exported one is a slice,
+   * which other files import. */
+  collectNumbers(name, rust, elements, order, isExported) {
+    const areCounts = elements.every(isCountLiteral);
+    let type = 'f64';
+    let codes = null;
+    if (areCounts) {
+      type = 'usize';
+      codes = elements.map((element) => element.text);
+    } else {
+      const owner = { rust };
+      codes = elements.map((element) => this.numberLiteralCode(owner, name, element));
+    }
+    const count = elements.length;
+    const binding = { kind: 'const', rust, type: `array:${type}`, length: count };
+    if (areCounts) {
+      binding.values = codes.map(Number);
+    }
+    this.scope.set(name, binding);
+    const list = codes.join(', ');
+    if (!isExported) {
+      this.items.push({ order, code: `const ${rust}: [${type}; ${count}] = [${list}];` });
+      return;
+    }
+    binding.isSlice = true;
+    this.items.push({ order, code: `pub const ${rust}: &[${type}] = &[${list}];` });
+    this.exportConstant(name, binding, isExported);
   }
 
   /** `const LOOP = [...MARKS, ...MARKS]`: the rows of other arrays one
@@ -11322,7 +11338,7 @@ class Unit {
       return { kind: 'texts', array: binding.rust, type: 'str', name: inner.text, isSlice };
     }
     if (element === 'usize') {
-      return { kind: 'counts', array: binding.rust, type: 'usize', name: inner.text };
+      return { kind: 'counts', array: binding.rust, type: 'usize', name: inner.text, isSlice };
     }
     const module = binding.row?.path;
     return { kind: 'structs', array: binding.rust, struct: binding.struct, type: element, name: inner.text, module };
