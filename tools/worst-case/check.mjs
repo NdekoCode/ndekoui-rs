@@ -127,7 +127,11 @@ function probe() {
     const style = getComputedStyle(element);
     const isInvisible = style.visibility === 'hidden';
     const isTransparent = Number(style.opacity) === 0;
-    return isTiny || isInvisible || isTransparent;
+    // Base UI's visually hidden inputs (slider thumbs, checkboxes) keep
+    // their size and are clipped away instead.
+    const isClippedAway = style.clipPath === 'inset(50%)';
+    const isRectClipped = style.clip === 'rect(0px, 0px, 0px, 0px)';
+    return isTiny || isInvisible || isTransparent || isClippedAway || isRectClipped;
   };
   const isUnderHidden = (element) => {
     for (let current = element; current && current !== main; current = current.parentElement) {
