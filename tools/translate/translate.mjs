@@ -1173,6 +1173,16 @@ function isAsyncFunction(node) {
 }
 
 /** A string literal, quoted or in backticks without parts. */
+/** `[{ … }, { … }]`: a list literal whose elements are all objects. */
+function isObjectList(node) {
+  if (!ts.isArrayLiteralExpression(node)) {
+    return false;
+  }
+  const hasElements = node.elements.length > 0;
+  const areObjects = node.elements.every((element) => ts.isObjectLiteralExpression(unwrap(element)));
+  return hasElements && areObjects;
+}
+
 function isTextLiteral(node) {
   return ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
 }
@@ -3160,6 +3170,9 @@ class Unit {
           nestedName = sharedName;
         }
         field = this.nestedObject(nestedName, inner, fieldOwner, isPublic, order);
+      } else if (this.isPlainObjectList(valueNode)) {
+        const nestedName = `${structName}${singularPascal(key)}`;
+        field = this.nestedList(nestedName, inner, fieldOwner, isPublic, order);
       } else {
         field = this.fieldValue(valueNode, fieldOwner);
       }
@@ -3169,6 +3182,26 @@ class Unit {
     }
     this.defineStruct(structName, fieldTypes, isPublic, order);
     return `${structName} { ${values.join(', ')} }`;
+  }
+
+  /** A list of objects that declares no type of rows, as `CARD.links`. */
+  isPlainObjectList(node) {
+    const isList = isObjectList(unwrap(node));
+    const declaresRows = this.declaredRows(node) !== null;
+    return isList && !declaresRows;
+  }
+
+  /** A list of objects inside an object constant, as `CARD.links`: one
+   * struct for its elements, `CardLink`, and the list as `&[…]`. */
+  nestedList(structName, node, owner, isPublic, order) {
+    const codes = [];
+    node.elements.forEach((element, index) => {
+      const elementOwner = `${owner}[${index}]`;
+      const value = this.nestedObject(structName, unwrap(element), elementOwner, isPublic, order);
+      codes.push(value.code);
+    });
+    const code = `&[${codes.join(', ')}]`;
+    return { code, type: `array:struct:${structName}` };
   }
 
   /** The one struct the fields of an object share when each holds an
