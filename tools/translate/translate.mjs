@@ -374,6 +374,23 @@ function isText(type) {
   return TEXT_TYPES.has(type);
 }
 
+/** The list searches `rowTest` translates. */
+const ROW_SEARCHES = new Set(['find', 'some', 'findIndex']);
+
+/** `iterator.position(test)` as JavaScript's `findIndex`: an `i32`, -1
+ * when nothing passes. */
+function positionOf(iterator, closure, reads) {
+  const code = `${iterator}.position(${closure}).map_or(-1, |index| index as i32)`;
+  return value(code, 'i32', 9, reads);
+}
+
+/** A type Rust copies out of a borrow: a static text, a number, a
+ * flag or an enum. */
+function isCopyType(type) {
+  const isPlain = type === 'str' || type === 'bool' || isNumber(type);
+  return isPlain || type.startsWith('enum:');
+}
+
 /** A value child in Dioxus markup. A whole number is no node of its own,
  * so it goes through a format string, as React prints it. */
 function dioxusChildValue(code, type) {
@@ -7231,18 +7248,21 @@ class Unit {
       return this.charAt(object, args[0], context);
     }
     const isRows = object.type.startsWith('array:struct:');
-    const isRowSearch = method === 'find' || method === 'some';
+    const isCopyList = object.type.startsWith('array:') && isCopyType(object.type.slice('array:'.length));
+    const isSearchable = isRows || isCopyList;
+    const isRowSearch = ROW_SEARCHES.has(method);
     const hasOneArgument = args.length === 1;
-    const isRowTest = isRows && isRowSearch && hasOneArgument;
+    const isRowTest = isSearchable && isRowSearch && hasOneArgument;
     if (isRowTest) {
       return this.rowTest(object, method, args[0], context);
     }
     skip(`method ${method} on a ${object.type}`);
   }
 
-  /** `FEATURES.some((feature) => feature.id === value)` and `.find(…)` on
-   * rows of a struct: `iter().any(…)`, and `iter().find(…)`, which gives a
-   * row or nothing. */
+  /** `FEATURES.some((feature) => feature.id === value)`, `.find(…)` and
+   * `.findIndex(…)` on rows of a struct or on a list of copied values:
+   * `iter().any(…)`, `iter().find(…)`, which gives a row or nothing, and
+   * `iter().position(…)`, -1 when nothing passes, as in JavaScript. */
   rowTest(object, method, argument, context) {
     const arrow = unwrap(argument);
     const isArrow = ts.isArrowFunction(arrow);
@@ -7268,6 +7288,10 @@ class Unit {
     if (method === 'some') {
       return value(`${iterator}.any(|${rust}| ${test.code})`, 'bool', 9, reads);
     }
+    const isRows = object.type.startsWith('array:struct:');
+    if (!isRows) {
+      return this.listTest(object, method, argument, context);
+    }
     const found = value(`${iterator}.find(|${rust}| ${test.code})`, `option:struct:${struct}`, 9, reads);
     found.isRef = true;
     return found;
@@ -7292,11 +7316,48 @@ class Unit {
 
   /** `password.startsWith(confirmation)`: Rust's test of the same name
    * on the text, given a borrowed text. */
+    if (method === 'findIndex') {
+      return positionOf(iterator, `|${rust}| ${test.code}`, reads);
+    }
   textTest(object, rustMethod, argument, context) {
     const item = this.expression(argument, context);
     if (!isText(item.type)) {
       skip(`${rustMethod} given a ${item.type}`);
     }
+  /** `FIELD_ORDER.some((field) => field === value)` on a list of texts,
+   * numbers or enums: each value copied out, `iter().any(|&field| …)`. */
+  listTest(object, method, argument, context) {
+    const arrow = unwrap(argument);
+    const isArrow = ts.isArrowFunction(arrow);
+    const hasOneParameter = isArrow && arrow.parameters.length === 1;
+    const isNamedParameter = hasOneParameter && ts.isIdentifier(arrow.parameters[0].name);
+    if (!isNamedParameter) {
+      skip(`${method} with another function than one taking a value`);
+    }
+    if (ts.isBlock(arrow.body)) {
+      skip(`${method} with a function body`);
+    }
+    const elementType = object.type.slice('array:'.length);
+    const name = arrow.parameters[0].name.text;
+    const rust = localName(name);
+    const scope = new Scope(context.scope);
+    scope.set(name, { kind: 'local', rust, type: elementType });
+    const test = this.expression(arrow.body, { ...context, scope });
+    if (test.type !== 'bool') {
+      skip(`${method} with a test giving ${test.type}`);
+    }
+    const reads = readsOf(object, test);
+    const iterator = `${this.parenthesised(object, 9)}.iter()`;
+    const closure = `|&${rust}| ${test.code}`;
+    if (method === 'some') {
+      return value(`${iterator}.any(${closure})`, 'bool', 9, reads);
+    }
+    if (method === 'findIndex') {
+      return positionOf(iterator, closure, reads);
+    }
+    return value(`${iterator}.copied().find(${closure})`, `option:${elementType}`, 9, reads);
+  }
+
     let pattern = item.code;
     const isOwned = item.type === 'String';
     if (isOwned) {
