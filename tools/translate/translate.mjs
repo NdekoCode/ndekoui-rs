@@ -1779,6 +1779,19 @@ function glyphKeyOf(expression, glyph) {
 }
 
 /** The glyph function a component value holds, else null. */
+/** The name of the state whose Rust name is `rust`, or null. */
+function stateNameOf(rust, scope) {
+  for (let current = scope; current !== null; current = current.parent) {
+    for (const [name, binding] of current.names) {
+      const isState = binding?.kind === 'state' && binding.rust === rust;
+      if (isState) {
+        return name;
+      }
+    }
+  }
+  return null;
+}
+
 function glyphFunctionOfBinding(binding) {
   if (binding === undefined) {
     return null;
@@ -10705,21 +10718,40 @@ class Unit {
       opening = child.openingElement;
     }
     const keyExpression = this.swapKey(opening);
+    const derivedKey = this.derivedSwapKey(keyExpression, context);
+    const isDerivedKey = derivedKey !== null;
     let keyName = null;
     let keyGlyph = null;
-    if (ts.isIdentifier(keyExpression)) {
+    if (isDerivedKey) {
+      keyName = derivedKey.stateName;
+    }
+    const isNameKey = !isDerivedKey && ts.isIdentifier(keyExpression);
+    if (isNameKey) {
       keyName = keyExpression.text;
-    } else {
+    }
+    const isGlyphKey = !isDerivedKey && !isNameKey;
+    if (isGlyphKey && keyExpression.name.text !== 'key') {
+      skip('motion element keyed by something else than a name');
+    }
+    if (isGlyphKey) {
       keyName = keyExpression.expression.text;
       keyGlyph = glyphFunctionOfBinding(context.scope.get(keyName));
     }
-    const keyItem = this.expression(keyExpression, context);
-    const isTextKey = keyItem.type === 'str' || keyItem.type === 'String';
-    const isIndexKey = keyItem.type === 'usize';
-    const isEnumKey = keyItem.type.startsWith('enum:');
+    let keyItem = null;
+    let keyType = null;
+    if (isDerivedKey) {
+      keyItem = this.identifier(keyName, context);
+      keyType = derivedKey.type;
+    } else {
+      keyItem = this.expression(keyExpression, context);
+      keyType = keyItem.type;
+    }
+    const isTextKey = keyType === 'str' || keyType === 'String';
+    const isIndexKey = keyType === 'usize';
+    const isEnumKey = keyType.startsWith('enum:');
     const isCopyKey = isIndexKey || isEnumKey;
     if (!isTextKey && !isCopyKey) {
-      skip(`motion element keyed by a ${keyItem.type}`);
+      skip(`motion element keyed by a ${keyType}`);
     }
     const itemName = localName(keyName);
     const rowScope = new Scope(this.scope);
@@ -10741,9 +10773,12 @@ class Unit {
     if (isCopyKey) {
       keyOf = `|${itemName}: &${rustType(keyItem.type)}| *${itemName}`;
     }
+    if (isDerivedKey) {
+      keyOf = derivedKey.keyOf;
+    }
     // Leptos' `For` keys its rows by a hashed key.
     if (isEnumKey) {
-      this.deriveHash(keyItem.type.slice('enum:'.length));
+      this.deriveHash(keyType.slice('enum:'.length));
     }
     const motion = motionElement.motion;
     let motionCode = motion.code;
@@ -10757,11 +10792,59 @@ class Unit {
       // Dioxus keys its rows by a text, which an enum is written as.
       let keyText = 'row.key';
       if (isEnumKey) {
-        keyText = this.enumText(value('row.key', keyItem.type)).code;
+        keyText = this.enumText(value('row.key', keyType)).code;
       }
-      return { type: 'swap', name, rows, keyText, itemName, itemType: keyItem.type, motion: motionCode, element: motionElement.element, frame: rowFrame };
+      return { type: 'swap', name, rows, keyText, keyType, itemName, itemType: keyItem.type, motion: motionCode, element: motionElement.element, frame: rowFrame };
     }
-    return { type: 'swap', name, itemName, itemType: keyItem.type, motion: motionCode, element: motionElement.element, frame: rowFrame };
+    return { type: 'swap', name, keyType, itemName, itemType: keyItem.type, motion: motionCode, element: motionElement.element, frame: rowFrame };
+  }
+
+  /** A swap keyed by a field of a derived value that reads one state
+   * alone, `key={selectedOption.value}`: its rows carry the state's value,
+   * as React's leaving element keeps the value it was drawn with, and the
+   * key is worked out from that value. Null for any other key. */
+  derivedSwapKey(keyExpression, context) {
+    const isField = ts.isPropertyAccessExpression(keyExpression) && ts.isIdentifier(keyExpression.expression);
+    if (!isField) {
+      return null;
+    }
+    // `glyph.key` keeps the glyph rows' own path.
+    const isGlyphKey = keyExpression.name.text === 'key';
+    if (isGlyphKey) {
+      return null;
+    }
+    const binding = context.scope.get(keyExpression.expression.text);
+    const isDerived = binding?.kind === 'derived';
+    if (!isDerived) {
+      return null;
+    }
+    if (binding.reads.length !== 1) {
+      skip('motion element keyed by a value that reads more than one state');
+    }
+    const stateName = stateNameOf(binding.reads[0], context.scope);
+    if (stateName === null) {
+      skip('motion element keyed by a value that reads something else than a state');
+    }
+    const stateType = context.scope.get(stateName).type;
+    const isCopyState = stateType === 'str' || stateType === 'usize' || stateType.startsWith('enum:');
+    if (!isCopyState) {
+      skip(`motion element keyed by a value of a ${stateType} state`);
+    }
+    const itemName = localName(stateName);
+    const keyScope = new Scope(context.scope);
+    keyScope.set(stateName, { kind: 'local', rust: itemName, type: stateType });
+    this.bindSwapDerived(stateName, keyScope, context);
+    const keyFrame = new Frame([itemName]);
+    const keyContext = { scope: keyScope, mode: 'list', frame: keyFrame, returns: undefined };
+    const key = this.expression(keyExpression, keyContext);
+    const parameter = `|&${itemName}: &${rustType(stateType)}|`;
+    let keyOf = `${parameter} ${key.code}`;
+    const hasLines = keyFrame.lines.length > 0;
+    if (hasLines) {
+      const body = keyFrame.lines.map((line) => `    ${line}`);
+      keyOf = [`${parameter} {`, ...body, `    ${key.code}`, '}'].join('\n');
+    }
+    return { stateName, type: key.type, keyOf };
   }
 
   /** Adds `Hash` to the derives of the file's enum `name`, written
@@ -10821,7 +10904,11 @@ class Unit {
         ts.isPropertyAccessExpression(expression) &&
         ts.isIdentifier(expression.expression) &&
         expression.name.text === 'key';
-      const isKnown = isName || isGlyphKey;
+      const isField =
+        expression !== undefined &&
+        ts.isPropertyAccessExpression(expression) &&
+        ts.isIdentifier(expression.expression);
+      const isKnown = isName || isGlyphKey || isField;
       if (!isKnown) {
         skip('motion element keyed by something else than a name');
       }
@@ -12980,7 +13067,7 @@ class Unit {
     const row = this.swapRowName();
     this.rowComponents.push(this.leptosSwapRow(row, node));
     let key = '|row| row.key';
-    if (node.itemType === 'String') {
+    if (node.keyType === 'String') {
       key = '|row| row.key.clone()';
     }
     const attrs = [`each=move || ${node.name}.rows()`, `key=${key}`, 'let:row'];
