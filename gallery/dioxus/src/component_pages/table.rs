@@ -230,6 +230,7 @@ use crate::components::input::input_46::Input46;
 use crate::components::input::input_53::Input53;
 use crate::components::input::input_54::Input54;
 use crate::components::input::input_57::Input57;
+use crate::components::input::input_62::Input62;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::pagination::pagination_01::Pagination01;
 use crate::components::pagination::pagination_02::Pagination02;
@@ -2182,6 +2183,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Range input",
         width: PreviewWidth::Compact,
         demo: input_57,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-62",
+        title: "Confirm password with match state",
+        width: PreviewWidth::Compact,
+        demo: input_62,
     },
     ComponentPage {
         category: "navbar",
@@ -4824,6 +4833,12 @@ fn input_54() -> Element {
 fn input_57() -> Element {
     rsx! {
         Input57 {}
+    }
+}
+
+fn input_62() -> Element {
+    rsx! {
+        Input62 {}
     }
 }
 

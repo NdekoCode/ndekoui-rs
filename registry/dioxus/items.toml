@@ -1577,3 +1577,6 @@ crates = ["ndekoui-dioxus"]
 
 [dropdown-15]
 crates = ["ndekoui-dioxus"]
+
+[input-62]
+crates = ["ndekoui-dioxus"]
