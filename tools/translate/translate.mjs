@@ -2324,6 +2324,11 @@ function rustTypeOf(type) {
   if (type === 'vec:String') {
     return 'Vec<String>';
   }
+  // A local component's callback that hands an enum, as `onPick`.
+  const isEnum = type.startsWith('enum:');
+  if (isEnum) {
+    return type.slice('enum:'.length);
+  }
   return type;
 }
 
