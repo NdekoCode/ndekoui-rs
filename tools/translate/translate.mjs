@@ -1779,6 +1779,60 @@ function glyphKeyOf(expression, glyph) {
 }
 
 /** The glyph function a component value holds, else null. */
+/** `ROWS.map((row) => ({ value: row.value, label: <Label row={row} /> }))`:
+ * the rows' name, the parameter, the field the value reads and the label's
+ * JSX, or null for another shape. */
+function labelViewsOf(expression) {
+  const call = unwrap(expression);
+  const isMap =
+    ts.isCallExpression(call) &&
+    ts.isPropertyAccessExpression(call.expression) &&
+    call.expression.name.text === 'map' &&
+    ts.isIdentifier(call.expression.expression) &&
+    call.arguments.length === 1;
+  if (!isMap) {
+    return null;
+  }
+  const callback = call.arguments[0];
+  const isArrow = ts.isArrowFunction(callback) && callback.parameters.length === 1 && ts.isIdentifier(callback.parameters[0].name);
+  if (!isArrow) {
+    return null;
+  }
+  const parameter = callback.parameters[0].name.text;
+  const object = unwrap(callback.body);
+  if (!ts.isObjectLiteralExpression(object)) {
+    return null;
+  }
+  let valueField = null;
+  let label = null;
+  for (const property of object.properties) {
+    if (!ts.isPropertyAssignment(property)) {
+      return null;
+    }
+    const key = property.name.text;
+    const initializer = unwrap(property.initializer);
+    const isRowField =
+      ts.isPropertyAccessExpression(initializer) &&
+      ts.isIdentifier(initializer.expression) &&
+      initializer.expression.text === parameter;
+    if (key === 'value' && isRowField) {
+      valueField = initializer.name.text;
+      continue;
+    }
+    if (key === 'label' && isJsx(initializer)) {
+      label = initializer;
+      continue;
+    }
+    return null;
+  }
+  const isLabelled = valueField !== null && label !== null;
+  if (!isLabelled) {
+    return null;
+  }
+  const rowsName = call.expression.expression.text;
+  return { rowsName, parameter, valueField, label };
+}
+
 /** The name of the state whose Rust name is `rust`, or null. */
 function stateNameOf(rust, scope) {
   for (let current = scope; current !== null; current = current.parent) {
@@ -12372,6 +12426,10 @@ class Unit {
       skip(`${name} on ${binding.rust} set to ${kindName(inner)}`);
     }
     const rows = this.scope.get(inner.text);
+    const isComputed = rows !== undefined && rows.kind === 'computed';
+    if (isComputed) {
+      return this.labelViewProp(binding, name, inner.text, rows);
+    }
     const isConstant = rows !== undefined && rows.kind === 'const';
     const isRows = isConstant && rows.type.startsWith('array:struct:');
     if (!isRows) {
@@ -12416,6 +12474,76 @@ class Unit {
     ];
     this.addHelper(helper, lines.join('\n'));
     return { kind: 'value', rust: prop.rust, value: value(`${helper}()`, 'vec:ItemLabel') };
+  }
+
+  /** `items={STATUS_ITEMS}`, where `STATUS_ITEMS = STATUSES.map((status) =>
+   * ({ value: status.value, label: <StatusName status={status} /> }))`:
+   * labels drawn as views, as Base UI's items take any node. The select
+   * takes a function of the module that draws the label of a value: the
+   * row that holds it, drawn as its label, else the value itself, as Base
+   * UI falls back to. */
+  labelViewProp(binding, name, itemsName, computed) {
+    const returned = computed.computer.node.body.statements[0].expression;
+    const labels = labelViewsOf(returned);
+    if (labels === null) {
+      skip(`${name} on ${binding.rust} set to ${itemsName}, which holds no rows`);
+    }
+    const rows = this.scope.get(labels.rowsName);
+    const isConstant = rows !== undefined && rows.kind === 'const';
+    const isRows = isConstant && rows.type.startsWith('array:struct:');
+    if (!isRows) {
+      skip(`${itemsName} maps ${labels.rowsName}, which holds no rows`);
+    }
+    const structName = rows.type.slice('array:struct:'.length);
+    const fields = this.structs.get(structName);
+    if (fields === undefined) {
+      skip(`${itemsName} maps rows of another file`);
+    }
+    const valueField = fields.get(labels.valueField);
+    const isTextValue = valueField !== undefined && valueField.type === 'str';
+    if (!isTextValue) {
+      skip(`${itemsName}'s value is not a text field of ${structName}`);
+    }
+    valueField.isRead = true;
+    this.useConstant(rows);
+    const rowName = localName(labels.parameter);
+    const scope = new Scope(this.scope);
+    scope.set(labels.parameter, { kind: 'item', rust: rowName, struct: structName });
+    const frame = new Frame([rowName, 'value', 'found']);
+    const labelContext = { scope, mode: 'list', frame, returns: undefined, inLoop: true, indexName: null };
+    const nodes = this.jsxNode(labels.label, labelContext);
+    if (nodes.length !== 1) {
+      skip(`${itemsName}'s label draws several nodes`);
+    }
+    const [label] = nodes;
+    const helper = this.helperName(snake(`draw_${labels.parameter}_label`));
+    const find = `let found = ${rows.rust}.iter().find(|${rowName}| ${rowName}.${valueField.rust} == value);`;
+    const doc = [
+      `/// The label the trigger shows for a value of \`${rows.rust}\`, or the value`,
+      '/// itself when no row holds it.',
+    ];
+    const outerFrame = this.currentFrame;
+    this.currentFrame = frame;
+    const bodyLines = frame.lines.map((line) => this.indent(line, 1));
+    let lines;
+    if (this.isLeptos) {
+      const view = this.leptosView(label, 1);
+      const last = view.length - 1;
+      view[last] = `${view[last]}.into_any()`;
+      const head = [`fn ${helper}(value: String) -> AnyView {`, `    ${find}`, `    let Some(${rowName}) = found else {`, '        return value.into_any();', '    };'];
+      lines = [...doc, ...head, ...bodyLines, ...view, '}'];
+    } else {
+      const tagLines = this.dioxusNode(label, 2);
+      const head = [`fn ${helper}(value: String) -> Element {`, `    ${find}`, `    let Some(${rowName}) = found else {`, '        return rsx! { "{value}" };', '    };'];
+      lines = [...doc, ...head, ...bodyLines, '    rsx! {', ...tagLines, '    }', '}'];
+    }
+    this.currentFrame = outerFrame;
+    this.helpers.push(lines.join('\n'));
+    let handed = helper;
+    if (this.isLeptos) {
+      handed = `Callback::new(${helper})`;
+    }
+    return { kind: 'value', rust: 'label_view', value: value(handed, 'handler') };
   }
 
   /** `defaultValue={[20, 70]}`: a literal list of numbers, given as a
