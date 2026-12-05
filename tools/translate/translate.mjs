@@ -3964,13 +3964,41 @@ class Unit {
         return null;
       }
       const valueNode = unwrap(property.initializer);
-      const text = literalStyleDeclaration(key, valueNode);
+      let text = literalStyleDeclaration(key, valueNode);
+      if (text === null) {
+        text = this.constantStyleDeclaration(key, valueNode);
+      }
       if (text === null) {
         return null;
       }
       declarations.push(text);
     }
     return declarations.join(';');
+  }
+
+  /** One style declaration whose value the module works out, as
+   * `` `calc(var(--cell) * ${COLUMNS})` `` or a text constant: the text
+   * React writes, else null. */
+  constantStyleDeclaration(key, node) {
+    const constant = this.literalConstant(node);
+    if (constant === null) {
+      return null;
+    }
+    const cssName = cssProperty(key);
+    const isText = constant.type === 'str' && constant.literal !== undefined;
+    if (isText) {
+      return `${cssName}:${constant.literal}`;
+    }
+    const isKnownNumber = isNumber(constant.type) && typeof constant.number === 'number';
+    if (!isKnownNumber) {
+      return null;
+    }
+    let unit = '';
+    const takesUnit = takesPixels(key) && constant.number !== 0;
+    if (takesUnit) {
+      unit = 'px';
+    }
+    return `${cssName}:${constant.number}${unit}`;
   }
 
   /** `const RESTING = restingOf()`: a constant a call works out when the
