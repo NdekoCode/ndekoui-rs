@@ -5870,6 +5870,12 @@ class Unit {
     if (isNumberWidening) {
       return `f64::from(${item.code})`;
     }
+    // `Math.floor(seconds / 60)` where an `i32` goes: already whole.
+    const isRoundedFloat = item.type === 'f64' && item.isWhole === true;
+    const isWholeNumber = isRoundedFloat && type === 'i32';
+    if (isWholeNumber) {
+      return `${this.parenthesised(item, 9)} as i32`;
+    }
     const isUnsigned = type === 'usize' || type === 'u64';
     const isCount = isUnsigned && isWholeLiteral(item);
     if (isCount) {
@@ -5970,7 +5976,9 @@ class Unit {
       }
       const item = this.expression(declaration.initializer, context);
       const rust = localName(name);
-      context.scope.set(name, { kind: 'local', rust, type: item.type, isRef: item.isRef === true });
+      const binding = { kind: 'local', rust, type: item.type, isRef: item.isRef === true };
+      binding.isWhole = item.isWhole === true;
+      context.scope.set(name, binding);
       lines.push(`let ${rust} = ${item.code};`);
     }
     return lines;
@@ -6972,6 +6980,7 @@ class Unit {
         }
         const local = value(binding.rust, binding.type, precedence, binding.reads ?? []);
         local.isRef = binding.isRef === true;
+        local.isWhole = binding.isWhole === true;
         return local;
       }
       case 'field':
@@ -7518,10 +7527,15 @@ class Unit {
     if (name === 'round') {
       const sum = this.parenthesised(number, PRECEDENCE['+']);
       const half = `(${sum} + 0.5)`;
-      return value(`${half}.floor()`, 'f64', 9, number.reads);
+      const rounded = value(`${half}.floor()`, 'f64', 9, number.reads);
+      rounded.isWhole = true;
+      return rounded;
     }
     const receiver = this.parenthesised(number, 9);
-    return value(`${receiver}.${name}()`, 'f64', 9, number.reads);
+    const rounded = value(`${receiver}.${name}()`, 'f64', 9, number.reads);
+    // A float rounded to a whole number fits where an `i32` goes.
+    rounded.isWhole = name !== 'abs';
+    return rounded;
   }
 
   namedCall(name, args, context) {
