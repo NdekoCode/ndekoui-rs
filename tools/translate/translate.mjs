@@ -10619,7 +10619,8 @@ class Unit {
       return this.numberFormatCall(formatBinding, args, context);
     }
     const object = this.expression(callee.expression, context);
-    const isClickOrSubmit = object.type === MOUSE_EVENT || object.type === SUBMIT_EVENT;
+    // A click, a submit or a key press: each event cancels the same way.
+    const isClickOrSubmit = object.type === MOUSE_EVENT || object.type === SUBMIT_EVENT || object.type === KEYBOARD_EVENT;
     const isPreventDefault = isClickOrSubmit && method === 'preventDefault' && args.length === 0;
     if (isPreventDefault) {
       return value(`${object.code}.prevent_default()`, 'unit', 9, object.reads);
@@ -14895,6 +14896,10 @@ class Unit {
     const isPointer = name.startsWith('onPointer');
     if (isPointer) {
       valueType = POINTER_EVENT;
+    }
+    const isKey = name === 'onKeyDown' || name === 'onKeyUp';
+    if (isKey) {
+      valueType = KEYBOARD_EVENT;
     }
     const handler = this.handlerOf(initializer, name, context, valueType, givesClick);
     return { kind: 'event', event, handler };
