@@ -14188,6 +14188,13 @@ class Unit {
   leptosIconAttrs(props) {
     const attrs = [];
     for (const prop of props) {
+      // An icon's class is a prop, which takes a signal, not a closure.
+      const followsState = prop.expr !== undefined && prop.expr.reads.length > 0;
+      const isReactiveClass = prop.kind === 'class' && followsState;
+      if (isReactiveClass) {
+        attrs.push(`class=${signalOf(prop.expr)}`);
+        continue;
+      }
       if (prop.kind === 'class') {
         attrs.push(`class=${this.leptosAttrValue(prop, 'icon_class')}`);
         continue;
