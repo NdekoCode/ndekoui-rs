@@ -7686,6 +7686,8 @@ class Unit {
         return this.readDerived(binding, context);
       case 'swap-derived':
         return this.readSwapDerived(binding, context);
+      case 'row-derived':
+        return this.readRowDerived(binding, context);
       case 'class-prop':
         return this.readClassProp(binding, context);
       default:
@@ -7756,6 +7758,26 @@ class Unit {
       local.isRef = true;
     }
     frame.swapDerived.set(binding.rust, local);
+    return local;
+  }
+
+  /** A value of the component a Leptos row helper reads: worked out
+   * again at the top of the helper, as a closure over the states the row
+   * takes, so it follows them as the component's own does. */
+  readRowDerived(binding, context) {
+    const frame = context.frame;
+    frame.rowDerived ??= new Map();
+    const known = frame.rowDerived.get(binding.rust);
+    if (known !== undefined) {
+      return known;
+    }
+    const item = this.expression(binding.node, context);
+    frame.taken.add(binding.rust);
+    frame.lines.push(`let ${binding.rust} = move || ${item.code};`);
+    // The component's own line may go unread: see withoutSwapOnlyValues.
+    this.swapDerivedSources.push({ binding: binding.source, frame: binding.source.frame });
+    const local = value(`${binding.rust}()`, item.type, 9, item.reads);
+    frame.rowDerived.set(binding.rust, local);
     return local;
   }
 
@@ -13095,6 +13117,14 @@ class Unit {
         const isSetter = binding.kind === 'setter';
         if (isSetter) {
           setters.push({ name, binding });
+        }
+        // A value the component works out from its states, as
+        // `shownRating`: the row works it out again from the states it
+        // takes, when it reads it.
+        const isDerived = binding.kind === 'derived';
+        if (isDerived) {
+          rowScope.set(name, { kind: 'row-derived', rust: binding.rust, node: binding.node, type: binding.type, source: binding });
+          continue;
         }
         // A handler the row's events call, as `toggleOne(account.id,
         // checked)`: a `Copy` closure, taken through a named generic.
