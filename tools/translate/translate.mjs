@@ -9601,6 +9601,11 @@ class Unit {
           continue;
         }
       }
+      const isConstantFields = ts.isObjectBindingPattern(declaration.name) && ts.isIdentifier(initializer);
+      if (isConstantFields) {
+        this.constantFields(declaration.name, initializer, context);
+        continue;
+      }
       if (!ts.isIdentifier(declaration.name)) {
         skip('component constant with a pattern');
       }
@@ -9633,6 +9638,30 @@ class Unit {
       return;
     }
     skip(`hook ${hookName}`);
+  }
+
+  /** `const { person } = QUOTE;` on a module constant: each field reads
+   * as the constant's field, `QUOTE.person`, wherever it is used. */
+  constantFields(pattern, initializer, context) {
+    const object = this.expression(initializer, context);
+    const isStruct = object.type.startsWith('struct:');
+    const isFixed = object.reads.length === 0;
+    const isConstantStruct = isStruct && isFixed;
+    if (!isConstantStruct) {
+      skip('component constant with a pattern');
+    }
+    for (const element of pattern.elements) {
+      const hasRename = element.propertyName !== undefined;
+      const isName = ts.isIdentifier(element.name);
+      const hasDefault = element.initializer !== undefined;
+      const isPlain = isName && !hasRename && !hasDefault;
+      if (!isPlain) {
+        skip('component constant with a renamed or nested field');
+      }
+      const name = element.name.text;
+      const field = this.structField(object, name);
+      context.scope.set(name, { kind: 'const', rust: field.code, type: field.type, isRef: field.isRef === true });
+    }
   }
 
   /** `const { sliderValue, … } = useSliderWithInput({ minValue: 0, … })`:
