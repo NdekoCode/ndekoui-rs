@@ -2924,6 +2924,29 @@ class Unit {
     return found;
   }
 
+  /** Whether the name `name` is the index of an entry of a module list
+   * constant somewhere in the file, as `TIPS[tipIndex]`. */
+  indexesConstantList(name) {
+    let found = false;
+    const visit = (node) => {
+      const isAccess = ts.isElementAccessExpression(node);
+      if (isAccess) {
+        const index = unwrap(node.argumentExpression);
+        const target = unwrap(node.expression);
+        const isNamedIndex = ts.isIdentifier(index) && index.text === name;
+        const isNamedTarget = ts.isIdentifier(target);
+        const binding = isNamedTarget ? this.scope.get(target.text) : undefined;
+        const isConstantList = binding !== undefined && binding.kind === 'const' && binding.type.startsWith('array:');
+        if (isNamedIndex && isConstantList) {
+          found = true;
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(this.source);
+    return found;
+  }
+
   /** Whether a JSX attribute sets an imported part's `usize` prop. */
   isCountProp(attribute, number = 'usize') {
     const opening = attribute.parent.parent;
@@ -9746,6 +9769,12 @@ class Unit {
     const isWholeNumber = type === 'i32';
     const isCount = isWholeNumber && this.passesAsCount(name);
     if (isCount) {
+      type = 'usize';
+    }
+    // A state that picks an entry of a constant list, as `TIPS[tipIndex]`,
+    // counts in `usize` too.
+    const isListIndex = isWholeNumber && this.indexesConstantList(name);
+    if (isListIndex) {
       type = 'usize';
     }
     // A text state the component sets from a value it reads, as an
