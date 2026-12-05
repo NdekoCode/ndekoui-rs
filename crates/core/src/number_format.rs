@@ -1,7 +1,8 @@
 //! Numbers written as `Intl.NumberFormat` writes them, part by part, for the
-//! locales and options ndekoui's catalogue uses: plain numbers, currencies
-//! and percentages, the compact notation (`1.2K`), the five ways of showing a
-//! sign, digit groups and the accounting form of a negative amount.
+//! locales and options ndekoui's catalogue uses: plain numbers, currencies,
+//! percentages and measures in a unit (`15 GB`), the compact notation
+//! (`1.2K`), the five ways of showing a sign, digit groups and the
+//! accounting form of a negative amount.
 //! ndekoui's `MotionNumber` keys its digit slots by these parts, and an item
 //! that prints a number writes the same text with them.
 //!
@@ -19,9 +20,9 @@ use std::fmt;
 use self::decimal::Decimal;
 use self::locale::{
     ACCOUNTING_CLOSE, ACCOUNTING_OPEN, DECIMAL_SEPARATOR, GROUP_SEPARATOR, INFINITY, MINUS_SIGN,
-    NOT_A_NUMBER, PERCENT_SIGN, PLUS_SIGN, compact_exponent_of, compact_suffix_of,
+    NOT_A_NUMBER, PERCENT_SIGN, PLUS_SIGN, UNIT_SPACE, compact_exponent_of, compact_suffix_of,
 };
-pub use self::locale::{Currency, NumberLocale};
+pub use self::locale::{Currency, MeasureUnit, NumberLocale};
 
 /// The fewest integer digits `minimumIntegerDigits` takes.
 const FEWEST_INTEGER_DIGITS: u8 = 1;
@@ -57,6 +58,8 @@ pub enum NumberStyle {
     Percent,
     /// `currency`: an amount, with the currency's symbol.
     Currency(Currency),
+    /// `unit`: a measure, with the unit's short name after it.
+    Unit(MeasureUnit),
 }
 
 /// How a negative amount reads, as `currencySign` sets it.
@@ -349,6 +352,7 @@ impl NumberFormat {
         self.push_currency(&mut parts);
         push_body(&mut parts, &body, self.grouping);
         self.push_percent(&mut parts);
+        self.push_unit(&mut parts);
         push_closing(&mut parts, is_bracketed);
         parts
     }
@@ -488,6 +492,20 @@ impl NumberFormat {
         let kind = self.percent_kind();
         let part = NumberPart::new(kind, PERCENT_SIGN);
         parts.push(part);
+    }
+
+    /// The unit after the number, with the space before it some units
+    /// take, as `formatToParts` gives them: a `literal`, then the `unit`.
+    fn push_unit(&self, parts: &mut Vec<NumberPart>) {
+        let NumberStyle::Unit(unit) = self.style else {
+            return;
+        };
+        if unit.is_spaced() {
+            let space = NumberPart::new(NumberPartKind::Literal, UNIT_SPACE);
+            parts.push(space);
+        }
+        let name = NumberPart::new(NumberPartKind::Unit, unit.short_name());
+        parts.push(name);
     }
 
     /// The type of the percent sign: `unit` in the compact notation, as

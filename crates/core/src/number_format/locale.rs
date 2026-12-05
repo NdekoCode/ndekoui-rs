@@ -94,6 +94,37 @@ impl Currency {
     }
 }
 
+/// A unit a number is written in, as `unit` names it under `style:
+/// 'unit'`, in its short form, the default `unitDisplay`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum MeasureUnit {
+    /// `gigabyte`: `15 GB`.
+    Gigabyte,
+    /// `percent`: `40%`, the number as it is, not times a hundred.
+    Percent,
+}
+
+impl MeasureUnit {
+    /// The unit's short name in the English locales: `GB`.
+    pub const fn short_name(self) -> &'static str {
+        match self {
+            MeasureUnit::Gigabyte => "GB",
+            MeasureUnit::Percent => "%",
+        }
+    }
+
+    /// Whether a space separates the number from the unit, as in `15 GB`
+    /// but not in `40%`.
+    pub const fn is_spaced(self) -> bool {
+        match self {
+            MeasureUnit::Gigabyte => true,
+            MeasureUnit::Percent => false,
+        }
+    }
+}
+
+/// What separates the unit from the number, as in `15 GB`.
+pub(super) const UNIT_SPACE: &str = " ";
 /// What separates the integer digits from the fraction.
 pub(super) const DECIMAL_SEPARATOR: &str = ".";
 /// What separates two groups of integer digits.
