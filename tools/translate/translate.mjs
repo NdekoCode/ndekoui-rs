@@ -8070,6 +8070,13 @@ class Unit {
         lines.push(...patternLines);
         continue;
       }
+      // `const { company, result } = CUSTOMERS[index]`: each field reads
+      // in place.
+      const isFieldPattern = ts.isObjectBindingPattern(declaration.name) && declaration.initializer !== undefined;
+      if (isFieldPattern) {
+        this.constantFields(declaration.name, declaration.initializer, context);
+        continue;
+      }
       if (!ts.isIdentifier(declaration.name)) {
         skip('local constant with a pattern');
       }
