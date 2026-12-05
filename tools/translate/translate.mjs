@@ -490,11 +490,10 @@ function isCopyType(type) {
   return isStaticText || isFlag || isNumber(type) || isEnum;
 }
 
-/** A value child in Dioxus markup. A whole number is no node of its own,
- * so it goes through a format string, as React prints it. */
+/** A value child in Dioxus markup. A number is no node of its own, so it
+ * goes through a format string, as React prints it. */
 function dioxusChildValue(code, type) {
-  const isWholeNumber = type === 'i32' || type === 'usize';
-  if (!isWholeNumber) {
+  if (!isNumber(type)) {
     return `{${code}}`;
   }
   const fitsFormatString = !/["{}]/.test(code);
