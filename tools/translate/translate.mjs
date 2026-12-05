@@ -1682,6 +1682,9 @@ function isObjectList(node) {
   return hasElements && areObjects;
 }
 
+/** The types an optional prop may have, besides an enum. */
+const OPTIONAL_PROP_TYPES = new Set(['str', 'i32', 'bool']);
+
 function isTextLiteral(node) {
   return ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
 }
@@ -7926,7 +7929,12 @@ class Unit {
         continue;
       }
       const isReactive = prop.isReactive === true;
-      props[prop.name] = { kind: 'value', rust: prop.rust, type: prop.type, required: true, isReactive };
+      const isRequired = prop.isOptional !== true;
+      let passedType = prop.type;
+      if (prop.passedType !== undefined) {
+        passedType = prop.passedType;
+      }
+      props[prop.name] = { kind: 'value', rust: prop.rust, type: passedType, required: isRequired, isReactive };
     }
     const attributes = { leptos: 'none', dioxus: 'none' };
     return { kind: 'component', rust: node.name.text, props, attributes, children: takesChildren };
@@ -7934,7 +7942,9 @@ class Unit {
 
   /** A component's props, from its one destructured parameter and the
    * object type that parameter declares: `className`, and props of a text,
-   * a flag, a number or an enum, each required. */
+   * a flag, a number or an enum. An optional one (`note?: string`) is an
+   * Option the caller may leave out; one with a default (`size = 'md'`)
+   * takes the default when left out. */
   propsOf(node) {
     const props = [];
     if (node.parameters.length === 0) {
@@ -7948,10 +7958,13 @@ class Unit {
     const members = this.propMembers(parameter.type);
     for (const element of parameter.name.elements) {
       const hasRename = element.propertyName !== undefined;
-      const isPlain = !hasRename && element.initializer === undefined && element.dotDotDotToken === undefined;
+      const isSpread = element.dotDotDotToken !== undefined;
+      const isPlain = !hasRename && !isSpread;
       if (!isPlain) {
         skip('a prop with a rename or a default');
       }
+      const defaultNode = element.initializer;
+      const hasDefault = defaultNode !== undefined;
       const name = element.name.text;
       if (name === 'className') {
         props.push({ name, isClass: true });
@@ -7966,9 +7979,10 @@ class Unit {
         props.push({ name, isChildren: true });
         continue;
       }
-      const isOptional = member.questionToken !== undefined;
+      const isOptional = member.questionToken !== undefined || hasDefault;
       if (isOptional) {
-        skip(`the component takes the optional prop ${name}`);
+        props.push(this.optionalProp(node, name, member, defaultNode));
+        continue;
       }
       const isCountList = isNumberListType(member.type);
       if (isCountList) {
@@ -7988,6 +8002,59 @@ class Unit {
       props.push({ name, isClass: false, rust: localName(name), type: typed.type, spelled, isReactive });
     }
     return props;
+  }
+
+  /** An optional prop of a text, a flag, a number or an enum. With a
+   * default it keeps its type and the default fills it; without one it
+   * is an Option. */
+  optionalProp(node, name, member, defaultNode) {
+    const typed = this.typeOf(member.type, `the prop ${name}`);
+    const isScalar = OPTIONAL_PROP_TYPES.has(typed.type) || typed.type.startsWith('enum:');
+    if (!isScalar) {
+      skip(`the component takes the optional prop ${name}`);
+    }
+    const isReactive = this.isLeptos && this.reactiveProps.has(`${node.name.text}.${name}`);
+    if (isReactive) {
+      skip(`the optional prop ${name} changes`);
+    }
+    let spelled = typed.rust;
+    const isText = typed.type === 'str';
+    if (isText) {
+      spelled = rustType('str');
+    }
+    const rust = localName(name);
+    const prop = { name, isClass: false, rust, isReactive: false, isOptional: true, passedType: typed.type };
+    if (defaultNode === undefined) {
+      const type = `option:${typed.type}`;
+      return { ...prop, type, spelled: `Option<${spelled}>` };
+    }
+    const defaultCode = this.propDefault(typed, defaultNode, name);
+    return { ...prop, type: typed.type, spelled, defaultCode };
+  }
+
+  /** The Rust value of a prop's default: `'md'` of an enum is its
+   * variant, a text, a whole number or a flag as written. */
+  propDefault(typed, node, name) {
+    const inner = unwrap(node);
+    const isEnum = typed.type.startsWith('enum:');
+    if (isEnum) {
+      return this.enumValue(typed.type, inner, `the default of ${name}`);
+    }
+    const isText = typed.type === 'str' && isTextLiteral(inner);
+    if (isText) {
+      return rustString(inner.text);
+    }
+    const isTrue = inner.kind === K.TrueKeyword;
+    const isFalse = inner.kind === K.FalseKeyword;
+    const isFlag = typed.type === 'bool' && (isTrue || isFalse);
+    if (isFlag) {
+      return String(isTrue);
+    }
+    const isWhole = typed.type === 'i32' && ts.isNumericLiteral(inner) && /^\d+$/.test(inner.text);
+    if (isWhole) {
+      return inner.text;
+    }
+    skip(`the default of ${name} is not a literal of its type`);
   }
 
   /** The members of the object type a component's props declare, by
@@ -8048,7 +8115,8 @@ class Unit {
         binding = { kind: 'state', rust: prop.rust, type: prop.type, isSet: false, spelled: null };
       }
       scope.set(prop.name, binding);
-      props.push({ name: prop.name, binding, isClass: false, rust: prop.rust, spelled: prop.spelled });
+      const optional = { isOptional: prop.isOptional, defaultCode: prop.defaultCode };
+      props.push({ name: prop.name, binding, isClass: false, rust: prop.rust, spelled: prop.spelled, ...optional });
     }
     return props;
   }
@@ -12816,6 +12884,25 @@ class Unit {
     return 'children: Element';
   }
 
+  /** The attribute of an optional prop: Leptos marks it, Dioxus leaves
+   * an Option bare; a default goes in both. Empty for a required prop. */
+  optionalAttribute(prop) {
+    if (prop.isOptional !== true) {
+      return '';
+    }
+    const hasDefault = prop.defaultCode !== undefined;
+    if (hasDefault && this.isLeptos) {
+      return `#[prop(default = ${prop.defaultCode})] `;
+    }
+    if (hasDefault) {
+      return `#[props(default = ${prop.defaultCode})] `;
+    }
+    if (this.isLeptos) {
+      return '#[prop(optional)] ';
+    }
+    return '';
+  }
+
   /** The Rust parameters of a component's props. */
   parameterText(props) {
     const parameters = [];
@@ -12826,7 +12913,8 @@ class Unit {
       }
       if (!prop.isClass) {
         this.compareStructOf(prop.binding.type);
-        parameters.push(`${prop.rust}: ${prop.spelled}`);
+        const attribute = this.optionalAttribute(prop);
+        parameters.push(`${attribute}${prop.rust}: ${prop.spelled}`);
         continue;
       }
       if (this.isLeptos) {
