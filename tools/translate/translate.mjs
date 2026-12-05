@@ -7811,6 +7811,12 @@ class Unit {
       skip(`${owner} returns undefined beside values of different types`);
     }
     const [type] = others;
+    // A value that may already be missing, as another `…Of` that returns
+    // undefined: the same `Option`.
+    const isOptional = type.startsWith('option:');
+    if (isOptional) {
+      return { type, rust: rustType(type) };
+    }
     const optional = `option:${type}`;
     return { type: optional, rust: rustType(optional) };
   }
