@@ -2275,6 +2275,23 @@ export const MODULES = {
       },
     },
   },
+  '@/registry/ndeko/ui/streamed-text': {
+    item: 'streamed-text',
+    path: 'ui::streamed_text',
+    exports: {
+      StreamedInk: {
+        kind: 'component',
+        rust: 'StreamedInk',
+        props: {
+          text: { kind: 'string', rust: 'text' },
+          isStreaming: { kind: 'bool', rust: 'is_streaming' },
+          wordMs: { kind: 'number', rust: 'word_ms', number: 'u32' },
+        },
+        attributes: { leptos: 'none' },
+        children: false,
+      },
+    },
+  },
   '@/registry/ndeko/ui/live-region': {
     item: 'live-region',
     path: 'ui::live_region',
