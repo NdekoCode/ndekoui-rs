@@ -7386,7 +7386,7 @@ class Unit {
         if (item.type === 'f64') {
           return item;
         }
-        return value(`f64::from(${item.code})`, 'f64', 9, item.reads);
+        return this.widenedToFloat(item);
       };
       return [widen(left), widen(right)];
     }
@@ -10799,6 +10799,18 @@ class Unit {
     const isLiteral = /^-?[0-9]+$/.test(item.code);
     if (isLiteral) {
       return value(`${item.code}.0`, 'f64');
+    }
+    return this.widenedToFloat(item);
+  }
+
+  /** A whole number as an `f64`: `f64::from(x)`, or `x as f64` for a
+   * `usize`, which has no lossless `From`. */
+  widenedToFloat(item) {
+    // Below a comparison: `x as f64 < y` reads `<` as a generic, so a
+    // comparison or an operator puts it in parentheses.
+    if (item.type === 'usize') {
+      const receiver = this.parenthesised(item, 9);
+      return value(`${receiver} as f64`, 'f64', 2.5, item.reads);
     }
     return value(`f64::from(${item.code})`, 'f64', 9, item.reads);
   }
