@@ -336,6 +336,7 @@ use crate::components::table::table_03::Table03;
 use crate::components::table::table_04::Table04;
 use crate::components::table::table_05::Table05;
 use crate::components::table::table_06::Table06;
+use crate::components::table::table_07::Table07;
 use crate::components::table::table_09::Table09;
 use crate::components::table::table_10::Table10;
 use crate::components::tabs::tabs_01::Tabs01;
@@ -3028,6 +3029,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "table",
         category_name: "Table",
+        name: "table-07",
+        title: "Selectable rows",
+        width: PreviewWidth::Full,
+        demo: table_07,
+    },
+    ComponentPage {
+        category: "table",
+        category_name: "Table",
         name: "table-09",
         title: "Vertical table",
         width: PreviewWidth::Full,
@@ -4749,6 +4758,10 @@ fn table_05() -> AnyView {
 
 fn table_06() -> AnyView {
     view! { <Table06 /> }.into_any()
+}
+
+fn table_07() -> AnyView {
+    view! { <Table07 /> }.into_any()
 }
 
 fn table_09() -> AnyView {
