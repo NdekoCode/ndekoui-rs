@@ -10585,7 +10585,9 @@ class Unit {
     const keyItem = this.expression(keyExpression, context);
     const isTextKey = keyItem.type === 'str' || keyItem.type === 'String';
     const isIndexKey = keyItem.type === 'usize';
-    if (!isTextKey && !isIndexKey) {
+    const isEnumKey = keyItem.type.startsWith('enum:');
+    const isCopyKey = isIndexKey || isEnumKey;
+    if (!isTextKey && !isCopyKey) {
       skip(`motion element keyed by a ${keyItem.type}`);
     }
     const itemName = localName(keyName);
@@ -10605,8 +10607,8 @@ class Unit {
     if (keyItem.type === 'str') {
       keyOf = `|${itemName}: &&'static str| *${itemName}`;
     }
-    if (isIndexKey) {
-      keyOf = `|${itemName}: &usize| *${itemName}`;
+    if (isCopyKey) {
+      keyOf = `|${itemName}: &${rustType(keyItem.type)}| *${itemName}`;
     }
     const motion = motionElement.motion;
     let motionCode = motion.code;
