@@ -2614,7 +2614,12 @@ class Unit {
     const enums = row.enums ?? [];
     for (const [name, enumType] of enums) {
       this.enums.set(name, enumType);
-      this.enumModules.set(name, row.path);
+      // A sibling lists the enums it took from another file too: the
+      // first file that gives the enum, as `./data`, stays its module.
+      const isKnown = this.enumModules.has(name);
+      if (!isKnown) {
+        this.enumModules.set(name, row.path);
+      }
     }
   }
 
