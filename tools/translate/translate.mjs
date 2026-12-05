@@ -6018,6 +6018,12 @@ class Unit {
       return null;
     }
     const binding = this.scope.get(node.text);
+    // A number constant whose value is known, as `COLUMNS`: the text a
+    // template writes for it.
+    const isKnownNumber = binding !== undefined && binding.kind === 'const' && isNumber(binding.type) && typeof binding.number === 'number';
+    if (isKnownNumber) {
+      return String(binding.number);
+    }
     const isTextConstant = binding !== undefined && binding.kind === 'const' && binding.type === 'str';
     if (!isTextConstant) {
       return null;
