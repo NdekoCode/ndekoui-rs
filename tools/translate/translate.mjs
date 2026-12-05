@@ -241,6 +241,41 @@ function nullableInner(node) {
   return first;
 }
 
+/** Whether an expression is `null` or `undefined`. */
+function isAbsentLiteral(node) {
+  const inner = unwrap(node);
+  if (isNullLiteral(inner)) {
+    return true;
+  }
+  return ts.isIdentifier(inner) && inner.text === 'undefined';
+}
+
+const ABSENCE_OPERATORS = new Map([
+  [K.EqualsEqualsEqualsToken, false],
+  [K.EqualsEqualsToken, false],
+  [K.ExclamationEqualsEqualsToken, true],
+  [K.ExclamationEqualsToken, true],
+]);
+
+/** `x === null`, `x !== undefined` and the like: the tested node, and
+ * whether the test holds when the value is there. Null otherwise. */
+function absenceTestOf(node) {
+  if (!ts.isBinaryExpression(node)) {
+    return null;
+  }
+  const isPresent = ABSENCE_OPERATORS.get(node.operatorToken.kind);
+  if (isPresent === undefined) {
+    return null;
+  }
+  if (isAbsentLiteral(node.right)) {
+    return { node: unwrap(node.left), isPresent };
+  }
+  if (isAbsentLiteral(node.left)) {
+    return { node: unwrap(node.right), isPresent };
+  }
+  return null;
+}
+
 /** Whether an expression is the literal `null`. */
 function isNullLiteral(node) {
   return node.kind === K.NullKeyword;
@@ -6396,6 +6431,10 @@ class Unit {
     if (isFallback) {
       return this.fallback(node, context);
     }
+    const absenceTest = this.absenceTest(node, context);
+    if (absenceTest !== null) {
+      return absenceTest;
+    }
     const operator = OPERATORS[node.operatorToken.kind];
     if (operator === undefined) {
       skip(`operator ${K[node.operatorToken.kind]}`);
@@ -6431,6 +6470,26 @@ class Unit {
     }
     const pair = this.comparable(left, right);
     return value(this.joined(pair[0], operator, pair[1], precedence), pair[0].type, precedence, reads);
+  }
+
+  /** `meter.overagePrice === null` on an optional value:
+   * `meter.overage_price.is_none()`, `is_some()` for `!==`. Null for
+   * another comparison. */
+  absenceTest(node, context) {
+    const absence = absenceTestOf(node);
+    if (absence === null) {
+      return null;
+    }
+    const subject = this.expression(absence.node, context);
+    const isOptional = subject.type.startsWith('option:');
+    if (!isOptional) {
+      skip(`${node.getText(this.source)} on a ${subject.type}`);
+    }
+    let method = 'is_none';
+    if (absence.isPresent) {
+      method = 'is_some';
+    }
+    return value(`${this.parenthesised(subject, 9)}.${method}()`, 'bool', 9, subject.reads);
   }
 
   /** `hours / CHART.maxHours`: JavaScript divides numbers as floats, so
