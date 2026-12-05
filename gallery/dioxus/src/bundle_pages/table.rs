@@ -21,6 +21,7 @@ use crate::components::blocks::heroes_11::Heroes11;
 use crate::components::blocks::logo_clouds_01::LogoClouds01;
 use crate::components::blocks::logo_clouds_02::LogoClouds02;
 use crate::components::blocks::pricing_01::Pricing01;
+use crate::components::blocks::testimonials_03::Testimonials03;
 
 /// Every ported block's and template's page, in the order of their
 /// indexes. Each field keeps a line of its own.
@@ -131,6 +132,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         title: "Two plans with a billing switch",
         demo: pricing_01,
     },
+    BundlePage {
+        kind: "blocks",
+        group: "testimonials",
+        name: "testimonials-03",
+        title: "One large quote",
+        demo: testimonials_03,
+    },
 ];
 
 fn ctas_01() -> Element {
@@ -220,5 +228,11 @@ fn logo_clouds_02() -> Element {
 fn pricing_01() -> Element {
     rsx! {
         Pricing01 {}
+    }
+}
+
+fn testimonials_03() -> Element {
+    rsx! {
+        Testimonials03 {}
     }
 }

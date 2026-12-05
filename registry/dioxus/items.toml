@@ -1613,3 +1613,6 @@ crates = ["ndekoui-dioxus"]
 
 [radio-16]
 crates = ["ndekoui-dioxus"]
+
+[testimonials-03]
+crates = ["ndekoui-dioxus"]

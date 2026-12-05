@@ -1614,3 +1614,6 @@ crates = ["ndekoui-leptos"]
 
 [radio-16]
 crates = ["ndekoui-leptos"]
+
+[testimonials-03]
+crates = ["ndekoui-leptos"]

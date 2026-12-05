@@ -32,3 +32,5 @@ pub mod logo_clouds_01;
 pub mod logo_clouds_02;
 #[path = "../../../../../registry/dioxus/blocks/pricing/pricing_01/mod.rs"]
 pub mod pricing_01;
+#[path = "../../../../../registry/dioxus/blocks/testimonials/testimonials_03/mod.rs"]
+pub mod testimonials_03;
