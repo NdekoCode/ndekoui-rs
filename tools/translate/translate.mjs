@@ -11442,7 +11442,15 @@ class Unit {
     const start = this.expression(initial, plainContext);
     let type = start.type;
     let spelled = null;
-    if (typeArgument !== undefined) {
+    // `useState<AppId | null>(null)`: an `Option` of the type.
+    const nullable = nullableInner(typeArgument);
+    if (nullable !== null) {
+      const typed = this.typeOf(nullable, 'useState');
+      type = `option:${typed.type}`;
+      spelled = `Option<${typed.rust}>`;
+    }
+    const isPlainType = typeArgument !== undefined && nullable === null;
+    if (isPlainType) {
       const typed = this.typeOf(typeArgument, 'useState');
       type = typed.type;
       spelled = typed.rust;
@@ -11472,7 +11480,16 @@ class Unit {
     // A union of texts, as `useState<CopyState>('idle')`: its enum, which
     // is `Copy` like the other simple states.
     const isEnum = type.startsWith('enum:');
-    const isStateType = isSimple || isEnum;
+    // An optional one of those, as `Option<AppId>`, is `Copy` too.
+    const isOptional = type.startsWith('option:');
+    let optionalInner = '';
+    if (isOptional) {
+      optionalInner = type.slice('option:'.length);
+    }
+    const isSimpleInner = ['bool', 'i32', 'usize', 'f64', 'str'].includes(optionalInner);
+    const isEnumInner = optionalInner.startsWith('enum:');
+    const isOptionalState = isSimpleInner || isEnumInner;
+    const isStateType = isSimple || isEnum || isOptionalState;
     if (!isStateType) {
       skip(`useState of a ${type}`);
     }
