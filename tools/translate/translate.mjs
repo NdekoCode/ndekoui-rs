@@ -9198,6 +9198,11 @@ class Unit {
       return this.rowTextsMap(object, args[0], context);
     }
     const isCopyList = object.type.startsWith('array:') && isCopyType(object.type.slice('array:'.length));
+    const isValueSearch = method === 'includes' || method === 'indexOf';
+    const isListValueSearch = isCopyList && isValueSearch && isOneArgument;
+    if (isListValueSearch) {
+      return this.listValueSearch(object, method, args[0], context);
+    }
     const isSearchable = isRows || isCopyList;
     const isRowSearch = ROW_SEARCHES.has(method);
     const hasOneArgument = args.length === 1;
@@ -9290,6 +9295,33 @@ class Unit {
 
   /** `TAGS.some((tag) => tag === value)`: `TAGS.contains(&value)`, as
    * clippy asks. */
+  /** `ORDER.indexOf(cellIndex)` or `STEPS.includes(step)` on a list of
+   * copied values: `position` as an `i32`, -1 when missing, or `contains`. */
+  listValueSearch(object, method, argument, context) {
+    const elementType = object.type.slice('array:'.length);
+    if (method === 'includes') {
+      return this.listContains(object, argument, elementType, context);
+    }
+    const searched = this.expression(argument, context);
+    const candidate = value('candidate', elementType, 9);
+    let compared = candidate.code;
+    const isSameType = searched.type === elementType;
+    // A count list searched for a whole number, as `ORDER.indexOf(cellIndex)`:
+    // each count read as the number, so a negative one matches nothing.
+    const isCountForNumber = elementType === 'usize' && searched.type === 'i32';
+    if (isCountForNumber) {
+      compared = this.convert(candidate, 'i32', 'indexOf');
+    }
+    const isComparable = isSameType || isCountForNumber;
+    if (!isComparable) {
+      skip(`indexOf comparing a ${elementType} with a ${searched.type}`);
+    }
+    const reads = readsOf(object, searched);
+    const iterator = `${this.parenthesised(object, 9)}.iter()`;
+    const closure = `|&candidate| ${compared} == ${this.parenthesised(searched, 9)}`;
+    return positionOf(iterator, closure, reads);
+  }
+
   listContains(object, searchedNode, elementType, context) {
     const searched = this.expression(searchedNode, context);
     const isSameType = searched.type === elementType;
