@@ -9822,7 +9822,7 @@ class Unit {
       }
       // A `Signal` prop reads as a state nothing here sets.
       if (prop.isReactive) {
-        binding = { kind: 'state', rust: prop.rust, type: prop.type, isSet: false, spelled: null };
+        binding = { kind: 'state', rust: prop.rust, type: prop.type, isSet: false, spelled: null, signalType: 'Signal' };
       }
       scope.set(prop.name, binding);
       const optional = { isOptional: prop.isOptional, defaultCode: prop.defaultCode };
