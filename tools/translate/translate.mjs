@@ -7259,7 +7259,11 @@ class Unit {
       type = 'String';
     }
     const isSimple = ['bool', 'i32', 'usize', 'f64', 'str', 'String'].includes(type);
-    if (!isSimple) {
+    // A union of texts, as `useState<CopyState>('idle')`: its enum, which
+    // is `Copy` like the other simple states.
+    const isEnum = type.startsWith('enum:');
+    const isStateType = isSimple || isEnum;
+    if (!isStateType) {
       skip(`useState of a ${type}`);
     }
     const rust = localName(name);
