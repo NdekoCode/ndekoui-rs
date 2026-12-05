@@ -19,7 +19,7 @@ import path from 'node:path';
 
 import { snake } from './names.mjs';
 import { ICONS, UPSTREAM } from './paths.mjs';
-import { Skip, translateFile } from './translate.mjs';
+import { ReactiveProp, Skip, translateFile } from './translate.mjs';
 
 const KINDS = ['blocks', 'templates'];
 const FLAVOURS = ['leptos', 'dioxus'];
@@ -343,7 +343,9 @@ function translateItem(root, item, icons) {
   for (const flavour of FLAVOURS) {
     const exportsOf = new Map();
     const codes = [];
-    for (const file of ordered) {
+    const reactiveProps = new Set();
+    for (let position = 0; position < ordered.length; position++) {
+      const file = ordered[position];
       const siblings = siblingRows(item, files, file, exportsOf);
       let kind = 'module';
       let description;
@@ -353,11 +355,21 @@ function translateItem(root, item, icons) {
         description = item.description;
         childModules = modules;
       }
-      const input = { source: file.source, file: file.upstream, description, icons, kind, siblings, modules: childModules };
+      const input = { source: file.source, file: file.upstream, description, icons, kind, siblings, modules: childModules, reactiveProps };
       let translated = null;
       try {
         translated = translateFile(input, flavour);
       } catch (error) {
+        // A component of the item must take a prop as a Signal: the files
+        // are translated again from the first, the component told so.
+        const isNewReactiveProp = error instanceof ReactiveProp && !reactiveProps.has(error.reactiveProp);
+        if (isNewReactiveProp) {
+          reactiveProps.add(error.reactiveProp);
+          exportsOf.clear();
+          codes.length = 0;
+          position = -1;
+          continue;
+        }
         if (error instanceof Skip) {
           throw new Skip(`${file.place.fileName}: ${error.reason}`, error.missing);
         }

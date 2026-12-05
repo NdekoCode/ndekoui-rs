@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/leptos/blocks/ctas/ctas_01/mod.rs"]
 pub mod ctas_01;
+#[path = "../../../../../registry/leptos/blocks/ctas/ctas_02/mod.rs"]
+pub mod ctas_02;
 #[path = "../../../../../registry/leptos/blocks/faqs/faqs_01/mod.rs"]
 pub mod faqs_01;
 #[path = "../../../../../registry/leptos/blocks/faqs/faqs_02/mod.rs"]

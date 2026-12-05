@@ -53,6 +53,16 @@ export class Skip extends Error {
   }
 }
 
+/** A prop of a component of the item given a value that follows state,
+ * which the component's Leptos file takes as a `Signal` once told: the
+ * item's files are then translated again. */
+export class ReactiveProp extends Skip {
+  constructor(component, prop) {
+    super(`${prop} on ${component} follows state`);
+    this.reactiveProp = `${component}.${prop}`;
+  }
+}
+
 // `TRANSLATE_TRACE=1` prints where each skip comes from.
 const TRACES_SKIPS = process.env.TRANSLATE_TRACE === '1';
 
@@ -1173,6 +1183,39 @@ function isAsyncFunction(node) {
 }
 
 /** A string literal, quoted or in backticks without parts. */
+/** `function isRole(value: unknown): value is Role`: the parameter's name
+ * and the type it tests for, else null. */
+function typeGuardOf(node) {
+  const predicate = node.type;
+  const isPredicate = predicate !== undefined && ts.isTypePredicateNode(predicate);
+  if (!isPredicate) {
+    return null;
+  }
+  const hasOneParameter = node.parameters.length === 1;
+  if (!hasOneParameter) {
+    return null;
+  }
+  const [parameter] = node.parameters;
+  const isUnknown = parameter.type !== undefined && parameter.type.kind === K.UnknownKeyword;
+  const isNamed = ts.isIdentifier(parameter.name) && ts.isIdentifier(predicate.parameterName);
+  const isSameName = isNamed && parameter.name.text === predicate.parameterName.text;
+  const isGuard = isUnknown && isSameName && predicate.type !== undefined;
+  if (!isGuard) {
+    return null;
+  }
+  return { name: parameter.name.text, type: predicate.type };
+}
+
+/** `[{ … }, { … }]`: a list literal whose elements are all objects. */
+function isObjectList(node) {
+  if (!ts.isArrayLiteralExpression(node)) {
+    return false;
+  }
+  const hasElements = node.elements.length > 0;
+  const areObjects = node.elements.every((element) => ts.isObjectLiteralExpression(unwrap(element)));
+  return hasElements && areObjects;
+}
+
 function isTextLiteral(node) {
   return ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
 }
@@ -1272,6 +1315,7 @@ class Unit {
     // specifier that imports them), and the index declares the others.
     this.kind = input.kind ?? 'component';
     this.siblings = input.siblings ?? {};
+    this.reactiveProps = input.reactiveProps ?? new Set();
     this.childModules = input.modules ?? [];
     this.exports = {};
     // The plain functions a module file exports, translated even when the
@@ -3160,6 +3204,9 @@ class Unit {
           nestedName = sharedName;
         }
         field = this.nestedObject(nestedName, inner, fieldOwner, isPublic, order);
+      } else if (this.isPlainObjectList(valueNode)) {
+        const nestedName = `${structName}${singularPascal(key)}`;
+        field = this.nestedList(nestedName, inner, fieldOwner, isPublic, order);
       } else {
         field = this.fieldValue(valueNode, fieldOwner);
       }
@@ -3169,6 +3216,26 @@ class Unit {
     }
     this.defineStruct(structName, fieldTypes, isPublic, order);
     return `${structName} { ${values.join(', ')} }`;
+  }
+
+  /** A list of objects that declares no type of rows, as `CARD.links`. */
+  isPlainObjectList(node) {
+    const isList = isObjectList(unwrap(node));
+    const declaresRows = this.declaredRows(node) !== null;
+    return isList && !declaresRows;
+  }
+
+  /** A list of objects inside an object constant, as `CARD.links`: one
+   * struct for its elements, `CardLink`, and the list as `&[…]`. */
+  nestedList(structName, node, owner, isPublic, order) {
+    const codes = [];
+    node.elements.forEach((element, index) => {
+      const elementOwner = `${owner}[${index}]`;
+      const value = this.nestedObject(structName, unwrap(element), elementOwner, isPublic, order);
+      codes.push(value.code);
+    });
+    const code = `&[${codes.join(', ')}]`;
+    return { code, type: `array:struct:${structName}` };
   }
 
   /** The one struct the fields of an object share when each holds an
@@ -4511,6 +4578,7 @@ class Unit {
     }
     binding.translating = true;
     const node = binding.node;
+    const guardType = this.guardEnumOf(node, binding.rust);
     const scope = new Scope(this.scope);
     const params = [];
     for (const parameter of node.parameters) {
@@ -4521,7 +4589,12 @@ class Unit {
       if (isOptional) {
         skip(`function ${binding.rust} has an optional parameter`);
       }
-      const typed = this.typeOf(parameter.type, `parameter ${parameter.name.text}`);
+      let typed = null;
+      if (guardType === null) {
+        typed = this.typeOf(parameter.type, `parameter ${parameter.name.text}`);
+      } else {
+        typed = { type: `enum:${guardType.name}`, rust: guardType.name };
+      }
       const rust = localName(parameter.name.text);
       scope.set(parameter.name.text, { kind: 'local', rust, type: typed.type });
       params.push({ rust, type: typed.type, spelled: typed.rust });
@@ -4529,11 +4602,16 @@ class Unit {
     const context = { scope, mode: 'function', frame: new Frame(), returns: [], isTop: true, glyph: binding.glyph };
     const body = this.block(node.body.statements, context, 1);
     let returnType = null;
-    if (binding.glyph === null) {
-      returnType = this.returnTypeOf(context.returns, binding.rust, node);
-    } else {
+    const isGuard = guardType !== null;
+    const isGlyph = binding.glyph !== null;
+    if (isGuard) {
+      returnType = { type: 'bool', rust: 'bool' };
+    } else if (isGlyph) {
       returnType = { type: 'str', rust: rustType('str') };
+    } else {
+      returnType = this.returnTypeOf(context.returns, binding.rust, node);
     }
+    binding.guard = guardType;
     const fixedBody = this.fixReturns(body, context.returns, returnType);
     const paramText = params.map((param) => `${param.rust}: ${param.spelled}`).join(', ');
     let returnText = '';
@@ -4548,6 +4626,22 @@ class Unit {
     }
     binding.code = `${visibility}fn ${binding.rust}(${paramText})${returnText} {\n${fixedBody.join('\n')}\n}`;
     binding.translated = true;
+  }
+
+  /** The enum a type guard tests for, as `PackageManagerId` for
+   * `(value: unknown): value is PackageManagerId`, else null. The guard
+   * takes the enum: a text becomes one before the test, where an `if`
+   * narrows with it. */
+  guardEnumOf(node, owner) {
+    const guard = typeGuardOf(node);
+    if (guard === null) {
+      return null;
+    }
+    const enumType = this.declaredEnum(guard.type);
+    if (enumType === null) {
+      skip(`${owner} guards ${guard.type.getText(this.source)}`);
+    }
+    return enumType;
   }
 
   returnTypeOf(returns, owner, node) {
@@ -4831,13 +4925,21 @@ class Unit {
   }
 
   ifStatement(statement, context, depth) {
-    const condition = this.expression(statement.expression, context);
+    const thenScope = new Scope(context.scope);
+    const narrowing = this.guardNarrowing(statement.expression, context);
+    let condition = null;
+    if (narrowing === null) {
+      condition = this.expression(statement.expression, context);
+    } else {
+      condition = value(narrowing.code, 'bool');
+      thenScope.set(narrowing.name, narrowing.binding);
+    }
     if (condition.type !== 'bool') {
       skip(`if on a ${condition.type}`);
     }
     const thenStatements = this.statementsOf(statement.thenStatement);
     const lines = [`if ${condition.code} {`];
-    const inner = this.block(thenStatements, { ...context, scope: new Scope(context.scope), isTop: false }, 1);
+    const inner = this.block(thenStatements, { ...context, scope: thenScope, isTop: false }, 1);
     if (statement.elseStatement === undefined) {
       const collapsed = collapsedIf(condition.code, inner);
       if (collapsed !== null) {
@@ -4855,6 +4957,76 @@ class Unit {
     lines.push(...elseLines);
     lines.push('}');
     return lines;
+  }
+
+  /** `if (isPackageManagerId(value))` on a text: the text as the enum,
+   * then the guard's test, as
+   * `let Some(value) = package_manager_id_from_text(&value) && is_package_manager_id(value)`,
+   * with `value` the enum inside. Null for another test. */
+  guardNarrowing(expression, context) {
+    const inner = unwrap(expression);
+    const isCall = ts.isCallExpression(inner) && ts.isIdentifier(inner.expression);
+    const hasOneArgument = isCall && inner.arguments.length === 1;
+    if (!hasOneArgument) {
+      return null;
+    }
+    const binding = context.scope.get(inner.expression.text);
+    const isFunction = binding !== undefined && binding.kind === 'fn';
+    if (!isFunction) {
+      return null;
+    }
+    const isGuardNode = binding.node !== undefined && typeGuardOf(binding.node) !== null;
+    if (!isGuardNode) {
+      return null;
+    }
+    const [argument] = inner.arguments;
+    if (!ts.isIdentifier(argument)) {
+      skip(`${binding.rust} on something else than a name`);
+    }
+    const subject = this.expression(argument, context);
+    if (!isText(subject.type)) {
+      skip(`${binding.rust} on a ${subject.type}`);
+    }
+    this.translateFunction(binding);
+    const isImported = binding.module !== undefined;
+    if (isImported) {
+      this.useItem(binding.row.path, binding.rust);
+    }
+    const enumName = binding.guard.name;
+    const fromText = this.enumFromTextHelper(enumName);
+    let textCode = subject.code;
+    if (subject.type === 'String') {
+      textCode = `&${this.parenthesised(subject, 9)}`;
+    }
+    const rust = localName(argument.text);
+    const code = `let Some(${rust}) = ${fromText}(${textCode}) && ${binding.rust}(${rust})`;
+    const narrowed = { kind: 'local', rust, type: `enum:${enumName}` };
+    return { code, name: argument.text, binding: narrowed };
+  }
+
+  /** The enum value a text spells, as React's union does, through
+   * `package_manager_id_from_text`, a function written on first use: the
+   * name of that function. */
+  enumFromTextHelper(enumName) {
+    const enumType = this.enumTypeOf(enumName);
+    if (enumType === null) {
+      skip(`a ${enumName} from a text, which the module does not name`);
+    }
+    const helperName = `${snake(enumName)}_from_text`;
+    const arms = [];
+    for (const [text, variant] of Object.entries(enumType.variants)) {
+      arms.push(`        ${rustString(text)} => Some(${enumName}::${variant}),`);
+    }
+    const code = [
+      `fn ${helperName}(text: &str) -> Option<${enumName}> {`,
+      '    match text {',
+      ...arms,
+      '        _ => None,',
+      '    }',
+      '}',
+    ].join('\n');
+    this.addHelper(helperName, code);
+    return helperName;
   }
 
   statementsOf(node) {
@@ -5398,6 +5570,10 @@ class Unit {
   }
 
   binary(node, context) {
+    const isFallback = node.operatorToken.kind === K.QuestionQuestionToken;
+    if (isFallback) {
+      return this.fallback(node, context);
+    }
     const operator = OPERATORS[node.operatorToken.kind];
     if (operator === undefined) {
       skip(`operator ${K[node.operatorToken.kind]}`);
@@ -5433,6 +5609,31 @@ class Unit {
     }
     const pair = this.comparable(left, right);
     return value(this.joined(pair[0], operator, pair[1], precedence), pair[0].type, precedence, reads);
+  }
+
+  /** `found ?? fallback`: the optional value, else the other one, as
+   * `found.unwrap_or(fallback)`. A row found in a list is borrowed, so the
+   * fallback row is too. */
+  fallback(node, context) {
+    const left = this.expression(node.left, context);
+    const isOptional = left.type.startsWith('option:');
+    if (!isOptional) {
+      skip(`?? on a ${left.type}`);
+    }
+    const inner = left.type.slice('option:'.length);
+    const right = this.expression(node.right, context);
+    const isBorrowedRow = left.isRef === true && inner.startsWith('struct:');
+    let fallbackCode = this.convert(right, inner, `?? after ${node.left.getText(this.source)}`);
+    const needsBorrow = isBorrowedRow && right.isRef !== true;
+    if (needsBorrow) {
+      fallbackCode = `&${this.parenthesised(right, 9)}`;
+    }
+    const reads = readsOf(left, right);
+    const result = value(`${this.parenthesised(left, 9)}.unwrap_or(${fallbackCode})`, inner, 9, reads);
+    if (isBorrowedRow) {
+      result.isRef = true;
+    }
+    return result;
   }
 
   /** `theme === 'light'` on an enum: the text as the enum's variant,
@@ -5942,7 +6143,47 @@ class Unit {
     if (isCharAt) {
       return this.charAt(object, args[0], context);
     }
+    const isRows = object.type.startsWith('array:struct:');
+    const isRowSearch = method === 'find' || method === 'some';
+    const hasOneArgument = args.length === 1;
+    const isRowTest = isRows && isRowSearch && hasOneArgument;
+    if (isRowTest) {
+      return this.rowTest(object, method, args[0], context);
+    }
     skip(`method ${method} on a ${object.type}`);
+  }
+
+  /** `FEATURES.some((feature) => feature.id === value)` and `.find(…)` on
+   * rows of a struct: `iter().any(…)`, and `iter().find(…)`, which gives a
+   * row or nothing. */
+  rowTest(object, method, argument, context) {
+    const arrow = unwrap(argument);
+    const isArrow = ts.isArrowFunction(arrow);
+    const hasOneParameter = isArrow && arrow.parameters.length === 1;
+    const isNamedParameter = hasOneParameter && ts.isIdentifier(arrow.parameters[0].name);
+    if (!isNamedParameter) {
+      skip(`${method} with another function than one taking a row`);
+    }
+    if (ts.isBlock(arrow.body)) {
+      skip(`${method} with a function body`);
+    }
+    const struct = object.type.slice('array:struct:'.length);
+    const name = arrow.parameters[0].name.text;
+    const rust = localName(name);
+    const scope = new Scope(context.scope);
+    scope.set(name, { kind: 'item', rust, struct });
+    const test = this.expression(arrow.body, { ...context, scope });
+    if (test.type !== 'bool') {
+      skip(`${method} with a test giving ${test.type}`);
+    }
+    const reads = readsOf(object, test);
+    const iterator = `${this.parenthesised(object, 9)}.iter()`;
+    if (method === 'some') {
+      return value(`${iterator}.any(|${rust}| ${test.code})`, 'bool', 9, reads);
+    }
+    const found = value(`${iterator}.find(|${rust}| ${test.code})`, `option:struct:${struct}`, 9, reads);
+    found.isRef = true;
+    return found;
   }
 
   /** `day.label.charAt(0)`: the character at a whole index, as an owned
@@ -6204,7 +6445,8 @@ class Unit {
         props[prop.name] = { kind: 'count-slice', rust: prop.rust, type: prop.type, required: true };
         continue;
       }
-      props[prop.name] = { kind: 'value', rust: prop.rust, type: prop.type, required: true };
+      const isReactive = prop.isReactive === true;
+      props[prop.name] = { kind: 'value', rust: prop.rust, type: prop.type, required: true, isReactive };
     }
     const attributes = { leptos: 'none', dioxus: 'none' };
     return { kind: 'component', rust: node.name.text, props, attributes, children: takesChildren };
@@ -6259,7 +6501,11 @@ class Unit {
       if (isText) {
         spelled = rustType(typed.type);
       }
-      props.push({ name, isClass: false, rust: localName(name), type: typed.type, spelled });
+      const isReactive = this.isLeptos && this.reactiveProps.has(`${node.name.text}.${name}`);
+      if (isReactive) {
+        spelled = `Signal<${spelled}>`;
+      }
+      props.push({ name, isClass: false, rust: localName(name), type: typed.type, spelled, isReactive });
     }
     return props;
   }
@@ -6311,7 +6557,11 @@ class Unit {
         props.push({ name: prop.name, binding, isClass: true });
         continue;
       }
-      const binding = { kind: 'local', rust: prop.rust, type: prop.type };
+      let binding = { kind: 'local', rust: prop.rust, type: prop.type };
+      // A `Signal` prop reads as a state nothing here sets.
+      if (prop.isReactive) {
+        binding = { kind: 'state', rust: prop.rust, type: prop.type, isSet: false, spelled: null };
+      }
       scope.set(prop.name, binding);
       props.push({ name: prop.name, binding, isClass: false, rust: prop.rust, spelled: prop.spelled });
     }
@@ -7226,7 +7476,11 @@ class Unit {
       type = 'String';
     }
     const isSimple = ['bool', 'i32', 'usize', 'f64', 'str', 'String'].includes(type);
-    if (!isSimple) {
+    // A union of texts, as `useState<CopyState>('idle')`: its enum, which
+    // is `Copy` like the other simple states.
+    const isEnum = type.startsWith('enum:');
+    const isStateType = isSimple || isEnum;
+    if (!isStateType) {
       skip(`useState of a ${type}`);
     }
     const rust = localName(name);
@@ -7312,6 +7566,13 @@ class Unit {
       if (isClick) {
         const spelled = this.mouseEventType();
         params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: MOUSE_EVENT, spelled });
+        continue;
+      }
+      // `value: unknown` from a part's change event, as Tabs' value: the
+      // text the event gives, which a type guard then tests.
+      const isUnknown = parameter.type !== undefined && parameter.type.kind === K.UnknownKeyword;
+      if (isUnknown) {
+        params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: 'String', spelled: 'String' });
         continue;
       }
       const typed = this.typeOf(parameter.type, `parameter ${parameter.name.text}`);
@@ -8112,7 +8373,8 @@ class Unit {
   }
 
   /** A row's `key`. Dioxus writes it as text, which an enum has not, so a
-   * row keyed by an enum is keyed by its index, as unique in a fixed list. */
+   * row keyed by an enum is keyed by its index, as unique in a fixed list,
+   * or by the enum's text in a list without an index. */
   keyValue(initializer, context) {
     if (this.isLeptos) {
       return null;
@@ -8124,7 +8386,7 @@ class Unit {
     }
     const indexName = context.indexName ?? null;
     if (indexName === null) {
-      skip('key of an enum in a list without an index');
+      return this.enumText(key);
     }
     return value(indexName, 'i32');
   }
@@ -8521,6 +8783,10 @@ class Unit {
     if (isOptionalText) {
       return { expr: item };
     }
+    const isEnum = item.type.startsWith('enum:');
+    if (isEnum) {
+      return { expr: this.enumText(item) };
+    }
     if (!isText(item.type)) {
       skip(`${name} set to a ${item.type}`);
     }
@@ -8878,9 +9144,23 @@ class Unit {
       skip(`${name} on ${binding.rust} set to a ${item.type}`);
     }
     if (item.reads.length > 0) {
-      skip(`${name} on ${binding.rust} follows state`);
+      return this.stateProp(binding, name, prop, item);
     }
     return { kind: 'value', rust: prop.rust, value: item };
+  }
+
+  /** A prop of a component of the item given a value that follows state.
+   * Dioxus draws the component again with the new value. Leptos runs the
+   * component once, so it hands a `Signal` the component reads. */
+  stateProp(binding, name, prop, item) {
+    if (!this.isLeptos) {
+      return { kind: 'value', rust: prop.rust, value: item };
+    }
+    if (prop.isReactive !== true) {
+      throw new ReactiveProp(binding.rust, name);
+    }
+    const code = signalOf(item);
+    return { kind: 'value', rust: prop.rust, value: value(code, prop.type) };
   }
 
   /** The binding of a module text constant a node names, else null. */
