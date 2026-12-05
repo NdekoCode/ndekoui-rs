@@ -847,6 +847,15 @@ function lengthAsNumber(item) {
   return cast;
 }
 
+/** A length as the `i32` JavaScript counts it in, any other number as
+ * it is. */
+function numberOfLength(item) {
+  if (item.type === 'usize') {
+    return lengthAsNumber(item);
+  }
+  return item;
+}
+
 /** Whether one of an icon's props reads state. */
 function iconReadsState(props) {
   for (const prop of props) {
@@ -1778,6 +1787,11 @@ class Unit {
     // A number union, as `SeriesSlot`, names its variants by number.
     const isNumber = ts.isNumericLiteral(inner);
     const isKey = isText || isNumber;
+    // `from: FIRST_AGENT`, a constant of the same enum: its name.
+    const constant = this.enumConstantOf(inner, type);
+    if (constant !== null) {
+      return constant;
+    }
     if (!isKey) {
       skip(`${owner} holds something else than a text of ${name}`);
     }
@@ -1786,6 +1800,21 @@ class Unit {
       skip(`${owner} holds '${inner.text}', which ${name} lacks`);
     }
     return `${name}::${variant}`;
+  }
+
+  /** The Rust name of the module constant `node` names when it holds a
+   * value of the enum `type`, else null. */
+  enumConstantOf(node, type) {
+    if (!ts.isIdentifier(node)) {
+      return null;
+    }
+    const binding = this.scope.get(node.text);
+    const isConstant = binding !== undefined && binding.kind === 'const' && binding.type === type;
+    if (!isConstant) {
+      return null;
+    }
+    this.useConstant(binding);
+    return binding.rust;
   }
 
   /** The struct of an object type, written once a constant or a field
@@ -2029,6 +2058,10 @@ class Unit {
       }
       return `array:${element}`;
     }
+    const inlineEnum = this.inlineUnionEnum(node, owner);
+    if (inlineEnum !== null) {
+      return `enum:${inlineEnum.name}`;
+    }
     const isNamed = ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName);
     if (!isNamed) {
       skip(`${owner} has the type ${node.getText(this.source)}`);
@@ -2054,6 +2087,41 @@ class Unit {
       return `enum:${enumType.name}`;
     }
     skip(`${owner} has the type ${typeName}`);
+  }
+
+  /** `kind: 'dimension' | 'measure'` in a type of the module: the enum of
+   * that union, named after the type and the field, `FieldKind`, as
+   * public as the type. Null for another type. */
+  inlineUnionEnum(node, owner) {
+    if (!ts.isUnionTypeNode(node)) {
+      return null;
+    }
+    const values = this.unionTexts(node.types);
+    if (values === null) {
+      return null;
+    }
+    let statement = node.parent;
+    while (statement !== undefined && !ts.isTypeAliasDeclaration(statement)) {
+      statement = statement.parent;
+    }
+    if (statement === undefined) {
+      skip(`${owner} has a union of texts outside a type of the module`);
+    }
+    const dot = owner.lastIndexOf('.');
+    const structName = owner.slice(0, dot);
+    const key = owner.slice(dot + 1);
+    const name = `${structName}${pascal(key)}`;
+    const known = this.scope.get(name);
+    if (known !== undefined) {
+      const isSameUnion = known.kind === 'union-type' && known.values.join('|') === values.join('|');
+      if (!isSameUnion) {
+        skip(`${owner} names its union ${name}, which the module has`);
+      }
+      return this.enumOfType(known);
+    }
+    const binding = { kind: 'union-type', statement, rust: name, values, enumType: null };
+    this.scope.set(name, binding);
+    return this.enumOfType(binding);
   }
 
   /** `number` for a field `key`: `i32` when every number the module
@@ -2450,6 +2518,16 @@ class Unit {
     const pattern = this.textPatternOf(inner, name, isExported);
     if (pattern !== null) {
       this.scope.set(name, pattern);
+      return;
+    }
+    const row = this.constantRowOf(inner);
+    if (row !== null) {
+      this.useConstant(row.binding);
+      const binding = { kind: 'const', rust, type: row.type, struct: row.struct, isRef: true };
+      this.scope.set(name, binding);
+      const visibility = visibilityOf(isExported);
+      this.items.push({ order, code: `${visibility}const ${rust}: &${row.struct} = &${row.code};` });
+      this.exportConstant(name, binding, isExported);
       return;
     }
     let constant = this.constantValue(inner, name);
@@ -3957,6 +4035,26 @@ class Unit {
     }
     this.useConstant(path.binding);
     return { code: path.code, type: path.type };
+  }
+
+  /** `OWNERS[0]`: a row of the module's rows by a literal index, as a
+   * borrowed row, `&OWNERS[0]`. Null for anything else. */
+  constantRowOf(node) {
+    if (!ts.isElementAccessExpression(node)) {
+      return null;
+    }
+    const path = this.constantPath(node);
+    if (path === null) {
+      return null;
+    }
+    const isRow = path.type.startsWith('struct:');
+    const isLocal = path.binding.row === undefined;
+    const isLocalRow = isRow && isLocal;
+    if (!isLocalRow) {
+      return null;
+    }
+    const struct = path.type.slice('struct:'.length);
+    return { code: path.code, type: path.type, struct, binding: path.binding };
   }
 
   /** One step of a constant read: a module constant, a literal index into
@@ -5473,7 +5571,7 @@ class Unit {
       case 'const': {
         this.useConstant(binding);
         const constant = value(binding.rust, binding.type);
-        constant.isRef = binding.isSlice === true;
+        constant.isRef = binding.isSlice === true || binding.isRef === true;
         constant.number = binding.number;
         return constant;
       }
@@ -5605,10 +5703,18 @@ class Unit {
       skip(`${operator} between ${left.type} and ${right.type}`);
     }
     if (operator === '/') {
-      skip('division');
+      return this.division(left, right, precedence, reads);
     }
     const pair = this.comparable(left, right);
     return value(this.joined(pair[0], operator, pair[1], precedence), pair[0].type, precedence, reads);
+  }
+
+  /** `hours / CHART.maxHours`: JavaScript divides numbers as floats, so
+   * both sides are `f64`, a length as its `i32` first. */
+  division(left, right, precedence, reads) {
+    const dividend = this.floatLiteral(numberOfLength(left));
+    const divisor = this.floatLiteral(numberOfLength(right));
+    return value(this.joined(dividend, '/', divisor, precedence), 'f64', precedence, reads);
   }
 
   /** `found ?? fallback`: the optional value, else the other one, as
