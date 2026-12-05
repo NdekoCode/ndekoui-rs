@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/dioxus/components/breadcrumb/breadcrumb_01.rs"]
 pub mod breadcrumb_01;
+#[path = "../../../../../registry/dioxus/components/breadcrumb/breadcrumb_02.rs"]
+pub mod breadcrumb_02;
 #[path = "../../../../../registry/dioxus/components/breadcrumb/breadcrumb_03.rs"]
 pub mod breadcrumb_03;
 #[path = "../../../../../registry/dioxus/components/breadcrumb/breadcrumb_04.rs"]
