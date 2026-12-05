@@ -19,7 +19,7 @@ import path from 'node:path';
 
 import { snake } from './names.mjs';
 import { ICONS, UPSTREAM } from './paths.mjs';
-import { ReactiveProp, Skip, translateFile } from './translate.mjs';
+import { OwnedTextProp, ReactiveProp, Skip, translateFile } from './translate.mjs';
 
 const KINDS = ['blocks', 'templates'];
 const FLAVOURS = ['leptos', 'dioxus'];
@@ -346,6 +346,7 @@ function translateItem(root, item, icons) {
     const exportsOf = new Map();
     const codes = [];
     const reactiveProps = new Set();
+    const ownedTextProps = new Set();
     for (let position = 0; position < ordered.length; position++) {
       const file = ordered[position];
       const siblings = siblingRows(item, files, file, exportsOf);
@@ -357,7 +358,7 @@ function translateItem(root, item, icons) {
         description = item.description;
         childModules = modules;
       }
-      const input = { source: file.source, file: file.upstream, description, icons, kind, siblings, modules: childModules, reactiveProps };
+      const input = { source: file.source, file: file.upstream, description, icons, kind, siblings, modules: childModules, reactiveProps, ownedTextProps };
       let translated = null;
       try {
         translated = translateFile(input, flavour);
@@ -367,6 +368,15 @@ function translateItem(root, item, icons) {
         const isNewReactiveProp = error instanceof ReactiveProp && !reactiveProps.has(error.reactiveProp);
         if (isNewReactiveProp) {
           reactiveProps.add(error.reactiveProp);
+          exportsOf.clear();
+          codes.length = 0;
+          position = -1;
+          continue;
+        }
+        // A text prop given an owned `String`: the same, the prop told so.
+        const isNewOwnedTextProp = error instanceof OwnedTextProp && !ownedTextProps.has(error.ownedTextProp);
+        if (isNewOwnedTextProp) {
+          ownedTextProps.add(error.ownedTextProp);
           exportsOf.clear();
           codes.length = 0;
           position = -1;

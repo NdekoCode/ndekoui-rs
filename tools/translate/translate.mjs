@@ -63,6 +63,16 @@ export class ReactiveProp extends Skip {
   }
 }
 
+/** A text prop of a component of the item given an owned `String`, as
+ * an id from `useId`, which the component then takes as a `String`: the
+ * item's files are then translated again. */
+export class OwnedTextProp extends Skip {
+  constructor(component, prop) {
+    super(`${prop} on ${component} set to a String`);
+    this.ownedTextProp = `${component}.${prop}`;
+  }
+}
+
 // `TRANSLATE_TRACE=1` prints where each skip comes from.
 const TRACES_SKIPS = process.env.TRANSLATE_TRACE === '1';
 
@@ -2278,6 +2288,7 @@ class Unit {
     this.kind = input.kind ?? 'component';
     this.siblings = input.siblings ?? {};
     this.reactiveProps = input.reactiveProps ?? new Set();
+    this.ownedTextProps = input.ownedTextProps ?? new Set();
     this.childModules = input.modules ?? [];
     this.exports = {};
     // The plain functions a module file exports, translated even when the
@@ -9270,16 +9281,22 @@ class Unit {
         continue;
       }
       const typed = this.propTypeOf(member.type, name);
-      const isText = typed.type === 'str';
+      let type = typed.type;
+      const isText = type === 'str';
       let spelled = typed.rust;
       if (isText) {
-        spelled = rustType(typed.type);
+        spelled = rustType(type);
+      }
+      const isOwnedText = isText && this.ownedTextProps.has(`${node.name.text}.${name}`);
+      if (isOwnedText) {
+        type = 'String';
+        spelled = 'String';
       }
       const isReactive = this.isLeptos && this.reactiveProps.has(`${node.name.text}.${name}`);
       if (isReactive) {
         spelled = `Signal<${spelled}>`;
       }
-      props.push({ name, isClass: false, rust: localName(name), type: typed.type, spelled, isReactive });
+      props.push({ name, isClass: false, rust: localName(name), type, spelled, isReactive });
     }
     return props;
   }
@@ -12572,6 +12589,21 @@ class Unit {
       }
       const variant = this.enumValue(prop.type, written, `${name} on ${binding.rust}`);
       return { kind: 'value', rust: prop.rust, value: value(variant, prop.type) };
+    }
+    const isOwnedText = item.type === 'String' && prop.type === 'str';
+    if (isOwnedText) {
+      throw new OwnedTextProp(binding.rust, name);
+    }
+    const isTextWidening = item.type === 'str' && prop.type === 'String';
+    if (isTextWidening) {
+      const widened = value(this.convert(item, 'String', `${name} on ${binding.rust}`), 'String', 9, item.reads);
+      return { kind: 'value', rust: prop.rust, value: widened };
+    }
+    // An owned text the component keeps using, as an id: a copy.
+    const isNamedText = item.type === 'String' && /^[a-z_][a-z0-9_]*$/.test(item.code);
+    if (isNamedText) {
+      const copy = value(`${item.code}.clone()`, 'String', 9, item.reads);
+      return { kind: 'value', rust: prop.rust, value: copy };
     }
     if (item.type !== prop.type) {
       skip(`${name} on ${binding.rust} set to a ${item.type}`);
