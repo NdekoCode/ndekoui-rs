@@ -32,9 +32,10 @@ use leptos::html;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
 use ndekoui_core::Orientation;
+use ndekoui_core::number_format::NumberFormatOptions;
 use ndekoui_core::slider::{
     CollisionInput, ControlGeometry, INTENTIONAL_DRAG_COUNT, KeyPress, SliderKey, SliderRange,
-    default_value_text, format_number, indicator_style, keeps_min_distance, key_value,
+    formatted_number, formatted_value_text, indicator_style, keeps_min_distance, key_value,
     pointer_value, pressed_thumb, resolve_thumb_collision, shown_values, slider_value, thumb_style,
     thumb_z_index, value_to_percent,
 };
@@ -72,6 +73,8 @@ struct SliderContext {
     pressed_offset: StoredValue<Option<f64>>,
     change: Callback<(Vec<f64>, usize), bool>,
     commit: Callback<Vec<f64>>,
+    /// How the thumbs write their values for assistive technology.
+    format: Option<NumberFormatOptions>,
 }
 
 impl SliderContext {
@@ -172,6 +175,10 @@ pub fn Slider(
     /// The classes of the `<div>`.
     #[prop(into, optional)]
     class: MaybeProp<String>,
+    /// How the thumbs write their values in `aria-valuetext`, as Base UI's
+    /// `format`.
+    #[prop(optional)]
+    format: Option<NumberFormatOptions>,
     /// The control, with the track and the thumbs inside.
     children: Children,
 ) -> impl IntoView {
@@ -228,6 +235,7 @@ pub fn Slider(
         pressed_offset: StoredValue::new(None),
         change,
         commit,
+        format,
     };
     let root_node = NodeRef::<html::Div>::new();
     blur_when_disabled(context, root_node);
@@ -805,10 +813,10 @@ pub fn SliderThumb(
         let value = thumb_value.get();
         match value_text {
             Some(write) => {
-                let formatted = format_number(value);
+                let formatted = formatted_number(value, context.format.as_ref());
                 Some(write.run((formatted, value, index)))
             }
-            None => default_value_text(&values, index),
+            None => formatted_value_text(&values, index, context.format.as_ref()),
         }
     };
     let pointer_down = move |event: ev::PointerEvent| {
