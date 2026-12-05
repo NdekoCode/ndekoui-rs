@@ -28,6 +28,8 @@ pub mod heroes_01;
 pub mod heroes_04;
 #[path = "../../../../../registry/leptos/blocks/heroes/heroes_08/mod.rs"]
 pub mod heroes_08;
+#[path = "../../../../../registry/leptos/blocks/heroes/heroes_09/mod.rs"]
+pub mod heroes_09;
 #[path = "../../../../../registry/leptos/blocks/heroes/heroes_11/mod.rs"]
 pub mod heroes_11;
 #[path = "../../../../../registry/leptos/blocks/logo_clouds/logo_clouds_01/mod.rs"]

@@ -19,6 +19,7 @@ use crate::components::blocks::footers_05::Footers05;
 use crate::components::blocks::heroes_01::Heroes01;
 use crate::components::blocks::heroes_04::Heroes04;
 use crate::components::blocks::heroes_08::Heroes08;
+use crate::components::blocks::heroes_09::Heroes09;
 use crate::components::blocks::heroes_11::Heroes11;
 use crate::components::blocks::logo_clouds_01::LogoClouds01;
 use crate::components::blocks::logo_clouds_02::LogoClouds02;
@@ -120,6 +121,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "heroes-08",
         title: "Hero on a grid",
         demo: heroes_08,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "heroes",
+        name: "heroes-09",
+        title: "Hero with a word pill",
+        demo: heroes_09,
     },
     BundlePage {
         kind: "blocks",
@@ -240,6 +248,12 @@ fn heroes_04() -> Element {
 fn heroes_08() -> Element {
     rsx! {
         Heroes08 {}
+    }
+}
+
+fn heroes_09() -> Element {
+    rsx! {
+        Heroes09 {}
     }
 }
 
