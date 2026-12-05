@@ -320,6 +320,9 @@ fn a_look_that_closes_its_padding_moves_it_with_its_height() {
     let expected = "height:0px;opacity:0;padding-top:0px;padding-bottom:0px;transition:height 125ms cubic-bezier(0.23, 1, 0.32, 1), opacity 500ms cubic-bezier(0.23, 1, 0.32, 1), padding-top 125ms cubic-bezier(0.23, 1, 0.32, 1), padding-bottom 125ms cubic-bezier(0.23, 1, 0.32, 1)";
     assert_eq!(style, expected);
     let moving = SURFACE_FOLD.moving_properties(&leaving);
-    assert_eq!(moving, ["height", "opacity", "padding-top", "padding-bottom"]);
+    assert_eq!(
+        moving,
+        ["height", "opacity", "padding-top", "padding-bottom"]
+    );
     assert_eq!(leaving.step(&SURFACE_FOLD), PresenceStep::Wait(500.0));
 }

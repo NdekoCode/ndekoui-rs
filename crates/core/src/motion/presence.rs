@@ -346,9 +346,7 @@ impl PresenceState {
                 PresenceStep::Read(PresenceReading::ContentHeight)
             }
             PresencePhase::Holding => PresenceStep::Read(PresenceReading::Height),
-            PresencePhase::Entering => {
-                wait_for(&motion.animate, &motion.transition, motion.delay)
-            }
+            PresencePhase::Entering => wait_for(&motion.animate, &motion.transition, motion.delay),
             PresencePhase::Leaving => {
                 wait_for(&motion.exit, &motion.exit_transition, motion.exit_delay)
             }
