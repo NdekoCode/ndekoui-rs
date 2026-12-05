@@ -170,6 +170,7 @@ use crate::components::dialog::dialog_05::Dialog05;
 use crate::components::dialog::dialog_06::Dialog06;
 use crate::components::dialog::dialog_08::Dialog08;
 use crate::components::dialog::dialog_13::Dialog13;
+use crate::components::dialog::dialog_14::Dialog14;
 use crate::components::dialog::dialog_18::Dialog18;
 use crate::components::dropdown::dropdown_01::Dropdown01;
 use crate::components::dropdown::dropdown_02::Dropdown02;
@@ -1689,6 +1690,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Sign-up dialog",
         width: PreviewWidth::Compact,
         demo: dialog_13,
+    },
+    ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
+        name: "dialog-14",
+        title: "Sign-in dialog",
+        width: PreviewWidth::Compact,
+        demo: dialog_14,
     },
     ComponentPage {
         category: "dialog",
@@ -4022,6 +4031,10 @@ fn dialog_08() -> AnyView {
 
 fn dialog_13() -> AnyView {
     view! { <Dialog13 /> }.into_any()
+}
+
+fn dialog_14() -> AnyView {
+    view! { <Dialog14 /> }.into_any()
 }
 
 fn dialog_18() -> AnyView {
