@@ -231,6 +231,9 @@ function paginationLink(rust, isPlainLink) {
 /** A brand tile's sizes, as `BrandTileSize`'s variants. */
 const BRAND_TILE_SIZES = { sm: 'Sm', md: 'Md', lg: 'Lg', xl: 'Xl', '2xl': 'Xxl' };
 
+/** A mesh tile's sizes, as `MeshTileSize`'s variants. */
+const MESH_TILE_SIZES = { sm: 'Sm', md: 'Md', lg: 'Lg' };
+
 const BRAND_SLUGS = {
   box: 'Box',
   confluence: 'Confluence',
@@ -1344,6 +1347,26 @@ export const MODULES = {
         children: false,
       },
       BrandTileSize: { kind: 'enum-type', rust: 'BrandTileSize' },
+    },
+  },
+  // A picture drawn from a name, for an entity without a logo.
+  '@/registry/ndeko/ui/mesh-tile': {
+    item: 'mesh-tile',
+    path: 'ui::mesh_tile',
+    enums: [['MeshTileSize', { name: 'MeshTileSize', variants: MESH_TILE_SIZES }]],
+    exports: {
+      MeshTile: {
+        kind: 'component',
+        rust: 'MeshTile',
+        props: {
+          seed: { kind: 'string', rust: 'seed' },
+          color: { kind: 'string', rust: 'color' },
+          size: { kind: 'enum', rust: 'size', enum: 'MeshTileSize', enumPath: 'ui::mesh_tile', values: MESH_TILE_SIZES },
+          className: CLASS,
+        },
+        children: false,
+      },
+      MeshTileSize: { kind: 'enum-type', rust: 'MeshTileSize' },
     },
   },
   '@/registry/ndeko/ui/otp-field': {
