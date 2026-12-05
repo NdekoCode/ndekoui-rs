@@ -209,6 +209,8 @@ struct Select {
     on_value_change: CopyValue<Option<EventHandler<Option<String>>>>,
     /// The labels the trigger shows for the values.
     labels: Signal<Vec<ItemLabel>>,
+    /// Draws the label of a value, for items whose labels are views.
+    label_view: CopyValue<Option<Callback<String, Element>>>,
     modal: bool,
     disabled: Signal<bool>,
     read_only: bool,
@@ -661,6 +663,10 @@ pub fn SelectRoot(
     /// The labels the trigger shows for the values.
     #[props(default)]
     items: Vec<ItemLabel>,
+    /// Draws the label the trigger shows for a value, for items whose
+    /// labels are views rather than texts, as Base UI's `items` take any
+    /// node.
+    label_view: Option<Callback<String, Element>>,
     /// The name of the value in a form.
     name: Option<String>,
     /// Whether the select ignores the user.
@@ -703,6 +709,7 @@ pub fn SelectRoot(
         controlled_value: CopyValue::new(false),
         on_value_change: CopyValue::new(None),
         labels: Signal::new(Vec::new()),
+        label_view: CopyValue::new(None),
         modal,
         disabled: Signal::new(is_disabled),
         read_only,
@@ -743,6 +750,8 @@ pub fn SelectRoot(
     on_open.set(on_open_change);
     let mut on_value = select.on_value_change;
     on_value.set(on_value_change);
+    let mut drawn_label = select.label_view;
+    drawn_label.set(label_view);
     let navigation = use_list_navigation(navigation_options(select, highlight_item_on_hover));
     let typeahead = use_typeahead(typeahead_options(select));
     follow_select(select);
