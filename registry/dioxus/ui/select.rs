@@ -65,6 +65,9 @@ pub fn Select(
     /// The labels the trigger shows for the values.
     #[props(default)]
     items: Vec<ItemLabel>,
+    /// Draws the label the trigger shows for a value, for labels that are
+    /// views.
+    label_view: Option<Callback<String, Element>>,
     /// The name of the value in a form.
     #[props(into)]
     name: Option<String>,
@@ -91,6 +94,7 @@ pub fn Select(
             default_open,
             on_open_change,
             items,
+            label_view,
             name,
             disabled,
             read_only,

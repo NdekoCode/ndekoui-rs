@@ -76,6 +76,10 @@ pub fn Select(
     /// The labels the trigger shows for the values.
     #[prop(into, optional)]
     items: Signal<Vec<ItemLabel>>,
+    /// Draws the label the trigger shows for a value, for labels that are
+    /// views.
+    #[prop(into, optional)]
+    label_view: Option<Callback<String, AnyView>>,
     /// The name of the value in a form.
     #[prop(into, optional)]
     name: MaybeProp<String>,
@@ -102,6 +106,7 @@ pub fn Select(
             default_open=default_open
             nostrip:on_open_change=on_open_change
             items=items
+            nostrip:label_view=label_view
             name=name
             disabled=disabled
             read_only=read_only
