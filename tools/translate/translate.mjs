@@ -7653,6 +7653,11 @@ class Unit {
     if (inner.kind === K.FalseKeyword) {
       return value('false', 'bool');
     }
+    // `return null;` or `null` where an optional value goes: `None`, as
+    // `undefined` is.
+    if (inner.kind === K.NullKeyword) {
+      return value('None', 'undefined');
+    }
     if (ts.isIdentifier(inner)) {
       return this.identifier(inner.text, context);
     }
