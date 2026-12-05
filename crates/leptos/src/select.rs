@@ -99,6 +99,8 @@ struct Select {
     on_value_change: Option<Callback<Option<String>>>,
     /// The labels the trigger shows for the values.
     labels: Signal<Vec<ItemLabel>>,
+    /// Draws the label of a value, for items whose labels are views.
+    label_view: Option<Callback<String, AnyView>>,
     modal: bool,
     disabled: Signal<bool>,
     read_only: bool,
@@ -393,6 +395,11 @@ pub fn SelectRoot(
     /// The labels the trigger shows for the values.
     #[prop(into, optional)]
     items: Signal<Vec<ItemLabel>>,
+    /// Draws the label the trigger shows for a value, for items whose
+    /// labels are views rather than texts, as Base UI's `items` take any
+    /// node.
+    #[prop(into, optional)]
+    label_view: Option<Callback<String, AnyView>>,
     /// The name of the value in a form.
     #[prop(into, optional)]
     name: MaybeProp<String>,
@@ -451,6 +458,7 @@ pub fn SelectRoot(
         own_value,
         on_value_change,
         labels: items,
+        label_view,
         modal,
         disabled,
         read_only,

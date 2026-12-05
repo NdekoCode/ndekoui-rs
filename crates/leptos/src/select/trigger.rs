@@ -406,8 +406,9 @@ impl Trigger {
 }
 
 /// The text of the value, as Base UI's `Select.Value`: the label of the
-/// selected item, or the placeholder while none is. Attributes given to it
-/// land on its `<span>`.
+/// selected item, or the placeholder while none is. A select whose labels
+/// are views draws the selected one. Attributes given to it land on its
+/// `<span>`.
 #[component]
 pub fn SelectValue(
     /// The span's classes.
@@ -438,11 +439,28 @@ pub fn SelectValue(
         let shows_value = has_value();
         presence(!shows_value)
     };
+    let Some(label_view) = select.label_view else {
+        return view! {
+            <span class=move || class.get() data-placeholder=data_placeholder>
+                {text}
+            </span>
+        }
+        .into_any();
+    };
+    let label = move || {
+        let shows_value = has_value();
+        if !shows_value {
+            return text().into_any();
+        }
+        let value = select.value.get().unwrap_or_default();
+        label_view.run(value)
+    };
     view! {
         <span class=move || class.get() data-placeholder=data_placeholder>
-            {text}
+            {label}
         </span>
     }
+    .into_any()
 }
 
 /// The icon beside the value, as Base UI's `Select.Icon`: hidden from
