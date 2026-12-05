@@ -3104,6 +3104,9 @@ class Unit {
   enumValue(type, node, owner) {
     const name = type.slice('enum:'.length);
     const enumType = this.enums.get(name);
+    if (enumType === undefined) {
+      skip(`${owner} holds a value of ${name}, which is not written`);
+    }
     const inner = unwrap(node);
     const isText = ts.isStringLiteral(inner) || ts.isNoSubstitutionTemplateLiteral(inner);
     // A number union, as `SeriesSlot`, names its variants by number.
