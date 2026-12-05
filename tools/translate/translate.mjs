@@ -10707,15 +10707,21 @@ class Unit {
   /** `<motion.span key={label}>{label}</motion.span>` inside
    * `mode='popLayout'`: the swap part keeps each keyed value in a row of
    * its own, drawn by a row component, so the leaving value stays as it
-   * was while the new one enters. The row sees the keyed value only. */
+   * was while the new one enters. The row sees the keyed value only.
+   * Behind `{isShown && …}`, the swap holds no value while hidden. */
   swap(child, context) {
-    const isElement = ts.isJsxElement(child) || ts.isJsxSelfClosingElement(child);
+    const shown = this.swapCondition(child, context);
+    let drawn = child;
+    if (shown !== null) {
+      drawn = shown.drawn;
+    }
+    const isElement = ts.isJsxElement(drawn) || ts.isJsxSelfClosingElement(drawn);
     if (!isElement) {
       skip('AnimatePresence popLayout around something else than a motion element');
     }
-    let opening = child;
-    if (ts.isJsxElement(child)) {
-      opening = child.openingElement;
+    let opening = drawn;
+    if (ts.isJsxElement(drawn)) {
+      opening = drawn.openingElement;
     }
     const keyExpression = this.swapKey(opening);
     const derivedKey = this.derivedSwapKey(keyExpression, context);
@@ -10763,9 +10769,8 @@ class Unit {
     this.bindSwapDerived(keyName, rowScope, context);
     const rowFrame = new Frame([itemName, 'presence', 'motion']);
     const rowContext = { scope: rowScope, mode: 'list', frame: rowFrame, returns: undefined };
-    const motionElement = this.motionElement(child, context, rowContext);
+    const motionElement = this.motionElement(drawn, context, rowContext);
     const name = context.frame.name('swap');
-    this.useCrate('motion::use_swap');
     let keyOf = 'String::clone';
     if (keyItem.type === 'str') {
       keyOf = `|${itemName}: &&'static str| *${itemName}`;
@@ -10782,12 +10787,23 @@ class Unit {
     }
     const motion = motionElement.motion;
     let motionCode = motion.code;
-    if (this.isLeptos) {
+    if (shown !== null) {
+      this.optionalSwapLines(name, shown.test, keyItem, keyOf, context);
+    }
+    const isAlwaysShown = shown === null;
+    if (isAlwaysShown) {
+      this.useCrate('motion::use_swap');
+    }
+    if (isAlwaysShown && this.isLeptos) {
       const value = signalOf(keyItem);
       context.frame.lines.push(`let ${name} = use_swap(${value}, ${keyOf});`);
+    }
+    if (isAlwaysShown && !this.isLeptos) {
+      context.frame.lines.push(`let ${name} = use_swap(&${keyItem.code}, ${keyOf});`);
+    }
+    if (this.isLeptos) {
       motionCode = context.frame.hoist(`${name}_motion`, signalOf(motion));
     } else {
-      context.frame.lines.push(`let ${name} = use_swap(&${keyItem.code}, ${keyOf});`);
       const rows = context.frame.hoist(`${name}_rows`, `${name}.rows()`);
       // Dioxus keys its rows by a text, which an enum is written as.
       let keyText = 'row.key';
@@ -10797,6 +10813,58 @@ class Unit {
       return { type: 'swap', name, rows, keyText, keyType, itemName, itemType: keyItem.type, motion: motionCode, element: motionElement.element, frame: rowFrame };
     }
     return { type: 'swap', name, keyType, itemName, itemType: keyItem.type, motion: motionCode, element: motionElement.element, frame: rowFrame };
+  }
+
+  /** `{isShown && <motion.span key={…}>…</motion.span>}`: the test and the
+   * element it draws, or null for an element drawn always. */
+  swapCondition(child, context) {
+    if (!ts.isJsxExpression(child)) {
+      return null;
+    }
+    const expression = child.expression;
+    if (expression === undefined) {
+      skip('AnimatePresence popLayout around an empty expression');
+    }
+    const inner = unwrap(expression);
+    const isAnd = ts.isBinaryExpression(inner) && inner.operatorToken.kind === K.AmpersandAmpersandToken;
+    if (!isAnd) {
+      skip('AnimatePresence popLayout around something else than a condition');
+    }
+    const test = this.expression(unwrap(inner.left), context);
+    if (test.type !== 'bool') {
+      skip(`AnimatePresence popLayout shown by a ${test.type}`);
+    }
+    const drawn = unwrap(inner.right);
+    return { test, drawn };
+  }
+
+  /** The lines of a swap whose value shows while `test` holds: a list of
+   * that value alone, or of nothing, whose leaving row pops. */
+  optionalSwapLines(name, test, keyItem, keyOf, context) {
+    this.useCrate('motion::use_presence_list');
+    this.useCrate('motion::PresenceMode');
+    const items = context.frame.name(`${name}_items`);
+    if (this.isLeptos) {
+      const derive = [
+        `let ${items} = Signal::derive(move || {`,
+        `    if ${test.code} {`,
+        `        return vec![${keyItem.code}];`,
+        '    }',
+        '    Vec::new()',
+        '});',
+      ];
+      context.frame.lines.push(derive.join('\n'));
+      context.frame.lines.push(`let ${name} = use_presence_list(${items}, ${keyOf}, PresenceMode::PopLayout);`);
+      return;
+    }
+    const collect = [
+      `let mut ${items} = Vec::new();`,
+      `if ${test.code} {`,
+      `    ${items}.push(${keyItem.code});`,
+      '}',
+    ];
+    context.frame.lines.push(collect.join('\n'));
+    context.frame.lines.push(`let ${name} = use_presence_list(&${items}, ${keyOf}, PresenceMode::PopLayout);`);
   }
 
   /** A swap keyed by a field of a derived value that reads one state
