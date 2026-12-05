@@ -8357,10 +8357,13 @@ class Unit {
     let receiver = firstCode;
     const isConverted = firstCode !== first.code;
     const isNegative = firstCode.startsWith('-');
+    // `total_pages() as i32` takes the method after the cast.
+    const isCast = isConverted && firstCode.includes(' as ');
     if (!isConverted) {
       receiver = this.parenthesised(first, 9);
     }
-    if (isNegative) {
+    const needsParentheses = isNegative || isCast;
+    if (needsParentheses) {
       receiver = `(${firstCode})`;
     }
     const reads = [...new Set([...first.reads, ...second.reads])];
