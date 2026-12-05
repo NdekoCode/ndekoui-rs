@@ -1607,3 +1607,6 @@ crates = ["ndekoui-dioxus"]
 
 [popover-08]
 crates = ["ndekoui-dioxus"]
+
+[slider-06]
+crates = ["ndekoui-dioxus"]
