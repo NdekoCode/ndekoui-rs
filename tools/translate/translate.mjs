@@ -3572,6 +3572,10 @@ class Unit {
         return { type: `struct:${structName}`, rust: `&'static ${structName}` };
       }
     }
+    const field = this.indexedFieldType(node);
+    if (field !== null) {
+      return field;
+    }
     if (ts.isArrayTypeNode(node)) {
       const elementStruct = this.namedStruct(node.elementType);
       if (elementStruct !== null) {
@@ -3610,6 +3614,28 @@ class Unit {
       skip(`${owner} has the type ${node.getText(this.source)}`);
     }
     return { type: `option:${typed.type}`, rust: `Option<${typed.rust}>` };
+  }
+
+  /** `App['id']`: the type of a field of a struct, else null. */
+  indexedFieldType(node) {
+    if (!ts.isIndexedAccessTypeNode(node)) {
+      return null;
+    }
+    const index = node.indexType;
+    const isTextIndex = ts.isLiteralTypeNode(index) && ts.isStringLiteral(index.literal);
+    if (!isTextIndex) {
+      return null;
+    }
+    const structName = this.namedStruct(node.objectType);
+    if (structName === null) {
+      return null;
+    }
+    const fields = this.structs.get(structName);
+    const field = fields?.get(index.literal.text);
+    if (field === undefined) {
+      return null;
+    }
+    return { type: field.type, rust: rustType(field.type) };
   }
 
   /** `boolean | null`, what `usePrefersReducedMotion` gives before it
