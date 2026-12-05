@@ -46,7 +46,8 @@ pub use slide::{LayoutSlide, use_layout_slide};
 pub use timeline::{date_look_from_change, use_moves_mark};
 pub(crate) use transition_status::render_deferred_steps;
 pub use transition_status::{
-    TransitionPresence, use_open_change_complete, use_transition_status, use_transition_status_with,
+    TransitionPresence, use_open_change_complete, use_transition_status, use_transition_status_then,
+    use_transition_status_with,
 };
 pub use travel::{Travel, TravelGroup, use_travel, use_travel_group};
 pub use wheel::{DigitStrip, use_digit_wheel};

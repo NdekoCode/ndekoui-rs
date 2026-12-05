@@ -290,6 +290,22 @@ pub fn use_transition_status(is_open: bool) -> TransitionPresence {
     transition
 }
 
+/// Follows an element as `use_transition_status` does, and runs
+/// `on_complete` with whether it is open once the animations a change of
+/// `is_open` starts have finished, as Base UI's `onOpenChangeComplete`.
+pub fn use_transition_status_then(is_open: bool, on_complete: Callback<bool>) -> TransitionPresence {
+    let options = TransitionOptions::default();
+    let transition = use_transition_status_with(is_open, options);
+    use_open_change_complete(transition, is_open, true, move || {
+        let open = *transition.open.peek();
+        if !open {
+            transition.finish_exit();
+        }
+        on_complete.call(open);
+    });
+    transition
+}
+
 /// Follows an element that `is_open` shows, walked with Base UI's
 /// `options`, which the part reads once. The element stays in the page
 /// until the part takes it out with `set_mounted`, as Base UI's

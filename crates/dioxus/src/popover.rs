@@ -45,7 +45,9 @@ use crate::focus_trap::{
     FocusGuard, FocusOnOpen, FocusTrapOptions, RestoreFocus, default_popup_focus, use_focus_trap,
 };
 use crate::id::use_id;
-use crate::motion::{TransitionPresence, TransitionStatus, use_transition_status};
+use crate::motion::{
+    TransitionPresence, TransitionStatus, use_transition_status, use_transition_status_then,
+};
 use crate::portal::Portal;
 use crate::position::{Anchor, AnchorPosition, use_anchor, use_anchor_position};
 use crate::trigger_focus_guards::{
@@ -204,6 +206,15 @@ impl PopoverContext {
     }
 }
 
+/// The popup's transition, which tells `on_open_change_complete` when a
+/// change has finished, as Base UI's `onOpenChangeComplete`.
+fn popover_transition(is_open: bool, on_open_change_complete: Option<Callback<bool>>) -> TransitionPresence {
+    let Some(on_complete) = on_open_change_complete else {
+        return use_transition_status(is_open);
+    };
+    use_transition_status_then(is_open, on_complete)
+}
+
 /// The root of the part, which must be drawn inside one.
 fn use_popover() -> PopoverContext {
     let context = try_consume_context::<PopoverContext>();
@@ -221,13 +232,16 @@ pub fn PopoverRoot(
     default_open: bool,
     /// Runs when the popover opens or closes, with the reason.
     on_open_change: Option<Callback<(bool, OpenChangeReason)>>,
+    /// Runs once the popover has finished opening or closing, its
+    /// animations done, with whether it is open.
+    on_open_change_complete: Option<Callback<bool>>,
     children: Element,
 ) -> Element {
     let internal_open = use_signal(|| default_open);
     let is_open = use_memo(use_reactive((&open,), move |(open,)| {
         controlled_or(open, internal_open)
     }));
-    let transition = use_transition_status(is_open());
+    let transition = popover_transition(is_open(), on_open_change_complete);
     let popup_id = use_id();
     let positioner_id = use_id();
     let context = use_context_provider(|| PopoverContext {
