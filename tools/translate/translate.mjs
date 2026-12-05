@@ -11860,6 +11860,18 @@ class Unit {
           captured.push(rowBinding);
           continue;
         }
+        // A number, a flag, an enum or a static text the component holds,
+        // as a local component's `rating` prop: `Copy`, so it goes in as
+        // it is.
+        const isPlainLocal = binding.kind === 'local' && binding.isDeref !== true;
+        const isCopyValue = isPlainLocal && isCopyType(binding.type);
+        if (isCopyValue) {
+          const parameterType = rustType(binding.type);
+          const rowBinding = { ...binding, isCaptured: true, used: false, parameterType, argument: binding.rust };
+          rowScope.set(name, rowBinding);
+          captured.push(rowBinding);
+          continue;
+        }
         const isState = binding.kind === 'state';
         if (isState) {
           const parameterType = `RwSignal<${rustType(binding.type)}>`;
