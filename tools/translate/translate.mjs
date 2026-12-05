@@ -9068,6 +9068,13 @@ class Unit {
         parts.push(`&${this.parenthesised(item, 9)}`);
         continue;
       }
+      // `wipeClassOf(hasChanged)`, a class or `undefined`: clsx leaves out
+      // the absent one, as `cn` leaves out an empty part.
+      const isOptionalClass = item.type === 'option:str';
+      if (isOptionalClass) {
+        parts.push(`${this.parenthesised(item, 9)}.unwrap_or_default()`);
+        continue;
+      }
       skip(`cn of a ${item.type}`);
     }
     return value(`cn(&[${parts.join(', ')}])`, 'String', 9, [...new Set(reads)]);
