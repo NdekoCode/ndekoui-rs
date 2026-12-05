@@ -11718,12 +11718,20 @@ class Unit {
    * the event must give a value of the state's type. */
   setterHandler(state, name, valueType) {
     const isSameType = valueType !== undefined && state.type === valueType;
-    if (!isSameType) {
+    // `onValueChange={setRating}` on radios whose values are the numbers
+    // the state holds, written as text: the handler reads the number back.
+    const readsNumber = valueType === 'String' && NUMBER_TYPES.has(state.type);
+    const isSettable = isSameType || readsNumber;
+    if (!isSettable) {
       skip(`event ${name} sets ${state.rust} from a ${valueType}`);
     }
     state.isSet = true;
     if (state.isCaptured === true) {
       state.used = true;
+    }
+    if (readsNumber) {
+      const parsed = `value.parse::<${state.type}>()`;
+      return value(`move |value: String| if let Ok(number) = ${parsed} { ${state.rust}.set(number) }`, 'handler', 0);
     }
     return value(`move |value: ${rustTypeOf(valueType)}| ${state.rust}.set(value)`, 'handler', 0);
   }
