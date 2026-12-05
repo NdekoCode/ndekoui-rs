@@ -3129,7 +3129,10 @@ class Unit {
       this.exportConstant(name, binding, isExported);
       return;
     }
-    let constant = this.constantValue(inner, name);
+    let constant = this.literalConstant(inner);
+    if (constant === null) {
+      skip(`module constant ${name}: ${kindName(inner)}`);
+    }
     const isDelay = constant.type === 'i32' && this.isTimerDelay(name);
     const isWorkedOutDelay = isDelay && constant.isArithmetic === true;
     if (isWorkedOutDelay) {
@@ -4833,8 +4836,8 @@ class Unit {
   }
 
   /** A module constant's value: a text, a number, a boolean or a joined
-   * list of class strings. */
-  constantValue(node, name) {
+   * list of class strings. Null for anything else. */
+  literalConstant(node) {
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
       return { code: rustString(node.text), type: 'str', literal: node.text };
     }
@@ -4861,11 +4864,7 @@ class Unit {
     if (workedOut !== null) {
       return workedOut;
     }
-    const read = this.constantRead(node);
-    if (read !== null) {
-      return read;
-    }
-    skip(`module constant ${name}: ${kindName(node)}`);
+    return this.constantRead(node);
   }
 
   /** `QUESTION_GROUPS[0].questions[0].id`: a text, a number or a flag
