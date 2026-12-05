@@ -6838,8 +6838,6 @@ class Unit {
     return [`${state.rust}.${method}(|current| {`, ...body, '});'];
   }
 
-  /** `(step) => step + 1`: the compound assignment it makes, `+=` with
-   * the amount, or null for another update. */
   /** `setStep((previous) => previous + stepCount)` on a `usize` state with
    * an `i32` name that can be below zero, as `moveBy(-1)`: a signed add
    * that stops at zero, else null. */
@@ -6860,6 +6858,8 @@ class Unit {
     return [offsetLine, `${state.rust}.with_mut(|current| ${assignment});`];
   }
 
+  /** `(step) => step + 1`: the compound assignment it makes, `+=` with
+   * the amount, or null for another update. */
   updaterStep(body, parameterName) {
     const isBinary = ts.isBinaryExpression(body);
     if (!isBinary) {
