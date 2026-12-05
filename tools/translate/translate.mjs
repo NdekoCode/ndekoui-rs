@@ -7904,12 +7904,15 @@ class Unit {
       return value(binding.rust, binding.type, 9, binding.reads);
     }
     binding.isRead = true;
+    let code = `${binding.rust}()`;
     if (!this.isLeptos) {
-      return value(binding.rust, binding.type, 9, binding.reads);
+      code = binding.rust;
     }
-    // A handler calls the derived closure when it runs, so it reads the
-    // value of that moment.
-    return value(`${binding.rust}()`, binding.type, 9, binding.reads);
+    // In Leptos, a handler calls the derived closure when it runs, so it
+    // reads the value of that moment.
+    const derived = value(code, binding.type, 9, binding.reads);
+    derived.isWhole = binding.isWhole === true;
+    return derived;
   }
 
   prefix(node, context) {
@@ -10415,6 +10418,8 @@ class Unit {
     const glyphFunction = this.glyphFunctionOf(node, context);
     const binding = { kind: 'derived', rust, type: item.type, reads: item.reads, node, order, glyphFunction };
     binding.frame = context.frame;
+    // `Math.ceil(TOTAL_ROWS / rowsPerPage)`: a rounded float stays whole.
+    binding.isWhole = item.isWhole === true;
     // Declared in a Leptos row helper, from a state the row was handed.
     binding.inRow = context.mode === 'list';
     context.scope.set(name, binding);
