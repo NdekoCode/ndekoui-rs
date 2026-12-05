@@ -3804,6 +3804,7 @@ class Unit {
     if (style !== null) {
       const binding = { kind: 'const', rust, type: 'str', literal: style };
       this.scope.set(name, binding);
+      this.dropFoldedTexts(inner);
       const visibility = visibilityOf(isExported);
       this.items.push({ order, code: `${visibility}const ${rust}: &str = ${rustString(style)};` });
       this.exportConstant(name, binding, isExported);
@@ -5300,6 +5301,52 @@ class Unit {
       const isOther = (item) => item.code === undefined || !item.code.startsWith(prefix);
       this.items = this.items.filter(isOther);
     }
+  }
+
+  /** Each private text constant a style constant wrote out, as `LINE` in
+   * `` `linear-gradient(to right, ${LINE})` ``, when every use of it sits in
+   * such written-out styles: Rust warns of an unused one. */
+  dropFoldedTexts(style) {
+    const names = new Set();
+    const visit = (node) => {
+      if (ts.isIdentifier(node)) {
+        names.add(node.text);
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(style);
+    for (const name of names) {
+      const binding = this.scope.get(name);
+      const isTextConstant = binding !== undefined && binding.kind === 'const' && binding.type === 'str';
+      if (!isTextConstant) {
+        continue;
+      }
+      const uses = refUses(this.source, name);
+      const areWrittenOut = uses.every((use) => this.isInWrittenOutStyle(use));
+      if (!areWrittenOut) {
+        continue;
+      }
+      const prefix = `const ${binding.rust}:`;
+      const isOther = (item) => item.code === undefined || !item.code.startsWith(prefix);
+      this.items = this.items.filter(isOther);
+    }
+  }
+
+  /** Whether `use` sits in the value of a module style constant the
+   * module wrote out as its text. */
+  isInWrittenOutStyle(use) {
+    let current = use.parent;
+    while (current !== undefined) {
+      const isDeclaration = ts.isVariableDeclaration(current) && ts.isIdentifier(current.name);
+      if (isDeclaration) {
+        const binding = this.scope.get(current.name.text);
+        const isStyle = isStyleType(declaredOrCastType(current));
+        const isWrittenOut = binding !== undefined && binding.kind === 'const' && binding.literal !== undefined;
+        return isStyle && isWrittenOut;
+      }
+      current = current.parent;
+    }
+    return false;
   }
 
   /** Whether `use` sits in the value of a module array of counts the
