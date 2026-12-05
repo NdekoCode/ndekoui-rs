@@ -263,6 +263,57 @@ function readPart(root, categoryFolder, stem) {
   throw new Skip(`needs ${PARTS_FOLDER}/${stem}, which has no file`, [`${PARTS_FOLDER}/${stem}`]);
 }
 
+/** The specifiers by which a file of the category names the part `stem`:
+ * `./_parts/collapse` from a component, `./collapse` from another part. */
+function specifiersOfPart(categoryFolder, source, stem, isPart) {
+  const specifiers = [];
+  for (const entry of importsOf(source)) {
+    let named = partStemOf(categoryFolder, entry.module);
+    if (isPart) {
+      named = siblingStemOf(entry.module);
+    }
+    const namesPart = named === stem;
+    if (namesPart) {
+      specifiers.push(entry.module);
+    }
+  }
+  return specifiers;
+}
+
+/** Every file of the category that imports the part `stem`, components and
+ * parts alike, each with its source and the specifiers naming the part. A
+ * part that holds only looks takes their labels from these files, so it
+ * reads the same from whichever item it is translated with. */
+function partImporters(root, categoryFolder, stem) {
+  const folder = path.join(root, categoryFolder);
+  const componentFiles = fs.readdirSync(folder).filter((name) => name.endsWith('.tsx'));
+  const partsFolder = path.join(folder, PARTS_FOLDER);
+  let partNames = [];
+  const hasParts = fs.existsSync(partsFolder);
+  if (hasParts) {
+    partNames = fs.readdirSync(partsFolder);
+  }
+  const isScriptName = (name) => PART_EXTENSIONS.some((extension) => name.endsWith(extension));
+  const partFileNames = partNames.filter(isScriptName);
+  const candidates = [];
+  for (const name of componentFiles.sort()) {
+    candidates.push({ file: `${categoryFolder}/${name}`, isPart: false });
+  }
+  for (const name of partFileNames.sort()) {
+    candidates.push({ file: `${categoryFolder}/${PARTS_FOLDER}/${name}`, isPart: true });
+  }
+  const importers = [];
+  for (const candidate of candidates) {
+    const source = fs.readFileSync(path.join(root, candidate.file), 'utf8');
+    const specifiers = specifiersOfPart(categoryFolder, source, stem, candidate.isPart);
+    const importsPart = specifiers.length > 0;
+    if (importsPart) {
+      importers.push({ file: candidate.file, source, specifiers });
+    }
+  }
+  return importers;
+}
+
 /** The parts a component file imports, with those they import in turn,
  * each after the parts it imports. Each part holds its specifiers. */
 function partFiles(root, relative, source) {
@@ -291,6 +342,7 @@ function partFiles(root, relative, source) {
       visit(siblingStem);
       part.imports.set(entry.module, siblingStem);
     }
+    part.importers = partImporters(root, categoryFolder, stem);
     state.set(stem, 'done');
     ordered.push(part);
   };
@@ -345,7 +397,8 @@ function translateWithParts(source, relative, item, description, icons, parts, f
   const partOutputs = [];
   for (const part of parts) {
     const siblings = partRows(item, part.imports, partsByStem, exportsOf, 'super::');
-    const input = { source: part.source, file: part.file, icons, kind: 'module', siblings };
+    const importers = part.importers;
+    const input = { source: part.source, file: part.file, icons, kind: 'module', siblings, importers };
     let translated = null;
     try {
       translated = translateFile(input, flavour);

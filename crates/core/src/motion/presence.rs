@@ -6,12 +6,14 @@
 //! at each step. `use_presence`, in each flavour, plays them on the page. In
 //! a keyed list, each row plays its own presence.
 
-use super::transition::{MILLISECONDS_PER_SECOND, Transition, transition_declarations};
+use super::transition::{MILLISECONDS_PER_SECOND, Transition, property_transition_declarations};
 use crate::js::js_number;
 
 /// The properties a look sets, as CSS names them.
 const HEIGHT: &str = "height";
 const OPACITY: &str = "opacity";
+const PADDING_TOP: &str = "padding-top";
+const PADDING_BOTTOM: &str = "padding-bottom";
 const FILTER: &str = "filter";
 const TRANSFORM: &str = "transform";
 /// The height the content gives an element.
@@ -55,6 +57,14 @@ pub struct Target {
     /// A blur radius in pixels, as motion's `filter: 'blur(2px)'`.
     pub blur: Option<f64>,
     pub height: Option<Length>,
+    /// The top padding in pixels, as motion's `paddingTop`.
+    pub padding_top: Option<f64>,
+    /// The bottom padding in pixels, as motion's `paddingBottom`.
+    pub padding_bottom: Option<f64>,
+    /// How opacity moves to this look when it takes a transition of its
+    /// own, as `transition: { ...SPRING, opacity: { duration: 0.2 } }`
+    /// gives it: the other properties keep the presence's transition.
+    pub opacity_transition: Option<Transition>,
     /// Properties given as CSS text, such as `&[("transform",
     /// "translateY(110%)"), ("filter", "blur(4px)")]`: written as they are,
     /// in this order and ahead of the ones above, as motion writes a look's
@@ -73,8 +83,33 @@ impl Target {
         scale: None,
         blur: None,
         height: None,
+        padding_top: None,
+        padding_bottom: None,
+        opacity_transition: None,
         css: &[],
     };
+
+    /// The transition that moves `property` to this look: opacity's own
+    /// when the look gives one, else `transition`.
+    fn transition_of<'a>(&'a self, property: &str, transition: &'a Transition) -> &'a Transition {
+        let is_opacity = property == OPACITY;
+        if !is_opacity {
+            return transition;
+        }
+        let own = self.opacity_transition.as_ref();
+        own.unwrap_or(transition)
+    }
+
+    /// How long the move to this look runs with `transition`, in
+    /// milliseconds: the longest of its properties' transitions.
+    fn milliseconds_with(&self, transition: &Transition) -> f64 {
+        let shared = transition.milliseconds();
+        let Some(own) = &self.opacity_transition else {
+            return shared;
+        };
+        let opacity = own.milliseconds();
+        shared.max(opacity)
+    }
 }
 
 /// How an element appears, stays and leaves.
@@ -311,8 +346,12 @@ impl PresenceState {
                 PresenceStep::Read(PresenceReading::ContentHeight)
             }
             PresencePhase::Holding => PresenceStep::Read(PresenceReading::Height),
-            PresencePhase::Entering => wait_for(&motion.transition, motion.delay),
-            PresencePhase::Leaving => wait_for(&motion.exit_transition, motion.exit_delay),
+            PresencePhase::Entering => {
+                wait_for(&motion.animate, &motion.transition, motion.delay)
+            }
+            PresencePhase::Leaving => {
+                wait_for(&motion.exit, &motion.exit_transition, motion.exit_delay)
+            }
             PresencePhase::Absent | PresencePhase::Present | PresencePhase::Left => {
                 PresenceStep::Rest
             }
@@ -356,10 +395,11 @@ fn leaving_from_rest(motion: &PresenceMotion) -> PresenceState {
     PresenceState::at(PresencePhase::Leaving)
 }
 
-/// How long until a move ends: its delay, then its run. A negative delay
-/// starts the move part way, as CSS does, so it ends sooner.
-fn wait_for(transition: &Transition, delay: f64) -> PresenceStep {
-    let moving = transition.milliseconds();
+/// How long until the move to `target` ends: its delay, then its longest
+/// run. A negative delay starts the move part way, as CSS does, so it ends
+/// sooner.
+fn wait_for(target: &Target, transition: &Transition, delay: f64) -> PresenceStep {
+    let moving = target.milliseconds_with(transition);
     let waiting = delay * MILLISECONDS_PER_SECOND;
     let total = moving + waiting;
     let milliseconds = total.max(0.0);
@@ -408,7 +448,12 @@ fn moving_style(
     if is_empty {
         return look;
     }
-    let transitions = transition_declarations(&properties, transition, delay);
+    let mut moves = Vec::new();
+    for property in properties {
+        let property_transition = target.transition_of(property, transition);
+        moves.push((property, property_transition));
+    }
+    let transitions = property_transition_declarations(&moves, delay);
     let mut parts = vec![look];
     parts.extend(transitions);
     parts.join(DECLARATION_SEPARATOR)
@@ -442,6 +487,18 @@ fn declarations_of(target: &Target, content_height: Option<f64>) -> Vec<Declarat
             property: OPACITY,
             value,
         };
+        declarations.push(declaration);
+    }
+    let paddings = [
+        (PADDING_TOP, target.padding_top),
+        (PADDING_BOTTOM, target.padding_bottom),
+    ];
+    for (property, padding) in paddings {
+        let Some(pixels) = padding else {
+            continue;
+        };
+        let value = pixels_value(pixels);
+        let declaration = Declaration { property, value };
         declarations.push(declaration);
     }
     if let Some(blur) = target.blur {

@@ -78,6 +78,149 @@ function kindName(node) {
   return K[node.kind];
 }
 
+/** The local names an import declaration binds by name, as `collapse` and
+ * `rowOf` in `import { collapse, rowOf as rowOf } from '…'`. */
+function namedImports(statement) {
+  const names = [];
+  const bindings = statement.importClause?.namedBindings;
+  const isNamed = bindings !== undefined && ts.isNamedImports(bindings);
+  if (!isNamed) {
+    return names;
+  }
+  for (const element of bindings.elements) {
+    names.push(element.name.text);
+  }
+  return names;
+}
+
+/** A look of a `Variants` constant as a `Target`. When the transition that
+ * moves the element to it gives opacity a transition of its own, the look
+ * carries that one as its `opacity_transition`. */
+function lookCode(look, transition) {
+  const fields = [...look.fields];
+  const hasOpacityTransition = transition !== null && transition.opacity !== undefined;
+  const takesOpacityTransition = hasOpacityTransition && look.setsOpacity;
+  if (takesOpacityTransition) {
+    fields.push(`opacity_transition: Some(${transition.opacity})`);
+  }
+  fields.push('..Target::NONE');
+  return `Target { ${fields.join(', ')} }`;
+}
+
+/** Whether `node` is a call of one of `functions`: `rowOf(isReduced)`. */
+function callsOneOf(node, functions) {
+  const isCall = ts.isCallExpression(node) && ts.isIdentifier(node.expression);
+  if (!isCall) {
+    return false;
+  }
+  return functions.has(node.expression.text);
+}
+
+/** The labels and transition of the motion elements of an importing file
+ * whose `variants` come from the module it imports: a function the module
+ * exports, called in the attribute or in a constant the attribute names.
+ * `importer` holds the file, its source and the specifiers naming the
+ * module. */
+function importerFileSpecs(importer) {
+  const source = ts.createSourceFile(importer.file, importer.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const takenNames = new Set();
+  let motionName = null;
+  for (const statement of source.statements) {
+    if (!ts.isImportDeclaration(statement)) {
+      continue;
+    }
+    const specifier = statement.moduleSpecifier.text;
+    const namesModule = importer.specifiers.includes(specifier);
+    if (namesModule) {
+      for (const name of namedImports(statement)) {
+        takenNames.add(name);
+      }
+    }
+    const isMotion = specifier === 'motion/react';
+    if (isMotion) {
+      const names = namedImports(statement);
+      const hasMotion = names.includes('motion');
+      if (hasMotion) {
+        motionName = 'motion';
+      }
+    }
+  }
+  const specs = [];
+  if (motionName === null) {
+    return specs;
+  }
+  const variantNames = new Set();
+  const findVariants = (node) => {
+    const isDeclaration = ts.isVariableDeclaration(node) && ts.isIdentifier(node.name);
+    const isTaken = isDeclaration && node.initializer !== undefined && callsOneOf(unwrap(node.initializer), takenNames);
+    if (isTaken) {
+      variantNames.add(node.name.text);
+    }
+    ts.forEachChild(node, findVariants);
+  };
+  findVariants(source);
+  const playsModuleLooks = (expression) => {
+    const inner = unwrap(expression);
+    const isNamedVariants = ts.isIdentifier(inner) && variantNames.has(inner.text);
+    const isCalled = callsOneOf(inner, takenNames);
+    return isNamedVariants || isCalled;
+  };
+  const visit = (node) => {
+    const isElement = ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node);
+    const tag = node.tagName;
+    const isMotionTag = isElement && ts.isPropertyAccessExpression(tag) && ts.isIdentifier(tag.expression);
+    const isMotionElement = isMotionTag && tag.expression.text === motionName;
+    if (isMotionElement) {
+      const spec = importerElementSpec(node, source, playsModuleLooks);
+      if (spec !== null) {
+        specs.push(spec);
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return specs;
+}
+
+/** One motion element's labels and transition name when its `variants`
+ * come from the imported module, else null. */
+function importerElementSpec(opening, source, playsModuleLooks) {
+  const spec = { initial: null, animate: null, exit: null, transition: null };
+  let takesModuleLooks = false;
+  for (const attribute of opening.attributes.properties) {
+    if (ts.isJsxSpreadAttribute(attribute)) {
+      continue;
+    }
+    const name = attribute.name.getText(source);
+    const initializer = attribute.initializer;
+    const expression = initializer?.expression;
+    if (name === 'variants') {
+      takesModuleLooks = expression !== undefined && playsModuleLooks(expression);
+      continue;
+    }
+    const isLabel = name === 'initial' || name === 'animate' || name === 'exit';
+    if (isLabel) {
+      const isText = initializer !== undefined && ts.isStringLiteral(initializer);
+      if (isText) {
+        spec[name] = initializer.text;
+      }
+      continue;
+    }
+    const isNamedTransition = name === 'transition' && expression !== undefined && ts.isIdentifier(expression);
+    if (isNamedTransition) {
+      spec.transition = expression.text;
+    }
+  }
+  if (!takesModuleLooks) {
+    return null;
+  }
+  const hasLabels = spec.initial !== null && spec.animate !== null && spec.exit !== null;
+  if (!hasLabels) {
+    skip('motion element without initial, animate and exit');
+  }
+  return spec;
+}
+
 /** The node under parentheses and type assertions. */
 function unwrap(node) {
   let current = node;
@@ -2573,6 +2716,11 @@ class Unit {
       skip(`motion constant ${name} that is not an object`);
     }
     if (motionType === 'Transition') {
+      const spread = this.spreadTransition(node, name);
+      if (spread !== null) {
+        this.collectSpreadTransition(name, rust, spread, order);
+        return;
+      }
       const transition = this.motionTransition(node, name);
       this.useCrate('motion::Transition');
       const binding = { kind: 'const', rust, type: 'Transition', delay: transition.delay };
@@ -2645,6 +2793,63 @@ class Unit {
     return { code: `Transition::tween(${duration}, ${curve})`, delay };
   }
 
+  /** `{ ...SIZE_SPRING, opacity: { duration: 0.2, ease } }`: a transition
+   * constant spread, with the transition opacity takes instead. Its parts,
+   * or null for a transition that spreads nothing. */
+  spreadTransition(node, owner) {
+    const spreads = node.properties.filter((property) => ts.isSpreadAssignment(property));
+    if (spreads.length === 0) {
+      return null;
+    }
+    const [spread] = spreads;
+    const spreadName = unwrap(spread.expression);
+    const spreadsOne = spreads.length === 1 && ts.isIdentifier(spreadName);
+    if (!spreadsOne) {
+      skip(`${owner} spreads more than one transition constant`);
+    }
+    const base = this.scope.get(spreadName.text);
+    const isTransition = base !== undefined && base.type === 'Transition';
+    if (!isTransition) {
+      skip(`${owner} spreads ${spreadName.text}, which is not a Transition constant`);
+    }
+    let opacityNode = null;
+    for (const property of node.properties) {
+      if (property === spread) {
+        continue;
+      }
+      const isPlain = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
+      const isOpacity = isPlain && property.name.text === 'opacity';
+      if (!isOpacity) {
+        skip(`${owner} has a member that is not a plain property`);
+      }
+      opacityNode = unwrap(property.initializer);
+    }
+    const isOpacityObject = opacityNode !== null && ts.isObjectLiteralExpression(opacityNode);
+    if (!isOpacityObject) {
+      skip(`${owner} spreads a transition without a transition of its opacity`);
+    }
+    return { base, opacityNode };
+  }
+
+  /** A spread transition as two constants: the one it spreads, under its
+   * own name, and `<NAME>_OPACITY`, the one opacity moves with. A look
+   * that carries it gives the second as its `opacity_transition`. */
+  collectSpreadTransition(name, rust, spread, order) {
+    const opacity = this.motionTransition(spread.opacityNode, `${name}.opacity`);
+    const hasOwnDelay = opacity.delay !== '0.0';
+    if (hasOwnDelay) {
+      skip(`${name}.opacity waits a delay of its own`);
+    }
+    this.useCrate('motion::Transition');
+    const base = spread.base;
+    this.useConstant(base);
+    const opacityRust = `${rust}_OPACITY`;
+    const binding = { kind: 'const', rust, type: 'Transition', delay: base.delay, opacity: opacityRust };
+    this.scope.set(name, binding);
+    this.items.push({ order, code: `const ${rust}: Transition = ${base.rust};` });
+    this.items.push({ order, code: `const ${opacityRust}: Transition = ${opacity.code};` });
+  }
+
   /** An ease that names a curve constant, as `ease: EASE_OUT_STRONG`
    * from the motion presets: the constant's Rust name, or null. */
   /** `const EASE: [number, number, number, number] = [0.23, 1, 0.32, 1]`:
@@ -2709,18 +2914,7 @@ class Unit {
     if (this.foundMotionSpec !== undefined) {
       return this.foundMotionSpec;
     }
-    const specs = [];
-    const visit = (node) => {
-      const isElement = ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node);
-      if (isElement) {
-        const spec = this.elementMotionSpec(node);
-        if (spec !== null) {
-          specs.push(spec);
-        }
-      }
-      ts.forEachChild(node, visit);
-    };
-    visit(this.source);
+    const specs = this.ownMotionSpecs();
     if (specs.length === 0) {
       skip('Variants without a motion element');
     }
@@ -2734,6 +2928,83 @@ class Unit {
     }
     this.foundMotionSpec = first;
     return first;
+  }
+
+  /** The labels and transitions of the file's own motion elements. */
+  ownMotionSpecs() {
+    const specs = [];
+    const visit = (node) => {
+      const isElement = ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node);
+      if (isElement) {
+        const spec = this.elementMotionSpec(node);
+        if (spec !== null) {
+          specs.push(spec);
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(this.source);
+    return specs;
+  }
+
+  /** The labels a `Variants` constant is played with: the file's own
+   * motion elements', or, in a module that holds looks and draws none,
+   * those of the files that import it and play its looks. There, every
+   * element whose labels name looks of the constant must give the same. */
+  lookSpecOf(node, owner) {
+    const ownSpecs = this.ownMotionSpecs();
+    const importers = this.input.importers ?? [];
+    const playsOwnLooks = ownSpecs.length > 0;
+    const hasImporters = importers.length > 0;
+    const takesImporterLabels = !playsOwnLooks && hasImporters;
+    if (!takesImporterLabels) {
+      return this.motionSpec();
+    }
+    const labels = new Set();
+    for (const property of node.properties) {
+      const hasName = property.name !== undefined && ts.isIdentifier(property.name);
+      if (hasName) {
+        labels.add(property.name.text);
+      }
+    }
+    const fitting = [];
+    for (const spec of this.importerMotionSpecs()) {
+      const namesInitial = labels.has(spec.initial);
+      const namesAnimate = labels.has(spec.animate);
+      const namesExit = labels.has(spec.exit);
+      const namesLooks = namesInitial && namesAnimate && namesExit;
+      if (namesLooks) {
+        fitting.push(spec);
+      }
+    }
+    if (fitting.length === 0) {
+      skip(`no file that imports it plays ${owner}`);
+    }
+    const [first] = fitting;
+    const firstText = JSON.stringify(first);
+    for (const spec of fitting) {
+      const isSame = JSON.stringify(spec) === firstText;
+      if (!isSame) {
+        skip('motion elements play their looks differently');
+      }
+    }
+    return first;
+  }
+
+  /** The labels and transitions of the motion elements, in the files that
+   * import this module, whose `variants` come from it: a function it
+   * exports, called in the attribute or in a constant the attribute names. */
+  importerMotionSpecs() {
+    if (this.foundImporterSpecs !== undefined) {
+      return this.foundImporterSpecs;
+    }
+    const specs = [];
+    for (const importer of this.input.importers) {
+      const specsOfFile = importerFileSpecs(importer);
+      specs.push(...specsOfFile);
+    }
+    this.foundImporterSpecs = specs;
+    return specs;
   }
 
   /** A `motion.*` element's labels and transition name, or null for
@@ -2785,7 +3056,7 @@ class Unit {
    * play: its looks by their labels, the element's transition unless the
    * look carries its own. */
   presenceMotionOf(node, owner) {
-    const spec = this.motionSpec();
+    const spec = this.lookSpecOf(node, owner);
     const looks = new Map();
     for (const property of node.properties) {
       const isLook = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
@@ -2824,9 +3095,9 @@ class Unit {
     }
     this.useCrate('motion::PresenceMotion');
     const fields = [
-      `initial: ${initial.code}`,
-      `animate: ${animate.code}`,
-      `exit: ${exit.code}`,
+      `initial: ${lookCode(initial, null)}`,
+      `animate: ${lookCode(animate, enter)}`,
+      `exit: ${lookCode(exit, leave)}`,
       `transition: ${enter.rust}`,
       `delay: ${enter.delay}`,
       `exit_transition: ${leave.rust}`,
@@ -2862,8 +3133,8 @@ class Unit {
       fields.push(this.targetField(key, initializer, owner));
     }
     this.useCrate('motion::Target');
-    fields.push('..Target::NONE');
-    return { code: `Target { ${fields.join(', ')} }`, transition };
+    const setsOpacity = fields.some((field) => field.startsWith('opacity:'));
+    return { fields, transition, setsOpacity };
   }
 
   /** One value of a look, as a field of `Target`. */
@@ -2895,6 +3166,14 @@ class Unit {
         return 'height: Some(Length::Auto)';
       }
       return `height: Some(Length::Px(${this.motionNumber(node, owner)}))`;
+    }
+    const paddings = new Map([
+      ['paddingTop', 'padding_top'],
+      ['paddingBottom', 'padding_bottom'],
+    ]);
+    const padding = paddings.get(key);
+    if (padding !== undefined) {
+      return `${padding}: Some(${this.motionNumber(node, owner)})`;
     }
     skip(`${owner} sets ${key}`);
   }

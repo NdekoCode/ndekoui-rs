@@ -276,3 +276,50 @@ fn a_moving_element_names_the_properties_its_transition_moves() {
     assert_eq!(rolled_leaving, vec!["transform", "filter"]);
     assert!(FADE.moving_properties(&resting).is_empty());
 }
+
+/// A surface that folds with a slow tween while it fades out faster, its
+/// padding closing with its height.
+const SURFACE_FOLD: PresenceMotion = PresenceMotion {
+    initial: FOLDED,
+    animate: Target {
+        height: Some(Length::Auto),
+        opacity: Some(1.0),
+        opacity_transition: Some(Transition::tween(0.1, EASE)),
+        ..Target::NONE
+    },
+    exit: Target {
+        height: Some(Length::Px(0.0)),
+        opacity: Some(0.0),
+        padding_top: Some(0.0),
+        padding_bottom: Some(0.0),
+        opacity_transition: Some(Transition::tween(0.5, EASE)),
+        ..Target::NONE
+    },
+    ..FADE
+};
+
+#[test]
+fn a_look_with_its_own_opacity_transition_moves_opacity_with_it() {
+    let entering = PresenceState::first(false).shown().measured(40.0);
+
+    let style = SURFACE_FOLD.style(&entering);
+
+    let expected = "height:40px;opacity:1;transition:height 250ms cubic-bezier(0.23, 1, 0.32, 1), opacity 100ms cubic-bezier(0.23, 1, 0.32, 1)";
+    assert_eq!(style, expected);
+    assert_eq!(entering.step(&SURFACE_FOLD), PresenceStep::Wait(250.0));
+}
+
+#[test]
+fn a_look_that_closes_its_padding_moves_it_with_its_height() {
+    let holding = PresenceState::first(true).hidden(&SURFACE_FOLD);
+    let leaving = holding.measured(40.0).measured(40.0);
+    assert_eq!(leaving.phase, PresencePhase::Leaving);
+
+    let style = SURFACE_FOLD.style(&leaving);
+
+    let expected = "height:0px;opacity:0;padding-top:0px;padding-bottom:0px;transition:height 125ms cubic-bezier(0.23, 1, 0.32, 1), opacity 500ms cubic-bezier(0.23, 1, 0.32, 1), padding-top 125ms cubic-bezier(0.23, 1, 0.32, 1), padding-bottom 125ms cubic-bezier(0.23, 1, 0.32, 1)";
+    assert_eq!(style, expected);
+    let moving = SURFACE_FOLD.moving_properties(&leaving);
+    assert_eq!(moving, ["height", "opacity", "padding-top", "padding-bottom"]);
+    assert_eq!(leaving.step(&SURFACE_FOLD), PresenceStep::Wait(500.0));
+}
