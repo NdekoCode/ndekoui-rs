@@ -14711,6 +14711,10 @@ class Unit {
       if (!isHandler) {
         skip(`event ${name} set to ${expression.text}`);
       }
+      // A Leptos row helper takes the handler it hands on.
+      if (binding.isCaptured === true) {
+        binding.used = true;
+      }
       // A handler that other code calls too takes no event: the event
       // calls it.
       const isAlsoCalled = binding.calls > 0;
