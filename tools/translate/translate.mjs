@@ -2344,6 +2344,11 @@ function rustTypeOf(type) {
   if (isState) {
     return type.slice('state:'.length);
   }
+  // A list of copied numbers, as the places a rotation visits.
+  const isNumberList = type.startsWith('vec:') && isNumber(type.slice('vec:'.length));
+  if (isNumberList) {
+    return `Vec<${type.slice('vec:'.length)}>`;
+  }
   return type;
 }
 
@@ -2416,6 +2421,21 @@ function isPlaceParameter(body, name) {
   };
   visit(body);
   return isPlace;
+}
+
+/** `(_, index) => …` with an expression body: an arrow that only reads
+ * the place of each entry. */
+function isIndexOnlyArrow(node) {
+  const arrow = unwrap(node);
+  const isTwoParameterArrow = ts.isArrowFunction(arrow) && arrow.parameters.length === 2;
+  if (!isTwoParameterArrow) {
+    return false;
+  }
+  const [entry, index] = arrow.parameters;
+  const isUnusedEntry = ts.isIdentifier(entry.name) && entry.name.text.startsWith('_');
+  const isNamedIndex = ts.isIdentifier(index.name);
+  const isExpressionBody = ts.isExpression(arrow.body);
+  return isUnusedEntry && isNamedIndex && isExpressionBody;
 }
 
 /** `Pick<MotionProps, 'initial' | 'animate' | 'exit' | 'transition'>`. */
@@ -10246,6 +10266,29 @@ class Unit {
     return value(`${binding.rust}(${codes.join(', ')})`, 'unit');
   }
 
+  /** `CUSTOMERS.map((_, index) => indexAfter(index))`: a value worked out
+   * from each row's place, in a list of copied values. */
+  rowIndexMap(rows, argument, context) {
+    const mapper = unwrap(argument);
+    const indexName = mapper.parameters[1].name.text;
+    const rust = localName(indexName);
+    const scope = new Scope(context.scope);
+    scope.set(indexName, { kind: 'local', rust, type: 'usize' });
+    const item = this.expression(mapper.body, { ...context, scope });
+    if (!isCopyType(item.type)) {
+      skip(`map of row places to a ${item.type}`);
+    }
+    const range = `(0..${this.parenthesised(rows, 9)}.len())`;
+    // `indexAfter(index)`: the function itself.
+    let closure = `|${rust}| ${item.code}`;
+    const called = new RegExp(`^([a-z_][a-z0-9_]*)\\(${rust}\\)$`).exec(item.code);
+    if (called !== null) {
+      closure = called[1];
+    }
+    const code = `${range}.map(${closure}).collect::<Vec<${rustType(item.type)}>>()`;
+    return value(code, `vec:${item.type}`, 9, rows.reads);
+  }
+
   /** `ACCOUNTS.map((account) => account.id)` outside a view: the text
    * each row gives, in a list of owned texts. */
   rowTextsMap(rows, argument, context) {
@@ -10380,6 +10423,10 @@ class Unit {
       return this.rowsFilter(object, args[0], context);
     }
     const isRowsMap = isRows && method === 'map' && isOneArgument;
+    const isIndexMap = isRowsMap && isIndexOnlyArrow(args[0]);
+    if (isIndexMap) {
+      return this.rowIndexMap(object, args[0], context);
+    }
     if (isRowsMap) {
       return this.rowTextsMap(object, args[0], context);
     }
