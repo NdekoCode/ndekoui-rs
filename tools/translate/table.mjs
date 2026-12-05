@@ -2216,6 +2216,14 @@ export const MODULES = {
         context: true,
         props: {
           items: { kind: 'item-labels', rust: 'items' },
+          value: { kind: 'optional-text', rust: 'value' },
+          onValueChange: {
+            kind: 'event',
+            leptos: 'on_value_change',
+            dioxus: 'on_value_change',
+            event: 'value',
+            value: 'option:String',
+          },
           defaultValue: { kind: 'string', rust: 'default_value' },
           defaultOpen: { kind: 'bool', rust: 'default_open' },
           name: { kind: 'string', rust: 'name' },

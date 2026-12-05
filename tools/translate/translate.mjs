@@ -12333,6 +12333,9 @@ class Unit {
     if (prop.kind === 'hook-signal') {
       return this.hookSignalProp(binding, name, prop, initializer, context);
     }
+    if (prop.kind === 'optional-text') {
+      return this.optionalTextProp(binding, name, prop, initializer, context);
+    }
     if (prop.kind === 'enum') {
       const looked = this.textRecordProp(binding, name, prop, initializer, context);
       if (looked !== null) {
@@ -12416,6 +12419,28 @@ class Unit {
       return { kind: 'value', rust: prop.rust, value: value(signal.rust, prop.type) };
     }
     return { kind: 'value', rust: prop.rust, value: value(`${signal.rust}()`, prop.type, 9, [signal.rust]) };
+  }
+
+  /** `value={rowsPerPage}` on a select the caller controls, whose value
+   * is a text or nothing: the value written as a text, in `Some`. */
+  optionalTextProp(binding, name, prop, initializer, context) {
+    const parsed = this.attributeValue(initializer, context);
+    const text = this.textProp(parsed, name);
+    let item = text.expr;
+    if (text.literal !== undefined) {
+      item = value(`${rustString(text.literal)}.to_string()`, 'String', 9, []);
+    }
+    const isStatic = item.type === 'str';
+    if (isStatic) {
+      item = value(`${this.parenthesised(item, 9)}.to_string()`, 'String', 9, item.reads);
+    }
+    const given = `Some(${item.code})`;
+    const isReactive = item.reads.length > 0;
+    let code = given;
+    if (this.isLeptos && isReactive) {
+      code = `Signal::derive(move || ${given})`;
+    }
+    return { kind: 'value', rust: prop.rust, value: value(code, 'option:String', 9, item.reads) };
   }
 
   /** `format={PRICE_FORMAT}`: a module constant of number format
