@@ -8145,7 +8145,8 @@ class Unit {
   }
 
   /** A row's `key`. Dioxus writes it as text, which an enum has not, so a
-   * row keyed by an enum is keyed by its index, as unique in a fixed list. */
+   * row keyed by an enum is keyed by its index, as unique in a fixed list,
+   * or by the enum's text in a list without an index. */
   keyValue(initializer, context) {
     if (this.isLeptos) {
       return null;
@@ -8157,7 +8158,7 @@ class Unit {
     }
     const indexName = context.indexName ?? null;
     if (indexName === null) {
-      skip('key of an enum in a list without an index');
+      return this.enumText(key);
     }
     return value(indexName, 'i32');
   }
@@ -8553,6 +8554,10 @@ class Unit {
     const isOptionalText = item.type === 'option:String';
     if (isOptionalText) {
       return { expr: item };
+    }
+    const isEnum = item.type.startsWith('enum:');
+    if (isEnum) {
+      return { expr: this.enumText(item) };
     }
     if (!isText(item.type)) {
       skip(`${name} set to a ${item.type}`);
