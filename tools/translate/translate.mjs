@@ -6821,6 +6821,11 @@ class Unit {
     const updaterContext = { ...context, scope, isTop: false };
     const lines = [];
     for (const statement of statements.slice(0, lastIndex)) {
+      const early = this.earlyUpdaterReturn(state, statement, updaterContext);
+      if (early !== null) {
+        lines.push(...early);
+        continue;
+      }
       const isConstant = ts.isVariableStatement(statement);
       if (!isConstant) {
         skip(`updater block with a ${kindName(statement)}`);
@@ -6836,6 +6841,32 @@ class Unit {
     }
     const body = lines.map((line) => `    ${line}`);
     return [`${state.rust}.${method}(|current| {`, ...body, '});'];
+  }
+
+  /** `if (isChecked) { return [...others, value]; }` inside an updater
+   * block: the state takes that value and the closure ends there. Null
+   * for another statement. */
+  earlyUpdaterReturn(state, statement, context) {
+    const isPlainIf = ts.isIfStatement(statement) && statement.elseStatement === undefined;
+    if (!isPlainIf) {
+      return null;
+    }
+    let returned = statement.thenStatement;
+    const isOneStatementBlock = ts.isBlock(returned) && returned.statements.length === 1;
+    if (isOneStatementBlock) {
+      [returned] = returned.statements;
+    }
+    const isValueReturn = ts.isReturnStatement(returned) && returned.expression !== undefined;
+    if (!isValueReturn) {
+      return null;
+    }
+    const test = this.expression(statement.expression, context);
+    if (test.type !== 'bool') {
+      skip(`updater block tests a ${test.type}`);
+    }
+    const item = this.expression(returned.expression, context);
+    const code = this.convert(item, state.type, `${state.rust}'s update`);
+    return [`if ${test.code} {`, `    *current = ${code};`, '    return;', '}'];
   }
 
   /** `setStep((previous) => previous + stepCount)` on a `usize` state with
