@@ -5401,6 +5401,7 @@ class Unit {
     }
     binding.params = params;
     binding.returnType = returnType.type;
+    binding.returnsRef = returnType.isRef === true;
     let visibility = '';
     if (binding.isExported) {
       visibility = 'pub ';
@@ -5440,6 +5441,12 @@ class Unit {
     }
     if (types.size === 1) {
       const [type] = types;
+      const isStruct = type.startsWith('struct:');
+      const areBorrowed = returns.every((entry) => entry.value.isRef === true);
+      const isBorrowedRow = isStruct && areBorrowed;
+      if (isBorrowedRow) {
+        return { type, rust: `&'static ${rustType(type)}`, isRef: true };
+      }
       return { type, rust: rustType(type) };
     }
     const areTexts = [...types].every(isText);
@@ -7105,7 +7112,11 @@ class Unit {
       const param = binding.params[index];
       codes.push(this.argument(item, param.type, binding.rust));
     }
-    return value(`${binding.rust}(${codes.join(', ')})`, binding.returnType, 9, [...new Set(reads)]);
+    const result = value(`${binding.rust}(${codes.join(', ')})`, binding.returnType, 9, [...new Set(reads)]);
+    if (binding.returnsRef === true) {
+      result.isRef = true;
+    }
+    return result;
   }
 
   argument(item, type, owner) {
