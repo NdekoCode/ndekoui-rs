@@ -469,7 +469,7 @@ pub fn WordRoll(
                 r#as=AnimatedSizeAs::Span
                 axis=SizeAxis::Width
                 content_class="flex items-baseline"
-                attr:aria-hidden="true"
+                aria_hidden="true"
             >
                 {slots()}
             </AnimatedSize>
