@@ -5431,6 +5431,10 @@ class Unit {
   }
 
   binary(node, context) {
+    const isFallback = node.operatorToken.kind === K.QuestionQuestionToken;
+    if (isFallback) {
+      return this.fallback(node, context);
+    }
     const operator = OPERATORS[node.operatorToken.kind];
     if (operator === undefined) {
       skip(`operator ${K[node.operatorToken.kind]}`);
@@ -5466,6 +5470,31 @@ class Unit {
     }
     const pair = this.comparable(left, right);
     return value(this.joined(pair[0], operator, pair[1], precedence), pair[0].type, precedence, reads);
+  }
+
+  /** `found ?? fallback`: the optional value, else the other one, as
+   * `found.unwrap_or(fallback)`. A row found in a list is borrowed, so the
+   * fallback row is too. */
+  fallback(node, context) {
+    const left = this.expression(node.left, context);
+    const isOptional = left.type.startsWith('option:');
+    if (!isOptional) {
+      skip(`?? on a ${left.type}`);
+    }
+    const inner = left.type.slice('option:'.length);
+    const right = this.expression(node.right, context);
+    const isBorrowedRow = left.isRef === true && inner.startsWith('struct:');
+    let fallbackCode = this.convert(right, inner, `?? after ${node.left.getText(this.source)}`);
+    const needsBorrow = isBorrowedRow && right.isRef !== true;
+    if (needsBorrow) {
+      fallbackCode = `&${this.parenthesised(right, 9)}`;
+    }
+    const reads = readsOf(left, right);
+    const result = value(`${this.parenthesised(left, 9)}.unwrap_or(${fallbackCode})`, inner, 9, reads);
+    if (isBorrowedRow) {
+      result.isRef = true;
+    }
+    return result;
   }
 
   /** `theme === 'light'` on an enum: the text as the enum's variant,
