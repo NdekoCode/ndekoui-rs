@@ -374,6 +374,9 @@ function translateItem(root, item, icons) {
     const codes = [];
     const reactiveProps = new Set();
     const ownedTextProps = new Set();
+    // The structs whose comparison by address a file already wrote: one
+    // `impl PartialEq` for the whole item.
+    const comparedStructs = new Set();
     for (let position = 0; position < ordered.length; position++) {
       const file = ordered[position];
       const siblings = siblingRows(item, files, file, exportsOf);
@@ -385,7 +388,7 @@ function translateItem(root, item, icons) {
         description = item.description;
         childModules = modules;
       }
-      const input = { source: file.source, file: file.upstream, description, icons, kind, siblings, modules: childModules, reactiveProps, ownedTextProps, stateTypes };
+      const input = { source: file.source, file: file.upstream, description, icons, kind, siblings, modules: childModules, reactiveProps, ownedTextProps, stateTypes, comparedStructs };
       let translated = null;
       try {
         translated = translateFile(input, flavour);
@@ -396,6 +399,7 @@ function translateItem(root, item, icons) {
         if (isNewReactiveProp) {
           reactiveProps.add(error.reactiveProp);
           exportsOf.clear();
+          comparedStructs.clear();
           codes.length = 0;
           position = -1;
           continue;
@@ -405,6 +409,7 @@ function translateItem(root, item, icons) {
         if (isNewOwnedTextProp) {
           ownedTextProps.add(error.ownedTextProp);
           exportsOf.clear();
+          comparedStructs.clear();
           codes.length = 0;
           position = -1;
           continue;

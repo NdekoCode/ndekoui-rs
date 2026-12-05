@@ -2651,6 +2651,8 @@ class Unit {
     this.siblings = input.siblings ?? {};
     this.reactiveProps = input.reactiveProps ?? new Set();
     this.ownedTextProps = input.ownedTextProps ?? new Set();
+    // The structs another file of the item already compares by address.
+    this.itemComparedStructs = input.comparedStructs ?? new Set();
     this.childModules = input.modules ?? [];
     this.exports = {};
     // The plain functions a module file exports, translated even when the
@@ -18059,6 +18061,7 @@ class Unit {
         const isCompared = this.comparedStructs.has(name) && !this.isStateCopy(name);
         if (isCompared) {
           structText = `${structText}\n\n${identityEquality(name)}`;
+          this.itemComparedStructs.add(name);
         }
         const isRecord = this.recordStructs.has(name);
         if (isRecord) {
@@ -18094,8 +18097,11 @@ class Unit {
       const isImported = !declared.has(name);
       // A copied struct a state holds compares by its fields already.
       const isStateCopy = this.isStateCopy(name);
-      if (isImported && !isStateCopy) {
+      const isWritten = this.itemComparedStructs.has(name);
+      const writesEquality = isImported && !isStateCopy && !isWritten;
+      if (writesEquality) {
         codes.push(identityEquality(name));
+        this.itemComparedStructs.add(name);
       }
     }
     return codes;
