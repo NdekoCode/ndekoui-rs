@@ -1506,3 +1506,6 @@ crates = ["ndekoui-leptos"]
 
 [select-36]
 crates = []
+
+[dropdown-13]
+crates = ["ndekoui-leptos"]

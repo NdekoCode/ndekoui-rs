@@ -180,6 +180,7 @@ use crate::components::dropdown::dropdown_09::Dropdown09;
 use crate::components::dropdown::dropdown_10::Dropdown10;
 use crate::components::dropdown::dropdown_11::Dropdown11;
 use crate::components::dropdown::dropdown_12::Dropdown12;
+use crate::components::dropdown::dropdown_13::Dropdown13;
 use crate::components::dropdown::dropdown_14::Dropdown14;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
@@ -1760,6 +1761,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Avatar menu",
         width: PreviewWidth::Compact,
         demo: dropdown_12,
+    },
+    ComponentPage {
+        category: "dropdown",
+        category_name: "Dropdown menu",
+        name: "dropdown-13",
+        title: "Help menu",
+        width: PreviewWidth::Compact,
+        demo: dropdown_13,
     },
     ComponentPage {
         category: "dropdown",
@@ -4326,6 +4335,12 @@ fn dropdown_11() -> Element {
 fn dropdown_12() -> Element {
     rsx! {
         Dropdown12 {}
+    }
+}
+
+fn dropdown_13() -> Element {
+    rsx! {
+        Dropdown13 {}
     }
 }
 
