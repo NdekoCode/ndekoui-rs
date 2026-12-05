@@ -2412,6 +2412,9 @@ class Unit {
       }
       return `array:${element}`;
     }
+    if (ts.isTupleTypeNode(node)) {
+      return this.tupleFieldType(node, owner);
+    }
     const inlineEnum = this.inlineUnionEnum(node, owner);
     if (inlineEnum !== null) {
       return `enum:${inlineEnum.name}`;
@@ -2445,6 +2448,23 @@ class Unit {
       return `enum:${enumType.name}`;
     }
     skip(`${owner} has the type ${typeName}`);
+  }
+
+  /** A tuple whose members share one type (`[string, string, string]`) as
+   * a list of that type. */
+  tupleFieldType(node, owner) {
+    const hasLabels = node.elements.some((element) => ts.isNamedTupleMember(element) || ts.isOptionalTypeNode(element) || ts.isRestTypeNode(element));
+    if (hasLabels || node.elements.length === 0) {
+      skip(`${owner} has the type ${node.getText(this.source)}`);
+    }
+    const types = node.elements.map((element) => this.declaredFieldType(element, owner));
+    const first = types[0];
+    const isUniform = types.every((type) => type === first);
+    const isNested = first.startsWith('array:') || first.startsWith('option:');
+    if (!isUniform || isNested) {
+      skip(`${owner} has the type ${node.getText(this.source)}`);
+    }
+    return `array:${first}`;
   }
 
   /** `seats: Record<PlanId, number>` in a type of the module: a struct
