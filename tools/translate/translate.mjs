@@ -12395,8 +12395,13 @@ class Unit {
       }
       const item = this.stateFieldValue(field.type, valueNode, `${name}.${key}`, context);
       reads.push(...item.reads);
-      parts.push(`${field.rust}: ${item.code}`);
       written.add(key);
+      const isShorthand = item.code === field.rust;
+      if (isShorthand) {
+        parts.push(field.rust);
+        continue;
+      }
+      parts.push(`${field.rust}: ${item.code}`);
     }
     if (base === null) {
       for (const [key, field] of fields) {
