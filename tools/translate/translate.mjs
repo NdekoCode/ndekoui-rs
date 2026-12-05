@@ -1285,6 +1285,7 @@ const TEXT_TESTS = { startsWith: 'starts_with', endsWith: 'ends_with', includes:
 /** The translator type of a click's event, as a handler's parameter. */
 const MOUSE_EVENT = 'mouse-event';
 const KEYBOARD_EVENT = 'keyboard-event';
+const SUBMIT_EVENT = 'submit-event';
 
 /** The DOM's own text unions, which no file declares: a text in Rust. */
 const DOM_TEXT_TYPES = new Set(['ScrollBehavior']);
@@ -2072,6 +2073,16 @@ function isChangeEventType(typeNode) {
 }
 
 /** `KeyboardEvent<HTMLInputElement>`, a key press's event. */
+/** `React.FormEvent<HTMLFormElement>`, a form's submit event. */
+function isSubmitEventType(typeNode) {
+  const isReference = typeNode !== undefined && ts.isTypeReferenceNode(typeNode);
+  if (!isReference) {
+    return false;
+  }
+  const name = typeNode.typeName.getText();
+  return name === 'FormEvent' || name === 'React.FormEvent';
+}
+
 function isKeyboardEventType(typeNode) {
   const isReference = typeNode !== undefined && ts.isTypeReferenceNode(typeNode);
   if (!isReference) {
@@ -8548,8 +8559,8 @@ class Unit {
       return this.numberFormatCall(formatBinding, args, context);
     }
     const object = this.expression(callee.expression, context);
-    const isClick = object.type === MOUSE_EVENT;
-    const isPreventDefault = isClick && method === 'preventDefault' && args.length === 0;
+    const isClickOrSubmit = object.type === MOUSE_EVENT || object.type === SUBMIT_EVENT;
+    const isPreventDefault = isClickOrSubmit && method === 'preventDefault' && args.length === 0;
     if (isPreventDefault) {
       return value(`${object.code}.prevent_default()`, 'unit', 9, object.reads);
     }
@@ -10294,6 +10305,12 @@ class Unit {
         params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: MOUSE_EVENT, spelled });
         continue;
       }
+      const isSubmit = isSubmitEventType(parameter.type);
+      if (isSubmit) {
+        const spelled = this.submitEventType();
+        params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: SUBMIT_EVENT, spelled });
+        continue;
+      }
       // `value: unknown` from a part's change event, as Tabs' value: the
       // text the event gives, which a type guard then tests.
       const isUnknown = parameter.type !== undefined && parameter.type.kind === K.UnknownKeyword;
@@ -10391,6 +10408,13 @@ class Unit {
       return 'leptos::ev::KeyboardEvent';
     }
     return 'KeyboardEvent';
+  }
+
+  submitEventType() {
+    if (this.isLeptos) {
+      return 'leptos::ev::SubmitEvent';
+    }
+    return 'FormEvent';
   }
 
   /** The Rust type of a click's event in this flavour. */
@@ -11577,7 +11601,11 @@ class Unit {
   elementEvent(name, initializer, context) {
     const event = name.slice(2).toLowerCase();
     const givesClick = name === 'onClick';
-    const handler = this.handlerOf(initializer, name, context, undefined, givesClick);
+    let valueType = undefined;
+    if (name === 'onSubmit') {
+      valueType = SUBMIT_EVENT;
+    }
+    const handler = this.handlerOf(initializer, name, context, valueType, givesClick);
     return { kind: 'event', event, handler };
   }
 
