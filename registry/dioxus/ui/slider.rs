@@ -1,6 +1,7 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::Orientation;
 use ndekoui_dioxus::cn;
+use ndekoui_dioxus::number_format::NumberFormatOptions;
 use ndekoui_dioxus::slider::{
     Slider as SliderPrimitive, SliderControl, SliderIndicator, SliderThumb, SliderTrack,
     ThumbCollision,
@@ -67,6 +68,8 @@ pub fn Slider(
     #[props(into)] thumb_class: Option<String>,
     thumb_content: Option<Callback<usize, Element>>,
     get_aria_value_text: Option<Callback<(String, f64, usize), String>>,
+    /// How the thumbs announce their values, as `15 GB`.
+    format: Option<NumberFormatOptions>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let thumb_count = thumb_count_of(value.clone(), default_value.clone());
@@ -91,6 +94,7 @@ pub fn Slider(
             thumb_collision,
             on_value_change,
             on_value_committed,
+            format,
             attributes,
             "data-slot": "slider",
             SliderControl { class: CONTROL,

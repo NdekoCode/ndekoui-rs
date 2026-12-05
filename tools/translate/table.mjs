@@ -2441,6 +2441,7 @@ export const MODULES = {
           largeStep: { kind: 'number', rust: 'large_step', number: 'f64' },
           minStepsBetweenValues: { kind: 'number', rust: 'min_steps_between_values', number: 'f64' },
           disabled: { kind: 'bool', rust: 'disabled' },
+          format: { kind: 'number-format-options', rust: 'format' },
           orientation: {
             kind: 'enum',
             rust: 'orientation',

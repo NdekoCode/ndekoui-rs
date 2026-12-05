@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 use ndekoui_leptos::Orientation;
 use ndekoui_leptos::cn;
+use ndekoui_leptos::number_format::NumberFormatOptions;
 use ndekoui_leptos::slider::{
     Slider as SliderPrimitive, SliderControl, SliderIndicator, SliderThumb, SliderTrack,
     ThumbCollision,
@@ -65,6 +66,9 @@ pub fn Slider(
     #[prop(into, optional)] thumb_class: MaybeProp<String>,
     #[prop(into, optional)] thumb_content: Option<Callback<usize, AnyView>>,
     #[prop(into, optional)] get_aria_value_text: Option<Callback<(String, f64, usize), String>>,
+    /// How the thumbs announce their values, as `15 GB`.
+    #[prop(optional)]
+    format: Option<NumberFormatOptions>,
 ) -> impl IntoView {
     let thumb_count = thumb_count_of(value.get_untracked(), default_value.get_untracked());
     let root_classes = Signal::derive(move || {
@@ -109,6 +113,7 @@ pub fn Slider(
             thumb_collision=thumb_collision
             nostrip:on_value_change=on_value_change
             nostrip:on_value_committed=on_value_committed
+            nostrip:format=format
             attr:data-slot="slider"
         >
             <SliderControl class=CONTROL>
