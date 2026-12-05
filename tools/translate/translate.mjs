@@ -1712,6 +1712,15 @@ function isEnumHandler(handler) {
   return handler.params[0].type.startsWith('enum:');
 }
 
+/** A handler that takes one number, as `selectPage(page: number)`. */
+function isNumberHandler(handler) {
+  const hasOneParam = handler.params.length === 1;
+  if (!hasOneParam) {
+    return false;
+  }
+  return NUMBER_TYPES.has(handler.params[0].type);
+}
+
 /** The name `window.setTimeout(finishLoading, delay)` hands its callback
  * by, else null. */
 function delayedHandlerName(node) {
@@ -10567,9 +10576,14 @@ class Unit {
           if (isHandler) {
             binding.asEvent = true;
           }
-          // An enum handler a part's text event calls through a wrapper.
-          const isEnumFromText = isHandler && this.eventValueType(node, scope) === 'String' && isEnumHandler(binding);
-          if (isEnumFromText) {
+          // An enum or number handler a part's text event calls through a
+          // wrapper.
+          const eventType = this.eventValueType(node, scope);
+          const isEnumFromText = isHandler && eventType === 'String' && isEnumHandler(binding);
+          const givesText = eventType === 'String' || eventType === 'option:String';
+          const isNumberFromText = isHandler && givesText && isNumberHandler(binding);
+          const isWrapped = isEnumFromText || isNumberFromText;
+          if (isWrapped) {
             binding.wrappedCalls = (binding.wrappedCalls ?? 0) + 1;
           }
         }
@@ -11786,6 +11800,11 @@ class Unit {
       if (isEnumFromText) {
         return this.enumFromTextHandler(binding);
       }
+      const givesText = valueType === 'String' || valueType === 'option:String';
+      const isNumberFromText = givesText && isNumberHandler(binding);
+      if (isNumberFromText) {
+        return this.numberFromTextHandler(binding, valueType);
+      }
       if (takesParams) {
         this.checkValueHandler(binding, valueType);
       }
@@ -11877,6 +11896,23 @@ class Unit {
     const fromText = this.enumFromTextHelper(enumName);
     const call = `${binding.rust}(${param.rust})`;
     const code = `move |value: String| if let Some(${param.rust}) = ${fromText}(&value) { ${call} }`;
+    return value(code, 'handler', 0);
+  }
+
+  /** `onValueChange={selectPage}` where `selectPage` takes a number and
+   * the part gives its text: the handler runs with the number the text
+   * writes, and not for another text. */
+  numberFromTextHandler(binding, valueType) {
+    const [param] = binding.params;
+    const call = `${binding.rust}(${param.rust})`;
+    const parsed = `value.parse::<${param.type}>()`;
+    // A select's value, which is nothing once cleared: nothing to run.
+    const isOptional = valueType === 'option:String';
+    if (isOptional) {
+      const code = `move |value: Option<String>| { let Some(value) = value else { return; }; if let Ok(${param.rust}) = ${parsed} { ${call} } }`;
+      return value(code, 'handler', 0);
+    }
+    const code = `move |value: String| { if let Ok(${param.rust}) = ${parsed} { ${call} } }`;
     return value(code, 'handler', 0);
   }
 
