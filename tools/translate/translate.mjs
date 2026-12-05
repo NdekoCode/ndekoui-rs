@@ -6021,6 +6021,10 @@ class Unit {
         this.useConstant(binding);
         return { code: binding.rust, type: binding.type };
       }
+      const isPlainComponent = binding.kind === 'component' && Object.keys(binding.props).length === 0 && binding.children !== true;
+      if (isPlainComponent) {
+        return this.componentField(binding);
+      }
       skip(`${owner} names ${inner.text}, a ${binding.kind}`);
     }
     if (ts.isArrayLiteralExpression(inner)) {
@@ -6037,6 +6041,28 @@ class Unit {
       }
     }
     skip(`${owner} holds ${kindName(inner)}`);
+  }
+
+  /** `Mark: MastercardMark`, a component of the file without props held
+   * by a row: a function that draws it, which `<card.Mark />` calls. */
+  componentField(binding) {
+    const helper = `${snake(binding.rust)}_view`;
+    let lines = [
+      `fn ${helper}() -> AnyView {`,
+      `    view! { <${binding.rust} /> }.into_any()`,
+      '}',
+    ];
+    let type = 'fn() -> AnyView';
+    if (!this.isLeptos) {
+      lines = [
+        `fn ${helper}() -> Element {`,
+        `    rsx! { ${binding.rust} {} }`,
+        '}',
+      ];
+      type = 'fn() -> Element';
+    }
+    this.addHelper(helper, lines.join('\n'));
+    return { code: helper, type };
   }
 
   /** The struct of rows a list declares with `satisfies InvoiceLine[]` or
@@ -11650,6 +11676,10 @@ class Unit {
   /** `<feature.icon />`: the icon a struct field holds. */
   memberIcon(opening, children, context) {
     const item = this.expression(opening.tagName, context);
+    const isComponentField = item.type === 'fn() -> AnyView' || item.type === 'fn() -> Element';
+    if (isComponentField) {
+      return this.memberComponent(item, opening, children);
+    }
     if (item.type !== 'Icon') {
       skip(`JSX tag of type ${item.type}`);
     }
@@ -11658,6 +11688,19 @@ class Unit {
     }
     const props = this.iconProps(opening.attributes, context);
     return { type: 'dynamic-icon', code: item.code, props };
+  }
+
+  /** `<card.Mark />`: the component a row holds, drawn by calling the
+   * function the row keeps for it. */
+  memberComponent(item, opening, children) {
+    const hasAttributes = opening.attributes.properties.length > 0;
+    if (hasAttributes) {
+      skip('attributes on a component a row holds');
+    }
+    if (children.length > 0) {
+      skip('children inside a component a row holds');
+    }
+    return { type: 'view-call', code: `(${item.code})()` };
   }
 
   dynamicIcon(binding, attributes, children, context) {
