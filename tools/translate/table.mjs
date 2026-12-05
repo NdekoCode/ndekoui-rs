@@ -2570,7 +2570,7 @@ export const MODULES = {
     exports: {
       pressedSolidOf: { kind: 'lib-fn', rust: 'pressed_solid_of', params: ['bool'], returns: 'str' },
       pressedQuietOf: { kind: 'lib-fn', rust: 'pressed_quiet_of', params: ['bool'], returns: 'str' },
-      spokenUnless: { kind: 'lib-fn', rust: 'spoken_unless', params: ['bool', 'str'], returns: 'str' },
+      spokenUnless: { kind: 'lib-fn', rust: 'spoken_unless', params: ['bool', 'str'], returns: 'str', lends: 1 },
       PRESS_LEAD_MS: { kind: 'const', rust: 'PRESS_LEAD_MS', type: 'u64' },
       keyDelayOf: { kind: 'lib-fn', rust: 'key_delay_of', params: ['usize', 'u64', 'u64'], returns: 'u64' },
       prefixesOf: { kind: 'lib-fn', rust: 'prefixes_of', params: ['str'], returns: 'vec:String' },
