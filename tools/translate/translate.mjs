@@ -14252,7 +14252,12 @@ class Unit {
       }
       skip(`AnimatePresence with ${name}`);
     }
-    if (!startsAtRest) {
+    // A Rust presence starts at rest on the first render, so the server
+    // render and the hydration agree: a child shown at once skips its
+    // entrance, as under `initial={false}`.
+    const isSwap = mode !== null;
+    const playsFirstChildren = !startsAtRest && isSwap;
+    if (playsFirstChildren) {
       skip('AnimatePresence that plays its first children in');
     }
     const isInLoop = context.inLoop === true;
