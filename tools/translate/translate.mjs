@@ -2511,6 +2511,16 @@ class Unit {
       this.scope.set(name, pattern);
       return;
     }
+    const row = this.constantRowOf(inner);
+    if (row !== null) {
+      this.useConstant(row.binding);
+      const binding = { kind: 'const', rust, type: row.type, struct: row.struct, isRef: true };
+      this.scope.set(name, binding);
+      const visibility = visibilityOf(isExported);
+      this.items.push({ order, code: `${visibility}const ${rust}: &${row.struct} = &${row.code};` });
+      this.exportConstant(name, binding, isExported);
+      return;
+    }
     let constant = this.constantValue(inner, name);
     const isDelay = constant.type === 'i32' && this.isTimerDelay(name);
     const isWorkedOutDelay = isDelay && constant.isArithmetic === true;
@@ -4016,6 +4026,26 @@ class Unit {
     }
     this.useConstant(path.binding);
     return { code: path.code, type: path.type };
+  }
+
+  /** `OWNERS[0]`: a row of the module's rows by a literal index, as a
+   * borrowed row, `&OWNERS[0]`. Null for anything else. */
+  constantRowOf(node) {
+    if (!ts.isElementAccessExpression(node)) {
+      return null;
+    }
+    const path = this.constantPath(node);
+    if (path === null) {
+      return null;
+    }
+    const isRow = path.type.startsWith('struct:');
+    const isLocal = path.binding.row === undefined;
+    const isLocalRow = isRow && isLocal;
+    if (!isLocalRow) {
+      return null;
+    }
+    const struct = path.type.slice('struct:'.length);
+    return { code: path.code, type: path.type, struct, binding: path.binding };
   }
 
   /** One step of a constant read: a module constant, a literal index into
@@ -5532,7 +5562,7 @@ class Unit {
       case 'const': {
         this.useConstant(binding);
         const constant = value(binding.rust, binding.type);
-        constant.isRef = binding.isSlice === true;
+        constant.isRef = binding.isSlice === true || binding.isRef === true;
         constant.number = binding.number;
         return constant;
       }
