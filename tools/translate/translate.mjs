@@ -10728,8 +10728,10 @@ class Unit {
       skip('children inside an icon');
     }
     this.useIcon(rust);
-    const props = this.iconProps(attributes, context);
-    return { type: 'icon', rust, props };
+    const keys = [];
+    const props = this.iconProps(attributes, context, keys);
+    const [key = null] = keys;
+    return { type: 'icon', rust, props, key };
   }
 
   /** `<feature.icon />`: the icon a struct field holds. */
@@ -10755,7 +10757,9 @@ class Unit {
     return { type: 'dynamic-icon', code: binding.code ?? binding.rust, props };
   }
 
-  iconProps(attributes, context) {
+  /** The props of an icon; its `key`, in a list, goes to `keys` when the
+   * caller takes one. */
+  iconProps(attributes, context, keys = undefined) {
     const props = [];
     for (const { name, initializer } of this.attributesOf(attributes)) {
       const parsed = this.attributeValue(initializer, context);
@@ -10781,6 +10785,11 @@ class Unit {
         }
         const rust = ICON_NUMBER_PROPS[name];
         props.push({ kind: 'number', rust, value: this.floatLiteral(parsed.value) });
+        continue;
+      }
+      const takesKey = name === 'key' && keys !== undefined;
+      if (takesKey) {
+        keys.push(this.keyValue(initializer, context));
         continue;
       }
       if (name === 'key') {
@@ -12823,7 +12832,7 @@ class Unit {
       case 'part':
         return this.dioxusTag(node.rust, this.dioxusPartAttrs(node), node.children, node.key, depth);
       case 'icon':
-        return this.dioxusTag(node.rust, this.dioxusIconAttrs(node.props), [], null, depth);
+        return this.dioxusTag(node.rust, this.dioxusIconAttrs(node.props), [], node.key, depth);
       case 'dynamic-icon':
         return [`${pad}{${this.dioxusDynamicIcon(node)}}`];
       case 'view-call':
