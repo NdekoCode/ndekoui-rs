@@ -1580,6 +1580,15 @@ function isTextArrayType(typeNode) {
   return typeNode.elementType.kind === K.StringKeyword;
 }
 
+/** Whether a handler takes one value, of an enum. */
+function isEnumHandler(handler) {
+  const hasOneParam = handler.params.length === 1;
+  if (!hasOneParam) {
+    return false;
+  }
+  return handler.params[0].type.startsWith('enum:');
+}
+
 /** The name `window.setTimeout(finishLoading, delay)` hands its callback
  * by, else null. */
 function delayedHandlerName(node) {
@@ -10045,6 +10054,11 @@ class Unit {
           if (isHandler) {
             binding.asEvent = true;
           }
+          // An enum handler a part's text event calls through a wrapper.
+          const isEnumFromText = isHandler && this.eventValueType(node, scope) === 'String' && isEnumHandler(binding);
+          if (isEnumFromText) {
+            binding.wrappedCalls = (binding.wrappedCalls ?? 0) + 1;
+          }
         }
       }
       if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
@@ -10067,6 +10081,28 @@ class Unit {
       ts.forEachChild(node, visit);
     };
     ts.forEachChild(body, visit);
+  }
+
+  /** The value type of the part event the JSX attribute `attribute`
+   * sets, as `'String'` for `onValueChange` on DropdownMenuRadioGroup, or
+   * undefined. */
+  eventValueType(attribute, scope) {
+    const opening = attribute.parent.parent;
+    const isNamedTag = ts.isIdentifier(opening.tagName);
+    if (!isNamedTag) {
+      return undefined;
+    }
+    const part = scope.get(opening.tagName.text);
+    const isPart = part !== undefined && part.kind === 'component' && part.props !== undefined;
+    if (!isPart) {
+      return undefined;
+    }
+    const prop = part.props[attribute.name.getText(this.source)];
+    const isEvent = prop !== undefined && prop.kind === 'event';
+    if (!isEvent) {
+      return undefined;
+    }
+    return prop.value;
   }
 
   handlerLines(handlers, context) {
@@ -10117,7 +10153,8 @@ class Unit {
         paramText = params.join(', ');
       }
       // A handler only handed to `start_timeout` moves there: no `mut`.
-      const directCalls = handler.calls - (handler.delayedCalls ?? 0);
+      const wrappedCalls = handler.wrappedCalls ?? 0;
+      const directCalls = handler.calls - (handler.delayedCalls ?? 0) + wrappedCalls;
       const isCalledHere = directCalls > 0;
       const isDioxusCall = !this.isLeptos && isCalledHere;
       const isMutable = isDioxusCall && handler.mutates;
@@ -11026,6 +11063,10 @@ class Unit {
         return value(`move |_| ${binding.rust}()`, 'handler', 0);
       }
       const takesParams = binding.params.length > 0;
+      const isEnumFromText = valueType === 'String' && isEnumHandler(binding);
+      if (isEnumFromText) {
+        return this.enumFromTextHandler(binding);
+      }
       if (takesParams) {
         this.checkValueHandler(binding, valueType);
       }
@@ -11097,6 +11138,18 @@ class Unit {
       state.used = true;
     }
     return value(`move |value: ${rustTypeOf(valueType)}| ${state.rust}.set(value)`, 'handler', 0);
+  }
+
+  /** `onValueChange={selectMethod}` where `selectMethod` takes a
+   * `MergeMethod` and the part gives a text: the handler runs with the
+   * variant the text spells, and not for another text. */
+  enumFromTextHandler(binding) {
+    const [param] = binding.params;
+    const enumName = param.type.slice('enum:'.length);
+    const fromText = this.enumFromTextHelper(enumName);
+    const call = `${binding.rust}(${param.rust})`;
+    const code = `move |value: String| if let Some(${param.rust}) = ${fromText}(&value) { ${call} }`;
+    return value(code, 'handler', 0);
   }
 
   /** A handler with parameters handed to an event: the event must give
