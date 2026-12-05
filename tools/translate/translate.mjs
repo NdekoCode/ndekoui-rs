@@ -7306,7 +7306,9 @@ class Unit {
   }
 
   readDerived(binding, context) {
-    if (context.mode === 'function' || context.mode === 'list') {
+    const isRowValue = context.mode === 'list' && binding.inRow === true;
+    const isOutside = context.mode === 'function' || context.mode === 'list';
+    if (isOutside && !isRowValue) {
       skip(`${binding.rust} read outside the component body`);
     }
     // An effect computes the derived values it reads at its start, under
@@ -9772,7 +9774,10 @@ class Unit {
     const order = context.frame.lines.length;
     const node = declaration.initializer;
     const glyphFunction = this.glyphFunctionOf(node, context);
-    context.scope.set(name, { kind: 'derived', rust, type: item.type, reads: item.reads, node, order, glyphFunction });
+    const binding = { kind: 'derived', rust, type: item.type, reads: item.reads, node, order, glyphFunction };
+    // Declared in a Leptos row helper, from a state the row was handed.
+    binding.inRow = context.mode === 'list';
+    context.scope.set(name, binding);
     if (this.isLeptos) {
       context.frame.lines.push(`let ${rust} = move || ${item.code};`);
       return;
