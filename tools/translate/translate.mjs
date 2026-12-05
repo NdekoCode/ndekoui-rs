@@ -7914,6 +7914,10 @@ class Unit {
         takesChildren = true;
         continue;
       }
+      if (prop.isSlot) {
+        props[prop.name] = { kind: 'view', rust: prop.rust, required: false };
+        continue;
+      }
       if (prop.isClass) {
         props[prop.name] = { kind: 'string', rust: 'class' };
         continue;
@@ -7977,6 +7981,13 @@ class Unit {
       const isChildren = name === 'children' && isReactNode(member.type);
       if (isChildren) {
         props.push({ name, isChildren: true });
+        continue;
+      }
+      const isView = isReactNode(member.type);
+      const isLeftOut = member.questionToken !== undefined;
+      const isSlot = isView && isLeftOut && !hasDefault;
+      if (isSlot) {
+        props.push({ name, isSlot: true, rust: localName(name) });
         continue;
       }
       const isOptional = member.questionToken !== undefined || hasDefault;
@@ -8096,6 +8107,12 @@ class Unit {
         const binding = { kind: 'children-prop', rust: 'children' };
         scope.set(prop.name, binding);
         props.push({ name: prop.name, binding, isChildren: true });
+        continue;
+      }
+      if (prop.isSlot) {
+        const binding = { kind: 'slot-prop', rust: prop.rust };
+        scope.set(prop.name, binding);
+        props.push({ name: prop.name, binding, isSlot: true, rust: prop.rust });
         continue;
       }
       if (prop.isClass) {
@@ -9503,6 +9520,10 @@ class Unit {
       const isChildrenProp = binding !== undefined && binding.kind === 'children-prop';
       if (isChildrenProp) {
         return [{ type: 'children' }];
+      }
+      const isSlotProp = binding !== undefined && binding.kind === 'slot-prop';
+      if (isSlotProp) {
+        return [{ type: 'slot', rust: binding.rust }];
       }
     }
     let item = this.expression(inner, context);
@@ -11870,6 +11891,8 @@ class Unit {
         return { kind: 'block', code: `{${node.code}}` };
       case 'children':
         return { kind: 'block', code: '{children()}' };
+      case 'slot':
+        return { kind: 'block', code: `{${node.rust}.as_ref().map(|view| view.run())}` };
       case 'fragment':
         return { kind: 'fragment', children: this.leptosChildren(node.nodes) };
       case 'presence':
@@ -12384,6 +12407,8 @@ class Unit {
         return [`${pad}{${node.code}}`];
       case 'children':
         return [`${pad}{children}`];
+      case 'slot':
+        return [`${pad}{${node.rust}}`];
       case 'fragment': {
         const isKeyed = node.key !== null && node.key !== undefined;
         if (isKeyed) {
@@ -12884,6 +12909,16 @@ class Unit {
     return 'children: Element';
   }
 
+  /** The parameter of an optional prop that takes something to draw,
+   * such as a card's `actions?: ReactNode`: a view the caller may leave
+   * out, `|| view! { … }` in Leptos and `rsx! { … }` in Dioxus. */
+  slotParameter(prop) {
+    if (this.isLeptos) {
+      return `#[prop(into, optional)] ${prop.rust}: Option<ViewFn>`;
+    }
+    return `${prop.rust}: Option<Element>`;
+  }
+
   /** The attribute of an optional prop: Leptos marks it, Dioxus leaves
    * an Option bare; a default goes in both. Empty for a required prop. */
   optionalAttribute(prop) {
@@ -12909,6 +12944,10 @@ class Unit {
     for (const prop of props) {
       if (prop.isChildren) {
         parameters.push(this.childrenParameter());
+        continue;
+      }
+      if (prop.isSlot) {
+        parameters.push(this.slotParameter(prop));
         continue;
       }
       if (!prop.isClass) {
