@@ -242,6 +242,7 @@ use crate::components::radio::radio_02::Radio02;
 use crate::components::radio::radio_03::Radio03;
 use crate::components::radio::radio_04::Radio04;
 use crate::components::radio::radio_05::Radio05;
+use crate::components::radio::radio_06::Radio06;
 use crate::components::radio::radio_07::Radio07;
 use crate::components::radio::radio_08::Radio08;
 use crate::components::radio::radio_11::Radio11;
@@ -2271,6 +2272,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Radio with field",
         width: PreviewWidth::Compact,
         demo: radio_05,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-06",
+        title: "Review filter",
+        width: PreviewWidth::Compact,
+        demo: radio_06,
     },
     ComponentPage {
         category: "radio",
@@ -4364,6 +4373,10 @@ fn radio_04() -> AnyView {
 
 fn radio_05() -> AnyView {
     view! { <Radio05 /> }.into_any()
+}
+
+fn radio_06() -> AnyView {
+    view! { <Radio06 /> }.into_any()
 }
 
 fn radio_07() -> AnyView {

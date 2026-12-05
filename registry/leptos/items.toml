@@ -1557,3 +1557,6 @@ crates = ["ndekoui-leptos"]
 
 [popover-01]
 crates = ["ndekoui-leptos"]
+
+[radio-06]
+crates = ["ndekoui-leptos"]
