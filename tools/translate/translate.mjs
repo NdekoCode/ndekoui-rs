@@ -2445,6 +2445,22 @@ function isIndexOnlyArrow(node) {
   return isUnusedEntry && isNamedIndex && isExpressionBody;
 }
 
+/** Whether `type` is an owned list of one enum's values, `vec:enum:…`. */
+function isEnumListType(type) {
+  return type.startsWith('vec:enum:');
+}
+
+/** The type of an entry of a constant or owned list, else null. */
+function listEntryType(type) {
+  if (type.startsWith('array:')) {
+    return type.slice('array:'.length);
+  }
+  if (type.startsWith('vec:')) {
+    return type.slice('vec:'.length);
+  }
+  return null;
+}
+
 /** `{...presence}`, or `initial={lift.initial}` and the like: an
  * attribute through which a motion element plays a presence. */
 function isPresenceAttribute(attribute) {
@@ -8078,7 +8094,8 @@ class Unit {
   /** `value` as `type`, or a skip when Rust cannot take it as is. */
   convert(item, type, owner) {
     // A borrowed state, or an owned field read in place, used by value.
-    const isOwned = type.startsWith('state:') || type === 'String' || type === 'vec:String' || type.startsWith('option:String');
+    const isOwnedText = type === 'String' || type === 'vec:String' || type.startsWith('option:String');
+    const isOwned = type.startsWith('state:') || isOwnedText || isEnumListType(type);
     const isBorrowed = item.isRef === true || item.isPlace === true;
     const isClone = item.type === type && isOwned && isBorrowed;
     if (isClone) {
@@ -8095,6 +8112,11 @@ class Unit {
       const inner = type.slice('option:'.length);
       const converted = this.convert(item, inner, owner);
       return `Some(${converted})`;
+    }
+    // `[]`, written where a list of enum values goes.
+    const isEmptyForList = item.isEmptyList === true && isEnumListType(type);
+    if (isEmptyForList) {
+      return 'Vec::new()';
     }
     // `READ_AT_START`, a module list of texts, where a state owns them.
     const isTextListOwning = item.type === 'array:str' && type === 'vec:String';
@@ -9165,6 +9187,10 @@ class Unit {
       if (list !== null) {
         return list;
       }
+      const enumList = this.enumListValue(inner, context);
+      if (enumList !== null) {
+        return enumList;
+      }
     }
     if (ts.isConditionalExpression(inner)) {
       return this.choice(inner, context);
@@ -9201,6 +9227,57 @@ class Unit {
     return value(code, type, 0, reads);
   }
 
+  /** `[...current, id]`, a list of enum values written in place: the
+   * lists spread in it, copied, and the values, in order. Null when an
+   * element is no value or list of one enum. */
+  enumListValue(node, context) {
+    let entryType = null;
+    const parts = [];
+    const reads = [];
+    let plain = [];
+    const closePlain = () => {
+      if (plain.length > 0) {
+        parts.push(`vec![${plain.join(', ')}]`);
+      }
+      plain = [];
+    };
+    for (const element of node.elements) {
+      const isSpread = ts.isSpreadElement(element);
+      let item = null;
+      let type = null;
+      if (isSpread) {
+        item = this.expression(element.expression, context);
+        type = listEntryType(item.type);
+      } else {
+        item = this.expression(element, context);
+        type = item.type;
+      }
+      const isEnum = type !== null && type.startsWith('enum:');
+      if (!isEnum) {
+        return null;
+      }
+      const isOtherEnum = entryType !== null && entryType !== type;
+      if (isOtherEnum) {
+        return null;
+      }
+      entryType = type;
+      reads.push(...item.reads);
+      if (isSpread) {
+        closePlain();
+        parts.push(`${this.parenthesised(item, 9)}.to_vec()`);
+        continue;
+      }
+      plain.push(item.code);
+    }
+    closePlain();
+    const allReads = [...new Set(reads)];
+    const type = `vec:${entryType}`;
+    if (parts.length === 1) {
+      return value(parts[0], type, 9, allReads);
+    }
+    return value(`[${parts.join(', ')}].concat()`, type, 9, allReads);
+  }
+
   /** One side of a choice: `undefined` is a missing value there. */
   choiceSide(node, context) {
     const inner = unwrap(node);
@@ -9217,7 +9294,9 @@ class Unit {
    * Null when an element is no text and no list of texts. */
   textListValue(node, context) {
     if (node.elements.length === 0) {
-      return value('Vec::new()', 'vec:String');
+      const empty = value('Vec::new()', 'vec:String');
+      empty.isEmptyList = true;
+      return empty;
     }
     const parts = [];
     const reads = [];
@@ -10691,7 +10770,8 @@ class Unit {
     if (isRowsMap) {
       return this.rowTextsMap(object, args[0], context);
     }
-    const isCopyList = object.type.startsWith('array:') && isCopyType(object.type.slice('array:'.length));
+    const isConstantCopyList = object.type.startsWith('array:') && isCopyType(object.type.slice('array:'.length));
+    const isCopyList = isConstantCopyList || isEnumListType(object.type);
     const isValueSearch = method === 'includes' || method === 'indexOf';
     const isListValueSearch = isCopyList && isValueSearch && isOneArgument;
     if (isListValueSearch) {
@@ -10818,7 +10898,7 @@ class Unit {
   /** `ORDER.indexOf(cellIndex)` or `STEPS.includes(step)` on a list of
    * copied values: `position` as an `i32`, -1 when missing, or `contains`. */
   listValueSearch(object, method, argument, context) {
-    const elementType = object.type.slice('array:'.length);
+    const elementType = listEntryType(object.type);
     if (method === 'includes') {
       return this.listContains(object, argument, elementType, context);
     }
@@ -13122,6 +13202,12 @@ class Unit {
       this.textListState(valueElement, setterElement, texts, context, states);
       return;
     }
+    // `useState<AppId[]>([])`: a list of enum values, `Vec<AppId>`.
+    const enumList = this.emptyEnumListType(unwrap(initial), typeArgument);
+    if (enumList !== null) {
+      this.textListState(valueElement, setterElement, 'Vec::new()', context, states, enumList);
+      return;
+    }
     const start = this.expression(initial, plainContext);
     let type = start.type;
     let spelled = null;
@@ -13190,10 +13276,16 @@ class Unit {
 
   /** `useState(['center'])` or `useState<string[]>([])`: a state that
    * holds a list of owned texts, `Vec<String>`. */
-  textListState(valueElement, setterElement, start, context, states) {
+  textListState(valueElement, setterElement, start, context, states, enumType = null) {
     const name = valueElement.name.text;
     const rust = localName(name);
-    const binding = { kind: 'state', rust, type: 'vec:String', isSet: false, spelled: null };
+    let type = 'vec:String';
+    let entry = 'String';
+    if (enumType !== null) {
+      type = `vec:enum:${enumType.name}`;
+      entry = enumType.name;
+    }
+    const binding = { kind: 'state', rust, type, isSet: false, spelled: null };
     context.scope.set(name, binding);
     context.scope.set(setterElement.name.text, { kind: 'setter', state: binding });
     context.frame.taken.add(rust);
@@ -13202,10 +13294,21 @@ class Unit {
     // Dioxus takes `Vec::new` itself, as clippy asks.
     const isEmpty = start === 'Vec::new()';
     if (isEmpty) {
-      binding.spelled = 'Vec<String>';
+      binding.spelled = `Vec<${entry}>`;
       binding.startFunction = 'Vec::new';
     }
     states.push(binding);
+  }
+
+  /** The enum of `useState<AppId[]>([])`, a list of one enum's values that
+   * starts empty, else null. */
+  emptyEnumListType(initial, typeArgument) {
+    const isEmpty = ts.isArrayLiteralExpression(initial) && initial.elements.length === 0;
+    const isArrayType = typeArgument !== undefined && ts.isArrayTypeNode(typeArgument);
+    if (!isEmpty || !isArrayType) {
+      return null;
+    }
+    return this.declaredEnum(typeArgument.elementType);
   }
 
   /** Whether the file calls the setter `name` with something else than
