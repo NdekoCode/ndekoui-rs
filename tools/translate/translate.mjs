@@ -2553,6 +2553,8 @@ class Unit {
     this.recordStructs = new Map();
     // Session actions by enum name: each tag's variant and owned fields.
     this.actionEnums = new Map();
+    // The file each action enum another file gives comes from.
+    this.actionModules = new Map();
     this.missing = [];
     this.needsIconTypes = false;
     this.functions = new Map();
@@ -2830,6 +2832,10 @@ class Unit {
     const actions = row.actions ?? [];
     for (const [name, action] of actions) {
       this.actionEnums.set(name, action);
+      const isKnown = this.actionModules.has(name);
+      if (!isKnown) {
+        this.actionModules.set(name, row.path);
+      }
     }
     this.adoptEnums(row);
   }
@@ -12952,6 +12958,10 @@ class Unit {
     const known = this.actionEnums.get(enumName);
     if (known === undefined) {
       skip(`the actions ${enumName} are not written`);
+    }
+    const module = this.actionModules.get(enumName);
+    if (module !== undefined) {
+      this.useItem(module, enumName);
     }
     return known.variants;
   }
