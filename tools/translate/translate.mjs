@@ -2342,6 +2342,14 @@ function rustTypeOf(type) {
   return type;
 }
 
+/** A value lent to a call: as it is when already a borrow, else `&`. */
+function lentCode(item, code) {
+  if (item.isRef === true) {
+    return item.code;
+  }
+  return `&${code}`;
+}
+
 /** Where a block finds the session hook and its types. */
 const SESSION_PATH = 'hooks::use_session';
 
@@ -7334,6 +7342,21 @@ class Unit {
         typed = { type: 'f64', rust: 'f64' };
       }
       const rust = localName(parameter.name.text);
+      // In a session's module, texts come from its state and its actions:
+      // borrowed for the call, `&str` and `&[String]`.
+      const isSessionModule = this.stateTypes !== undefined && this.stateTypes.size > 0;
+      const isSessionText = isSessionModule && typed.type === 'str';
+      if (isSessionText) {
+        scope.set(parameter.name.text, { kind: 'local', rust, type: 'str' });
+        params.push({ rust, type: 'str', spelled: '&str' });
+        continue;
+      }
+      const isSessionTexts = isSessionModule && typed.type === 'array:str';
+      if (isSessionTexts) {
+        scope.set(parameter.name.text, { kind: 'local', rust, type: 'vec:String', isRef: true });
+        params.push({ rust, type: 'vec:String', spelled: '&[String]', isBorrowed: true });
+        continue;
+      }
       // A session's state or action, as the reducer takes them: borrowed.
       const isSessionValue = typed.type.startsWith('state:') || typed.type.startsWith('action:');
       if (isSessionValue) {
@@ -9740,6 +9763,11 @@ class Unit {
       const item = items[index];
       reads.push(...item.reads);
       const param = binding.params[index];
+      const isLent = param.isBorrowed === true && item.type === param.type;
+      if (isLent) {
+        codes.push(lentCode(item, this.parenthesised(item, 9)));
+        continue;
+      }
       codes.push(this.argument(item, param.type, binding.rust));
     }
     const result = value(`${binding.rust}(${codes.join(', ')})`, binding.returnType, 9, [...new Set(reads)]);
@@ -9771,6 +9799,11 @@ class Unit {
 
   argument(item, type, owner) {
     const isText = type === 'str';
+    // A text already borrowed, as a match arm binds it: handed on.
+    const isBorrowedText = isText && item.type === 'String' && item.isRef === true;
+    if (isBorrowedText) {
+      return item.code;
+    }
     if (isText && item.type === 'String') {
       return `&${this.parenthesised(item, 9)}`;
     }
