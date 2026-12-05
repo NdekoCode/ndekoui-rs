@@ -9051,7 +9051,49 @@ class Unit {
         return list;
       }
     }
+    if (ts.isConditionalExpression(inner)) {
+      return this.choice(inner, context);
+    }
     skip(`expression ${kindName(inner)}`);
+  }
+
+  /** `test ? picked : otherwise`, as the value a component's `let` and its
+   * `if`s pick: `if test { picked } else { otherwise }`, an `Option` when
+   * one side is `undefined`. */
+  choice(node, context) {
+    const test = this.expression(node.condition, context);
+    if (test.type !== 'bool') {
+      skip(`choice on a ${test.type}`);
+    }
+    const picked = this.choiceSide(node.whenTrue, context);
+    const otherwise = this.choiceSide(node.whenFalse, context);
+    let type = picked.type;
+    const isPickedMissing = picked.type === 'undefined';
+    if (isPickedMissing) {
+      type = otherwise.type;
+    }
+    const isMissing = isPickedMissing || otherwise.type === 'undefined';
+    if (isMissing) {
+      const isAlreadyOptional = type.startsWith('option:');
+      if (!isAlreadyOptional) {
+        type = `option:${type}`;
+      }
+    }
+    const pickedCode = this.convert(picked, type, 'a choice');
+    const otherwiseCode = this.convert(otherwise, type, 'a choice');
+    const reads = [...new Set([...test.reads, ...picked.reads, ...otherwise.reads])];
+    const code = `if ${test.code} { ${pickedCode} } else { ${otherwiseCode} }`;
+    return value(code, type, 0, reads);
+  }
+
+  /** One side of a choice: `undefined` is a missing value there. */
+  choiceSide(node, context) {
+    const inner = unwrap(node);
+    const isUndefined = ts.isIdentifier(inner) && inner.text === 'undefined';
+    if (isUndefined) {
+      return value('None', 'undefined');
+    }
+    return this.expression(node, context);
   }
 
   /** A list of texts or enums written in place in a function body:
