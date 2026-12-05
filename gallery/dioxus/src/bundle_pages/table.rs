@@ -20,6 +20,7 @@ use crate::components::blocks::heroes_01::Heroes01;
 use crate::components::blocks::heroes_11::Heroes11;
 use crate::components::blocks::logo_clouds_01::LogoClouds01;
 use crate::components::blocks::logo_clouds_02::LogoClouds02;
+use crate::components::blocks::pricing_01::Pricing01;
 
 /// Every ported block's and template's page, in the order of their
 /// indexes. Each field keeps a line of its own.
@@ -123,6 +124,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         title: "Static row of placeholder marks",
         demo: logo_clouds_02,
     },
+    BundlePage {
+        kind: "blocks",
+        group: "pricing",
+        name: "pricing-01",
+        title: "Two plans with a billing switch",
+        demo: pricing_01,
+    },
 ];
 
 fn ctas_01() -> Element {
@@ -206,5 +214,11 @@ fn logo_clouds_01() -> Element {
 fn logo_clouds_02() -> Element {
     rsx! {
         LogoClouds02 {}
+    }
+}
+
+fn pricing_01() -> Element {
+    rsx! {
+        Pricing01 {}
     }
 }

@@ -11,7 +11,7 @@ import { ndekouiRequire } from './paths.mjs';
 import { MODULES, REACT_EXPORTS } from './table.mjs';
 import {
   BOOLEAN_ATTRIBUTES, REACT_ATTRIBUTES, commentLines, cssProperty, dioxusAttribute, formatText, ident,
-  jsxText, localName, pascal, rustString, screaming, singularPascal, snake, takesPixels,
+  jsxText, localName, pascal, rustString, screaming, singularPascal, snake, takesPixels, variantName,
 } from './names.mjs';
 
 const require = ndekouiRequire;
@@ -221,6 +221,78 @@ function importerElementSpec(opening, source, playsModuleLooks) {
   return spec;
 }
 
+/** The type `T | null` holds besides null, or null when `node` is no such
+ * union: `number | null` gives the `number` node. */
+function nullableInner(node) {
+  if (node === undefined) {
+    return null;
+  }
+  if (!ts.isUnionTypeNode(node)) {
+    return null;
+  }
+  if (node.types.length !== 2) {
+    return null;
+  }
+  const [first, second] = node.types;
+  const isNull = ts.isLiteralTypeNode(second) && second.literal.kind === K.NullKeyword;
+  if (!isNull) {
+    return null;
+  }
+  return first;
+}
+
+/** Whether a node is a name or a chain of property reads, which an `if`
+ * can bind by name. */
+function isReadableNode(node) {
+  if (ts.isIdentifier(node)) {
+    return true;
+  }
+  if (!ts.isPropertyAccessExpression(node)) {
+    return false;
+  }
+  return isReadableNode(unwrap(node.expression));
+}
+
+/** Whether an expression is `null` or `undefined`. */
+function isAbsentLiteral(node) {
+  const inner = unwrap(node);
+  if (isNullLiteral(inner)) {
+    return true;
+  }
+  return ts.isIdentifier(inner) && inner.text === 'undefined';
+}
+
+const ABSENCE_OPERATORS = new Map([
+  [K.EqualsEqualsEqualsToken, false],
+  [K.EqualsEqualsToken, false],
+  [K.ExclamationEqualsEqualsToken, true],
+  [K.ExclamationEqualsToken, true],
+]);
+
+/** `x === null`, `x !== undefined` and the like: the tested node, and
+ * whether the test holds when the value is there. Null otherwise. */
+function absenceTestOf(node) {
+  if (!ts.isBinaryExpression(node)) {
+    return null;
+  }
+  const isPresent = ABSENCE_OPERATORS.get(node.operatorToken.kind);
+  if (isPresent === undefined) {
+    return null;
+  }
+  if (isAbsentLiteral(node.right)) {
+    return { node: unwrap(node.left), isPresent };
+  }
+  if (isAbsentLiteral(node.left)) {
+    return { node: unwrap(node.right), isPresent };
+  }
+  return null;
+}
+
+/** Whether an expression is the literal `null`. */
+function isNullLiteral(node) {
+  return node.kind === K.NullKeyword;
+}
+
 /** The node under parentheses and type assertions. */
 function unwrap(node) {
   let current = node;
@@ -300,6 +372,125 @@ function isReactNode(typeNode) {
 
 function isText(type) {
   return TEXT_TYPES.has(type);
+}
+
+/** What a lazily made row hands its helper for a captured name: an id
+ * kept in a `StoredValue`, read with `get_value()`, or a state's signal
+ * as it is. */
+function lazyArgumentOf(entry) {
+  if (entry.isCaptured === true) {
+    return entry.argument;
+  }
+  return `${entry.rust}.get_value()`;
+}
+
+/** The function name `f` of a call `f(…)`, else null. */
+function calleeNameOf(node) {
+  if (node === undefined) {
+    return null;
+  }
+  const inner = unwrap(node);
+  const isCall = ts.isCallExpression(inner) && ts.isIdentifier(inner.expression);
+  if (!isCall) {
+    return null;
+  }
+  return inner.expression.text;
+}
+
+/** The texts a function returns, when every return gives a text written
+ * as is (`'outline'`, `'outline' as const`), else null. */
+function returnedTextsOf(node) {
+  const texts = [];
+  let isPlain = true;
+  const visit = (child) => {
+    const isNested = ts.isFunctionLike(child) && child !== node;
+    if (isNested) {
+      return;
+    }
+    if (ts.isReturnStatement(child)) {
+      const isText = child.expression !== undefined && ts.isStringLiteral(unwrap(child.expression));
+      if (isText) {
+        texts.push(unwrap(child.expression).text);
+      } else {
+        isPlain = false;
+      }
+    }
+    ts.forEachChild(child, visit);
+  };
+  visit(node);
+  const hasTexts = texts.length > 0;
+  if (!isPlain || !hasTexts) {
+    return null;
+  }
+  return texts;
+}
+
+/** The list searches `rowTest` translates. */
+const ROW_SEARCHES = new Set(['find', 'some', 'findIndex']);
+
+/** `iterator.position(test)` as JavaScript's `findIndex`: an `i32`, -1
+ * when nothing passes. */
+function positionOf(iterator, closure, reads) {
+  const code = `${iterator}.position(${closure}).map_or(-1, |index| index as i32)`;
+  return value(code, 'i32', 9, reads);
+}
+
+/** Whether `node` names `name` anywhere. */
+function mentionsName(node, name) {
+  if (ts.isIdentifier(node)) {
+    return node.text === name;
+  }
+  let found = false;
+  ts.forEachChild(node, (child) => {
+    if (mentionsName(child, name)) {
+      found = true;
+    }
+  });
+  return found;
+}
+
+/** The other side of `tag === value` (or `value === tag`), where `tag`
+ * is the test's parameter, else null. */
+function searchedValueOf(body, name) {
+  const test = unwrap(body);
+  const isEquality = ts.isBinaryExpression(test) && test.operatorToken.kind === K.EqualsEqualsEqualsToken;
+  if (!isEquality) {
+    return null;
+  }
+  const left = unwrap(test.left);
+  const right = unwrap(test.right);
+  const isLeftParameter = ts.isIdentifier(left) && left.text === name;
+  const isRightParameter = ts.isIdentifier(right) && right.text === name;
+  if (isLeftParameter && !mentionsName(right, name)) {
+    return right;
+  }
+  if (isRightParameter && !mentionsName(left, name)) {
+    return left;
+  }
+  return null;
+}
+
+/** A type Rust copies out of a borrow: a static text, a number, a
+ * flag or an enum. */
+function isCopyType(type) {
+  const isStaticText = type === 'str';
+  const isFlag = type === 'bool';
+  const isEnum = type.startsWith('enum:');
+  return isStaticText || isFlag || isNumber(type) || isEnum;
+}
+
+/** A value child in Dioxus markup. A whole number is no node of its own,
+ * so it goes through a format string, as React prints it. */
+function dioxusChildValue(code, type) {
+  const isWholeNumber = type === 'i32' || type === 'usize';
+  if (!isWholeNumber) {
+    return `{${code}}`;
+  }
+  const fitsFormatString = !/["{}]/.test(code);
+  if (fitsFormatString) {
+    return `"{${code}}"`;
+  }
+  return `{${code}.to_string()}`;
 }
 
 /** The Rust spelling of a translator type in a constant's type, where
@@ -396,6 +587,12 @@ const SVG_CHILD_TAGS = new Set([
   'radialGradient', 'stop', 'clipPath', 'mask',
 ]);
 
+/** Whether `code` reads the local `name`, not a longer name holding it. */
+function readsName(code, name) {
+  const pattern = new RegExp(`(^|[^A-Za-z0-9_.])${name}($|[^A-Za-z0-9_])`);
+  return pattern.test(code);
+}
+
 /** Whether a module path is the item's own, as `self::data` or
  * `super::data`, rather than under `crate::components::`. */
 function isRelativePath(path) {
@@ -437,6 +634,28 @@ function isNumberListType(node) {
     return false;
   }
   return node.elementType.kind === K.NumberKeyword;
+}
+
+/** `readonly Slide[]`: a list nobody changes, which every Rust list is
+ * already. */
+function isReadonlyType(node) {
+  const isOperator = ts.isTypeOperatorNode(node);
+  return isOperator && node.operator === K.ReadonlyKeyword;
+}
+
+/** A tuple member with a label, a `?` or a rest, which a list cannot
+ * carry. */
+function isMarkedTupleMember(element) {
+  const isNamed = ts.isNamedTupleMember(element);
+  const isOptional = ts.isOptionalTypeNode(element);
+  const isRest = ts.isRestTypeNode(element);
+  return isNamed || isOptional || isRest;
+}
+
+/** `key: …` in an object literal. */
+function isEntryOf(node, key) {
+  const isNamedEntry = ts.isPropertyAssignment(node) && ts.isIdentifier(node.name);
+  return isNamedEntry && node.name.text === key;
 }
 
 function isCountLiteral(element) {
@@ -487,18 +706,88 @@ function visibilityOf(isPublic) {
   return '';
 }
 
-/** The type a struct record's function lends: its struct, or `str` for a
- * record of texts. */
-function recordTypeOf(record) {
+/** The key and value of a record type: `Record<K, V>`, `Partial<Record<K,
+ * V>>`, or `Record<Exclude<K, 'a'>, V>`, the last two partial since a key
+ * of `K` can miss. Null for another type. */
+function recordShapeOf(typeNode, source) {
+  const recordNode = partialInner(typeNode, source);
+  const isPartial = recordNode !== typeNode;
+  const isRecord = isGenericNamed(recordNode, 'Record', source);
+  if (!isRecord) {
+    return null;
+  }
+  const [keyNode, valueNode] = recordNode.typeArguments ?? [];
+  const isExcluding = isGenericNamed(keyNode, 'Exclude', source);
+  if (isExcluding) {
+    const [enumNode] = keyNode.typeArguments ?? [];
+    return { keyNode: enumNode, valueNode, isPartial: true };
+  }
+  return { keyNode, valueNode, isPartial };
+}
+
+/** `Record<K, V>` in `Partial<Record<K, V>>`, else the type itself. */
+function partialInner(typeNode, source) {
+  const isPartial = isGenericNamed(typeNode, 'Partial', source);
+  if (!isPartial) {
+    return typeNode;
+  }
+  const [inner] = typeNode.typeArguments ?? [];
+  if (inner === undefined) {
+    return typeNode;
+  }
+  return inner;
+}
+
+/** Whether a type annotation is `name<…>`. */
+function isGenericNamed(typeNode, name, source) {
+  const isReference = typeNode !== undefined && ts.isTypeReferenceNode(typeNode);
+  if (!isReference) {
+    return false;
+  }
+  return typeNode.typeName.getText(source) === name;
+}
+
+/** The type a struct record's function returns: its icon or value as it
+ * is, a text or a struct's value borrowed for the whole program, in an
+ * `Option` when a key can miss. */
+function recordReturnTypeOf(record) {
+  const entryType = recordEntryTypeOf(record);
+  if (record.isOptional === true) {
+    return `Option<${entryType}>`;
+  }
+  return entryType;
+}
+
+/** The translator type of one value of a struct record, and whether it is
+ * borrowed: a list is a `&'static [T]`, a struct's value a `&'static`. */
+function recordEntryOf(record) {
+  const holdsValues = record.valueType !== undefined;
+  if (holdsValues) {
+    const isList = record.valueType.startsWith('array:');
+    return { type: record.valueType, isRef: isList };
+  }
+  const holdsTexts = record.structName === null;
+  if (holdsTexts) {
+    return { type: 'str', isRef: false };
+  }
+  return { type: `struct:${record.structName}`, isRef: true };
+}
+
+/** The type of one value of a struct record (recordReturnTypeOf). */
+function recordEntryTypeOf(record) {
   const holdsIcons = record.valueType === 'Icon';
   if (holdsIcons) {
     return 'Icon';
   }
+  const holdsValues = record.valueType !== undefined;
+  if (holdsValues) {
+    return rustType(record.valueType);
+  }
   const holdsTexts = record.structName === null;
   if (holdsTexts) {
-    return 'str';
+    return "&'static str";
   }
-  return record.structName;
+  return `&'static ${record.structName}`;
 }
 
 /** The texts of a property that every member of a union of object types
@@ -560,8 +849,8 @@ function isSharedFieldType(type) {
 /** One arm's value in a struct record's function: a text as it is, a
  * struct's value borrowed. */
 function recordValueOf(record, code) {
-  const holdsIcons = record.valueType === 'Icon';
-  if (holdsIcons) {
+  const holdsValues = record.valueType !== undefined;
+  if (holdsValues) {
     return code;
   }
   const holdsTexts = record.structName === null;
@@ -726,6 +1015,15 @@ const OPERATORS = {
 /** A value: its Rust code, its type, and its precedence (9 for a value
  * that needs no parentheses). `reads` lists the state it reads, so Leptos
  * knows to follow it. */
+/** The statement at the top of the file that holds a node. */
+function topStatementOf(node) {
+  let statement = node;
+  while (!ts.isSourceFile(statement.parent)) {
+    statement = statement.parent;
+  }
+  return statement;
+}
+
 function value(code, type, precedence = 9, reads = []) {
   return { code, type, precedence, reads };
 }
@@ -758,6 +1056,21 @@ class Scope {
 
   set(name, binding) {
     this.names.set(name, binding);
+  }
+
+  /** Whether a binding here or above is written `rust` in Rust, like an
+   * imported `meterOf` for `meter_of`. */
+  hasRust(rust) {
+    for (const binding of this.names.values()) {
+      const isWritten = binding?.rust === rust;
+      if (isWritten) {
+        return true;
+      }
+    }
+    if (this.parent === null) {
+      return false;
+    }
+    return this.parent.hasRust(rust);
   }
 }
 
@@ -1449,14 +1762,25 @@ class Unit {
     // own closure, so an owned text there is kept in a `StoredValue`.
     this.calledDepth = 0;
     this.structs = new Map();
+    // The structs of object types written inside a field, by type node.
+    this.inlineStructs = new Map();
     this.comparedStructs = new Set();
     // The module of each struct another file of the item defines, by name.
     this.structModules = new Map();
+    // The module of each enum another file of the item defines, so a use
+    // line names it when this file writes its name.
+    this.enumModules = new Map();
+    // The names `if let Some(name)` binds around the Dioxus nodes being
+    // written: a value that reads one stays in place, not hoisted above.
+    this.optionLocals = [];
     // The enums of unions of texts, by name: the module's own, built when
     // first used, and those of the item's other files.
     this.enums = new Map();
     // The unions of object types, by the name of their enum (unionOfType).
     this.unions = new Map();
+    // The structs of record fields, `RowSeats` for `seats: Record<PlanId,
+    // number>`, with their key's enum and value type (recordFieldStruct).
+    this.recordStructs = new Map();
     this.missing = [];
     this.needsIconTypes = false;
     this.functions = new Map();
@@ -1512,7 +1836,8 @@ class Unit {
     const structs = [...this.structs.entries()];
     const enums = [...this.enums.entries()];
     const unions = [...this.unions.entries()];
-    return { exports: this.exports, structs, enums, unions };
+    const records = [...this.recordStructs.entries()];
+    return { exports: this.exports, structs, enums, unions, records };
   }
 
   // ----- module level -----
@@ -1722,6 +2047,10 @@ class Unit {
     for (const [name, union] of unions) {
       this.unions.set(name, union);
     }
+    const records = row.records ?? [];
+    for (const [name, record] of records) {
+      this.recordStructs.set(name, record);
+    }
     this.adoptEnums(row);
   }
 
@@ -1729,6 +2058,7 @@ class Unit {
     const enums = row.enums ?? [];
     for (const [name, enumType] of enums) {
       this.enums.set(name, enumType);
+      this.enumModules.set(name, row.path);
     }
   }
 
@@ -1862,7 +2192,7 @@ class Unit {
     const variants = {};
     const taken = new Set();
     for (const text of values) {
-      const variant = pascal(text.replaceAll('-', '_'));
+      const variant = variantName(text);
       const isIdentifier = /^[A-Z][A-Za-z0-9]*$/.test(variant);
       if (!isIdentifier) {
         skip(`${name} has the value '${text}', which names no variant`);
@@ -1881,6 +2211,7 @@ class Unit {
     const enumType = { name, variants };
     binding.enumType = enumType;
     this.enums.set(name, enumType);
+    this.enumModules.delete(name);
     if (!isExported) {
       this.privateEnums.push(enumType);
     }
@@ -2015,7 +2346,7 @@ class Unit {
     for (let index = 0; index < members.length; index++) {
       const member = members[index];
       const text = tag.values[index];
-      const variant = pascal(text.replaceAll('-', '_'));
+      const variant = variantName(text);
       const isIdentifier = /^[A-Z][A-Za-z0-9]*$/.test(variant);
       if (!isIdentifier) {
         skip(`${name} has the tag '${text}', which names no variant`);
@@ -2179,6 +2510,18 @@ class Unit {
     if (node === undefined) {
       skip(`${owner} has no type`);
     }
+    if (isReadonlyType(node)) {
+      return this.declaredFieldType(node.type, owner);
+    }
+    const nullable = nullableInner(node);
+    if (nullable !== null) {
+      const inner = this.declaredFieldType(nullable, owner);
+      const isNested = inner.startsWith('option:');
+      if (isNested) {
+        skip(`${owner} has the type ${node.getText(this.source)}`);
+      }
+      return `option:${inner}`;
+    }
     if (node.kind === K.StringKeyword) {
       return 'str';
     }
@@ -2201,6 +2544,12 @@ class Unit {
       }
       return `array:${element}`;
     }
+    if (ts.isTupleTypeNode(node)) {
+      return this.tupleFieldType(node, owner);
+    }
+    if (ts.isTypeLiteralNode(node)) {
+      return `struct:${this.fieldInlineStruct(node, owner)}`;
+    }
     const inlineEnum = this.inlineUnionEnum(node, owner);
     if (inlineEnum !== null) {
       return `enum:${inlineEnum.name}`;
@@ -2208,6 +2557,10 @@ class Unit {
     const isNamed = ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName);
     if (!isNamed) {
       skip(`${owner} has the type ${node.getText(this.source)}`);
+    }
+    const recordStruct = this.recordFieldStruct(node, owner);
+    if (recordStruct !== null) {
+      return `struct:${recordStruct}`;
     }
     const typeName = node.typeName.text;
     if (this.importsIconType(typeName)) {
@@ -2230,6 +2583,133 @@ class Unit {
       return `enum:${enumType.name}`;
     }
     skip(`${owner} has the type ${typeName}`);
+  }
+
+  /** `items: { term: string; text: string }[]` in `ListContentBlock`: a
+   * struct of its own, named after the type and the field,
+   * `ListContentBlockItem`. */
+  fieldInlineStruct(node, owner) {
+    const known = this.inlineStructs.get(node);
+    if (known !== undefined) {
+      return known;
+    }
+    const dot = owner.lastIndexOf('.');
+    const ownerName = owner.slice(0, dot);
+    const field = owner.slice(dot + 1);
+    const name = `${pascal(ownerName)}${singularPascal(field)}`;
+    let statement = node;
+    while (!ts.isSourceFile(statement.parent)) {
+      statement = statement.parent;
+    }
+    const binding = { kind: 'object-type', statement, literal: node, rust: name, struct: null };
+    this.inlineStructs.set(node, name);
+    return this.structOfType(binding);
+  }
+
+  /** A tuple whose members share one type (`[string, string, string]`) as
+   * a list of that type. */
+  tupleFieldType(node, owner) {
+    const hasLabels = node.elements.some(isMarkedTupleMember);
+    const isEmpty = node.elements.length === 0;
+    if (hasLabels || isEmpty) {
+      skip(`${owner} has the type ${node.getText(this.source)}`);
+    }
+    const types = node.elements.map((element) => this.declaredFieldType(element, owner));
+    const first = types[0];
+    const isUniform = types.every((type) => type === first);
+    const isNested = first.startsWith('array:') || first.startsWith('option:');
+    if (!isUniform || isNested) {
+      skip(`${owner} has the type ${node.getText(this.source)}`);
+    }
+    return `array:${first}`;
+  }
+
+  /** `seats: Record<PlanId, number>` in a type of the module: a struct
+   * named after the type and the field, `RowSeats`, with one field per
+   * variant of the key's enum and a `get(key)` method (recordGetCode), as
+   * public as the type. Null for another type. */
+  recordFieldStruct(node, owner) {
+    const isRecord = node.typeName.text === 'Record';
+    const hasTwoArguments = node.typeArguments?.length === 2;
+    const isKeyedRecord = isRecord && hasTwoArguments;
+    if (!isKeyedRecord) {
+      return null;
+    }
+    const [keyNode, valueNode] = node.typeArguments;
+    const enumType = this.declaredEnum(keyNode);
+    if (enumType === null) {
+      return null;
+    }
+    const dot = owner.lastIndexOf('.');
+    const field = owner.slice(dot + 1);
+    const name = `${owner.slice(0, dot)}${pascal(field)}`;
+    let valueType = null;
+    const holdsNumbers = valueNode.kind === K.NumberKeyword;
+    if (holdsNumbers) {
+      const objects = this.objectsUnderKey(field);
+      valueType = this.recordNumberType(objects);
+    } else {
+      valueType = this.declaredFieldType(valueNode, `${name}.value`);
+    }
+    const isOptional = valueType.startsWith('option:');
+    if (isOptional) {
+      skip(`${owner} holds optional values`);
+    }
+    const fieldTypes = new Map();
+    for (const [text, variant] of Object.entries(enumType.variants)) {
+      // `get` reads every field, so Leptos keeps them all.
+      fieldTypes.set(text, { rust: localName(variant), type: valueType, isRead: true });
+    }
+    const statement = topStatementOf(node);
+    const isPublic = this.isExported(statement);
+    this.defineStruct(name, fieldTypes, isPublic, statement.pos);
+    this.recordStructs.set(name, { enumType, valueType });
+    return name;
+  }
+
+  /** The object literals the module writes under a key, as the values of
+   * every `seats: { … }`. */
+  objectsUnderKey(key) {
+    const objects = [];
+    const visit = (node) => {
+      const isEntry = isEntryOf(node, key);
+      if (isEntry) {
+        objects.push(unwrap(node.initializer));
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(this.source);
+    return objects;
+  }
+
+  /** The `impl` of a record struct (recordFieldStruct): `get(key)` gives
+   * the field of the key's variant, a struct borrowed, another value as
+   * it is. */
+  recordGetCode(name, fieldTypes, isPublic) {
+    const { enumType, valueType } = this.recordStructs.get(name);
+    const visibility = visibilityOf(isPublic);
+    const isBorrowed = valueType.startsWith('struct:');
+    let returnType = rustType(valueType);
+    let borrow = '';
+    if (isBorrowed) {
+      returnType = `&${returnType}`;
+      borrow = '&';
+    }
+    const arms = [];
+    for (const [text, field] of fieldTypes) {
+      const variant = enumType.variants[text];
+      arms.push(`            ${enumType.name}::${variant} => ${borrow}self.${field.rust},`);
+    }
+    const lines = [
+      `impl ${name} {`,
+      `    ${visibility}fn get(&self, key: ${enumType.name}) -> ${returnType} {`,
+      '        match key {',
+      ...arms,
+      '        }',
+      '    }',
+      '}',
+    ];
+    return lines.join('\n');
   }
 
   /** `kind: 'dimension' | 'measure'` in a type of the module: the enum of
@@ -2280,7 +2760,7 @@ class Unit {
       }
     };
     const visit = (node) => {
-      const isEntry = ts.isPropertyAssignment(node) && ts.isIdentifier(node.name) && node.name.text === key;
+      const isEntry = isEntryOf(node, key);
       if (isEntry) {
         const valueNode = unwrap(node.initializer);
         noteNumber(valueNode);
@@ -2437,6 +2917,9 @@ class Unit {
     if (node === undefined) {
       skip(`${owner} has no type`);
     }
+    if (isReadonlyType(node)) {
+      return this.typeOf(node.type, owner);
+    }
     if (node.kind === K.StringKeyword) {
       return { type: 'str', rust: '&str' };
     }
@@ -2482,6 +2965,10 @@ class Unit {
       const isTextList = node.elementType.kind === K.StringKeyword;
       if (isTextList) {
         return { type: 'array:str', rust: "&'static [&'static str]" };
+      }
+      const elementEnum = this.declaredEnum(node.elementType);
+      if (elementEnum !== null) {
+        return { type: `array:enum:${elementEnum.name}`, rust: `&'static [${elementEnum.name}]` };
       }
     }
     skip(`${owner} has the type ${node.getText(this.source)}`);
@@ -2673,7 +3160,15 @@ class Unit {
       this.exportConstant(name, binding, isExported);
       return;
     }
-    let constant = this.constantValue(inner, name);
+    let constant = this.literalConstant(inner);
+    const isComputed = constant === null && ts.isCallExpression(inner);
+    if (isComputed) {
+      this.collectComputedConstant(name, declaration, order, isExported);
+      return;
+    }
+    if (constant === null) {
+      skip(`module constant ${name}: ${kindName(inner)}`);
+    }
     const isDelay = constant.type === 'i32' && this.isTimerDelay(name);
     const isWorkedOutDelay = isDelay && constant.isArithmetic === true;
     if (isWorkedOutDelay) {
@@ -2687,6 +3182,25 @@ class Unit {
     const typeText = constType(constant.type);
     const visibility = visibilityOf(isExported);
     this.items.push({ order, code: `${visibility}const ${rust}: ${typeText} = ${constant.code};` });
+    this.exportConstant(name, binding, isExported);
+  }
+
+  /** `const RESTING = restingOf()`: a constant a call works out when the
+   * module loads, as a function without parameters, `fn resting()`, which
+   * each read calls. The call's functions are pure, so every read gives
+   * the same value. */
+  collectComputedConstant(name, declaration, order, isExported) {
+    const returned = ts.factory.createReturnStatement(declaration.initializer);
+    const body = ts.factory.createBlock([returned]);
+    const node = { parameters: [], body, type: declaration.type };
+    const rust = localName(name);
+    const computer = { kind: 'fn', rust, node, translated: false, glyph: null, isExported };
+    this.items.push({ order, binding: computer });
+    const binding = { kind: 'computed', computer };
+    this.scope.set(name, binding);
+    if (isExported) {
+      this.exportedFunctions.push(computer);
+    }
     this.exportConstant(name, binding, isExported);
   }
 
@@ -3218,34 +3732,55 @@ class Unit {
    * value, `message_of`, written on first use. Null for another constant. */
   structRecordOf(declaration, node, order) {
     const typeNode = declaration.type;
-    const isRecord = typeNode !== undefined && ts.isTypeReferenceNode(typeNode) && typeNode.typeName.getText(this.source) === 'Record';
-    if (!isRecord) {
+    const shape = recordShapeOf(typeNode, this.source);
+    if (shape === null) {
       return null;
     }
-    const [keyNode, valueNode] = typeNode.typeArguments ?? [];
+    const { keyNode, valueNode, isPartial } = shape;
     const holdsObjects = valueNode !== undefined && ts.isTypeLiteralNode(valueNode);
     const namedStruct = this.namedObjectType(valueNode);
     const holdsNamedObjects = namedStruct !== null;
     const holdsTexts = valueNode !== undefined && valueNode.kind === K.StringKeyword;
     const holdsIcons = this.isIconTypeNode(valueNode);
-    const isStructRecord = holdsObjects || holdsNamedObjects || holdsTexts || holdsIcons;
+    const valueType = this.recordValueType(valueNode, node, declaration.name.text);
+    const holdsValues = valueType !== null;
+    const isStructRecord = holdsObjects || holdsNamedObjects || holdsTexts || holdsIcons || holdsValues;
     if (!isStructRecord) {
       return null;
     }
     const name = declaration.name.text;
+    const isTextKeyed = keyNode !== undefined && keyNode.kind === K.StringKeyword;
     const enumType = this.declaredEnum(keyNode);
-    if (enumType === null) {
+    const hasKey = isTextKeyed || enumType !== null;
+    if (!hasKey) {
       skip(`${name} has the type ${typeNode.getText(this.source)}`);
     }
     if (!ts.isObjectLiteralExpression(node)) {
       skip(`${name} is no object literal`);
     }
     const base = snake(singularPascal(name));
+    // A text key or a partial record can miss a key: its function gives
+    // an `Option`.
+    const isOptional = isTextKeyed || isPartial;
+    const holds = { holdsTexts, holdsIcons, valueType, holdsNamedObjects, namedStruct };
+    const record = this.structRecordValues(name, base, enumType, node, order, holds);
+    record.isOptional = isOptional;
+    return record;
+  }
+
+  /** The record of `structRecordOf` with its values: texts, icons,
+   * values of `valueType`, or structs. */
+  structRecordValues(name, base, enumType, node, order, holds) {
+    const { holdsTexts, holdsIcons, valueType, holdsNamedObjects, namedStruct } = holds;
     if (holdsTexts) {
       return this.textsRecordOf(name, base, enumType, node, order);
     }
     if (holdsIcons) {
       return this.iconsRecordOf(name, base, enumType, node, order);
+    }
+    const holdsValues = valueType !== null;
+    if (holdsValues) {
+      return this.valuesRecordOf(name, base, enumType, valueType, node, order);
     }
     let structName = singularPascal(name);
     if (holdsNamedObjects) {
@@ -3282,6 +3817,63 @@ class Unit {
       values.set(key, rustString(entry.text));
     }
     return { kind: 'struct-record', name, base, enumType, structName: null, values, order, rust: null };
+  }
+
+  /** The translator type of a record's values that are numbers, flags,
+   * enum variants or lists, `i32` for `Record<PlanId, number>` whose
+   * numbers are whole, or null for another value type. */
+  recordValueType(valueNode, node, owner) {
+    if (valueNode === undefined) {
+      return null;
+    }
+    if (valueNode.kind === K.NumberKeyword) {
+      return this.recordNumberType([node]);
+    }
+    if (valueNode.kind === K.BooleanKeyword) {
+      return 'bool';
+    }
+    const isList = ts.isArrayTypeNode(valueNode);
+    if (isList) {
+      return this.declaredFieldType(valueNode, owner);
+    }
+    const enumType = this.declaredEnum(valueNode);
+    if (enumType !== null) {
+      return `enum:${enumType.name}`;
+    }
+    return null;
+  }
+
+  /** `f64` when one value of the objects has a fraction, else `i32`. */
+  recordNumberType(objects) {
+    for (const node of objects) {
+      if (!ts.isObjectLiteralExpression(node)) {
+        continue;
+      }
+      for (const property of node.properties) {
+        const isAssignment = ts.isPropertyAssignment(property);
+        if (!isAssignment) {
+          continue;
+        }
+        const number = this.numberLiteral(unwrap(property.initializer));
+        const hasFraction = number !== null && number.type === 'f64';
+        if (hasFraction) {
+          return 'f64';
+        }
+      }
+    }
+    return 'i32';
+  }
+
+  /** `const PLAN_RANK: Record<PlanId, number> = { free: 0, … }`: a value
+   * of `valueType` for each variant of an enum, as a struct record whose
+   * function gives the value itself: `plan_rank_of(plan)`. */
+  valuesRecordOf(name, base, enumType, valueType, node, order) {
+    const values = new Map();
+    for (const [key, entryNode] of this.objectEntries(node, name)) {
+      const code = this.fieldCode(valueType, entryNode, `${name}.${key}`);
+      values.set(key, code);
+    }
+    return { kind: 'struct-record', name, base, enumType, structName: null, valueType, values, order, rust: null };
   }
 
   /** Whether a type annotation names the icons' `Icon` type. */
@@ -3342,30 +3934,19 @@ class Unit {
     if (record.rust !== null) {
       return record.rust;
     }
-    const { name: enumName, variants } = record.enumType;
     const rust = this.helperName(`${record.base}_of`);
-    const parameter = snake(enumName);
-    const arms = [];
-    for (const [text, variant] of Object.entries(variants)) {
-      const code = record.values.get(text);
-      if (code === undefined) {
-        skip(`${record.name} lacks ${text}`);
-      }
-      arms.push(`        ${enumName}::${variant} => ${recordValueOf(record, code)},`);
-    }
+    const { parameter, parameterType, arms } = this.structRecordArms(record);
     const visibility = visibilityOf(record.isExported === true);
-    const returned = recordTypeOf(record);
-    let returnType = `&'static ${returned}`;
+    const returnType = recordReturnTypeOf(record);
     const holdsIcons = record.valueType === 'Icon';
     if (holdsIcons) {
-      returnType = returned;
       this.needsIconTypes = true;
       for (const icon of record.values.values()) {
         this.useIcon(icon);
       }
     }
     const lines = [
-      `${visibility}fn ${rust}(${parameter}: ${enumName}) -> ${returnType} {`,
+      `${visibility}fn ${rust}(${parameter}: ${parameterType}) -> ${returnType} {`,
       `    match ${parameter} {`,
       ...arms,
       '    }',
@@ -3374,6 +3955,46 @@ class Unit {
     this.items.push({ order: record.order, code: lines.join('\n') });
     record.rust = rust;
     return rust;
+  }
+
+  /** The parameter and the match arms of a struct record's function: one
+   * arm per variant of its enum, or per text key, each value in `Some`
+   * when a key can miss, then `_ => None` for the keys it lacks. */
+  structRecordArms(record) {
+    const isOptional = record.isOptional === true;
+    const isTextKeyed = record.enumType === null;
+    if (isTextKeyed) {
+      const arms = [];
+      for (const [text, code] of record.values) {
+        const valueCode = recordValueOf(record, code);
+        arms.push(`        ${rustString(text)} => Some(${valueCode}),`);
+      }
+      arms.push('        _ => None,');
+      return { parameter: 'key', parameterType: '&str', arms };
+    }
+    const { name: enumName, variants } = record.enumType;
+    const arms = [];
+    let lacksSome = false;
+    for (const [text, variant] of Object.entries(variants)) {
+      const code = record.values.get(text);
+      const isMissing = code === undefined;
+      if (isMissing && isOptional) {
+        lacksSome = true;
+        continue;
+      }
+      if (isMissing) {
+        skip(`${record.name} lacks ${text}`);
+      }
+      let valueCode = recordValueOf(record, code);
+      if (isOptional) {
+        valueCode = `Some(${valueCode})`;
+      }
+      arms.push(`        ${enumName}::${variant} => ${valueCode},`);
+    }
+    if (lacksSome) {
+      arms.push('        _ => None,');
+    }
+    return { parameter: snake(enumName), parameterType: enumName, arms };
   }
 
   /** The function of a record of components, written once: a match from
@@ -3676,6 +4297,10 @@ class Unit {
       inner = type.slice('option:'.length);
     }
     const valueInner = unwrap(valueNode);
+    const isNone = isOptional && isNullLiteral(valueInner);
+    if (isNone) {
+      return 'None';
+    }
     const isStruct = inner.startsWith('struct:');
     const isObject = ts.isObjectLiteralExpression(valueInner);
     const isEnum = inner.startsWith('enum:');
@@ -4024,6 +4649,11 @@ class Unit {
     const enumType = this.enums.get(enumName);
     const parameter = snake(enumName);
     const helperName = `${parameter}_text`;
+    const enumModule = this.enumModules.get(enumName);
+    const isImported = enumModule !== undefined;
+    if (isImported) {
+      this.useItem(enumModule, enumName);
+    }
     const arms = [];
     for (const [text, variant] of Object.entries(enumType.variants)) {
       arms.push(`        ${enumName}::${variant} => ${rustString(text)},`);
@@ -4261,8 +4891,8 @@ class Unit {
   }
 
   /** A module constant's value: a text, a number, a boolean or a joined
-   * list of class strings. */
-  constantValue(node, name) {
+   * list of class strings. Null for anything else. */
+  literalConstant(node) {
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
       return { code: rustString(node.text), type: 'str', literal: node.text };
     }
@@ -4289,11 +4919,7 @@ class Unit {
     if (workedOut !== null) {
       return workedOut;
     }
-    const read = this.constantRead(node);
-    if (read !== null) {
-      return read;
-    }
-    skip(`module constant ${name}: ${kindName(node)}`);
+    return this.constantRead(node);
   }
 
   /** `QUESTION_GROUPS[0].questions[0].id`: a text, a number or a flag
@@ -4648,31 +5274,105 @@ class Unit {
       this.items.push({ order, code: `const ${rust}: [&str; ${count}] = [${texts.join(', ')}];` });
       return;
     }
-    const areCounts = elements.every(isCountLiteral);
-    if (areCounts && !isExported) {
-      const counts = elements.map((element) => element.text);
-      const count = elements.length;
-      const values = counts.map(Number);
-      this.scope.set(name, { kind: 'const', rust, type: 'array:usize', length: count, values });
-      this.items.push({ order, code: `const ${rust}: [usize; ${count}] = [${counts.join(', ')}];` });
-      return;
-    }
     const areSpreads = elements.every((element) => ts.isSpreadElement(element));
     if (areSpreads) {
       this.collectChain(name, elements, isExported);
       return;
     }
-    const areNumbers = elements.every((element) => ts.isNumericLiteral(element));
-    const isLocalNumbers = areNumbers && !isExported;
-    if (isLocalNumbers) {
-      const owner = { rust };
-      const numbers = elements.map((element) => this.numberLiteralCode(owner, name, element));
-      const count = elements.length;
-      this.scope.set(name, { kind: 'const', rust, type: 'array:f64', length: count });
-      this.items.push({ order, code: `const ${rust}: [f64; ${count}] = [${numbers.join(', ')}];` });
+    const areNumbers = elements.every((element) => this.numberLiteral(element) !== null);
+    if (areNumbers) {
+      this.collectNumbers(name, rust, elements, order, isExported);
+      return;
+    }
+    const named = this.namedElementsOf(elements);
+    if (named !== null) {
+      this.collectNamedElements(name, rust, named, order, isExported);
       return;
     }
     skip(`module array ${name} of mixed values`);
+  }
+
+  /** A module array of number literals: whole ones (`[3, 5]`) as counts,
+   * `usize`, any other numbers as `f64`. An exported one is a slice,
+   * which other files import. */
+  collectNumbers(name, rust, elements, order, isExported) {
+    const areCounts = elements.every(isCountLiteral);
+    let type = 'f64';
+    let codes = null;
+    if (areCounts) {
+      type = 'usize';
+      codes = elements.map((element) => element.text);
+    } else {
+      const owner = { rust };
+      codes = elements.map((element) => this.numberLiteralCode(owner, name, element));
+    }
+    const count = elements.length;
+    const binding = { kind: 'const', rust, type: `array:${type}`, length: count };
+    if (areCounts) {
+      binding.values = codes.map(Number);
+    }
+    this.scope.set(name, binding);
+    const list = codes.join(', ');
+    if (!isExported) {
+      this.items.push({ order, code: `const ${rust}: [${type}; ${count}] = [${list}];` });
+      return;
+    }
+    binding.isSlice = true;
+    this.items.push({ order, code: `pub const ${rust}: &[${type}] = &[${list}];` });
+    this.exportConstant(name, binding, isExported);
+  }
+
+  /** `[AMA, JONAS]`: module rows, or texts, each named by a module
+   * constant of the same type. Null for anything else. */
+  namedElementsOf(elements) {
+    const bindings = [];
+    for (const element of elements) {
+      const inner = unwrap(element);
+      if (!ts.isIdentifier(inner)) {
+        return null;
+      }
+      const binding = this.scope.get(inner.text);
+      const isConstant = binding !== undefined && binding.kind === 'const';
+      if (!isConstant) {
+        return null;
+      }
+      const isBorrowed = binding.isRef === true;
+      if (isBorrowed) {
+        return null;
+      }
+      bindings.push(binding);
+    }
+    const types = new Set(bindings.map((binding) => binding.type));
+    if (types.size !== 1) {
+      return null;
+    }
+    const [type] = types;
+    const isRow = type.startsWith('struct:');
+    const isText = type === 'str';
+    const isNamedType = isRow || isText;
+    if (!isNamedType) {
+      return null;
+    }
+    return { type, bindings };
+  }
+
+  /** A module array of named rows or texts, as a slice of the constants:
+   * `&[AMA, JONAS]`, which Rust copies in when it compiles. */
+  collectNamedElements(name, rust, named, order, isExported) {
+    for (const element of named.bindings) {
+      this.useConstant(element);
+    }
+    const names = named.bindings.map((element) => element.rust);
+    const binding = { kind: 'const', rust, type: `array:${named.type}`, length: names.length, isSlice: true };
+    const isRow = named.type.startsWith('struct:');
+    if (isRow) {
+      binding.struct = named.type.slice('struct:'.length);
+    }
+    this.scope.set(name, binding);
+    const elementType = constType(named.type);
+    const visibility = visibilityOf(isExported);
+    this.items.push({ order, code: `${visibility}const ${rust}: &[${elementType}] = &[${names.join(', ')}];` });
+    this.exportConstant(name, binding, isExported);
   }
 
   /** `const LOOP = [...MARKS, ...MARKS]`: the rows of other arrays one
@@ -4985,6 +5685,8 @@ class Unit {
       returnType = { type: 'bool', rust: 'bool' };
     } else if (isGlyph) {
       returnType = { type: 'str', rust: rustType('str') };
+    } else if (binding.returnEnum !== undefined) {
+      returnType = this.variantReturnType(binding.returnEnum, context.returns);
     } else {
       returnType = this.returnTypeOf(context.returns, binding.rust, node);
     }
@@ -4997,6 +5699,7 @@ class Unit {
     }
     binding.params = params;
     binding.returnType = returnType.type;
+    binding.returnsRef = returnType.isRef === true;
     let visibility = '';
     if (binding.isExported) {
       visibility = 'pub ';
@@ -5036,6 +5739,12 @@ class Unit {
     }
     if (types.size === 1) {
       const [type] = types;
+      const isStruct = type.startsWith('struct:');
+      const areBorrowed = returns.every((entry) => entry.value.isRef === true);
+      const isBorrowedRow = isStruct && areBorrowed;
+      if (isBorrowedRow) {
+        return { type, rust: `&'static ${rustType(type)}`, isRef: true };
+      }
       return { type, rust: rustType(type) };
     }
     const areTexts = [...types].every(isText);
@@ -5047,6 +5756,18 @@ class Unit {
       return { type: 'f64', rust: 'f64' };
     }
     skip(`${owner} returns values of different types`);
+  }
+
+  /** The enum of the part prop a chooser function feeds: each returned
+   * text becomes its variant, `ButtonVariant::Outline`. */
+  variantReturnType(choice, returns) {
+    const { part, prop } = choice;
+    this.useEnum(part, prop);
+    for (const entry of returns) {
+      const text = JSON.parse(entry.value.code);
+      entry.value = value(`${prop.enum}::${prop.values[text]}`, `enum:${prop.enum}`);
+    }
+    return { type: `enum:${prop.enum}`, rust: prop.enum };
   }
 
   /** A function that returns `undefined` on some paths and one type on
@@ -5148,7 +5869,11 @@ class Unit {
   // ----- statements -----
 
   /** The lines of a block, indented by `depth` levels. */
-  block(statements, context, depth) {
+  block(statements, outerContext, depth) {
+    // A guard narrows the rest of its block only, so each block reads
+    // through its own copy of the narrowed names.
+    const narrowed = new Map(outerContext.narrowed ?? []);
+    const context = { ...outerContext, narrowed };
     const lines = [];
     const pad = '    '.repeat(depth);
     const count = statements.length;
@@ -5302,6 +6027,10 @@ class Unit {
   }
 
   ifStatement(statement, context, depth) {
+    const optionLines = this.optionIf(statement, context);
+    if (optionLines !== null) {
+      return optionLines;
+    }
     const thenScope = new Scope(context.scope);
     const narrowing = this.guardNarrowing(statement.expression, context);
     let condition = null;
@@ -5334,6 +6063,134 @@ class Unit {
     lines.push(...elseLines);
     lines.push('}');
     return lines;
+  }
+
+  /** `if (person)` or `if (meter.overagePrice !== null)` on an optional
+   * value: `if let Some(person) = person`, the value read by that name
+   * inside. `if (meter.overagePrice === null) { return …; }` with no else:
+   * `let Some(overage_price) = meter.overage_price else { return …; };`,
+   * the value read by that name in the rest of the block. Null for
+   * another test. */
+  optionIf(statement, context) {
+    const test = this.optionTest(statement.expression, context);
+    if (test === null) {
+      return null;
+    }
+    const { subject, isPresent, node } = test;
+    const followsState = subject.reads.length > 0;
+    if (followsState) {
+      skip('if on an optional value that follows state');
+    }
+    let base = node.getText(this.source);
+    if (ts.isPropertyAccessExpression(node)) {
+      base = node.name.text;
+    }
+    const local = localName(base);
+    const innerType = subject.type.slice('option:'.length);
+    const binding = { kind: 'local', rust: local, type: innerType };
+    binding.isRef = subject.isRef === true;
+    // A row held in the Option (a field of a borrowed row) derives no
+    // Copy: the `if let` borrows it instead of moving it out.
+    const isRow = innerType.startsWith('struct:');
+    const needsBorrow = isRow && !binding.isRef;
+    let subjectCode = subject.code;
+    if (needsBorrow) {
+      subjectCode = `&${this.parenthesised(subject, 9)}`;
+      binding.isRef = true;
+    }
+    const text = node.getText(this.source);
+    const hasElse = statement.elseStatement !== undefined;
+    const thenStatements = this.statementsOf(statement.thenStatement);
+    const head = `Some(${local}) = ${subjectCode}`;
+    if (isPresent) {
+      const thenContext = this.narrowedContext(context, node, text, binding);
+      const lines = [`if let ${head} {`];
+      lines.push(...this.block(thenStatements, thenContext, 1));
+      if (!hasElse) {
+        lines.push('}');
+        return lines;
+      }
+      const elseStatements = this.statementsOf(statement.elseStatement);
+      const elseContext = { ...context, scope: new Scope(context.scope), isTop: false };
+      lines.push('} else {');
+      lines.push(...this.block(elseStatements, elseContext, 1));
+      lines.push('}');
+      return lines;
+    }
+    const lastStatement = thenStatements[thenStatements.length - 1];
+    const endsInReturn = lastStatement !== undefined && ts.isReturnStatement(lastStatement);
+    const isGuard = endsInReturn && !hasElse;
+    if (!isGuard) {
+      skip('if on a missing optional value that does not return');
+    }
+    const elseContext = { ...context, scope: new Scope(context.scope), isTop: false };
+    const lines = [`let ${head} else {`];
+    lines.push(...this.block(thenStatements, elseContext, 1));
+    lines.push('};');
+    if (ts.isIdentifier(node)) {
+      context.scope.set(node.text, binding);
+    } else {
+      context.narrowed.set(text, binding);
+    }
+    return lines;
+  }
+
+  /** The context of a block that reads `node`, an optional value, by the
+   * local `binding`. */
+  narrowedContext(context, node, text, binding) {
+    const scope = new Scope(context.scope);
+    const narrowed = new Map(context.narrowed ?? []);
+    if (ts.isIdentifier(node)) {
+      scope.set(node.text, binding);
+    } else {
+      narrowed.set(text, binding);
+    }
+    return { ...context, scope, narrowed, isTop: false };
+  }
+
+  /** The optional value an `if` tests and whether it holds when the value
+   * is there: `person` (a row or an enum), `x !== null`, `x === null`,
+   * `x !== undefined`, `!person`. Null for another test. */
+  optionTest(expression, context) {
+    const inner = unwrap(expression);
+    const isNegation = ts.isPrefixUnaryExpression(inner) && inner.operator === K.ExclamationToken;
+    if (isNegation) {
+      const negated = this.optionTest(inner.operand, context);
+      const isTruthTest = negated !== null && negated.isTruth === true;
+      if (!isTruthTest) {
+        return null;
+      }
+      return { ...negated, isPresent: false, isTruth: false };
+    }
+    const absence = absenceTestOf(inner);
+    if (absence !== null) {
+      const isReadable = isReadableNode(absence.node);
+      if (!isReadable) {
+        return null;
+      }
+      const subject = this.expression(absence.node, context);
+      const isOptional = subject.type.startsWith('option:');
+      if (!isOptional) {
+        return null;
+      }
+      return { subject, isPresent: absence.isPresent, node: absence.node };
+    }
+    const isReadable = isReadableNode(inner);
+    if (!isReadable) {
+      return null;
+    }
+    const subject = this.expression(inner, context);
+    const isOptional = subject.type.startsWith('option:');
+    if (!isOptional) {
+      return null;
+    }
+    // A text, a number or a flag can be there and still be falsy.
+    const innerType = subject.type.slice('option:'.length);
+    const isAlwaysTruthy = innerType.startsWith('struct:') || innerType.startsWith('enum:');
+    if (!isAlwaysTruthy) {
+      return null;
+    }
+    return { subject, isPresent: true, node: inner, isTruth: true };
   }
 
   /** `if (isPackageManagerId(value))` on a text: the text as the enum,
@@ -5527,6 +6384,9 @@ class Unit {
       skip('setter with several arguments');
     }
     state.isSet = true;
+    if (state.isCaptured === true) {
+      state.used = true;
+    }
     const [argument] = args;
     const inner = unwrap(argument);
     const isUpdater = ts.isArrowFunction(inner) || ts.isFunctionExpression(inner);
@@ -5772,6 +6632,10 @@ class Unit {
     if (textEntry !== null) {
       return textEntry;
     }
+    const recordEntry = this.recordFieldEntry(node, context);
+    if (recordEntry !== null) {
+      return recordEntry;
+    }
     const index = unwrap(node.argumentExpression);
     const isFixed = ts.isNumericLiteral(index);
     if (!isFixed) {
@@ -5801,25 +6665,109 @@ class Unit {
       return null;
     }
     const key = this.expression(node.argumentExpression, context);
+    const isTextKeyed = record.enumType === null;
+    if (isTextKeyed) {
+      const textKey = value(this.textKeyCode(record, key), 'str', 9, key.reads);
+      return this.structRecordCall(record, textKey);
+    }
     const keyType = `enum:${record.enumType.name}`;
     if (key.type !== keyType) {
       skip(`${record.name} read with a ${key.type}`);
     }
+    return this.structRecordCall(record, key);
+  }
+
+  /** A text key of a record (`VALUE_BRAND[label]`) as the `&str` its
+   * function takes. */
+  textKeyCode(record, key) {
+    if (key.borrow !== undefined) {
+      return key.borrow;
+    }
+    if (key.type === 'str') {
+      return key.code;
+    }
+    if (key.type === 'String') {
+      return `&${this.parenthesised(key, 9)}`;
+    }
+    skip(`${record.name} read with a ${key.type}`);
+  }
+
+  /** `row.seats[plan]` on a record field (recordFieldStruct): its `get`
+   * called with the variant, else null. */
+  recordFieldEntry(node, context) {
+    const index = unwrap(node.argumentExpression);
+    const isFixed = ts.isNumericLiteral(index);
+    if (isFixed) {
+      return null;
+    }
+    const object = this.expression(node.expression, context);
+    const isStruct = object.type.startsWith('struct:');
+    if (!isStruct) {
+      return null;
+    }
+    const name = object.type.slice('struct:'.length);
+    const record = this.recordStructs.get(name);
+    if (record === undefined) {
+      return null;
+    }
+    const key = this.expression(node.argumentExpression, context);
+    const keyType = `enum:${record.enumType.name}`;
+    if (key.type !== keyType) {
+      skip(`${name} read with a ${key.type}`);
+    }
+    const reads = [...new Set([...object.reads, ...key.reads])];
+    const code = `${this.parenthesised(object, 9)}.get(${key.code})`;
+    const entry = value(code, record.valueType, 9, reads);
+    const isStructValue = record.valueType.startsWith('struct:');
+    const isListValue = record.valueType.startsWith('array:');
+    entry.isRef = isStructValue || isListValue;
+    return entry;
+  }
+
+  /** `DIMENSION_VALUES.day` on a struct record: its function called with
+   * the variant of the key, else null. */
+  structRecordField(node, context) {
+    const object = unwrap(node.expression);
+    if (!ts.isIdentifier(object)) {
+      return null;
+    }
+    const record = context.scope.get(object.text);
+    const isRecord = record !== undefined && record.kind === 'struct-record';
+    if (!isRecord) {
+      return null;
+    }
+    const text = node.name.text;
+    const isTextKeyed = record.enumType === null;
+    if (isTextKeyed) {
+      const textKey = value(rustString(text), 'str');
+      return this.structRecordCall(record, textKey);
+    }
+    const variant = record.enumType.variants[text];
+    if (variant === undefined) {
+      skip(`${record.name}.${text} names no variant of ${record.enumType.name}`);
+    }
+    const key = value(`${record.enumType.name}::${variant}`, `enum:${record.enumType.name}`);
+    return this.structRecordCall(record, key);
+  }
+
+  /** A struct record's function called with a key of its enum, or a text
+   * key: its value, in an `Option` when a key can miss. */
+  structRecordCall(record, key) {
     const isImported = record.module !== undefined;
     if (isImported) {
       this.useItem(record.row.path, record.rust);
     }
     const rust = this.structRecordFunction(record);
-    const holdsIcons = record.valueType === 'Icon';
-    if (holdsIcons) {
-      return value(`${rust}(${key.code})`, 'Icon', 9, key.reads);
+    const code = `${rust}(${key.code})`;
+    const { type, isRef } = recordEntryOf(record);
+    let entryType = type;
+    if (record.isOptional === true) {
+      entryType = `option:${type}`;
     }
-    const holdsTexts = record.structName === null;
-    if (holdsTexts) {
-      return value(`${rust}(${key.code})`, 'str', 9, key.reads);
+    const entry = value(code, entryType, 9, key.reads);
+    if (isRef) {
+      entry.isRef = true;
     }
-    const entry = value(`${rust}(${key.code})`, `struct:${record.structName}`, 9, key.reads);
-    entry.isRef = true;
     return entry;
   }
 
@@ -5866,6 +6814,8 @@ class Unit {
       }
       case 'field':
         return value(binding.code, binding.type, 9, []);
+      case 'computed':
+        return this.computedRead(binding, context);
       case 'item': {
         const row = value(binding.rust, `struct:${binding.struct}`);
         row.isRef = true;
@@ -5882,9 +6832,25 @@ class Unit {
     }
   }
 
+  /** A read of a computed constant: a call of its function, imported
+   * with the constant when another file of the item exports it. */
+  computedRead(binding, context) {
+    let computer = binding.computer;
+    const isImported = binding.module !== undefined;
+    if (isImported) {
+      computer = { ...computer, module: binding.module, row: binding.row };
+    }
+    return this.functionCall(computer, [], context);
+  }
+
   readState(binding, context) {
-    if (context.mode === 'function' || context.mode === 'list') {
+    const isCapturedInRow = context.mode === 'list' && binding.isCaptured === true;
+    const isOutside = context.mode === 'function' || context.mode === 'list';
+    if (isOutside && !isCapturedInRow) {
       skip(`${binding.rust} read outside the component body`);
+    }
+    if (binding.isCaptured === true) {
+      binding.used = true;
     }
     if (!this.isLeptos) {
       return value(`${binding.rust}()`, binding.type, 9, [binding.rust]);
@@ -5951,6 +6917,10 @@ class Unit {
     if (isFallback) {
       return this.fallback(node, context);
     }
+    const absenceTest = this.absenceTest(node, context);
+    if (absenceTest !== null) {
+      return absenceTest;
+    }
     const operator = OPERATORS[node.operatorToken.kind];
     if (operator === undefined) {
       skip(`operator ${K[node.operatorToken.kind]}`);
@@ -5986,6 +6956,26 @@ class Unit {
     }
     const pair = this.comparable(left, right);
     return value(this.joined(pair[0], operator, pair[1], precedence), pair[0].type, precedence, reads);
+  }
+
+  /** `meter.overagePrice === null` on an optional value:
+   * `meter.overage_price.is_none()`, `is_some()` for `!==`. Null for
+   * another comparison. */
+  absenceTest(node, context) {
+    const absence = absenceTestOf(node);
+    if (absence === null) {
+      return null;
+    }
+    const subject = this.expression(absence.node, context);
+    const isOptional = subject.type.startsWith('option:');
+    if (!isOptional) {
+      skip(`${node.getText(this.source)} on a ${subject.type}`);
+    }
+    let method = 'is_none';
+    if (absence.isPresent) {
+      method = 'is_some';
+    }
+    return value(`${this.parenthesised(subject, 9)}.${method}()`, 'bool', 9, subject.reads);
   }
 
   /** `hours / CHART.maxHours`: JavaScript divides numbers as floats, so
@@ -6041,13 +7031,13 @@ class Unit {
     return [left, right];
   }
 
-  /** `query !== ''` on an owned text: `!query.is_empty()`, as clippy
-   * asks. Null for another comparison. */
+  /** `query !== ''` on a text: `!query.is_empty()`, as clippy asks.
+   * Null for another comparison. */
   emptyTextTest(left, operator, right, reads) {
     const isEquality = operator === '==' || operator === '!=';
     const isEmptyRight = right.code === '""';
-    const isOwnedText = left.type === 'String';
-    const isEmptyTest = isEquality && isEmptyRight && isOwnedText;
+    const isTextLeft = isText(left.type);
+    const isEmptyTest = isEquality && isEmptyRight && isTextLeft;
     if (!isEmptyTest) {
       return null;
     }
@@ -6183,6 +7173,10 @@ class Unit {
         return value(binding.rust, 'str');
       }
     }
+    const recordField = this.structRecordField(node, context);
+    if (recordField !== null) {
+      return recordField;
+    }
     const object = this.expression(node.expression, context);
     if (name === 'length') {
       const isArray = object.type.startsWith('array:');
@@ -6200,7 +7194,37 @@ class Unit {
     if (isStruct) {
       return this.structField(object, name);
     }
+    const isOptionalRow = object.type.startsWith('option:struct:');
+    const isChained = node.questionDotToken !== undefined;
+    if (isOptionalRow && isChained) {
+      return this.optionalField(object, name);
+    }
     skip(`property ${name} of a ${object.type}`);
+  }
+
+  /** `lane?.label` on a row found or not: `lane.map(|lane| lane.label)`,
+   * the field when there is a row. Only fields Rust copies out of a
+   * borrowed row. A row held in an Option of its own, `meter.owner`, is
+   * read through `as_ref()`, so the map does not move it out. */
+  optionalField(object, name) {
+    const structName = object.type.slice('option:struct:'.length);
+    const fields = this.structs.get(structName);
+    const field = fields?.get(name);
+    if (field === undefined) {
+      skip(`no field ${name} on ${structName}`);
+    }
+    if (!isCopyType(field.type)) {
+      skip(`${name} of an optional ${structName} as a ${field.type}`);
+    }
+    field.isRead = true;
+    const row = localName(structName);
+    let subject = this.parenthesised(object, 9);
+    const isOwnedRow = object.isRef !== true;
+    if (isOwnedRow) {
+      subject = `${subject}.as_ref()`;
+    }
+    const code = `${subject}.map(|${row}| ${row}.${field.rust})`;
+    return value(code, `option:${field.type}`, 9, object.reads);
   }
 
   /** `event.currentTarget.value` of a change handler's event: the new
@@ -6449,7 +7473,11 @@ class Unit {
       const param = binding.params[index];
       codes.push(this.argument(item, param.type, binding.rust));
     }
-    return value(`${binding.rust}(${codes.join(', ')})`, binding.returnType, 9, [...new Set(reads)]);
+    const result = value(`${binding.rust}(${codes.join(', ')})`, binding.returnType, 9, [...new Set(reads)]);
+    if (binding.returnsRef === true) {
+      result.isRef = true;
+    }
+    return result;
   }
 
   argument(item, type, owner) {
@@ -6529,19 +7557,26 @@ class Unit {
       return this.charAt(object, args[0], context);
     }
     const isRows = object.type.startsWith('array:struct:');
-    const isRowSearch = method === 'find' || method === 'some';
+    const isCopyList = object.type.startsWith('array:') && isCopyType(object.type.slice('array:'.length));
+    const isSearchable = isRows || isCopyList;
+    const isRowSearch = ROW_SEARCHES.has(method);
     const hasOneArgument = args.length === 1;
-    const isRowTest = isRows && isRowSearch && hasOneArgument;
+    const isRowTest = isSearchable && isRowSearch && hasOneArgument;
     if (isRowTest) {
       return this.rowTest(object, method, args[0], context);
     }
     skip(`method ${method} on a ${object.type}`);
   }
 
-  /** `FEATURES.some((feature) => feature.id === value)` and `.find(…)` on
-   * rows of a struct: `iter().any(…)`, and `iter().find(…)`, which gives a
-   * row or nothing. */
+  /** `FEATURES.some((feature) => feature.id === value)`, `.find(…)` and
+   * `.findIndex(…)` on rows of a struct or on a list of copied values:
+   * `iter().any(…)`, `iter().find(…)`, which gives a row or nothing, and
+   * `iter().position(…)`, -1 when nothing passes, as in JavaScript. */
   rowTest(object, method, argument, context) {
+    const isRows = object.type.startsWith('array:struct:');
+    if (!isRows) {
+      return this.listTest(object, method, argument, context);
+    }
     const arrow = unwrap(argument);
     const isArrow = ts.isArrowFunction(arrow);
     const hasOneParameter = isArrow && arrow.parameters.length === 1;
@@ -6566,9 +7601,68 @@ class Unit {
     if (method === 'some') {
       return value(`${iterator}.any(|${rust}| ${test.code})`, 'bool', 9, reads);
     }
+    if (method === 'findIndex') {
+      return positionOf(iterator, `|${rust}| ${test.code}`, reads);
+    }
     const found = value(`${iterator}.find(|${rust}| ${test.code})`, `option:struct:${struct}`, 9, reads);
     found.isRef = true;
     return found;
+  }
+
+  /** `FIELD_ORDER.some((field) => field === value)` on a list of texts,
+   * numbers or enums: each value copied out, `iter().any(|&field| …)`. */
+  listTest(object, method, argument, context) {
+    const arrow = unwrap(argument);
+    const isArrow = ts.isArrowFunction(arrow);
+    const hasOneParameter = isArrow && arrow.parameters.length === 1;
+    const isNamedParameter = hasOneParameter && ts.isIdentifier(arrow.parameters[0].name);
+    if (!isNamedParameter) {
+      skip(`${method} with another function than one taking a value`);
+    }
+    if (ts.isBlock(arrow.body)) {
+      skip(`${method} with a function body`);
+    }
+    const elementType = object.type.slice('array:'.length);
+    const name = arrow.parameters[0].name.text;
+    const searched = searchedValueOf(arrow.body, name);
+    const isMembership = method === 'some' && searched !== null;
+    if (isMembership) {
+      return this.listContains(object, searched, elementType, context);
+    }
+    const rust = localName(name);
+    const scope = new Scope(context.scope);
+    scope.set(name, { kind: 'local', rust, type: elementType });
+    const test = this.expression(arrow.body, { ...context, scope });
+    if (test.type !== 'bool') {
+      skip(`${method} with a test giving ${test.type}`);
+    }
+    const reads = readsOf(object, test);
+    const iterator = `${this.parenthesised(object, 9)}.iter()`;
+    const closure = `|&${rust}| ${test.code}`;
+    if (method === 'some') {
+      return value(`${iterator}.any(${closure})`, 'bool', 9, reads);
+    }
+    if (method === 'findIndex') {
+      return positionOf(iterator, closure, reads);
+    }
+    return value(`${iterator}.copied().find(${closure})`, `option:${elementType}`, 9, reads);
+  }
+
+  /** `TAGS.some((tag) => tag === value)`: `TAGS.contains(&value)`, as
+   * clippy asks. */
+  listContains(object, searchedNode, elementType, context) {
+    const searched = this.expression(searchedNode, context);
+    const isSameType = searched.type === elementType;
+    const isOwnedText = searched.type === 'String' && elementType === 'str';
+    if (!isSameType && !isOwnedText) {
+      skip(`some comparing a ${elementType} with a ${searched.type}`);
+    }
+    let argument = `&${this.parenthesised(searched, 9)}`;
+    if (isOwnedText) {
+      argument = `&${this.parenthesised(searched, 9)}.as_str()`;
+    }
+    const reads = readsOf(object, searched);
+    return value(`${this.parenthesised(object, 9)}.contains(${argument})`, 'bool', 9, reads);
   }
 
   /** `day.label.charAt(0)`: the character at a whole index, as an owned
@@ -6943,6 +8037,11 @@ class Unit {
         continue;
       }
       let binding = { kind: 'local', rust: prop.rust, type: prop.type };
+      // A row prop is a `&'static Row`, already borrowed.
+      const isBorrowedRow = prop.type.startsWith('struct:') && String(prop.spelled).startsWith('&');
+      if (isBorrowedRow) {
+        binding.isRef = true;
+      }
       // A `Signal` prop reads as a state nothing here sets.
       if (prop.isReactive) {
         binding = { kind: 'state', rust: prop.rust, type: prop.type, isSet: false, spelled: null };
@@ -6953,6 +8052,67 @@ class Unit {
     return props;
   }
 
+  /** `variant={actionVariant}` on a part, where the component wrote
+   * `const actionVariant = actionVariantOf(plan)` and the module function
+   * returns only texts the prop takes, as `'outline' as const`: the
+   * function returns the prop's enum instead of a text. */
+  markVariantFunctions(node) {
+    const callees = new Map();
+    const choices = [];
+    const visit = (child) => {
+      const isNamedDeclaration = ts.isVariableDeclaration(child) && ts.isIdentifier(child.name);
+      if (isNamedDeclaration) {
+        const callee = calleeNameOf(child.initializer);
+        if (callee !== null) {
+          callees.set(child.name.text, callee);
+        }
+      }
+      const isAttribute = ts.isJsxAttribute(child) && child.initializer !== undefined;
+      if (isAttribute) {
+        choices.push(child);
+      }
+      ts.forEachChild(child, visit);
+    };
+    visit(node.body);
+    for (const attribute of choices) {
+      this.markVariantFunction(attribute, callees);
+    }
+  }
+
+  markVariantFunction(attribute, callees) {
+    const element = attribute.parent.parent;
+    const tag = element.tagName;
+    if (!ts.isIdentifier(tag)) {
+      return;
+    }
+    const part = this.scope.get(tag.text);
+    const prop = part?.props?.[attribute.name.getText(this.source)];
+    const isEnumProp = prop !== undefined && prop.kind === 'enum';
+    const isExpression = ts.isJsxExpression(attribute.initializer);
+    if (!isEnumProp || !isExpression) {
+      return;
+    }
+    const expression = unwrap(attribute.initializer.expression);
+    let callee = calleeNameOf(expression);
+    if (ts.isIdentifier(expression)) {
+      callee = callees.get(expression.text) ?? null;
+    }
+    if (callee === null) {
+      return;
+    }
+    const chooser = this.scope.get(callee);
+    const isFunction = chooser !== undefined && chooser.kind === 'fn';
+    const isWaiting = isFunction && !chooser.translated;
+    if (!isWaiting) {
+      return;
+    }
+    const texts = returnedTextsOf(chooser.node);
+    const fitsProp = texts !== null && texts.every((text) => prop.values[text] !== undefined);
+    if (fitsProp) {
+      chooser.returnEnum = { part, prop };
+    }
+  }
+
   translateComponent(node) {
     const name = node.name?.text;
     if (name === undefined) {
@@ -6960,6 +8120,7 @@ class Unit {
     }
     const scope = new Scope(this.scope);
     const props = this.componentProps(node, scope);
+    this.markVariantFunctions(node);
     const frame = new Frame();
     const context = { scope, mode: 'render', frame, returns: undefined, componentScope: scope };
     const statements = node.body.statements;
@@ -9049,6 +10210,9 @@ class Unit {
       skip(`event ${name} sets ${state.rust} from a ${valueType}`);
     }
     state.isSet = true;
+    if (state.isCaptured === true) {
+      state.used = true;
+    }
     return value(`move |value: ${valueType}| ${state.rust}.set(value)`, 'handler', 0);
   }
 
@@ -9766,6 +10930,14 @@ class Unit {
       this.useEnum(binding, prop);
       return { kind: 'enum', rust: prop.rust, code: `${prop.enum}::${prop.present}` };
     }
+    const chosen = parsed.value;
+    const isComputed = parsed.literal === undefined && chosen !== undefined;
+    const isChosenVariant = isComputed && chosen.type === `enum:${prop.enum}`;
+    const isFixedChoice = isChosenVariant && chosen.reads.length === 0;
+    if (isFixedChoice) {
+      this.useEnum(binding, prop);
+      return { kind: 'enum', rust: prop.rust, code: chosen.code };
+    }
     if (parsed.literal === undefined) {
       skip(`${name} on ${binding.rust} is not a literal`);
     }
@@ -10161,26 +11333,53 @@ class Unit {
     return { type: 'for', pattern: this.dioxusPattern(rowName, indexName), iterator, row, lines };
   }
 
-  /** The ids `useId` gave the component, which a Leptos row helper sees
-   * only as parameters: each one is bound afresh in the row's scope, so
-   * the helper takes those its row reads. */
+  /** The ids `useId` gave the component and its states, which a Leptos
+   * row helper sees only as parameters: each one is bound afresh in the
+   * row's scope, so the helper takes those its row reads. An id goes in
+   * as a `String` copy, a state as its `RwSignal`, which is `Copy`, with
+   * its setter. */
   capturedIds(componentScope, rowScope) {
     const captured = [];
     const seen = new Set();
+    const rowStates = new Map();
+    const setters = [];
     let current = componentScope;
     while (current !== null) {
       for (const [name, binding] of current.names) {
-        const isId = binding.isId === true;
         const isShadowed = seen.has(name);
         seen.add(name);
-        if (!isId || isShadowed) {
+        if (isShadowed) {
           continue;
         }
-        const rowBinding = { kind: 'local', rust: binding.rust, type: 'String' };
-        rowScope.set(name, rowBinding);
-        captured.push(rowBinding);
+        const isId = binding.isId === true;
+        if (isId) {
+          const rowBinding = { kind: 'local', rust: binding.rust, type: 'String', parameterType: 'String' };
+          rowBinding.argument = `${binding.rust}.clone()`;
+          rowScope.set(name, rowBinding);
+          captured.push(rowBinding);
+          continue;
+        }
+        const isState = binding.kind === 'state';
+        if (isState) {
+          const parameterType = `RwSignal<${rustType(binding.type)}>`;
+          const rowBinding = { ...binding, isCaptured: true, used: false, parameterType, argument: binding.rust };
+          rowScope.set(name, rowBinding);
+          rowStates.set(binding, rowBinding);
+          captured.push(rowBinding);
+          continue;
+        }
+        const isSetter = binding.kind === 'setter';
+        if (isSetter) {
+          setters.push({ name, binding });
+        }
       }
       current = current.parent;
+    }
+    for (const { name, binding } of setters) {
+      const rowState = rowStates.get(binding.state);
+      if (rowState !== undefined) {
+        rowScope.set(name, { ...binding, state: rowState });
+      }
     }
     return captured;
   }
@@ -10246,6 +11445,16 @@ class Unit {
     if (isCountListProp) {
       return { kind: 'counts', array: binding.rust, type: 'usize', name: inner.text, isSlice: true };
     }
+    const isEnumList = binding.type !== undefined && binding.type.startsWith('array:enum:');
+    const isNamedList = binding.kind === 'local' || binding.kind === 'const';
+    const isEnumListName = isEnumList && isNamedList;
+    if (isEnumListName) {
+      if (binding.kind === 'const') {
+        this.useConstant(binding);
+      }
+      const element = binding.type.slice('array:'.length);
+      return { kind: 'enums', array: binding.rust, type: element, name: inner.text, isSlice: true };
+    }
     const isArray = binding.kind === 'const' && binding.type.startsWith('array:');
     if (!isArray) {
       skip(`map over ${inner.text} (${binding.kind})`);
@@ -10257,18 +11466,30 @@ class Unit {
       return { kind: 'texts', array: binding.rust, type: 'str', name: inner.text, isSlice };
     }
     if (element === 'usize') {
-      return { kind: 'counts', array: binding.rust, type: 'usize', name: inner.text };
+      return { kind: 'counts', array: binding.rust, type: 'usize', name: inner.text, isSlice };
     }
     const module = binding.row?.path;
     return { kind: 'structs', array: binding.rust, struct: binding.struct, type: element, name: inner.text, module };
   }
 
   /** `group.questions`: the rows a field holds, walked as
-   * `group.questions.iter()`. */
+   * `group.questions.iter()`. `plan.features`, the texts a field holds,
+   * as `plan.features.iter().copied()`. */
   fieldListSource(node, context) {
     const list = this.expression(node, context);
     if (list.reads.length > 0) {
       skip(`map over ${node.getText(this.source)}, which follows state`);
+    }
+    const isTexts = list.type === 'array:str';
+    if (isTexts) {
+      const array = this.parenthesised(list, 9);
+      return { kind: 'texts', array, type: 'str', name: node.name.text, isSlice: true };
+    }
+    const isEnums = list.type.startsWith('array:enum:');
+    if (isEnums) {
+      const array = this.parenthesised(list, 9);
+      const element = list.type.slice('array:'.length);
+      return { kind: 'enums', array, type: element, name: node.name.text, isSlice: true };
     }
     const isRows = list.type.startsWith('array:struct:');
     if (!isRows) {
@@ -10366,7 +11587,9 @@ class Unit {
       items = `${source.array}.into_iter()`;
     }
     const isSlice = source.isSlice === true;
-    const isTextSlice = source.kind === 'texts' && isSlice;
+    const isEnumSlice = source.kind === 'enums';
+    const isTextListSlice = source.kind === 'texts' && isSlice;
+    const isTextSlice = isTextListSlice || isEnumSlice;
     const isCountSlice = source.kind === 'counts' && isSlice;
     if (isCountSlice) {
       items = `${source.array}.iter().copied()`;
@@ -10389,7 +11612,7 @@ class Unit {
 
   leptosList(source, row, rowName, indexName, fields, frame, iterator, context, captured) {
     let base = `${rowName}_of`;
-    const isTaken = this.helperNames.has(base) || this.scope.get(base) !== undefined;
+    const isTaken = this.isNameTaken(base);
     const hasSource = source.name !== undefined;
     if (isTaken && hasSource) {
       const rowStruct = singularPascal(source.name);
@@ -10409,6 +11632,9 @@ class Unit {
     }
     if (source.kind === 'counts') {
       rowType = 'usize';
+    }
+    if (source.kind === 'enums') {
+      rowType = source.type.slice('enum:'.length);
     }
     let parameter = `${rowName}: ${rowType}`;
     if (indexName !== null) {
@@ -10430,7 +11656,7 @@ class Unit {
     const readIds = captured.filter((entry) => entry.used === true);
     const parameters = [parameter];
     for (const entry of readIds) {
-      parameters.push(`${entry.rust}: String`);
+      parameters.push(`${entry.rust}: ${entry.parameterType}`);
     }
     const parameterList = parameters.join(', ');
     const code = [
@@ -10448,8 +11674,9 @@ class Unit {
       // each id in a `StoredValue`, so the ids stay usable after it, and
       // the closure stays a copy that children drawn again can call.
       const rowsName = context.frame.name(rowsBase);
-      const copies = readIds.map((entry) => `    let ${entry.rust} = StoredValue::new(${entry.rust}.clone());`);
-      const clones = readIds.map((entry) => `${entry.rust}.get_value()`);
+      const storedIds = readIds.filter((entry) => entry.isCaptured !== true);
+      const copies = storedIds.map((entry) => `    let ${entry.rust} = StoredValue::new(${entry.rust}.clone());`);
+      const clones = readIds.map(lazyArgumentOf);
       const callArguments = ['entry', ...clones].join(', ');
       const closure = [
         '{',
@@ -10464,7 +11691,7 @@ class Unit {
       return { type: 'value', value: value(rowsName, 'view') };
     }
     if (readsIds) {
-      const clones = readIds.map((entry) => `${entry.rust}.clone()`);
+      const clones = readIds.map((entry) => entry.argument);
       const callArguments = ['entry', ...clones].join(', ');
       const rows = context.frame.hoist(rowsBase, `${iterator}.map(|entry| ${helper}(${callArguments}))`);
       context.frame.lines.push(`let ${rows} = ${rows}.collect_view();`);
@@ -10488,10 +11715,22 @@ class Unit {
     return { type: 'value', value: value(rows, 'view') };
   }
 
+  /** Whether a module item already holds the Rust name: a helper, a
+   * binding of that name, or one written that way. */
+  isNameTaken(name) {
+    if (this.helperNames.has(name)) {
+      return true;
+    }
+    if (this.scope.get(name) !== undefined) {
+      return true;
+    }
+    return this.scope.hasRust(name);
+  }
+
   helperName(base) {
     let candidate = base;
     let index = 2;
-    while (this.helperNames.has(candidate) || this.scope.get(candidate) !== undefined) {
+    while (this.isNameTaken(candidate)) {
       candidate = `${base}_${index}`;
       index += 1;
     }
@@ -11099,7 +12338,9 @@ class Unit {
       }
       case 'option': {
         const lines = [`${pad}if let Some(${node.local}) = ${node.test.code} {`];
+        this.optionLocals.push(node.local);
         lines.push(...this.dioxusChildren(node.nodes, depth + 1));
+        this.optionLocals.pop();
         lines.push(`${pad}}`);
         return lines;
       }
@@ -11235,7 +12476,8 @@ class Unit {
         continue;
       }
       if (child.type === 'value') {
-        lines.push(`${pad}{${this.dioxusHoisted(child.value, 'text')}}`);
+        const hoisted = this.dioxusHoisted(child.value, 'text');
+        lines.push(`${pad}${dioxusChildValue(hoisted, child.value.type)}`);
         continue;
       }
       lines.push(...this.dioxusNode(child, depth));
@@ -11277,6 +12519,10 @@ class Unit {
     }
     const isInLoop = this.loopDepth > 0;
     if (isInLoop) {
+      return item.code;
+    }
+    const readsOptionLocal = this.optionLocals.some((local) => readsName(item.code, local));
+    if (readsOptionLocal) {
       return item.code;
     }
     return this.currentFrame.hoist(base, item.code);
@@ -11717,6 +12963,10 @@ class Unit {
         if (isCompared) {
           structText = `${structText}\n\n${identityEquality(name)}`;
         }
+        const isRecord = this.recordStructs.has(name);
+        if (isRecord) {
+          structText = `${structText}\n\n${this.recordGetCode(name, fieldTypes, isPublic)}`;
+        }
         const hasConstant = item.code !== undefined;
         if (hasConstant) {
           codes.push(`${structText}\n\n${item.code}`);
@@ -11733,6 +12983,21 @@ class Unit {
         continue;
       }
       codes.push(item.code);
+    }
+    // A row struct of another file of the item, which a Dioxus prop here
+    // takes: its comparison by address is written here, where it is
+    // needed, since the file declaring it does not know.
+    const declared = new Set();
+    for (const item of sorted) {
+      if (item.struct !== undefined) {
+        declared.add(item.struct.name);
+      }
+    }
+    for (const name of [...this.comparedStructs].sort()) {
+      const isImported = !declared.has(name);
+      if (isImported) {
+        codes.push(identityEquality(name));
+      }
     }
     return codes;
   }
