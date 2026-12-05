@@ -2445,6 +2445,19 @@ function isIndexOnlyArrow(node) {
   return isUnusedEntry && isNamedIndex && isExpressionBody;
 }
 
+/** `{...presence}`, or `initial={lift.initial}` and the like: an
+ * attribute through which a motion element plays a presence. */
+function isPresenceAttribute(attribute) {
+  if (ts.isJsxSpreadAttribute(attribute)) {
+    return true;
+  }
+  const name = attribute.name.getText();
+  const isLook = name === 'initial' || name === 'animate' || name === 'exit';
+  const expression = attribute.initializer?.expression;
+  const isAccess = isLook && expression !== undefined && ts.isPropertyAccessExpression(expression);
+  return isAccess && expression.name.text === name;
+}
+
 /** `x = value;` on its own, or alone in a block: the value, else null. */
 function soleAssignmentTo(statement, name) {
   let inner = statement;
@@ -5394,6 +5407,12 @@ class Unit {
     const binding = this.scope.get(tag.expression.text);
     const isMotion = binding !== undefined && binding.kind === 'motion';
     if (!isMotion) {
+      return null;
+    }
+    // An element that plays a presence, `{...presence}` or
+    // `initial={lift.initial}`, names no labels.
+    const playsPresence = opening.attributes.properties.some(isPresenceAttribute);
+    if (playsPresence) {
       return null;
     }
     const spec = { initial: null, animate: null, exit: null, transition: null };
@@ -14187,6 +14206,26 @@ class Unit {
     return binding !== undefined && binding.kind === 'motion';
   }
 
+  /** `initial={lift.initial}`, `animate={lift.animate}` or
+   * `exit={lift.exit}` on a `PresenceMotion` value: that value, else null. */
+  presenceLookOf(name, initializer, context) {
+    const isLook = name === 'initial' || name === 'animate' || name === 'exit';
+    const expression = initializer?.expression;
+    const isAccess = isLook && expression !== undefined && ts.isPropertyAccessExpression(expression);
+    if (!isAccess) {
+      return null;
+    }
+    const isSameLook = expression.name.text === name;
+    if (!isSameLook) {
+      return null;
+    }
+    const owner = this.expression(expression.expression, context);
+    if (owner.type !== 'PresenceMotion') {
+      return null;
+    }
+    return owner;
+  }
+
   /** `<AnimatePresence initial={false}>` around one motion element: shown
    * under a condition, it becomes the presence part; keyed inside
    * `mode='popLayout'`, the swap part. */
@@ -14587,6 +14626,17 @@ class Unit {
         continue;
       }
       const name = attribute.name.getText(this.source);
+      // `initial={lift.initial}`, … on a `PresenceMotion` the component
+      // worked out: its looks.
+      const presenceLook = this.presenceLookOf(name, attribute.initializer, context);
+      if (presenceLook !== null) {
+        const isSame = motion === null || motion.code === presenceLook.code;
+        if (!isSame) {
+          skip('motion element whose looks come from several presences');
+        }
+        motion = presenceLook;
+        continue;
+      }
       if (name === 'variants') {
         const expression = attribute.initializer?.expression;
         if (expression === undefined) {
@@ -14611,8 +14661,12 @@ class Unit {
     if (!playsLooks) {
       skip('motion element without Variants');
     }
-    // Checks that the element plays the file's labels.
-    this.motionSpec();
+    // Checks that the element plays the file's labels, when it plays
+    // `Variants` by their names.
+    const playsPresence = opening.attributes.properties.some(isPresenceAttribute);
+    if (!playsPresence) {
+      this.motionSpec();
+    }
     const element = this.intrinsic(tag, { properties: kept }, children, elementContext);
     return { element, motion, key, opening };
   }
