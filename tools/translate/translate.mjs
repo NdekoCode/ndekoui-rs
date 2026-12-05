@@ -1547,6 +1547,21 @@ function timerKindOf(node, names) {
   return name;
 }
 
+/** The name `window.setTimeout(finishLoading, delay)` hands its callback
+ * by, else null. */
+function delayedHandlerName(node) {
+  const kind = timerKindOf(node, ['setTimeout']);
+  if (kind === null) {
+    return null;
+  }
+  const [callback] = node.arguments;
+  const isName = callback !== undefined && ts.isIdentifier(callback);
+  if (!isName) {
+    return null;
+  }
+  return callback.text;
+}
+
 /** The names a function body reads before any callback it makes: the
  * reads an effect follows. */
 function directNames(body) {
@@ -6557,6 +6572,10 @@ class Unit {
     if (cleared !== null) {
       return [cleared];
     }
+    const delayed = this.delayedHandlerCall(inner, context);
+    if (delayed !== null) {
+      return [delayed];
+    }
     const focused = this.focusCall(inner, context);
     if (focused !== null) {
       return focused;
@@ -9179,6 +9198,35 @@ class Unit {
     return closureCall(`${start}(`, lines, `, ${delayCode});`);
   }
 
+  /** `window.setTimeout(finishLoading, SAVE_DELAY_MS)` in a handler: the
+   * handler runs once after the delay and nothing clears it, as in React,
+   * `start_timeout(finish_loading, SAVE_DELAY_MS);`, else null. */
+  delayedHandlerCall(call, context) {
+    if (context.isEffectBody === true) {
+      return null;
+    }
+    const name = delayedHandlerName(call);
+    if (name === null) {
+      return null;
+    }
+    const binding = context.scope.get(name);
+    const isHandler = binding !== undefined && binding.kind === 'handler';
+    if (!isHandler) {
+      return null;
+    }
+    if (binding.params.length > 0) {
+      skip(`setTimeout of ${binding.rust}, which takes values`);
+    }
+    const delay = call.arguments[1];
+    if (delay === undefined) {
+      skip('setTimeout without a delay');
+    }
+    const delayItem = this.expression(delay, context);
+    const delayCode = this.convert(delayItem, 'u64', "setTimeout's delay");
+    this.useCrate('effect::start_timeout');
+    return `start_timeout(${binding.rust}, ${delayCode});`;
+  }
+
   /** `window.clearTimeout(timer)` or `clearInterval` of a timer the
    * effect started: its `clear()`, else null. */
   timerClear(call, context) {
@@ -9652,6 +9700,16 @@ class Unit {
           binding.calls += 1;
         }
       }
+      // `window.setTimeout(finishLoading, delay)` calls the handler later.
+      const delayed = delayedHandlerName(node);
+      if (delayed !== null) {
+        const binding = scope.get(delayed);
+        const isHandler = binding !== undefined && binding.kind === 'handler';
+        if (isHandler) {
+          binding.calls += 1;
+          binding.delayedCalls = (binding.delayedCalls ?? 0) + 1;
+        }
+      }
       ts.forEachChild(node, visit);
     };
     ts.forEachChild(body, visit);
@@ -9704,7 +9762,10 @@ class Unit {
         const params = handler.params.map((param) => `${param.rust}: ${param.spelled}`);
         paramText = params.join(', ');
       }
-      const isDioxusCall = !this.isLeptos && isCalled;
+      // A handler only handed to `start_timeout` moves there: no `mut`.
+      const directCalls = handler.calls - (handler.delayedCalls ?? 0);
+      const isCalledHere = directCalls > 0;
+      const isDioxusCall = !this.isLeptos && isCalledHere;
       const isMutable = isDioxusCall && handler.mutates;
       let binding = `let ${handler.rust}`;
       if (isMutable) {
