@@ -236,6 +236,7 @@ use crate::components::radio::radio_13::Radio13;
 use crate::components::radio::radio_14::Radio14;
 use crate::components::radio::radio_15::Radio15;
 use crate::components::radio::radio_18::Radio18;
+use crate::components::radio::radio_19::Radio19;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
 use crate::components::select::select_03::Select03;
@@ -2204,6 +2205,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Score scale",
         width: PreviewWidth::Compact,
         demo: radio_18,
+    },
+    ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-19",
+        title: "Theme picker",
+        width: PreviewWidth::Wide,
+        demo: radio_19,
     },
     ComponentPage {
         category: "select",
@@ -4626,6 +4635,12 @@ fn radio_15() -> Element {
 fn radio_18() -> Element {
     rsx! {
         Radio18 {}
+    }
+}
+
+fn radio_19() -> Element {
+    rsx! {
+        Radio19 {}
     }
 }
 

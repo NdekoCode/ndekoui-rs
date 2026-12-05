@@ -236,6 +236,7 @@ use crate::components::radio::radio_13::Radio13;
 use crate::components::radio::radio_14::Radio14;
 use crate::components::radio::radio_15::Radio15;
 use crate::components::radio::radio_18::Radio18;
+use crate::components::radio::radio_19::Radio19;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
 use crate::components::select::select_03::Select03;
@@ -2206,6 +2207,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: radio_18,
     },
     ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-19",
+        title: "Theme picker",
+        width: PreviewWidth::Wide,
+        demo: radio_19,
+    },
+    ComponentPage {
         category: "select",
         category_name: "Select",
         name: "select-01",
@@ -4169,6 +4178,10 @@ fn radio_15() -> AnyView {
 
 fn radio_18() -> AnyView {
     view! { <Radio18 /> }.into_any()
+}
+
+fn radio_19() -> AnyView {
+    view! { <Radio19 /> }.into_any()
 }
 
 fn select_01() -> AnyView {
