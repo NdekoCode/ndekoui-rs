@@ -29,10 +29,11 @@
 use dioxus::document::{Eval, EvalError};
 use dioxus::prelude::*;
 use ndekoui_core::Orientation;
+use ndekoui_core::number_format::NumberFormatOptions;
 pub use ndekoui_core::slider::ThumbCollision;
 use ndekoui_core::slider::{
     CollisionInput, ControlGeometry, INTENTIONAL_DRAG_COUNT, KeyPress, SliderKey, SliderRange,
-    default_value_text, format_number, indicator_style, keeps_min_distance, key_value,
+    formatted_number, formatted_value_text, indicator_style, keeps_min_distance, key_value,
     pointer_value, resolve_thumb_collision, shown_values, slider_value, thumb_style, thumb_z_index,
     value_to_percent,
 };
@@ -97,6 +98,8 @@ struct SliderContext {
     script: CopyValue<Option<Eval>>,
     change: Callback<(Vec<f64>, usize), bool>,
     commit: Callback<Vec<f64>>,
+    /// How the thumbs write their values for assistive technology.
+    format: CopyValue<Option<NumberFormatOptions>>,
 }
 
 impl SliderContext {
@@ -175,6 +178,9 @@ pub fn Slider(
     /// The classes of the `<div>`.
     #[props(into)]
     class: Option<String>,
+    /// How the thumbs write their values in `aria-valuetext`, as Base UI's
+    /// `format`.
+    format: Option<NumberFormatOptions>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     /// The control, with the track and the thumbs inside.
     children: Element,
@@ -242,7 +248,10 @@ pub fn Slider(
         script: CopyValue::new(None),
         change,
         commit,
+        format: CopyValue::new(format),
     });
+    let mut shown_format = context.format;
+    shown_format.set(format);
     use_effect(move || {
         let is_disabled = disabled_memo();
         if !is_disabled {
@@ -665,10 +674,14 @@ pub fn SliderThumb(
     let style = thumb_style(percent, vertical, false, layer);
     let value_text_written = match value_text {
         Some(write) => {
-            let formatted = format_number(thumb_value);
+            let format = *context.format.peek();
+            let formatted = formatted_number(thumb_value, format.as_ref());
             Some(write.call((formatted, thumb_value, index)))
         }
-        None => default_value_text(&values, index),
+        None => {
+            let format = *context.format.peek();
+            formatted_value_text(&values, index, format.as_ref())
+        }
     };
     let input_style = thumb_input_style(vertical);
     let is_disabled = *context.disabled.read();
