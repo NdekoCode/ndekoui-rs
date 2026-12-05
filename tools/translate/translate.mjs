@@ -9368,6 +9368,10 @@ class Unit {
     }
     const object = this.expression(node.expression, context);
     if (name === 'length') {
+      const isPassing = object.type.startsWith('passing:');
+      if (isPassing) {
+        return value(`${this.parenthesised(object, 9)}.count()`, 'usize', 9, object.reads);
+      }
       const isArray = object.type.startsWith('array:');
       if (isArray) {
         return value(`${object.code}.len()`, 'usize', 9, object.reads);
@@ -9932,6 +9936,10 @@ class Unit {
       return this.textListFilter(object, args[0], context);
     }
     const isRows = object.type.startsWith('array:struct:');
+    const isRowsFilter = isRows && method === 'filter' && isOneArgument;
+    if (isRowsFilter) {
+      return this.rowsFilter(object, args[0], context);
+    }
     const isRowsMap = isRows && method === 'map' && isOneArgument;
     if (isRowsMap) {
       return this.rowTextsMap(object, args[0], context);
@@ -9991,6 +9999,32 @@ class Unit {
     const found = value(`${iterator}.find(|${rust}| ${test.code})`, `option:struct:${struct}`, 9, reads);
     found.isRef = true;
     return found;
+  }
+
+  /** `NOTES.filter((note) => !readIds.includes(note.id))` on rows of a
+   * struct, read for its length: the passing rows, counted as they pass. */
+  rowsFilter(object, argument, context) {
+    const arrow = unwrap(argument);
+    const isArrow = ts.isArrowFunction(arrow) && arrow.parameters.length === 1;
+    const isNamed = isArrow && ts.isIdentifier(arrow.parameters[0].name);
+    if (!isNamed) {
+      skip('filter of rows without a one-parameter arrow');
+    }
+    if (ts.isBlock(arrow.body)) {
+      skip('filter of rows with a function body');
+    }
+    const struct = object.type.slice('array:struct:'.length);
+    const name = arrow.parameters[0].name.text;
+    const rust = localName(name);
+    const scope = new Scope(context.scope);
+    scope.set(name, { kind: 'item', rust, struct });
+    const test = this.expression(arrow.body, { ...context, scope });
+    if (test.type !== 'bool') {
+      skip(`filter with a test giving ${test.type}`);
+    }
+    const reads = readsOf(object, test);
+    const code = `${this.parenthesised(object, 9)}.iter().filter(|${rust}| ${test.code})`;
+    return value(code, `passing:struct:${struct}`, 9, reads);
   }
 
   /** `FIELD_ORDER.some((field) => field === value)` on a list of texts,
