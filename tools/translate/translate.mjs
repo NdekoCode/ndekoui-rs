@@ -1872,6 +1872,36 @@ function returnsEmptyText(node) {
   return found;
 }
 
+/** `CONTINENTS.flatMap((continent) => continent.countries)`: the rows'
+ * name, the parameter and the field whose lists are joined, or null. */
+function joinedListsOf(expression) {
+  const call = unwrap(expression);
+  const isFlatMap =
+    ts.isCallExpression(call) &&
+    ts.isPropertyAccessExpression(call.expression) &&
+    call.expression.name.text === 'flatMap' &&
+    ts.isIdentifier(call.expression.expression) &&
+    call.arguments.length === 1;
+  if (!isFlatMap) {
+    return null;
+  }
+  const callback = call.arguments[0];
+  const isArrow = ts.isArrowFunction(callback) && callback.parameters.length === 1 && ts.isIdentifier(callback.parameters[0].name);
+  if (!isArrow) {
+    return null;
+  }
+  const parameter = callback.parameters[0].name.text;
+  const body = unwrap(callback.body);
+  const isField =
+    ts.isPropertyAccessExpression(body) &&
+    ts.isIdentifier(body.expression) &&
+    body.expression.text === parameter;
+  if (!isField) {
+    return null;
+  }
+  return { rowsName: call.expression.expression.text, parameter, field: body.name.text };
+}
+
 /** The name of the state whose Rust name is `rust`, or null. */
 function stateNameOf(rust, scope) {
   for (let current = scope; current !== null; current = current.parent) {
@@ -12546,28 +12576,19 @@ class Unit {
     if (labels === null) {
       skip(`${name} on ${binding.rust} set to ${itemsName}, which holds no rows`);
     }
-    const rows = this.scope.get(labels.rowsName);
-    const isConstant = rows !== undefined && rows.kind === 'const';
-    const isRows = isConstant && rows.type.startsWith('array:struct:');
-    if (!isRows) {
-      skip(`${itemsName} maps ${labels.rowsName}, which holds no rows`);
-    }
-    const structName = rows.type.slice('array:struct:'.length);
+    const rows = this.labelRows(labels.rowsName, itemsName);
+    const structName = rows.structName;
     const fields = this.structs.get(structName);
-    if (fields === undefined) {
-      skip(`${itemsName} maps rows of another file`);
-    }
     const valueField = fields.get(labels.valueField);
     const isTextValue = valueField !== undefined && valueField.type === 'str';
     if (!isTextValue) {
       skip(`${itemsName}'s value is not a text field of ${structName}`);
     }
     valueField.isRead = true;
-    this.useConstant(rows);
     const rowName = localName(labels.parameter);
     const scope = new Scope(this.scope);
     scope.set(labels.parameter, { kind: 'item', rust: rowName, struct: structName });
-    const frame = new Frame([rowName, 'value', 'found']);
+    const frame = new Frame([rowName, 'value', 'found', 'rows']);
     const labelContext = { scope, mode: 'list', frame, returns: undefined, inLoop: true, indexName: null };
     const nodes = this.jsxNode(labels.label, labelContext);
     if (nodes.length !== 1) {
@@ -12575,9 +12596,14 @@ class Unit {
     }
     const [label] = nodes;
     const helper = this.helperName(snake(`draw_${labels.parameter}_label`));
-    const find = `let found = ${rows.rust}.iter().find(|${rowName}| ${rowName}.${valueField.rust} == value);`;
+    const finds = [`let found = ${rows.iterator}.find(|${rowName}| ${rowName}.${valueField.rust} == value);`];
+    if (rows.isJoined) {
+      finds[0] = `let mut rows = ${rows.iterator};`;
+      finds.push(`let found = rows.find(|${rowName}| ${rowName}.${valueField.rust} == value);`);
+    }
+    const find = finds.join('\n    ');
     const doc = [
-      `/// The label the trigger shows for a value of \`${rows.rust}\`, or the value`,
+      `/// The label the trigger shows for a value of \`${rows.name}\`, or the value`,
       '/// itself when no row holds it.',
     ];
     const outerFrame = this.currentFrame;
@@ -12602,6 +12628,56 @@ class Unit {
       handed = `Callback::new(${helper})`;
     }
     return { kind: 'value', rust: 'label_view', value: value(handed, 'handler') };
+  }
+
+  /** The rows a select's label views are drawn from: a constant list,
+   * `STATUSES.iter()`, or the lists of a constant's rows joined,
+   * `CONTINENTS.flatMap((continent) => continent.countries)`. */
+  labelRows(rowsName, itemsName) {
+    const rows = this.scope.get(rowsName);
+    const isConstant = rows?.kind === 'const' && rows.type.startsWith('array:struct:');
+    if (isConstant) {
+      this.useConstant(rows);
+      const structName = rows.type.slice('array:struct:'.length);
+      this.labelStructOf(structName, itemsName);
+      return { name: rows.rust, iterator: `${rows.rust}.iter()`, structName, isJoined: false };
+    }
+    const isComputed = rows?.kind === 'computed';
+    if (!isComputed) {
+      skip(`${itemsName} maps ${rowsName}, which holds no rows`);
+    }
+    const joined = joinedListsOf(rows.computer.node.body.statements[0].expression);
+    if (joined === null) {
+      skip(`${itemsName} maps ${rowsName}, which holds no rows`);
+    }
+    const outer = this.scope.get(joined.rowsName);
+    const isOuterConstant = outer?.kind === 'const' && outer.type.startsWith('array:struct:');
+    if (!isOuterConstant) {
+      skip(`${rowsName} joins ${joined.rowsName}, which holds no rows`);
+    }
+    const outerStruct = outer.type.slice('array:struct:'.length);
+    const outerFields = this.labelStructOf(outerStruct, itemsName);
+    const listField = outerFields.get(joined.field);
+    const isList = listField !== undefined && listField.type.startsWith('array:struct:');
+    if (!isList) {
+      skip(`${rowsName} joins ${outerStruct}.${joined.field}, which holds no rows`);
+    }
+    listField.isRead = true;
+    this.useConstant(outer);
+    const structName = listField.type.slice('array:struct:'.length);
+    this.labelStructOf(structName, itemsName);
+    const outerRow = localName(joined.parameter);
+    const iterator = `${outer.rust}.iter().flat_map(|${outerRow}| ${outerRow}.${listField.rust}.iter())`;
+    return { name: rows.computer.rust.toUpperCase(), iterator, structName, isJoined: true };
+  }
+
+  /** The fields of the struct `structName`, which the file declares. */
+  labelStructOf(structName, itemsName) {
+    const fields = this.structs.get(structName);
+    if (fields === undefined) {
+      skip(`${itemsName} maps rows of another file`);
+    }
+    return fields;
   }
 
   /** `defaultValue={[20, 70]}`: a literal list of numbers, given as a
