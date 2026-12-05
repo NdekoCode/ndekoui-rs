@@ -1480,6 +1480,7 @@ export const MODULES = {
             event: 'value',
             value: 'String',
           },
+          onMouseLeave: { kind: 'event', leptos: 'on_mouse_leave', dioxus: 'onmouseleave', event: 'MouseEvent' },
         },
         attributes: GLOBAL_ATTRIBUTES,
         children: true,

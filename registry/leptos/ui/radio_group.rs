@@ -1,3 +1,4 @@
+use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::radio_group::{
@@ -27,6 +28,9 @@ pub fn RadioGroup(
     #[prop(into, optional)] required: Signal<bool>,
     #[prop(into, optional)] name: MaybeProp<String>,
     #[prop(into, optional)] on_value_change: Option<Callback<String>>,
+    /// Runs when the pointer leaves the group.
+    #[prop(into, optional)]
+    on_mouse_leave: Option<Callback<ev::MouseEvent>>,
     children: Children,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {
@@ -34,6 +38,12 @@ pub fn RadioGroup(
         let caller_classes = caller_class.unwrap_or_default();
         cn(&[RADIO_GROUP, &caller_classes])
     });
+    let leave = move |event: ev::MouseEvent| {
+        let Some(on_mouse_leave) = on_mouse_leave else {
+            return;
+        };
+        on_mouse_leave.run(event);
+    };
 
     view! {
         <RadioGroupPrimitive
@@ -46,6 +56,7 @@ pub fn RadioGroup(
             name=name
             nostrip:on_value_change=on_value_change
             attr:data-slot="radio-group"
+            on:mouseleave=leave
         >
             {children()}
         </RadioGroupPrimitive>

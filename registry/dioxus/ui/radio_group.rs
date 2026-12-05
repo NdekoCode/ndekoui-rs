@@ -27,11 +27,18 @@ pub fn RadioGroup(
     #[props(default)] required: bool,
     #[props(into)] name: Option<String>,
     on_value_change: Option<EventHandler<String>>,
+    /// Runs when the pointer leaves the group.
+    onmouseleave: Option<EventHandler<MouseEvent>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
     let caller_classes = class.unwrap_or_default();
     let classes = cn(&[RADIO_GROUP, &caller_classes]);
+    let mut attributes = attributes;
+    if let Some(onmouseleave) = onmouseleave {
+        let listener = dioxus_elements::events::onmouseleave(move |event| onmouseleave.call(event));
+        attributes.push(listener);
+    }
 
     rsx! {
         RadioGroupPrimitive {
