@@ -30,3 +30,5 @@ pub mod dropdown_12;
 pub mod dropdown_13;
 #[path = "../../../../../registry/leptos/components/dropdown/dropdown_14.rs"]
 pub mod dropdown_14;
+#[path = "../../../../../registry/leptos/components/dropdown/dropdown_15.rs"]
+pub mod dropdown_15;
