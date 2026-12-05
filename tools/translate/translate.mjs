@@ -2337,6 +2337,62 @@ function rustTypeOf(type) {
   return type;
 }
 
+/** The return statement a case holds alone, or null. */
+function soleReturnOf(statements) {
+  let list = statements;
+  const isBlock = list.length === 1 && ts.isBlock(list[0]);
+  if (isBlock) {
+    list = list[0].statements;
+  }
+  const isSole = list.length === 1 && ts.isReturnStatement(list[0]);
+  if (!isSole) {
+    return null;
+  }
+  return list[0];
+}
+
+/** The fields of `actionName` a node reads, as `action.id`. */
+function actionFieldsRead(node, actionName) {
+  const read = new Set();
+  const visit = (child) => {
+    const isRead = ts.isPropertyAccessExpression(child) && ts.isIdentifier(child.expression) && child.expression.text === actionName;
+    if (isRead) {
+      read.add(child.name.text);
+    }
+    ts.forEachChild(child, visit);
+  };
+  visit(node);
+  return read;
+}
+
+/** The names of the types a session holds as its state: the first type
+ * argument of `SessionStep<S, A>` or `SessionConfig<S, A>`, and the type of
+ * a `reducer`'s first parameter. */
+function sessionStateTypesOf(source) {
+  const states = new Set();
+  const addName = (typeNode) => {
+    const isNamed = typeNode !== undefined && ts.isTypeReferenceNode(typeNode) && ts.isIdentifier(typeNode.typeName);
+    if (isNamed) {
+      states.add(typeNode.typeName.text);
+    }
+  };
+  const visit = (node) => {
+    const isReference = ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName);
+    const isSession = isReference && (node.typeName.text === 'SessionStep' || node.typeName.text === 'SessionConfig');
+    if (isSession) {
+      const [state] = node.typeArguments ?? [];
+      addName(state);
+    }
+    const isReducer = ts.isFunctionDeclaration(node) && node.name?.text === 'reducer' && node.parameters.length === 2;
+    if (isReducer) {
+      addName(node.parameters[0].type);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return states;
+}
+
 /** A field type as a value a person or a script fills holds it: a text
  * owned, a list of texts owned. Lists of rows are not owned yet. */
 function ownedType(type, owner) {
@@ -2411,6 +2467,8 @@ class Unit {
     // The structs a function returns that hold only numbers and flags,
     // copied like them (ownReturnStruct).
     this.copiedStructs = new Set();
+    // A session's states, which own their values and are cloned.
+    this.stateStructs = new Set();
     // The module of each struct another file of the item defines, by name.
     this.structModules = new Map();
     // The module of each enum another file of the item defines, so a use
@@ -2494,6 +2552,7 @@ class Unit {
 
   collect() {
     const statements = this.source.statements;
+    this.stateTypes = sessionStateTypesOf(this.source);
     for (const statement of statements) {
       if (ts.isImportDeclaration(statement)) {
         this.collectImport(statement);
@@ -3004,6 +3063,57 @@ class Unit {
     return binding.struct;
   }
 
+  /** `type NewsState = { isOpen: boolean; readIds: string[] }`, a
+   * session's state: a struct that owns its values, cloned as the reducer
+   * makes the next one. */
+  collectStateStruct(binding, isExported) {
+    const { statement, literal, rust: name } = binding;
+    const fieldTypes = new Map();
+    for (const member of literal.members) {
+      const isNamed = ts.isPropertySignature(member) && ts.isIdentifier(member.name);
+      if (!isNamed) {
+        skip(`state ${name} with ${kindName(member)}`);
+      }
+      const key = member.name.text;
+      const owner = `${name}.${key}`;
+      let type = ownedType(this.declaredFieldType(member.type, owner), owner);
+      const isOptional = member.questionToken !== undefined;
+      if (isOptional) {
+        type = `option:${type}`;
+      }
+      fieldTypes.set(key, { rust: localName(key), type });
+    }
+    this.stateStructs.add(name);
+    this.defineStruct(name, fieldTypes, isExported, statement.pos);
+    binding.struct = name;
+    if (isExported) {
+      this.exports[name] = { kind: 'struct-type', rust: name, struct: name, isState: true };
+    }
+  }
+
+  /** The state struct `typeNode` names, written once, or null. */
+  stateStructOf(typeNode) {
+    const isNamed = typeNode !== undefined && ts.isTypeReferenceNode(typeNode) && ts.isIdentifier(typeNode.typeName);
+    if (!isNamed) {
+      return null;
+    }
+    const binding = this.scope.get(typeNode.typeName.text);
+    if (binding === undefined) {
+      return null;
+    }
+    const isImportedState = binding.kind === 'struct-type' && binding.isState === true;
+    if (isImportedState) {
+      this.useItem(binding.row.path, binding.rust);
+      this.stateStructs.add(binding.rust);
+      return binding.rust;
+    }
+    const isOwnState = binding.kind === 'object-type' && this.stateTypes?.has(binding.rust) === true;
+    if (!isOwnState) {
+      return null;
+    }
+    return this.structOfType(binding);
+  }
+
   /** The enum of a session's actions, a union of objects tagged by
    * `type`, or null when `binding` is none: `{ type: 'read'; id: string }`
    * is the variant `Read { id: String }`, and its fields own their values,
@@ -3078,6 +3188,11 @@ class Unit {
   collectStructType(binding) {
     const { statement, literal, rust: name } = binding;
     const isExported = this.isExported(statement);
+    const isState = this.stateTypes?.has(name) === true;
+    if (isState) {
+      this.collectStateStruct(binding, isExported);
+      return;
+    }
     const fieldTypes = new Map();
     for (const member of literal.members) {
       if (!ts.isPropertySignature(member)) {
@@ -3710,6 +3825,10 @@ class Unit {
     if (isCopied) {
       derive = '#[derive(Clone, Copy)]\n';
     }
+    const isState = this.stateStructs.has(name);
+    if (isState) {
+      derive = '#[derive(Clone, Debug, PartialEq)]\n';
+    }
     return `${derive}${visibility}struct ${name} {\n${lines.join('\n')}\n}`;
   }
 
@@ -3752,6 +3871,10 @@ class Unit {
       const actionName = this.actionEnumOf(binding);
       if (actionName !== null) {
         return { type: `action:${actionName}`, rust: actionName };
+      }
+      const stateName = this.stateStructOf(node);
+      if (stateName !== null) {
+        return { type: `state:${stateName}`, rust: stateName };
       }
       const enumType = this.declaredEnum(node);
       if (enumType !== null) {
@@ -3951,6 +4074,23 @@ class Unit {
   }
 
   /** A constant other files of the item import. */
+  /** `export const INITIAL: NewsState = { … }`: a state owns its values,
+   * which no constant holds, so a function gives it, `initial()`. */
+  collectStateConstant(name, stateName, node, order, isExported) {
+    const rust = snake(name.toLowerCase());
+    const type = `state:${stateName}`;
+    const context = { scope: this.scope, mode: 'function', frame: new Frame(), returns: [], isTop: true };
+    const built = this.stateObjectOf(node, stateName, context);
+    if (built === null) {
+      skip(`${name} holds something else than a ${stateName}`);
+    }
+    const binding = { kind: 'state-fn', rust, type };
+    this.scope.set(name, binding);
+    const visibility = visibilityOf(isExported);
+    this.items.push({ order, code: `${visibility}fn ${rust}() -> ${stateName} {\n    ${built.code}\n}` });
+    this.exportConstant(name, binding, isExported);
+  }
+
   exportConstant(name, binding, isExported) {
     if (isExported) {
       this.exports[name] = binding;
@@ -3986,6 +4126,11 @@ class Unit {
       const visibility = visibilityOf(isExported);
       this.items.push({ order, code: `${visibility}const ${rust}: &str = ${rustString(style)};` });
       this.exportConstant(name, binding, isExported);
+      return;
+    }
+    const stateName = this.stateStructOf(declaration.type);
+    if (stateName !== null) {
+      this.collectStateConstant(name, stateName, inner, order, isExported);
       return;
     }
     const declaredEnum = this.declaredEnum(declaration.type);
@@ -6916,6 +7061,13 @@ class Unit {
         typed = { type: 'f64', rust: 'f64' };
       }
       const rust = localName(parameter.name.text);
+      // A session's state or action, as the reducer takes them: borrowed.
+      const isSessionValue = typed.type.startsWith('state:') || typed.type.startsWith('action:');
+      if (isSessionValue) {
+        scope.set(parameter.name.text, { kind: 'local', rust, type: typed.type, isRef: true });
+        params.push({ rust, type: typed.type, spelled: `&${typed.rust}` });
+        continue;
+      }
       scope.set(parameter.name.text, { kind: 'local', rust, type: typed.type });
       params.push({ rust, type: typed.type, spelled: typed.rust });
     }
@@ -7067,6 +7219,13 @@ class Unit {
 
   /** `value` as `type`, or a skip when Rust cannot take it as is. */
   convert(item, type, owner) {
+    // A borrowed state, or an owned field read in place, used by value.
+    const isOwned = type.startsWith('state:') || type === 'String' || type === 'vec:String' || type.startsWith('option:String');
+    const isBorrowed = item.isRef === true || item.isPlace === true;
+    const isClone = item.type === type && isOwned && isBorrowed;
+    if (isClone) {
+      return `${this.parenthesised(item, 9)}.clone()`;
+    }
     if (item.type === type) {
       return item.code;
     }
@@ -7078,6 +7237,11 @@ class Unit {
       const inner = type.slice('option:'.length);
       const converted = this.convert(item, inner, owner);
       return `Some(${converted})`;
+    }
+    // `READ_AT_START`, a module list of texts, where a state owns them.
+    const isTextListOwning = item.type === 'array:str' && type === 'vec:String';
+    if (isTextListOwning) {
+      return `${this.parenthesised(item, 9)}.iter().map(|text| text.to_string()).collect()`;
     }
     const isTextWidening = item.type === 'str' && type === 'String';
     if (isTextWidening) {
@@ -7175,6 +7339,10 @@ class Unit {
     }
     if (ts.isForOfStatement(statement)) {
       return this.forOfStatement(statement, context);
+    }
+    if (ts.isSwitchStatement(statement)) {
+      const isTail = isLast && context.isTop === true;
+      return this.actionSwitch(statement, context, isTail);
     }
     skip(`statement ${kindName(statement)}`);
   }
@@ -7342,6 +7510,10 @@ class Unit {
     const isFunction = context.mode === 'function';
     const isObject = ts.isObjectLiteralExpression(unwrap(expression));
     const isReturnedObject = isFunction && isObject;
+    const stateObject = this.stateObjectOf(unwrap(expression), null, context);
+    if (stateObject !== null) {
+      return stateObject;
+    }
     if (isReturnedObject) {
       const built = this.returnedObject(unwrap(expression), context);
       if (built !== null) {
@@ -8079,6 +8251,10 @@ class Unit {
       return this.property(inner, context);
     }
     if (ts.isObjectLiteralExpression(inner)) {
+      const stateObject = this.stateObjectOf(inner, null, context);
+      if (stateObject !== null) {
+        return stateObject;
+      }
       return this.styleObject(inner, context);
     }
     if (ts.isElementAccessExpression(inner)) {
@@ -8118,7 +8294,12 @@ class Unit {
         }
         reads.push(...list.reads);
         closePlain();
-        parts.push(list.code);
+        // A state's list read in place, as `...state.readIds`: a copy.
+        let listCode = list.code;
+        if (list.isPlace === true) {
+          listCode = `${this.parenthesised(list, 9)}.clone()`;
+        }
+        parts.push(listCode);
         continue;
       }
       const isLiteral = ts.isStringLiteral(element) || ts.isNoSubstitutionTemplateLiteral(element);
@@ -8366,6 +8547,13 @@ class Unit {
       skip('undefined value');
     }
     const binding = context.scope.get(name);
+    const isStateFn = binding !== undefined && binding.kind === 'state-fn';
+    if (isStateFn) {
+      if (binding.row !== undefined) {
+        this.useItem(binding.row.path, binding.rust);
+      }
+      return value(`${binding.rust}()`, binding.type, 9);
+    }
     if (binding === undefined) {
       skip(`unknown name ${name}`);
     }
@@ -8865,6 +9053,21 @@ class Unit {
       const isItem = binding !== undefined && binding.kind === 'item';
       if (isItem) {
         return this.itemField(binding, name);
+      }
+      const isState = binding !== undefined && binding.kind === 'local' && String(binding.type).startsWith('state:');
+      if (isState) {
+        return this.stateField(binding, name);
+      }
+      const isVariant = binding !== undefined && binding.kind === 'action-variant';
+      if (isVariant) {
+        const field = binding.fields.get(name);
+        const isCopied = isCopyType(field.type);
+        if (isCopied) {
+          return value(`*${field.rust}`, field.type, 8);
+        }
+        const borrowed = value(field.rust, field.type, 9);
+        borrowed.isRef = true;
+        return borrowed;
       }
       const isKeyEvent = binding !== undefined && binding.type === KEYBOARD_EVENT;
       if (isKeyEvent) {
@@ -11753,6 +11956,210 @@ class Unit {
     binding.skipsNullGuard = skipsNullGuard;
     scope.set(name, binding);
     return binding;
+  }
+
+  /** `{ ...state, isOpen: true }` on a session's state, or an object
+   * written for `structName` whole: the struct, with the fields it does not
+   * write taken from the spread one (`..state.clone()`). Null when the
+   * object builds no state. */
+  stateObjectOf(node, structName, context) {
+    if (!ts.isObjectLiteralExpression(node)) {
+      return null;
+    }
+    const spreads = node.properties.filter((property) => ts.isSpreadAssignment(property));
+    let base = null;
+    let name = structName;
+    const hasSpread = spreads.length > 0;
+    if (hasSpread) {
+      const isFirst = spreads.length === 1 && ts.isSpreadAssignment(node.properties[0]);
+      if (!isFirst) {
+        return null;
+      }
+      base = this.expression(spreads[0].expression, context);
+      const isState = base.type.startsWith('state:');
+      if (!isState) {
+        return null;
+      }
+      name = base.type.slice('state:'.length);
+    }
+    if (name === null) {
+      return null;
+    }
+    const fields = this.structs.get(name);
+    const parts = [];
+    const reads = [];
+    const written = new Set();
+    for (const property of node.properties) {
+      if (ts.isSpreadAssignment(property)) {
+        continue;
+      }
+      let key = null;
+      let valueNode = null;
+      if (ts.isPropertyAssignment(property) && ts.isIdentifier(property.name)) {
+        key = property.name.text;
+        valueNode = property.initializer;
+      }
+      if (ts.isShorthandPropertyAssignment(property)) {
+        key = property.name.text;
+        valueNode = property.name;
+      }
+      if (key === null) {
+        skip(`state ${name} written with ${kindName(property)}`);
+      }
+      const field = fields.get(key);
+      if (field === undefined) {
+        skip(`${name} has no field ${key}`);
+      }
+      const item = this.stateFieldValue(field.type, valueNode, `${name}.${key}`, context);
+      reads.push(...item.reads);
+      parts.push(`${field.rust}: ${item.code}`);
+      written.add(key);
+    }
+    if (base === null) {
+      for (const [key, field] of fields) {
+        const isWritten = written.has(key);
+        const isOptional = field.type.startsWith('option:');
+        if (isWritten) {
+          continue;
+        }
+        if (!isOptional) {
+          skip(`${name} written without ${key}`);
+        }
+        parts.push(`${field.rust}: None`);
+      }
+      return value(`${name} { ${parts.join(', ')} }`, `state:${name}`, 9, [...new Set(reads)]);
+    }
+    reads.push(...base.reads);
+    const rest = this.convert(base, base.type, `${name}'s spread`);
+    const isWhole = parts.length === 0;
+    if (isWhole) {
+      return value(rest, base.type, 9, [...new Set(reads)]);
+    }
+    return value(`${name} { ${parts.join(', ')}, ..${rest} }`, base.type, 9, [...new Set(reads)]);
+  }
+
+  /** The value a state's field takes: a text of its enum as the variant,
+   * anything else converted to the field's owned type. */
+  stateFieldValue(type, node, owner, context) {
+    const inner = unwrap(node);
+    const isEnumText = type.startsWith('enum:') && (ts.isStringLiteral(inner) || ts.isNoSubstitutionTemplateLiteral(inner));
+    if (isEnumText) {
+      return value(this.enumValue(type, inner, owner), type, 9, []);
+    }
+    const isAbsent = type.startsWith('option:') && isAbsentLiteral(inner);
+    if (isAbsent) {
+      return value('None', type, 9, []);
+    }
+    const item = this.expression(inner, context);
+    const code = this.convert(item, type, owner);
+    return value(code, type, 9, item.reads);
+  }
+
+  /** `switch (action.type) { case 'opened': return …; }` closing a
+   * reducer: a `match` on the action, each case's return as its arm, the
+   * fields its return reads bound by name. */
+  actionSwitch(statement, context, isTail) {
+    const subject = unwrap(statement.expression);
+    const isTagRead = ts.isPropertyAccessExpression(subject) && subject.name.text === 'type' && ts.isIdentifier(subject.expression);
+    if (!isTagRead) {
+      skip('switch on something else than an action type');
+    }
+    const actionName = subject.expression.text;
+    const binding = context.scope.get(actionName);
+    const isAction = binding !== undefined && String(binding.type).startsWith('action:');
+    if (!isAction) {
+      skip(`switch on ${actionName}.type, which is no action`);
+    }
+    if (!isTail) {
+      skip('switch on an action before the end of its function');
+    }
+    const enumName = binding.type.slice('action:'.length);
+    const variants = this.actionEnums.get(enumName).variants;
+    const lines = [`match ${binding.rust} {`];
+    let labels = [];
+    for (const clause of statement.caseBlock.clauses) {
+      if (ts.isDefaultClause(clause)) {
+        labels.push(null);
+      } else {
+        const label = unwrap(clause.expression);
+        const isText = ts.isStringLiteral(label) || ts.isNoSubstitutionTemplateLiteral(label);
+        if (!isText) {
+          skip('case of something else than an action type');
+        }
+        labels.push(label.text);
+      }
+      const isGrouped = clause.statements.length === 0;
+      if (isGrouped) {
+        continue;
+      }
+      const returned = soleReturnOf(clause.statements);
+      if (returned === null) {
+        skip('case of an action that does more than return');
+      }
+      const read = actionFieldsRead(returned, actionName);
+      const scope = new Scope(context.scope);
+      const patterns = [];
+      for (const text of labels) {
+        if (text === null) {
+          patterns.push('_');
+          continue;
+        }
+        const variant = variants.get(text);
+        if (variant === undefined) {
+          skip(`${enumName} has no type '${text}'`);
+        }
+        patterns.push(this.actionPattern(enumName, variant, read, labels.length));
+      }
+      const fields = new Map();
+      for (const key of read) {
+        const variant = variants.get(labels[0]);
+        const field = variant?.fields.get(key);
+        if (field === undefined) {
+          skip(`${actionName}.${key} read where the action has no such field`);
+        }
+        fields.set(key, field);
+      }
+      scope.set(actionName, { kind: 'action-variant', fields });
+      const caseContext = { ...context, scope };
+      const [marker] = this.returnStatement(returned, caseContext, true);
+      lines.push(`    ${patterns.join(' | ')} => ${marker},`);
+      labels = [];
+    }
+    lines.push('}');
+    return lines;
+  }
+
+  /** One variant as a `match` pattern: its name alone, or with the fields
+   * the arm reads (`Read { id }`), `..` for the others. */
+  actionPattern(enumName, variant, read, labelCount) {
+    const hasFields = variant.fields.size > 0;
+    if (!hasFields) {
+      return `${enumName}::${variant.variant}`;
+    }
+    const isShared = labelCount > 1;
+    if (isShared && read.size > 0) {
+      skip('several action types sharing a case read their fields');
+    }
+    const bound = [...variant.fields.entries()].filter(([key]) => read.has(key)).map(([, field]) => field.rust);
+    const leavesOut = bound.length < variant.fields.size;
+    if (leavesOut) {
+      bound.push('..');
+    }
+    return `${enumName}::${variant.variant} { ${bound.join(', ')} }`;
+  }
+
+  /** `state.readIds` on a session's state: the field in place, which a
+   * use by value clones. */
+  stateField(binding, name) {
+    const structName = binding.type.slice('state:'.length);
+    const fields = this.structs.get(structName);
+    const field = fields?.get(name);
+    if (field === undefined) {
+      skip(`${structName} has no field ${name}`);
+    }
+    const read = value(`${binding.rust}.${field.rust}`, field.type, 9, binding.reads ?? []);
+    read.isPlace = true;
+    return read;
   }
 
   /** `event.key`, the key a press names, as a text: Leptos's
