@@ -11932,7 +11932,11 @@ class Unit {
     // A select's value, which is nothing once cleared: nothing to run.
     const isOptional = valueType === 'option:String';
     if (isOptional) {
-      const code = `move |value: Option<String>| { let Some(value) = value else { return; }; if let Ok(${param.rust}) = ${parsed} { ${call} } }`;
+      let code = `move |value: Option<String>| { let Some(value) = value else { return; }; if let Ok(${param.rust}) = ${parsed} { ${call} } }`;
+      // A Leptos view reads `<` in an attribute as a tag: in braces.
+      if (this.isLeptos) {
+        code = `{${code}}`;
+      }
       return value(code, 'handler', 0);
     }
     const code = `move |value: String| { if let Ok(${param.rust}) = ${parsed} { ${call} } }`;
