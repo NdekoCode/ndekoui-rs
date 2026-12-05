@@ -128,6 +128,7 @@ use crate::components::button::button_36::Button36;
 use crate::components::button::button_37::Button37;
 use crate::components::button::button_38::Button38;
 use crate::components::button::button_39::Button39;
+use crate::components::button::button_40::Button40;
 use crate::components::button::button_41::Button41;
 use crate::components::button::button_42::Button42;
 use crate::components::button::button_43::Button43;
@@ -1364,6 +1365,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Fork button",
         width: PreviewWidth::Compact,
         demo: button_39,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-40",
+        title: "Split merge button",
+        width: PreviewWidth::Compact,
+        demo: button_40,
     },
     ComponentPage {
         category: "button",
@@ -3953,6 +3962,10 @@ fn button_38() -> AnyView {
 
 fn button_39() -> AnyView {
     view! { <Button39 /> }.into_any()
+}
+
+fn button_40() -> AnyView {
+    view! { <Button40 /> }.into_any()
 }
 
 fn button_41() -> AnyView {
