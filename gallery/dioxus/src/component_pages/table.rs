@@ -144,6 +144,7 @@ use crate::components::button::button_54::Button54;
 use crate::components::button::button_55::Button55;
 use crate::components::button::button_56::Button56;
 use crate::components::button::button_57::Button57;
+use crate::components::button::button_60::Button60;
 use crate::components::button::button_62::Button62;
 use crate::components::button::button_63::Button63;
 use crate::components::checkbox::checkbox_01::Checkbox01;
@@ -1502,6 +1503,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Rolling label",
         width: PreviewWidth::Compact,
         demo: button_57,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-60",
+        title: "Publish with states",
+        width: PreviewWidth::Compact,
+        demo: button_60,
     },
     ComponentPage {
         category: "button",
@@ -4380,6 +4389,12 @@ fn button_56() -> Element {
 fn button_57() -> Element {
     rsx! {
         Button57 {}
+    }
+}
+
+fn button_60() -> Element {
+    rsx! {
+        Button60 {}
     }
 }
 
