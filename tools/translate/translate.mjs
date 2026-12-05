@@ -338,6 +338,14 @@ function returnsJsx(body) {
 }
 
 const NUMBER_TYPES = new Set(['i32', 'f64', 'usize']);
+/** The struct a function's returned object builds: `Range` for
+ * `rangeOf`, `Totals` for `totals`. */
+function returnStructNameOf(node, rust) {
+  const name = node.name?.text ?? rust;
+  const stem = name.replace(/Of$/, '');
+  return pascal(stem);
+}
+
 // The `Math` functions that round or drop the sign of one number.
 const MATH_ROUNDINGS = new Set(['ceil', 'floor', 'round', 'abs']);
 
@@ -1771,6 +1779,9 @@ class Unit {
     // The structs of object types written inside a field, by type node.
     this.inlineStructs = new Map();
     this.comparedStructs = new Set();
+    // The structs a function returns that hold only numbers and flags,
+    // copied like them (ownReturnStruct).
+    this.copiedStructs = new Set();
     // The module of each struct another file of the item defines, by name.
     this.structModules = new Map();
     // The module of each enum another file of the item defines, so a use
@@ -2915,7 +2926,12 @@ class Unit {
       }
       lines.push(`    ${visibility}${field.rust}: ${rustType(field.type)},`);
     }
-    return `${visibility}struct ${name} {\n${lines.join('\n')}\n}`;
+    let derive = '';
+    const isCopied = this.copiedStructs.has(name);
+    if (isCopied) {
+      derive = '#[derive(Clone, Copy)]\n';
+    }
+    return `${derive}${visibility}struct ${name} {\n${lines.join('\n')}\n}`;
   }
 
   /** The translator type of a type annotation, with its Rust spelling. */
@@ -5683,6 +5699,10 @@ class Unit {
       params.push({ rust, type: typed.type, spelled: typed.rust });
     }
     const context = { scope, mode: 'function', frame: new Frame(), returns: [], isTop: true, glyph: binding.glyph };
+    context.returnStruct = this.declaredReturnStruct(node);
+    context.returnStructName = returnStructNameOf(node, binding.rust);
+    context.returnStructOrder = node.pos;
+    context.returnStructPublic = binding.isExported === true;
     const body = this.block(node.body.statements, context, 1);
     let returnType = null;
     const isGuard = guardType !== null;
@@ -5736,6 +5756,18 @@ class Unit {
     }
     if (node.type !== undefined) {
       const declared = this.typeOf(node.type, `${owner}'s return`);
+      // A struct built by the function, `return { low, high }`, is its own.
+      const isStruct = declared.type.startsWith('struct:');
+      const isAnyBuilt = returns.some((entry) => entry.value.isBuilt === true);
+      const isAnyRow = returns.some((entry) => entry.value.isRef === true);
+      const isMixed = isAnyBuilt && isAnyRow;
+      if (isMixed) {
+        skip(`${owner} returns both a row and a struct it builds`);
+      }
+      const isBuiltStruct = isStruct && isAnyBuilt;
+      if (isBuiltStruct) {
+        return { type: declared.type, rust: rustType(declared.type) };
+      }
       return { type: declared.type, rust: declared.rust };
     }
     const types = new Set(returns.map((entry) => entry.value.type));
@@ -6019,7 +6051,7 @@ class Unit {
     } else if (isUndefined) {
       item = value('None', 'undefined');
     } else {
-      item = this.expression(statement.expression, context);
+      item = this.returnedValue(statement.expression, context);
     }
     if (context.returns === undefined) {
       skip('return inside a handler');
@@ -6030,6 +6062,126 @@ class Unit {
       return [marker];
     }
     return [`return ${marker};`];
+  }
+
+  /** What a return gives: an object literal a function returns builds a
+   * struct when it can, else it is a style, as any other object. */
+  returnedValue(expression, context) {
+    const isFunction = context.mode === 'function';
+    const isObject = ts.isObjectLiteralExpression(unwrap(expression));
+    const isReturnedObject = isFunction && isObject;
+    if (isReturnedObject) {
+      const built = this.returnedObject(unwrap(expression), context);
+      if (built !== null) {
+        return built;
+      }
+    }
+    return this.expression(expression, context);
+  }
+
+  /** The struct a function declares it returns, as `Domain` for
+   * `(): Domain`, else null. */
+  declaredReturnStruct(node) {
+    const declared = node.type;
+    if (declared === undefined) {
+      return null;
+    }
+    const isNamed = ts.isTypeReferenceNode(declared) && ts.isIdentifier(declared.typeName);
+    if (!isNamed) {
+      return null;
+    }
+    let typed = null;
+    try {
+      typed = this.typeOf(declared, 'the return');
+    } catch (error) {
+      if (!(error instanceof Skip)) {
+        throw error;
+      }
+      return null;
+    }
+    if (!typed.type.startsWith('struct:')) {
+      return null;
+    }
+    return typed.type.slice('struct:'.length);
+  }
+
+  /** `return { firstRow, lastRow }`: the struct the function declares it
+   * returns, or one of its own named after it (`Range` for `rangeOf`),
+   * whose fields take the types of the values. Null when the object
+   * holds something else than numbers and flags and no struct is declared:
+   * a style, as `{ transitionDelay: `${delay}ms` }`. */
+  returnedObject(node, context) {
+    const entries = [];
+    for (const property of node.properties) {
+      const isShorthand = ts.isShorthandPropertyAssignment(property);
+      const isAssignment = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
+      const isKnownShape = isShorthand || isAssignment;
+      if (!isKnownShape) {
+        return null;
+      }
+      let written = property.name;
+      if (isAssignment) {
+        written = property.initializer;
+      }
+      const item = this.expression(written, context);
+      entries.push({ key: property.name.text, item });
+    }
+    let structName = context.returnStruct;
+    if (structName === null) {
+      structName = this.ownReturnStruct(entries, context);
+    }
+    if (structName === null) {
+      return null;
+    }
+    const fieldTypes = this.structs.get(structName);
+    const byKey = new Map(entries.map((entry) => [entry.key, entry.item]));
+    const fields = [];
+    const reads = [];
+    for (const [key, field] of fieldTypes) {
+      const item = byKey.get(key);
+      if (item === undefined) {
+        return null;
+      }
+      reads.push(...item.reads);
+      const code = this.convert(item, field.type, `the returned ${structName}.${key}`);
+      const isSameName = code === field.rust;
+      if (isSameName) {
+        fields.push(code);
+        continue;
+      }
+      fields.push(`${field.rust}: ${code}`);
+    }
+    const isLeftOver = byKey.size !== fieldTypes.size;
+    if (isLeftOver) {
+      return null;
+    }
+    const code = `${structName} { ${fields.join(', ')} }`;
+    const built = value(code, `struct:${structName}`, 9, [...new Set(reads)]);
+    built.isBuilt = true;
+    return built;
+  }
+
+  /** The struct of its own a function returns, defined on its first
+   * return: only numbers and flags, so it is copied like them. Null for
+   * an object that holds anything else. */
+  ownReturnStruct(entries, context) {
+    const name = context.returnStructName;
+    const known = this.structs.get(name);
+    if (known !== undefined) {
+      return name;
+    }
+    const fieldTypes = new Map();
+    for (const entry of entries) {
+      const type = entry.item.type;
+      const isCopied = isNumber(type) || type === 'bool';
+      if (!isCopied) {
+        return null;
+      }
+      fieldTypes.set(entry.key, { rust: localName(entry.key), type });
+    }
+    this.defineStruct(name, fieldTypes, context.returnStructPublic, context.returnStructOrder);
+    this.copiedStructs.add(name);
+    return name;
   }
 
   ifStatement(statement, context, depth) {
@@ -7347,6 +7499,10 @@ class Unit {
     }
     const isWhole = number.type !== 'f64';
     const isWholeAbs = isWhole && name === 'abs';
+    const isCountAbs = isWholeAbs && number.type === 'usize';
+    if (isCountAbs) {
+      skip(`Math.abs of a usize`);
+    }
     const isSigned = number.type === 'i32';
     if (isWholeAbs && isSigned) {
       const receiver = this.parenthesised(number, 9);
