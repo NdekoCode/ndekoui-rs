@@ -7941,9 +7941,6 @@ class Unit {
     if (inner.kind === K.NullKeyword) {
       return value('None', 'undefined');
     }
-    if (ts.isArrayLiteralExpression(inner)) {
-      return this.textListLiteral(inner, context);
-    }
     if (ts.isIdentifier(inner)) {
       return this.identifier(inner.text, context);
     }
@@ -7977,8 +7974,8 @@ class Unit {
     skip(`expression ${kindName(inner)}`);
   }
 
-  /** A list of texts written in place in a function body: `['center']`
-   * as `vec!["center".to_string()]`, `[]` as `Vec::new()`, and
+  /** A list of texts or enums written in place in a function body:
+   * `['center']` as `vec!["center".to_string()]`, `[]` as `Vec::new()`, and
    * `[...others, value]` as `[others, vec![value.to_string()]].concat()`.
    * Null when an element is no text and no list of texts. */
   textListValue(node, context) {
@@ -8010,7 +8007,12 @@ class Unit {
         plain.push(`${rustString(element.text)}.to_string()`);
         continue;
       }
-      const item = this.expression(element, context);
+      let item = this.expression(element, context);
+      // An enum, as a toggle group's `[picked]`: its text.
+      const isEnum = item.type.startsWith('enum:');
+      if (isEnum) {
+        item = this.enumText(item);
+      }
       if (!isText(item.type)) {
         return null;
       }
@@ -9431,30 +9433,6 @@ class Unit {
 
   /** `TAGS.some((tag) => tag === value)`: `TAGS.contains(&value)`, as
    * clippy asks. */
-  /** `[picked]`, a list of texts or enums written in place, as the pressed
-   * values of a toggle group: the texts, owned. */
-  textListLiteral(node, context) {
-    const hasElements = node.elements.length > 0;
-    if (!hasElements) {
-      skip('empty list written in place');
-    }
-    const texts = [];
-    const reads = [];
-    for (const element of node.elements) {
-      let item = this.expression(element, context);
-      const isEnum = item.type.startsWith('enum:');
-      if (isEnum) {
-        item = this.enumText(item);
-      }
-      if (!isText(item.type)) {
-        skip(`list of ${item.type} written in place`);
-      }
-      reads.push(...item.reads);
-      texts.push(this.convert(item, 'String', 'list'));
-    }
-    return value(`vec![${texts.join(', ')}]`, 'vec:String', 9, reads);
-  }
-
   /** `ORDER.indexOf(cellIndex)` or `STEPS.includes(step)` on a list of
    * copied values: `position` as an `i32`, -1 when missing, or `contains`. */
   listValueSearch(object, method, argument, context) {
