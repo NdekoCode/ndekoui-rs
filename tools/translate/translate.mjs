@@ -2445,6 +2445,102 @@ function isIndexOnlyArrow(node) {
   return isUnusedEntry && isNamedIndex && isExpressionBody;
 }
 
+/** `x = value;` on its own, or alone in a block: the value, else null. */
+function soleAssignmentTo(statement, name) {
+  let inner = statement;
+  const isBlock = ts.isBlock(inner);
+  if (isBlock) {
+    if (inner.statements.length !== 1) {
+      return null;
+    }
+    [inner] = inner.statements;
+  }
+  const isExpression = ts.isExpressionStatement(inner);
+  if (!isExpression) {
+    return null;
+  }
+  const assignment = inner.expression;
+  const isAssignment = ts.isBinaryExpression(assignment) && assignment.operatorToken.kind === K.EqualsToken;
+  const isToName = isAssignment && ts.isIdentifier(assignment.left) && assignment.left.text === name;
+  if (!isToName) {
+    return null;
+  }
+  return assignment.right;
+}
+
+/** Whether `node` assigns `name` anywhere. */
+function assignsName(node, name) {
+  const isAssignment = ts.isBinaryExpression(node) && node.operatorToken.kind === K.EqualsToken;
+  const isToName = isAssignment && ts.isIdentifier(node.left) && node.left.text === name;
+  if (isToName) {
+    return true;
+  }
+  let found = false;
+  ts.forEachChild(node, (child) => {
+    if (assignsName(child, name)) {
+      found = true;
+    }
+  });
+  return found;
+}
+
+/** A component's `let x = a;` followed by `if (test) { x = b; }`
+ * statements and no other assignment to `x`: a `const` whose value the
+ * tests pick, the last passing test winning, as `{ statement, ifCount }`;
+ * else null. */
+function letChoiceOf(statements, index) {
+  const statement = statements[index];
+  const isVariables = ts.isVariableStatement(statement);
+  if (!isVariables) {
+    return null;
+  }
+  const list = statement.declarationList;
+  const isLet = (list.flags & ts.NodeFlags.Let) !== 0;
+  const isOne = list.declarations.length === 1;
+  const [declaration] = list.declarations;
+  const isNamed = isLet && isOne && ts.isIdentifier(declaration.name);
+  if (!isNamed) {
+    return null;
+  }
+  const name = declaration.name.text;
+  const tests = [];
+  let next = index + 1;
+  while (next < statements.length) {
+    const candidate = statements[next];
+    const isPlainIf = ts.isIfStatement(candidate) && candidate.elseStatement === undefined;
+    if (!isPlainIf) {
+      break;
+    }
+    const assigned = soleAssignmentTo(candidate.thenStatement, name);
+    if (assigned === null) {
+      break;
+    }
+    tests.push({ test: candidate.expression, assigned });
+    next += 1;
+  }
+  if (tests.length === 0) {
+    return null;
+  }
+  const rest = statements.slice(next);
+  const isAssignedLater = rest.some((later) => assignsName(later, name));
+  if (isAssignedLater) {
+    return null;
+  }
+  const factory = ts.factory;
+  let chosen = declaration.initializer ?? factory.createIdentifier('undefined');
+  for (const { test, assigned } of tests) {
+    chosen = factory.createConditionalExpression(test, undefined, assigned, undefined, chosen);
+  }
+  const constant = factory.createVariableDeclaration(declaration.name, undefined, declaration.type, chosen);
+  const constants = factory.createVariableDeclarationList([constant], ts.NodeFlags.Const);
+  const synthetic = factory.createVariableStatement(undefined, constants);
+  chosen.parent = constant;
+  constant.parent = constants;
+  constants.parent = synthetic;
+  synthetic.parent = statement.parent;
+  return { statement: synthetic, ifCount: tests.length };
+}
+
 /** `{ initial: {…}, animate: {…}, exit: {…} }`, with an optional
  * `transition`: the looks of a presence written in place. */
 function isPresenceObject(node) {
@@ -11323,6 +11419,14 @@ class Unit {
       }
       if (ts.isFunctionDeclaration(statement)) {
         handlers.push(this.declareHandler(statement, scope));
+        continue;
+      }
+      // `let tabIndex = -1; if (isTabStop) { tabIndex = 0; }`: one value
+      // picked by its tests, as `isTabStop ? 0 : -1`.
+      const choice = letChoiceOf(statements, index);
+      if (choice !== null) {
+        this.componentVariables(choice.statement, context, states);
+        index += choice.ifCount;
         continue;
       }
       if (ts.isVariableStatement(statement)) {
