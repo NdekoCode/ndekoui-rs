@@ -10913,6 +10913,15 @@ class Unit {
       scope.set(parameter.name.text, { kind: 'local', rust, type: KEYBOARD_EVENT });
       return `${rust}: ${this.keyboardEventType()}`;
     }
+    // `(checked) => toggleOne(account.id, checked)`: the value the event
+    // gives, as a checkbox's state.
+    const isValueEvent = valueType !== undefined && valueType !== MOUSE_EVENT && valueType !== KEYBOARD_EVENT;
+    const readsValue = isNamed && !givesClick && isValueEvent;
+    if (readsValue) {
+      const rust = localName(parameter.name.text);
+      scope.set(parameter.name.text, { kind: 'local', rust, type: valueType });
+      return `${rust}: ${rustTypeOf(valueType)}`;
+    }
     const readsClick = isNamed && givesClick;
     if (!readsClick) {
       skip(`event ${name} reads its event`);
