@@ -26,6 +26,7 @@ pub mod radio;
 pub mod select;
 pub mod slider;
 pub mod stepper;
+pub mod subtask;
 pub mod switch;
 pub mod table;
 pub mod tabs;

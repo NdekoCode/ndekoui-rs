@@ -1,0 +1,21 @@
+//! The components of the `subtask` category, read from the registry itself, so
+//! the gallery shows the very code that `cargo ndekoui add` copies into a
+//! project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/dioxus/components/subtask/subtask_01.rs"]
+pub mod subtask_01;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/dioxus/components/subtask/parts"]
+pub mod parts {
+    #[path = "motion_parts.rs"]
+    pub mod motion_parts;
+    #[path = "people.rs"]
+    pub mod people;
+    #[path = "subtask_data.rs"]
+    pub mod subtask_data;
+    #[path = "subtask_parts.rs"]
+    pub mod subtask_parts;
+}

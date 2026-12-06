@@ -372,6 +372,7 @@ use crate::components::stepper::stepper_14::Stepper14;
 use crate::components::stepper::stepper_15::Stepper15;
 use crate::components::stepper::stepper_16::Stepper16;
 use crate::components::stepper::stepper_17::Stepper17;
+use crate::components::subtask::subtask_01::Subtask01;
 use crate::components::switch::switch_01::Switch01;
 use crate::components::switch::switch_02::Switch02;
 use crate::components::switch::switch_03::Switch03;
@@ -3375,6 +3376,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: stepper_17,
     },
     ComponentPage {
+        category: "subtask",
+        category_name: "Sub-task",
+        name: "subtask-01",
+        title: "Checklist with progress ring",
+        width: PreviewWidth::Wide,
+        demo: subtask_01,
+    },
+    ComponentPage {
         category: "switch",
         category_name: "Switch",
         name: "switch-01",
@@ -6171,6 +6180,12 @@ fn stepper_16() -> Element {
 fn stepper_17() -> Element {
     rsx! {
         Stepper17 {}
+    }
+}
+
+fn subtask_01() -> Element {
+    rsx! {
+        Subtask01 {}
     }
 }
 
