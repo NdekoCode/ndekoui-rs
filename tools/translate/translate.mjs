@@ -2897,6 +2897,9 @@ class Unit {
     // The module of each enum another file of the item defines, so a use
     // line names it when this file writes its name.
     this.enumModules = new Map();
+    // Enums whose module is the first sibling that gave them, until the
+    // sibling that declares them comes.
+    this.enumGuesses = new Set();
     // The names `if let Some(name)` binds around the Dioxus nodes being
     // written: a value that reads one stays in place, not hoisted above.
     this.optionLocals = [];
@@ -2914,6 +2917,7 @@ class Unit {
     this.actionEnums = new Map();
     // The file each action enum another file gives comes from.
     this.actionModules = new Map();
+    this.actionGuesses = new Set();
     this.missing = [];
     this.needsIconTypes = false;
     this.functions = new Map();
@@ -2979,7 +2983,10 @@ class Unit {
     const records = [...this.recordStructs.entries()];
     const actions = [...this.actionEnums.entries()];
     const enumOrigins = [...this.enumOrigins.entries()];
-    return { exports: this.exports, structs, enums, unions, records, actions, enumOrigins };
+    // The enums the file declares, not the ones it took from a sibling.
+    const ownEnums = [...this.enums.keys()].filter((name) => !this.enumModules.has(name));
+    const ownActions = [...this.actionEnums.keys()].filter((name) => !this.actionModules.has(name));
+    return { exports: this.exports, structs, enums, unions, records, actions, enumOrigins, ownEnums, ownActions };
   }
 
   // ----- module level -----
@@ -3198,9 +3205,23 @@ class Unit {
     const actions = row.actions ?? [];
     for (const [name, action] of actions) {
       this.actionEnums.set(name, action);
+      // The file that declares the action enum, as `./session`, is its
+      // module; else the first file that gives it.
       const isKnown = this.actionModules.has(name);
-      if (!isKnown) {
+      const isOwn = row.ownActions === undefined || row.ownActions.includes(name);
+      const isGuess = this.actionGuesses.has(name);
+      const declares = isOwn && isGuess;
+      if (declares) {
         this.actionModules.set(name, row.path);
+        this.actionGuesses.delete(name);
+        continue;
+      }
+      if (isKnown) {
+        continue;
+      }
+      this.actionModules.set(name, row.path);
+      if (!isOwn) {
+        this.actionGuesses.add(name);
       }
     }
     this.adoptEnums(row);
@@ -3222,11 +3243,24 @@ class Unit {
         this.enumModules.set(name, origin);
         continue;
       }
-      // A sibling lists the enums it took from another file too: the
-      // first file that gives the enum, as `./data`, stays its module.
+      // A sibling lists the enums it took from another file too: the file
+      // that declares the enum, as `./session`, is its module; else the
+      // first file that gives it, as `./data`.
       const isKnown = this.enumModules.has(name);
-      if (!isKnown) {
+      const isOwn = row.ownEnums === undefined || row.ownEnums.includes(name);
+      const isGuess = this.enumGuesses.has(name);
+      const declares = isOwn && isGuess;
+      if (declares) {
         this.enumModules.set(name, row.path);
+        this.enumGuesses.delete(name);
+        continue;
+      }
+      if (isKnown) {
+        continue;
+      }
+      this.enumModules.set(name, row.path);
+      if (!isOwn) {
+        this.enumGuesses.add(name);
       }
     }
   }
