@@ -155,11 +155,13 @@ fn faded_of(is_unread: bool) -> &'static str {
 #[component]
 fn InboxRow(
     entry: InboxEntry,
-    is_unread: Signal<bool>,
+    entries: RwSignal<Vec<InboxEntry>>,
     on_open: Callback<&'static str>,
     on_toggle_read: Callback<&'static str>,
 ) -> impl IntoView {
     let entry_id = entry.id;
+    let read_state = move || entries.with(|all| is_unread_in(all, entry_id));
+    let is_unread = Signal::derive(read_state);
     let read_label = move || read_toggle_label_of(is_unread.get());
     let avatar_class = Signal::derive(move || {
         let faded = faded_of(is_unread.get());
@@ -264,12 +266,7 @@ pub fn Notification23() -> impl IntoView {
             <ul aria-label="Notifications" class="px-1.5 pb-1.5">
                 // The rows never change order, only their read state.
                 <For each=move || ENTRIES key=|entry| entry.id let:entry>
-                    <InboxRow
-                        entry=entry
-                        is_unread=Signal::derive(move || entries.with(|all| is_unread_in(all, entry.id)))
-                        on_open=open
-                        on_toggle_read=toggle_read
-                    />
+                    <InboxRow entry=entry entries=entries on_open=open on_toggle_read=toggle_read />
                 </For>
             </ul>
         </section>
