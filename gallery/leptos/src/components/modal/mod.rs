@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/leptos/components/modal/modal_01.rs"]
 pub mod modal_01;
+#[path = "../../../../../registry/leptos/components/modal/modal_02.rs"]
+pub mod modal_02;
 #[path = "../../../../../registry/leptos/components/modal/modal_03.rs"]
 pub mod modal_03;
 #[path = "../../../../../registry/leptos/components/modal/modal_04.rs"]

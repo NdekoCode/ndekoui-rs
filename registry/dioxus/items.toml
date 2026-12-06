@@ -1769,3 +1769,6 @@ crates = ["ndekoui-dioxus"]
 
 [modal-01]
 crates = ["ndekoui-dioxus"]
+
+[modal-02]
+crates = ["ndekoui-dioxus"]

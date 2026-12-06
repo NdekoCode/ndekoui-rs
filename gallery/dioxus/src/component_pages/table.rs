@@ -233,6 +233,7 @@ use crate::components::input::input_54::Input54;
 use crate::components::input::input_57::Input57;
 use crate::components::input::input_62::Input62;
 use crate::components::modal::modal_01::Modal01;
+use crate::components::modal::modal_02::Modal02;
 use crate::components::modal::modal_03::Modal03;
 use crate::components::modal::modal_04::Modal04;
 use crate::components::modal::modal_05::Modal05;
@@ -2259,6 +2260,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Invite people",
         width: PreviewWidth::Full,
         demo: modal_01,
+    },
+    ComponentPage {
+        category: "modal",
+        category_name: "Modal",
+        name: "modal-02",
+        title: "Invite with a seat limit",
+        width: PreviewWidth::Full,
+        demo: modal_02,
     },
     ComponentPage {
         category: "modal",
@@ -5319,6 +5328,12 @@ fn input_62() -> Element {
 fn modal_01() -> Element {
     rsx! {
         Modal01 {}
+    }
+}
+
+fn modal_02() -> Element {
+    rsx! {
+        Modal02 {}
     }
 }
 
