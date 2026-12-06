@@ -21,6 +21,7 @@ use crate::components::blocks::heroes_04::Heroes04;
 use crate::components::blocks::heroes_08::Heroes08;
 use crate::components::blocks::heroes_09::Heroes09;
 use crate::components::blocks::heroes_11::Heroes11;
+use crate::components::blocks::integrations_03::Integrations03;
 use crate::components::blocks::logo_clouds_01::LogoClouds01;
 use crate::components::blocks::logo_clouds_02::LogoClouds02;
 use crate::components::blocks::pricing_01::Pricing01;
@@ -139,6 +140,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "integrations",
+        name: "integrations-03",
+        title: "Integration areas",
+        demo: integrations_03,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "logo-clouds",
         name: "logo-clouds-01",
         title: "Marquee of placeholder marks",
@@ -239,6 +247,10 @@ fn heroes_09() -> AnyView {
 
 fn heroes_11() -> AnyView {
     view! { <Heroes11 /> }.into_any()
+}
+
+fn integrations_03() -> AnyView {
+    view! { <Integrations03 /> }.into_any()
 }
 
 fn logo_clouds_01() -> AnyView {

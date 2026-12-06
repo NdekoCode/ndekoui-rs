@@ -32,6 +32,8 @@ pub mod heroes_08;
 pub mod heroes_09;
 #[path = "../../../../../registry/dioxus/blocks/heroes/heroes_11/mod.rs"]
 pub mod heroes_11;
+#[path = "../../../../../registry/dioxus/blocks/integrations/integrations_03/mod.rs"]
+pub mod integrations_03;
 #[path = "../../../../../registry/dioxus/blocks/logo_clouds/logo_clouds_01/mod.rs"]
 pub mod logo_clouds_01;
 #[path = "../../../../../registry/dioxus/blocks/logo_clouds/logo_clouds_02/mod.rs"]

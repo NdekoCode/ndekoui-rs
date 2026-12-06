@@ -1632,3 +1632,6 @@ crates = ["ndekoui-leptos"]
 
 [testimonials-05]
 crates = ["ndekoui-leptos"]
+
+[integrations-03]
+crates = ["ndekoui-leptos"]
