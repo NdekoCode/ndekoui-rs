@@ -30,13 +30,13 @@ use dioxus::document::{Eval, EvalError};
 use dioxus::prelude::*;
 use ndekoui_core::Orientation;
 use ndekoui_core::number_format::NumberFormatOptions;
-pub use ndekoui_core::slider::ThumbCollision;
 use ndekoui_core::slider::{
     CollisionInput, ControlGeometry, INTENTIONAL_DRAG_COUNT, KeyPress, SliderKey, SliderRange,
     formatted_number, formatted_value_text, indicator_style, keeps_min_distance, key_value,
     pointer_value, resolve_thumb_collision, shown_values, slider_value, thumb_style, thumb_z_index,
     value_to_percent,
 };
+pub use ndekoui_core::slider::{SliderChangeReason, ThumbCollision};
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -96,7 +96,7 @@ struct SliderContext {
     last_used: Signal<Option<usize>>,
     press: CopyValue<Press>,
     script: CopyValue<Option<Eval>>,
-    change: Callback<(Vec<f64>, usize), bool>,
+    change: Callback<(Vec<f64>, usize, SliderChangeReason), bool>,
     commit: Callback<Vec<f64>>,
     /// How the thumbs write their values for assistive technology.
     format: CopyValue<Option<NumberFormatOptions>>,
@@ -105,7 +105,7 @@ struct SliderContext {
 impl SliderContext {
     /// Base UI's `handleInputChange`: the thumb at `index` takes `input`,
     /// from a key or the input itself, and the change is committed at once.
-    fn input_change(&self, input: f64, index: usize) {
+    fn input_change(&self, input: f64, index: usize, reason: SliderChangeReason) {
         let values = self.values.peek().clone();
         let range = *self.range.peek();
         let next = slider_value(input, index, &values, &range);
@@ -113,7 +113,7 @@ impl SliderContext {
         if !keeps_distance {
             return;
         }
-        let applied = self.change.call((next.clone(), index));
+        let applied = self.change.call((next.clone(), index, reason));
         if applied {
             self.commit.call(next);
         }
@@ -172,6 +172,9 @@ pub fn Slider(
     thumb_collision: ThumbCollision,
     /// Runs with the new values each time the user moves a thumb.
     on_value_change: Option<EventHandler<Vec<f64>>>,
+    /// Runs with the new values and why they changed, as the details of
+    /// Base UI's `onValueChange`.
+    on_value_change_details: Option<EventHandler<(Vec<f64>, SliderChangeReason)>>,
     /// Runs with the values once the user lets go of a thumb or a key
     /// moved one.
     on_value_committed: Option<EventHandler<Vec<f64>>>,
@@ -213,20 +216,25 @@ pub fn Slider(
     let disabled_memo = use_memo(use_reactive((&disabled,), |(disabled,)| disabled));
     let name_memo = use_memo(use_reactive((&name,), |(name,)| name));
     let collision = use_memo(use_reactive((&thumb_collision,), |(collision,)| collision));
-    let change = use_callback(move |(next, _index): (Vec<f64>, usize)| {
-        let current = values.peek().clone();
-        let is_same = next == current;
-        let is_invalid = next.iter().any(|value| value.is_nan());
-        let ignored = is_same || is_invalid;
-        if ignored {
-            return false;
-        }
-        if let Some(handler) = on_value_change {
-            handler.call(next.clone());
-        }
-        held.set(next);
-        true
-    });
+    let change = use_callback(
+        move |(next, _index, reason): (Vec<f64>, usize, SliderChangeReason)| {
+            let current = values.peek().clone();
+            let is_same = next == current;
+            let is_invalid = next.iter().any(|value| value.is_nan());
+            let ignored = is_same || is_invalid;
+            if ignored {
+                return false;
+            }
+            if let Some(handler) = on_value_change {
+                handler.call(next.clone());
+            }
+            if let Some(handler) = on_value_change_details {
+                handler.call((next.clone(), reason));
+            }
+            held.set(next);
+            true
+        },
+    );
     let commit = use_callback(move |committed: Vec<f64>| {
         if let Some(handler) = on_value_committed {
             handler.call(committed);
@@ -447,7 +455,7 @@ fn on_pointer_down(context: SliderContext, reading: &PointerReading) {
     dragging.set(true);
     let pressed_on_thumb = reading.offset.is_some();
     if !pressed_on_thumb {
-        set_value_from_pointer(context, finger);
+        set_value_from_pointer(context, finger, SliderChangeReason::TrackPress);
     }
 }
 
@@ -479,7 +487,7 @@ fn on_pointer_move(context: SliderContext, reading: &PointerReading) {
         let mut dragging = context.dragging;
         dragging.set(true);
     }
-    set_value_from_pointer(context, finger);
+    set_value_from_pointer(context, finger, SliderChangeReason::Drag);
 }
 
 fn end_press(context: SliderContext) {
@@ -542,10 +550,10 @@ fn finger_state(context: SliderContext, reading: &PointerReading) -> Option<Fing
     })
 }
 
-fn set_value_from_pointer(context: SliderContext, finger: Finger) {
+fn set_value_from_pointer(context: SliderContext, finger: Finger, reason: SliderChangeReason) {
     let applied = context
         .change
-        .call((finger.values.clone(), finger.thumb_index));
+        .call((finger.values.clone(), finger.thumb_index, reason));
     if !applied {
         return;
     }
@@ -708,7 +716,7 @@ pub fn SliderThumb(
         let Ok(number) = typed.parse::<f64>() else {
             return;
         };
-        context.input_change(number, index);
+        context.input_change(number, index, SliderChangeReason::InputChange);
     };
     let key_down = move |event: KeyboardEvent| {
         let key = event.key().to_string();
@@ -728,7 +736,7 @@ pub fn SliderThumb(
         let range = *context.range.peek();
         let next = key_value(press, index, &values, &range);
         show_focus_ring(&focused_input_id);
-        context.input_change(next, index);
+        context.input_change(next, index, SliderChangeReason::Keyboard);
         event.prevent_default();
     };
 

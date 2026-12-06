@@ -29,6 +29,20 @@ pub enum ThumbCollision {
     None,
 }
 
+/// Why a slider's values changed, as Base UI's
+/// `SliderRootChangeEventReason`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SliderChangeReason {
+    /// A thumb's input changed, as a screen reader moves it.
+    InputChange,
+    /// A press on the control moved the closest thumb there.
+    TrackPress,
+    /// A pointer dragged a thumb.
+    Drag,
+    /// A key moved a thumb.
+    Keyboard,
+}
+
 /// The bounds and the steps of a slider.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SliderRange {
