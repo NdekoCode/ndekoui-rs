@@ -79,6 +79,9 @@ pub fn PopoverContent(
     #[props(default = Align::Center)] align: Align,
     #[props(default)] align_offset: f64,
     #[props(default)] glide: bool,
+    /// Chooses where the focus goes as the panel opens, from what opened
+    /// it; else the popover's default.
+    initial_focus: Option<Callback<Option<InteractionType>, InitialFocusTarget>>,
     children: Element,
 ) -> Element {
     let caller_classes = class.unwrap_or_default();
@@ -96,7 +99,12 @@ pub fn PopoverContent(
                 align,
                 align_offset,
                 class: positioner_class,
-                PopoverPopup { class: popup_classes, "data-slot": "popover-content", {children} }
+                PopoverPopup {
+                    class: popup_classes,
+                    initial_focus,
+                    "data-slot": "popover-content",
+                    {children}
+                }
             }
         }
     }

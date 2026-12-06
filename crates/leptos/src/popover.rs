@@ -50,8 +50,8 @@ pub use ndekoui_core::position::{Align, Side};
 use crate::button::Button;
 use crate::dismiss::{DismissOptions, pointer_type_of, use_dismiss};
 use crate::focus_trap::{
-    FocusGuard, FocusOnOpen, FocusTrap, FocusTrapOptions, RestoreFocus, default_popup_focus,
-    use_focus_trap,
+    FocusGuard, FocusOnOpen, FocusTrap, FocusTrapOptions, InitialFocusTarget, RestoreFocus,
+    default_popup_focus, use_focus_trap,
 };
 use crate::id::use_id;
 use crate::motion::{
@@ -77,6 +77,9 @@ const DEFAULT_ARROW_PADDING: f64 = 5.0;
 /// An element a part loads into the popover's state.
 type ElementSignal = RwSignal<Option<Element>, LocalStorage>;
 
+/// Chooses where the focus goes as the popup opens, from what opened it.
+type ChooseFocus = Callback<Option<InteractionType>, InitialFocusTarget>;
+
 /// The state every part of one popover reads, as Base UI's `PopoverStore`.
 #[derive(Clone, Copy)]
 pub struct PopoverContext {
@@ -96,6 +99,10 @@ pub struct PopoverContext {
     closed_with: RwSignal<Option<InteractionType>>,
     instant_type: RwSignal<Option<InstantType>>,
     last_reason: RwSignal<Option<OpenChangeReason>>,
+    /// The popup's `initial_focus`, read as it opens.
+    initial_focus: StoredValue<Option<ChooseFocus>>,
+    /// The popup's `final_focus`, read as it closes.
+    final_focus: StoredValue<Signal<bool>>,
 }
 
 impl PopoverContext {
@@ -236,6 +243,8 @@ pub fn PopoverRoot(
         closed_with: RwSignal::new(None),
         instant_type: RwSignal::new(None),
         last_reason: RwSignal::new(None),
+        initial_focus: StoredValue::new(None),
+        final_focus: StoredValue::new(Signal::stored(true)),
     };
     let focus = follow_popover(context);
     view! {
@@ -274,7 +283,18 @@ fn follow_popover(context: PopoverContext) -> PopoverFocus {
         let opened_by_hover = reason == Some(OpenChangeReason::TriggerHover);
         is_mounted && !opened_by_hover
     });
-    let initial_focus = FocusOnOpen::Chosen(Callback::new(default_popup_focus));
+    let choose_focus = Callback::new(move |opened_with: Option<InteractionType>| {
+        let chosen = context.initial_focus.get_value();
+        let Some(chosen) = chosen else {
+            return default_popup_focus(opened_with);
+        };
+        chosen.run(opened_with)
+    });
+    let initial_focus = FocusOnOpen::Chosen(choose_focus);
+    let return_focus = Signal::derive(move || {
+        let final_focus = context.final_focus.get_value();
+        final_focus.get()
+    });
     let on_focus_out = Callback::new(move |event: ev::FocusEvent| {
         let event: &Event = event.as_ref();
         context.set_open(false, OpenChangeReason::FocusOut, Some(event), None);
@@ -295,6 +315,7 @@ fn follow_popover(context: PopoverContext) -> PopoverFocus {
         closed_with: context.closed_with.into(),
         modal: false,
         initial_focus,
+        return_focus,
         restore_focus: RestoreFocus::Popup,
         close_on_focus_out: true,
         on_focus_out: Some(on_focus_out),
@@ -623,9 +644,19 @@ pub fn PopoverPopup(
     /// The popup's classes.
     #[prop(into, optional)]
     class: MaybeProp<String>,
+    /// Chooses where the focus goes as the popup opens, from what opened
+    /// it, as Base UI's `initialFocus` function; else the popup's default.
+    #[prop(into, optional)]
+    initial_focus: Option<ChooseFocus>,
+    /// Whether the focus goes back to the trigger as the popup closes, as
+    /// Base UI's `finalFocus`.
+    #[prop(into, default = Signal::stored(true))]
+    final_focus: Signal<bool>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let context = use_popover();
+    context.initial_focus.set_value(initial_focus);
+    context.final_focus.set_value(final_focus);
     let focus = use_popover_focus();
     let trap = focus.trap;
     let anchored = use_positioner().anchored;

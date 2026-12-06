@@ -81,6 +81,10 @@ pub fn PopoverContent(
     #[prop(into, default = Signal::stored(Align::Center))] align: Signal<Align>,
     #[prop(into, optional)] align_offset: Signal<f64>,
     #[prop(optional)] glide: bool,
+    /// Chooses where the focus goes as the panel opens, from what opened
+    /// it; else the popover's default.
+    #[prop(into, optional)]
+    initial_focus: Option<Callback<Option<InteractionType>, InitialFocusTarget>>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let popup_classes = Signal::derive(move || {
@@ -106,7 +110,11 @@ pub fn PopoverContent(
                         align_offset=align_offset
                         class=positioner_class
                     >
-                        <PopoverPopup class=popup_classes attr:data-slot="popover-content">
+                        <PopoverPopup
+                            class=popup_classes
+                            nostrip:initial_focus=initial_focus
+                            attr:data-slot="popover-content"
+                        >
                             {children()}
                         </PopoverPopup>
                     </PopoverPositioner>
