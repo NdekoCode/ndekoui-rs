@@ -2512,6 +2512,25 @@ function moduleObjectOf(source, name) {
   return null;
 }
 
+/** Whether a derived value's line stays: read by the component, or by a
+ * derived value whose line stays. */
+function isDerivedKept(binding, seen = new Set()) {
+  if (binding.isRead === true) {
+    return true;
+  }
+  if (seen.has(binding)) {
+    return false;
+  }
+  seen.add(binding);
+  const readers = binding.readers ?? new Set();
+  for (const reader of readers) {
+    if (isDerivedKept(reader, seen)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /** Whether `node` is `() => value`, an arrow that ignores its entry. */
 function isFillArrow(node) {
   const arrow = unwrap(node);
@@ -10214,7 +10233,12 @@ class Unit {
       this.swapDerivedSources.push({ binding, frame: binding.frame });
       return value(binding.rust, binding.type, 9, binding.reads);
     }
-    binding.isRead = true;
+    const reader = this.derivingFrom ?? null;
+    if (reader !== null) {
+      binding.readers.add(reader);
+    } else {
+      binding.isRead = true;
+    }
     let code = `${binding.rust}()`;
     if (!this.isLeptos) {
       code = binding.rust;
@@ -14143,7 +14167,17 @@ class Unit {
       return;
     }
     const rust = localName(name);
-    const item = this.expression(declaration.initializer, context);
+    // The derived values this one reads count as read only while its own
+    // line stays (withoutSwapOnlyValues).
+    const binding = { kind: 'derived', rust, readers: new Set() };
+    const outer = this.derivingFrom;
+    this.derivingFrom = binding;
+    let item = null;
+    try {
+      item = this.expression(declaration.initializer, context);
+    } finally {
+      this.derivingFrom = outer;
+    }
     const readsState = item.reads.length > 0;
     context.frame.taken.add(rust);
     if (!readsState) {
@@ -14154,7 +14188,7 @@ class Unit {
     const order = context.frame.lines.length;
     const node = declaration.initializer;
     const glyphFunction = this.glyphFunctionOf(node, context);
-    const binding = { kind: 'derived', rust, type: item.type, reads: item.reads, node, order, glyphFunction };
+    Object.assign(binding, { type: item.type, reads: item.reads, node, order, glyphFunction });
     binding.frame = context.frame;
     // `Math.ceil(TOTAL_ROWS / rowsPerPage)`: a rounded float stays whole.
     binding.isWhole = item.isWhole === true;
@@ -19290,7 +19324,7 @@ class Unit {
     for (const source of this.swapDerivedSources) {
       const binding = source.binding;
       const isHere = source.frame === frame;
-      const isUnread = binding.isRead !== true;
+      const isUnread = !isDerivedKept(binding);
       const isItsLine = lines[binding.order]?.startsWith(`let ${binding.rust} = `) === true;
       const isSwapOnly = isHere && isUnread && isItsLine;
       if (isSwapOnly) {
