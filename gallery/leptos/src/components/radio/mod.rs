@@ -34,6 +34,8 @@ pub mod radio_14;
 pub mod radio_15;
 #[path = "../../../../../registry/leptos/components/radio/radio_16.rs"]
 pub mod radio_16;
+#[path = "../../../../../registry/leptos/components/radio/radio_17.rs"]
+pub mod radio_17;
 #[path = "../../../../../registry/leptos/components/radio/radio_18.rs"]
 pub mod radio_18;
 #[path = "../../../../../registry/leptos/components/radio/radio_19.rs"]
