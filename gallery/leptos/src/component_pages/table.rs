@@ -28,6 +28,7 @@ use crate::components::accordion::accordion_18::Accordion18;
 use crate::components::accordion::accordion_19::Accordion19;
 use crate::components::accordion::accordion_20::Accordion20;
 use crate::components::activity::activity_01::Activity01;
+use crate::components::activity::activity_02::Activity02;
 use crate::components::alert::alert_01::Alert01;
 use crate::components::alert::alert_02::Alert02;
 use crate::components::alert::alert_03::Alert03;
@@ -669,6 +670,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Task history",
         width: PreviewWidth::Wide,
         demo: activity_01,
+    },
+    ComponentPage {
+        category: "activity",
+        category_name: "Activity",
+        name: "activity-02",
+        title: "Feed by day with filters",
+        width: PreviewWidth::Wide,
+        demo: activity_02,
     },
     ComponentPage {
         category: "alert",
@@ -4498,6 +4507,10 @@ fn accordion_20() -> AnyView {
 
 fn activity_01() -> AnyView {
     view! { <Activity01 /> }.into_any()
+}
+
+fn activity_02() -> AnyView {
+    view! { <Activity02 /> }.into_any()
 }
 
 fn alert_01() -> AnyView {
