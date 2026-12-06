@@ -236,6 +236,7 @@ use crate::components::modal::modal_03::Modal03;
 use crate::components::modal::modal_04::Modal04;
 use crate::components::modal::modal_05::Modal05;
 use crate::components::modal::modal_06::Modal06;
+use crate::components::modal::modal_07::Modal07;
 use crate::components::modal::modal_08::Modal08;
 use crate::components::modal::modal_09::Modal09;
 use crate::components::modal::modal_10::Modal10;
@@ -2281,6 +2282,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Manage access",
         width: PreviewWidth::Full,
         demo: modal_06,
+    },
+    ComponentPage {
+        category: "modal",
+        category_name: "Modal",
+        name: "modal-07",
+        title: "Workspace access",
+        width: PreviewWidth::Full,
+        demo: modal_07,
     },
     ComponentPage {
         category: "modal",
@@ -5319,6 +5328,12 @@ fn modal_05() -> Element {
 fn modal_06() -> Element {
     rsx! {
         Modal06 {}
+    }
+}
+
+fn modal_07() -> Element {
+    rsx! {
+        Modal07 {}
     }
 }
 

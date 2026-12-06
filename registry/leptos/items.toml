@@ -1764,3 +1764,6 @@ crates = ["ndekoui-leptos"]
 
 [modal-03]
 crates = ["ndekoui-leptos"]
+
+[modal-07]
+crates = ["ndekoui-leptos"]
