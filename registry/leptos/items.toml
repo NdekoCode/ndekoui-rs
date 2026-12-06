@@ -1908,3 +1908,6 @@ crates = ["ndekoui-leptos"]
 
 [checkbox-20]
 crates = ["ndekoui-leptos"]
+
+[radio-20]
+crates = ["ndekoui-leptos"]

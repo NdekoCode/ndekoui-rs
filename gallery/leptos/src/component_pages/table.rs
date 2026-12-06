@@ -328,6 +328,7 @@ use crate::components::radio::radio_16::Radio16;
 use crate::components::radio::radio_17::Radio17;
 use crate::components::radio::radio_18::Radio18;
 use crate::components::radio::radio_19::Radio19;
+use crate::components::radio::radio_20::Radio20;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
 use crate::components::select::select_03::Select03;
@@ -3067,6 +3068,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: radio_19,
     },
     ComponentPage {
+        category: "radio",
+        category_name: "Radio",
+        name: "radio-20",
+        title: "Billing period toggle",
+        width: PreviewWidth::Compact,
+        demo: radio_20,
+    },
+    ComponentPage {
         category: "select",
         category_name: "Select",
         name: "select-01",
@@ -5662,6 +5671,10 @@ fn radio_18() -> AnyView {
 
 fn radio_19() -> AnyView {
     view! { <Radio19 /> }.into_any()
+}
+
+fn radio_20() -> AnyView {
+    view! { <Radio20 /> }.into_any()
 }
 
 fn select_01() -> AnyView {
