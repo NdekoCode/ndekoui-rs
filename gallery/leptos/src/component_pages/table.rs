@@ -256,6 +256,7 @@ use crate::components::notification::notification_20::Notification20;
 use crate::components::notification::notification_21::Notification21;
 use crate::components::notification::notification_22::Notification22;
 use crate::components::notification::notification_23::Notification23;
+use crate::components::notification::notification_25::Notification25;
 use crate::components::notification::notification_27::Notification27;
 use crate::components::notification::notification_28::Notification28;
 use crate::components::notification::notification_29::Notification29;
@@ -2429,6 +2430,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Inbox with unread states",
         width: PreviewWidth::Wide,
         demo: notification_23,
+    },
+    ComponentPage {
+        category: "notification",
+        category_name: "Notification",
+        name: "notification-25",
+        title: "Bell with filtered inbox",
+        width: PreviewWidth::Wide,
+        demo: notification_25,
     },
     ComponentPage {
         category: "notification",
@@ -4834,6 +4843,10 @@ fn notification_22() -> AnyView {
 
 fn notification_23() -> AnyView {
     view! { <Notification23 /> }.into_any()
+}
+
+fn notification_25() -> AnyView {
+    view! { <Notification25 /> }.into_any()
 }
 
 fn notification_27() -> AnyView {

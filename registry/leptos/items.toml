@@ -1728,3 +1728,6 @@ crates = ["ndekoui-leptos"]
 
 [notification-30]
 crates = ["ndekoui-leptos"]
+
+[notification-25]
+crates = ["ndekoui-leptos"]
