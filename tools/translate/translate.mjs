@@ -5933,10 +5933,15 @@ class Unit {
     for (const [key, entryNode] of this.objectEntries(node, name)) {
       const entry = unwrap(entryNode);
       const isText = ts.isStringLiteral(entry) || ts.isNoSubstitutionTemplateLiteral(entry);
-      if (!isText) {
+      if (isText) {
+        values.set(key, rustString(entry.text));
+        continue;
+      }
+      const folded = this.foldedTemplate(entry);
+      if (folded === null) {
         skip(`${name}.${key} is no text`);
       }
-      values.set(key, rustString(entry.text));
+      values.set(key, rustString(folded));
     }
     return { kind: 'struct-record', name, base, enumType, structName: null, values, order, rust: null };
   }
@@ -7569,6 +7574,42 @@ class Unit {
       return null;
     }
     return binding.literal ?? null;
+  }
+
+  /** `Plan ready, ${PLAN_STEPS.length} steps`, a template whose every
+   * part the module knows: its text, else null. */
+  foldedTemplate(node) {
+    if (!ts.isTemplateExpression(node)) {
+      return null;
+    }
+    let text = node.head.text;
+    for (const span of node.templateSpans) {
+      const part = this.knownPart(unwrap(span.expression));
+      if (part === null) {
+        return null;
+      }
+      text = `${text}${part}${span.literal.text}`;
+    }
+    return text;
+  }
+
+  /** A known text or number, or the length of a constant list: as a
+   * template writes it, else null. */
+  knownPart(node) {
+    const known = this.knownText(node);
+    if (known !== null) {
+      return known;
+    }
+    const isLength = ts.isPropertyAccessExpression(node) && node.name.text === 'length' && ts.isIdentifier(node.expression);
+    if (!isLength) {
+      return null;
+    }
+    const binding = this.scope.get(node.expression.text);
+    const hasLength = binding !== undefined && binding.kind === 'const' && Number.isInteger(binding.length);
+    if (!hasLength) {
+      return null;
+    }
+    return String(binding.length);
   }
 
   numberLiteral(node) {
