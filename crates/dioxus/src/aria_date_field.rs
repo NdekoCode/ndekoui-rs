@@ -515,6 +515,7 @@ pub fn DateInput(
     let value_description = use_description(description);
     let described_by = context.described_by(value_description.as_deref());
     let is_mounted = (context.is_mounted)();
+    let group_mark = shown_mark(&mark, is_mounted);
     // Native validation gives the input an empty title once mounted, so
     // the browser shows no tooltip of its own.
     let title = is_mounted.then_some("");
@@ -532,7 +533,7 @@ pub fn DateInput(
             "data-focus-within": flag(ring.is_focused()),
             "data-hovered": flag(hover.is_hovered()),
             "data-focus-visible": flag(shows_ring),
-            "data-ndekoui-aria": mark.value(),
+            "data-ndekoui-aria": group_mark,
             onkeydown: key_down,
             for index in 0..count {
                 Segment {
@@ -749,6 +750,8 @@ fn EditableSegment(
     let value_min = segment.min.map(|value| value.to_string());
     let value_max = segment.max.map(|value| value.to_string());
     let shows_ring = ring.is_focus_visible();
+    let is_mounted = (context.is_mounted)();
+    let segment_mark = shown_mark(&mark, is_mounted);
     rsx! {
         span {
             class,
@@ -774,7 +777,7 @@ fn EditableSegment(
             "data-hovered": flag(hover.is_hovered()),
             "data-focused": flag(ring.is_focused()),
             "data-focus-visible": flag(shows_ring),
-            "data-ndekoui-aria": mark.value(),
+            "data-ndekoui-aria": segment_mark,
             onkeydown: key_down,
             onfocus: focus,
             onblur: blur,
