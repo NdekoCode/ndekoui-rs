@@ -604,6 +604,12 @@ pub fn DateInput(
     let count = Memo::new(move |_| context.segments.with(Vec::len));
     let described_by = move || context.described_by();
     let input_value = move || context.state.with(DateFieldState::input_value);
+    // Native validation gives the input an empty title once mounted, so
+    // the browser shows no tooltip of its own.
+    let title = move || {
+        let is_mounted = context.is_mounted.get();
+        is_mounted.then_some("")
+    };
     let group = view! {
         <div
             node_ref=context.group
@@ -637,7 +643,7 @@ pub fn DateInput(
     ));
     view! {
         {group}
-        <input class="" data-rac="" hidden="" title="" type="text" value=input_value />
+        <input class="" data-rac="" hidden="" title=title type="text" value=input_value />
     }
 }
 

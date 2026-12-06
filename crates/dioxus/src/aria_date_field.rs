@@ -514,6 +514,10 @@ pub fn DateInput(
     drop(state);
     let value_description = use_description(description);
     let described_by = context.described_by(value_description.as_deref());
+    let is_mounted = (context.is_mounted)();
+    // Native validation gives the input an empty title once mounted, so
+    // the browser shows no tooltip of its own.
+    let title = is_mounted.then_some("");
     let shows_ring = ring.is_focus_visible();
     rsx! {
         div {
@@ -543,7 +547,7 @@ pub fn DateInput(
             class: "",
             "data-rac": "",
             hidden: true,
-            title: "",
+            title,
             r#type: "text",
             initial_value: input_value,
         }
