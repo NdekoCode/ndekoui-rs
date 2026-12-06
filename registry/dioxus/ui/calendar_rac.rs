@@ -99,6 +99,7 @@ pub fn Calendar(
     first_day_of_week: Option<WeekdayIndex>,
     is_date_unavailable: Option<Callback<CalendarDate, bool>>,
     class: Option<String>,
+    today: Option<CalendarDate>,
 ) -> Element {
     rsx! {
         CalendarRac {
@@ -114,6 +115,7 @@ pub fn Calendar(
             first_day_of_week,
             is_date_unavailable,
             class: root_class(class),
+            today,
             CalendarHeader {}
             CalendarGrid {}
         }
@@ -136,6 +138,7 @@ pub fn RangeCalendar(
     first_day_of_week: Option<WeekdayIndex>,
     is_date_unavailable: Option<Callback<CalendarDate, bool>>,
     class: Option<String>,
+    today: Option<CalendarDate>,
 ) -> Element {
     rsx! {
         RangeCalendarRac {
@@ -151,6 +154,7 @@ pub fn RangeCalendar(
             first_day_of_week,
             is_date_unavailable,
             class: root_class(class),
+            today,
             CalendarHeader {}
             CalendarGrid { is_range: true }
         }

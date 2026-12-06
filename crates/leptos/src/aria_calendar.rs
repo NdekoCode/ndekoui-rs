@@ -515,19 +515,25 @@ struct Setup {
     limits: Limits,
     label: MaybeProp<String>,
     class: MaybeProp<String>,
+    today: Option<CalendarDate>,
     children: ChildrenFn,
 }
 
-/// The calendar once today is known.
+/// The calendar once today is known: the caller's, else the page's.
 fn calendar_when_known(setup: Setup) -> impl IntoView {
     let page_today = use_today();
-    let is_known = Memo::new(move |_| page_today.with(Option::is_some));
+    let given_today = setup.today;
+    let known_today = Memo::new(move |_| {
+        let page_day = page_today.get();
+        given_today.or(page_day)
+    });
+    let is_known = Memo::new(move |_| known_today.with(Option::is_some));
     move || {
         let ready = is_known.get();
         if !ready {
             return None;
         }
-        let today = page_today.get_untracked()?;
+        let today = known_today.get_untracked()?;
         Some(calendar_root(setup.clone(), today))
     }
 }
@@ -789,6 +795,10 @@ pub fn Calendar(
     /// The root's class; `react-aria-Calendar` when left out.
     #[prop(into, optional)]
     class: MaybeProp<String>,
+    /// Today, the page's when left out. Given, the server's render draws
+    /// the month, as React Aria's does.
+    #[prop(optional)]
+    today: Option<CalendarDate>,
     /// The calendar's parts.
     children: ChildrenFn,
 ) -> impl IntoView {
@@ -812,6 +822,7 @@ pub fn Calendar(
         limits,
         label: aria_label,
         class,
+        today,
         children,
     };
     calendar_when_known(setup)
@@ -859,6 +870,10 @@ pub fn RangeCalendar(
     /// The root's class; `react-aria-RangeCalendar` when left out.
     #[prop(into, optional)]
     class: MaybeProp<String>,
+    /// Today, the page's when left out. Given, the server's render draws
+    /// the month, as React Aria's does.
+    #[prop(optional)]
+    today: Option<CalendarDate>,
     /// The calendar's parts.
     children: ChildrenFn,
 ) -> impl IntoView {
@@ -882,6 +897,7 @@ pub fn RangeCalendar(
         limits,
         label: aria_label,
         class,
+        today,
         children,
     };
     calendar_when_known(setup)

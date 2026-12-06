@@ -103,6 +103,7 @@ pub fn Calendar(
     #[prop(optional)] first_day_of_week: Option<WeekdayIndex>,
     #[prop(into, optional)] is_date_unavailable: Option<Callback<CalendarDate, bool>>,
     #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] today: Option<CalendarDate>,
 ) -> impl IntoView {
     view! {
         <CalendarRac
@@ -118,6 +119,7 @@ pub fn Calendar(
             nostrip:first_day_of_week=first_day_of_week
             nostrip:is_date_unavailable=is_date_unavailable
             class=root_class(class)
+            nostrip:today=today
         >
             <CalendarHeader />
             <CalendarGrid />
@@ -141,6 +143,7 @@ pub fn RangeCalendar(
     #[prop(optional)] first_day_of_week: Option<WeekdayIndex>,
     #[prop(into, optional)] is_date_unavailable: Option<Callback<CalendarDate, bool>>,
     #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] today: Option<CalendarDate>,
 ) -> impl IntoView {
     view! {
         <RangeCalendarRac
@@ -156,6 +159,7 @@ pub fn RangeCalendar(
             nostrip:first_day_of_week=first_day_of_week
             nostrip:is_date_unavailable=is_date_unavailable
             class=root_class(class)
+            nostrip:today=today
         >
             <CalendarHeader />
             <CalendarGrid is_range=true />

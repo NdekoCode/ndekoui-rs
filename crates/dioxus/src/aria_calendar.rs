@@ -463,6 +463,7 @@ struct Setup {
     first_day_of_week: Option<WeekdayIndex>,
     is_date_unavailable: Option<Callback<CalendarDate, bool>>,
     class: Option<String>,
+    today: Option<CalendarDate>,
     children: Element,
 }
 
@@ -494,10 +495,12 @@ impl Setup {
     }
 }
 
-/// The calendar once today's date is known.
+/// The calendar once today's date is known: the caller's, else the page's.
 fn calendar_when_known(setup: Setup) -> Element {
-    let today = use_today();
-    let Some(today) = today() else {
+    let page_today = use_today();
+    let page_day = page_today();
+    let known_today = setup.today.or(page_day);
+    let Some(today) = known_today else {
         return rsx! {};
     };
     rsx! {
@@ -746,6 +749,9 @@ pub fn Calendar(
     is_date_unavailable: Option<Callback<CalendarDate, bool>>,
     /// The root's class, else `react-aria-Calendar`.
     class: Option<String>,
+    /// Today, the page's when left out. Given, the server's render draws
+    /// the month, as React Aria's does.
+    today: Option<CalendarDate>,
     /// The parts: buttons, heading and grid.
     children: Element,
 ) -> Element {
@@ -766,6 +772,7 @@ pub fn Calendar(
         first_day_of_week,
         is_date_unavailable,
         class,
+        today,
         children,
     })
 }
@@ -801,6 +808,9 @@ pub fn RangeCalendar(
     is_date_unavailable: Option<Callback<CalendarDate, bool>>,
     /// The root's class, else `react-aria-RangeCalendar`.
     class: Option<String>,
+    /// Today, the page's when left out. Given, the server's render draws
+    /// the month, as React Aria's does.
+    today: Option<CalendarDate>,
     /// The parts: buttons, heading and grid.
     children: Element,
 ) -> Element {
@@ -821,6 +831,7 @@ pub fn RangeCalendar(
         first_day_of_week,
         is_date_unavailable,
         class,
+        today,
         children,
     })
 }
