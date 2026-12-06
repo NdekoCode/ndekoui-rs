@@ -27,7 +27,8 @@ pub const NAVIGATION_MENU_TRIGGER_STYLE: &str = "inline-flex h-8 items-center ju
 
 const CONTENT: &str = "w-[calc(100vw-2.5rem)] p-2 sm:w-max sm:min-w-80 transition-[opacity,translate] duration-(--duration) ease-(--easing) data-starting-style:opacity-0 data-ending-style:opacity-0 data-starting-style:data-[activation-direction=left]:-translate-x-1/2 data-starting-style:data-[activation-direction=right]:translate-x-1/2 data-ending-style:data-[activation-direction=left]:translate-x-1/2 data-ending-style:data-[activation-direction=right]:-translate-x-1/2";
 
-const LINK: &str = "hover:bg-foreground/[0.04] focus-visible:ring-ring/25 data-active:bg-primary/[0.06] flex flex-col gap-1 rounded-lg p-2.5 text-[13px] transition-colors outline-none focus-visible:ring-[3px]";
+/// The look of a link, for a link another part draws.
+pub const LINK: &str = "hover:bg-foreground/[0.04] focus-visible:ring-ring/25 data-active:bg-primary/[0.06] flex flex-col gap-1 rounded-lg p-2.5 text-[13px] transition-colors outline-none focus-visible:ring-[3px]";
 
 /// The popup keeps the side under its trigger.
 const SIDE_KEPT: CollisionAvoidance = CollisionAvoidance {
