@@ -1923,3 +1923,6 @@ crates = ["ndekoui-leptos"]
 
 [activity-02]
 crates = ["ndekoui-leptos"]
+
+[activity-03]
+crates = ["ndekoui-leptos"]

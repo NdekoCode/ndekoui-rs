@@ -6,6 +6,8 @@
 pub mod activity_01;
 #[path = "../../../../../registry/leptos/components/activity/activity_02.rs"]
 pub mod activity_02;
+#[path = "../../../../../registry/leptos/components/activity/activity_03.rs"]
+pub mod activity_03;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
