@@ -1399,7 +1399,8 @@ export const MODULES = {
         kind: 'component',
         rust: 'CallStatusMark',
         props: {
-          status: { kind: 'enum', rust: 'status', enum: 'CallStatus', enumPath: 'lib::agent_run', values: CALL_STATUSES },
+          // Leptos takes it as a signal: it may follow state.
+          status: { kind: 'enum', rust: 'status', enum: 'CallStatus', enumPath: 'lib::agent_run', values: CALL_STATUSES, reactive: true },
           className: CLASS,
         },
         attributes: { leptos: 'none' },
