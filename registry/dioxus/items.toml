@@ -1916,3 +1916,6 @@ crates = ["ndekoui-dioxus"]
 
 [banner-10]
 crates = ["ndekoui-dioxus"]
+
+[activity-01]
+crates = ["ndekoui-dioxus"]

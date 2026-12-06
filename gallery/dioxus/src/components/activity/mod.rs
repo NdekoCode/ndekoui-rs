@@ -1,0 +1,25 @@
+//! The components of the `activity` category, read from the registry itself, so
+//! the gallery shows the very code that `cargo ndekoui add` copies into a
+//! project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/dioxus/components/activity/activity_01.rs"]
+pub mod activity_01;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/dioxus/components/activity/parts"]
+pub mod parts {
+    #[path = "activity_model.rs"]
+    pub mod activity_model;
+    #[path = "event_parts.rs"]
+    pub mod event_parts;
+    #[path = "glyphs.rs"]
+    pub mod glyphs;
+    #[path = "motion_parts.rs"]
+    pub mod motion_parts;
+    #[path = "people.rs"]
+    pub mod people;
+    #[path = "time.rs"]
+    pub mod time;
+}

@@ -2,6 +2,7 @@
 //! `cargo ndekoui add` writes them in a project.
 
 pub mod accordion;
+pub mod activity;
 pub mod alert;
 pub mod avatar;
 pub mod badge;
