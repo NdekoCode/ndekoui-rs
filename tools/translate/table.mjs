@@ -1391,6 +1391,23 @@ export const MODULES = {
       },
     },
   },
+  // A turning loader that says what it waits for to screen readers.
+  '@/registry/ndeko/ui/spinner': {
+    item: 'spinner',
+    path: 'ui::spinner',
+    exports: {
+      Spinner: {
+        kind: 'component',
+        rust: 'Spinner',
+        props: {
+          className: CLASS,
+          label: { kind: 'string', rust: 'label' },
+        },
+        attributes: GLOBAL_ATTRIBUTES,
+        children: false,
+      },
+    },
+  },
   // A sheet that rises inside its block rather than over the page.
   '@/registry/ndeko/ui/inline-sheet': {
     item: 'inline-sheet',
