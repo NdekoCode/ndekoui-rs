@@ -237,6 +237,7 @@ use crate::components::input::input_30::Input30;
 use crate::components::input::input_31::Input31;
 use crate::components::input::input_32::Input32;
 use crate::components::input::input_33::Input33;
+use crate::components::input::input_34::Input34;
 use crate::components::input::input_44::Input44;
 use crate::components::input::input_45::Input45;
 use crate::components::input::input_46::Input46;
@@ -2332,6 +2333,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Input with inset label",
         width: PreviewWidth::Compact,
         demo: input_33,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-34",
+        title: "Input with character limit",
+        width: PreviewWidth::Compact,
+        demo: input_34,
     },
     ComponentPage {
         category: "input",
@@ -5712,6 +5721,12 @@ fn input_32() -> Element {
 fn input_33() -> Element {
     rsx! {
         Input33 {}
+    }
+}
+
+fn input_34() -> Element {
+    rsx! {
+        Input34 {}
     }
 }
 

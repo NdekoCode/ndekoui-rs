@@ -64,6 +64,8 @@ pub mod input_31;
 pub mod input_32;
 #[path = "../../../../../registry/dioxus/components/input/input_33.rs"]
 pub mod input_33;
+#[path = "../../../../../registry/dioxus/components/input/input_34.rs"]
+pub mod input_34;
 #[path = "../../../../../registry/dioxus/components/input/input_44.rs"]
 pub mod input_44;
 #[path = "../../../../../registry/dioxus/components/input/input_45.rs"]
@@ -82,3 +84,12 @@ pub mod input_58;
 pub mod input_62;
 #[path = "../../../../../registry/dioxus/components/input/input_63.rs"]
 pub mod input_63;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/dioxus/components/input/parts"]
+pub mod parts {
+    #[path = "sliding_count.rs"]
+    pub mod sliding_count;
+}
