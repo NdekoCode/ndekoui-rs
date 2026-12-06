@@ -126,6 +126,23 @@ impl<E: ElementType> NodeRefContainer<E> for TravelNode {
     }
 }
 
+/// Two `node_ref` takers on one element, such as an indicator's travel and
+/// its presence: the element loads into both.
+#[derive(Clone, Copy)]
+pub struct BothNodes<A, B>(pub A, pub B);
+
+impl<E, A, B> NodeRefContainer<E> for BothNodes<A, B>
+where
+    E: ElementType,
+    A: NodeRefContainer<E>,
+    B: NodeRefContainer<E>,
+{
+    fn load(self, element: &Element) {
+        self.0.load(element);
+        self.1.load(element);
+    }
+}
+
 /// Draws the indicator of `group` on the element that takes `node()`. Once
 /// the page has it, it travels with `transition` from where the group's
 /// last indicator was drawn. It shows at once in its place when it is the

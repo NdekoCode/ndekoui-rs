@@ -52,7 +52,9 @@ pub use transition_status::{
     TransitionPresence, TransitionPresenceNode, use_open_change_complete, use_transition_status,
     use_transition_status_then, use_transition_status_with,
 };
-pub use travel::{Travel, TravelGroup, TravelNode, use_position_travel, use_travel, use_travel_group};
+pub use travel::{
+    BothNodes, Travel, TravelGroup, TravelNode, use_position_travel, use_travel, use_travel_group,
+};
 pub use wheel::{DigitStrip, DigitStripNode, use_digit_wheel};
 
 /// The system's reduced motion setting, as a media query.
