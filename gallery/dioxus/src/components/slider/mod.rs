@@ -50,6 +50,8 @@ pub mod slider_22;
 pub mod slider_23;
 #[path = "../../../../../registry/dioxus/components/slider/slider_24.rs"]
 pub mod slider_24;
+#[path = "../../../../../registry/dioxus/components/slider/slider_25.rs"]
+pub mod slider_25;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
