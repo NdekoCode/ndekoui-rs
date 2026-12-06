@@ -537,7 +537,9 @@ export const MODULES = {
   '@/registry/ndeko/ui/status-orb': {
     item: 'status-orb',
     path: 'ui::status_orb',
+    enums: [['StatusOrbTone', { name: 'StatusOrbTone', variants: STATUS_ORB_TONES }]],
     exports: {
+      StatusOrbTone: { kind: 'enum-type', rust: 'StatusOrbTone' },
       StatusOrb: {
         kind: 'component',
         rust: 'StatusOrb',
