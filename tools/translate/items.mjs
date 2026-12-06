@@ -19,7 +19,7 @@ import path from 'node:path';
 
 import { snake } from './names.mjs';
 import { ICONS, UPSTREAM } from './paths.mjs';
-import { FloatParam, OwnedTextProp, ReactiveProp, Skip, translateFile } from './translate.mjs';
+import { FloatParam, HashedEnum, OwnedTextProp, ReactiveProp, Skip, translateFile } from './translate.mjs';
 
 const KINDS = ['blocks', 'templates'];
 const FLAVOURS = ['leptos', 'dioxus'];
@@ -380,6 +380,7 @@ function translateItem(root, item, icons) {
     const codes = [];
     const reactiveProps = new Set();
     const ownedTextProps = new Set();
+    const hashedEnums = new Set();
     const floatParams = new Set();
     // The structs whose comparison by address a file already wrote: one
     // `impl PartialEq` for the whole item.
@@ -395,7 +396,7 @@ function translateItem(root, item, icons) {
         description = item.description;
         childModules = modules;
       }
-      const input = { source: file.source, file: file.upstream, description, icons, kind, siblings, modules: childModules, reactiveProps, ownedTextProps, floatParams, stateTypes, comparedStructs };
+      const input = { source: file.source, file: file.upstream, description, icons, kind, siblings, modules: childModules, reactiveProps, ownedTextProps, floatParams, stateTypes, comparedStructs, hashedEnums };
       let translated = null;
       try {
         translated = translateFile(input, flavour);
@@ -426,6 +427,16 @@ function translateItem(root, item, icons) {
         const isNewFloatParam = error instanceof FloatParam && !floatParams.has(error.floatParam);
         if (isNewFloatParam) {
           floatParams.add(error.floatParam);
+          exportsOf.clear();
+          comparedStructs.clear();
+          codes.length = 0;
+          position = -1;
+          continue;
+        }
+        // A sibling's enum keys rows: the same, the enum told so.
+        const isNewHashedEnum = error instanceof HashedEnum && !hashedEnums.has(error.hashedEnum);
+        if (isNewHashedEnum) {
+          hashedEnums.add(error.hashedEnum);
           exportsOf.clear();
           comparedStructs.clear();
           codes.length = 0;

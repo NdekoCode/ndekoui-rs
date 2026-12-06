@@ -93,6 +93,15 @@ export class OwnedListProp extends OwnedTextProp {
   }
 }
 
+/** An enum of another file of the item keys rows, which Leptos hashes:
+ * the item's files are translated again, its own file deriving `Hash`. */
+export class HashedEnum extends Skip {
+  constructor(name) {
+    super(`${name} keys rows in another file`);
+    this.hashedEnum = name;
+  }
+}
+
 // `TRANSLATE_TRACE=1` prints where each skip comes from.
 const TRACES_SKIPS = process.env.TRANSLATE_TRACE === '1';
 
@@ -2959,6 +2968,7 @@ class Unit {
     this.siblings = input.siblings ?? {};
     this.reactiveProps = input.reactiveProps ?? new Set();
     this.ownedTextProps = input.ownedTextProps ?? new Set();
+    this.hashedEnums = input.hashedEnums ?? new Set();
     // The module functions' parameters a call hands a float, by
     // `file:function.index`.
     this.floatParamKeys = input.floatParams ?? new Set();
@@ -3494,7 +3504,12 @@ class Unit {
     const isExported = this.isExported(statement);
     const visibility = visibilityOf(isExported);
     const lines = Object.values(variants).map((variant) => `    ${variant},`);
-    const code = `#[derive(Clone, Copy, PartialEq, Eq)]\n${visibility}enum ${name} {\n${lines.join('\n')}\n}`;
+    // Another file keys rows by it (HashedEnum).
+    let derives = 'Clone, Copy, PartialEq, Eq';
+    if (this.hashedEnums.has(name)) {
+      derives = `${derives}, Hash`;
+    }
+    const code = `#[derive(${derives})]\n${visibility}enum ${name} {\n${lines.join('\n')}\n}`;
     this.items.push({ order: statement.pos, code });
     const enumType = { name, variants };
     binding.enumType = enumType;
@@ -15641,7 +15656,15 @@ class Unit {
       item.code = item.code.replace(plain, hashed);
       return;
     }
-    skip(`${name} keys rows but the file does not declare it`);
+    // A sibling's enum, as `./data`'s: hashed there once the item's files
+    // are translated again.
+    const isSibling = this.enumModules.has(name) && !this.enumOrigins.has(name);
+    if (!isSibling) {
+      skip(`${name} keys rows but the file does not declare it`);
+    }
+    if (!this.hashedEnums.has(name)) {
+      throw new HashedEnum(name);
+    }
   }
 
   /** In a row keyed by the state `keyName`, each derived value that
