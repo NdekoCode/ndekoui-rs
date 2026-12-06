@@ -1899,3 +1899,6 @@ crates = ["ndekoui-leptos"]
 
 [input-35]
 crates = ["ndekoui-leptos"]
+
+[textarea-16]
+crates = ["ndekoui-leptos"]

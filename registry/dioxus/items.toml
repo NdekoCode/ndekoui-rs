@@ -1898,3 +1898,6 @@ crates = ["ndekoui-dioxus"]
 
 [input-35]
 crates = ["ndekoui-dioxus"]
+
+[textarea-16]
+crates = ["ndekoui-dioxus"]

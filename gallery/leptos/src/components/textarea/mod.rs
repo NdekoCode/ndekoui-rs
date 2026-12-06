@@ -32,6 +32,8 @@ pub mod textarea_13;
 pub mod textarea_14;
 #[path = "../../../../../registry/leptos/components/textarea/textarea_15.rs"]
 pub mod textarea_15;
+#[path = "../../../../../registry/leptos/components/textarea/textarea_16.rs"]
+pub mod textarea_16;
 #[path = "../../../../../registry/leptos/components/textarea/textarea_17.rs"]
 pub mod textarea_17;
 #[path = "../../../../../registry/leptos/components/textarea/textarea_18.rs"]

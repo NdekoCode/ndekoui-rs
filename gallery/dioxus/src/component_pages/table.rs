@@ -469,6 +469,7 @@ use crate::components::textarea::textarea_12::Textarea12;
 use crate::components::textarea::textarea_13::Textarea13;
 use crate::components::textarea::textarea_14::Textarea14;
 use crate::components::textarea::textarea_15::Textarea15;
+use crate::components::textarea::textarea_16::Textarea16;
 use crate::components::textarea::textarea_17::Textarea17;
 use crate::components::textarea::textarea_18::Textarea18;
 use crate::components::textarea::textarea_19::Textarea19;
@@ -4194,6 +4195,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "textarea",
         category_name: "Textarea",
+        name: "textarea-16",
+        title: "Textarea with character limit",
+        width: PreviewWidth::Compact,
+        demo: textarea_16,
+    },
+    ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
         name: "textarea-17",
         title: "Fixed-height textarea",
         width: PreviewWidth::Compact,
@@ -7122,6 +7131,12 @@ fn textarea_14() -> Element {
 fn textarea_15() -> Element {
     rsx! {
         Textarea15 {}
+    }
+}
+
+fn textarea_16() -> Element {
+    rsx! {
+        Textarea16 {}
     }
 }
 
