@@ -74,8 +74,8 @@ const GROUP_STYLE: &str = "unicode-bidi: isolate;";
 const SEGMENT_STYLE: &str = "caret-color: transparent;";
 
 /// The hidden date input's container, `VisuallyHidden` fixed at the top
-/// left so the page never scrolls to it.
-const HIDDEN_DATE_INPUT_STYLE: &str = "border: 0px; clip: rect(0px, 0px, 0px, 0px); clip-path: inset(50%); height: 1px; margin: -1px; overflow: hidden; padding: 0px; position: fixed; width: 1px; white-space: nowrap; top: 0px; left: 0px;";
+/// left so the page never scrolls to it, written as React writes it.
+const HIDDEN_DATE_INPUT_STYLE: &str = "border:0;clip:rect(0 0 0 0);clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;padding:0;position:fixed;width:1px;white-space:nowrap;top:0;left:0";
 
 /// The hidden date input's step, a minute, for a field of days or
 /// minutes.
