@@ -6,6 +6,7 @@
 use leptos::prelude::*;
 
 use super::BundlePage;
+use crate::components::blocks::ai_product_05::AiProduct05;
 use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
 use crate::components::blocks::faqs_01::Faqs01;
@@ -33,6 +34,13 @@ use crate::components::blocks::testimonials_05::Testimonials05;
 /// indexes. Each field keeps a line of its own.
 #[rustfmt::skip]
 pub const BUNDLE_PAGES: &[BundlePage] = &[
+    BundlePage {
+        kind: "blocks",
+        group: "ai-product",
+        name: "ai-product-05",
+        title: "Before and after in one bar",
+        demo: ai_product_05,
+    },
     BundlePage {
         kind: "blocks",
         group: "ctas",
@@ -188,6 +196,10 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         demo: testimonials_05,
     },
 ];
+
+fn ai_product_05() -> AnyView {
+    view! { <AiProduct05 /> }.into_any()
+}
 
 fn ctas_01() -> AnyView {
     view! { <Ctas01 /> }.into_any()

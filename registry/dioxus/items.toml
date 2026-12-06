@@ -1634,3 +1634,6 @@ crates = ["ndekoui-dioxus"]
 
 [integrations-03]
 crates = ["ndekoui-dioxus"]
+
+[ai-product-05]
+crates = ["ndekoui-dioxus"]

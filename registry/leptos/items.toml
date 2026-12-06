@@ -1635,3 +1635,6 @@ crates = ["ndekoui-leptos"]
 
 [integrations-03]
 crates = ["ndekoui-leptos"]
+
+[ai-product-05]
+crates = ["ndekoui-leptos"]
