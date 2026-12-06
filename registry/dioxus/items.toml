@@ -1847,3 +1847,6 @@ crates = ["ndekoui-dioxus"]
 
 [dialog-11]
 crates = ["ndekoui-dioxus"]
+
+[banner-12]
+crates = ["ndekoui-dioxus"]
