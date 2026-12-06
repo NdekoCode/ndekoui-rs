@@ -15,6 +15,7 @@ use crate::focus_trap::FocusGuard;
 use crate::id::use_id;
 use crate::list_navigation::is_virtual_pointer;
 use crate::time::wait_ms;
+use crate::tooltip::{TriggerSettings, TriggerWiring, use_trigger_wiring};
 
 const MENU: &str = "menu";
 const MOUSE: &str = "mouse";
@@ -136,6 +137,19 @@ pub fn MenuTrigger(
     /// Whether the button ignores the user.
     #[props(default)]
     disabled: bool,
+    /// The button's `id`, when another part names it, such as the tooltip
+    /// whose trigger it is too. A fresh one otherwise.
+    #[props(into)]
+    id: Option<String>,
+    /// Whether a popup other than the menu is open from the button, such
+    /// as its tooltip: the button carries `data-popup-open` while either
+    /// is.
+    #[props(default)]
+    also_open: bool,
+    /// Runs on `click`, before the menu hears it.
+    onclick: Option<EventHandler<MouseEvent>>,
+    /// Runs on `pointerdown`, before the menu hears it.
+    onpointerdown: Option<EventHandler<PointerEvent>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -149,7 +163,8 @@ pub fn MenuTrigger(
         awaits_release: CopyValue::new(false),
         frame: CopyValue::new(0),
     });
-    let id = use_id();
+    let fresh_id = use_id();
+    let id = id.unwrap_or(fresh_id);
     let from_root = (menu.disabled)();
     let is_disabled = disabled || from_root;
     let state = ButtonState {
@@ -162,6 +177,8 @@ pub fn MenuTrigger(
     let popup_id = menu.popup_id.cloned();
     let controls = is_open.then_some(popup_id);
     let popup_open = open_attribute(is_open);
+    let is_any_open = is_open || also_open;
+    let any_popup_open = open_attribute(is_any_open);
     let data_disabled = presence(base.data_disabled);
     let anchor = menu.anchor;
     let mounted_id = id.clone();
@@ -185,6 +202,9 @@ pub fn MenuTrigger(
     });
     use_effect(forget_release);
     let pointer_down = move |event: PointerEvent| {
+        if let Some(onpointerdown) = onpointerdown {
+            onpointerdown.call(event.clone());
+        }
         let response = press(state, PressEvent::PointerDown);
         if response.prevent_default {
             event.prevent_default();
@@ -205,6 +225,9 @@ pub fn MenuTrigger(
         trigger.mouse_down(&event);
     };
     let click = move |event: MouseEvent| {
+        if let Some(onclick) = onclick {
+            onclick.call(event.clone());
+        }
         let response = press(state, PressEvent::Click);
         if response.prevent_default {
             event.prevent_default();
@@ -252,7 +275,7 @@ pub fn MenuTrigger(
             "aria-haspopup": MENU,
             "aria-expanded": expanded,
             "aria-controls": controls,
-            "data-popup-open": popup_open,
+            "data-popup-open": any_popup_open,
             "data-pressed": popup_open,
             "data-ndekoui-anchor": anchor.mark(),
             onmounted: mounted,
@@ -271,6 +294,63 @@ pub fn MenuTrigger(
         }
         if is_open {
             FocusGuard { id: guards.after_id() }
+        }
+    }
+}
+
+/// A trigger of the menu that is the trigger of the tooltip it is drawn in
+/// too, as a `Tooltip.Trigger` whose `render` is a `Menu.Trigger`: one
+/// button, with the tooltip's `id`, that opens the menu on a press and the
+/// tooltip on hover and on keyboard focus. Both popups place themselves
+/// by the menu's anchor.
+#[component]
+pub fn TooltipMenuTrigger(
+    /// The classes of the button.
+    #[props(into)]
+    class: Option<String>,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+    children: Element,
+) -> Element {
+    let context = use_menu();
+    let anchor = context.menu.anchor;
+    let settings = TriggerSettings {
+        handle: None,
+        payload: None,
+        disabled: None,
+        delay: None,
+        close_delay: None,
+        close_on_click: true,
+        onclick: None,
+    };
+    let TriggerWiring {
+        dom_id,
+        press,
+        trigger_attribute,
+        disabled_attribute,
+        is_open_here,
+    } = use_trigger_wiring(settings, anchor);
+    let mut attributes = attributes;
+    attributes.push(Attribute::new(
+        "data-base-ui-tooltip-trigger",
+        trigger_attribute,
+        None,
+        false,
+    ));
+    attributes.push(Attribute::new(
+        "data-trigger-disabled",
+        disabled_attribute,
+        None,
+        false,
+    ));
+    rsx! {
+        MenuTrigger {
+            class,
+            id: dom_id,
+            also_open: is_open_here,
+            onclick: move |event: MouseEvent| press.click(event),
+            onpointerdown: move |event: PointerEvent| press.pointer_down(event),
+            attributes,
+            {children}
         }
     }
 }

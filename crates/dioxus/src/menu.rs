@@ -68,7 +68,7 @@ pub use item::{
 pub(crate) use item::{click_as_mouse, item_key_down, stop_typed_space};
 pub use popup::{MenuPopup, MenuPortal, MenuPositioner};
 pub use submenu::{MenuSubmenuRoot, MenuSubmenuTrigger};
-pub use trigger::MenuTrigger;
+pub use trigger::{MenuTrigger, TooltipMenuTrigger};
 pub(crate) use trigger::{
     NEXT_FRAME, ReleaseFacts, VIRTUAL, WATCH_RELEASE, is_mouse_like, is_press, is_press_or_key,
     virtual_or,

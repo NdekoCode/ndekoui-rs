@@ -58,7 +58,7 @@ pub use item::{
 pub use popup::{MenuPopup, MenuPortal, MenuPositioner};
 pub(crate) use popup::{NO_TRANSITION_STYLE, fills_viewport, positioner_style};
 pub use submenu::{MenuSubmenuRoot, MenuSubmenuTrigger};
-pub use trigger::MenuTrigger;
+pub use trigger::{MenuTrigger, TooltipMenuTrigger};
 pub(crate) use trigger::{
     VIRTUAL, is_inside, is_mouse_like, is_mouse_within_bounds, is_press, is_press_or_key,
     virtual_or,

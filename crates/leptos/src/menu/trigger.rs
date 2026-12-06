@@ -17,6 +17,7 @@ use crate::focus_trap::FocusGuard;
 use crate::id::use_id;
 use crate::list_navigation::{is_typeable, is_virtual_pointer};
 use crate::listener::listen_once;
+use crate::tooltip::{TriggerSettings, TriggerWiring, use_trigger_wiring};
 
 const MENU: &str = "menu";
 const MOUSE_UP: &str = "mouseup";
@@ -74,6 +75,15 @@ pub fn MenuTrigger(
     /// Whether the trigger ignores the user.
     #[prop(into, optional)]
     disabled: Signal<bool>,
+    /// The button's `id`, when another part names it, such as the tooltip
+    /// whose trigger it is too. A fresh one otherwise.
+    #[prop(optional, into)]
+    id: Option<String>,
+    /// Whether a popup other than the menu is open from the button, such
+    /// as its tooltip: the button carries `data-popup-open` while either
+    /// is.
+    #[prop(into, optional)]
+    also_open: Signal<bool>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let context = use_menu();
@@ -86,7 +96,7 @@ pub fn MenuTrigger(
         awaits_release: StoredValue::new(false),
         frame: StoredValue::new(0),
     };
-    let id = use_id();
+    let id = id.unwrap_or_else(use_id);
     let is_disabled = Signal::derive(move || {
         let own = disabled.get();
         let from_root = menu.disabled.get();
@@ -107,6 +117,11 @@ pub fn MenuTrigger(
     let popup_open = move || {
         let is_open = menu.open.get();
         open_attribute(is_open)
+    };
+    let any_popup_open = move || {
+        let is_open = menu.open.get();
+        let is_other_open = also_open.get();
+        open_attribute(is_open || is_other_open)
     };
     let on_mouse_down = Callback::new(move |event: ev::MouseEvent| trigger.mouse_down(&event));
     let on_click = Callback::new(move |event: ev::MouseEvent| trigger.click(&event));
@@ -166,7 +181,7 @@ pub fn MenuTrigger(
                 attr:aria-haspopup=MENU
                 attr:aria-expanded=expanded
                 attr:aria-controls=controls
-                attr:data-popup-open=popup_open
+                attr:data-popup-open=any_popup_open
                 attr:data-pressed={popup_open}
                 {..attrs}
                 on:focus=focus
@@ -178,6 +193,51 @@ pub fn MenuTrigger(
             </Button>
             {after_guard}
         </AttributeInterceptor>
+    }
+}
+
+/// A trigger of the menu that is the trigger of the tooltip it is drawn in
+/// too, as a `Tooltip.Trigger` whose `render` is a `Menu.Trigger`: one
+/// button, with the tooltip's `id`, that opens the menu on a press and the
+/// tooltip on hover and on keyboard focus.
+#[component]
+pub fn TooltipMenuTrigger(
+    /// The button's classes.
+    #[prop(into, optional)]
+    class: MaybeProp<String>,
+    children: ChildrenFn,
+) -> impl IntoView {
+    let settings = TriggerSettings {
+        handle: None,
+        payload: None,
+        disabled: MaybeProp::default(),
+        delay: None,
+        close_delay: None,
+        close_on_click: true,
+        on_click: None,
+    };
+    let TriggerWiring {
+        dom_id,
+        on_click,
+        on_pointer_down,
+        trigger_attribute,
+        disabled_attribute,
+        is_open_here,
+    } = use_trigger_wiring(settings);
+    let click = move |event: ev::MouseEvent| on_click.run(event);
+    let pointer_down = move |event: ev::PointerEvent| on_pointer_down.run(event);
+    view! {
+        <MenuTrigger
+            class=class
+            id=dom_id
+            also_open=is_open_here
+            on:click=click
+            on:pointerdown=pointer_down
+            attr:data-base-ui-tooltip-trigger=trigger_attribute
+            attr:data-trigger-disabled=disabled_attribute
+        >
+            {children()}
+        </MenuTrigger>
     }
 }
 
