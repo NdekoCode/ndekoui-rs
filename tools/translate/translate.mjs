@@ -8535,6 +8535,13 @@ class Unit {
     if (areNumbers) {
       return { type: 'f64', rust: 'f64' };
     }
+    // `return role.name` or `return roleId`: static texts and an enum's
+    // value, written as the text React shows.
+    const enumTypes = [...types].filter((type) => type.startsWith('enum:'));
+    const areTextsOrEnum = enumTypes.length === 1 && types.has('str') && types.size === 2;
+    if (areTextsOrEnum) {
+      return { type: 'str', rust: "&'static str" };
+    }
     skip(`${owner} returns values of different types`);
   }
 
@@ -8690,6 +8697,11 @@ class Unit {
     const isTextNarrowing = item.type === 'String' && type === 'str';
     if (isTextNarrowing) {
       skip(`${owner} gives a String where a static text goes`);
+    }
+    // An enum's value where a static text goes: the text React shows.
+    const isEnumAsText = item.type.startsWith('enum:') && type === 'str';
+    if (isEnumAsText) {
+      return this.enumText(item).code;
     }
     skip(`${owner} gives ${item.type} where ${type} goes`);
   }
