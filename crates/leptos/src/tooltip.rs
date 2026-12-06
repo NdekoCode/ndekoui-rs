@@ -808,51 +808,41 @@ fn join_group(provider: ProviderContext, store: TooltipStore) {
     });
 }
 
-/// A button that opens the tooltip on hover and on keyboard focus, as Base
-/// UI's `Tooltip.Trigger`.
-#[component]
-pub fn TooltipTrigger(
-    /// The button's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The tooltip's handle, for a trigger drawn outside its root.
-    #[prop(optional, into)]
-    handle: Option<TooltipStore>,
-    /// What the trigger hands the tooltip when it opens it.
-    #[prop(optional, into)]
-    payload: Option<TooltipPayload>,
-    /// Whether the trigger opens nothing; the root's `disabled` by default.
-    #[prop(into, optional)]
-    disabled: MaybeProp<bool>,
-    /// Whether the button itself is disabled, as a render `Button`'s
-    /// `disabled`: it blocks presses but leaves the tooltip opening.
-    #[prop(into, optional)]
-    button_disabled: Signal<bool>,
-    /// Whether the disabled button stays in the tab order, as a render
-    /// `Button`'s `focusableWhenDisabled`.
-    #[prop(into, optional)]
-    focusable_when_disabled: Signal<bool>,
-    /// Whether the trigger is a plain `<button type="button">`, as a render
-    /// `<button>` in React: no `tabindex` and none of Base UI's button
-    /// attributes. `button_disabled` and `focusable_when_disabled` do
-    /// nothing then.
-    #[prop(optional)]
-    plain: bool,
-    /// Milliseconds the pointer rests on the trigger before the tooltip
-    /// opens.
-    #[prop(optional, into)]
-    delay: Option<u32>,
-    /// Milliseconds from leaving the trigger to the tooltip closing.
-    #[prop(optional, into)]
-    close_delay: Option<u32>,
-    /// Whether a press on the trigger closes the tooltip.
-    #[prop(default = true)]
-    close_on_click: bool,
-    /// Runs on `click`, before the tooltip hears it.
-    #[prop(optional, into)]
-    on_click: Option<Callback<ev::MouseEvent>>,
-    children: Children,
-) -> impl IntoView {
+/// What one trigger of the tooltip needs to settle when it is drawn.
+pub(crate) struct TriggerSettings {
+    pub(crate) handle: Option<TooltipStore>,
+    pub(crate) payload: Option<TooltipPayload>,
+    pub(crate) disabled: MaybeProp<bool>,
+    pub(crate) delay: Option<u32>,
+    pub(crate) close_delay: Option<u32>,
+    pub(crate) close_on_click: bool,
+    pub(crate) on_click: Option<Callback<ev::MouseEvent>>,
+}
+
+/// What the button of a trigger carries: its `id`, its press handlers and
+/// its attributes, so a button drawn by another part, such as a menu's
+/// trigger, can be the trigger, as Base UI's `render` hands them over.
+pub(crate) struct TriggerWiring {
+    pub(crate) dom_id: String,
+    pub(crate) on_click: Callback<ev::MouseEvent>,
+    pub(crate) on_pointer_down: Callback<ev::PointerEvent>,
+    pub(crate) trigger_attribute: Signal<Option<&'static str>>,
+    pub(crate) disabled_attribute: Signal<Option<&'static str>>,
+    /// Whether the tooltip is open from this trigger.
+    pub(crate) is_open_here: Signal<bool>,
+}
+
+/// Registers a trigger with the tooltip and gives what its button carries.
+pub(crate) fn use_trigger_wiring(settings: TriggerSettings) -> TriggerWiring {
+    let TriggerSettings {
+        handle,
+        payload,
+        disabled,
+        delay,
+        close_delay,
+        close_on_click,
+        on_click,
+    } = settings;
     let root = use_context::<TooltipContext>();
     let root_store = root.map(|root| root.store);
     let store = handle.or(root_store);
@@ -863,20 +853,19 @@ pub fn TooltipTrigger(
         let own = disabled.get();
         own.unwrap_or_else(|| store.disabled.get())
     });
-    let opened_here = move || {
+    let is_open_here = Signal::derive(move || {
         let is_open = store.is_open();
         let active = store.active_trigger.get();
         is_open && active == Some(id)
-    };
-    let popup_open = move || open_attribute(opened_here());
-    let trigger_attribute = move || {
+    });
+    let trigger_attribute = Signal::derive(move || {
         let disabled_now = is_disabled.get();
         presence_attribute(!disabled_now)
-    };
-    let disabled_attribute = move || {
+    });
+    let disabled_attribute = Signal::derive(move || {
         let disabled_now = is_disabled.get();
         presence_attribute(disabled_now)
-    };
+    });
     let on_pointer_down = Callback::new(move |_event: ev::PointerEvent| {
         store.close_on_click.set_value(close_on_click);
         if !close_on_click {
@@ -949,6 +938,79 @@ pub fn TooltipTrigger(
         store.unregister_trigger(id);
         let _ = entered.try_update_value(Option::take);
     });
+    TriggerWiring {
+        dom_id,
+        on_click: on_trigger_click,
+        on_pointer_down,
+        trigger_attribute,
+        disabled_attribute,
+        is_open_here,
+    }
+}
+
+/// A button that opens the tooltip on hover and on keyboard focus, as Base
+/// UI's `Tooltip.Trigger`.
+#[component]
+pub fn TooltipTrigger(
+    /// The button's classes.
+    #[prop(into, optional)]
+    class: MaybeProp<String>,
+    /// The tooltip's handle, for a trigger drawn outside its root.
+    #[prop(optional, into)]
+    handle: Option<TooltipStore>,
+    /// What the trigger hands the tooltip when it opens it.
+    #[prop(optional, into)]
+    payload: Option<TooltipPayload>,
+    /// Whether the trigger opens nothing; the root's `disabled` by default.
+    #[prop(into, optional)]
+    disabled: MaybeProp<bool>,
+    /// Whether the button itself is disabled, as a render `Button`'s
+    /// `disabled`: it blocks presses but leaves the tooltip opening.
+    #[prop(into, optional)]
+    button_disabled: Signal<bool>,
+    /// Whether the disabled button stays in the tab order, as a render
+    /// `Button`'s `focusableWhenDisabled`.
+    #[prop(into, optional)]
+    focusable_when_disabled: Signal<bool>,
+    /// Whether the trigger is a plain `<button type="button">`, as a render
+    /// `<button>` in React: no `tabindex` and none of Base UI's button
+    /// attributes. `button_disabled` and `focusable_when_disabled` do
+    /// nothing then.
+    #[prop(optional)]
+    plain: bool,
+    /// Milliseconds the pointer rests on the trigger before the tooltip
+    /// opens.
+    #[prop(optional, into)]
+    delay: Option<u32>,
+    /// Milliseconds from leaving the trigger to the tooltip closing.
+    #[prop(optional, into)]
+    close_delay: Option<u32>,
+    /// Whether a press on the trigger closes the tooltip.
+    #[prop(default = true)]
+    close_on_click: bool,
+    /// Runs on `click`, before the tooltip hears it.
+    #[prop(optional, into)]
+    on_click: Option<Callback<ev::MouseEvent>>,
+    children: Children,
+) -> impl IntoView {
+    let settings = TriggerSettings {
+        handle,
+        payload,
+        disabled,
+        delay,
+        close_delay,
+        close_on_click,
+        on_click,
+    };
+    let TriggerWiring {
+        dom_id,
+        on_click: on_trigger_click,
+        on_pointer_down,
+        trigger_attribute,
+        disabled_attribute,
+        is_open_here,
+    } = use_trigger_wiring(settings);
+    let popup_open = move || open_attribute(is_open_here.get());
     if plain {
         let class_value = move || class.get();
         let click = move |event: ev::MouseEvent| on_trigger_click.run(event);

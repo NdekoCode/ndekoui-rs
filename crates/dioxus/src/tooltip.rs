@@ -825,6 +825,155 @@ fn join_group(provider: ProviderContext, store: TooltipStore) {
     });
 }
 
+/// What one trigger of the tooltip needs to settle when it is drawn.
+pub(crate) struct TriggerSettings {
+    pub(crate) handle: Option<TooltipStore>,
+    pub(crate) payload: Option<TooltipPayload>,
+    pub(crate) disabled: Option<bool>,
+    pub(crate) delay: Option<u32>,
+    pub(crate) close_delay: Option<u32>,
+    pub(crate) close_on_click: bool,
+    pub(crate) onclick: Option<EventHandler<MouseEvent>>,
+}
+
+/// What the button of a trigger carries: its `id`, its presses and its
+/// attributes, so a button drawn by another part, such as a menu's
+/// trigger, can be the trigger, as Base UI's `render` hands them over.
+pub(crate) struct TriggerWiring {
+    pub(crate) dom_id: String,
+    pub(crate) press: TriggerPress,
+    pub(crate) trigger_attribute: Option<&'static str>,
+    pub(crate) disabled_attribute: Option<&'static str>,
+    /// Whether the tooltip is open from this trigger.
+    pub(crate) is_open_here: bool,
+}
+
+/// The presses of one trigger, as its button hears them.
+#[derive(Clone, Copy)]
+pub(crate) struct TriggerPress {
+    store: TooltipStore,
+    id: TriggerId,
+    close_on_click: bool,
+    onclick: Option<EventHandler<MouseEvent>>,
+}
+
+impl TriggerPress {
+    /// A `pointerdown` on the trigger: a press closes the tooltip it
+    /// opened, or stops the one about to open.
+    pub(crate) fn pointer_down(self, _event: PointerEvent) {
+        let store = self.store;
+        let id = self.id;
+        let close_on_click = self.close_on_click;
+        let mut held_close = store.close_on_click;
+        held_close.set(close_on_click);
+        if !close_on_click {
+            return;
+        }
+        let is_open = store.is_open_now();
+        if !is_open {
+            store.cancel_pending_open();
+            return;
+        }
+        let active = store.active_trigger.try_peek().ok().and_then(|held| *held);
+        let is_active = active == Some(id);
+        if is_active {
+            store.set_open(false, OpenChangeReason::TriggerPress, None);
+        }
+    }
+
+    /// A `click` on the trigger, after its own `onclick`.
+    pub(crate) fn click(self, event: MouseEvent) {
+        let store = self.store;
+        let id = self.id;
+        let close_on_click = self.close_on_click;
+        if let Some(onclick) = self.onclick {
+            onclick.call(event);
+        }
+        let is_open = store.is_open_now();
+        let cancels = close_on_click && !is_open;
+        if cancels {
+            store.cancel_pending_open();
+        }
+        // Base UI's dismiss closes on the trigger's click too, which is how
+        // Enter and Space close a tooltip opened on focus.
+        let closes_on_press = *store.close_on_click.peek();
+        let active = store.active_trigger.try_peek().ok().and_then(|held| *held);
+        let is_active = active == Some(id);
+        let closes = closes_on_press && is_open && is_active;
+        if closes {
+            store.set_open(false, OpenChangeReason::TriggerPress, None);
+        }
+    }
+}
+
+/// Registers a trigger, whose button carries `anchor`'s mark, with the
+/// tooltip, and gives what its button carries.
+pub(crate) fn use_trigger_wiring(settings: TriggerSettings, anchor: Anchor) -> TriggerWiring {
+    let TriggerSettings {
+        handle,
+        payload,
+        disabled,
+        delay,
+        close_delay,
+        close_on_click,
+        onclick,
+    } = settings;
+    let root = try_consume_context::<TooltipContext>();
+    let root_store = root.map(|root| root.store);
+    let store = handle.or(root_store);
+    let store = store.expect("a tooltip trigger is drawn inside TooltipRoot or given its handle");
+    let id = use_hook(next_trigger_id);
+    let dom_id = use_id();
+    let root_disabled = *store.disabled.read();
+    let is_disabled = disabled.unwrap_or(root_disabled);
+    let is_open = store.is_open();
+    let active = *store.active_trigger.read();
+    let is_open_here = is_open && active == Some(id);
+    let record = TriggerRecord {
+        id,
+        anchor,
+        dom_id: dom_id.clone(),
+        disabled: is_disabled,
+        delay,
+        close_delay,
+        close_on_click,
+        payload,
+    };
+    let mut registered = use_hook(|| CopyValue::new(false));
+    let previous_disabled = use_hook(|| CopyValue::new(is_disabled));
+    // Effects run once the page has the render, and never on the server.
+    use_effect(move || {
+        let is_registered = *registered.peek();
+        if is_registered {
+            return;
+        }
+        registered.set(true);
+        store.register_trigger(record.clone());
+    });
+    let mut previous = previous_disabled;
+    let was_disabled = *previous.peek();
+    if was_disabled != is_disabled {
+        previous.set(is_disabled);
+        store.set_trigger_disabled(id, is_disabled);
+    }
+    use_drop(move || store.unregister_trigger(id));
+    let press = TriggerPress {
+        store,
+        id,
+        close_on_click,
+        onclick,
+    };
+    let trigger_attribute = presence_attribute(!is_disabled);
+    let disabled_attribute = presence_attribute(is_disabled);
+    TriggerWiring {
+        dom_id,
+        press,
+        trigger_attribute,
+        disabled_attribute,
+        is_open_here,
+    }
+}
+
 /// A button that opens the tooltip on hover and on keyboard focus, as Base
 /// UI's `Tooltip.Trigger`.
 #[component]
@@ -866,85 +1015,26 @@ pub fn TooltipTrigger(
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
-    let root = try_consume_context::<TooltipContext>();
-    let root_store = root.map(|root| root.store);
-    let store = handle.or(root_store);
-    let store = store.expect("a tooltip trigger is drawn inside TooltipRoot or given its handle");
-    let id = use_hook(next_trigger_id);
-    let dom_id = use_id();
     let anchor = use_anchor();
-    let root_disabled = *store.disabled.read();
-    let is_disabled = disabled.unwrap_or(root_disabled);
-    let is_open = store.is_open();
-    let active = *store.active_trigger.read();
-    let opened_here = is_open && active == Some(id);
-    let record = TriggerRecord {
-        id,
-        anchor,
-        dom_id: dom_id.clone(),
-        disabled: is_disabled,
+    let settings = TriggerSettings {
+        handle,
+        payload,
+        disabled,
         delay,
         close_delay,
         close_on_click,
-        payload,
+        onclick,
     };
-    let mut registered = use_hook(|| CopyValue::new(false));
-    let previous_disabled = use_hook(|| CopyValue::new(is_disabled));
-    // Effects run once the page has the render, and never on the server.
-    use_effect(move || {
-        let is_registered = *registered.peek();
-        if is_registered {
-            return;
-        }
-        registered.set(true);
-        store.register_trigger(record.clone());
-    });
-    let mut previous = previous_disabled;
-    let was_disabled = *previous.peek();
-    if was_disabled != is_disabled {
-        previous.set(is_disabled);
-        store.set_trigger_disabled(id, is_disabled);
-    }
-    use_drop(move || store.unregister_trigger(id));
-    let pointer_down = move |_event: PointerEvent| {
-        let mut held_close = store.close_on_click;
-        held_close.set(close_on_click);
-        if !close_on_click {
-            return;
-        }
-        let is_open = store.is_open_now();
-        if !is_open {
-            store.cancel_pending_open();
-            return;
-        }
-        let active = store.active_trigger.try_peek().ok().and_then(|held| *held);
-        let is_active = active == Some(id);
-        if is_active {
-            store.set_open(false, OpenChangeReason::TriggerPress, None);
-        }
-    };
-    let click = move |event: MouseEvent| {
-        if let Some(onclick) = onclick {
-            onclick.call(event);
-        }
-        let is_open = store.is_open_now();
-        let cancels = close_on_click && !is_open;
-        if cancels {
-            store.cancel_pending_open();
-        }
-        // Base UI's dismiss closes on the trigger's click too, which is how
-        // Enter and Space close a tooltip opened on focus.
-        let closes_on_press = *store.close_on_click.peek();
-        let active = store.active_trigger.try_peek().ok().and_then(|held| *held);
-        let is_active = active == Some(id);
-        let closes = closes_on_press && is_open && is_active;
-        if closes {
-            store.set_open(false, OpenChangeReason::TriggerPress, None);
-        }
-    };
-    let trigger_attribute = presence_attribute(!is_disabled);
-    let disabled_attribute = presence_attribute(is_disabled);
-    let popup_open = open_attribute(opened_here);
+    let TriggerWiring {
+        dom_id,
+        press,
+        trigger_attribute,
+        disabled_attribute,
+        is_open_here,
+    } = use_trigger_wiring(settings, anchor);
+    let pointer_down = move |event: PointerEvent| press.pointer_down(event);
+    let click = move |event: MouseEvent| press.click(event);
+    let popup_open = open_attribute(is_open_here);
     let mut attributes = attributes;
     attributes.push(Attribute::new("id", dom_id.clone(), None, false));
     attributes.push(Attribute::new(
