@@ -15912,7 +15912,7 @@ class Unit {
    * name, or an inline arrow that ignores its event, or that hands a
    * click's event on when `givesClick`, as
    * `onClick={(event) => goToPage(event, nextPage)}`. */
-  handlerOf(initializer, name, context, valueType, givesClick = false) {
+  handlerOf(initializer, name, context, valueType, givesClick = false, givesChange = false) {
     const isExpression = initializer !== undefined && ts.isJsxExpression(initializer) && initializer.expression !== undefined;
     if (!isExpression) {
       skip(`event ${name} without a handler`);
@@ -15984,7 +15984,7 @@ class Unit {
       skip(`event ${name} set to ${kindName(expression)}`);
     }
     const scope = new Scope(context.scope);
-    const parameter = this.clickParameter(expression, name, givesClick, scope, valueType);
+    const parameter = this.clickParameter(expression, name, givesClick, scope, valueType, givesChange);
     const handlerContext = { scope, mode: 'handler', frame: context.frame, returns: undefined };
     const statements = statementsOf(expression.body);
     const lines = this.inlineHandlerLines(statements, handlerContext, expression.body);
@@ -16001,7 +16001,7 @@ class Unit {
   /** The parameter of an inline event arrow: `_` when it takes none, the
    * click's event, bound in `scope`, when it takes one and the event gives
    * a click. */
-  clickParameter(arrow, name, givesClick, scope, valueType) {
+  clickParameter(arrow, name, givesClick, scope, valueType, givesChange = false) {
     const parameters = arrow.parameters;
     if (parameters.length === 0) {
       return '_';
@@ -16026,6 +16026,14 @@ class Unit {
     const isEventObject = valueType === MOUSE_EVENT || valueType === KEYBOARD_EVENT || valueType === POINTER_EVENT;
     const isValueEvent = valueType !== undefined && !isEventObject;
     const readsValue = isNamed && !givesClick && isValueEvent;
+    // `(event) => onType(event.target.value)` on a part whose change
+    // event React hands: the value the Rust part gives.
+    const readsChange = readsValue && givesChange && valueType === 'String';
+    if (readsChange) {
+      const rust = localName(parameter.name.text);
+      scope.set(parameter.name.text, { kind: 'change-event', rust });
+      return `${rust}: String`;
+    }
     if (readsValue) {
       const rust = localName(parameter.name.text);
       scope.set(parameter.name.text, { kind: 'local', rust, type: valueType });
@@ -16974,7 +16982,8 @@ class Unit {
     if (givesKey) {
       valueType = KEYBOARD_EVENT;
     }
-    const handler = this.handlerOf(initializer, name, context, valueType, givesClick);
+    const givesChange = prop.event === 'change';
+    const handler = this.handlerOf(initializer, name, context, valueType, givesClick, givesChange);
     const rust = prop[this.flavour];
     return { kind: 'event', rust, handler };
   }
