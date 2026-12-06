@@ -42,7 +42,7 @@ use leptos::tachys::html::event::on;
 use leptos::wasm_bindgen::JsCast;
 use ndekoui_core::aria_date_field::{
     DateFieldState, FieldKind, FieldSegment, GroupKey, KeyModifiers, SegmentKey, SegmentKind,
-    ValueChange, group_key, segment_key, split_date_time,
+    ValueChange, described_by, group_key, segment_key, split_date_time,
 };
 pub use ndekoui_core::aria_date_field::{FieldValue, Granularity, HourCycle, TimeValue};
 pub use ndekoui_core::date::CalendarDate;
@@ -103,6 +103,10 @@ struct FieldContext {
     group: NodeRef<html::Div>,
     on_change: StoredValue<Option<Callback<Option<FieldValue>>>>,
     description: Signal<Option<String>>,
+    /// The ids `useSlotId` gives the field's description and error
+    /// message, joined by a space.
+    slot_ids: StoredValue<String>,
+    is_mounted: RwSignal<bool>,
 }
 
 impl FieldContext {
@@ -121,6 +125,18 @@ impl FieldContext {
         if let Some(callback) = callback {
             callback.run(value);
         }
+    }
+
+    /// The field's `aria-describedby`: its value's description and, until
+    /// the field is mounted, the ids of its description and error message,
+    /// which `useSlotId` drops once no element carries them.
+    fn described_by(&self) -> Option<String> {
+        let value_description = self.description.get();
+        let is_mounted = self.is_mounted.get();
+        let slot_ids = self.slot_ids.get_value();
+        let slots_pending = !is_mounted;
+        let slots = slots_pending.then_some(slot_ids.as_str());
+        described_by(&[value_description.as_deref(), slots])
     }
 
     /// The field's segments, in order.
@@ -294,6 +310,11 @@ fn use_field(
     let text = Signal::derive(move || state.with(DateFieldState::description));
     let description = use_description(text);
     let label_id = use_aria_id();
+    let description_id = use_aria_id();
+    let error_message_id = use_aria_id();
+    let slot_ids = format!("{description_id} {error_message_id}");
+    let is_mounted = RwSignal::new(false);
+    Effect::new(move |_| is_mounted.set(true));
     FieldContext {
         state,
         segments,
@@ -301,6 +322,8 @@ fn use_field(
         group: NodeRef::new(),
         on_change: StoredValue::new(on_change),
         description,
+        slot_ids: StoredValue::new(slot_ids),
+        is_mounted,
     }
 }
 
@@ -579,7 +602,7 @@ pub fn DateInput(
         hover.pointer_leave(&event);
     };
     let count = Memo::new(move |_| context.segments.with(Vec::len));
-    let described_by = move || context.description.get();
+    let described_by = move || context.described_by();
     let input_value = move || context.state.with(DateFieldState::input_value);
     let group = view! {
         <div
@@ -681,7 +704,7 @@ fn editable_segment(
         if !is_first {
             return None;
         }
-        context.description.get()
+        context.described_by()
     };
     let input_mode = kind.is_numeric().then_some("numeric");
     Effect::watch(

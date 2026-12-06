@@ -198,6 +198,17 @@ pub fn split_date_time(text: &str) -> (&str, Option<&str>) {
     (day, Some(time))
 }
 
+/// A field's `aria-describedby`: the ids given, in order, joined by
+/// spaces; `None` when none is given.
+pub fn described_by(ids: &[Option<&str>]) -> Option<String> {
+    let given: Vec<&str> = ids.iter().flatten().copied().collect();
+    let is_empty = given.is_empty();
+    if is_empty {
+        return None;
+    }
+    Some(given.join(" "))
+}
+
 /// One segment as the field shows it (React Aria's `DateSegment`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FieldSegment {

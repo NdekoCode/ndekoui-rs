@@ -40,7 +40,7 @@
 use dioxus::prelude::*;
 use ndekoui_core::aria_date_field::{
     DateFieldState, FieldKind, FieldSegment, GroupKey, KeyModifiers, SegmentKey, SegmentKind,
-    ValueChange, group_key, segment_key, split_date_time,
+    ValueChange, described_by, group_key, segment_key, split_date_time,
 };
 pub use ndekoui_core::aria_date_field::{FieldValue, Granularity, HourCycle, TimeValue};
 pub use ndekoui_core::date::CalendarDate;
@@ -103,6 +103,10 @@ struct FieldContext {
     marks: Signal<Vec<Option<String>>>,
     focused: Signal<Option<usize>>,
     on_change: CopyValue<Option<Callback<Option<FieldValue>>>>,
+    /// The ids `useSlotId` gives the field's description and error
+    /// message, joined by a space.
+    slot_ids: CopyValue<String>,
+    is_mounted: Signal<bool>,
 }
 
 impl FieldContext {
@@ -122,6 +126,17 @@ impl FieldContext {
         if let Some(callback) = callback {
             callback.call(value);
         }
+    }
+
+    /// The field's `aria-describedby`: `value_description` and, until the
+    /// field is mounted, the ids of its description and error message,
+    /// which `useSlotId` drops once no element carries them.
+    fn described_by(&self, value_description: Option<&str>) -> Option<String> {
+        let is_mounted = (self.is_mounted)();
+        let slot_ids = self.slot_ids.peek();
+        let slots_pending = !is_mounted;
+        let slots = slots_pending.then_some(slot_ids.as_str());
+        described_by(&[value_description, slots])
     }
 
     /// Focuses the segment `step` places from `from`, skipping literals;
@@ -248,12 +263,18 @@ fn use_field(
         }
     });
     let label_id = use_aria_id();
+    let description_id = use_aria_id();
+    let error_message_id = use_aria_id();
+    let mut is_mounted = use_signal(|| false);
+    use_effect(move || is_mounted.set(true));
     let context = use_hook(|| FieldContext {
         state,
         label_id: CopyValue::new(label_id),
         marks: Signal::new(Vec::new()),
         focused: Signal::new(None),
         on_change: CopyValue::new(on_change),
+        slot_ids: CopyValue::new(format!("{description_id} {error_message_id}")),
+        is_mounted,
     });
     let mut stored = context.on_change;
     stored.set(on_change);
@@ -491,7 +512,8 @@ pub fn DateInput(
     let input_value = state.input_value();
     let count = state.segments().len();
     drop(state);
-    let described_by = use_description(description);
+    let value_description = use_description(description);
+    let described_by = context.described_by(value_description.as_deref());
     let shows_ring = ring.is_focus_visible();
     rsx! {
         div {
