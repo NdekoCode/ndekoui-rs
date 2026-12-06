@@ -1815,3 +1815,6 @@ crates = ["ndekoui-leptos"]
 
 [radio-17]
 crates = ["ndekoui-leptos"]
+
+[button-59]
+crates = ["ndekoui-leptos"]

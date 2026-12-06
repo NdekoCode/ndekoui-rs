@@ -144,6 +144,7 @@ use crate::components::button::button_54::Button54;
 use crate::components::button::button_55::Button55;
 use crate::components::button::button_56::Button56;
 use crate::components::button::button_57::Button57;
+use crate::components::button::button_59::Button59;
 use crate::components::button::button_60::Button60;
 use crate::components::button::button_62::Button62;
 use crate::components::button::button_63::Button63;
@@ -1562,6 +1563,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Rolling label",
         width: PreviewWidth::Compact,
         demo: button_57,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-59",
+        title: "Follow toggle with fill",
+        width: PreviewWidth::Compact,
+        demo: button_59,
     },
     ComponentPage {
         category: "button",
@@ -4647,6 +4656,10 @@ fn button_56() -> AnyView {
 
 fn button_57() -> AnyView {
     view! { <Button57 /> }.into_any()
+}
+
+fn button_59() -> AnyView {
+    view! { <Button59 /> }.into_any()
 }
 
 fn button_60() -> AnyView {
