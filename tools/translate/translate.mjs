@@ -11908,7 +11908,13 @@ class Unit {
       if (prop.passedType !== undefined) {
         passedType = prop.passedType;
       }
-      props[prop.name] = { kind: 'value', rust: prop.rust, type: passedType, required: isRequired, isReactive };
+      const row = { kind: 'value', rust: prop.rust, type: passedType, required: isRequired, isReactive };
+      // A whole number a caller may hand a float, as a tile's `cost`.
+      const isWhole = passedType === 'i32' || passedType === 'option:i32';
+      if (isWhole) {
+        row.floatKey = this.floatPropKey(node, prop.name);
+      }
+      props[prop.name] = row;
     }
     const attributes = { leptos: 'none', dioxus: 'none' };
     return { kind: 'component', rust: node.name.text, props, attributes, children: takesChildren };
@@ -16690,6 +16696,12 @@ class Unit {
     if (isPlaceAsNumber) {
       const code = this.convert(item, prop.type, `${name} on ${binding.rust}`);
       item = value(code, prop.type, 9, item.reads);
+    }
+    // A float handed to a whole number prop of the item: the prop takes
+    // floats, once the component is translated again.
+    const isFloatToWhole = item.type === 'f64' && prop.floatKey !== undefined;
+    if (isFloatToWhole) {
+      this.widen(prop.floatKey);
     }
     if (item.type !== prop.type) {
       skip(`${name} on ${binding.rust} set to a ${item.type}`);
