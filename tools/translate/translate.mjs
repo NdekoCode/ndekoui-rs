@@ -125,6 +125,15 @@ function isEmptyTypedList(declaration) {
   return isEmpty && hasListType;
 }
 
+/** Whether `node` holds a `continue`, which would skip the step the
+ * translated `while` runs last. */
+function hasContinue(node) {
+  if (ts.isContinueStatement(node)) {
+    return true;
+  }
+  return ts.forEachChild(node, hasContinue) === true;
+}
+
 function kindName(node) {
   return K[node.kind];
 }
@@ -8779,6 +8788,9 @@ class Unit {
     if (ts.isForOfStatement(statement)) {
       return this.forOfStatement(statement, context);
     }
+    if (ts.isForStatement(statement)) {
+      return this.countedFor(statement, context);
+    }
     if (ts.isSwitchStatement(statement)) {
       const isTail = isLast && context.isTop === true;
       return this.actionSwitch(statement, context, isTail);
@@ -8882,6 +8894,40 @@ class Unit {
     if (isWidening) {
       this.widen(binding.floatKey);
     }
+  }
+
+  /** `for (let index = 0; index < count; index += 1) { … }`: the counter
+   * as a mutable local and a `while` loop that steps it last. */
+  countedFor(statement, context) {
+    const list = statement.initializer;
+    const isLetList = list !== undefined && ts.isVariableDeclarationList(list) && (list.flags & ts.NodeFlags.Let) !== 0;
+    if (!isLetList) {
+      skip('for without a let counter');
+    }
+    const hasParts = statement.condition !== undefined && statement.incrementor !== undefined;
+    if (!hasParts) {
+      skip('for without a condition or a step');
+    }
+    if (hasContinue(statement.statement)) {
+      skip('for with a continue');
+    }
+    const scope = new Scope(context.scope);
+    const loopContext = { ...context, scope, isTop: false };
+    const lines = this.mutableVariables({ declarationList: list }, loopContext);
+    const condition = this.expression(statement.condition, loopContext);
+    if (condition.type !== 'bool') {
+      skip(`for while a ${condition.type}`);
+    }
+    const bodyStatements = this.statementsOf(statement.statement);
+    const body = this.block(bodyStatements, loopContext, 1);
+    const step = this.expressionStatement(statement.incrementor, loopContext);
+    lines.push(`while ${condition.code} {`);
+    lines.push(...body);
+    for (const line of step) {
+      lines.push(`    ${line}`);
+    }
+    lines.push('}');
+    return lines;
   }
 
   /** `const [next] = values;` on a list of texts, as a toggle group's
