@@ -19,6 +19,11 @@
 //! });
 //! view! { <span node_ref=slide.node()>...</span> }
 //! ```
+//!
+//! Elements spread over several lists slide together as the items of one
+//! slide, as motion's `layout='position'` elements in a `LayoutGroup`: each
+//! hands `slide.item()` to its `node_ref`, and slides on its own from where
+//! the page drew it. Give no item a parent that slides too.
 
 use js_sys::{Array, Function, Object, Reflect};
 use leptos::prelude::*;
@@ -41,9 +46,12 @@ const CANCEL: &str = "cancel";
 const ID: &str = "id";
 
 /// The element whose children slide: hand `node()` to its `node_ref`.
+/// Elements anywhere in the page slide with them when they hand `item()`
+/// to their `node_ref`.
 #[derive(Clone, Copy)]
 pub struct LayoutSlide {
     container: RwSignal<Option<Element>, LocalStorage>,
+    items: StoredValue<Vec<Element>, LocalStorage>,
 }
 
 impl LayoutSlide {
@@ -52,6 +60,11 @@ impl LayoutSlide {
         LayoutSlideNode {
             container: self.container,
         }
+    }
+
+    /// What the `node_ref` of an element that slides as an item takes.
+    pub fn item(&self) -> LayoutSlideItem {
+        LayoutSlideItem { items: self.items }
     }
 
     /// Call it before the page shows a new layout. It measures the
@@ -68,10 +81,15 @@ impl LayoutSlide {
             return;
         }
         let container = self.container.try_get_untracked();
-        let Some(container) = container.flatten() else {
-            return;
-        };
-        let measured = measured_children(&container);
+        let container = container.flatten();
+        let mut measured = Vec::new();
+        if let Some(container) = container {
+            measured = measured_children(&container);
+        }
+        let items = self.items.try_update_value(drop_detached);
+        let items = items.unwrap_or_default();
+        let measured_items = measured_elements(items);
+        measured.extend(measured_items);
         // Runs once the page shows the new layout, before it is painted.
         request_animation_frame(move || slide_children(measured, &transition));
     }
@@ -90,10 +108,40 @@ impl<E: ElementType> NodeRefContainer<E> for LayoutSlideNode {
     }
 }
 
+/// What the `node_ref` of an element that slides as an item takes.
+#[derive(Clone, Copy)]
+pub struct LayoutSlideItem {
+    items: StoredValue<Vec<Element>, LocalStorage>,
+}
+
+impl<E: ElementType> NodeRefContainer<E> for LayoutSlideItem {
+    fn load(self, element: &Element) {
+        let loaded = element.clone();
+        self.items.update_value(|items| items.push(loaded));
+    }
+}
+
 /// Starts the slides of an element's children.
 pub fn use_layout_slide() -> LayoutSlide {
     let container = RwSignal::new_local(None);
-    LayoutSlide { container }
+    let items = StoredValue::new_local(Vec::new());
+    LayoutSlide { container, items }
+}
+
+/// Forgets the items the page no longer has, and gives the others.
+fn drop_detached(items: &mut Vec<Element>) -> Vec<Element> {
+    items.retain(|item| item.is_connected());
+    items.clone()
+}
+
+/// Each element, where the page draws it now, slides included.
+fn measured_elements(elements: Vec<Element>) -> Vec<(Element, PageBox)> {
+    let mut measured = Vec::new();
+    for element in elements {
+        let drawn = page_box_of(&element);
+        measured.push((element, drawn));
+    }
+    measured
 }
 
 /// Each child of `container`, where the page draws it now, slides

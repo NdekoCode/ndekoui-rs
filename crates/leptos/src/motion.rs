@@ -45,7 +45,7 @@ pub use presence_list::{
     PresenceItem, PresenceList, use_entering_presence_list, use_presence_list, use_swap,
 };
 pub use size::{MeasuredElement, MeasuredNode, use_measured_size};
-pub use slide::{LayoutSlide, LayoutSlideNode, use_layout_slide};
+pub use slide::{LayoutSlide, LayoutSlideItem, LayoutSlideNode, use_layout_slide};
 pub use timeline::date_from_change;
 pub(crate) use transition_status::render_deferred_steps;
 pub use transition_status::{

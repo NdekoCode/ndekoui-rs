@@ -23,6 +23,12 @@
 //! flow while it leaves, does not slide. A slide caught by the next one
 //! restarts from where it was drawn. The script follows the rules of
 //! `travel_start` in `ndekoui-core` for a box that keeps its new size.
+//!
+//! Elements spread over several lists slide together as the items of one
+//! slide, as motion's `layout='position'` elements in a `LayoutGroup`: each
+//! writes `"data-ndekoui-slide-item": slide.mark()`, hands its `onmounted`
+//! event to `on_mounted`, and slides on its own from where the page drew
+//! it. Give no item a parent that slides too.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -39,13 +45,17 @@ const EASING_SLOT: &str = "__EASING__";
 /// `linear()`, or nothing.
 const FALLBACK_SLOT: &str = "__FALLBACK__";
 
-/// Measures the children of the element marked `__MARK__`, then slides
-/// them to their new places once the page has changed.
+/// Measures the children of the element marked `__MARK__` and the items
+/// marked with it, then slides them to their new places once the page has
+/// changed.
 const SLIDE_ON_CHANGE: &str = r#"
 const container = document.querySelector(`[data-ndekoui-slide="__MARK__"]`);
-if (!container) {
-  return;
+const items = document.querySelectorAll(`[data-ndekoui-slide-item="__MARK__"]`);
+const elements = [];
+if (container) {
+  elements.push(...container.children);
 }
+elements.push(...items);
 const boxOf = (element) => {
   const rect = element.getBoundingClientRect();
   const left = rect.left + window.scrollX;
@@ -53,7 +63,7 @@ const boxOf = (element) => {
   return { left, top, width: rect.width, height: rect.height };
 };
 const measured = [];
-for (const element of container.children) {
+for (const element of elements) {
   const drawn = boxOf(element);
   measured.push([element, drawn]);
 }
@@ -146,7 +156,7 @@ impl LayoutSlide {
         Some(value)
     }
 
-    /// Give it the element's `onmounted` event.
+    /// Give it the `onmounted` event of the element, or of an item.
     pub fn on_mounted(&self, _event: MountedEvent) {
         let mut is_mounted = self.is_mounted;
         is_mounted.set(true);
