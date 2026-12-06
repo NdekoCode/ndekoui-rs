@@ -1,0 +1,15 @@
+//! The components of the `notification` category, read from the registry
+//! itself, so the gallery shows the very code that `cargo ndekoui add` copies
+//! into a project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/leptos/components/notification/notification_01.rs"]
+pub mod notification_01;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/leptos/components/notification/parts"]
+pub mod parts {
+    #[path = "collapse.rs"]
+    pub mod collapse;
+}
