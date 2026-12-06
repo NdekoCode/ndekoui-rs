@@ -161,6 +161,9 @@ pub fn CommandGroup(
     /// The heading.
     #[prop(into, optional)]
     heading: Option<String>,
+    /// Whether the group shows whatever the search.
+    #[prop(optional)]
+    force_mount: bool,
     /// Classes added to the group's.
     #[prop(into, optional)]
     class: MaybeProp<String>,
@@ -168,7 +171,12 @@ pub fn CommandGroup(
 ) -> impl IntoView {
     let classes = classes_with(GROUP, class);
     view! {
-        <CommandGroupPrimitive nostrip:heading=heading class=Signal::derive(classes) attr:data-slot="command-group">
+        <CommandGroupPrimitive
+            nostrip:heading=heading
+            force_mount=force_mount
+            class=Signal::derive(classes)
+            attr:data-slot="command-group"
+        >
             {children()}
         </CommandGroupPrimitive>
     }
@@ -177,12 +185,21 @@ pub fn CommandGroup(
 /// A line between groups.
 #[component]
 pub fn CommandSeparator(
+    /// Whether the line stays while the search has text.
+    #[prop(optional)]
+    always_render: bool,
     /// Classes added to the line's.
     #[prop(into, optional)]
     class: MaybeProp<String>,
 ) -> impl IntoView {
     let classes = classes_with(MENU_SEPARATOR, class);
-    view! { <CommandSeparatorPrimitive class=Signal::derive(classes) attr:data-slot="command-separator" /> }
+    view! {
+        <CommandSeparatorPrimitive
+            always_render=always_render
+            class=Signal::derive(classes)
+            attr:data-slot="command-separator"
+        />
+    }
 }
 
 /// A command.
@@ -194,6 +211,9 @@ pub fn CommandItem(
     /// Whether the command is off.
     #[prop(into, optional)]
     disabled: Signal<bool>,
+    /// Whether the command shows whatever the search.
+    #[prop(optional)]
+    force_mount: bool,
     /// Runs when the command is chosen.
     #[prop(into, optional)]
     on_select: Option<Callback<String>>,
@@ -207,6 +227,7 @@ pub fn CommandItem(
         <CommandItemPrimitive
             nostrip:value=value
             disabled=disabled
+            force_mount=force_mount
             nostrip:on_select=on_select
             class=Signal::derive(classes)
             attr:data-slot="command-item"

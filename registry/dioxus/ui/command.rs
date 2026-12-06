@@ -140,6 +140,9 @@ pub fn CommandGroup(
     /// The heading.
     #[props(into)]
     heading: Option<String>,
+    /// Whether the group shows whatever the search.
+    #[props(default)]
+    force_mount: bool,
     /// Classes added to the group's.
     #[props(into)]
     class: Option<String>,
@@ -150,6 +153,7 @@ pub fn CommandGroup(
     rsx! {
         CommandGroupPrimitive {
             heading,
+            force_mount,
             class: classes,
             "data-slot": "command-group",
             attributes,
@@ -161,6 +165,9 @@ pub fn CommandGroup(
 /// A line between groups.
 #[component]
 pub fn CommandSeparator(
+    /// Whether the line stays while the search has text.
+    #[props(default)]
+    always_render: bool,
     /// Classes added to the line's.
     #[props(into)]
     class: Option<String>,
@@ -168,7 +175,12 @@ pub fn CommandSeparator(
 ) -> Element {
     let classes = classes_with(MENU_SEPARATOR, class);
     rsx! {
-        CommandSeparatorPrimitive { class: classes, "data-slot": "command-separator", attributes }
+        CommandSeparatorPrimitive {
+            always_render,
+            class: classes,
+            "data-slot": "command-separator",
+            attributes,
+        }
     }
 }
 
@@ -181,6 +193,9 @@ pub fn CommandItem(
     /// Whether the command is off.
     #[props(default)]
     disabled: bool,
+    /// Whether the command shows whatever the search.
+    #[props(default)]
+    force_mount: bool,
     /// Runs when the command is chosen.
     on_select: Option<EventHandler<String>>,
     /// Classes added to the item's.
@@ -194,6 +209,7 @@ pub fn CommandItem(
         CommandItemPrimitive {
             value,
             disabled,
+            force_mount,
             on_select,
             class: classes,
             "data-slot": "command-item",
