@@ -117,6 +117,11 @@ pub fn ComboboxInput(
     /// Whether the input ignores the user.
     #[prop(into, optional)]
     disabled: Signal<bool>,
+    /// Runs first on `keydown`. Returning `true` keeps the input's own
+    /// handling of the key from running, as Base UI's
+    /// `preventBaseUIHandler`.
+    #[prop(into, optional)]
+    on_key_down: Option<Callback<ev::KeyboardEvent, bool>>,
 ) -> impl IntoView {
     let context = use_combobox();
     let combobox = context.combobox;
@@ -211,6 +216,12 @@ pub fn ComboboxInput(
         input_change(combobox, &event, is_composing, is_disabled.get_untracked());
     };
     let key_down = move |event: ev::KeyboardEvent| {
+        if let Some(on_key_down) = on_key_down {
+            let prevents_base = on_key_down.run(event.clone());
+            if prevents_base {
+                return;
+            }
+        }
         let handled = input_key_down(context, &event, is_disabled.get_untracked());
         if handled {
             return;

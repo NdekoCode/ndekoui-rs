@@ -164,6 +164,10 @@ pub fn ComboboxInput(
     #[props(into)] id: Option<String>,
     #[props(into)] class: Option<String>,
     #[props(default)] disabled: bool,
+    /// Runs first on `keydown`. Returning `true` keeps the input's own
+    /// handling of the key from running, as Base UI's
+    /// `preventBaseUIHandler`.
+    onkeydown: Option<Callback<KeyboardEvent, bool>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let context = use_combobox();
@@ -253,6 +257,12 @@ pub fn ComboboxInput(
         input_change(combobox, text, is_disabled, is_typed);
     };
     let key_down = move |event: KeyboardEvent| {
+        if let Some(onkeydown) = onkeydown {
+            let prevents_base = onkeydown.call(event.clone());
+            if prevents_base {
+                return;
+            }
+        }
         let handled = input_key_down(context, &event, is_disabled);
         if handled {
             return;

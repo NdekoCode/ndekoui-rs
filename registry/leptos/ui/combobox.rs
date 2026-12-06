@@ -86,11 +86,13 @@ pub fn ComboboxInputGroup(
 }
 
 /// The text field that filters the list. Its other attributes reach the
-/// `<input>` through `attr:`.
+/// `<input>` through `attr:`. `on_key_down` runs first on a key and, by
+/// returning `true`, keeps the field's own handling from running.
 #[component]
 pub fn ComboboxInput(
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] on_key_down: Option<Callback<leptos::ev::KeyboardEvent, bool>>,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {
         let caller_classes = caller_classes(class);
@@ -100,6 +102,7 @@ pub fn ComboboxInput(
         <ComboboxInputPrimitive
             class=classes
             disabled=disabled
+            nostrip:on_key_down=on_key_down
             attr:data-slot="combobox-input"
         />
     }
