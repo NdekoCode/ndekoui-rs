@@ -11976,6 +11976,12 @@ class Unit {
         continue;
       }
       let typed = this.propTypeOf(member.type, name);
+      // A list of an enum's values, as a session's steps: owned, as the
+      // state that hands it holds it.
+      const isEnumList = typed.type.startsWith('array:enum:');
+      if (isEnumList) {
+        typed = { type: ownedType(typed.type), rust: rustType(ownedType(typed.type)) };
+      }
       const isFloat = typed.type === 'i32' && this.floatParamKeys.has(this.floatPropKey(node, name));
       if (isFloat) {
         typed = { type: 'f64', rust: 'f64' };
@@ -17512,6 +17518,16 @@ class Unit {
         const isOptional = valueType.startsWith('option:');
         if (isOptional) {
           valueType = valueType.slice('option:'.length);
+        }
+        // A list of an enum's values the component was handed, as a
+        // plan's steps: each row takes its own copy.
+        const isEnumList = isPlainLocal && isEnumListType(binding.type ?? '');
+        if (isEnumList) {
+          const parameterType = rustType(binding.type);
+          const rowBinding = { ...binding, isCaptured: true, used: false, parameterType, argument: `${binding.rust}.clone()` };
+          rowScope.set(name, rowBinding);
+          captured.push(rowBinding);
+          continue;
         }
         const isCopyValue = isPlainLocal && isCopyType(valueType);
         if (isCopyValue) {
