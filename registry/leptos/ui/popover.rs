@@ -2,7 +2,8 @@
 
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
-pub use ndekoui_leptos::popover::{Align, OpenChangeReason, Side};
+pub use ndekoui_leptos::focus_trap::InitialFocusTarget;
+pub use ndekoui_leptos::popover::{Align, InteractionType, OpenChangeReason, Side};
 use ndekoui_leptos::popover::{
     PopoverClose as PopoverClosePrimitive, PopoverDescription as PopoverDescriptionPrimitive,
     PopoverPopup, PopoverPortal, PopoverPositioner, PopoverRoot,

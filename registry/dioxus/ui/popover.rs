@@ -2,7 +2,8 @@
 
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
-pub use ndekoui_dioxus::popover::{Align, OpenChangeReason, Side};
+pub use ndekoui_dioxus::focus_trap::InitialFocusTarget;
+pub use ndekoui_dioxus::popover::{Align, InteractionType, OpenChangeReason, Side};
 use ndekoui_dioxus::popover::{
     PopoverClose as PopoverClosePrimitive, PopoverDescription as PopoverDescriptionPrimitive,
     PopoverPopup, PopoverPortal, PopoverPositioner, PopoverRoot,

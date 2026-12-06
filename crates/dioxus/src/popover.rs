@@ -30,13 +30,11 @@
 use dioxus::prelude::*;
 use ndekoui_core::dismiss::{OutsidePressEvents, PressMode};
 use ndekoui_core::instant_type::popover_after_open_change;
-use ndekoui_core::popup::{
-    CloseEvent, InteractionType, close_interaction, closed_attribute, open_attribute,
-};
+use ndekoui_core::popup::{CloseEvent, close_interaction, closed_attribute, open_attribute};
 use ndekoui_core::position::{PositionerOptions, Sides};
 
 pub use ndekoui_core::instant_type::InstantType;
-pub use ndekoui_core::popup::OpenChangeReason;
+pub use ndekoui_core::popup::{InteractionType, OpenChangeReason};
 pub use ndekoui_core::position::{Align, Side};
 
 use crate::button::Button;
