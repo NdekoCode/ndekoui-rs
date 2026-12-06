@@ -1808,3 +1808,6 @@ crates = ["ndekoui-dioxus"]
 
 [pagination-11]
 crates = ["ndekoui-dioxus"]
+
+[select-45]
+crates = ["ndekoui-dioxus"]
