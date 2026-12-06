@@ -708,25 +708,32 @@ fn refocus_after_disabled_buttons(state: CalendarState) {
 }
 
 /// `useRangeCalendar`'s page listeners: a pointer that goes up anywhere
-/// ends a drag, unless a screen reader pressed it.
+/// ends a drag, unless a screen reader pressed it. They are added once
+/// mounted, in an effect, since the server's render has no page.
 fn listen_for_drag_end(state: CalendarState) {
     let is_virtual_click = StoredValue::new(false);
-    let window: EventTarget = window().into();
-    let down = Listener::new(&window, "pointerdown", BUBBLE, move |event| {
-        let Some(event) = event.dyn_ref::<web_sys::PointerEvent>() else {
-            return;
-        };
-        let has_no_width = event.width() == 0;
-        let has_no_height = event.height() == 0;
-        let is_virtual = has_no_width && has_no_height;
-        is_virtual_click.set_value(is_virtual);
+    let listeners = StoredValue::new_local(None);
+    Effect::new(move |_| {
+        let window: EventTarget = window().into();
+        let down = Listener::new(&window, "pointerdown", BUBBLE, move |event| {
+            let Some(event) = event.dyn_ref::<web_sys::PointerEvent>() else {
+                return;
+            };
+            let has_no_width = event.width() == 0;
+            let has_no_height = event.height() == 0;
+            let is_virtual = has_no_width && has_no_height;
+            is_virtual_click.set_value(is_virtual);
+        });
+        let up = Listener::new(&window, "pointerup", BUBBLE, move |event| {
+            state.end_dragging(&event, is_virtual_click);
+        });
+        listeners.set_value(Some((down, up)));
     });
-    let up = Listener::new(&window, "pointerup", BUBBLE, move |event| {
-        state.end_dragging(&event, is_virtual_click);
-    });
-    let listeners = StoredValue::new_local(Some((down, up)));
     on_cleanup(move || {
         let listeners = listeners.try_update_value(Option::take).flatten();
+        let Some(listeners) = listeners else {
+            return;
+        };
         queue_microtask(move || drop(listeners));
     });
 }
@@ -749,6 +756,9 @@ fn hold_touches_while_dragging(state: CalendarState) {
     });
     on_cleanup(move || {
         let touch = listener.try_update_value(Option::take).flatten();
+        let Some(touch) = touch else {
+            return;
+        };
         queue_microtask(move || drop(touch));
     });
 }
