@@ -1345,13 +1345,19 @@ function mappedAutoplayStep(node) {
   }
   const parameters = arrow.parameters;
   const hasNoParameter = parameters.length === 0;
-  const hasNamedParameter = parameters.length === 1 && ts.isIdentifier(parameters[0].name);
-  if (!hasNoParameter && !hasNamedParameter) {
+  const areNamed = parameters.every((entry) => ts.isIdentifier(entry.name));
+  const hasNamedParameters = parameters.length <= 2 && areNamed;
+  if (!hasNoParameter && !hasNamedParameters) {
     return null;
   }
   let parameter = null;
-  if (hasNamedParameter) {
+  if (parameters.length > 0) {
     parameter = parameters[0].name.text;
+  }
+  // `(value, index) =>`: the entry's place too.
+  let indexParameter = null;
+  if (parameters.length === 2) {
+    indexParameter = parameters[1].name.text;
   }
   const isFlat = method === 'flatMap';
   let steps = [arrow.body];
@@ -1366,7 +1372,7 @@ function mappedAutoplayStep(node) {
   if (!areSteps) {
     return null;
   }
-  return { list: call.expression.expression, steps, parameter, isFlat };
+  return { list: call.expression.expression, steps, parameter, indexParameter, isFlat };
 }
 
 /** Whether `node` is a list of autoplay steps, `[{ after, run }, …]`, or
@@ -12382,16 +12388,25 @@ class Unit {
     }
     let entry = '_';
     let stepContext = context;
+    const scope = new Scope(context.scope);
     if (mapped.parameter !== null) {
       const elementType = list.type.slice(list.type.indexOf(':') + 1);
       if (!isCopyType(elementType)) {
         skip(`autoplay steps mapped over a ${list.type}`);
       }
       const rust = localName(mapped.parameter);
-      const scope = new Scope(context.scope);
       scope.set(mapped.parameter, { kind: 'local', rust, type: elementType });
       stepContext = { ...context, scope };
       entry = `&${rust}`;
+    }
+    // `(value, index) =>`: the place counted from 0, as a list row's.
+    const hasIndex = mapped.indexParameter !== null;
+    let iterator = `${this.parenthesised(list, 9)}.iter()`;
+    if (hasIndex) {
+      const indexRust = localName(mapped.indexParameter);
+      scope.set(mapped.indexParameter, { kind: 'local', rust: indexRust, type: 'i32', isPosition: true });
+      iterator = `(0..).zip(${iterator})`;
+      entry = `(${indexRust}, ${entry})`;
     }
     const steps = [];
     for (const node of mapped.steps) {
@@ -12400,7 +12415,6 @@ class Unit {
       const run = this.autoplayAction(fields.run, 'step', stepContext);
       steps.push(`AutoplayStep::new(${after}, ${run})`);
     }
-    const iterator = `${this.parenthesised(list, 9)}.iter()`;
     if (mapped.isFlat) {
       return `${iterator}.flat_map(|${entry}| [${steps.join(', ')}]).collect::<Vec<_>>()`;
     }
