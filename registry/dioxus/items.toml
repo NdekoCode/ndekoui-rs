@@ -1958,3 +1958,6 @@ crates = ["ndekoui-dioxus"]
 
 [select-44]
 crates = ["ndekoui-dioxus"]
+
+[slider-10]
+crates = []

@@ -390,6 +390,7 @@ use crate::components::slider::slider_06::Slider06;
 use crate::components::slider::slider_07::Slider07;
 use crate::components::slider::slider_08::Slider08;
 use crate::components::slider::slider_09::Slider09;
+use crate::components::slider::slider_10::Slider10;
 use crate::components::slider::slider_11::Slider11;
 use crate::components::slider::slider_12::Slider12;
 use crate::components::slider::slider_13::Slider13;
@@ -3578,6 +3579,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Slider with end labels",
         width: PreviewWidth::Compact,
         demo: slider_09,
+    },
+    ComponentPage {
+        category: "slider",
+        category_name: "Slider",
+        name: "slider-10",
+        title: "Slider with value bubble",
+        width: PreviewWidth::Compact,
+        demo: slider_10,
     },
     ComponentPage {
         category: "slider",
@@ -6828,6 +6837,12 @@ fn slider_08() -> Element {
 fn slider_09() -> Element {
     rsx! {
         Slider09 {}
+    }
+}
+
+fn slider_10() -> Element {
+    rsx! {
+        Slider10 {}
     }
 }
 

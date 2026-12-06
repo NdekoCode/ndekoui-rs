@@ -390,6 +390,7 @@ use crate::components::slider::slider_06::Slider06;
 use crate::components::slider::slider_07::Slider07;
 use crate::components::slider::slider_08::Slider08;
 use crate::components::slider::slider_09::Slider09;
+use crate::components::slider::slider_10::Slider10;
 use crate::components::slider::slider_11::Slider11;
 use crate::components::slider::slider_12::Slider12;
 use crate::components::slider::slider_13::Slider13;
@@ -3582,6 +3583,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "slider",
         category_name: "Slider",
+        name: "slider-10",
+        title: "Slider with value bubble",
+        width: PreviewWidth::Compact,
+        demo: slider_10,
+    },
+    ComponentPage {
+        category: "slider",
+        category_name: "Slider",
         name: "slider-11",
         title: "Range slider",
         width: PreviewWidth::Compact,
@@ -6063,6 +6072,10 @@ fn slider_08() -> AnyView {
 
 fn slider_09() -> AnyView {
     view! { <Slider09 /> }.into_any()
+}
+
+fn slider_10() -> AnyView {
+    view! { <Slider10 /> }.into_any()
 }
 
 fn slider_11() -> AnyView {
