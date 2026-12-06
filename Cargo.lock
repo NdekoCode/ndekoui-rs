@@ -2545,6 +2545,7 @@ version = "0.1.0"
 name = "ndekoui-dioxus"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "dioxus",
  "js-sys",
  "ndekoui-core",
@@ -2556,6 +2557,7 @@ dependencies = [
 name = "ndekoui-leptos"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "js-sys",
  "leptos",
  "ndekoui-core",
