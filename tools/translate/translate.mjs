@@ -8566,7 +8566,11 @@ class Unit {
     const isSharedComponent = isExported && isComponent && allowsExports;
     if (isSharedComponent) {
       this.namedComponents.push(statement);
-      this.exports[name] = this.componentRow(statement);
+      const row = this.componentRow(statement);
+      this.exports[name] = row;
+      // The module's other components draw it too, as `LogoLink` draws
+      // `Logo`.
+      this.scope.set(name, { ...row, isLocal: true });
       return;
     }
     const exportsPlainFunction = isExported && allowsExports && !isComponent;
