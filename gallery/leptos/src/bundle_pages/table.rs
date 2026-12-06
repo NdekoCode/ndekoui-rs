@@ -19,6 +19,7 @@ use crate::components::blocks::footers_02::Footers02;
 use crate::components::blocks::footers_03::Footers03;
 use crate::components::blocks::footers_04::Footers04;
 use crate::components::blocks::footers_05::Footers05;
+use crate::components::blocks::headers_01::Headers01;
 use crate::components::blocks::heroes_01::Heroes01;
 use crate::components::blocks::heroes_04::Heroes04;
 use crate::components::blocks::heroes_08::Heroes08;
@@ -126,6 +127,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "footers-05",
         title: "Footer with a closing call to action",
         demo: footers_05,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "headers",
+        name: "headers-01",
+        title: "Navbar with a sliding menu panel",
+        demo: headers_01,
     },
     BundlePage {
         kind: "blocks",
@@ -263,6 +271,10 @@ fn footers_04() -> AnyView {
 
 fn footers_05() -> AnyView {
     view! { <Footers05 /> }.into_any()
+}
+
+fn headers_01() -> AnyView {
+    view! { <Headers01 /> }.into_any()
 }
 
 fn heroes_01() -> AnyView {

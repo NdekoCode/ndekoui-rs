@@ -28,6 +28,8 @@ pub mod footers_03;
 pub mod footers_04;
 #[path = "../../../../../registry/dioxus/blocks/footers/footers_05/mod.rs"]
 pub mod footers_05;
+#[path = "../../../../../registry/dioxus/blocks/headers/headers_01/mod.rs"]
+pub mod headers_01;
 #[path = "../../../../../registry/dioxus/blocks/heroes/heroes_01/mod.rs"]
 pub mod heroes_01;
 #[path = "../../../../../registry/dioxus/blocks/heroes/heroes_04/mod.rs"]
