@@ -53,7 +53,7 @@ fn span_content_class_of(inner_class: &str) -> String {
 
 /// Animates its own size to the size of its content, so a container that
 /// changes content resizes smoothly. Attributes added with `attr:` land on
-/// the container; `aria_hidden` lands on the measured content, as React
+/// the container; `aria_hidden` and `role` land on the measured content, as React
 /// spreads its other props there.
 #[component]
 pub fn AnimatedSize(
@@ -68,6 +68,9 @@ pub fn AnimatedSize(
     /// `aria-hidden` of the measured content.
     #[prop(into, optional)]
     aria_hidden: MaybeProp<String>,
+    /// `role` of the measured content.
+    #[prop(into, optional)]
+    role: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let content = use_measured_size();
@@ -94,7 +97,12 @@ pub fn AnimatedSize(
             let span_content_class = move || span_content_class_of(&inner_class.get());
             view! {
                 <span data-slot="animated-size" class=span_class style=style>
-                    <span node_ref=content.node() class=span_content_class aria-hidden=aria_hidden>
+                    <span
+                        node_ref=content.node()
+                        class=span_content_class
+                        aria-hidden=aria_hidden
+                        role=role
+                    >
                         {children()}
                     </span>
                 </span>
@@ -103,7 +111,7 @@ pub fn AnimatedSize(
         }
         AnimatedSizeAs::Div => view! {
             <div data-slot="animated-size" class=outer_class style=style>
-                <div node_ref=content.node() class=inner_class aria-hidden=aria_hidden>
+                <div node_ref=content.node() class=inner_class aria-hidden=aria_hidden role=role>
                     {children()}
                 </div>
             </div>
