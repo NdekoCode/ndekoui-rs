@@ -82,5 +82,8 @@ web-sys = { workspace = true, features = [
     "Window",
 ] }
 
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+chrono.workspace = true
+
 [lints]
 workspace = true
