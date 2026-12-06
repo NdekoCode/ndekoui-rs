@@ -2609,6 +2609,25 @@ function isArrayFromCall(node) {
   return isArray && callee.name.text === 'from';
 }
 
+/** `const page = index + 1;`: its one named declaration with a value,
+ * else null. */
+function singleConstDeclaration(statement) {
+  const isVariables = ts.isVariableStatement(statement);
+  if (!isVariables) {
+    return null;
+  }
+  const list = statement.declarationList;
+  const isConst = (list.flags & ts.NodeFlags.Const) !== 0;
+  const isOne = list.declarations.length === 1;
+  const [declaration] = list.declarations;
+  const isNamed = isConst && isOne && ts.isIdentifier(declaration.name);
+  const hasValue = isNamed && declaration.initializer !== undefined;
+  if (!hasValue) {
+    return null;
+  }
+  return declaration;
+}
+
 /** Whether the JSX `node` holds a part, an element whose tag starts with
  * a capital or names a member, as `<DrawnCheck />` or `<motion.span>`. */
 function holdsPart(node) {
@@ -5208,6 +5227,11 @@ class Unit {
       this.collectCounts(name, rust, values, order, isExported);
       return;
     }
+    const builtRows = this.builtRowsOf(inner);
+    if (builtRows !== null) {
+      this.collectStructArray(name, rust, builtRows, order, isExported);
+      return;
+    }
     const words = this.splitTextOf(inner);
     if (words !== null) {
       this.collectTexts(name, rust, words, order, isExported);
@@ -6939,12 +6963,19 @@ class Unit {
   /** The number `node` works out to when `parameter` is `entry`, from
    * numbers and module constants; undefined for anything else. */
   countTerm(node, parameter, entry) {
-    const isParameter = ts.isIdentifier(node) && node.text === parameter;
-    if (isParameter) {
-      return entry;
+    const known = new Map([[parameter, entry]]);
+    return this.knownTerm(node, known);
+  }
+
+  /** The number `node` works out to from the numbers `known` names,
+   * number literals and module constants; undefined for anything else. */
+  knownTerm(node, known) {
+    const isKnown = ts.isIdentifier(node) && known.has(node.text);
+    if (isKnown) {
+      return known.get(node.text);
     }
     if (ts.isParenthesizedExpression(node)) {
-      return this.countTerm(node.expression, parameter, entry);
+      return this.knownTerm(node.expression, known);
     }
     if (!ts.isBinaryExpression(node)) {
       const term = this.constantTerm(node, 'i32');
@@ -6957,9 +6988,123 @@ class Unit {
     if (operator === undefined) {
       return undefined;
     }
-    const left = this.countTerm(unwrap(node.left), parameter, entry);
-    const right = this.countTerm(unwrap(node.right), parameter, entry);
+    const left = this.knownTerm(unwrap(node.left), known);
+    const right = this.knownTerm(unwrap(node.right), known);
     return workedOutNumber(left, operator, right);
+  }
+
+  /** `Array.from({ length: TOTAL_PAGES }, (_, index) => { const page =
+   * index + 1; return { value: page, label: `Page ${page}` }; })`: the
+   * object literals it builds, written out, when each field is a text, a
+   * number the index works out to or a text of such numbers; else null. */
+  builtRowsOf(node) {
+    const isTwoArgumentFrom = isArrayFromCall(node) && node.arguments.length === 2;
+    if (!isTwoArgumentFrom) {
+      return null;
+    }
+    const [shape, mapper] = node.arguments.map(unwrap);
+    const count = this.lengthOfShape(shape);
+    const isArrow = ts.isArrowFunction(mapper) && mapper.parameters.length === 2;
+    const isNamed = isArrow && ts.isIdentifier(mapper.parameters[1].name);
+    if (count === null || !isNamed) {
+      return null;
+    }
+    const parameter = mapper.parameters[1].name.text;
+    const rows = [];
+    for (let index = 0; index < count; index++) {
+      const known = new Map([[parameter, index]]);
+      const row = this.builtRowText(mapper.body, known);
+      if (row === null) {
+        return null;
+      }
+      rows.push(row);
+    }
+    const text = `[${rows.join(', ')}]`;
+    const file = ts.createSourceFile('built-rows.ts', text, ts.ScriptTarget.Latest, true);
+    const [statement] = file.statements;
+    return statement.expression.elements;
+  }
+
+  /** The object literal `body` returns, written out with the numbers
+   * `known` names and the ones its `const` lines work out; else null. */
+  builtRowText(body, known) {
+    const inner = unwrap(body);
+    if (ts.isObjectLiteralExpression(inner)) {
+      return this.builtObjectText(inner, known);
+    }
+    if (!ts.isBlock(inner)) {
+      return null;
+    }
+    const locals = new Map(known);
+    for (const statement of inner.statements) {
+      const isReturn = ts.isReturnStatement(statement) && statement.expression !== undefined;
+      if (isReturn) {
+        const returned = unwrap(statement.expression);
+        if (!ts.isObjectLiteralExpression(returned)) {
+          return null;
+        }
+        return this.builtObjectText(returned, locals);
+      }
+      const declaration = singleConstDeclaration(statement);
+      if (declaration === null) {
+        return null;
+      }
+      const number = this.knownTerm(unwrap(declaration.initializer), locals);
+      if (!Number.isFinite(number)) {
+        return null;
+      }
+      locals.set(declaration.name.text, number);
+    }
+    return null;
+  }
+
+  /** `{ value: page, label: `Page ${page}` }` written out with the
+   * numbers `known` names, else null. */
+  builtObjectText(object, known) {
+    const fields = [];
+    for (const property of object.properties) {
+      const isAssigned = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
+      const isShorthand = ts.isShorthandPropertyAssignment(property);
+      if (!isAssigned && !isShorthand) {
+        return null;
+      }
+      let valueNode = property.name;
+      if (isAssigned) {
+        valueNode = unwrap(property.initializer);
+      }
+      const value = this.builtValueText(valueNode, known);
+      if (value === null) {
+        return null;
+      }
+      fields.push(`${property.name.text}: ${value}`);
+    }
+    return `{ ${fields.join(', ')} }`;
+  }
+
+  /** A text, a number `known` works out, or a template of such numbers,
+   * written out as a literal; else null. */
+  builtValueText(node, known) {
+    const isText = ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
+    if (isText) {
+      return JSON.stringify(node.text);
+    }
+    if (ts.isTemplateExpression(node)) {
+      let text = node.head.text;
+      for (const span of node.templateSpans) {
+        const number = this.knownTerm(unwrap(span.expression), known);
+        if (!Number.isFinite(number)) {
+          return null;
+        }
+        text += String(number);
+        text += span.literal.text;
+      }
+      return JSON.stringify(text);
+    }
+    const number = this.knownTerm(node, known);
+    if (!Number.isFinite(number)) {
+      return null;
+    }
+    return String(number);
   }
 
   /** `Array.from(LABEL)` for a text constant: its characters. */
