@@ -2609,6 +2609,52 @@ function isArrayFromCall(node) {
   return isArray && callee.name.text === 'from';
 }
 
+/** `export { MorphingLabel };`: a list of the module's own names, exported
+ * as they are named, with no source and no renaming. */
+function isLocalExportList(statement) {
+  const isExport = ts.isExportDeclaration(statement);
+  const hasNoSource = isExport && statement.moduleSpecifier === undefined;
+  const isValueList = hasNoSource && !statement.isTypeOnly;
+  const clause = isValueList ? statement.exportClause : undefined;
+  const isNamedList = clause !== undefined && ts.isNamedExports(clause);
+  if (!isNamedList) {
+    return false;
+  }
+  return clause.elements.every((element) => element.propertyName === undefined && !element.isTypeOnly);
+}
+
+/** The names the module's `export { … }` lists export. */
+function listedExportsOf(statements) {
+  const names = new Set();
+  for (const statement of statements) {
+    const isLocalList = isLocalExportList(statement);
+    if (!isLocalList) {
+      continue;
+    }
+    for (const element of statement.exportClause.elements) {
+      names.add(element.name.text);
+    }
+  }
+  return names;
+}
+
+/** The name a module statement declares, or null. */
+function declaredNameOf(node) {
+  if (ts.isVariableStatement(node)) {
+    const declarations = node.declarationList.declarations;
+    const isOne = declarations.length === 1 && ts.isIdentifier(declarations[0].name);
+    if (!isOne) {
+      return null;
+    }
+    return declarations[0].name.text;
+  }
+  const isNamed = node.name !== undefined && ts.isIdentifier(node.name);
+  if (!isNamed) {
+    return null;
+  }
+  return node.name.text;
+}
+
 /** `const page = index + 1;`: its one named declaration with a value,
  * else null. */
 function singleConstDeclaration(statement) {
@@ -3103,6 +3149,7 @@ class Unit {
       throw new Skip(`needs ${names}`, this.missing);
     }
     this.collectListUnions(statements);
+    this.listedExports = listedExportsOf(statements);
     for (const statement of statements) {
       this.collectStatement(statement);
     }
@@ -3402,6 +3449,10 @@ class Unit {
       this.collectFunction(statement);
       return;
     }
+    const isLocalList = isLocalExportList(statement);
+    if (isLocalList) {
+      return;
+    }
     if (ts.isExportDeclaration(statement)) {
       skip('re-exports names');
     }
@@ -3411,9 +3462,17 @@ class Unit {
     skip(`module statement ${kindName(statement)}`);
   }
 
+  /** Whether `node` is exported: by its `export` keyword, or by name in
+   * an `export { … }` list of the module. */
   isExported(node) {
     const modifiers = ts.getModifiers(node) ?? [];
-    return modifiers.some((modifier) => modifier.kind === K.ExportKeyword);
+    const hasKeyword = modifiers.some((modifier) => modifier.kind === K.ExportKeyword);
+    if (hasKeyword) {
+      return true;
+    }
+    const name = declaredNameOf(node);
+    const listed = this.listedExports ?? new Set();
+    return name !== null && listed.has(name);
   }
 
   isDefault(node) {
