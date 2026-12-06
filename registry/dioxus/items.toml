@@ -1799,3 +1799,6 @@ crates = ["ndekoui-dioxus"]
 
 [subtask-03]
 crates = ["ndekoui-dioxus"]
+
+[notification-26]
+crates = ["ndekoui-dioxus"]

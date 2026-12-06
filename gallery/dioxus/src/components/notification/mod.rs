@@ -52,6 +52,8 @@ pub mod notification_23;
 pub mod notification_24;
 #[path = "../../../../../registry/dioxus/components/notification/notification_25.rs"]
 pub mod notification_25;
+#[path = "../../../../../registry/dioxus/components/notification/notification_26.rs"]
+pub mod notification_26;
 #[path = "../../../../../registry/dioxus/components/notification/notification_27.rs"]
 pub mod notification_27;
 #[path = "../../../../../registry/dioxus/components/notification/notification_28.rs"]

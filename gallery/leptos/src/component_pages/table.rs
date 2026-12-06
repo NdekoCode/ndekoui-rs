@@ -272,6 +272,7 @@ use crate::components::notification::notification_22::Notification22;
 use crate::components::notification::notification_23::Notification23;
 use crate::components::notification::notification_24::Notification24;
 use crate::components::notification::notification_25::Notification25;
+use crate::components::notification::notification_26::Notification26;
 use crate::components::notification::notification_27::Notification27;
 use crate::components::notification::notification_28::Notification28;
 use crate::components::notification::notification_29::Notification29;
@@ -2581,6 +2582,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Bell with filtered inbox",
         width: PreviewWidth::Wide,
         demo: notification_25,
+    },
+    ComponentPage {
+        category: "notification",
+        category_name: "Notification",
+        name: "notification-26",
+        title: "Invitation with its answer",
+        width: PreviewWidth::Wide,
+        demo: notification_26,
     },
     ComponentPage {
         category: "notification",
@@ -5114,6 +5123,10 @@ fn notification_24() -> AnyView {
 
 fn notification_25() -> AnyView {
     view! { <Notification25 /> }.into_any()
+}
+
+fn notification_26() -> AnyView {
+    view! { <Notification26 /> }.into_any()
 }
 
 fn notification_27() -> AnyView {
