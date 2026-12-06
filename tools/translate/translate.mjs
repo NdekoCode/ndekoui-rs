@@ -12301,14 +12301,11 @@ class Unit {
     if (test.type !== 'bool') {
       skip(`component if on a ${test.type}`);
     }
-    // The component runs once in Leptos: a test that follows state would
-    // keep its first answer.
+    // The component runs once in Leptos: a test that follows state is
+    // asked again in a closure around the whole view (componentCode).
     const followsState = test.reads.length > 0;
-    if (followsState) {
-      skip('component if on a value that follows state');
-    }
     const view = this.jsxRoot(returned, context);
-    return { test, view };
+    return { test, view, followsState };
   }
 
   componentVariables(statement, context, states) {
@@ -19162,6 +19159,13 @@ class Unit {
     const hasBranches = branches.length > 0;
     if (hasBranches) {
       viewLines = [...this.branchLines(branches), ...this.anyView(viewLines, '')];
+    }
+    // A Leptos test that follows state, as a glyph's `status`: the
+    // branches and the view in a closure Leptos runs again.
+    const followsState = this.isLeptos && branches.some((branch) => branch.followsState);
+    if (followsState) {
+      const inner = viewLines.map((line) => `    ${line}`);
+      viewLines = ['    move || {', ...inner, '    }'];
     }
     const bodyLines = [];
     for (const state of states) {
