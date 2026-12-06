@@ -1943,3 +1943,6 @@ crates = ["ndekoui-dioxus"]
 
 [tooltip-07]
 crates = ["ndekoui-dioxus"]
+
+[select-25]
+crates = []

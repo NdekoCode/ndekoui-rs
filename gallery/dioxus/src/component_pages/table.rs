@@ -362,6 +362,7 @@ use crate::components::select::select_21::Select21;
 use crate::components::select::select_22::Select22;
 use crate::components::select::select_23::Select23;
 use crate::components::select::select_24::Select24;
+use crate::components::select::select_25::Select25;
 use crate::components::select::select_27::Select27;
 use crate::components::select::select_28::Select28;
 use crate::components::select::select_29::Select29;
@@ -3349,6 +3350,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Auto-width select",
         width: PreviewWidth::Compact,
         demo: select_24,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-25",
+        title: "Select with groups",
+        width: PreviewWidth::Compact,
+        demo: select_25,
     },
     ComponentPage {
         category: "select",
@@ -6615,6 +6624,12 @@ fn select_23() -> Element {
 fn select_24() -> Element {
     rsx! {
         Select24 {}
+    }
+}
+
+fn select_25() -> Element {
+    rsx! {
+        Select25 {}
     }
 }
 

@@ -1944,3 +1944,6 @@ crates = ["ndekoui-leptos"]
 
 [tooltip-07]
 crates = ["ndekoui-leptos"]
+
+[select-25]
+crates = []
