@@ -3,8 +3,8 @@ use ndekoui_leptos::Orientation;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::number_format::NumberFormatOptions;
 use ndekoui_leptos::slider::{
-    Slider as SliderPrimitive, SliderControl, SliderIndicator, SliderThumb, SliderTrack,
-    ThumbCollision,
+    Slider as SliderPrimitive, SliderChangeReason, SliderControl, SliderIndicator, SliderThumb,
+    SliderTrack, ThumbCollision,
 };
 
 const ROOT: &str = "data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full";
@@ -61,6 +61,9 @@ pub fn Slider(
     #[prop(into, optional)] name: MaybeProp<String>,
     #[prop(into, optional)] thumb_collision: Signal<ThumbCollision>,
     #[prop(into, optional)] on_value_change: Option<Callback<Vec<f64>>>,
+    #[prop(into, optional)] on_value_change_details: Option<
+        Callback<(Vec<f64>, SliderChangeReason)>,
+    >,
     #[prop(into, optional)] on_value_committed: Option<Callback<Vec<f64>>>,
     #[prop(into, optional)] thumb_labels: Vec<String>,
     #[prop(into, optional)] thumb_class: MaybeProp<String>,
@@ -112,6 +115,7 @@ pub fn Slider(
             name=name
             thumb_collision=thumb_collision
             nostrip:on_value_change=on_value_change
+            nostrip:on_value_change_details=on_value_change_details
             nostrip:on_value_committed=on_value_committed
             nostrip:format=format
             attr:data-slot="slider"

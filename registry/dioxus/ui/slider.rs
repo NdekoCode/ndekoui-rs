@@ -3,8 +3,8 @@ use ndekoui_dioxus::Orientation;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::number_format::NumberFormatOptions;
 use ndekoui_dioxus::slider::{
-    Slider as SliderPrimitive, SliderControl, SliderIndicator, SliderThumb, SliderTrack,
-    ThumbCollision,
+    Slider as SliderPrimitive, SliderChangeReason, SliderControl, SliderIndicator, SliderThumb,
+    SliderTrack, ThumbCollision,
 };
 
 const ROOT: &str = "data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full";
@@ -63,6 +63,7 @@ pub fn Slider(
     #[props(into)] name: Option<String>,
     #[props(default)] thumb_collision: ThumbCollision,
     on_value_change: Option<EventHandler<Vec<f64>>>,
+    on_value_change_details: Option<EventHandler<(Vec<f64>, SliderChangeReason)>>,
     on_value_committed: Option<EventHandler<Vec<f64>>>,
     #[props(default)] thumb_labels: Vec<String>,
     #[props(into)] thumb_class: Option<String>,
@@ -93,6 +94,7 @@ pub fn Slider(
             name,
             thumb_collision,
             on_value_change,
+            on_value_change_details,
             on_value_committed,
             format,
             attributes,
