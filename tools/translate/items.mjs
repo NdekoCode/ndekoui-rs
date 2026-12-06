@@ -19,7 +19,7 @@ import path from 'node:path';
 
 import { snake } from './names.mjs';
 import { ICONS, UPSTREAM } from './paths.mjs';
-import { OwnedTextProp, ReactiveProp, Skip, translateFile } from './translate.mjs';
+import { FloatParam, OwnedTextProp, ReactiveProp, Skip, translateFile } from './translate.mjs';
 
 const KINDS = ['blocks', 'templates'];
 const FLAVOURS = ['leptos', 'dioxus'];
@@ -376,6 +376,7 @@ function translateItem(root, item, icons) {
     const codes = [];
     const reactiveProps = new Set();
     const ownedTextProps = new Set();
+    const floatParams = new Set();
     // The structs whose comparison by address a file already wrote: one
     // `impl PartialEq` for the whole item.
     const comparedStructs = new Set();
@@ -390,7 +391,7 @@ function translateItem(root, item, icons) {
         description = item.description;
         childModules = modules;
       }
-      const input = { source: file.source, file: file.upstream, description, icons, kind, siblings, modules: childModules, reactiveProps, ownedTextProps, stateTypes, comparedStructs };
+      const input = { source: file.source, file: file.upstream, description, icons, kind, siblings, modules: childModules, reactiveProps, ownedTextProps, floatParams, stateTypes, comparedStructs };
       let translated = null;
       try {
         translated = translateFile(input, flavour);
@@ -410,6 +411,17 @@ function translateItem(root, item, icons) {
         const isNewOwnedTextProp = error instanceof OwnedTextProp && !ownedTextProps.has(error.ownedTextProp);
         if (isNewOwnedTextProp) {
           ownedTextProps.add(error.ownedTextProp);
+          exportsOf.clear();
+          comparedStructs.clear();
+          codes.length = 0;
+          position = -1;
+          continue;
+        }
+        // A module function's parameter handed a float: the same, the
+        // parameter told so.
+        const isNewFloatParam = error instanceof FloatParam && !floatParams.has(error.floatParam);
+        if (isNewFloatParam) {
+          floatParams.add(error.floatParam);
           exportsOf.clear();
           comparedStructs.clear();
           codes.length = 0;

@@ -63,6 +63,16 @@ export class ReactiveProp extends Skip {
   }
 }
 
+/** A `number` parameter of a module function of the item that a later
+ * call hands a float, after a first call set it whole: the item's files
+ * are then translated again, the parameter an `f64`. */
+export class FloatParam extends Skip {
+  constructor(key) {
+    super(`${key} takes a float`);
+    this.floatParam = key;
+  }
+}
+
 /** A text prop of a component of the item given an owned `String`, as
  * an id from `useId`, which the component then takes as a `String`: the
  * item's files are then translated again. */
@@ -2896,6 +2906,10 @@ class Unit {
     this.siblings = input.siblings ?? {};
     this.reactiveProps = input.reactiveProps ?? new Set();
     this.ownedTextProps = input.ownedTextProps ?? new Set();
+    // The module functions' parameters a call hands a float, by
+    // `file:function.index`.
+    this.floatParamKeys = input.floatParams ?? new Set();
+    this.fileKey = String(input.file ?? '');
     // The structs another file of the item already compares by address.
     this.itemComparedStructs = input.comparedStructs ?? new Set();
     this.childModules = input.modules ?? [];
@@ -8132,7 +8146,8 @@ class Unit {
       } else {
         typed = this.typeOf(parameter.type, `parameter ${parameter.name.text}`);
       }
-      const isFloatParam = typed.type === 'i32' && floatParams.has(index);
+      const isWidened = this.floatParamKeys.has(this.floatParamKey(binding, index));
+      const isFloatParam = typed.type === 'i32' && (floatParams.has(index) || isWidened);
       if (isFloatParam) {
         typed = { type: 'f64', rust: 'f64' };
       }
@@ -10777,13 +10792,46 @@ class Unit {
         codes.push(lentCode(item, this.parenthesised(item, 9)));
         continue;
       }
-      codes.push(this.argument(item, param.type, binding.rust));
+      codes.push(this.floatArgument(binding, index, item, param));
     }
     const result = value(`${binding.rust}(${codes.join(', ')})`, binding.returnType, 9, [...new Set(reads)]);
     if (binding.returnsRef === true) {
       result.isRef = true;
     }
     return result;
+  }
+
+  /** The key of a module function's parameter among the ones a call
+   * hands a float. */
+  floatParamKey(binding, index) {
+    return `${this.fileKey}:${binding.rust}.${index}`;
+  }
+
+  /** The argument a call hands a parameter; a float a whole `number`
+   * parameter of a module function of this file cannot take: the file is
+   * translated again, the parameter an `f64`. */
+  floatArgument(binding, index, item, param) {
+    try {
+      return this.argument(item, param.type, binding.rust);
+    } catch (error) {
+      const isLocal = binding.node !== undefined && binding.module === undefined;
+      const isWholeParam = param.type === 'i32' || param.type === 'option:i32';
+      const isFloat = item.type === 'f64' || item.type === 'option:f64';
+      const isWidening = error instanceof Skip && isLocal && isWholeParam && isFloat;
+      if (!isWidening) {
+        throw error;
+      }
+      this.widen(this.floatParamKey(binding, index));
+      throw error;
+    }
+  }
+
+  /** Translates the file again with the number `key` names an `f64`. */
+  widen(key) {
+    if (this.floatParamKeys.has(key)) {
+      return;
+    }
+    throw new FloatParam(key);
   }
 
   /** A module function's `number` parameter that its first call hands a
