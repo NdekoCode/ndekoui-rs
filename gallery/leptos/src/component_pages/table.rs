@@ -251,6 +251,7 @@ use crate::components::notification::notification_15::Notification15;
 use crate::components::notification::notification_16::Notification16;
 use crate::components::notification::notification_17::Notification17;
 use crate::components::notification::notification_18::Notification18;
+use crate::components::notification::notification_19::Notification19;
 use crate::components::notification::notification_29::Notification29;
 use crate::components::pagination::pagination_01::Pagination01;
 use crate::components::pagination::pagination_02::Pagination02;
@@ -2381,6 +2382,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Event notice",
         width: PreviewWidth::Wide,
         demo: notification_18,
+    },
+    ComponentPage {
+        category: "notification",
+        category_name: "Notification",
+        name: "notification-19",
+        title: "Error toast with retry",
+        width: PreviewWidth::Wide,
+        demo: notification_19,
     },
     ComponentPage {
         category: "notification",
@@ -4742,6 +4751,10 @@ fn notification_17() -> AnyView {
 
 fn notification_18() -> AnyView {
     view! { <Notification18 /> }.into_any()
+}
+
+fn notification_19() -> AnyView {
+    view! { <Notification19 /> }.into_any()
 }
 
 fn notification_29() -> AnyView {
