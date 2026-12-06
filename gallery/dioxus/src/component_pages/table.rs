@@ -250,6 +250,7 @@ use crate::components::notification::notification_14::Notification14;
 use crate::components::notification::notification_15::Notification15;
 use crate::components::notification::notification_16::Notification16;
 use crate::components::notification::notification_17::Notification17;
+use crate::components::notification::notification_18::Notification18;
 use crate::components::pagination::pagination_01::Pagination01;
 use crate::components::pagination::pagination_02::Pagination02;
 use crate::components::pagination::pagination_03::Pagination03;
@@ -2371,6 +2372,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Invitation notice",
         width: PreviewWidth::Wide,
         demo: notification_17,
+    },
+    ComponentPage {
+        category: "notification",
+        category_name: "Notification",
+        name: "notification-18",
+        title: "Event notice",
+        width: PreviewWidth::Wide,
+        demo: notification_18,
     },
     ComponentPage {
         category: "pagination",
@@ -5205,6 +5214,12 @@ fn notification_16() -> Element {
 fn notification_17() -> Element {
     rsx! {
         Notification17 {}
+    }
+}
+
+fn notification_18() -> Element {
+    rsx! {
+        Notification18 {}
     }
 }
 
