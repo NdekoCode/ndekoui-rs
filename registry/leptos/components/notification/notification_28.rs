@@ -125,7 +125,8 @@ const TOP_LAYER: Layer = Layer {
 fn placement_of(index: usize, is_expanded: bool) -> Placement {
     if is_expanded {
         let step = TOAST_HEIGHT + TOAST_GAP;
-        let y = index as f64 * step;
+        let position = index as f64;
+        let y = position * step;
         return Placement {
             y,
             scale: 1.0,
@@ -133,7 +134,8 @@ fn placement_of(index: usize, is_expanded: bool) -> Placement {
         };
     }
     let deepest_layer = STACKED_LAYERS - 1;
-    let layer = index.min(deepest_layer) as f64;
+    let deepest = index.min(deepest_layer);
+    let layer = deepest as f64;
     let y = layer * PEEK;
     let shrink = layer * LAYER_SCALE_STEP;
     let scale = 1.0 - shrink;
@@ -157,13 +159,16 @@ fn stack_height_of(count: usize, is_expanded: bool) -> f64 {
         return TOAST_HEIGHT;
     }
     if is_expanded {
-        let gap_count = (count - 1) as f64;
+        let gaps_between = count - 1;
+        let gap_count = gaps_between as f64;
         let gaps = gap_count * TOAST_GAP;
-        let toasts_height = count as f64 * TOAST_HEIGHT;
+        let toast_count = count as f64;
+        let toasts_height = toast_count * TOAST_HEIGHT;
         return toasts_height + gaps;
     }
     let layers = count.min(STACKED_LAYERS);
-    let peek_count = (layers - 1) as f64;
+    let peeks_shown = layers - 1;
+    let peek_count = peeks_shown as f64;
     let peeks = peek_count * PEEK;
     TOAST_HEIGHT + peeks
 }
@@ -364,7 +369,8 @@ pub fn Notification28() -> impl IntoView {
     let empty = use_presence(has_no_toasts, EMPTY_MOTION);
     let send_toast = move |_| {
         let id = next_id.get_untracked();
-        let position = (id - 1) as usize;
+        let sent_before = id - 1;
+        let position = sent_before as usize;
         let message_index = position % MESSAGES.len();
         let message = MESSAGES[message_index];
         let toast = StackToast { id, message };
