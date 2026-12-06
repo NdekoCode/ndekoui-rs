@@ -6,6 +6,8 @@
 pub mod modal_04;
 #[path = "../../../../../registry/dioxus/components/modal/modal_05.rs"]
 pub mod modal_05;
+#[path = "../../../../../registry/dioxus/components/modal/modal_08.rs"]
+pub mod modal_08;
 #[path = "../../../../../registry/dioxus/components/modal/modal_13.rs"]
 pub mod modal_13;
 #[path = "../../../../../registry/dioxus/components/modal/modal_14.rs"]
