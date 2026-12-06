@@ -14,3 +14,5 @@ pub mod file_upload_04;
 pub mod file_upload_05;
 #[path = "../../../../../registry/leptos/components/file_upload/file_upload_06.rs"]
 pub mod file_upload_06;
+#[path = "../../../../../registry/leptos/components/file_upload/file_upload_07.rs"]
+pub mod file_upload_07;
