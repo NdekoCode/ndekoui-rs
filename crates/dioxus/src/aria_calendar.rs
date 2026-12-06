@@ -192,6 +192,9 @@ struct CalendarState {
     root_label: Memo<String>,
     next_focused: Signal<bool>,
     previous_focused: Signal<bool>,
+    /// Whether the calendar is in the page: its parts write their marks
+    /// for the page script from then on.
+    is_mounted: Signal<bool>,
 }
 
 /// Whether `check` marks `date` unavailable.
@@ -555,6 +558,7 @@ fn CalendarRoot(setup: Setup, today: CalendarDate) -> Element {
         let title = title();
         calendar_label(label.as_deref(), &title)
     });
+    let mut is_mounted = use_signal(|| false);
     let state = CalendarState {
         is_range: setup.is_range,
         choice,
@@ -570,6 +574,7 @@ fn CalendarRoot(setup: Setup, today: CalendarDate) -> Element {
         root_label,
         next_focused: use_signal(|| false),
         previous_focused: use_signal(|| false),
+        is_mounted,
     };
     use_context_provider(|| state);
     keep_focus_in_bounds(state);
@@ -577,6 +582,9 @@ fn CalendarRoot(setup: Setup, today: CalendarDate) -> Element {
     refocus_after_disabled_buttons(state);
     let mark = use_aria_mark();
     follow_page(state, mark.value());
+    // The effects of one render run in a row: this one comes after the page
+    // script's, which then waits for the render that writes the mark.
+    use_effect(move || is_mounted.set(true));
     let own_class = match setup.is_range {
         true => RANGE_CALENDAR_CLASS,
         false => CALENDAR_CLASS,
@@ -587,6 +595,8 @@ fn CalendarRoot(setup: Setup, today: CalendarDate) -> Element {
     let is_invalid = state.is_value_invalid();
     let label_text = root_label();
     let heading_text = label_text.clone();
+    let is_root_mounted = is_mounted();
+    let root_mark = shown_mark(&mark, is_root_mounted);
     rsx! {
         div {
             class: class_or(setup.class.clone(), own_class),
@@ -596,7 +606,7 @@ fn CalendarRoot(setup: Setup, today: CalendarDate) -> Element {
             aria_label: label_text,
             "data-disabled": flag(is_disabled),
             "data-invalid": flag(is_invalid),
-            "data-ndekoui-aria": mark.value(),
+            "data-ndekoui-aria": root_mark,
             div { style: VISUALLY_HIDDEN,
                 h2 { {heading_text} }
             }
@@ -614,10 +624,15 @@ fn CalendarRoot(setup: Setup, today: CalendarDate) -> Element {
 }
 
 /// Starts the root's page script once mounted, follows its reports and
-/// tells it when a range drag holds the page's touches.
+/// tells it when a range drag holds the page's touches. The script looks
+/// for the root's mark, which the root writes once mounted.
 fn follow_page(state: CalendarState, mark: String) {
     let page = use_hook(|| CopyValue::new(None::<Eval>));
     use_effect(move || {
+        let is_mounted = (state.is_mounted)();
+        if !is_mounted {
+            return;
+        }
         let mut stored = page;
         let started = document::eval(SCRIPT);
         let _ = started.send(ScriptSetup {
@@ -898,6 +913,8 @@ pub fn CalendarButton(
         },
     );
     let mut focused = state.slot_focus(which);
+    let is_button_mounted = (state.is_mounted)();
+    let button_mark = shown_mark(&mark, is_button_mounted);
     rsx! {
         button {
             class: class_or(class, BUTTON_CLASS),
@@ -914,7 +931,7 @@ pub fn CalendarButton(
             "data-hovered": flag(hover.is_hovered()),
             "data-focused": flag(ring.is_focused()),
             "data-focus-visible": flag(ring.is_focus_visible()),
-            "data-ndekoui-aria": mark.value(),
+            "data-ndekoui-aria": button_mark,
             onfocus: move |_| {
                 ring.focus();
                 focused.set(true);
@@ -1310,6 +1327,8 @@ fn CalendarCell(week: usize, day: usize) -> Element {
     let text = current.text();
     let focused_date = current.date;
     let is_cell_disabled = current.is_disabled;
+    let is_cell_mounted = (state.is_mounted)();
+    let cell_mark = shown_mark(&mark, is_cell_mounted);
     rsx! {
         td {
             role: "gridcell",
@@ -1339,7 +1358,7 @@ fn CalendarCell(week: usize, day: usize) -> Element {
                 "data-selection-end": flag(current.is_selection_end),
                 "data-invalid": flag(current.is_invalid),
                 "data-today": flag(current.is_today),
-                "data-ndekoui-aria": mark.value(),
+                "data-ndekoui-aria": cell_mark,
                 onpointerenter: move |event| highlight(state, cell, &event.data().pointer_type()),
                 oncontextmenu: move |event| event.prevent_default(),
                 onfocus: move |_| {
