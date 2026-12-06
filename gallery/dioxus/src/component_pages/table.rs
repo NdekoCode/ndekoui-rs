@@ -84,6 +84,7 @@ use crate::components::banner::banner_06::Banner06;
 use crate::components::banner::banner_07::Banner07;
 use crate::components::banner::banner_08::Banner08;
 use crate::components::banner::banner_09::Banner09;
+use crate::components::banner::banner_10::Banner10;
 use crate::components::banner::banner_11::Banner11;
 use crate::components::banner::banner_12::Banner12;
 use crate::components::breadcrumb::breadcrumb_01::Breadcrumb01;
@@ -1115,6 +1116,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Feature launch banner",
         width: PreviewWidth::Full,
         demo: banner_09,
+    },
+    ComponentPage {
+        category: "banner",
+        category_name: "Banner",
+        name: "banner-10",
+        title: "Sale countdown banner",
+        width: PreviewWidth::Full,
+        demo: banner_10,
     },
     ComponentPage {
         category: "banner",
@@ -4857,6 +4866,12 @@ fn banner_08() -> Element {
 fn banner_09() -> Element {
     rsx! {
         Banner09 {}
+    }
+}
+
+fn banner_10() -> Element {
+    rsx! {
+        Banner10 {}
     }
 }
 
