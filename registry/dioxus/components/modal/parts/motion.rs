@@ -1,8 +1,14 @@
-use ndekoui_dioxus::motion::{CubicBezier, PresenceMotion, Target, Transition};
+use ndekoui_dioxus::motion::{CubicBezier, Length, PresenceMotion, Target, Transition};
 
 /// How a swapped content crossfades.
 pub const SWAP_TRANSITION: Transition =
     Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));
+
+const MORPH_SPRING: Transition = Transition::spring(0.3, 0.0);
+
+const PRESENCE_IN: Transition = Transition::tween(0.2, CubicBezier::new(0.23, 1.0, 0.32, 1.0));
+
+const PRESENCE_OUT: Transition = Transition::tween(0.14, CubicBezier::new(0.23, 1.0, 0.32, 1.0));
 
 const ICON_HIDDEN: Target = Target {
     opacity: Some(0.0),
@@ -64,6 +70,61 @@ const FADE_SWAP: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
+const ROW_HIDDEN: Target = Target {
+    height: Some(Length::Px(0.0)),
+    opacity: Some(0.0),
+    css: &[("overflow", "hidden")],
+    ..Target::NONE
+};
+
+const ROW_PRESENCE: PresenceMotion = PresenceMotion {
+    initial: ROW_HIDDEN,
+    animate: Target {
+        height: Some(Length::Auto),
+        opacity: Some(1.0),
+        rest_css: &[("overflow", "visible")],
+        ..Target::NONE
+    },
+    exit: ROW_HIDDEN,
+    transition: PRESENCE_IN,
+    delay: 0.0,
+    exit_transition: PRESENCE_OUT,
+    exit_delay: 0.0,
+};
+
+const ROW_FADE: PresenceMotion = PresenceMotion {
+    initial: FADE_HIDDEN,
+    animate: Target {
+        opacity: Some(1.0),
+        ..Target::NONE
+    },
+    exit: FADE_HIDDEN,
+    transition: PRESENCE_IN,
+    delay: 0.0,
+    exit_transition: PRESENCE_OUT,
+    exit_delay: 0.0,
+};
+
+const CHIP_HIDDEN: Target = Target {
+    opacity: Some(0.0),
+    scale: Some(0.9),
+    ..Target::NONE
+};
+
+const CHIP_PRESENCE: PresenceMotion = PresenceMotion {
+    initial: CHIP_HIDDEN,
+    animate: Target {
+        opacity: Some(1.0),
+        scale: Some(1.0),
+        ..Target::NONE
+    },
+    exit: CHIP_HIDDEN,
+    transition: PRESENCE_IN,
+    delay: 0.0,
+    exit_transition: PRESENCE_OUT,
+    exit_delay: 0.0,
+};
+
 /// What a swap changes: an icon shrinks out of focus, a label only blurs.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SwapKind {
@@ -81,4 +142,27 @@ pub fn swap_variants_of(should_reduce_motion: bool, kind: SwapKind) -> PresenceM
         return LABEL_SWAP;
     }
     ICON_SWAP
+}
+
+/// A row added to or removed from a list: its height opens or collapses,
+/// so the rows after it slide.
+pub fn row_variants_of(should_reduce_motion: bool) -> PresenceMotion {
+    if should_reduce_motion {
+        return ROW_FADE;
+    }
+    ROW_PRESENCE
+}
+
+pub fn chip_variants_of(should_reduce_motion: bool) -> PresenceMotion {
+    if should_reduce_motion {
+        return ROW_FADE;
+    }
+    CHIP_PRESENCE
+}
+
+pub fn morph_of(should_reduce_motion: bool) -> Transition {
+    if should_reduce_motion {
+        return Transition::Instant;
+    }
+    MORPH_SPRING
 }
