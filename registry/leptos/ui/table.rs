@@ -33,17 +33,20 @@ fn classes_of(
 }
 
 /// A table in a container that scrolls it sideways when it is wider than
-/// the page. `class` goes on the `<table>`; attributes added with `attr:`
-/// land on the container, and those of every other part on its element.
+/// the page. `class` and `style` go on the `<table>`; attributes added with
+/// `attr:` land on the container, and those of every other part on its element.
 #[component]
 pub fn Table(
     #[prop(into, optional)] class: MaybeProp<String>,
+    /// Inline style of the `<table>`, such as its width.
+    #[prop(into, optional)]
+    style: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let classes = classes_of(TABLE, class);
     view! {
         <div data-slot="table-container" class=TABLE_CONTAINER>
-            <table data-slot="table" class=classes>
+            <table data-slot="table" class=classes style=move || style.get()>
                 {children()}
             </table>
         </div>
