@@ -4499,6 +4499,11 @@ class Unit {
     const [parameter] = node.parameters;
     if (parameter !== undefined) {
       param = this.typeOf(parameter.type, `the value the prop ${name} hands over`);
+      // A text handed over, as what the person types: owned.
+      const isText = param.type === 'str';
+      if (isText) {
+        param = { type: 'String', rust: 'String' };
+      }
       type = `callback:${param.type}`;
       inner = rustType(param.type);
     }
