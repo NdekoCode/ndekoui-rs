@@ -8679,7 +8679,9 @@ class Unit {
       const name = declaration.name.text;
       const item = this.expression(declaration.initializer, context);
       const isNumeric = isNumber(item.type);
-      if (!isNumeric) {
+      // A list of an enum's values worked out again below.
+      const isEnumList = isEnumListType(item.type);
+      if (!isNumeric && !isEnumList) {
         skip(`let variable ${name} of a ${item.type}`);
       }
       const rust = localName(name);
@@ -9141,6 +9143,10 @@ class Unit {
     if (isCompound) {
       return this.compoundAssignment(inner, context);
     }
+    const isAssignment = ts.isBinaryExpression(inner) && inner.operatorToken.kind === K.EqualsToken;
+    if (isAssignment) {
+      return this.letAssignment(inner, context);
+    }
     if (!ts.isCallExpression(inner)) {
       skip(`expression statement ${kindName(inner)}`);
     }
@@ -9226,6 +9232,23 @@ class Unit {
     }
     this.useCrate('window_scroll::scroll_window_to');
     return [`scroll_window_to(${top}, ${behavior});`];
+  }
+
+  /** `steps = withStep(steps, next, 'running');` on a let variable of a
+   * helper function: its new value. */
+  letAssignment(node, context) {
+    const target = unwrap(node.left);
+    if (!ts.isIdentifier(target)) {
+      skip('assignment to something else than a name');
+    }
+    const binding = context.scope.get(target.text);
+    const isMutable = binding !== undefined && binding.isMutable === true;
+    if (!isMutable) {
+      skip('assignment to something else than a let variable');
+    }
+    const item = this.expression(node.right, context);
+    const code = this.convert(item, binding.type, target.text);
+    return [`${binding.rust} = ${code};`];
   }
 
   /** `total += lineTotalOf(line);` on a mutable local. */
