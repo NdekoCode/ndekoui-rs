@@ -125,6 +125,7 @@ pub fn SelectTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] size: Signal<ControlSize>,
     #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] id: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {
@@ -141,7 +142,7 @@ pub fn SelectTrigger(
     // The trigger draws its content again as its attributes change.
     let children = StoredValue::new(children);
     view! {
-        <SelectTriggerPrimitive class=classes disabled=disabled attr:data-slot="select-trigger">
+        <SelectTriggerPrimitive class=classes disabled=disabled id=id attr:data-slot="select-trigger">
             {children.with_value(|children| children())}
             <SelectIcon class=ICON>
                 <ChevronsUpDownIcon class=ICON_SIZE />

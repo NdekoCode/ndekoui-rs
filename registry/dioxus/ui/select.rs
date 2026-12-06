@@ -112,6 +112,7 @@ pub fn SelectTrigger(
     #[props(into)] class: Option<String>,
     #[props(default)] size: ControlSize,
     #[props(default)] disabled: bool,
+    #[props(into)] id: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -128,6 +129,7 @@ pub fn SelectTrigger(
         SelectTriggerPrimitive {
             class: classes,
             disabled,
+            id,
             attributes,
             "data-slot": "select-trigger",
             {children}
