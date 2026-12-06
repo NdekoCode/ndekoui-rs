@@ -1,4 +1,7 @@
-use ndekoui_dioxus::motion::{CubicBezier, Length, PresenceMotion, Target, Transition};
+use dioxus::prelude::*;
+use ndekoui_dioxus::motion::{
+    CubicBezier, Length, PresenceMotion, Target, Transition, TravelGroup, use_travel,
+};
 
 /// How a swapped content crossfades.
 pub const SWAP_TRANSITION: Transition =
@@ -165,4 +168,19 @@ pub fn morph_of(should_reduce_motion: bool) -> Transition {
         return Transition::Instant;
     }
     MORPH_SPRING
+}
+
+/// The mark behind the picked choice of a group; it travels to the next
+/// pick, as an element with a `layoutId`.
+#[component]
+pub fn TravelMark(travel: TravelGroup, transition: Transition, class: &'static str) -> Element {
+    let mark = use_travel(travel, transition);
+    rsx! {
+        span {
+            "aria-hidden": "true",
+            class,
+            "data-ndekoui-travel": mark.mark(),
+            onmounted: move |event| mark.on_mounted(event),
+        }
+    }
 }
