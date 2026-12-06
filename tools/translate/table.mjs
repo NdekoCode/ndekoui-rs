@@ -914,6 +914,7 @@ export const MODULES = {
             event: 'change',
             value: 'String',
           },
+          onKeyDown: { kind: 'event', leptos: 'on:keydown', dioxus: 'onkeydown', event: 'KeyboardEvent' },
         },
         attributes: {
           ...GLOBAL_ATTRIBUTES,
