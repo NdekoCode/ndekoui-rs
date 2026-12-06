@@ -90,6 +90,7 @@ pub fn Tooltip(
 #[component]
 pub fn TooltipTrigger(
     #[props(into)] class: Option<String>,
+    #[props(into)] id: Option<String>,
     handle: Option<TooltipStore>,
     payload: Option<TooltipPayload>,
     disabled: Option<bool>,
@@ -108,6 +109,7 @@ pub fn TooltipTrigger(
     rsx! {
         TooltipTriggerPrimitive {
             class,
+            id,
             handle,
             payload,
             disabled,

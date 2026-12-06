@@ -320,6 +320,13 @@ impl TooltipStore {
         }
     }
 
+    /// The trigger whose element has the id `dom_id`.
+    fn trigger_with_dom_id(&self, dom_id: &str) -> Option<TriggerId> {
+        let triggers = self.triggers.peek();
+        let record = triggers.iter().find(|record| record.dom_id == dom_id);
+        record.map(|record| record.id)
+    }
+
     /// A trigger is in the page.
     fn register_trigger(&self, record: TriggerRecord) {
         let id = record.id;
@@ -476,6 +483,18 @@ impl<P: Any + Clone> TooltipHandle<P> {
     pub fn close(&self) {
         self.store
             .set_open(false, OpenChangeReason::ImperativeAction, None);
+    }
+
+    /// Opens the tooltip from the trigger whose element has the id
+    /// `trigger_id`, as Base UI's `handle.open(triggerId)`. Nothing opens
+    /// while no such trigger is in the page.
+    pub fn open(&self, trigger_id: &str) {
+        let found = self.store.trigger_with_dom_id(trigger_id);
+        let Some(trigger) = found else {
+            return;
+        };
+        self.store
+            .set_open(true, OpenChangeReason::ImperativeAction, Some(trigger));
     }
 }
 
@@ -827,6 +846,8 @@ fn join_group(provider: ProviderContext, store: TooltipStore) {
 
 /// What one trigger of the tooltip needs to settle when it is drawn.
 pub(crate) struct TriggerSettings {
+    /// The element's id, else a generated one.
+    pub(crate) id: Option<String>,
     pub(crate) handle: Option<TooltipStore>,
     pub(crate) payload: Option<TooltipPayload>,
     pub(crate) disabled: Option<bool>,
@@ -910,6 +931,7 @@ impl TriggerPress {
 /// tooltip, and gives what its button carries.
 pub(crate) fn use_trigger_wiring(settings: TriggerSettings, anchor: Anchor) -> TriggerWiring {
     let TriggerSettings {
+        id: given_id,
         handle,
         payload,
         disabled,
@@ -923,7 +945,8 @@ pub(crate) fn use_trigger_wiring(settings: TriggerSettings, anchor: Anchor) -> T
     let store = handle.or(root_store);
     let store = store.expect("a tooltip trigger is drawn inside TooltipRoot or given its handle");
     let id = use_hook(next_trigger_id);
-    let dom_id = use_id();
+    let generated_id = use_id();
+    let dom_id = given_id.unwrap_or(generated_id);
     let root_disabled = *store.disabled.read();
     let is_disabled = disabled.unwrap_or(root_disabled);
     let is_open = store.is_open();
@@ -981,6 +1004,9 @@ pub fn TooltipTrigger(
     /// The button's classes.
     #[props(into)]
     class: Option<String>,
+    /// The element's id, else a generated one.
+    #[props(into)]
+    id: Option<String>,
     /// The handle of a tooltip whose root is elsewhere.
     #[props(into)]
     handle: Option<TooltipStore>,
@@ -1017,6 +1043,7 @@ pub fn TooltipTrigger(
 ) -> Element {
     let anchor = use_anchor();
     let settings = TriggerSettings {
+        id,
         handle,
         payload,
         disabled,

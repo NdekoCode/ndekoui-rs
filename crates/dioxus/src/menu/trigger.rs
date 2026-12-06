@@ -314,6 +314,7 @@ pub fn TooltipMenuTrigger(
     let context = use_menu();
     let anchor = context.menu.anchor;
     let settings = TriggerSettings {
+        id: None,
         handle: None,
         payload: None,
         disabled: None,

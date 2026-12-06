@@ -208,6 +208,7 @@ pub fn TooltipMenuTrigger(
     children: ChildrenFn,
 ) -> impl IntoView {
     let settings = TriggerSettings {
+        id: None,
         handle: None,
         payload: None,
         disabled: MaybeProp::default(),

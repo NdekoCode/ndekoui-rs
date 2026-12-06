@@ -93,6 +93,7 @@ pub fn Tooltip(
 #[component]
 pub fn TooltipTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional, into)] id: Option<String>,
     #[prop(optional, into)] handle: Option<TooltipStore>,
     #[prop(optional, into)] payload: Option<TooltipPayload>,
     #[prop(into, optional)] disabled: MaybeProp<bool>,
@@ -108,6 +109,7 @@ pub fn TooltipTrigger(
     view! {
         <TooltipTriggerPrimitive
             class=class
+            nostrip:id=id
             nostrip:handle=handle
             nostrip:payload=payload
             disabled=disabled

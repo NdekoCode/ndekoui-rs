@@ -278,6 +278,15 @@ impl TooltipStore {
         self.element_of(active)
     }
 
+    /// The trigger whose element has the id `dom_id`.
+    fn trigger_with_dom_id(&self, dom_id: &str) -> Option<TriggerId> {
+        let found = self.triggers.try_with_value(|triggers| {
+            let record = triggers.iter().find(|record| record.element.id() == dom_id);
+            record.map(|record| record.id)
+        });
+        found.flatten()
+    }
+
     fn element_of(&self, id: TriggerId) -> Option<Element> {
         let found = self.triggers.try_with_value(|triggers| {
             let record = triggers.iter().find(|record| record.id == id);
@@ -475,6 +484,18 @@ impl<P: Any + Clone> TooltipHandle<P> {
     pub fn close(&self) {
         self.store
             .set_open(false, OpenChangeReason::ImperativeAction, None);
+    }
+
+    /// Opens the tooltip from the trigger whose element has the id
+    /// `trigger_id`, as Base UI's `handle.open(triggerId)`. Nothing opens
+    /// while no such trigger is in the page.
+    pub fn open(&self, trigger_id: &str) {
+        let found = self.store.trigger_with_dom_id(trigger_id);
+        let Some(trigger) = found else {
+            return;
+        };
+        self.store
+            .set_open(true, OpenChangeReason::ImperativeAction, Some(trigger));
     }
 }
 
@@ -810,6 +831,8 @@ fn join_group(provider: ProviderContext, store: TooltipStore) {
 
 /// What one trigger of the tooltip needs to settle when it is drawn.
 pub(crate) struct TriggerSettings {
+    /// The element's id, else a generated one.
+    pub(crate) id: Option<String>,
     pub(crate) handle: Option<TooltipStore>,
     pub(crate) payload: Option<TooltipPayload>,
     pub(crate) disabled: MaybeProp<bool>,
@@ -835,6 +858,7 @@ pub(crate) struct TriggerWiring {
 /// Registers a trigger with the tooltip and gives what its button carries.
 pub(crate) fn use_trigger_wiring(settings: TriggerSettings) -> TriggerWiring {
     let TriggerSettings {
+        id: given_id,
         handle,
         payload,
         disabled,
@@ -848,7 +872,8 @@ pub(crate) fn use_trigger_wiring(settings: TriggerSettings) -> TriggerWiring {
     let store = handle.or(root_store);
     let store = store.expect("a tooltip trigger is drawn inside TooltipRoot or given its handle");
     let id = next_trigger_id();
-    let dom_id = use_id();
+    let generated_id = use_id();
+    let dom_id = given_id.unwrap_or(generated_id);
     let is_disabled = Signal::derive(move || {
         let own = disabled.get();
         own.unwrap_or_else(|| store.disabled.get())
@@ -955,6 +980,9 @@ pub fn TooltipTrigger(
     /// The button's classes.
     #[prop(into, optional)]
     class: MaybeProp<String>,
+    /// The element's id, else a generated one.
+    #[prop(optional, into)]
+    id: Option<String>,
     /// The tooltip's handle, for a trigger drawn outside its root.
     #[prop(optional, into)]
     handle: Option<TooltipStore>,
@@ -994,6 +1022,7 @@ pub fn TooltipTrigger(
     children: Children,
 ) -> impl IntoView {
     let settings = TriggerSettings {
+        id,
         handle,
         payload,
         disabled,
