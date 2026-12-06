@@ -197,6 +197,7 @@ use crate::components::dropdown::dropdown_12::Dropdown12;
 use crate::components::dropdown::dropdown_13::Dropdown13;
 use crate::components::dropdown::dropdown_14::Dropdown14;
 use crate::components::dropdown::dropdown_15::Dropdown15;
+use crate::components::file_upload::file_upload_01::FileUpload01;
 use crate::components::file_upload::file_upload_02::FileUpload02;
 use crate::components::file_upload::file_upload_03::FileUpload03;
 use crate::components::file_upload::file_upload_04::FileUpload04;
@@ -2007,6 +2008,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Theme menu",
         width: PreviewWidth::Compact,
         demo: dropdown_15,
+    },
+    ComponentPage {
+        category: "file-upload",
+        category_name: "File upload",
+        name: "file-upload-01",
+        title: "Image upload button",
+        width: PreviewWidth::Wide,
+        demo: file_upload_01,
     },
     ComponentPage {
         category: "file-upload",
@@ -5048,6 +5057,10 @@ fn dropdown_14() -> AnyView {
 
 fn dropdown_15() -> AnyView {
     view! { <Dropdown15 /> }.into_any()
+}
+
+fn file_upload_01() -> AnyView {
+    view! { <FileUpload01 /> }.into_any()
 }
 
 fn file_upload_02() -> AnyView {
