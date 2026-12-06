@@ -1674,3 +1674,6 @@ crates = ["ndekoui-leptos"]
 
 [notification-09]
 crates = ["ndekoui-leptos"]
+
+[notification-10]
+crates = ["ndekoui-leptos"]
