@@ -367,6 +367,7 @@ use crate::components::slider::slider_12::Slider12;
 use crate::components::slider::slider_13::Slider13;
 use crate::components::slider::slider_15::Slider15;
 use crate::components::slider::slider_16::Slider16;
+use crate::components::slider::slider_17::Slider17;
 use crate::components::slider::slider_19::Slider19;
 use crate::components::slider::slider_20::Slider20;
 use crate::components::slider::slider_21::Slider21;
@@ -3358,6 +3359,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Slider with input",
         width: PreviewWidth::Compact,
         demo: slider_16,
+    },
+    ComponentPage {
+        category: "slider",
+        category_name: "Slider",
+        name: "slider-17",
+        title: "Rating slider",
+        width: PreviewWidth::Compact,
+        demo: slider_17,
     },
     ComponentPage {
         category: "slider",
@@ -6366,6 +6375,12 @@ fn slider_15() -> Element {
 fn slider_16() -> Element {
     rsx! {
         Slider16 {}
+    }
+}
+
+fn slider_17() -> Element {
+    rsx! {
+        Slider17 {}
     }
 }
 
