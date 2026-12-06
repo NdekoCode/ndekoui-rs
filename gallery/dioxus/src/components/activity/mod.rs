@@ -8,6 +8,8 @@ pub mod activity_01;
 pub mod activity_02;
 #[path = "../../../../../registry/dioxus/components/activity/activity_03.rs"]
 pub mod activity_03;
+#[path = "../../../../../registry/dioxus/components/activity/activity_05.rs"]
+pub mod activity_05;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.

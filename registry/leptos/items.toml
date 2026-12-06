@@ -1926,3 +1926,6 @@ crates = ["ndekoui-leptos"]
 
 [activity-03]
 crates = ["ndekoui-leptos"]
+
+[activity-05]
+crates = ["ndekoui-leptos"]
