@@ -1952,3 +1952,6 @@ crates = []
 
 [select-34]
 crates = ["ndekoui-dioxus"]
+
+[select-35]
+crates = ["ndekoui-dioxus"]
