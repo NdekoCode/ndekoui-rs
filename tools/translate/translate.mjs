@@ -11337,6 +11337,14 @@ class Unit {
    * into a new list. */
   enumListMap(list, argument, context) {
     const mapper = unwrap(argument);
+    let named;
+    if (ts.isIdentifier(mapper)) {
+      named = context.scope.get(mapper.text);
+    }
+    const isFunctionName = named !== undefined && named.kind === 'fn';
+    if (isFunctionName) {
+      return this.enumListMapByName(list, named, context);
+    }
     const isArrow = ts.isArrowFunction(mapper) && mapper.parameters.length >= 1 && mapper.parameters.length <= 2;
     const areNamed = isArrow && mapper.parameters.every((parameter) => ts.isIdentifier(parameter.name));
     if (!areNamed) {
@@ -11368,6 +11376,18 @@ class Unit {
     }
     const code = `${iterator}.map(|${pattern}| ${body}).collect::<Vec<_>>()`;
     return value(code, `vec:${entryType}`, 9, list.reads);
+  }
+
+  /** `roleIds.map(roleNameOf)`: each entry handed to a module function,
+   * whose values make a new list. */
+  enumListMapByName(list, binding, context) {
+    const entryType = listEntryType(list.type);
+    const scope = new Scope(context.scope);
+    scope.set('entry', { kind: 'local', rust: 'entry', type: entryType });
+    const entryContext = { ...context, scope };
+    const call = this.functionCall(binding, [ts.factory.createIdentifier('entry')], entryContext);
+    const code = `${this.parenthesised(list, 9)}.iter().map(|&entry| ${call.code}).collect::<Vec<_>>()`;
+    return value(code, `vec:${call.type}`, 9, list.reads);
   }
 
   /** `current.filter((widget) => widget !== value)` on a list of owned
