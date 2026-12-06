@@ -269,8 +269,10 @@ function specifiersOfPart(categoryFolder, source, stem, isPart) {
   const specifiers = [];
   for (const entry of importsOf(source)) {
     let named = partStemOf(categoryFolder, entry.module);
-    if (isPart) {
-      named = siblingStemOf(entry.module);
+    const sibling = siblingStemOf(entry.module);
+    const namesSibling = isPart && sibling !== null;
+    if (namesSibling) {
+      named = sibling;
     }
     const namesPart = named === stem;
     if (namesPart) {
@@ -335,7 +337,11 @@ function partFiles(root, relative, source) {
     const part = readPart(root, categoryFolder, stem);
     part.imports = new Map();
     for (const entry of importsOf(part.source)) {
-      const siblingStem = siblingStemOf(entry.module);
+      // `./nav-links`, or `@/registry/ndeko/components/navbar/_parts/nav-links`.
+      let siblingStem = siblingStemOf(entry.module);
+      if (siblingStem === null) {
+        siblingStem = partStemOf(categoryFolder, entry.module);
+      }
       if (siblingStem === null) {
         continue;
       }
