@@ -240,6 +240,7 @@ use crate::components::notification::notification_04::Notification04;
 use crate::components::notification::notification_05::Notification05;
 use crate::components::notification::notification_06::Notification06;
 use crate::components::notification::notification_07::Notification07;
+use crate::components::notification::notification_08::Notification08;
 use crate::components::pagination::pagination_01::Pagination01;
 use crate::components::pagination::pagination_02::Pagination02;
 use crate::components::pagination::pagination_03::Pagination03;
@@ -2281,6 +2282,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Success notice with link",
         width: PreviewWidth::Wide,
         demo: notification_07,
+    },
+    ComponentPage {
+        category: "notification",
+        category_name: "Notification",
+        name: "notification-08",
+        title: "Info notice with link",
+        width: PreviewWidth::Wide,
+        demo: notification_08,
     },
     ComponentPage {
         category: "pagination",
@@ -5055,6 +5064,12 @@ fn notification_06() -> Element {
 fn notification_07() -> Element {
     rsx! {
         Notification07 {}
+    }
+}
+
+fn notification_08() -> Element {
+    rsx! {
+        Notification08 {}
     }
 }
 

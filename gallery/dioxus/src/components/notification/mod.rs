@@ -16,6 +16,8 @@ pub mod notification_05;
 pub mod notification_06;
 #[path = "../../../../../registry/dioxus/components/notification/notification_07.rs"]
 pub mod notification_07;
+#[path = "../../../../../registry/dioxus/components/notification/notification_08.rs"]
+pub mod notification_08;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
