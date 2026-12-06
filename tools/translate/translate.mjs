@@ -10234,10 +10234,12 @@ class Unit {
       return value(binding.rust, binding.type, 9, binding.reads);
     }
     const reader = this.derivingFrom ?? null;
-    if (reader !== null) {
-      binding.readers.add(reader);
-    } else {
+    if (reader === null) {
       binding.isRead = true;
+    } else {
+      // A derived value made elsewhere, as a row's, starts its readers here.
+      binding.readers ??= new Set();
+      binding.readers.add(reader);
     }
     let code = `${binding.rust}()`;
     if (!this.isLeptos) {
