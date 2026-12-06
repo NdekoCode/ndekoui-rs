@@ -125,6 +125,7 @@ use crate::components::button::button_31::Button31;
 use crate::components::button::button_32::Button32;
 use crate::components::button::button_33::Button33;
 use crate::components::button::button_34::Button34;
+use crate::components::button::button_35::Button35;
 use crate::components::button::button_36::Button36;
 use crate::components::button::button_37::Button37;
 use crate::components::button::button_38::Button38;
@@ -1425,6 +1426,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Toggle group",
         width: PreviewWidth::Compact,
         demo: button_34,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-35",
+        title: "Segmented control",
+        width: PreviewWidth::Compact,
+        demo: button_35,
     },
     ComponentPage {
         category: "button",
@@ -4941,6 +4950,12 @@ fn button_33() -> Element {
 fn button_34() -> Element {
     rsx! {
         Button34 {}
+    }
+}
+
+fn button_35() -> Element {
+    rsx! {
+        Button35 {}
     }
 }
 

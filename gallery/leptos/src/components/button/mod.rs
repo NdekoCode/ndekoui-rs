@@ -66,6 +66,8 @@ pub mod button_32;
 pub mod button_33;
 #[path = "../../../../../registry/leptos/components/button/button_34.rs"]
 pub mod button_34;
+#[path = "../../../../../registry/leptos/components/button/button_35.rs"]
+pub mod button_35;
 #[path = "../../../../../registry/leptos/components/button/button_36.rs"]
 pub mod button_36;
 #[path = "../../../../../registry/leptos/components/button/button_37.rs"]
