@@ -117,6 +117,7 @@ pub fn ModalFooter(#[props(into)] class: Option<String>, children: Element) -> E
 pub fn ModalCloseButton(
     #[props(default)] variant: ButtonVariant,
     #[props(default)] size: ButtonSize,
+    #[props(into)] r#type: Option<String>,
     #[props(into)] class: Option<String>,
     onclick: Option<EventHandler<MouseEvent>>,
     children: Element,
@@ -139,6 +140,7 @@ pub fn ModalCloseButton(
         Button {
             variant,
             size,
+            r#type,
             class: caller_classes,
             onclick: click,
             {children}

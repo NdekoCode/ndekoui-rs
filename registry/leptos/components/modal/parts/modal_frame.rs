@@ -131,6 +131,7 @@ pub fn ModalFooter(
 pub fn ModalCloseButton(
     #[prop(optional)] variant: ButtonVariant,
     #[prop(optional)] size: ButtonSize,
+    #[prop(into, optional)] r#type: MaybeProp<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] on_click: Option<Callback<ev::MouseEvent>>,
     children: Children,
@@ -156,7 +157,7 @@ pub fn ModalCloseButton(
         .into_any();
     }
     view! {
-        <Button variant=variant size=size class=class on_click=click>
+        <Button variant=variant size=size r#type=r#type class=class on_click=click>
             {children()}
         </Button>
     }
