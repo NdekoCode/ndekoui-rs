@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{GlobeIcon, LayersIcon, LinkIcon, LockIcon, UsersIcon};
-use ndekoui_dioxus::motion::{TravelGroup, use_travel, use_travel_group};
+use ndekoui_dioxus::motion::{TravelGroup, use_travel_group};
 use ndekoui_dioxus::{use_id, use_prefers_reduced_motion};
 
 use crate::components::ui::animated_size::AnimatedSize;
@@ -11,7 +11,7 @@ use super::parts::modal_frame::{
     ModalCloseButton, ModalDescription, ModalFooter, ModalHeader, ModalPreview, ModalSize,
     ModalTitle,
 };
-use super::parts::motion::{SwapKind, morph_of};
+use super::parts::motion::{SwapKind, TravelMark, morph_of};
 use super::parts::people::{PEOPLE, Person, WORKSPACE_NAME};
 use super::parts::person_avatar::{AvatarSize, PersonAvatar};
 use super::parts::role_select::{ACCESS_LEVELS, RoleOption, RoleSelect};
@@ -149,28 +149,14 @@ fn glyph_of(glyph: AccessGlyph) -> Element {
     }
 }
 
-/// The tint behind the picked choice; it travels to the next one picked.
-#[component]
-fn AccessTint(travel: TravelGroup) -> Element {
-    let should_reduce_motion = use_prefers_reduced_motion();
-    let transition = morph_of(should_reduce_motion());
-    let tint = use_travel(travel, transition);
-    rsx! {
-        span {
-            "aria-hidden": "true",
-            class: TINT,
-            "data-ndekoui-travel": tint.mark(),
-            onmounted: move |event| tint.on_mounted(event),
-        }
-    }
-}
-
 #[component]
 fn AccessRow(option: AccessOption, is_picked: bool, travel: TravelGroup) -> Element {
+    let should_reduce_motion = use_prefers_reduced_motion();
+    let transition = morph_of(should_reduce_motion());
     rsx! {
         label { class: ROW,
             if is_picked {
-                AccessTint { travel }
+                TravelMark { travel, transition, class: TINT }
             }
             span { class: KEYCAP, {glyph_of(option.glyph)} }
             span { class: "relative flex min-w-0 flex-1 flex-col gap-0.5",

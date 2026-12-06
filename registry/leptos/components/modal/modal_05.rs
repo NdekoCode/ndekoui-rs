@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{GlobeIcon, LayersIcon, LinkIcon, LockIcon, UsersIcon};
-use ndekoui_leptos::motion::{TravelGroup, use_travel, use_travel_group};
+use ndekoui_leptos::motion::{TravelGroup, use_travel_group};
 use ndekoui_leptos::{use_id, use_prefers_reduced_motion};
 
 use crate::components::ui::animated_size::AnimatedSize;
@@ -11,7 +11,7 @@ use super::parts::modal_frame::{
     ModalCloseButton, ModalDescription, ModalFooter, ModalHeader, ModalPreview, ModalSize,
     ModalTitle,
 };
-use super::parts::motion::{SwapKind, morph_of};
+use super::parts::motion::{SwapKind, TravelMark, morph_of};
 use super::parts::people::{PEOPLE, Person, WORKSPACE_NAME};
 use super::parts::person_avatar::{AvatarSize, PersonAvatar};
 use super::parts::role_select::{ACCESS_LEVELS, RoleOption, RoleSelect};
@@ -143,25 +143,18 @@ fn glyph_of(glyph: AccessGlyph) -> AnyView {
     }
 }
 
-/// The tint behind the picked choice; it travels to the next one picked.
-#[component]
-fn AccessTint(travel: TravelGroup) -> impl IntoView {
-    let should_reduce_motion = use_prefers_reduced_motion();
-    let transition = Signal::derive(move || morph_of(should_reduce_motion.get()));
-    let tint = use_travel(travel, transition);
-    view! { <span node_ref=tint.node() aria-hidden="true" class=TINT></span> }
-}
-
 #[component]
 fn AccessRow(
     option: AccessOption,
     #[prop(into)] is_picked: Signal<bool>,
     travel: TravelGroup,
 ) -> impl IntoView {
+    let should_reduce_motion = use_prefers_reduced_motion();
+    let transition = Signal::derive(move || morph_of(should_reduce_motion.get()));
     view! {
         <label class=ROW>
             <Show when=move || is_picked.get()>
-                <AccessTint travel=travel />
+                <TravelMark travel=travel transition=transition class=TINT />
             </Show>
             <span class=KEYCAP>{glyph_of(option.glyph)}</span>
             <span class="relative flex min-w-0 flex-1 flex-col gap-0.5">
