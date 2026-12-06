@@ -253,6 +253,7 @@ use crate::components::notification::notification_17::Notification17;
 use crate::components::notification::notification_18::Notification18;
 use crate::components::notification::notification_19::Notification19;
 use crate::components::notification::notification_20::Notification20;
+use crate::components::notification::notification_21::Notification21;
 use crate::components::notification::notification_29::Notification29;
 use crate::components::pagination::pagination_01::Pagination01;
 use crate::components::pagination::pagination_02::Pagination02;
@@ -2399,6 +2400,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Toast with timer",
         width: PreviewWidth::Wide,
         demo: notification_20,
+    },
+    ComponentPage {
+        category: "notification",
+        category_name: "Notification",
+        name: "notification-21",
+        title: "Toast with undo",
+        width: PreviewWidth::Wide,
+        demo: notification_21,
     },
     ComponentPage {
         category: "notification",
@@ -5259,6 +5268,12 @@ fn notification_19() -> Element {
 fn notification_20() -> Element {
     rsx! {
         Notification20 {}
+    }
+}
+
+fn notification_21() -> Element {
+    rsx! {
+        Notification21 {}
     }
 }
 
