@@ -10,6 +10,8 @@ use ndekoui_dioxus::cn;
 /// The element a description is drawn as: `DescriptionElement::Div` is
 /// ndekoui's `render={<div />}`.
 pub use ndekoui_dioxus::dialog::DescriptionElement;
+pub use ndekoui_dioxus::dialog::InteractionType;
+pub use ndekoui_dioxus::focus_trap::InitialFocusTarget;
 use ndekoui_dioxus::dialog::{
     DialogBackdrop, DialogClose as DialogClosePrimitive,
     DialogDescription as DialogDescriptionPrimitive, DialogPopup, DialogPortal, DialogRoot,
@@ -146,6 +148,9 @@ pub fn DialogContent(
     /// from the keyboard.
     #[props(default)]
     instant: bool,
+    /// Chooses where the focus goes as the dialog opens, from what opened
+    /// it; else the dialog's default.
+    initial_focus: Option<Callback<Option<InteractionType>, InitialFocusTarget>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -164,6 +169,7 @@ pub fn DialogContent(
             }
             DialogPopup {
                 class: popup_class,
+                initial_focus,
                 "data-slot": "dialog-content",
                 "data-instant": data_instant,
                 attributes,

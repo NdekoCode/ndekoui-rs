@@ -30,17 +30,18 @@
 
 use dioxus::prelude::*;
 use ndekoui_core::dismiss::{OutsidePressEvents, PressMode};
-use ndekoui_core::popup::{
-    CloseEvent, InteractionType, close_interaction, closed_attribute, open_attribute,
-};
+use ndekoui_core::popup::{CloseEvent, close_interaction, closed_attribute, open_attribute};
 
 /// The element a description is drawn as, from `ndekoui_core::popup`.
 pub use ndekoui_core::popup::DescriptionElement;
+/// What opened a popup, which `initial_focus` reads.
+pub use ndekoui_core::popup::InteractionType;
 
 use crate::button::Button;
 use crate::dismiss::{DismissOptions, Dismissal, OutsidePressFilter, use_dismiss};
 use crate::focus_trap::{
-    FocusGuard, FocusOnOpen, FocusTrapOptions, RestoreFocus, default_popup_focus, use_focus_trap,
+    FocusGuard, FocusOnOpen, FocusTrapOptions, InitialFocusTarget, RestoreFocus,
+    default_popup_focus, use_focus_trap,
 };
 use crate::id::use_id;
 use crate::motion::{TransitionPresence, use_transition_status};
@@ -88,7 +89,12 @@ pub struct DialogContext {
     closed_with: Signal<Option<InteractionType>>,
     parent_nested_open: Option<Signal<u32>>,
     nested_open: Signal<u32>,
+    /// The popup's `initial_focus`, read as it opens.
+    initial_focus: CopyValue<Option<ChooseFocus>>,
 }
+
+/// Chooses where the focus goes as the popup opens, from what opened it.
+type ChooseFocus = Callback<Option<InteractionType>, InitialFocusTarget>;
 
 impl DialogContext {
     /// Whether the dialog is open.
@@ -241,6 +247,7 @@ fn use_dialog_root(
         closed_with: Signal::new(None),
         parent_nested_open,
         nested_open: Signal::new(0),
+        initial_focus: CopyValue::new(None),
     });
     let mut latest_handler = context.on_open_change;
     latest_handler.set(on_open_change);
@@ -285,7 +292,13 @@ fn follow_dialog(context: DialogContext) {
         ..DismissOptions::new()
     });
     use_scroll_lock(is_open);
-    let chosen = use_callback(default_popup_focus);
+    let chosen = use_callback(move |opened_with: Option<InteractionType>| {
+        let popup_choice = context.initial_focus.cloned();
+        let Some(popup_choice) = popup_choice else {
+            return default_popup_focus(opened_with);
+        };
+        popup_choice.call(opened_with)
+    });
     let is_mounted = context.transition.is_mounted();
     use_focus_trap(FocusTrapOptions {
         open: is_open,
@@ -515,10 +528,15 @@ pub fn DialogPopup(
     /// The classes of the popup.
     #[props(into)]
     class: Option<String>,
+    /// Chooses where the focus goes as the popup opens, from what opened
+    /// it, as Base UI's `initialFocus`; else the dialog's default.
+    initial_focus: Option<ChooseFocus>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
     let context = use_dialog();
+    let mut chosen_focus = context.initial_focus;
+    chosen_focus.set(initial_focus);
     let id = context.popup_id();
     let labelled_by = (context.title_id)();
     let described_by = (context.description_id)();

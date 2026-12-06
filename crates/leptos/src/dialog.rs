@@ -40,19 +40,21 @@ use leptos::tachys::html::node_ref::NodeRefContainer;
 use leptos::wasm_bindgen::JsCast;
 use ndekoui_core::dismiss::{OutsidePressEvents, PressMode};
 use ndekoui_core::popup::{
-    CloseEvent, InteractionType, OpenChangeReason, close_interaction, closed_attribute,
-    is_virtual_click, open_attribute,
+    CloseEvent, OpenChangeReason, close_interaction, closed_attribute, is_virtual_click,
+    open_attribute,
 };
 
 /// The element a description is drawn as, from `ndekoui_core::popup`.
 pub use ndekoui_core::popup::DescriptionElement;
+/// What opened a popup, which `initial_focus` reads.
+pub use ndekoui_core::popup::InteractionType;
 use web_sys::{Element, Event, KeyboardEvent, MouseEvent, PointerEvent, TouchEvent};
 
 use crate::button::Button;
 use crate::dismiss::{DismissOptions, pointer_type_of, use_dismiss};
 use crate::focus_trap::{
-    FocusGuard, FocusOnOpen, FocusTrap, FocusTrapOptions, RestoreFocus, default_popup_focus,
-    use_focus_trap,
+    FocusGuard, FocusOnOpen, FocusTrap, FocusTrapOptions, InitialFocusTarget, RestoreFocus,
+    default_popup_focus, use_focus_trap,
 };
 use crate::id::use_id;
 use crate::motion::{TransitionPresence, use_transition_status};
@@ -84,6 +86,9 @@ const COMPOSITE_KEYS: [&str; 6] = [
 /// An element a part loads into the dialog's state.
 type ElementSignal = RwSignal<Option<Element>, LocalStorage>;
 
+/// Chooses where the focus goes as the popup opens, from what opened it.
+type ChooseFocus = Callback<Option<InteractionType>, InitialFocusTarget>;
+
 /// The state every part of one dialog reads.
 #[derive(Clone, Copy)]
 pub struct DialogContext {
@@ -106,6 +111,8 @@ pub struct DialogContext {
     closed_with: RwSignal<Option<InteractionType>>,
     parent: Option<NestedParent>,
     nested_open: RwSignal<u32>,
+    /// The popup's `initial_focus`, read as it opens.
+    initial_focus: StoredValue<Option<ChooseFocus>>,
 }
 
 /// The focus trap of one dialog, for its popup's guards.
@@ -333,6 +340,7 @@ fn draw_dialog(
         closed_with: RwSignal::new(None),
         parent: nested_parent,
         nested_open: RwSignal::new(0),
+        initial_focus: StoredValue::new(None),
     };
     let trap = follow_dialog(context);
     view! {
@@ -373,7 +381,14 @@ fn follow_dialog(context: DialogContext) -> DialogTrap {
     });
     use_scroll_lock(locks);
     let mounted = Signal::derive(move || context.is_mounted());
-    let initial_focus = FocusOnOpen::Chosen(Callback::new(default_popup_focus));
+    let choose_focus = Callback::new(move |opened_with: Option<InteractionType>| {
+        let chosen = context.initial_focus.get_value();
+        let Some(chosen) = chosen else {
+            return default_popup_focus(opened_with);
+        };
+        chosen.run(opened_with)
+    });
+    let initial_focus = FocusOnOpen::Chosen(choose_focus);
     let on_focus_out = Callback::new(move |event: ev::FocusEvent| {
         let event: &Event = event.as_ref();
         context.set_open(false, Some(event));
@@ -688,9 +703,14 @@ pub fn DialogPopup(
     /// The popup's classes.
     #[prop(into, optional)]
     class: MaybeProp<String>,
+    /// Chooses where the focus goes as the popup opens, from what opened
+    /// it, as Base UI's `initialFocus`; else the dialog's default.
+    #[prop(into, optional)]
+    initial_focus: Option<ChooseFocus>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let context = use_dialog();
+    context.initial_focus.set_value(initial_focus);
     let trap = use_dialog_trap();
     let id = context.popup_id.get_value();
     let labelled_by = move || context.title_id.get();

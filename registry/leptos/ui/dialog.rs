@@ -11,6 +11,8 @@ use ndekoui_leptos::cn;
 /// The element a description is drawn as: `DescriptionElement::Div` is
 /// ndekoui's `render={<div />}`.
 pub use ndekoui_leptos::dialog::DescriptionElement;
+pub use ndekoui_leptos::dialog::InteractionType;
+pub use ndekoui_leptos::focus_trap::InitialFocusTarget;
 use ndekoui_leptos::dialog::{
     DialogBackdrop, DialogClose as DialogClosePrimitive,
     DialogDescription as DialogDescriptionPrimitive, DialogPopup, DialogPortal, DialogRoot,
@@ -146,6 +148,10 @@ pub fn DialogContent(
     /// from the keyboard.
     #[prop(optional)]
     instant: bool,
+    /// Chooses where the focus goes as the dialog opens, from what opened
+    /// it; else the dialog's default.
+    #[prop(into, optional)]
+    initial_focus: Option<Callback<Option<InteractionType>, InitialFocusTarget>>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let popup_class = Signal::derive(move || {
@@ -185,6 +191,7 @@ pub fn DialogContent(
             />
             <DialogPopup
                 class=popup_class
+                nostrip:initial_focus=initial_focus
                 children=ToChildren::to_children(popup_children.clone())
                 attr:data-slot="dialog-content"
                 attr:data-instant=data_instant
