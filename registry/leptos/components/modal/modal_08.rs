@@ -18,7 +18,7 @@ use super::parts::modal_frame::{
     ModalCloseButton, ModalDescription, ModalFooter, ModalHeader, ModalPreview, ModalSize,
     ModalTitle,
 };
-use super::parts::motion::{SwapKind, chip_variants_of, row_variants_of};
+use super::parts::motion::{SwapKind, chip_variants_of, row_variants_of, use_slid_list};
 use super::parts::people::{PEOPLE, Person, Presence, TEAM_NAME, WORKSPACE_NAME, first_name_of};
 use super::parts::person_avatar::{AvatarSize, PersonAvatar};
 use super::parts::swap::Swap;
@@ -187,20 +187,8 @@ fn PickedStack(#[prop(into)] picked: Signal<Vec<Person>>, on_clear: Callback<()>
     let should_reduce_motion = use_prefers_reduced_motion();
     let variants = Signal::derive(move || chip_variants_of(should_reduce_motion.get()));
     let shown = Memo::new(move |_| picked.with(|people| shown_of(people)));
-    let drawn = RwSignal::new(shown.get_untracked());
     let slide = use_layout_slide();
-    // Effects run after mount, and never on the server. The chips slide to
-    // their new places, measured before the page shows the new ones.
-    Effect::new(move |_| {
-        let next = shown.get();
-        let is_drawn = drawn.with_untracked(|people| *people == next);
-        if is_drawn {
-            return;
-        }
-        let reduce = should_reduce_motion.get_untracked();
-        slide.slide_on_change(STACK_SLIDE, reduce);
-        drawn.set(next);
-    });
+    let drawn = use_slid_list(shown, slide, STACK_SLIDE, should_reduce_motion);
     let chips = use_presence_list(drawn, |person: &Person| person.id, PresenceMode::PopLayout);
     let hidden_count = Signal::derive(move || picked.with(|people| hidden_count_of(people)));
     let has_hidden = move || hidden_count.get() > 0;
