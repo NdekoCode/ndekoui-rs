@@ -147,7 +147,8 @@ fn inbox_tab_of(value: &str) -> Option<InboxTab> {
 
 fn tab_value_of(tab: InboxTab) -> &'static str {
     let found = TABS.iter().find(|item| item.tab == tab);
-    found.map(|item| item.value).unwrap_or_default()
+    let value = found.map(|item| item.value);
+    value.unwrap_or_default()
 }
 
 fn belongs_to(entry: &BellEntry, tab: InboxTab) -> bool {
@@ -224,10 +225,12 @@ fn read_tone_of(is_unread: bool) -> &'static str {
 #[component]
 fn BellRow(
     entry: BellEntry,
-    is_unread: Signal<bool>,
+    entries: RwSignal<Vec<BellEntry>>,
     on_open: Callback<&'static str>,
 ) -> impl IntoView {
     let entry_id = entry.id;
+    let read_state = move || entries.with(|all| is_unread_in(all, entry_id));
+    let is_unread = Signal::derive(read_state);
     let text_class = move || {
         let tone = read_tone_of(is_unread.get());
         cn(&[
@@ -296,11 +299,7 @@ fn TabEntries(
             node_ref=presence.node()
         >
             <For each=move || entries_of(&ENTRIES, tab) key=|entry| entry.id let:entry>
-                <BellRow
-                    entry=entry
-                    is_unread=Signal::derive(move || entries.with(|all| is_unread_in(all, entry.id)))
-                    on_open=on_open
-                />
+                <BellRow entry=entry entries=entries on_open=on_open />
             </For>
         </ul>
     }
@@ -314,7 +313,8 @@ fn InboxPanel(
     tab: RwSignal<InboxTab>,
     on_open: Callback<&'static str>,
 ) -> impl IntoView {
-    let has_no_unread = Signal::derive(move || entries.with(|all| unread_count_of(all)) == 0);
+    let unread_count = move || entries.with(|all| unread_count_of(all));
+    let has_no_unread = Signal::derive(move || unread_count() == 0);
     let tab_value = Signal::derive(move || tab_value_of(tab.get()).to_string());
     let change_tab = Callback::new(move |value: String| {
         let chosen = inbox_tab_of(&value);

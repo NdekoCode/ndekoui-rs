@@ -147,7 +147,8 @@ fn inbox_tab_of(value: &str) -> Option<InboxTab> {
 
 fn tab_value_of(tab: InboxTab) -> &'static str {
     let found = TABS.iter().find(|item| item.tab == tab);
-    found.map(|item| item.value).unwrap_or_default()
+    let value = found.map(|item| item.value);
+    value.unwrap_or_default()
 }
 
 fn belongs_to(entry: &BellEntry, tab: InboxTab) -> bool {
