@@ -51,6 +51,8 @@ const EASING_SLOT: &str = "__EASING__";
 /// Where the travel script takes the timing function for engines without
 /// `linear()`, or nothing.
 const FALLBACK_SLOT: &str = "__FALLBACK__";
+/// Where the travel script takes whether the indicator keeps its own size.
+const KEEPS_SIZE_SLOT: &str = "__KEEPS_SIZE__";
 
 /// Keeps where the indicator marked `__MARK__` stands, from the top left
 /// corner of the document, for the group `__GROUP__`.
@@ -75,7 +77,8 @@ window.__ndekouiTravel?.delete("__GROUP__");
 /// Plays the travel of the indicator marked `__MARK__`, from the box its
 /// group keeps to its own place, as `travel_start` gives it: nothing for a
 /// group's first indicator, with reduced motion, for a box without size or
-/// when the boxes are the same within motion's precision.
+/// when the boxes are the same within motion's precision. An indicator that
+/// keeps its size starts from the kept box's corner at its own size.
 const TRAVEL: &str = r#"
 const element = document.querySelector(`[data-ndekoui-travel="__MARK__"]`);
 if (!element) {
@@ -93,12 +96,16 @@ const rect = element.getBoundingClientRect();
 const left = rect.left + window.scrollX;
 const top = rect.top + window.scrollY;
 const current = { left, top, width: rect.width, height: rect.height };
+let start = last;
+if (__KEEPS_SIZE__) {
+  start = { ...last, width: current.width, height: current.height };
+}
 const hasSize = (box) => {
   const hasWidth = box.width > 0;
   const hasHeight = box.height > 0;
   return hasWidth && hasHeight;
 };
-const hasLastSize = hasSize(last);
+const hasLastSize = hasSize(start);
 const hasCurrentSize = hasSize(current);
 const haveSizes = hasLastSize && hasCurrentSize;
 if (!haveSizes) {
@@ -140,8 +147,8 @@ const axisMove = (lastStart, lastLength, start, length) => {
   const isStill = hasStayed && hasKeptLength;
   return { scale, cornerMove, isStill };
 };
-const across = axisMove(last.left, last.width, current.left, current.width);
-const down = axisMove(last.top, last.height, current.top, current.height);
+const across = axisMove(start.left, start.width, current.left, current.width);
+const down = axisMove(start.top, start.height, current.top, current.height);
 const isStill = across.isStill && down.isStill;
 if (isStill) {
   return;
@@ -231,6 +238,7 @@ pub struct Travel {
     group: TravelGroup,
     number: u64,
     is_mounted: Signal<bool>,
+    keeps_size: bool,
 }
 
 impl Travel {
@@ -282,6 +290,8 @@ impl Travel {
         let script = script.replace(DURATION_SLOT, &duration);
         let script = script.replace(EASING_SLOT, &easing);
         let script = script.replace(FALLBACK_SLOT, &fallback);
+        let keeps_size = self.keeps_size.to_string();
+        let script = script.replace(KEEPS_SIZE_SLOT, &keeps_size);
         // The script needs no answer: it runs on its own.
         let _ = page.eval(script);
     }
@@ -305,6 +315,18 @@ impl Travel {
 /// with reduced motion. When its component goes away, the group keeps
 /// where it stood, for the next one.
 pub fn use_travel(group: TravelGroup, transition: Transition) -> Travel {
+    use_travel_sized(group, transition, false)
+}
+
+/// Draws the indicator of `group` as `use_travel` does, but it keeps its
+/// own size as it travels and only its position moves, as an element with
+/// `layout='position'` and a `layoutId`.
+pub fn use_position_travel(group: TravelGroup, transition: Transition) -> Travel {
+    use_travel_sized(group, transition, true)
+}
+
+/// Starts an indicator's travel; it keeps its own size when `keeps_size`.
+fn use_travel_sized(group: TravelGroup, transition: Transition, keeps_size: bool) -> Travel {
     let number = use_hook(next_indicator_number);
     let is_mounted = use_signal(|| false);
     let mut latest_transition = use_hook(|| CopyValue::new(transition));
@@ -314,6 +336,7 @@ pub fn use_travel(group: TravelGroup, transition: Transition) -> Travel {
         group,
         number,
         is_mounted,
+        keeps_size,
     };
 
     let arrival_page = page.clone();

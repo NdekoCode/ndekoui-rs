@@ -49,7 +49,7 @@ pub use transition_status::{
     TransitionPresence, use_open_change_complete, use_transition_status, use_transition_status_then,
     use_transition_status_with,
 };
-pub use travel::{Travel, TravelGroup, use_travel, use_travel_group};
+pub use travel::{Travel, TravelGroup, use_position_travel, use_travel, use_travel_group};
 pub use wheel::{DigitStrip, use_digit_wheel};
 
 /// Sends the system's reduced motion setting, then sends it again each time

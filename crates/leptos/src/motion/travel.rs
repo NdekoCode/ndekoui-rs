@@ -101,6 +101,22 @@ impl<E: ElementType> NodeRefContainer<E> for TravelNode {
 /// group keeps where it stood, for the next one.
 pub fn use_travel(group: TravelGroup, transition: impl Into<Signal<Transition>>) -> Travel {
     let transition = transition.into();
+    start_travel(group, transition, false)
+}
+
+/// Draws the indicator of `group` as `use_travel` does, but it keeps its
+/// own size as it travels and only its position moves, as an element with
+/// `layout='position'` and a `layoutId`.
+pub fn use_position_travel(
+    group: TravelGroup,
+    transition: impl Into<Signal<Transition>>,
+) -> Travel {
+    let transition = transition.into();
+    start_travel(group, transition, true)
+}
+
+/// Starts an indicator's travel; it keeps its own size when `keeps_size`.
+fn start_travel(group: TravelGroup, transition: Signal<Transition>, keeps_size: bool) -> Travel {
     let element = RwSignal::new_local(None);
     // Effects run after mount, and never on the server.
     Effect::new(move |_| {
@@ -108,7 +124,7 @@ pub fn use_travel(group: TravelGroup, transition: impl Into<Signal<Transition>>)
             return;
         };
         let current_transition = transition.get_untracked();
-        arrive(&element, group, &current_transition);
+        arrive(&element, group, &current_transition, keeps_size);
     });
     // Runs while the page still has the element.
     on_cleanup(move || {
@@ -122,15 +138,31 @@ pub fn use_travel(group: TravelGroup, transition: impl Into<Signal<Transition>>)
 }
 
 /// Plays the travel of an indicator the page has just drawn.
-fn arrive(element: &Element, group: TravelGroup, transition: &Transition) {
+fn arrive(element: &Element, group: TravelGroup, transition: &Transition, keeps_size: bool) {
     let last = group.last_box();
     let current = page_box_of(element);
+    let from = start_box_of(last, current, keeps_size);
     let should_reduce_motion = reduced_motion_now();
-    let start = travel_start(last, current, transition, should_reduce_motion);
+    let start = travel_start(from, current, transition, should_reduce_motion);
     let Some(start) = start else {
         return;
     };
     play(element, &start);
+}
+
+/// Where the travel starts: the last indicator's box, with the element's
+/// own size when only its position moves.
+fn start_box_of(last: Option<PageBox>, current: PageBox, keeps_size: bool) -> Option<PageBox> {
+    let kept = last?;
+    if !keeps_size {
+        return Some(kept);
+    }
+    let moved = PageBox {
+        width: current.width,
+        height: current.height,
+        ..kept
+    };
+    Some(moved)
 }
 
 /// The page's reduced motion setting, read as the travel starts, as motion
