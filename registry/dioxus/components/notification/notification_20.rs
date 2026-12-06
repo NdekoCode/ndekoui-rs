@@ -28,7 +28,8 @@ async fn count_down(mut remaining_ms: Signal<f64>, toast_id: ToastId) {
     let mut ticker = Ticker::every_ms(TICK_MS);
     while ticker.next().await {
         let elapsed_ms = now_ms() - started_at;
-        let next_remaining = (remaining_at_start - elapsed_ms).max(0.0);
+        let left_ms = remaining_at_start - elapsed_ms;
+        let next_remaining = left_ms.max(0.0);
         remaining_ms.set(next_remaining);
         if next_remaining <= 0.0 {
             toast::dismiss(toast_id.clone());

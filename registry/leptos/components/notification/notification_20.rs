@@ -35,7 +35,8 @@ fn use_remaining_time(is_paused: Signal<bool>, toast_id: ToastId) -> ReadSignal<
         let elapsed_id = toast_id.clone();
         let tick = move || {
             let elapsed_ms = now_ms() - started_at;
-            let next_remaining = (remaining_at_start - elapsed_ms).max(0.0);
+            let left_ms = remaining_at_start - elapsed_ms;
+            let next_remaining = left_ms.max(0.0);
             let previous = remaining_ms.get_untracked();
             remaining_ms.set(next_remaining);
             let has_run_out = next_remaining <= 0.0 && previous > 0.0;
