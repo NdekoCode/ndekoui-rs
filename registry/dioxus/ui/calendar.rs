@@ -3,7 +3,7 @@ use ndekoui_dioxus::cn;
 use ndekoui_dioxus::date::CalendarDate;
 use ndekoui_dioxus::day_picker::{
     Chevron, ChevronOrientation, ChevronProps, CustomModifier, DayPicker, DayPickerClassNames,
-    DayPickerMode, DayPickerPart, DaySelection, Matcher,
+    DayPickerMode, DayPickerPart, DaySelection, DayStyle, Matcher, MonthFrame,
 };
 use ndekoui_dioxus::icons::{ChevronLeftIcon, ChevronRightIcon};
 
@@ -138,6 +138,8 @@ pub fn Calendar(
     #[props(into)] class: Option<String>,
     #[props(default)] class_names: Vec<(DayPickerPart, String)>,
     chevron: Option<Chevron>,
+    month_frame: Option<MonthFrame>,
+    day_style: Option<DayStyle>,
 ) -> Element {
     let shows_outside_days = show_outside_days.unwrap_or(true);
     let caller_classes = class.unwrap_or_default();
@@ -176,6 +178,8 @@ pub fn Calendar(
             class: classes,
             class_names: names,
             chevron: drawn_chevron,
+            month_frame,
+            day_style,
         }
     }
 }

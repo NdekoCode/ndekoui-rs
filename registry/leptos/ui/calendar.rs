@@ -3,7 +3,7 @@ use ndekoui_leptos::cn;
 use ndekoui_leptos::date::CalendarDate;
 use ndekoui_leptos::day_picker::{
     Chevron, ChevronOrientation, ChevronProps, CustomModifier, DayPicker, DayPickerClassNames,
-    DayPickerMode, DayPickerPart, DaySelection, Matcher,
+    DayPickerMode, DayPickerPart, DaySelection, DayStyle, Matcher, MonthFrame,
 };
 use ndekoui_leptos::icons::{ChevronLeftIcon, ChevronRightIcon};
 
@@ -134,6 +134,8 @@ pub fn Calendar(
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] class_names: Signal<Vec<(DayPickerPart, String)>>,
     #[prop(optional)] chevron: Option<Chevron>,
+    #[prop(optional)] month_frame: Option<MonthFrame>,
+    #[prop(optional)] day_style: Option<DayStyle>,
 ) -> impl IntoView {
     let shows_outside_days = Signal::derive(move || {
         let given = show_outside_days.get();
@@ -178,6 +180,8 @@ pub fn Calendar(
             class=classes
             class_names=names
             chevron=drawn_chevron
+            nostrip:month_frame=month_frame
+            nostrip:day_style=day_style
         />
     }
 }
