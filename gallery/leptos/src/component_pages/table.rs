@@ -495,6 +495,7 @@ use crate::components::tooltip::tooltip_03::Tooltip03;
 use crate::components::tooltip::tooltip_04::Tooltip04;
 use crate::components::tooltip::tooltip_05::Tooltip05;
 use crate::components::tooltip::tooltip_06::Tooltip06;
+use crate::components::tooltip::tooltip_07::Tooltip07;
 use crate::components::tooltip::tooltip_08::Tooltip08;
 use crate::components::tooltip::tooltip_10::Tooltip10;
 use crate::components::tooltip::tooltip_11::Tooltip11;
@@ -4416,6 +4417,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "tooltip",
         category_name: "Tooltip",
+        name: "tooltip-07",
+        title: "Tooltips on four sides",
+        width: PreviewWidth::Compact,
+        demo: tooltip_07,
+    },
+    ComponentPage {
+        category: "tooltip",
+        category_name: "Tooltip",
         name: "tooltip-08",
         title: "Hover card with stats",
         width: PreviewWidth::Compact,
@@ -6429,6 +6438,10 @@ fn tooltip_05() -> AnyView {
 
 fn tooltip_06() -> AnyView {
     view! { <Tooltip06 /> }.into_any()
+}
+
+fn tooltip_07() -> AnyView {
+    view! { <Tooltip07 /> }.into_any()
 }
 
 fn tooltip_08() -> AnyView {
