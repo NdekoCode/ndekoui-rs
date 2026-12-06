@@ -237,6 +237,7 @@ use crate::components::modal::modal_05::Modal05;
 use crate::components::modal::modal_06::Modal06;
 use crate::components::modal::modal_08::Modal08;
 use crate::components::modal::modal_09::Modal09;
+use crate::components::modal::modal_10::Modal10;
 use crate::components::modal::modal_11::Modal11;
 use crate::components::modal::modal_12::Modal12;
 use crate::components::modal::modal_13::Modal13;
@@ -2287,6 +2288,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Give feedback",
         width: PreviewWidth::Full,
         demo: modal_09,
+    },
+    ComponentPage {
+        category: "modal",
+        category_name: "Modal",
+        name: "modal-10",
+        title: "Schedule a meeting",
+        width: PreviewWidth::Full,
+        demo: modal_10,
     },
     ComponentPage {
         category: "modal",
@@ -5307,6 +5316,12 @@ fn modal_08() -> Element {
 fn modal_09() -> Element {
     rsx! {
         Modal09 {}
+    }
+}
+
+fn modal_10() -> Element {
+    rsx! {
+        Modal10 {}
     }
 }
 
