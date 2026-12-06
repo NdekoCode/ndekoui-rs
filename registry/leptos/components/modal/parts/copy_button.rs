@@ -91,7 +91,9 @@ fn label_of(is_copied: bool, label: &'static str, copied_label: &'static str) ->
 /// then returns.
 #[component]
 pub fn CopyButton(
-    #[prop(into)] text: String,
+    /// The text to copy; it may change, as a link that is reset.
+    #[prop(into)]
+    text: Signal<String>,
     /// Visible label. Leave it out for an icon button, and give
     /// `aria_label` instead.
     #[prop(optional)]
@@ -116,7 +118,7 @@ pub fn CopyButton(
         Signal::derive(move || label_of(is_copied.get(), resting_label, copied_label));
     let label_key = Signal::derive(move || shown_label.get().to_string());
     let announced = move || is_copied.get().then_some(announcement);
-    let copy = move |_| copying.copy(text.clone());
+    let copy = move |_| copying.copy(text.get_untracked());
     view! {
         <Button
             variant=variant
