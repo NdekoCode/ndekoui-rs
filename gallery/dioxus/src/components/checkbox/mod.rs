@@ -40,3 +40,5 @@ pub mod checkbox_17;
 pub mod checkbox_18;
 #[path = "../../../../../registry/dioxus/components/checkbox/checkbox_19.rs"]
 pub mod checkbox_19;
+#[path = "../../../../../registry/dioxus/components/checkbox/checkbox_20.rs"]
+pub mod checkbox_20;
