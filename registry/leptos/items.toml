@@ -1806,3 +1806,6 @@ crates = ["ndekoui-leptos"]
 
 [pagination-10]
 crates = ["ndekoui-leptos"]
+
+[pagination-11]
+crates = ["ndekoui-leptos"]

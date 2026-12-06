@@ -283,6 +283,7 @@ use crate::components::pagination::pagination_03::Pagination03;
 use crate::components::pagination::pagination_04::Pagination04;
 use crate::components::pagination::pagination_05::Pagination05;
 use crate::components::pagination::pagination_10::Pagination10;
+use crate::components::pagination::pagination_11::Pagination11;
 use crate::components::popover::popover_01::Popover01;
 use crate::components::popover::popover_04::Popover04;
 use crate::components::popover::popover_05::Popover05;
@@ -2671,6 +2672,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Table footer",
         width: PreviewWidth::Full,
         demo: pagination_10,
+    },
+    ComponentPage {
+        category: "pagination",
+        category_name: "Pagination",
+        name: "pagination-11",
+        title: "Page select",
+        width: PreviewWidth::Wide,
+        demo: pagination_11,
     },
     ComponentPage {
         category: "popover",
@@ -5176,6 +5185,10 @@ fn pagination_05() -> AnyView {
 
 fn pagination_10() -> AnyView {
     view! { <Pagination10 /> }.into_any()
+}
+
+fn pagination_11() -> AnyView {
+    view! { <Pagination11 /> }.into_any()
 }
 
 fn popover_01() -> AnyView {
