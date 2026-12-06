@@ -1817,3 +1817,6 @@ crates = ["ndekoui-dioxus"]
 
 [button-59]
 crates = ["ndekoui-dioxus"]
+
+[navbar-15]
+crates = ["ndekoui-dioxus"]

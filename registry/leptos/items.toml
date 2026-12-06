@@ -1818,3 +1818,6 @@ crates = ["ndekoui-leptos"]
 
 [button-59]
 crates = ["ndekoui-leptos"]
+
+[navbar-15]
+crates = ["ndekoui-leptos"]
