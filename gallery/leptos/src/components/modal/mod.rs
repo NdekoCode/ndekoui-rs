@@ -10,6 +10,8 @@ pub mod modal_05;
 pub mod modal_06;
 #[path = "../../../../../registry/leptos/components/modal/modal_08.rs"]
 pub mod modal_08;
+#[path = "../../../../../registry/leptos/components/modal/modal_12.rs"]
+pub mod modal_12;
 #[path = "../../../../../registry/leptos/components/modal/modal_13.rs"]
 pub mod modal_13;
 #[path = "../../../../../registry/leptos/components/modal/modal_14.rs"]
