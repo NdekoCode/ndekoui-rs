@@ -291,16 +291,20 @@ function partsModuleLines(flavour, categoryModule, partModules) {
   if (!hasParts) {
     return [];
   }
+  // The module names the parts' folder itself: a path through
+  // `<category>/parts/`, which the gallery has no folder for, does not
+  // resolve.
+  const folder = `../../../../../registry/${flavour}/components/${categoryModule}/parts`;
   const lines = [
     '',
     '/// The parts the components of the category share. Some serve',
     '/// components not ported yet, which would read the rest.',
     '#[allow(dead_code)]',
+    `#[path = "${folder}"]`,
     'pub mod parts {',
   ];
   for (const partModule of partModules) {
-    const file = `../../../../../../registry/${flavour}/components/${categoryModule}/parts/${partModule}.rs`;
-    lines.push(`    #[path = "${file}"]`);
+    lines.push(`    #[path = "${partModule}.rs"]`);
     lines.push(`    pub mod ${partModule};`);
   }
   lines.push('}');
