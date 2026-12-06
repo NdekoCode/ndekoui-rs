@@ -6,6 +6,8 @@
 pub mod notification_01;
 #[path = "../../../../../registry/leptos/components/notification/notification_02.rs"]
 pub mod notification_02;
+#[path = "../../../../../registry/leptos/components/notification/notification_03.rs"]
+pub mod notification_03;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.

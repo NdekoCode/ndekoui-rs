@@ -235,6 +235,7 @@ use crate::components::input::input_62::Input62;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::notification::notification_01::Notification01;
 use crate::components::notification::notification_02::Notification02;
+use crate::components::notification::notification_03::Notification03;
 use crate::components::pagination::pagination_01::Pagination01;
 use crate::components::pagination::pagination_02::Pagination02;
 use crate::components::pagination::pagination_03::Pagination03;
@@ -2236,6 +2237,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Error notice",
         width: PreviewWidth::Wide,
         demo: notification_02,
+    },
+    ComponentPage {
+        category: "notification",
+        category_name: "Notification",
+        name: "notification-03",
+        title: "Success notice",
+        width: PreviewWidth::Wide,
+        demo: notification_03,
     },
     ComponentPage {
         category: "pagination",
@@ -4980,6 +4989,12 @@ fn notification_01() -> Element {
 fn notification_02() -> Element {
     rsx! {
         Notification02 {}
+    }
+}
+
+fn notification_03() -> Element {
+    rsx! {
+        Notification03 {}
     }
 }
 
