@@ -11529,6 +11529,17 @@ class Unit {
     if (isFixed) {
       return this.fixedText(object, args);
     }
+    // `names.join(' or ')` on a list of texts: one text.
+    const isTexts = object.type === 'vec:str' || object.type === 'vec:String' || object.type === 'array:str';
+    const isJoin = isTexts && method === 'join' && args.length === 1;
+    if (isJoin) {
+      const separator = this.expression(args[0], context);
+      if (separator.type !== 'str') {
+        skip(`join with a ${separator.type}`);
+      }
+      const reads = [...new Set([...object.reads, ...separator.reads])];
+      return value(`${this.parenthesised(object, 9)}.join(${separator.code})`, 'String', 9, reads);
+    }
     skip(`method ${method} on a ${object.type}`);
   }
 
