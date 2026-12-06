@@ -229,10 +229,12 @@ pub fn ComboboxChips(
     }
 }
 
-/// One chosen value, drawn as a chip.
+/// One chosen value, drawn as a chip. `node_ref` hands its `<div>` to a
+/// caller that moves it.
 #[component]
 pub fn ComboboxChip(
     #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] node_ref: Option<NodeRef<leptos::html::Div>>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {
@@ -240,7 +242,11 @@ pub fn ComboboxChip(
         cn(&[CHIP, &caller_classes])
     });
     view! {
-        <ComboboxChipPrimitive class=classes attr:data-slot="combobox-chip">
+        <ComboboxChipPrimitive
+            class=classes
+            nostrip:node_ref=node_ref
+            attr:data-slot="combobox-chip"
+        >
             {children()}
         </ComboboxChipPrimitive>
     }

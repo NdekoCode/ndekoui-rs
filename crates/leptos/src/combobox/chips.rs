@@ -74,11 +74,15 @@ pub fn ComboboxChip(
     /// The chip's classes.
     #[prop(into, optional)]
     class: MaybeProp<String>,
+    /// The chip's `<div>`, for a caller that moves it, as a chip drawn as
+    /// a `motion.div`; else one the chip keeps.
+    #[prop(optional)]
+    node_ref: Option<NodeRef<html::Div>>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let combobox = use_combobox().combobox;
     let number = NEXT_CHIP.fetch_add(1, Ordering::Relaxed);
-    let node = NodeRef::<html::Div>::new();
+    let node = node_ref.unwrap_or_default();
     // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(loaded) = node.get() else {
