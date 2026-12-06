@@ -90,6 +90,8 @@ pub mod input_61;
 pub mod input_62;
 #[path = "../../../../../registry/dioxus/components/input/input_63.rs"]
 pub mod input_63;
+#[path = "../../../../../registry/dioxus/components/input/input_64.rs"]
+pub mod input_64;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.

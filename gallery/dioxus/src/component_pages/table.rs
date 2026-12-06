@@ -259,6 +259,7 @@ use crate::components::input::input_58::Input58;
 use crate::components::input::input_61::Input61;
 use crate::components::input::input_62::Input62;
 use crate::components::input::input_63::Input63;
+use crate::components::input::input_64::Input64;
 use crate::components::modal::modal_01::Modal01;
 use crate::components::modal::modal_02::Modal02;
 use crate::components::modal::modal_03::Modal03;
@@ -2523,6 +2524,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Segmented strength meter",
         width: PreviewWidth::Compact,
         demo: input_63,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-64",
+        title: "Password rule chips",
+        width: PreviewWidth::Compact,
+        demo: input_64,
     },
     ComponentPage {
         category: "modal",
@@ -5979,6 +5988,12 @@ fn input_62() -> Element {
 fn input_63() -> Element {
     rsx! {
         Input63 {}
+    }
+}
+
+fn input_64() -> Element {
+    rsx! {
+        Input64 {}
     }
 }
 
