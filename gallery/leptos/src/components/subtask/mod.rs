@@ -6,6 +6,8 @@
 pub mod subtask_01;
 #[path = "../../../../../registry/leptos/components/subtask/subtask_02.rs"]
 pub mod subtask_02;
+#[path = "../../../../../registry/leptos/components/subtask/subtask_03.rs"]
+pub mod subtask_03;
 #[path = "../../../../../registry/leptos/components/subtask/subtask_04.rs"]
 pub mod subtask_04;
 #[path = "../../../../../registry/leptos/components/subtask/subtask_05.rs"]

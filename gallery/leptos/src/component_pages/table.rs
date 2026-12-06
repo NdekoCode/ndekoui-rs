@@ -374,6 +374,7 @@ use crate::components::stepper::stepper_16::Stepper16;
 use crate::components::stepper::stepper_17::Stepper17;
 use crate::components::subtask::subtask_01::Subtask01;
 use crate::components::subtask::subtask_02::Subtask02;
+use crate::components::subtask::subtask_03::Subtask03;
 use crate::components::subtask::subtask_04::Subtask04;
 use crate::components::subtask::subtask_05::Subtask05;
 use crate::components::subtask::subtask_06::Subtask06;
@@ -3400,6 +3401,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "subtask",
         category_name: "Sub-task",
+        name: "subtask-03",
+        title: "Reorder by drag",
+        width: PreviewWidth::Wide,
+        demo: subtask_03,
+    },
+    ComponentPage {
+        category: "subtask",
+        category_name: "Sub-task",
         name: "subtask-04",
         title: "Status and assignees",
         width: PreviewWidth::Wide,
@@ -5513,6 +5522,10 @@ fn subtask_01() -> AnyView {
 
 fn subtask_02() -> AnyView {
     view! { <Subtask02 /> }.into_any()
+}
+
+fn subtask_03() -> AnyView {
+    view! { <Subtask03 /> }.into_any()
 }
 
 fn subtask_04() -> AnyView {
