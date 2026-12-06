@@ -290,6 +290,23 @@ function nullableInner(node) {
   return first;
 }
 
+/** The type `T | undefined` or `T | null` holds besides the missing
+ * value, else null. */
+function optionalInner(node) {
+  const isPair = node !== undefined && ts.isUnionTypeNode(node) && node.types.length === 2;
+  if (!isPair) {
+    return null;
+  }
+  const [first, second] = node.types;
+  const isUndefined = second.kind === K.UndefinedKeyword;
+  const isNull = ts.isLiteralTypeNode(second) && second.literal.kind === K.NullKeyword;
+  const isMissing = isUndefined || isNull;
+  if (!isMissing) {
+    return null;
+  }
+  return first;
+}
+
 /** Whether a node is a name or a chain of property reads, which an `if`
  * can bind by name. */
 function isReadableNode(node) {
@@ -8101,14 +8118,27 @@ class Unit {
         skip(`function ${binding.rust} has an optional parameter`);
       }
       let typed = null;
-      if (guardType === null) {
-        typed = this.typeOf(parameter.type, `parameter ${parameter.name.text}`);
-      } else {
+      // `progress: number | undefined`: an `Option` the body reads once
+      // an `if` finds it. A `boolean | null` stays a flag.
+      let optional = optionalInner(parameter.type);
+      const isNullableBool = this.isNullableBool(parameter.type);
+      if (isNullableBool) {
+        optional = null;
+      }
+      if (guardType !== null) {
         typed = { type: `enum:${guardType.name}`, rust: guardType.name };
+      } else if (optional !== null) {
+        typed = this.typeOf(optional, `parameter ${parameter.name.text}`);
+      } else {
+        typed = this.typeOf(parameter.type, `parameter ${parameter.name.text}`);
       }
       const isFloatParam = typed.type === 'i32' && floatParams.has(index);
       if (isFloatParam) {
         typed = { type: 'f64', rust: 'f64' };
+      }
+      const isOptionalParam = optional !== null && guardType === null;
+      if (isOptionalParam) {
+        typed = { type: `option:${typed.type}`, rust: `Option<${typed.rust}>` };
       }
       // A place in a list, read against its length or picking an entry.
       const isPlaceParam = typed.type === 'i32' && isPlaceParameter(node.body, parameter.name.text);
@@ -10767,8 +10797,14 @@ class Unit {
     const parameters = binding.node.parameters;
     for (let index = 0; index < items.length; index++) {
       const parameter = parameters[index];
-      const isNumberParameter = parameter !== undefined && parameter.type !== undefined && parameter.type.kind === K.NumberKeyword;
-      const isFloat = items[index].type === 'f64';
+      // `number | undefined` counts as its number.
+      let typeNode = parameter?.type;
+      const optional = optionalInner(typeNode);
+      if (optional !== null) {
+        typeNode = optional;
+      }
+      const isNumberParameter = typeNode !== undefined && typeNode.kind === K.NumberKeyword;
+      const isFloat = items[index].type === 'f64' || items[index].type === 'option:f64';
       const takesFloat = isNumberParameter && isFloat;
       if (takesFloat) {
         binding.floatParams.add(index);
