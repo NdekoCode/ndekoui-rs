@@ -234,6 +234,7 @@ use crate::components::input::input_57::Input57;
 use crate::components::input::input_62::Input62;
 use crate::components::modal::modal_04::Modal04;
 use crate::components::modal::modal_05::Modal05;
+use crate::components::modal::modal_06::Modal06;
 use crate::components::modal::modal_08::Modal08;
 use crate::components::modal::modal_13::Modal13;
 use crate::components::modal::modal_14::Modal14;
@@ -2259,6 +2260,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Share a project",
         width: PreviewWidth::Full,
         demo: modal_05,
+    },
+    ComponentPage {
+        category: "modal",
+        category_name: "Modal",
+        name: "modal-06",
+        title: "Manage access",
+        width: PreviewWidth::Full,
+        demo: modal_06,
     },
     ComponentPage {
         category: "modal",
@@ -5253,6 +5262,12 @@ fn modal_04() -> Element {
 fn modal_05() -> Element {
     rsx! {
         Modal05 {}
+    }
+}
+
+fn modal_06() -> Element {
+    rsx! {
+        Modal06 {}
     }
 }
 

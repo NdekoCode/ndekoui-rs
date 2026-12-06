@@ -6,6 +6,8 @@
 pub mod modal_04;
 #[path = "../../../../../registry/dioxus/components/modal/modal_05.rs"]
 pub mod modal_05;
+#[path = "../../../../../registry/dioxus/components/modal/modal_06.rs"]
+pub mod modal_06;
 #[path = "../../../../../registry/dioxus/components/modal/modal_08.rs"]
 pub mod modal_08;
 #[path = "../../../../../registry/dioxus/components/modal/modal_13.rs"]
@@ -20,8 +22,12 @@ pub mod modal_14;
 pub mod parts {
     #[path = "action_button.rs"]
     pub mod action_button;
+    #[path = "choice_segments.rs"]
+    pub mod choice_segments;
     #[path = "copy_button.rs"]
     pub mod copy_button;
+    #[path = "invite_emails.rs"]
+    pub mod invite_emails;
     #[path = "modal_frame.rs"]
     pub mod modal_frame;
     #[path = "motion.rs"]
