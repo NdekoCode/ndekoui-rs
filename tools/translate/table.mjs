@@ -231,6 +231,13 @@ function paginationLink(rust, isPlainLink) {
 /** A brand tile's sizes, as `BrandTileSize`'s variants. */
 const BRAND_TILE_SIZES = { sm: 'Sm', md: 'Md', lg: 'Lg', xl: 'Xl', '2xl': 'Xxl' };
 
+/** The edge an inline sheet rises from, as `InlineSheetSide`'s variants. */
+const INLINE_SHEET_SIDES = { bottom: 'Bottom', start: 'Start', center: 'Center' };
+
+/** The control that closes an inline sheet, as `InlineSheetCloser`'s
+ * variants. */
+const INLINE_SHEET_CLOSERS = { button: 'Button', grip: 'Grip', none: 'None' };
+
 /** Where a morph button's work stands, as `MorphState`'s variants. */
 const MORPH_STATES = { idle: 'Idle', busy: 'Busy', done: 'Done' };
 
@@ -1361,6 +1368,38 @@ export const MODULES = {
         children: false,
       },
       MorphState: { kind: 'enum-type', rust: 'MorphState', labels: { struct: 'MorphLabels', keys: ['idle', 'busy', 'done'] } },
+    },
+  },
+  // A sheet that rises inside its block rather than over the page.
+  '@/registry/ndeko/ui/inline-sheet': {
+    item: 'inline-sheet',
+    path: 'ui::inline_sheet',
+    enums: [
+      ['InlineSheetSide', { name: 'InlineSheetSide', variants: INLINE_SHEET_SIDES }],
+      ['InlineSheetCloser', { name: 'InlineSheetCloser', variants: INLINE_SHEET_CLOSERS }],
+    ],
+    exports: {
+      InlineSheet: {
+        kind: 'component',
+        rust: 'InlineSheet',
+        props: {
+          side: { kind: 'enum', rust: 'side', enum: 'InlineSheetSide', values: INLINE_SHEET_SIDES },
+          isOpen: { kind: 'bool', rust: 'is_open' },
+          onClose: { kind: 'event', leptos: 'on_close', dioxus: 'on_close', event: 'value' },
+          label: { kind: 'string', rust: 'label' },
+          labelledBy: { kind: 'string', rust: 'labelled_by' },
+          describedBy: { kind: 'string', rust: 'described_by' },
+          closeLabel: { kind: 'string', rust: 'close_label' },
+          closer: { kind: 'enum', rust: 'closer', enum: 'InlineSheetCloser', values: INLINE_SHEET_CLOSERS },
+          name: { kind: 'string', rust: 'name' },
+          isModal: { kind: 'bool', rust: 'is_modal' },
+          className: CLASS,
+          panelClassName: { kind: 'string', rust: 'panel_class' },
+        },
+        children: true,
+      },
+      InlineSheetSide: { kind: 'enum-type', rust: 'InlineSheetSide' },
+      InlineSheetCloser: { kind: 'enum-type', rust: 'InlineSheetCloser' },
     },
   },
   // A product's mark on a key cap tile (blocks' integration rows).
