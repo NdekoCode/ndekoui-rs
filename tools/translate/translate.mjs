@@ -18007,6 +18007,15 @@ class Unit {
       const element = binding.type.slice('array:'.length);
       return { kind: 'enums', array: binding.rust, type: element, name: inner.text, isSlice: true };
     }
+    // A prop of rows, as `links: MenuLink[]`: a slice of them.
+    const isRowList = binding.type !== undefined && binding.type.startsWith('array:struct:');
+    const isRowListProp = binding.kind === 'local' && isRowList;
+    if (isRowListProp) {
+      const element = binding.type.slice('array:'.length);
+      const struct = element.slice('struct:'.length);
+      const module = this.structModules.get(struct);
+      return { kind: 'structs', array: binding.rust, struct, type: element, name: inner.text, module };
+    }
     const isArray = binding.kind === 'const' && binding.type.startsWith('array:');
     if (!isArray) {
       skip(`map over ${inner.text} (${binding.kind})`);
