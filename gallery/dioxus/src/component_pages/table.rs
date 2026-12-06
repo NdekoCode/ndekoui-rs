@@ -236,6 +236,7 @@ use crate::components::modal::modal_04::Modal04;
 use crate::components::modal::modal_05::Modal05;
 use crate::components::modal::modal_06::Modal06;
 use crate::components::modal::modal_08::Modal08;
+use crate::components::modal::modal_09::Modal09;
 use crate::components::modal::modal_11::Modal11;
 use crate::components::modal::modal_12::Modal12;
 use crate::components::modal::modal_13::Modal13;
@@ -2278,6 +2279,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Add members from the directory",
         width: PreviewWidth::Full,
         demo: modal_08,
+    },
+    ComponentPage {
+        category: "modal",
+        category_name: "Modal",
+        name: "modal-09",
+        title: "Give feedback",
+        width: PreviewWidth::Full,
+        demo: modal_09,
     },
     ComponentPage {
         category: "modal",
@@ -5292,6 +5301,12 @@ fn modal_06() -> Element {
 fn modal_08() -> Element {
     rsx! {
         Modal08 {}
+    }
+}
+
+fn modal_09() -> Element {
+    rsx! {
+        Modal09 {}
     }
 }
 
