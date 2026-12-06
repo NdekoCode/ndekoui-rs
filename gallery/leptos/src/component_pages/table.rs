@@ -205,6 +205,7 @@ use crate::components::file_upload::file_upload_05::FileUpload05;
 use crate::components::file_upload::file_upload_06::FileUpload06;
 use crate::components::file_upload::file_upload_07::FileUpload07;
 use crate::components::file_upload::file_upload_08::FileUpload08;
+use crate::components::file_upload::file_upload_09::FileUpload09;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -2075,6 +2076,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Single file uploader",
         width: PreviewWidth::Wide,
         demo: file_upload_08,
+    },
+    ComponentPage {
+        category: "file-upload",
+        category_name: "File upload",
+        name: "file-upload-09",
+        title: "File list uploader",
+        width: PreviewWidth::Wide,
+        demo: file_upload_09,
     },
     ComponentPage {
         category: "input",
@@ -5116,6 +5125,10 @@ fn file_upload_07() -> AnyView {
 
 fn file_upload_08() -> AnyView {
     view! { <FileUpload08 /> }.into_any()
+}
+
+fn file_upload_09() -> AnyView {
+    view! { <FileUpload09 /> }.into_any()
 }
 
 fn input_01() -> AnyView {
