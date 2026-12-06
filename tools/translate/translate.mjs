@@ -1084,6 +1084,7 @@ function isUntypedNumberFormatOptions(node) {
     return false;
   }
   let hasStyle = false;
+  let hasDigits = false;
   for (const property of node.properties) {
     const isAssignment = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
     if (!isAssignment) {
@@ -1096,8 +1097,14 @@ function isUntypedNumberFormatOptions(node) {
     if (key === 'style') {
       hasStyle = true;
     }
+    // `{ minimumFractionDigits: 3, maximumFractionDigits: 3 }`, a money
+    // amount's digits: options too.
+    const isDigits = key === 'minimumFractionDigits' || key === 'maximumFractionDigits';
+    if (isDigits) {
+      hasDigits = true;
+    }
   }
-  return hasStyle;
+  return hasStyle || hasDigits;
 }
 
 /** `useGrouping`'s texts, as the number format's `Grouping`. */
