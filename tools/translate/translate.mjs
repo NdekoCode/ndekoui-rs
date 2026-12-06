@@ -2318,7 +2318,7 @@ function isObjectList(node) {
 }
 
 /** The types an optional prop may have, besides an enum. */
-const OPTIONAL_PROP_TYPES = new Set(['str', 'i32', 'bool']);
+const OPTIONAL_PROP_TYPES = new Set(['str', 'i32', 'f64', 'bool']);
 
 function isTextLiteral(node) {
   return ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
@@ -8183,7 +8183,14 @@ class Unit {
         params.push({ rust, type: typed.type, spelled: `&${typed.rust}` });
         continue;
       }
-      scope.set(parameter.name.text, { kind: 'local', rust, type: typed.type });
+      const paramBinding = { kind: 'local', rust, type: typed.type };
+      // A whole number this function hands on to a float parameter: told
+      // so, the file is translated again, this parameter an `f64` too.
+      const isWhole = typed.type === 'i32' || typed.type === 'option:i32';
+      if (isWhole) {
+        paramBinding.floatKey = this.floatParamKey(binding, index);
+      }
+      scope.set(parameter.name.text, paramBinding);
       params.push({ rust, type: typed.type, spelled: typed.rust });
     }
     const context = { scope, mode: 'function', frame: new Frame(), returns: [], isTop: true, glyph: binding.glyph };
@@ -8869,6 +8876,7 @@ class Unit {
     const innerType = subject.type.slice('option:'.length);
     const binding = { kind: 'local', rust: local, type: innerType };
     binding.isRef = subject.isRef === true;
+    binding.floatKey = subject.floatKey;
     // A row held in the Option (a field of a borrowed row) derives no
     // Copy: the `if let` borrows it instead of moving it out.
     const isRow = innerType.startsWith('struct:');
@@ -9861,6 +9869,7 @@ class Unit {
         local.isRef = binding.isRef === true;
         local.isWhole = binding.isWhole === true;
         local.isPosition = binding.isPosition === true;
+        local.floatKey = binding.floatKey;
         return local;
       }
       case 'field':
@@ -10792,6 +10801,7 @@ class Unit {
         codes.push(lentCode(item, this.parenthesised(item, 9)));
         continue;
       }
+      this.checkHandedOn(item, param);
       codes.push(this.floatArgument(binding, index, item, param));
     }
     const result = value(`${binding.rust}(${codes.join(', ')})`, binding.returnType, 9, [...new Set(reads)]);
@@ -10826,12 +10836,29 @@ class Unit {
     }
   }
 
+  /** A parameter or a prop handed as it is to a float parameter: a float
+   * too. */
+  checkHandedOn(item, param) {
+    const isFloatParam = param.type === 'f64' || param.type === 'option:f64';
+    const isWhole = item.type === 'i32' || item.type === 'option:i32';
+    const isHandedOn = isFloatParam && isWhole && item.floatKey !== undefined;
+    if (isHandedOn) {
+      this.widen(item.floatKey);
+    }
+  }
+
   /** Translates the file again with the number `key` names an `f64`. */
   widen(key) {
     if (this.floatParamKeys.has(key)) {
       return;
     }
     throw new FloatParam(key);
+  }
+
+  /** The key of a component's number prop among the ones a float
+   * parameter takes as they are. */
+  floatPropKey(node, name) {
+    return `${this.fileKey}:${node.name.text}.${name}`;
   }
 
   /** A module function's `number` parameter that its first call hands a
@@ -11643,7 +11670,11 @@ class Unit {
         props.push({ name, isClass: false, rust: localName(name), type: 'array:usize', spelled: "&'static [usize]" });
         continue;
       }
-      const typed = this.propTypeOf(member.type, name);
+      let typed = this.propTypeOf(member.type, name);
+      const isFloat = typed.type === 'i32' && this.floatParamKeys.has(this.floatPropKey(node, name));
+      if (isFloat) {
+        typed = { type: 'f64', rust: 'f64' };
+      }
       let type = typed.type;
       const isText = type === 'str';
       let spelled = typed.rust;
@@ -11668,7 +11699,11 @@ class Unit {
    * default it keeps its type and the default fills it; without one it
    * is an Option. */
   optionalProp(node, name, member, defaultNode) {
-    const typed = this.typeOf(member.type, `the prop ${name}`);
+    let typed = this.typeOf(member.type, `the prop ${name}`);
+    const isFloat = typed.type === 'i32' && this.floatParamKeys.has(this.floatPropKey(node, name));
+    if (isFloat) {
+      typed = { type: 'f64', rust: 'f64' };
+    }
     const isScalar = OPTIONAL_PROP_TYPES.has(typed.type) || typed.type.startsWith('enum:');
     if (!isScalar) {
       skip(`the component takes the optional prop ${name}`);
@@ -11777,6 +11812,10 @@ class Unit {
         continue;
       }
       let binding = { kind: 'local', rust: prop.rust, type: prop.type };
+      const isWhole = prop.type === 'i32' || prop.type === 'option:i32';
+      if (isWhole) {
+        binding.floatKey = this.floatPropKey(node, prop.name);
+      }
       // A row prop is a `&'static Row`, already borrowed.
       const isBorrowedRow = prop.type.startsWith('struct:') && String(prop.spelled).startsWith('&');
       if (isBorrowedRow) {
