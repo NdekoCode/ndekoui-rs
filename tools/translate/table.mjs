@@ -785,6 +785,13 @@ export const MODULES = {
         props: {
           defaultOpen: { kind: 'bool', rust: 'default_open' },
           open: { kind: 'bool', rust: 'open' },
+          onOpenChange: {
+            kind: 'event',
+            leptos: 'on_open_change',
+            dioxus: 'on_open_change',
+            event: 'value',
+            value: 'bool',
+          },
           className: CLASS,
         },
         attributes: GLOBAL_ATTRIBUTES,
