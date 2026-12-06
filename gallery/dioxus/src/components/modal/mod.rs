@@ -2,6 +2,8 @@
 //! the gallery shows the very code that `cargo ndekoui add` copies into a
 //! project. The translator's `pages.mjs` writes this file.
 
+#[path = "../../../../../registry/dioxus/components/modal/modal_05.rs"]
+pub mod modal_05;
 #[path = "../../../../../registry/dioxus/components/modal/modal_13.rs"]
 pub mod modal_13;
 #[path = "../../../../../registry/dioxus/components/modal/modal_14.rs"]
@@ -14,12 +16,18 @@ pub mod modal_14;
 pub mod parts {
     #[path = "action_button.rs"]
     pub mod action_button;
+    #[path = "copy_button.rs"]
+    pub mod copy_button;
     #[path = "modal_frame.rs"]
     pub mod modal_frame;
     #[path = "motion.rs"]
     pub mod motion;
     #[path = "people.rs"]
     pub mod people;
+    #[path = "person_avatar.rs"]
+    pub mod person_avatar;
+    #[path = "role_select.rs"]
+    pub mod role_select;
     #[path = "swap.rs"]
     pub mod swap;
 }
