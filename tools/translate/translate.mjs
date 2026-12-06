@@ -11395,7 +11395,27 @@ class Unit {
     if (isListSlice) {
       return this.listSlice(object, args, context);
     }
+    const isFixed = method === 'toFixed' && isNumber(object.type);
+    if (isFixed) {
+      return this.fixedText(object, args);
+    }
     skip(`method ${method} on a ${object.type}`);
+  }
+
+  /** `BUDGET_USD.toFixed(2)` on a number the module knows: the text
+   * JavaScript writes, worked out here. */
+  fixedText(object, args) {
+    const [digits] = args;
+    const isKnownDigits = args.length === 1 && ts.isNumericLiteral(unwrap(digits));
+    const isKnownNumber = typeof object.number === 'number';
+    const isKnown = isKnownDigits && isKnownNumber;
+    if (!isKnown) {
+      skip(`method toFixed on a ${object.type} the module does not know`);
+    }
+    const text = object.number.toFixed(Number(unwrap(digits).text));
+    const fixed = value(rustString(text), 'str', 9, []);
+    fixed.literal = text;
+    return fixed;
   }
 
   /** `FEATURES.some((feature) => feature.id === value)`, `.find(…)` and
