@@ -1841,6 +1841,16 @@ export const MODULES = {
       Tabs: {
         kind: 'namespace',
         parts: {
+          Root: {
+            kind: 'component',
+            rust: 'TabsPrimitive',
+            crateUse: 'tabs::Tabs as TabsPrimitive',
+            context: true,
+            props: TABS_ROOT_PROPS,
+            attributes: GLOBAL_ATTRIBUTES,
+            children: true,
+          },
+          Tab: { ...tabsTab(), rust: 'TabsTabPrimitive', crateUse: 'tabs::TabsTab as TabsTabPrimitive' },
           List: {
             kind: 'component',
             rust: 'TabsListPrimitive',
