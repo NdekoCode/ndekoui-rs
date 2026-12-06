@@ -112,6 +112,39 @@ pub fn default_chevron(props: ChevronProps) -> Element {
     }
 }
 
+/// What the picker hands the frame of a month, as react-day-picker hands
+/// its `Month` component.
+pub struct MonthFrameProps {
+    /// The first day of the month on show.
+    pub month: CalendarDate,
+    /// The month's place among the months on show, from 0.
+    pub display_index: usize,
+    /// The class of `month` in the picker's class names.
+    pub class: String,
+    /// The month's caption and grid.
+    pub children: Element,
+}
+
+/// Draws the frame of a month around its caption and grid, as
+/// react-day-picker's `components.Month` does. It runs while the picker
+/// draws, so it calls no hooks: a frame with state returns a component.
+/// Dioxus compares props, so the drawing is wrapped to compare by address.
+#[derive(Clone, Copy, Debug)]
+pub struct MonthFrame(pub fn(MonthFrameProps) -> Element);
+
+impl PartialEq for MonthFrame {
+    fn eq(&self, other: &Self) -> bool {
+        std::ptr::fn_addr_eq(self.0, other.0)
+    }
+}
+
+/// react-day-picker's own frame: a `<div>` with the month's class.
+pub fn default_month_frame(props: MonthFrameProps) -> Element {
+    rsx! {
+        div { class: props.class, {props.children} }
+    }
+}
+
 /// The props that shape the picker, handed from the part to the drawing.
 #[derive(Clone, PartialEq)]
 struct Settings {
@@ -143,6 +176,7 @@ struct Settings {
     class: Option<String>,
     class_names: DayPickerClassNames,
     chevron: Chevron,
+    month_frame: MonthFrame,
 }
 
 impl Settings {
@@ -471,6 +505,8 @@ pub fn DayPicker(
     /// Draws the navigation buttons' chevrons, react-day-picker's own by
     /// default.
     chevron: Option<Chevron>,
+    /// Draws the frame of each month, react-day-picker's `<div>` by default.
+    month_frame: Option<MonthFrame>,
 ) -> Element {
     let page_today = use_today();
     let page_day = page_today();
@@ -507,6 +543,7 @@ pub fn DayPicker(
         class,
         class_names,
         chevron: chevron.unwrap_or(Chevron(default_chevron)),
+        month_frame: month_frame.unwrap_or(MonthFrame(default_month_frame)),
     };
     rsx! {
         PickerRoot { settings, today }
@@ -651,28 +688,37 @@ fn month_view(
         .weeks
         .iter()
         .map(|week| week_view(picker, week, focused_day, tab_stop));
-
-    rsx! {
-        div { key: "{index}", class: settings.class_of(DayPickerPart::Month),
-            div { class: settings.class_of(DayPickerPart::MonthCaption),
-                span {
-                    class: settings.class_of(DayPickerPart::CaptionLabel),
-                    role: "status",
-                    "aria-live": "polite",
-                    {caption}
-                }
-            }
-            table {
-                role: "grid",
-                "aria-multiselectable": multiselectable_text,
-                "aria-label": grid_label,
-                class: settings.class_of(DayPickerPart::MonthGrid),
-                if shows_weekdays {
-                    {weekday_heads}
-                }
-                tbody { class: settings.class_of(DayPickerPart::Weeks), {weeks} }
+    let content = rsx! {
+        div { class: settings.class_of(DayPickerPart::MonthCaption),
+            span {
+                class: settings.class_of(DayPickerPart::CaptionLabel),
+                role: "status",
+                "aria-live": "polite",
+                {caption}
             }
         }
+        table {
+            role: "grid",
+            "aria-multiselectable": multiselectable_text,
+            "aria-label": grid_label,
+            class: settings.class_of(DayPickerPart::MonthGrid),
+            if shows_weekdays {
+                {weekday_heads}
+            }
+            tbody { class: settings.class_of(DayPickerPart::Weeks), {weeks} }
+        }
+    };
+    let props = MonthFrameProps {
+        month: month.date,
+        display_index: index,
+        class: settings.class_of(DayPickerPart::Month),
+        children: content,
+    };
+    let MonthFrame(draw) = settings.month_frame;
+    let framed = draw(props);
+
+    rsx! {
+        Fragment { key: "{index}", {framed} }
     }
 }
 

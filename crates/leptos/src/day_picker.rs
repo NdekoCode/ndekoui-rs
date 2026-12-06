@@ -23,6 +23,8 @@
 //! }
 //! ```
 
+use std::sync::Arc;
+
 use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
@@ -101,6 +103,29 @@ pub fn default_chevron(props: ChevronProps) -> AnyView {
     .into_any()
 }
 
+/// What the picker hands the frame of a month, as react-day-picker hands
+/// its `Month` component.
+pub struct MonthFrameProps {
+    /// The first day of the month on show.
+    pub month: Signal<CalendarDate>,
+    /// The month's place among the months on show, from 0.
+    pub display_index: usize,
+    /// The class of `month` in the picker's class names.
+    pub class: Signal<String>,
+    /// Draws the month's caption and grid.
+    pub children: ChildrenFn,
+}
+
+/// Draws the frame of a month around its caption and grid, as
+/// react-day-picker's `components.Month` does.
+pub type MonthFrame = fn(MonthFrameProps) -> AnyView;
+
+/// react-day-picker's own frame: a `<div>` with the month's class.
+pub fn default_month_frame(props: MonthFrameProps) -> AnyView {
+    let children = props.children;
+    view! { <div class=props.class>{children()}</div> }.into_any()
+}
+
 /// The props that shape the picker, gathered so its parts can copy them.
 #[derive(Clone, Copy)]
 struct Settings {
@@ -132,6 +157,7 @@ struct Settings {
     class: MaybeProp<String>,
     class_names: Signal<DayPickerClassNames>,
     chevron: Chevron,
+    month_frame: MonthFrame,
 }
 
 impl Settings {
@@ -562,6 +588,9 @@ pub fn DayPicker(
     /// default.
     #[prop(optional)]
     chevron: Option<Chevron>,
+    /// Draws the frame of each month, react-day-picker's `<div>` by default.
+    #[prop(optional)]
+    month_frame: Option<MonthFrame>,
 ) -> impl IntoView {
     let settings = Settings {
         mode,
@@ -592,6 +621,7 @@ pub fn DayPicker(
         class,
         class_names,
         chevron: chevron.unwrap_or(default_chevron),
+        month_frame: month_frame.unwrap_or(default_month_frame),
     };
     let page_today = use_today();
     let known_today = Memo::new(move |_| {
@@ -752,9 +782,29 @@ fn week_key(week: &CalendarWeek) -> (u32, String) {
     (week.number, first_key.unwrap_or_default())
 }
 
-fn month_view(picker: Picker, index: usize) -> impl IntoView {
+/// The month at `index`, in the frame the picker draws it in.
+fn month_view(picker: Picker, index: usize) -> AnyView {
     let settings = picker.settings;
     let month = Memo::new(move |_| picker.months.with(|months| months.get(index).cloned()));
+    let frame_month = Signal::derive(move || {
+        let date = month.with(|month| month.as_ref().map(|month| month.date));
+        date.unwrap_or_else(placeholder_day)
+    });
+    let class = Signal::derive(move || settings.class_of(DayPickerPart::Month));
+    let children: ChildrenFn = Arc::new(move || month_content(picker, month).into_any());
+    let props = MonthFrameProps {
+        month: frame_month,
+        display_index: index,
+        class,
+        children,
+    };
+    let draw = settings.month_frame;
+    draw(props)
+}
+
+/// A month's caption and grid.
+fn month_content(picker: Picker, month: Memo<Option<CalendarMonth>>) -> impl IntoView {
+    let settings = picker.settings;
     let month_date = move || month.with(|month| month.as_ref().map(|month| month.date));
     let caption = move || {
         let date = month_date();
@@ -778,32 +828,30 @@ fn month_view(picker: Picker, index: usize) -> impl IntoView {
     };
 
     view! {
-        <div class=move || settings.class_of(DayPickerPart::Month)>
-            <div class=move || settings.class_of(DayPickerPart::MonthCaption)>
-                <span
-                    class=move || settings.class_of(DayPickerPart::CaptionLabel)
-                    role="status"
-                    aria-live="polite"
-                >
-                    {caption}
-                </span>
-            </div>
-            <table
-                role="grid"
-                aria-multiselectable=is_multiselectable
-                aria-label=grid_label
-                class=move || settings.class_of(DayPickerPart::MonthGrid)
+        <div class=move || settings.class_of(DayPickerPart::MonthCaption)>
+            <span
+                class=move || settings.class_of(DayPickerPart::CaptionLabel)
+                role="status"
+                aria-live="polite"
             >
-                {weekday_heads}
-                <tbody class=move || settings.class_of(DayPickerPart::Weeks)>
-                    <For
-                        each=move || month.with(weeks_of)
-                        key=week_key
-                        children=move |week| week_view(picker, week)
-                    />
-                </tbody>
-            </table>
+                {caption}
+            </span>
         </div>
+        <table
+            role="grid"
+            aria-multiselectable=is_multiselectable
+            aria-label=grid_label
+            class=move || settings.class_of(DayPickerPart::MonthGrid)
+        >
+            {weekday_heads}
+            <tbody class=move || settings.class_of(DayPickerPart::Weeks)>
+                <For
+                    each=move || month.with(weeks_of)
+                    key=week_key
+                    children=move |week| week_view(picker, week)
+                />
+            </tbody>
+        </table>
     }
 }
 
