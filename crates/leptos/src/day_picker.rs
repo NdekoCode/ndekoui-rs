@@ -35,11 +35,11 @@ use ndekoui_core::day_picker::{
     LABEL_PREVIOUS, LABEL_WEEK_NUMBER_HEADER, LOCALE_CODE, calendar_months, day_classes, day_state,
     focus_move_of, focus_target, format_caption, format_day, format_week_number,
     format_weekday_name, initial_month, label_grid, label_gridcell, label_week_number,
-    label_weekday, month_to_show, next_month, previous_month, step_focus, weekdays,
+    month_to_show, next_month, previous_month, step_focus, weekdays,
 };
 pub use ndekoui_core::day_picker::{
     CustomModifier, DateRange, DayPickerClassNames, DayPickerMode, DayPickerPart, DaySelection,
-    Matcher, SUNDAY,
+    Matcher, SUNDAY, label_weekday,
 };
 
 use crate::date::use_today;
