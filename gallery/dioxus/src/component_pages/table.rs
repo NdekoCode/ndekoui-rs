@@ -394,6 +394,7 @@ use crate::components::slider::slider_10::Slider10;
 use crate::components::slider::slider_11::Slider11;
 use crate::components::slider::slider_12::Slider12;
 use crate::components::slider::slider_13::Slider13;
+use crate::components::slider::slider_14::Slider14;
 use crate::components::slider::slider_15::Slider15;
 use crate::components::slider::slider_16::Slider16;
 use crate::components::slider::slider_17::Slider17;
@@ -3611,6 +3612,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Volume slider",
         width: PreviewWidth::Compact,
         demo: slider_13,
+    },
+    ComponentPage {
+        category: "slider",
+        category_name: "Slider",
+        name: "slider-14",
+        title: "Slider with three thumbs",
+        width: PreviewWidth::Wide,
+        demo: slider_14,
     },
     ComponentPage {
         category: "slider",
@@ -6861,6 +6870,12 @@ fn slider_12() -> Element {
 fn slider_13() -> Element {
     rsx! {
         Slider13 {}
+    }
+}
+
+fn slider_14() -> Element {
+    rsx! {
+        Slider14 {}
     }
 }
 

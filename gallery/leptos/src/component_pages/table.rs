@@ -394,6 +394,7 @@ use crate::components::slider::slider_10::Slider10;
 use crate::components::slider::slider_11::Slider11;
 use crate::components::slider::slider_12::Slider12;
 use crate::components::slider::slider_13::Slider13;
+use crate::components::slider::slider_14::Slider14;
 use crate::components::slider::slider_15::Slider15;
 use crate::components::slider::slider_16::Slider16;
 use crate::components::slider::slider_17::Slider17;
@@ -3615,6 +3616,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "slider",
         category_name: "Slider",
+        name: "slider-14",
+        title: "Slider with three thumbs",
+        width: PreviewWidth::Wide,
+        demo: slider_14,
+    },
+    ComponentPage {
+        category: "slider",
+        category_name: "Slider",
         name: "slider-15",
         title: "Slider with reset",
         width: PreviewWidth::Compact,
@@ -6088,6 +6097,10 @@ fn slider_12() -> AnyView {
 
 fn slider_13() -> AnyView {
     view! { <Slider13 /> }.into_any()
+}
+
+fn slider_14() -> AnyView {
+    view! { <Slider14 /> }.into_any()
 }
 
 fn slider_15() -> AnyView {
