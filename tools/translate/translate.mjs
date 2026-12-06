@@ -8261,7 +8261,7 @@ class Unit {
         paramBinding.floatKey = this.floatParamKey(binding, index);
       }
       scope.set(parameter.name.text, paramBinding);
-      params.push({ rust, type: typed.type, spelled: typed.rust });
+      params.push({ rust, type: typed.type, spelled: typed.rust, isPlace: isPlaceParam });
     }
     const context = { scope, mode: 'function', frame: new Frame(), returns: [], isTop: true, glyph: binding.glyph };
     context.returnStruct = this.declaredReturnStruct(node);
@@ -10904,6 +10904,13 @@ class Unit {
         continue;
       }
       this.checkHandedOn(item, param);
+      // A whole number handed to a place, as an action's `step`: React
+      // reads an entry there, so it is never below zero.
+      const isPlaceNumber = param.isPlace === true && item.type === 'i32';
+      if (isPlaceNumber) {
+        codes.push(`usize::try_from(${item.code}).unwrap_or_default()`);
+        continue;
+      }
       codes.push(this.floatArgument(binding, index, item, param));
     }
     const result = value(`${binding.rust}(${codes.join(', ')})`, binding.returnType, 9, [...new Set(reads)]);
