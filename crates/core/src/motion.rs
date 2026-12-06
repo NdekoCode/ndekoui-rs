@@ -4,8 +4,8 @@
 //! out of the flow, the style of a box whose sides follow its content, the
 //! start of an indicator that travels between the choices of a group, the
 //! plan of a word roll, the slots and digit wheels of a motion number, a
-//! drag with momentum, values moved frame by frame, and endless keyframe
-//! loops.
+//! drag with momentum and the keys of a list put in order, values moved
+//! frame by frame, and endless keyframe loops.
 //! The flavour crates re-export it next to their motion parts.
 
 mod drag;
@@ -14,6 +14,7 @@ mod motion_number;
 mod pop;
 mod presence;
 mod presence_list;
+mod reorder_keys;
 mod size;
 mod spring;
 mod transition;
@@ -37,6 +38,7 @@ pub use presence::{
     Length, PresenceMotion, PresencePhase, PresenceReading, PresenceState, PresenceStep, Target,
 };
 pub use presence_list::{PresenceListEntry, PresenceListState, PresenceMode};
+pub use reorder_keys::{ReorderKeyAction, ReorderKeyPress, reorder_key_action};
 pub use size::{MeasuredSize, SizeAxis, size_style};
 pub use spring::{Spring, SpringOptions, SpringSample};
 pub use transition::{CssTiming, CubicBezier, Transition};

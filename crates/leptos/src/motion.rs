@@ -33,11 +33,12 @@ pub use keyframe_loop::{
     EASE_IN_OUT, KeyframeLoop, KeyframeLoopNode, LoopTiming, LoopValue, use_keyframe_loop,
 };
 pub use ndekoui_core::motion::{
-    BoxSides, CssTiming, CubicBezier, DragDirection, DragElastic, Length, MeasuredSize, NumberSlot,
-    NumberSlotContent, NumberTrend, NumberTrendState, PanInfo, Point, PresenceMode, PresenceMotion,
-    RollTiming, SizeAxis, SlotPlan, Spring, SpringOptions, SpringSample, Target, Transition,
-    WordRollDirection, WordRollState, is_drawn, node_key, number_slots, number_structure,
-    size_style, strip_text, word_key, words_of_text,
+    BoxSides, CssTiming, CubicBezier, DragAxis, DragDirection, DragElastic, Length, MeasuredSize,
+    NumberSlot, NumberSlotContent, NumberTrend, NumberTrendState, PanInfo, Point, PresenceMode,
+    PresenceMotion, ReorderKeyAction, ReorderKeyPress, RollTiming, SizeAxis, SlotPlan, Spring,
+    SpringOptions, SpringSample, Target, Transition, WordRollDirection, WordRollState, is_drawn,
+    node_key, number_slots, number_structure, reorder_key_action, size_style, strip_text, word_key,
+    words_of_text,
 };
 pub use ndekoui_core::transition_status::{TransitionOptions, TransitionState, TransitionStatus};
 pub use presence::{Presence, PresenceNode, PresenceRow, use_presence, use_row_presence};
