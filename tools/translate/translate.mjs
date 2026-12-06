@@ -5169,10 +5169,7 @@ class Unit {
         this.collectPresenceProps(name, rust, inner, order, isExported);
         return;
       }
-      if (isExported) {
-        skip(`exports the motion constant ${name}`);
-      }
-      this.collectMotionConstant(name, rust, motionType, inner, order);
+      this.collectMotionConstant(name, rust, motionType, inner, order, isExported);
       return;
     }
     const viewRecord = this.viewRecordOf(declaration, inner, order);
@@ -5397,13 +5394,17 @@ class Unit {
   /** `const SWAP: Transition = { duration: 0.15, ease: [0.2, 0, 0, 1] }`
    * becomes a `Transition` constant; `const LOOKS: Variants = { … }` the
    * `PresenceMotion` the file's motion elements play with those looks. */
-  collectMotionConstant(name, rust, motionType, node, order) {
+  collectMotionConstant(name, rust, motionType, node, order, isExported) {
     if (!ts.isObjectLiteralExpression(node)) {
       skip(`motion constant ${name} that is not an object`);
     }
+    const visibility = visibilityOf(isExported);
     if (motionType === 'Transition') {
       const spread = this.spreadTransition(node, name);
       if (spread !== null) {
+        if (isExported) {
+          skip(`exports the spread motion constant ${name}`);
+        }
         this.collectSpreadTransition(name, rust, spread, order);
         return;
       }
@@ -5411,13 +5412,15 @@ class Unit {
       this.useCrate('motion::Transition');
       const binding = { kind: 'const', rust, type: 'Transition', delay: transition.delay };
       this.scope.set(name, binding);
-      this.items.push({ order, code: `const ${rust}: Transition = ${transition.code};` });
+      this.items.push({ order, code: `${visibility}const ${rust}: Transition = ${transition.code};` });
+      this.exportConstant(name, binding, isExported);
       return;
     }
     const code = this.presenceMotionOf(node, name);
     const binding = { kind: 'const', rust, type: 'PresenceMotion' };
     this.scope.set(name, binding);
-    this.items.push({ order, code: `const ${rust}: PresenceMotion = ${code};` });
+    this.items.push({ order, code: `${visibility}const ${rust}: PresenceMotion = ${code};` });
+    this.exportConstant(name, binding, isExported);
   }
 
   /** A motion transition's Rust form, and the delay it waits, which the
@@ -5778,6 +5781,7 @@ class Unit {
       if (!isTransition) {
         skip(`the transition ${spec.transition} is not a Transition constant`);
       }
+      this.useConstant(elementTransition);
     }
     const enter = animate.transition ?? elementTransition;
     const leave = exit.transition ?? elementTransition;
@@ -5893,6 +5897,7 @@ class Unit {
         if (!isTransition) {
           skip(`${owner} carries a transition that is not a Transition constant`);
         }
+        this.useConstant(binding);
         transition = binding;
         continue;
       }
