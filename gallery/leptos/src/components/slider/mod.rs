@@ -36,6 +36,8 @@ pub mod slider_15;
 pub mod slider_16;
 #[path = "../../../../../registry/leptos/components/slider/slider_17.rs"]
 pub mod slider_17;
+#[path = "../../../../../registry/leptos/components/slider/slider_18.rs"]
+pub mod slider_18;
 #[path = "../../../../../registry/leptos/components/slider/slider_19.rs"]
 pub mod slider_19;
 #[path = "../../../../../registry/leptos/components/slider/slider_20.rs"]

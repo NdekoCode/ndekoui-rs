@@ -1964,3 +1964,6 @@ crates = []
 
 [slider-14]
 crates = []
+
+[slider-18]
+crates = ["ndekoui-dioxus"]
