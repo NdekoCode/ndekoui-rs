@@ -1946,3 +1946,6 @@ crates = ["ndekoui-dioxus"]
 
 [select-25]
 crates = []
+
+[select-26]
+crates = []

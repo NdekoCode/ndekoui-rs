@@ -363,6 +363,7 @@ use crate::components::select::select_22::Select22;
 use crate::components::select::select_23::Select23;
 use crate::components::select::select_24::Select24;
 use crate::components::select::select_25::Select25;
+use crate::components::select::select_26::Select26;
 use crate::components::select::select_27::Select27;
 use crate::components::select::select_28::Select28;
 use crate::components::select::select_29::Select29;
@@ -3358,6 +3359,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Select with groups",
         width: PreviewWidth::Compact,
         demo: select_25,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-26",
+        title: "Select with separator",
+        width: PreviewWidth::Compact,
+        demo: select_26,
     },
     ComponentPage {
         category: "select",
@@ -6630,6 +6639,12 @@ fn select_24() -> Element {
 fn select_25() -> Element {
     rsx! {
         Select25 {}
+    }
+}
+
+fn select_26() -> Element {
+    rsx! {
+        Select26 {}
     }
 }
 

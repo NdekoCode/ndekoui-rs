@@ -363,6 +363,7 @@ use crate::components::select::select_22::Select22;
 use crate::components::select::select_23::Select23;
 use crate::components::select::select_24::Select24;
 use crate::components::select::select_25::Select25;
+use crate::components::select::select_26::Select26;
 use crate::components::select::select_27::Select27;
 use crate::components::select::select_28::Select28;
 use crate::components::select::select_29::Select29;
@@ -3362,6 +3363,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "select",
         category_name: "Select",
+        name: "select-26",
+        title: "Select with separator",
+        width: PreviewWidth::Compact,
+        demo: select_26,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
         name: "select-27",
         title: "Select with disabled options",
         width: PreviewWidth::Compact,
@@ -5919,6 +5928,10 @@ fn select_24() -> AnyView {
 
 fn select_25() -> AnyView {
     view! { <Select25 /> }.into_any()
+}
+
+fn select_26() -> AnyView {
+    view! { <Select26 /> }.into_any()
 }
 
 fn select_27() -> AnyView {
