@@ -17308,6 +17308,12 @@ class Unit {
       this.useEnum(binding, prop);
       return { kind: 'enum', rust: prop.rust, code: chosen.code };
     }
+    // A variant that follows state, on a prop Leptos takes as a signal.
+    const isFollowedChoice = isChosenVariant && prop.reactive === true;
+    if (isFollowedChoice) {
+      this.useEnum(binding, prop);
+      return { kind: 'enum', rust: prop.rust, code: chosen.code, reads: chosen.reads };
+    }
     if (parsed.literal === undefined) {
       skip(`${name} on ${binding.rust} is not a literal`);
     }
@@ -18722,6 +18728,10 @@ class Unit {
         // A call is bound first: the view may hold it in a closure.
         if (prop.isCall === true) {
           return `${prop.rust}=${this.currentFrame.hoist(snake(prop.rust), prop.code)}`;
+        }
+        const followsState = prop.reads !== undefined && prop.reads.length > 0;
+        if (followsState) {
+          return `${prop.rust}=${this.currentFrame.hoist(snake(prop.rust), derivedSignal(prop.code))}`;
         }
         return `${prop.rust}=${prop.code}`;
       }
