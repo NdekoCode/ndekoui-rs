@@ -1950,3 +1950,6 @@ crates = []
 
 [select-26]
 crates = []
+
+[select-34]
+crates = ["ndekoui-leptos"]
