@@ -16709,6 +16709,13 @@ class Unit {
     if (item.reads.length > 0) {
       return this.stateProp(binding, name, prop, item);
     }
+    // `copy={TILES.plan}`, a constant struct where the component borrows
+    // one for good: lent.
+    const isConstantStruct = prop.type.startsWith('struct:') && /^[A-Z][A-Z0-9_]*(\.[a-z_][a-z0-9_]*)*$/.test(item.code);
+    const isLent = isConstantStruct && !this.isStateCopy(prop.type.slice('struct:'.length));
+    if (isLent) {
+      return { kind: 'value', rust: prop.rust, value: value(`&${item.code}`, prop.type, 9, []) };
+    }
     return { kind: 'value', rust: prop.rust, value: item };
   }
 
