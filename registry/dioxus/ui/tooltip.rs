@@ -3,7 +3,9 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::menu::TooltipMenuTrigger as TooltipMenuTriggerPrimitive;
-pub use ndekoui_dioxus::tooltip::{Align, Side, TooltipHandle, TooltipPayload, TooltipStore};
+pub use ndekoui_dioxus::tooltip::{
+    Align, Side, TooltipHandle, TooltipPayload, TooltipStore, TriggerRender,
+};
 use ndekoui_dioxus::tooltip::{
     OpenChangeReason, PROVIDER_TIMEOUT, TooltipArrow, TooltipPopup, TooltipPortal,
     TooltipPositioner, TooltipProvider as TooltipProviderPrimitive, TooltipRoot,
@@ -86,7 +88,8 @@ pub fn Tooltip(
 /// The element the tooltip describes. Attributes the caller adds land on
 /// its button. `button_disabled` and `focusable_when_disabled` are a render
 /// `Button`'s `disabled` and `focusableWhenDisabled`; `plain` draws it as a
-/// render `<button type="button">`, without a `tabindex`.
+/// render `<button type="button">`, without a `tabindex`; `render` draws it
+/// as another part's element, which takes its `data-slot` too.
 #[component]
 pub fn TooltipTrigger(
     #[props(into)] class: Option<String>,
@@ -102,6 +105,7 @@ pub fn TooltipTrigger(
     #[props(default = true)] close_on_click: bool,
     onclick: Option<EventHandler<MouseEvent>>,
     onpointerdown: Option<EventHandler<PointerEvent>>,
+    render: Option<Callback<TriggerRender, Element>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -122,6 +126,7 @@ pub fn TooltipTrigger(
             close_on_click,
             onclick,
             onpointerdown,
+            render,
             attributes,
             {children}
         }

@@ -3,7 +3,7 @@
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::menu::TooltipMenuTrigger as TooltipMenuTriggerPrimitive;
-pub use ndekoui_leptos::tooltip::{Align, Side, TooltipHandle, TooltipPayload};
+pub use ndekoui_leptos::tooltip::{Align, Side, TooltipHandle, TooltipPayload, TriggerRender};
 use ndekoui_leptos::tooltip::{
     OpenChangeReason, PROVIDER_TIMEOUT, TooltipArrow, TooltipPopup, TooltipPortal,
     TooltipPositioner, TooltipProvider as TooltipProviderPrimitive, TooltipRoot, TooltipStore,
@@ -89,7 +89,8 @@ pub fn Tooltip(
 /// The element the tooltip describes. Attributes added with `attr:` land
 /// on its button. `button_disabled` and `focusable_when_disabled` are a
 /// render `Button`'s `disabled` and `focusableWhenDisabled`; `plain` draws
-/// it as a render `<button type="button">`, without a `tabindex`.
+/// it as a render `<button type="button">`, without a `tabindex`; `render`
+/// draws it as another part's element, which takes its `data-slot` too.
 #[component]
 pub fn TooltipTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -105,6 +106,7 @@ pub fn TooltipTrigger(
     #[prop(default = true)] close_on_click: bool,
     #[prop(optional, into)] on_click: Option<Callback<leptos::ev::MouseEvent>>,
     #[prop(optional, into)] on_pointer_down: Option<Callback<leptos::ev::PointerEvent>>,
+    #[prop(optional, into)] render: Option<Callback<TriggerRender, AnyView>>,
     children: Children,
 ) -> impl IntoView {
     view! {
@@ -122,6 +124,7 @@ pub fn TooltipTrigger(
             close_on_click=close_on_click
             nostrip:on_click=on_click
             nostrip:on_pointer_down=on_pointer_down
+            nostrip:render=render
             attr:data-slot="tooltip-trigger"
         >
             {children()}

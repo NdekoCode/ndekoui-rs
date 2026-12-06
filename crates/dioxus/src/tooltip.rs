@@ -1004,6 +1004,19 @@ pub(crate) fn use_trigger_wiring(settings: TriggerSettings, anchor: Anchor) -> T
     }
 }
 
+/// What a trigger drawn as another part's element carries, as Base UI's
+/// `render` hands it over: the element takes the id and the attributes,
+/// its listeners among them, the children inside.
+#[derive(Clone)]
+pub struct TriggerRender {
+    /// The element's id, which the tooltip finds it by.
+    pub id: String,
+    /// The trigger's attributes and listeners, the caller's included.
+    pub attributes: Vec<Attribute>,
+    /// The trigger's children.
+    pub children: Element,
+}
+
 /// A button that opens the tooltip on hover and on keyboard focus, as Base
 /// UI's `Tooltip.Trigger`.
 #[component]
@@ -1047,6 +1060,10 @@ pub fn TooltipTrigger(
     onclick: Option<EventHandler<MouseEvent>>,
     /// Runs on `pointerdown`, before the tooltip hears it.
     onpointerdown: Option<EventHandler<PointerEvent>>,
+    /// Draws the trigger as another part's element, as Base UI's `render`:
+    /// it gets what the element carries. The trigger's classes and
+    /// button settings do nothing then.
+    render: Option<Callback<TriggerRender, Element>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -1073,7 +1090,6 @@ pub fn TooltipTrigger(
     let click = move |event: MouseEvent| press.click(event);
     let popup_open = open_attribute(is_open_here);
     let mut attributes = attributes;
-    attributes.push(Attribute::new("id", dom_id.clone(), None, false));
     attributes.push(Attribute::new(
         "data-ndekoui-anchor",
         anchor.mark(),
@@ -1093,6 +1109,19 @@ pub fn TooltipTrigger(
         false,
     ));
     attributes.push(Attribute::new("data-popup-open", popup_open, None, false));
+    if let Some(render) = render {
+        attributes.push(dioxus_elements::events::onclick(click));
+        attributes.push(dioxus_elements::events::onpointerdown(pointer_down));
+        attributes.push(dioxus_elements::events::onmounted(
+            move |event: MountedEvent| anchor.on_mounted(event),
+        ));
+        return render.call(TriggerRender {
+            id: dom_id,
+            attributes,
+            children,
+        });
+    }
+    attributes.push(Attribute::new("id", dom_id, None, false));
     if plain {
         return rsx! {
             button {

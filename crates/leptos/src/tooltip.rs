@@ -31,7 +31,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 
 use leptos::context::Provider;
-use leptos::either::Either;
+use leptos::either::EitherOf3;
 use leptos::ev;
 use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
@@ -978,6 +978,25 @@ pub(crate) fn use_trigger_wiring(settings: TriggerSettings) -> TriggerWiring {
     }
 }
 
+/// What a trigger drawn as another part's element carries, as Base UI's
+/// `render` hands it over: give each to that element, the children inside.
+pub struct TriggerRender {
+    /// The element's id, which the tooltip finds it by.
+    pub id: String,
+    /// Its `click` listener.
+    pub on_click: Callback<ev::MouseEvent>,
+    /// Its `pointerdown` listener.
+    pub on_pointer_down: Callback<ev::PointerEvent>,
+    /// Its `data-base-ui-tooltip-trigger` attribute.
+    pub trigger_attribute: Signal<Option<&'static str>>,
+    /// Its `data-trigger-disabled` attribute.
+    pub disabled_attribute: Signal<Option<&'static str>>,
+    /// Its `data-popup-open` attribute.
+    pub popup_open: Signal<Option<&'static str>>,
+    /// The trigger's children.
+    pub children: Children,
+}
+
 /// A button that opens the tooltip on hover and on keyboard focus, as Base
 /// UI's `Tooltip.Trigger`.
 #[component]
@@ -1027,6 +1046,11 @@ pub fn TooltipTrigger(
     /// Runs on `pointerdown`, before the tooltip hears it.
     #[prop(optional, into)]
     on_pointer_down: Option<Callback<ev::PointerEvent>>,
+    /// Draws the trigger as another part's element, as Base UI's `render`:
+    /// it gets what the element carries. The trigger's classes and
+    /// button settings do nothing then.
+    #[prop(optional, into)]
+    render: Option<Callback<TriggerRender, AnyView>>,
     children: Children,
 ) -> impl IntoView {
     let settings = TriggerSettings {
@@ -1049,11 +1073,23 @@ pub fn TooltipTrigger(
         is_open_here,
     } = use_trigger_wiring(settings);
     let popup_open = move || open_attribute(is_open_here.get());
+    if let Some(render) = render {
+        let drawn = render.run(TriggerRender {
+            id: dom_id,
+            on_click: on_trigger_click,
+            on_pointer_down,
+            trigger_attribute,
+            disabled_attribute,
+            popup_open: Signal::derive(popup_open),
+            children,
+        });
+        return EitherOf3::C(drawn);
+    }
     if plain {
         let class_value = move || class.get();
         let click = move |event: ev::MouseEvent| on_trigger_click.run(event);
         let pointer_down = move |event: ev::PointerEvent| on_pointer_down.run(event);
-        return Either::Right(view! {
+        return EitherOf3::B(view! {
             <button
                 type="button"
                 class=class_value
@@ -1068,7 +1104,7 @@ pub fn TooltipTrigger(
             </button>
         });
     }
-    Either::Left(view! {
+    EitherOf3::A(view! {
         <Button
             class=class
             disabled=button_disabled
