@@ -48,12 +48,12 @@ use serde::{Deserialize, Serialize};
 
 use crate::aria_interactions::{
     Modality, PressOptions, PressPointer, focus_into_view, focus_without_scrolling,
-    interaction_modality, use_aria_mark, use_focus_ring, use_hover, use_press,
+    interaction_modality, shown_mark, use_aria_id, use_aria_mark, use_focus_ring, use_hover,
+    use_press,
 };
 use crate::date::use_today;
 use crate::description::use_description;
 use crate::live_announcer::{DEFAULT_TIMEOUT_MS, Politeness, announce};
-use crate::use_id;
 
 /// The value of an attribute that is set.
 const TRUE: &str = "true";
@@ -581,7 +581,7 @@ fn CalendarRoot(setup: Setup, today: CalendarDate) -> Element {
         true => RANGE_CALENDAR_CLASS,
         false => CALENDAR_CLASS,
     };
-    let id = use_id();
+    let id = use_aria_id();
     let is_disabled = options.read().is_disabled;
     let is_next_disabled = state.is_slot_disabled(CalendarSlot::Next);
     let is_invalid = state.is_value_invalid();
@@ -883,7 +883,7 @@ pub fn CalendarButton(
     children: Element,
 ) -> Element {
     let state = use_context::<CalendarState>();
-    let id = use_id();
+    let id = use_aria_id();
     let mark = use_aria_mark();
     let is_disabled = state.is_slot_disabled(which);
     let ring = use_focus_ring();
@@ -994,7 +994,7 @@ pub fn CalendarGrid(
         weeks,
         cell_class: stored_class,
     });
-    let id = use_id();
+    let id = use_aria_id();
     let options = *state.options.read();
     let headers = weekday_headers(&options);
     let week_count = weeks.read().len();

@@ -53,13 +53,12 @@ use web_sys::{Element, Event, EventTarget, Node};
 
 use crate::aria_interactions::{
     Modality, PressOptions, PressPointer, focus_without_scrolling, interaction_modality,
-    use_focus_ring, use_hover, use_press,
+    use_aria_id, use_focus_ring, use_hover, use_press,
 };
 use crate::date::use_today;
 use crate::description::use_description;
 use crate::listener::{BUBBLE, CAPTURE, Listener};
 use crate::live_announcer::{DEFAULT_TIMEOUT_MS, Politeness, announce};
-use crate::use_id;
 
 /// What a `data-*` or `aria-*` attribute that is set holds.
 const TRUE: &str = "true";
@@ -614,7 +613,7 @@ fn calendar_root(setup: Setup, today: CalendarDate) -> impl IntoView {
     };
     let class = setup.class;
     let children = setup.children;
-    let id = use_id();
+    let id = use_aria_id();
     let is_disabled = move || options.with(|options| options.is_disabled);
     let is_next_disabled = move || state.is_slot_disabled(CalendarSlot::Next);
 
@@ -961,7 +960,7 @@ pub fn CalendarButton(
     children: Children,
 ) -> impl IntoView {
     let state = expect_context::<CalendarState>();
-    let id = use_id();
+    let id = use_aria_id();
     let is_disabled = Signal::derive(move || state.is_slot_disabled(which));
     let ring = use_focus_ring();
     let hover = use_hover(is_disabled);
@@ -1093,7 +1092,7 @@ pub fn CalendarGrid(
         weeks,
         cell_class,
     };
-    let id = use_id();
+    let id = use_aria_id();
     let week_count = Memo::new(move |_| weeks.with(Vec::len));
     let is_read_only = move || state.options.with(|options| options.is_read_only);
     let is_disabled = move || state.options.with(|options| options.is_disabled);
