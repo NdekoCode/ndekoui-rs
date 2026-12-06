@@ -232,6 +232,7 @@ use crate::components::input::input_53::Input53;
 use crate::components::input::input_54::Input54;
 use crate::components::input::input_57::Input57;
 use crate::components::input::input_62::Input62;
+use crate::components::modal::modal_13::Modal13;
 use crate::components::modal::modal_14::Modal14;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::notification::notification_01::Notification01;
@@ -2239,6 +2240,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Confirm password with match state",
         width: PreviewWidth::Compact,
         demo: input_62,
+    },
+    ComponentPage {
+        category: "modal",
+        category_name: "Modal",
+        name: "modal-13",
+        title: "Delete a workspace",
+        width: PreviewWidth::Full,
+        demo: modal_13,
     },
     ComponentPage {
         category: "modal",
@@ -4756,6 +4765,10 @@ fn input_57() -> AnyView {
 
 fn input_62() -> AnyView {
     view! { <Input62 /> }.into_any()
+}
+
+fn modal_13() -> AnyView {
+    view! { <Modal13 /> }.into_any()
 }
 
 fn modal_14() -> AnyView {
