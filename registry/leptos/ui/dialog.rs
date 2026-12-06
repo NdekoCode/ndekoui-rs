@@ -12,12 +12,12 @@ use ndekoui_leptos::cn;
 /// ndekoui's `render={<div />}`.
 pub use ndekoui_leptos::dialog::DescriptionElement;
 pub use ndekoui_leptos::dialog::InteractionType;
-pub use ndekoui_leptos::focus_trap::InitialFocusTarget;
 use ndekoui_leptos::dialog::{
     DialogBackdrop, DialogClose as DialogClosePrimitive,
     DialogDescription as DialogDescriptionPrimitive, DialogPopup, DialogPortal, DialogRoot,
     DialogTitle as DialogTitlePrimitive, DialogTrigger as DialogTriggerPrimitive,
 };
+pub use ndekoui_leptos::focus_trap::InitialFocusTarget;
 use ndekoui_leptos::icons::XIcon;
 
 use crate::components::lib::recipes::OVERLAY_BACKDROP;

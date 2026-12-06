@@ -11,12 +11,12 @@ use ndekoui_dioxus::cn;
 /// ndekoui's `render={<div />}`.
 pub use ndekoui_dioxus::dialog::DescriptionElement;
 pub use ndekoui_dioxus::dialog::InteractionType;
-pub use ndekoui_dioxus::focus_trap::InitialFocusTarget;
 use ndekoui_dioxus::dialog::{
     DialogBackdrop, DialogClose as DialogClosePrimitive,
     DialogDescription as DialogDescriptionPrimitive, DialogPopup, DialogPortal, DialogRoot,
     DialogTitle as DialogTitlePrimitive, DialogTrigger as DialogTriggerPrimitive,
 };
+pub use ndekoui_dioxus::focus_trap::InitialFocusTarget;
 use ndekoui_dioxus::icons::XIcon;
 
 use crate::components::lib::recipes::OVERLAY_BACKDROP;

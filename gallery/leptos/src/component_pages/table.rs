@@ -478,6 +478,7 @@ use crate::components::tooltip::tooltip_08::Tooltip08;
 use crate::components::tooltip::tooltip_10::Tooltip10;
 use crate::components::tooltip::tooltip_11::Tooltip11;
 use crate::components::tooltip::tooltip_12::Tooltip12;
+use crate::components::tree::tree_01::Tree01;
 use crate::kit::PreviewWidth;
 
 /// Every ported component's page, in catalogue order. Each field keeps a
@@ -4252,6 +4253,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         width: PreviewWidth::Compact,
         demo: tooltip_12,
     },
+    ComponentPage {
+        category: "tree",
+        category_name: "Tree",
+        name: "tree-01",
+        title: "Basic tree",
+        width: PreviewWidth::Compact,
+        demo: tree_01,
+    },
 ];
 
 fn accordion_01() -> AnyView {
@@ -6136,4 +6145,8 @@ fn tooltip_11() -> AnyView {
 
 fn tooltip_12() -> AnyView {
     view! { <Tooltip12 /> }.into_any()
+}
+
+fn tree_01() -> AnyView {
+    view! { <Tree01 /> }.into_any()
 }

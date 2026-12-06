@@ -1,0 +1,17 @@
+//! The components of the `tree` category, read from the registry itself, so the
+//! gallery shows the very code that `cargo ndekoui add` copies into a project.
+//! The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/dioxus/components/tree/tree_01.rs"]
+pub mod tree_01;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/dioxus/components/tree/parts"]
+pub mod parts {
+    #[path = "tree_data.rs"]
+    pub mod tree_data;
+    #[path = "tree_rows.rs"]
+    pub mod tree_rows;
+}

@@ -33,4 +33,5 @@ pub mod tabs;
 pub mod textarea;
 pub mod timeline;
 pub mod tooltip;
+pub mod tree;
 pub mod ui;
