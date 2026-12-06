@@ -10288,6 +10288,11 @@ class Unit {
   prefix(node, context) {
     const operand = this.expression(node.operand, context);
     if (node.operator === K.ExclamationToken) {
+      // `!needle` on a text: whether it is empty.
+      const isTextTest = isText(operand.type);
+      if (isTextTest) {
+        return value(`${this.parenthesised(operand, 9)}.is_empty()`, 'bool', 9, operand.reads);
+      }
       if (operand.type !== 'bool') {
         skip(`! on a ${operand.type}`);
       }
