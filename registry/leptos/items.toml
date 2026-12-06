@@ -1785,3 +1785,6 @@ crates = ["ndekoui-leptos"]
 
 [subtask-04]
 crates = ["ndekoui-leptos"]
+
+[subtask-05]
+crates = ["ndekoui-leptos"]

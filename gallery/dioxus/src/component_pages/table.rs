@@ -375,6 +375,7 @@ use crate::components::stepper::stepper_17::Stepper17;
 use crate::components::subtask::subtask_01::Subtask01;
 use crate::components::subtask::subtask_02::Subtask02;
 use crate::components::subtask::subtask_04::Subtask04;
+use crate::components::subtask::subtask_05::Subtask05;
 use crate::components::switch::switch_01::Switch01;
 use crate::components::switch::switch_02::Switch02;
 use crate::components::switch::switch_03::Switch03;
@@ -3402,6 +3403,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: subtask_04,
     },
     ComponentPage {
+        category: "subtask",
+        category_name: "Sub-task",
+        name: "subtask-05",
+        title: "Nested sub-tasks",
+        width: PreviewWidth::Wide,
+        demo: subtask_05,
+    },
+    ComponentPage {
         category: "switch",
         category_name: "Switch",
         name: "switch-01",
@@ -6216,6 +6225,12 @@ fn subtask_02() -> Element {
 fn subtask_04() -> Element {
     rsx! {
         Subtask04 {}
+    }
+}
+
+fn subtask_05() -> Element {
+    rsx! {
+        Subtask05 {}
     }
 }
 

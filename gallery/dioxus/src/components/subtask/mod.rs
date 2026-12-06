@@ -8,6 +8,8 @@ pub mod subtask_01;
 pub mod subtask_02;
 #[path = "../../../../../registry/dioxus/components/subtask/subtask_04.rs"]
 pub mod subtask_04;
+#[path = "../../../../../registry/dioxus/components/subtask/subtask_05.rs"]
+pub mod subtask_05;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
