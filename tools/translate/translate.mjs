@@ -2505,6 +2505,13 @@ function moduleObjectOf(source, name) {
   return null;
 }
 
+/** Whether `node` is `() => value`, an arrow that ignores its entry. */
+function isFillArrow(node) {
+  const arrow = unwrap(node);
+  const isArrow = ts.isArrowFunction(arrow) && arrow.parameters.length === 0;
+  return isArrow && ts.isExpression(arrow.body);
+}
+
 /** Whether `node` calls `Array.from`. */
 function isArrayFromCall(node) {
   const isCall = ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression);
@@ -11056,6 +11063,19 @@ class Unit {
     return value(`${receiver}.iter().any(|entry| entry == ${item.code})`, 'bool', 9, reads);
   }
 
+  /** `PLAN_STEPS.map(() => status)`: the same copied value once for each
+   * entry, `vec![status; PLAN_STEPS.len()]`. */
+  listFill(list, argument, context) {
+    const mapper = unwrap(argument);
+    const item = this.expression(mapper.body, context);
+    if (!isCopyType(item.type)) {
+      skip(`list filled with a ${item.type}`);
+    }
+    const reads = [...new Set([...list.reads, ...item.reads])];
+    const code = `vec![${item.code}; ${this.parenthesised(list, 9)}.len()]`;
+    return value(code, `vec:${item.type}`, 9, reads);
+  }
+
   /** `current.filter((widget) => widget !== value)` on a list of owned
    * texts: the entries that pass, copied into a new list. */
   textListFilter(list, argument, context) {
@@ -11141,6 +11161,11 @@ class Unit {
     const isTextListFilter = isTextList && method === 'filter' && isOneArgument;
     if (isTextListFilter) {
       return this.textListFilter(object, args[0], context);
+    }
+    const isList = object.type.startsWith('array:') || object.type.startsWith('vec:');
+    const isFill = isList && method === 'map' && isOneArgument && isFillArrow(args[0]);
+    if (isFill) {
+      return this.listFill(object, args[0], context);
     }
     const isRows = object.type.startsWith('array:struct:');
     const isRowsFilter = isRows && method === 'filter' && isOneArgument;
