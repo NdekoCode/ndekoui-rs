@@ -231,6 +231,9 @@ function paginationLink(rust, isPlainLink) {
 /** A brand tile's sizes, as `BrandTileSize`'s variants. */
 const BRAND_TILE_SIZES = { sm: 'Sm', md: 'Md', lg: 'Lg', xl: 'Xl', '2xl': 'Xxl' };
 
+/** Where a morph button's work stands, as `MorphState`'s variants. */
+const MORPH_STATES = { idle: 'Idle', busy: 'Busy', done: 'Done' };
+
 /** A mesh tile's sizes, as `MeshTileSize`'s variants. */
 const MESH_TILE_SIZES = { sm: 'Sm', md: 'Md', lg: 'Lg' };
 const COMPANY_MARK_SIZES = { sm: 'Sm', md: 'Md', lg: 'Lg' };
@@ -1331,6 +1334,33 @@ export const MODULES = {
         },
         children: false,
       },
+    },
+  },
+  // A button whose label and icon follow its work: idle, busy, done. A
+  // `Record<MorphState, string>` constant of the file is its `MorphLabels`.
+  '@/registry/ndeko/ui/morph-button': {
+    item: 'morph-button',
+    path: 'ui::morph_button',
+    enums: [['MorphState', { name: 'MorphState', variants: MORPH_STATES }]],
+    exports: {
+      MorphButton: {
+        kind: 'component',
+        rust: 'MorphButton',
+        props: {
+          state: { kind: 'enum', rust: 'state', enum: 'MorphState', values: MORPH_STATES },
+          labels: { kind: 'value', rust: 'labels', type: 'struct:MorphLabels' },
+          idleIcon: { kind: 'view', rust: 'idle_icon' },
+          variant: { kind: 'enum', rust: 'variant', enum: 'ButtonVariant', enumPath: 'ui::button', values: BUTTON_VARIANTS },
+          size: { kind: 'enum', rust: 'size', enum: 'ButtonSize', enumPath: 'ui::button', values: BUTTON_SIZES },
+          className: CLASS,
+          disabled: { kind: 'bool', rust: 'disabled' },
+          type: { kind: 'string', rust: 'r#type' },
+          onClick: { kind: 'event', leptos: 'on_click', dioxus: 'onclick', event: 'MouseEvent' },
+        },
+        attributes: GLOBAL_ATTRIBUTES,
+        children: false,
+      },
+      MorphState: { kind: 'enum-type', rust: 'MorphState', labels: { struct: 'MorphLabels', keys: ['idle', 'busy', 'done'] } },
     },
   },
   // A product's mark on a key cap tile (blocks' integration rows).

@@ -5098,6 +5098,11 @@ class Unit {
       }
       return;
     }
+    const partLabels = this.partLabelsOf(inner, declaration.type);
+    if (partLabels !== null) {
+      this.scope.set(name, partLabels);
+      return;
+    }
     const textRecord = this.textRecordOf(inner, declaration.type, isExported, name);
     if (textRecord !== null) {
       this.scope.set(name, textRecord);
@@ -6844,6 +6849,50 @@ class Unit {
       return null;
     }
     return { kind: 'text-record', name, rust: snake(name), union, texts };
+  }
+
+  /** `const LABELS: Record<MorphState, string> = { idle: '…', … }`, the
+   * labels of a part's states, which the part takes as one value:
+   * `MorphLabels::new("…", …)`, built where it is read. Null for another
+   * constant. */
+  partLabelsOf(node, typeNode) {
+    const isRecord = typeNode !== undefined && ts.isTypeReferenceNode(typeNode) && typeNode.typeName.getText(this.source) === 'Record';
+    const hasTwoTypes = isRecord && typeNode.typeArguments?.length === 2;
+    if (!hasTwoTypes) {
+      return null;
+    }
+    const [keyType, valueType] = typeNode.typeArguments;
+    const isTextValue = valueType.kind === K.StringKeyword;
+    const isNamedKey = ts.isTypeReferenceNode(keyType) && ts.isIdentifier(keyType.typeName);
+    if (!isTextValue || !isNamedKey) {
+      return null;
+    }
+    const enumType = this.scope.get(keyType.typeName.text);
+    const hasLabels = enumType !== undefined && enumType.labels !== undefined;
+    const isObject = ts.isObjectLiteralExpression(node);
+    if (!hasLabels || !isObject) {
+      return null;
+    }
+    const texts = new Map();
+    for (const property of node.properties) {
+      const isAssignment = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
+      if (!isAssignment) {
+        return null;
+      }
+      const initial = unwrap(property.initializer);
+      if (!ts.isStringLiteral(initial)) {
+        return null;
+      }
+      texts.set(property.name.text, initial.text);
+    }
+    const { struct, keys } = enumType.labels;
+    const coversKeys = keys.every((key) => texts.has(key));
+    if (!coversKeys) {
+      return null;
+    }
+    this.useItem(enumType.row.path, struct);
+    const values = keys.map((key) => rustString(texts.get(key)));
+    return { kind: 'field', code: `${struct}::new(${values.join(', ')})`, type: `struct:${struct}` };
   }
 
   /** The union of texts the module declares whose values are exactly the
