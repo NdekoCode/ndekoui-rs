@@ -12,6 +12,11 @@
 //! attribute that changes would wipe the `translate`. Styles that follow the
 //! drag, such as a tilt, read `offset()`.
 //!
+//! With `reorders`, the items of a list trade places as they are dragged,
+//! as motion's `Reorder`: give each item `snaps_to_origin`, and have
+//! `on_reorder` move the item in the list after a slide of the list's
+//! children, as `layout` slides `Reorder.Item`s.
+//!
 //! ```ignore
 //! let card = use_drag(DragOptions {
 //!     limits: DragLimits::Sides(BoxSides {
@@ -39,7 +44,9 @@ use ndekoui_core::motion::{
     Glide, InertiaOptions, PageBox, PanHistory, PanInfo, PanSample, Point, Release, Transition,
     ValueVelocity, along, constrain, is_drag,
 };
-use web_sys::{AddEventListenerOptions, Element, Event, HtmlElement, PointerEvent, Window};
+use web_sys::{
+    AddEventListenerOptions, Element, Event, HtmlCollection, HtmlElement, PointerEvent, Window,
+};
 
 use super::timeline::now;
 
@@ -101,6 +108,15 @@ pub struct DragOptions {
     pub on_drag: Option<Callback<PanInfo>>,
     /// Runs the frame after the element is let go, as `onDragEnd`.
     pub on_end: Option<Callback<PanInfo>>,
+    /// Whether the element trades places with the sibling it is dragged
+    /// past the middle of, as motion's `Reorder.Item`, along `direction`
+    /// when it is `X` or `Y`. Its siblings are the items of the list, in
+    /// the list's order, and it stays under the pointer as its place
+    /// changes.
+    pub reorders: bool,
+    /// Moves the dragged item from the first index of the list to the
+    /// second, as `Reorder.Group`'s `onReorder`.
+    pub on_reorder: Option<Callback<(usize, usize)>>,
 }
 
 impl DragOptions {
@@ -117,6 +133,8 @@ impl DragOptions {
             on_start: None,
             on_drag: None,
             on_end: None,
+            reorders: false,
+            on_reorder: None,
         }
     }
 }
@@ -203,6 +221,9 @@ struct DragState {
     move_run: u64,
     /// The release or glide the element plays.
     playing: Option<Playing>,
+    /// Whether the list moves the element to another place, which the
+    /// page does not show yet, as `Reorder.Group` waits for its render.
+    is_reordering: bool,
 }
 
 /// A pressed pointer, as motion's `PanSession` follows it.
@@ -455,9 +476,80 @@ impl Drag {
             set_along(&mut next, axis, value);
         }
         self.place(next, time);
+        let reorder_axis = reorder_axis_of(direction);
+        let reorders = options.reorders.then_some(reorder_axis).flatten();
+        if let Some(axis) = reorders {
+            let velocity = along(info.velocity, axis);
+            self.reorder(axis, velocity);
+        }
         if let Some(on_drag) = options.on_drag {
             on_drag.run(info);
         }
+    }
+
+    /// Trades the element's place with the sibling it is dragged past the
+    /// middle of, as motion's `Reorder.Group` does once per render.
+    fn reorder(self, axis: DragAxis, velocity: f64) {
+        let is_still = velocity == 0.0;
+        if is_still {
+            return;
+        }
+        let is_reordering = self.state.try_with_value(|state| state.is_reordering);
+        if is_reordering != Some(false) {
+            return;
+        }
+        let Some(on_reorder) = self.options().and_then(|options| options.on_reorder) else {
+            return;
+        };
+        let Some(element) = self.element.try_get_untracked().flatten() else {
+            return;
+        };
+        let Some(list) = element.parent_element() else {
+            return;
+        };
+        let items = list.children();
+        let Some(index) = index_among(&items, &element) else {
+            return;
+        };
+        let Some(offset) = self.offset.try_get_untracked() else {
+            return;
+        };
+        let moved_by = along(offset, axis);
+        let target = reorder_target(&items, index, axis, moved_by, velocity);
+        let Some(target) = target else {
+            return;
+        };
+        let _ = self
+            .state
+            .try_update_value(|state| state.is_reordering = true);
+        let before = layout_point_of(&element);
+        // Asked before the list's slide, so it runs first in the frame
+        // that shows the new order.
+        request_animation_frame(move || self.keep_place(&element, before));
+        on_reorder.run((index, target));
+    }
+
+    /// Keeps the element where it is drawn while its place in the list
+    /// moves, as motion moves a dragged element's origin with its layout.
+    fn keep_place(self, element: &HtmlElement, before: Point) {
+        let after = layout_point_of(element);
+        let moved = between(before, after);
+        let was_dragging = self.state.try_update_value(|state| {
+            state.is_reordering = false;
+            let is_dragging = state.lock.is_some();
+            if is_dragging {
+                state.origin = between(moved, state.origin);
+            }
+            is_dragging
+        });
+        if was_dragging != Some(true) {
+            return;
+        }
+        let Some(offset) = self.offset.try_get_untracked() else {
+            return;
+        };
+        let kept = between(moved, offset);
+        self.place(kept, clock());
     }
 
     /// Ends the press, as motion's `handlePointerUp`.
@@ -758,6 +850,7 @@ pub fn use_drag(options: DragOptions) -> Drag {
         path_run: 0,
         move_run: 0,
         playing: None,
+        is_reordering: false,
     };
     let drag = Drag {
         element,
@@ -1107,6 +1200,96 @@ fn set_along(point: &mut Point, axis: DragAxis, value: f64) {
         DragAxis::X => point.x = value,
         DragAxis::Y => point.y = value,
     }
+}
+
+/// The axis a reordered list runs along, as `Reorder.Group`'s `axis`.
+fn reorder_axis_of(direction: DragDirection) -> Option<DragAxis> {
+    match direction {
+        DragDirection::X => Some(DragAxis::X),
+        DragDirection::Y => Some(DragAxis::Y),
+        DragDirection::Both => None,
+    }
+}
+
+/// Where `element` stands among `items`.
+fn index_among(items: &HtmlCollection, element: &Element) -> Option<usize> {
+    let count = items.length();
+    for position in 0..count {
+        let item = items.item(position);
+        let is_element = item.as_ref() == Some(element);
+        if is_element {
+            return usize::try_from(position).ok();
+        }
+    }
+    None
+}
+
+/// Where the item at `index` goes as it is dragged by `offset` along
+/// `axis` with `velocity`, as motion's `checkReorder`: one place on, once
+/// its edge passes the middle of the next item in the way it moves.
+fn reorder_target(
+    items: &HtmlCollection,
+    index: usize,
+    axis: DragAxis,
+    offset: f64,
+    velocity: f64,
+) -> Option<usize> {
+    let moves_forward = velocity > 0.0;
+    let target = next_index_of(index, moves_forward)?;
+    let item = layout_span_of(items, index, axis)?;
+    let next = layout_span_of(items, target, axis)?;
+    let next_middle = next.middle();
+    if moves_forward {
+        let edge = item.end + offset;
+        let passes = edge > next_middle;
+        return passes.then_some(target);
+    }
+    let edge = item.start + offset;
+    let passes = edge < next_middle;
+    passes.then_some(target)
+}
+
+/// The index of the next item in the way the dragged one moves.
+fn next_index_of(index: usize, moves_forward: bool) -> Option<usize> {
+    if moves_forward {
+        return index.checked_add(1);
+    }
+    index.checked_sub(1)
+}
+
+/// Where an item starts and ends along an axis of its list's layout, as
+/// motion measures a layout: without the transforms drawn on it.
+struct LayoutSpan {
+    start: f64,
+    end: f64,
+}
+
+impl LayoutSpan {
+    fn middle(&self) -> f64 {
+        let length = self.end - self.start;
+        self.start + length / 2.0
+    }
+}
+
+fn layout_span_of(items: &HtmlCollection, index: usize, axis: DragAxis) -> Option<LayoutSpan> {
+    let position = u32::try_from(index).ok()?;
+    let item = items.item(position)?;
+    let item = item.dyn_into::<HtmlElement>().ok()?;
+    let (start, length) = match axis {
+        DragAxis::X => (item.offset_left(), item.offset_width()),
+        DragAxis::Y => (item.offset_top(), item.offset_height()),
+    };
+    let start = f64::from(start);
+    let end = start + f64::from(length);
+    Some(LayoutSpan { start, end })
+}
+
+/// Where the element stands in its list's layout, without the transforms
+/// drawn on it.
+fn layout_point_of(element: &HtmlElement) -> Point {
+    let x = f64::from(element.offset_left());
+    let y = f64::from(element.offset_top());
+    Point { x, y }
 }
 
 /// The way from `from` to `to`.

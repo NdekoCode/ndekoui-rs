@@ -13,6 +13,9 @@ if (!element) {
   return;
 }
 const threshold = 3;
+// Marks the element while a drag holds it, so a slide of its list leaves
+// it under the pointer.
+const heldMark = "data-ndekoui-drag-held";
 const pathWindow = 100;
 const valueWindow = 30;
 const millisecondsPerSecond = 1000;
@@ -32,6 +35,11 @@ let bounds = null;
 const offset = { x: 0, y: 0 };
 const speeds = { x: speedAt(0), y: speedAt(0) };
 let playing = null;
+// Whether the list moves the element to another place, which the page
+// does not show yet, and where the element stood before, as
+// Reorder.Group waits for its render.
+let isReordering = false;
+let layoutBefore = null;
 let request = null;
 let requestCount = 0;
 let isOpen = true;
@@ -342,6 +350,7 @@ function pathFrame() {
     return;
   }
   const time = performance.now();
+  keepPlace(time);
   updatePoint(time);
   if (!session) {
     return;
@@ -386,6 +395,9 @@ function beginDrag(info) {
     return;
   }
   isDragging = true;
+  element.setAttribute(heldMark, "");
+  isReordering = false;
+  layoutBefore = null;
   bounds = resolveBounds();
   origin = { x: offset.x, y: offset.y };
   send({ kind: "start", info });
@@ -412,6 +424,105 @@ function follow(info, time) {
   }
   draw(time);
   send({ kind: "drag", info, x: offset.x, y: offset.y });
+  if (options.reorders) {
+    reorder(info);
+  }
+}
+
+// Where an element stands in its list's layout, without the transforms
+// drawn on it, as motion measures a layout.
+function layoutPointOf(item) {
+  return { x: item.offsetLeft, y: item.offsetTop };
+}
+
+function layoutSpanOf(item, axis) {
+  if (axis === "x") {
+    return { start: item.offsetLeft, end: item.offsetLeft + item.offsetWidth };
+  }
+  return { start: item.offsetTop, end: item.offsetTop + item.offsetHeight };
+}
+
+// The index of the next item in the way the dragged one moves.
+function nextIndexOf(index, movesForward) {
+  if (movesForward) {
+    return index + 1;
+  }
+  return index - 1;
+}
+
+// As motion's checkReorder: the item goes one place on once its edge
+// passes the middle of the next item in the way it moves.
+function reorderTarget(items, index, axis, velocity) {
+  const movesForward = velocity > 0;
+  const target = nextIndexOf(index, movesForward);
+  const next = items[target];
+  if (!next) {
+    return null;
+  }
+  const item = layoutSpanOf(items[index], axis);
+  const nextSpan = layoutSpanOf(next, axis);
+  const nextMiddle = (nextSpan.start + nextSpan.end) / 2;
+  const moved = offset[axis];
+  let passes = item.start + moved < nextMiddle;
+  if (movesForward) {
+    passes = item.end + moved > nextMiddle;
+  }
+  if (!passes) {
+    return null;
+  }
+  return target;
+}
+
+// As motion's Reorder.Group, once per render: the element trades places
+// with the sibling it is dragged past the middle of.
+function reorder(info) {
+  const axis = options.direction;
+  const isListAxis = axis === "x" || axis === "y";
+  if (!isListAxis || isReordering) {
+    return;
+  }
+  const velocity = info.velocity[axis];
+  if (!velocity) {
+    return;
+  }
+  const list = element.parentElement;
+  if (!list) {
+    return;
+  }
+  const items = [...list.children];
+  const index = items.indexOf(element);
+  const target = reorderTarget(items, index, axis, velocity);
+  if (target === null) {
+    return;
+  }
+  isReordering = true;
+  layoutBefore = layoutPointOf(element);
+  send({ kind: "reorder", from: index, to: target });
+}
+
+// Keeps the element where it is drawn once the page shows its new place,
+// as motion moves a dragged element's origin with its layout. It runs at
+// the start of each frame, before the list's children slide.
+function keepPlace(time) {
+  if (!layoutBefore) {
+    return;
+  }
+  const after = layoutPointOf(element);
+  const movedX = after.x - layoutBefore.x;
+  const movedY = after.y - layoutBefore.y;
+  const hasMoved = movedX !== 0 || movedY !== 0;
+  if (!hasMoved) {
+    return;
+  }
+  layoutBefore = null;
+  isReordering = false;
+  if (!isDragging) {
+    return;
+  }
+  origin = { x: origin.x - movedX, y: origin.y - movedY };
+  offset.x -= movedX;
+  offset.y -= movedY;
+  draw(time);
 }
 
 function onPointerUp(event) {
@@ -460,6 +571,7 @@ function endPress(event, isCancel) {
 function finishDrag(info) {
   const wasDragging = isDragging;
   isDragging = false;
+  element.removeAttribute(heldMark);
   endSession();
   releaseLock();
   if (!wasDragging) {

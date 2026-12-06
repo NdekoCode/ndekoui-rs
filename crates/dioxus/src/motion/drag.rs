@@ -18,6 +18,12 @@
 //! would wipe the `translate`. Styles that follow the drag, such as a
 //! tilt, read `offset()`.
 //!
+//! With `reorders`, the items of a list trade places as they are dragged,
+//! as motion's `Reorder`: give each item `snaps_to_origin`, and have
+//! `on_reorder` move the item in the list while the list's children slide,
+//! as `layout` slides `Reorder.Item`s. The script measures the list and
+//! keeps the dragged item under the pointer as its place changes.
+//!
 //! ```ignore
 //! let card = use_drag(DragOptions {
 //!     limits: DragLimits::Sides(BoxSides {
@@ -94,6 +100,15 @@ pub struct DragOptions {
     pub on_drag: Option<Callback<PanInfo>>,
     /// Runs the frame after the element is let go, as `onDragEnd`.
     pub on_end: Option<Callback<PanInfo>>,
+    /// Whether the element trades places with the sibling it is dragged
+    /// past the middle of, as motion's `Reorder.Item`, along `direction`
+    /// when it is `X` or `Y`. Its siblings are the items of the list, in
+    /// the list's order, and it stays under the pointer as its place
+    /// changes.
+    pub reorders: bool,
+    /// Moves the dragged item from the first index of the list to the
+    /// second, as `Reorder.Group`'s `onReorder`.
+    pub on_reorder: Option<Callback<(usize, usize)>>,
 }
 
 impl DragOptions {
@@ -110,6 +125,8 @@ impl DragOptions {
             on_start: None,
             on_drag: None,
             on_end: None,
+            reorders: false,
+            on_reorder: None,
         }
     }
 }
@@ -300,6 +317,11 @@ impl Drag {
             }
             ScriptMessage::Frame { x, y } => self.set_offset(x, y),
             ScriptMessage::End { info } => run(options.on_end, info),
+            ScriptMessage::Reorder { from, to } => {
+                if let Some(on_reorder) = options.on_reorder {
+                    on_reorder.call((from, to));
+                }
+            }
             ScriptMessage::Release {
                 id,
                 x,
@@ -519,6 +541,7 @@ struct PageOptions {
     touch_action: &'static str,
     listens: bool,
     snaps_to_origin: bool,
+    reorders: bool,
     elastic: PageElastic,
     limits: PageLimits,
 }
@@ -567,6 +590,7 @@ fn page_options_of(options: &DragOptions) -> PageOptions {
         touch_action: touch_action.unwrap_or_default(),
         listens: options.listens,
         snaps_to_origin: options.snaps_to_origin,
+        reorders: options.reorders,
         elastic,
         limits,
     }
@@ -650,6 +674,11 @@ enum ScriptMessage {
     },
     End {
         info: InfoMessage,
+    },
+    /// The dragged item passed the middle of a sibling.
+    Reorder {
+        from: usize,
+        to: usize,
     },
     Release {
         id: u64,

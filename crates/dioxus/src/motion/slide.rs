@@ -97,6 +97,11 @@ requestAnimationFrame(() => {
     if (position === "absolute") {
       continue;
     }
+    // A drag keeps the element it holds under the pointer.
+    const isHeld = element.hasAttribute("data-ndekoui-drag-held");
+    if (isHeld) {
+      continue;
+    }
     for (const animation of element.getAnimations()) {
       if (animation.id === "ndekoui-slide") {
         animation.cancel();
