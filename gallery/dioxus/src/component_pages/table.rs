@@ -255,6 +255,7 @@ use crate::components::notification::notification_19::Notification19;
 use crate::components::notification::notification_20::Notification20;
 use crate::components::notification::notification_21::Notification21;
 use crate::components::notification::notification_22::Notification22;
+use crate::components::notification::notification_27::Notification27;
 use crate::components::notification::notification_29::Notification29;
 use crate::components::pagination::pagination_01::Pagination01;
 use crate::components::pagination::pagination_02::Pagination02;
@@ -2417,6 +2418,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Custom toast",
         width: PreviewWidth::Wide,
         demo: notification_22,
+    },
+    ComponentPage {
+        category: "notification",
+        category_name: "Notification",
+        name: "notification-27",
+        title: "Task activity thread",
+        width: PreviewWidth::Wide,
+        demo: notification_27,
     },
     ComponentPage {
         category: "notification",
@@ -5289,6 +5298,12 @@ fn notification_21() -> Element {
 fn notification_22() -> Element {
     rsx! {
         Notification22 {}
+    }
+}
+
+fn notification_27() -> Element {
+    rsx! {
+        Notification27 {}
     }
 }
 

@@ -46,6 +46,8 @@ pub mod notification_20;
 pub mod notification_21;
 #[path = "../../../../../registry/leptos/components/notification/notification_22.rs"]
 pub mod notification_22;
+#[path = "../../../../../registry/leptos/components/notification/notification_27.rs"]
+pub mod notification_27;
 #[path = "../../../../../registry/leptos/components/notification/notification_29.rs"]
 pub mod notification_29;
 
@@ -56,4 +58,12 @@ pub mod notification_29;
 pub mod parts {
     #[path = "collapse.rs"]
     pub mod collapse;
+    #[path = "people.rs"]
+    pub mod people;
+    #[path = "sender_avatar.rs"]
+    pub mod sender_avatar;
+    #[path = "swap.rs"]
+    pub mod swap;
+    #[path = "unread_dot.rs"]
+    pub mod unread_dot;
 }
