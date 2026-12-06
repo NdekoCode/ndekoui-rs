@@ -114,6 +114,47 @@ fn an_element_whose_look_sets_the_height_holds_it_before_it_leaves() {
     assert_eq!(leaving.step(&FOLD), PresenceStep::Wait(125.0));
 }
 
+/// Opens to the width of its content and fades in, as a spinner that
+/// makes room beside a label.
+const OPEN: PresenceMotion = PresenceMotion {
+    initial: Target {
+        opacity: Some(0.0),
+        width: Some(Length::Px(0.0)),
+        ..Target::NONE
+    },
+    animate: Target {
+        opacity: Some(1.0),
+        width: Some(Length::Auto),
+        ..Target::NONE
+    },
+    exit: Target {
+        opacity: Some(0.0),
+        width: Some(Length::Px(0.0)),
+        ..Target::NONE
+    },
+    ..FADE
+};
+
+#[test]
+fn an_element_whose_look_sets_the_width_reads_and_holds_its_width() {
+    let appearing = PresenceState::first(false).shown();
+    let content_reading = PresenceStep::Read(PresenceReading::ContentWidth);
+    assert_eq!(appearing.step(&OPEN), content_reading);
+    assert_eq!(OPEN.style(&appearing), "opacity:0;width:0px");
+
+    let entering = appearing.measured(16.0);
+    let entering_style = OPEN.style(&entering);
+    assert!(entering_style.starts_with("opacity:1;width:16px;"));
+
+    let present = entering.settled();
+    assert_eq!(OPEN.style(&present), "opacity:1;width:auto");
+
+    let holding = present.hidden(&OPEN);
+    assert_eq!(holding.phase, PresencePhase::Holding);
+    let held_reading = PresenceStep::Read(PresenceReading::Width);
+    assert_eq!(holding.step(&OPEN), held_reading);
+}
+
 #[test]
 fn an_element_shown_while_it_holds_rests_again() {
     let holding = PresenceState::first(true).hidden(&FOLD);

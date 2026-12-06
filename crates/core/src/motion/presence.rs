@@ -12,11 +12,12 @@ use crate::js::js_number;
 /// The properties a look sets, as CSS names them.
 const HEIGHT: &str = "height";
 const OPACITY: &str = "opacity";
+const WIDTH: &str = "width";
 const PADDING_TOP: &str = "padding-top";
 const PADDING_BOTTOM: &str = "padding-bottom";
 const FILTER: &str = "filter";
 const TRANSFORM: &str = "transform";
-/// The height the content gives an element.
+/// The size the content gives an element.
 const AUTO: &str = "auto";
 /// A look whose offsets and scale are all at rest, as motion writes it.
 const NO_TRANSFORM: &str = "none";
@@ -57,6 +58,9 @@ pub struct Target {
     /// A blur radius in pixels, as motion's `filter: 'blur(2px)'`.
     pub blur: Option<f64>,
     pub height: Option<Length>,
+    /// The width, as motion's `width`. A look moves the height or the
+    /// width, not both: the element measures one of them.
+    pub width: Option<Length>,
     /// The top padding in pixels, as motion's `paddingTop`.
     pub padding_top: Option<f64>,
     /// The bottom padding in pixels, as motion's `paddingBottom`.
@@ -89,6 +93,7 @@ impl Target {
         scale: None,
         blur: None,
         height: None,
+        width: None,
         padding_top: None,
         padding_bottom: None,
         opacity_transition: None,
@@ -147,6 +152,28 @@ impl PresenceMotion {
         let rests_with_height = self.animate.height.is_some();
         let leaves_with_height = self.exit.height.is_some();
         enters_with_height || rests_with_height || leaves_with_height
+    }
+
+    /// Whether one of its looks sets the width, measured as the height is.
+    pub fn moves_width(&self) -> bool {
+        let enters_with_width = self.initial.width.is_some();
+        let rests_with_width = self.animate.width.is_some();
+        let leaves_with_width = self.exit.width.is_some();
+        enters_with_width || rests_with_width || leaves_with_width
+    }
+
+    /// Whether one of its looks sets a size the element measures.
+    fn moves_size(&self) -> bool {
+        let moves_height = self.moves_height();
+        let moves_width = self.moves_width();
+        moves_height || moves_width
+    }
+
+    /// Whether the element measures its width rather than its height.
+    fn measures_width(&self) -> bool {
+        let moves_height = self.moves_height();
+        let moves_width = self.moves_width();
+        moves_width && !moves_height
     }
 
     /// The element's inline style in `state`: its look, then the transition
@@ -235,15 +262,21 @@ pub enum PresenceReading {
     ContentHeight,
     /// The height it takes on the page, from `getBoundingClientRect()`.
     Height,
+    /// The width of its content, `scrollWidth`, for a look that moves the
+    /// width.
+    ContentWidth,
+    /// The width it takes on the page, from `getBoundingClientRect()`.
+    Width,
 }
 
-/// Where an element stands in its presence, with the height it measured
-/// for a look that sets `height: auto`.
+/// Where an element stands in its presence, with the size it measured for
+/// a look that sets `height: auto`, or `width: auto`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PresenceState {
     pub phase: PresencePhase,
     /// In pixels: the height of its content while it enters, or the height
-    /// it holds before it leaves.
+    /// it holds before it leaves. For a look that moves the width, its
+    /// width.
     pub content_height: Option<f64>,
 }
 
@@ -353,9 +386,13 @@ impl PresenceState {
     pub fn step(&self, motion: &PresenceMotion) -> PresenceStep {
         match self.phase {
             PresencePhase::Appearing | PresencePhase::Returning => {
-                PresenceStep::Read(PresenceReading::ContentHeight)
+                let reading = content_reading_of(motion);
+                PresenceStep::Read(reading)
             }
-            PresencePhase::Holding => PresenceStep::Read(PresenceReading::Height),
+            PresencePhase::Holding => {
+                let reading = held_reading_of(motion);
+                PresenceStep::Read(reading)
+            }
             PresencePhase::Entering => wait_for(&motion.animate, &motion.transition, motion.delay),
             PresencePhase::Leaving => {
                 wait_for(&motion.exit, &motion.exit_transition, motion.exit_delay)
@@ -396,11 +433,31 @@ impl PresenceState {
 }
 
 fn leaving_from_rest(motion: &PresenceMotion) -> PresenceState {
-    let moves_height = motion.moves_height();
-    if moves_height {
+    let moves_size = motion.moves_size();
+    if moves_size {
         return PresenceState::at(PresencePhase::Holding);
     }
     PresenceState::at(PresencePhase::Leaving)
+}
+
+/// What an appearing element reads: the size of its content along the
+/// side its looks move.
+fn content_reading_of(motion: &PresenceMotion) -> PresenceReading {
+    let measures_width = motion.measures_width();
+    if measures_width {
+        return PresenceReading::ContentWidth;
+    }
+    PresenceReading::ContentHeight
+}
+
+/// What an element at rest reads before it leaves: the size it takes
+/// along the side its looks move.
+fn held_reading_of(motion: &PresenceMotion) -> PresenceReading {
+    let measures_width = motion.measures_width();
+    if measures_width {
+        return PresenceReading::Width;
+    }
+    PresenceReading::Height
 }
 
 /// How long until the move to `target` ends: its delay, then its longest
@@ -528,8 +585,8 @@ fn moving_style(
 /// The properties a look sets, in the order motion writes them: the ones
 /// given as text, then the others, the transform its offsets and scale make
 /// last. motion keeps the order of a look's object for all but that
-/// transform; ndekoui's looks without text all give height, opacity, then
-/// the filter.
+/// transform; ndekoui's looks without text all give height, opacity, width,
+/// then the filter.
 fn declarations_of(target: &Target, content_height: Option<f64>) -> Vec<Declaration> {
     let mut declarations = Vec::new();
     for (property, value) in target.css {
@@ -551,6 +608,14 @@ fn declarations_of(target: &Target, content_height: Option<f64>) -> Vec<Declarat
         let value = js_number(opacity);
         let declaration = Declaration {
             property: OPACITY,
+            value,
+        };
+        declarations.push(declaration);
+    }
+    if let Some(width) = target.width {
+        let value = height_value(width, content_height);
+        let declaration = Declaration {
+            property: WIDTH,
             value,
         };
         declarations.push(declaration);
@@ -604,8 +669,8 @@ fn properties_of(target: &Target) -> Vec<&'static str> {
     properties
 }
 
-/// A height: its pixels, or the content's measured height for `auto` while
-/// it moves or holds.
+/// A height or a width: its pixels, or the content's measured size for
+/// `auto` while it moves or holds.
 fn height_value(height: Length, content_height: Option<f64>) -> String {
     match (height, content_height) {
         (Length::Px(pixels), _) => pixels_value(pixels),

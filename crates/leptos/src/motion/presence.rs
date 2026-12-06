@@ -444,5 +444,13 @@ fn read(element: &Element, reading: PresenceReading) -> f64 {
             let rect = element.get_bounding_client_rect();
             rect.height()
         }
+        PresenceReading::ContentWidth => {
+            let width = element.scroll_width();
+            f64::from(width)
+        }
+        PresenceReading::Width => {
+            let rect = element.get_bounding_client_rect();
+            rect.width()
+        }
     }
 }

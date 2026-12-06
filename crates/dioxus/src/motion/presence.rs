@@ -421,6 +421,16 @@ async fn measure(mounted: &MountedData, reading: PresenceReading) -> Option<f64>
             let rect = rect.ok()?;
             Some(rect.height())
         }
+        PresenceReading::ContentWidth => {
+            let size = mounted.get_scroll_size().await;
+            let size = size.ok()?;
+            Some(size.width)
+        }
+        PresenceReading::Width => {
+            let rect = mounted.get_client_rect().await;
+            let rect = rect.ok()?;
+            Some(rect.width())
+        }
     }
 }
 
