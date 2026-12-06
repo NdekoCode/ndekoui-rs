@@ -216,6 +216,7 @@ pub fn TooltipMenuTrigger(
         close_delay: None,
         close_on_click: true,
         on_click: None,
+        on_pointer_down: None,
     };
     let TriggerWiring {
         dom_id,

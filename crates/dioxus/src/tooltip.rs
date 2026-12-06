@@ -855,6 +855,7 @@ pub(crate) struct TriggerSettings {
     pub(crate) close_delay: Option<u32>,
     pub(crate) close_on_click: bool,
     pub(crate) onclick: Option<EventHandler<MouseEvent>>,
+    pub(crate) onpointerdown: Option<EventHandler<PointerEvent>>,
 }
 
 /// What the button of a trigger carries: its `id`, its presses and its
@@ -876,12 +877,16 @@ pub(crate) struct TriggerPress {
     id: TriggerId,
     close_on_click: bool,
     onclick: Option<EventHandler<MouseEvent>>,
+    onpointerdown: Option<EventHandler<PointerEvent>>,
 }
 
 impl TriggerPress {
-    /// A `pointerdown` on the trigger: a press closes the tooltip it
-    /// opened, or stops the one about to open.
-    pub(crate) fn pointer_down(self, _event: PointerEvent) {
+    /// A `pointerdown` on the trigger, after its own `onpointerdown`: a
+    /// press closes the tooltip it opened, or stops the one about to open.
+    pub(crate) fn pointer_down(self, event: PointerEvent) {
+        if let Some(onpointerdown) = self.onpointerdown {
+            onpointerdown.call(event);
+        }
         let store = self.store;
         let id = self.id;
         let close_on_click = self.close_on_click;
@@ -939,6 +944,7 @@ pub(crate) fn use_trigger_wiring(settings: TriggerSettings, anchor: Anchor) -> T
         close_delay,
         close_on_click,
         onclick,
+        onpointerdown,
     } = settings;
     let root = try_consume_context::<TooltipContext>();
     let root_store = root.map(|root| root.store);
@@ -985,6 +991,7 @@ pub(crate) fn use_trigger_wiring(settings: TriggerSettings, anchor: Anchor) -> T
         id,
         close_on_click,
         onclick,
+        onpointerdown,
     };
     let trigger_attribute = presence_attribute(!is_disabled);
     let disabled_attribute = presence_attribute(is_disabled);
@@ -1038,6 +1045,8 @@ pub fn TooltipTrigger(
     close_on_click: bool,
     /// Runs on `click`, before the tooltip hears it.
     onclick: Option<EventHandler<MouseEvent>>,
+    /// Runs on `pointerdown`, before the tooltip hears it.
+    onpointerdown: Option<EventHandler<PointerEvent>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -1051,6 +1060,7 @@ pub fn TooltipTrigger(
         close_delay,
         close_on_click,
         onclick,
+        onpointerdown,
     };
     let TriggerWiring {
         dom_id,

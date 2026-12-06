@@ -104,6 +104,7 @@ pub fn TooltipTrigger(
     #[prop(optional, into)] close_delay: Option<u32>,
     #[prop(default = true)] close_on_click: bool,
     #[prop(optional, into)] on_click: Option<Callback<leptos::ev::MouseEvent>>,
+    #[prop(optional, into)] on_pointer_down: Option<Callback<leptos::ev::PointerEvent>>,
     children: Children,
 ) -> impl IntoView {
     view! {
@@ -120,6 +121,7 @@ pub fn TooltipTrigger(
             nostrip:close_delay=close_delay
             close_on_click=close_on_click
             nostrip:on_click=on_click
+            nostrip:on_pointer_down=on_pointer_down
             attr:data-slot="tooltip-trigger"
         >
             {children()}

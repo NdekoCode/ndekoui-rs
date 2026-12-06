@@ -840,6 +840,7 @@ pub(crate) struct TriggerSettings {
     pub(crate) close_delay: Option<u32>,
     pub(crate) close_on_click: bool,
     pub(crate) on_click: Option<Callback<ev::MouseEvent>>,
+    pub(crate) on_pointer_down: Option<Callback<ev::PointerEvent>>,
 }
 
 /// What the button of a trigger carries: its `id`, its press handlers and
@@ -866,6 +867,7 @@ pub(crate) fn use_trigger_wiring(settings: TriggerSettings) -> TriggerWiring {
         close_delay,
         close_on_click,
         on_click,
+        on_pointer_down: given_pointer_down,
     } = settings;
     let root = use_context::<TooltipContext>();
     let root_store = root.map(|root| root.store);
@@ -891,7 +893,10 @@ pub(crate) fn use_trigger_wiring(settings: TriggerSettings) -> TriggerWiring {
         let disabled_now = is_disabled.get();
         presence_attribute(disabled_now)
     });
-    let on_pointer_down = Callback::new(move |_event: ev::PointerEvent| {
+    let on_pointer_down = Callback::new(move |event: ev::PointerEvent| {
+        if let Some(given_pointer_down) = given_pointer_down {
+            given_pointer_down.run(event);
+        }
         store.close_on_click.set_value(close_on_click);
         if !close_on_click {
             return;
@@ -1019,6 +1024,9 @@ pub fn TooltipTrigger(
     /// Runs on `click`, before the tooltip hears it.
     #[prop(optional, into)]
     on_click: Option<Callback<ev::MouseEvent>>,
+    /// Runs on `pointerdown`, before the tooltip hears it.
+    #[prop(optional, into)]
+    on_pointer_down: Option<Callback<ev::PointerEvent>>,
     children: Children,
 ) -> impl IntoView {
     let settings = TriggerSettings {
@@ -1030,6 +1038,7 @@ pub fn TooltipTrigger(
         close_delay,
         close_on_click,
         on_click,
+        on_pointer_down,
     };
     let TriggerWiring {
         dom_id,

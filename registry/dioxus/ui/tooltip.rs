@@ -101,6 +101,7 @@ pub fn TooltipTrigger(
     close_delay: Option<u32>,
     #[props(default = true)] close_on_click: bool,
     onclick: Option<EventHandler<MouseEvent>>,
+    onpointerdown: Option<EventHandler<PointerEvent>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -120,6 +121,7 @@ pub fn TooltipTrigger(
             close_delay,
             close_on_click,
             onclick,
+            onpointerdown,
             attributes,
             {children}
         }
