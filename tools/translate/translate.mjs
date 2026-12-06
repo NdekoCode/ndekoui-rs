@@ -14421,7 +14421,9 @@ class Unit {
     const readsState = item.reads.length > 0;
     context.frame.taken.add(rust);
     if (!readsState) {
-      context.scope.set(name, { kind: 'local', rust, type: item.type, isPosition: item.isPosition === true });
+      // `toggleGlyphOf(isOpen)` on a plain prop: its key and its views.
+      const plainGlyph = this.glyphFunctionOf(declaration.initializer, context);
+      context.scope.set(name, { kind: 'local', rust, type: item.type, isPosition: item.isPosition === true, glyphFunction: plainGlyph });
       context.frame.lines.push(`let ${rust} = ${item.code};`);
       return;
     }
