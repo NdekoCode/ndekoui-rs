@@ -2449,6 +2449,17 @@ function isIndexOnlyArrow(node) {
   return isUnusedEntry && isNamedIndex && isExpressionBody;
 }
 
+/** Whether `node` calls `Array.from`. */
+function isArrayFromCall(node) {
+  const isCall = ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression);
+  if (!isCall) {
+    return false;
+  }
+  const callee = node.expression;
+  const isArray = ts.isIdentifier(callee.expression) && callee.expression.text === 'Array';
+  return isArray && callee.name.text === 'from';
+}
+
 /** Whether the JSX `node` holds a part, an element whose tag starts with
  * a capital or names a member, as `<DrawnCheck />` or `<motion.span>`. */
 function holdsPart(node) {
@@ -4982,13 +4993,9 @@ class Unit {
       this.scope.set(name, { kind: 'chars', source: charsSource });
       return;
     }
-    const indexCount = this.indexCountOf(inner);
-    const isIndexes = indexCount !== null && !isExported;
-    if (isIndexes) {
-      const values = Array.from({ length: indexCount }, (_, index) => index);
-      const indexes = values.map(String);
-      this.scope.set(name, { kind: 'const', rust, type: 'array:usize', length: indexCount, values });
-      this.items.push({ order, code: `const ${rust}: [usize; ${indexCount}] = [${indexes.join(', ')}];` });
+    const values = this.indexValuesOf(inner);
+    if (values !== null) {
+      this.collectCounts(name, rust, values, order, isExported);
       return;
     }
     const mappedCounts = this.mappedCountsOf(inner);
@@ -6374,6 +6381,54 @@ class Unit {
       codes.push(code);
     });
     return `&[${codes.join(', ')}]`;
+  }
+
+  /** A module list of counts the module works out, as
+   * `[usize; 25]`; an exported one is a slice, which other files import. */
+  collectCounts(name, rust, values, order, isExported) {
+    const count = values.length;
+    const counts = values.map(String);
+    if (isExported) {
+      const binding = { kind: 'const', rust, type: 'array:usize', length: count, values, isSlice: true };
+      this.scope.set(name, binding);
+      this.items.push({ order, code: `pub const ${rust}: &[usize] = &[${counts.join(', ')}];` });
+      this.exportConstant(name, binding, isExported);
+      return;
+    }
+    this.scope.set(name, { kind: 'const', rust, type: 'array:usize', length: count, values });
+    this.items.push({ order, code: `const ${rust}: [usize; ${count}] = [${counts.join(', ')}];` });
+  }
+
+  /** `Array.from({ length: TICK_COUNT }, (_, index) => index + 1)`: the
+   * counts each index below a whole number the module knows works out
+   * to, else null. */
+  indexValuesOf(node) {
+    const indexCount = this.indexCountOf(node);
+    if (indexCount !== null) {
+      return Array.from({ length: indexCount }, (_, index) => index);
+    }
+    const isTwoArgumentFrom = isArrayFromCall(node) && node.arguments.length === 2;
+    if (!isTwoArgumentFrom) {
+      return null;
+    }
+    const [shape, mapper] = node.arguments.map(unwrap);
+    const count = this.lengthOfShape(shape);
+    const isArrow = ts.isArrowFunction(mapper) && mapper.parameters.length === 2;
+    const isNamed = isArrow && ts.isIdentifier(mapper.parameters[1].name);
+    if (count === null || !isNamed) {
+      return null;
+    }
+    const parameter = mapper.parameters[1].name.text;
+    const values = [];
+    for (let index = 0; index < count; index++) {
+      const number = this.countTerm(unwrap(mapper.body), parameter, index);
+      const isCount = Number.isInteger(number) && number >= 0;
+      if (!isCount) {
+        return null;
+      }
+      values.push(number);
+    }
+    return values;
   }
 
   /** `Array.from({ length: CODE_LENGTH }, (_, index) => index)`, the
