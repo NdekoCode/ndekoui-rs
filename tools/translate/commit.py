@@ -111,11 +111,17 @@ def restore_gallery(repo):
         (repo / line).unlink()
 
 
-def roll_back(repo, paths):
+def roll_back(repo, paths, created):
+    """Puts the lists and the gallery back, removes the files the item
+    added and restores those it rewrote, as a category's shared part that
+    an item committed earlier."""
     git(repo, "checkout", "--", *LISTS)
-    for path in paths:
+    for path in created:
         path.unlink()
-    for path in paths:
+    rewritten = [path for path in paths if path not in created]
+    if rewritten:
+        git(repo, "checkout", "--", *rewritten)
+    for path in created:
         remove_empty_folders(repo, path.parent)
     restore_gallery(repo)
 
@@ -173,6 +179,7 @@ def commit_item(repo, target, ndekoui, upstream, result):
     item = result["item"]
     outputs = result.get("outputs", [result["output"]])
     paths = []
+    created = []
     for flavour in FLAVOURS:
         sources = result.get("files", {}).get(flavour, [result["paths"][flavour]])
         codes = []
@@ -180,8 +187,11 @@ def commit_item(repo, target, ndekoui, upstream, result):
             source = Path(source)
             destination = repo / f"registry/{flavour}" / output
             destination.parent.mkdir(parents=True, exist_ok=True)
+            is_new = not destination.exists()
             shutil.copyfile(source, destination)
             paths.append(destination)
+            if is_new:
+                created.append(destination)
             codes.append(source.read_text())
         add_listing(repo, item, flavour, "\n".join(codes))
     parity = [sys.executable, "-I", str(LANES / "parity.py"), str(repo), item, "--new", *CHECKS]
@@ -190,7 +200,7 @@ def commit_item(repo, target, ndekoui, upstream, result):
     if problem is None:
         problem = build_registry(repo, target, ndekoui)
     if problem is not None:
-        roll_back(repo, paths)
+        roll_back(repo, paths, created)
         return problem
     entry = registry_entry(upstream, item)
     files = [str(path.relative_to(repo)) for path in paths]
