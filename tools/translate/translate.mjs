@@ -14105,6 +14105,14 @@ class Unit {
       this.textListState(valueElement, setterElement, 'Vec::new()', context, states, enumList);
       return;
     }
+    // `useState<RoleId[]>(INITIAL_ROLES)`: a copy of a constant list of
+    // enum values.
+    const constantEnumList = this.constantEnumListState(unwrap(initial), typeArgument, plainContext);
+    if (constantEnumList !== null) {
+      const { enumType, item } = constantEnumList;
+      this.textListState(valueElement, setterElement, `${item.code}.to_vec()`, context, states, enumType);
+      return;
+    }
     const start = this.expression(initial, plainContext);
     let type = start.type;
     let spelled = null;
@@ -14195,6 +14203,26 @@ class Unit {
       binding.startFunction = 'Vec::new';
     }
     states.push(binding);
+  }
+
+  /** The enum and the constant of `useState<RoleId[]>(INITIAL_ROLES)`,
+   * else null. */
+  constantEnumListState(initial, typeArgument, context) {
+    const isArrayType = typeArgument !== undefined && ts.isArrayTypeNode(typeArgument);
+    const isName = ts.isIdentifier(initial);
+    if (!isArrayType || !isName) {
+      return null;
+    }
+    const enumType = this.declaredEnum(typeArgument.elementType);
+    if (enumType === null) {
+      return null;
+    }
+    const item = this.expression(initial, context);
+    const isConstantList = item.type === `array:enum:${enumType.name}`;
+    if (!isConstantList) {
+      return null;
+    }
+    return { enumType, item };
   }
 
   /** The enum of `useState<AppId[]>([])`, a list of one enum's values that
