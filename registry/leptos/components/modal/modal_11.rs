@@ -6,7 +6,7 @@ use leptos::web_sys::js_sys::{Function, Object, Reflect};
 use ndekoui_leptos::icons::{AtSignIcon, ChevronDownIcon, ChevronUpIcon, SearchIcon};
 use ndekoui_leptos::motion::{
     PresenceMode, PresenceMotion, PresenceRow, Transition, TravelGroup, use_presence_list,
-    use_row_presence, use_travel, use_travel_group,
+    use_row_presence, use_travel_group,
 };
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
 
@@ -19,7 +19,7 @@ use crate::components::ui::selected_mark::SelectedMark;
 use super::parts::modal_frame::{
     ModalDescription, ModalHeader, ModalPreview, ModalSize, ModalTitle,
 };
-use super::parts::motion::{SwapKind, chip_variants_of};
+use super::parts::motion::{SwapKind, TravelMark, chip_variants_of};
 use super::parts::people::{PEOPLE, Person, Presence};
 use super::parts::person_avatar::{AvatarSize, PendingAvatar, PersonAvatar};
 use super::parts::swap::Swap;
@@ -301,15 +301,6 @@ fn ResultAvatar(result: SearchResult) -> impl IntoView {
     view! { <PersonAvatar person=person size=AvatarSize::Sm presence=person.presence /> }.into_any()
 }
 
-/// The tint behind the active result; it travels to the next one.
-#[component]
-fn ActiveTint(travel: TravelGroup) -> impl IntoView {
-    let should_reduce_motion = use_prefers_reduced_motion();
-    let transition = Signal::derive(move || travel_of(should_reduce_motion.get()));
-    let tint = use_travel(travel, transition);
-    view! { <span node_ref=tint.node() aria-hidden="true" class=TINT></span> }
-}
-
 #[component]
 fn ResultRow(
     result: SearchResult,
@@ -321,6 +312,8 @@ fn ResultRow(
     on_hover: Callback<&'static str>,
     on_pick: Callback<&'static str>,
 ) -> impl IntoView {
+    let should_reduce_motion = use_prefers_reduced_motion();
+    let transition = Signal::derive(move || travel_of(should_reduce_motion.get()));
     let is_pending = result.kind == ResultKind::Pending;
     let is_guest = result.kind == ResultKind::Guest;
     let shows_email = !is_pending;
@@ -352,7 +345,7 @@ fn ResultRow(
             class=ROW
         >
             <Show when=move || is_active.get()>
-                <ActiveTint travel=travel />
+                <TravelMark travel=travel transition=transition class=TINT />
             </Show>
             <ResultAvatar result=result />
             <span class="flex min-w-0 flex-1 items-baseline gap-2">

@@ -4,7 +4,7 @@ use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{AtSignIcon, ChevronDownIcon, ChevronUpIcon, SearchIcon};
 use ndekoui_dioxus::motion::{
     PresenceMode, PresenceMotion, PresenceRow, Transition, TravelGroup, use_presence_list,
-    use_row_presence, use_travel, use_travel_group,
+    use_row_presence, use_travel_group,
 };
 use ndekoui_dioxus::{cn, use_id, use_prefers_reduced_motion};
 
@@ -17,7 +17,7 @@ use crate::components::ui::selected_mark::SelectedMark;
 use super::parts::modal_frame::{
     ModalDescription, ModalHeader, ModalPreview, ModalSize, ModalTitle,
 };
-use super::parts::motion::{SwapKind, chip_variants_of};
+use super::parts::motion::{SwapKind, TravelMark, chip_variants_of};
 use super::parts::people::{PEOPLE, Person, Presence};
 use super::parts::person_avatar::{AvatarSize, PendingAvatar, PersonAvatar};
 use super::parts::swap::Swap;
@@ -285,22 +285,6 @@ fn ResultAvatar(result: SearchResult) -> Element {
     }
 }
 
-/// The tint behind the active result; it travels to the next one.
-#[component]
-fn ActiveTint(travel: TravelGroup) -> Element {
-    let should_reduce_motion = use_prefers_reduced_motion();
-    let transition = travel_of(should_reduce_motion());
-    let tint = use_travel(travel, transition);
-    rsx! {
-        span {
-            "aria-hidden": "true",
-            class: TINT,
-            "data-ndekoui-travel": tint.mark(),
-            onmounted: move |event| tint.on_mounted(event),
-        }
-    }
-}
-
 #[component]
 fn ResultRow(
     result: SearchResult,
@@ -312,6 +296,8 @@ fn ResultRow(
     on_hover: EventHandler<&'static str>,
     on_pick: EventHandler<&'static str>,
 ) -> Element {
+    let should_reduce_motion = use_prefers_reduced_motion();
+    let transition = travel_of(should_reduce_motion());
     let is_pending = result.kind == ResultKind::Pending;
     let is_guest = result.kind == ResultKind::Guest;
     let shows_email = !is_pending;
@@ -325,7 +311,7 @@ fn ResultRow(
             onclick: move |_| on_pick.call(result_id),
             class: ROW,
             if is_active {
-                ActiveTint { travel }
+                TravelMark { travel, transition, class: TINT }
             }
             ResultAvatar { result }
             span { class: "flex min-w-0 flex-1 items-baseline gap-2",
