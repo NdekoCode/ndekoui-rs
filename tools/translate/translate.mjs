@@ -83,6 +83,16 @@ export class OwnedTextProp extends Skip {
   }
 }
 
+/** A list prop of a component of the item given an owned list, as a
+ * session's steps, which the component then takes as a `Vec`: the item's
+ * files are translated again, as for an owned text. */
+export class OwnedListProp extends OwnedTextProp {
+  constructor(component, prop) {
+    super(component, prop);
+    this.reason = `${prop} on ${component} set to an owned list`;
+  }
+}
+
 // `TRANSLATE_TRACE=1` prints where each skip comes from.
 const TRACES_SKIPS = process.env.TRANSLATE_TRACE === '1';
 
@@ -12042,10 +12052,11 @@ class Unit {
         continue;
       }
       let typed = this.propTypeOf(member.type, name);
-      // A list of an enum's values, as a session's steps: owned, as the
-      // state that hands it holds it.
+      // A list of an enum's values a caller hands from a state, as a
+      // session's steps: owned (OwnedListProp).
       const isEnumList = typed.type.startsWith('array:enum:');
-      if (isEnumList) {
+      const isOwnedList = isEnumList && this.ownedTextProps.has(`${node.name.text}.${name}`);
+      if (isOwnedList) {
         typed = { type: ownedType(typed.type), rust: rustType(ownedType(typed.type)) };
       }
       const isFloat = typed.type === 'i32' && this.floatParamKeys.has(this.floatPropKey(node, name));
@@ -16749,6 +16760,10 @@ class Unit {
     if (isOwnedText) {
       throw new OwnedTextProp(binding.rust, name);
     }
+    const isOwnedList = prop.type.startsWith('array:enum:') && item.type === `vec:${prop.type.slice('array:'.length)}`;
+    if (isOwnedList) {
+      throw new OwnedListProp(binding.rust, name);
+    }
     const isTextWidening = item.type === 'str' && prop.type === 'String';
     if (isTextWidening) {
       const widened = value(this.convert(item, 'String', `${name} on ${binding.rust}`), 'String', 9, item.reads);
@@ -17607,6 +17622,15 @@ class Unit {
         }
         // A list of an enum's values the component was handed, as a
         // plan's steps: each row takes its own copy.
+        // A constant one, `&'static [PlanStatus]`, is `Copy`.
+        const isConstantEnumList = isPlainLocal && String(binding.type).startsWith('array:enum:');
+        if (isConstantEnumList) {
+          const parameterType = rustType(binding.type);
+          const rowBinding = { ...binding, isCaptured: true, used: false, parameterType, argument: binding.rust };
+          rowScope.set(name, rowBinding);
+          captured.push(rowBinding);
+          continue;
+        }
         const isEnumList = isPlainLocal && isEnumListType(binding.type ?? '');
         if (isEnumList) {
           const parameterType = rustType(binding.type);
