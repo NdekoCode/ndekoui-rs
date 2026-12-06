@@ -7066,6 +7066,10 @@ class Unit {
   enumText(item) {
     const enumName = item.type.slice('enum:'.length);
     const enumType = this.enums.get(enumName);
+    // A part's enum, from a table row: its texts are not known here.
+    if (enumType === undefined) {
+      skip(`${enumName} written as text`);
+    }
     const parameter = snake(enumName);
     const helperName = `${parameter}_text`;
     const enumModule = this.enumModules.get(enumName);
