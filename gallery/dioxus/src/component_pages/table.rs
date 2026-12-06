@@ -232,6 +232,7 @@ use crate::components::input::input_53::Input53;
 use crate::components::input::input_54::Input54;
 use crate::components::input::input_57::Input57;
 use crate::components::input::input_62::Input62;
+use crate::components::modal::modal_03::Modal03;
 use crate::components::modal::modal_04::Modal04;
 use crate::components::modal::modal_05::Modal05;
 use crate::components::modal::modal_06::Modal06;
@@ -2248,6 +2249,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Confirm password with match state",
         width: PreviewWidth::Compact,
         demo: input_62,
+    },
+    ComponentPage {
+        category: "modal",
+        category_name: "Modal",
+        name: "modal-03",
+        title: "Invite with a link and a QR code",
+        width: PreviewWidth::Full,
+        demo: modal_03,
     },
     ComponentPage {
         category: "modal",
@@ -5286,6 +5295,12 @@ fn input_57() -> Element {
 fn input_62() -> Element {
     rsx! {
         Input62 {}
+    }
+}
+
+fn modal_03() -> Element {
+    rsx! {
+        Modal03 {}
     }
 }
 
