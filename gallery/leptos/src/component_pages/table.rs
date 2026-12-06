@@ -255,6 +255,7 @@ use crate::components::notification::notification_19::Notification19;
 use crate::components::notification::notification_20::Notification20;
 use crate::components::notification::notification_21::Notification21;
 use crate::components::notification::notification_22::Notification22;
+use crate::components::notification::notification_23::Notification23;
 use crate::components::notification::notification_27::Notification27;
 use crate::components::notification::notification_29::Notification29;
 use crate::components::pagination::pagination_01::Pagination01;
@@ -2418,6 +2419,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Custom toast",
         width: PreviewWidth::Wide,
         demo: notification_22,
+    },
+    ComponentPage {
+        category: "notification",
+        category_name: "Notification",
+        name: "notification-23",
+        title: "Inbox with unread states",
+        width: PreviewWidth::Wide,
+        demo: notification_23,
     },
     ComponentPage {
         category: "notification",
@@ -4803,6 +4812,10 @@ fn notification_21() -> AnyView {
 
 fn notification_22() -> AnyView {
     view! { <Notification22 /> }.into_any()
+}
+
+fn notification_23() -> AnyView {
+    view! { <Notification23 /> }.into_any()
 }
 
 fn notification_27() -> AnyView {

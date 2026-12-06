@@ -46,6 +46,8 @@ pub mod notification_20;
 pub mod notification_21;
 #[path = "../../../../../registry/dioxus/components/notification/notification_22.rs"]
 pub mod notification_22;
+#[path = "../../../../../registry/dioxus/components/notification/notification_23.rs"]
+pub mod notification_23;
 #[path = "../../../../../registry/dioxus/components/notification/notification_27.rs"]
 pub mod notification_27;
 #[path = "../../../../../registry/dioxus/components/notification/notification_29.rs"]
@@ -62,6 +64,8 @@ pub mod parts {
     pub mod people;
     #[path = "sender_avatar.rs"]
     pub mod sender_avatar;
+    #[path = "sliding_count.rs"]
+    pub mod sliding_count;
     #[path = "swap.rs"]
     pub mod swap;
     #[path = "unread_dot.rs"]
