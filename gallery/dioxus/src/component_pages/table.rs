@@ -175,6 +175,7 @@ use crate::components::dialog::dialog_06::Dialog06;
 use crate::components::dialog::dialog_08::Dialog08;
 use crate::components::dialog::dialog_09::Dialog09;
 use crate::components::dialog::dialog_10::Dialog10;
+use crate::components::dialog::dialog_11::Dialog11;
 use crate::components::dialog::dialog_13::Dialog13;
 use crate::components::dialog::dialog_14::Dialog14;
 use crate::components::dialog::dialog_18::Dialog18;
@@ -1820,6 +1821,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Feedback dialog",
         width: PreviewWidth::Compact,
         demo: dialog_10,
+    },
+    ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
+        name: "dialog-11",
+        title: "Rating dialog",
+        width: PreviewWidth::Compact,
+        demo: dialog_11,
     },
     ComponentPage {
         category: "dialog",
@@ -5196,6 +5205,12 @@ fn dialog_09() -> Element {
 fn dialog_10() -> Element {
     rsx! {
         Dialog10 {}
+    }
+}
+
+fn dialog_11() -> Element {
+    rsx! {
+        Dialog11 {}
     }
 }
 

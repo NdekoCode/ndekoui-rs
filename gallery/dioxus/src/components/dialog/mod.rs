@@ -20,6 +20,8 @@ pub mod dialog_08;
 pub mod dialog_09;
 #[path = "../../../../../registry/dioxus/components/dialog/dialog_10.rs"]
 pub mod dialog_10;
+#[path = "../../../../../registry/dioxus/components/dialog/dialog_11.rs"]
+pub mod dialog_11;
 #[path = "../../../../../registry/dioxus/components/dialog/dialog_13.rs"]
 pub mod dialog_13;
 #[path = "../../../../../registry/dioxus/components/dialog/dialog_14.rs"]

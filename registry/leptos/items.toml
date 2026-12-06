@@ -1845,3 +1845,6 @@ crates = ["ndekoui-leptos"]
 
 [dialog-10]
 crates = ["ndekoui-leptos"]
+
+[dialog-11]
+crates = ["ndekoui-leptos"]
