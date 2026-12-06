@@ -223,10 +223,11 @@ struct Select {
     open_method: Signal<Option<InteractionType>>,
     closed_with: Signal<Option<InteractionType>>,
     open_event: CopyValue<Option<&'static str>>,
-    /// The trigger's id, which the hidden input and the list take theirs
-    /// from.
+    /// The select's id, which the hidden input and the list take theirs
+    /// from, and the trigger unless it gives its own.
     id: Signal<String>,
-    trigger_in_page: Signal<bool>,
+    /// The trigger's id while it is in the page.
+    shown_trigger_id: Signal<Option<String>>,
     /// The element the positioner anchors to: the trigger.
     anchor: Anchor,
     positioner_id: CopyValue<String>,
@@ -603,11 +604,7 @@ impl Select {
 
     /// The trigger's id once it is in the page, for the scripts.
     fn shown_trigger_id(self) -> Option<String> {
-        let in_page = (self.trigger_in_page)();
-        if !in_page {
-            return None;
-        }
-        Some((self.id)())
+        (self.shown_trigger_id)()
     }
 
     /// The id of the list, Base UI's `${id}-list`.
@@ -720,7 +717,7 @@ pub fn SelectRoot(
         closed_with: Signal::new(None),
         open_event: CopyValue::new(None),
         id: Signal::new(String::new()),
-        trigger_in_page: Signal::new(false),
+        shown_trigger_id: Signal::new(None),
         anchor,
         positioner_id: CopyValue::new(positioner_id),
         positioner_in_page: Signal::new(false),
@@ -1092,7 +1089,10 @@ fn hidden_input(select: Select, name: Option<String>) -> Element {
     let is_disabled = (select.disabled)();
     let aria_invalid = shows_invalid(select.field, is_disabled).then_some("true");
     let focus = move |_event: FocusEvent| {
-        let id = select.id.peek().clone();
+        let shown_id = select.shown_trigger_id.peek().clone();
+        let Some(id) = shown_id else {
+            return;
+        };
         let script = document::eval(FOCUS_TRIGGER);
         let _ = script.send(id);
     };

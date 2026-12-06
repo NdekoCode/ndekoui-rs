@@ -14,7 +14,7 @@ use web_sys::{Element, Event, EventTarget, FocusEvent, KeyboardEvent, MouseEvent
 use super::{SelectContext, TRUE, use_select};
 use crate::button::{Button, bool_text, presence};
 use crate::dialog::{click_interaction, interaction_of};
-use crate::labelable::Labelable;
+use crate::labelable::{Labelable, use_labelable_id};
 use crate::list_navigation::{is_typeable, is_virtual_pointer};
 use crate::listener::listen_once;
 use crate::menu::{
@@ -55,10 +55,20 @@ pub fn SelectTrigger(
     /// Whether the trigger ignores the user.
     #[prop(into, optional)]
     disabled: Signal<bool>,
+    /// The button's id, as Base UI's `id`: the select's own id when none.
+    #[prop(into, optional)]
+    id: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let context = use_select();
     let select = context.select;
+    // A field's label points at the trigger's own id, as Base UI's
+    // `useLabelableId` in `SelectTrigger`.
+    use_labelable_id(id);
+    let id = Signal::derive(move || {
+        let own = id.get();
+        own.unwrap_or_else(|| select.id.get())
+    });
     let trigger = Trigger {
         context,
         press_pointer: StoredValue::new(None),
@@ -136,7 +146,6 @@ pub fn SelectTrigger(
     let focus_out = move |event: ev::FocusEvent| {
         context.typeahead.focus_out(&event);
     };
-    let id = select.id;
     // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let trigger_id = id.get();

@@ -14,7 +14,7 @@ use ndekoui_core::select::{has_selected_value, selected_label};
 use super::{EventFacts, SelectContext, use_select};
 use crate::button::{bool_text, handle_key, presence};
 use crate::field::control_state_of;
-use crate::labelable::Labelable;
+use crate::labelable::{Labelable, use_labelable_id};
 use crate::list_navigation::is_virtual_pointer;
 use crate::menu::{
     NEXT_FRAME, ReleaseFacts, VIRTUAL, WATCH_RELEASE, interaction_of, is_mouse_like, is_press,
@@ -58,11 +58,17 @@ pub fn SelectTrigger(
     /// Whether the trigger ignores the user.
     #[props(default)]
     disabled: bool,
+    /// The button's id, as Base UI's `id`: the select's own id when none.
+    #[props(into)]
+    id: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
     let context = use_select();
     let select = context.select;
+    // A field's label points at the trigger's own id, as Base UI's
+    // `useLabelableId` in `SelectTrigger`.
+    use_labelable_id(id.clone());
     let trigger = use_hook(|| Trigger {
         context,
         press_pointer: CopyValue::new(None),
@@ -94,16 +100,17 @@ pub fn SelectTrigger(
     let has_field = select.field.is_some();
     let field_state = has_field.then_some(field_state);
     let aria_invalid = field_state.filter(is_invalid_state).map(|_| TRUE);
-    let id = (select.id)();
+    let id = id.unwrap_or_else(|| (select.id)());
     let anchor = select.anchor;
+    let shown_id = id.clone();
     let mounted = move |event: MountedEvent| {
         anchor.on_mounted(event);
-        let mut in_page = select.trigger_in_page;
-        in_page.set(true);
+        let mut shown_trigger_id = select.shown_trigger_id;
+        shown_trigger_id.set(Some(shown_id.clone()));
     };
     use_drop(move || {
-        let mut in_page = select.trigger_in_page;
-        let _ = in_page.try_write().map(|mut held| *held = false);
+        let mut shown_trigger_id = select.shown_trigger_id;
+        let _ = shown_trigger_id.try_write().map(|mut held| *held = None);
     });
     let pointer_down = move |event: PointerEvent| {
         let response = press(state, PressEvent::PointerDown);
@@ -115,6 +122,7 @@ pub fn SelectTrigger(
         }
         trigger.pointer_down(&event);
     };
+    let release_id = id.clone();
     let mouse_down = move |event: MouseEvent| {
         let response = press(state, PressEvent::MouseDown);
         if response.prevent_default {
@@ -123,7 +131,7 @@ pub fn SelectTrigger(
         if !response.calls_handler {
             return;
         }
-        trigger.mouse_down(&event);
+        trigger.mouse_down(&event, &release_id);
     };
     let click = move |event: MouseEvent| {
         let response = press(state, PressEvent::Click);
@@ -219,8 +227,8 @@ impl Trigger {
     /// A `mousedown`: a release away from the trigger and the list cancels
     /// the open, then the press opens or closes the list in the next
     /// frame, as Floating UI's `useClick` with its `mousedown` event.
-    fn mouse_down(self, event: &MouseEvent) {
-        self.arm_release();
+    fn mouse_down(self, event: &MouseEvent, trigger_id: &str) {
+        self.arm_release(trigger_id);
         self.context.navigation.trigger_click(false);
         self.press_down(event);
     }
@@ -357,13 +365,13 @@ impl Trigger {
     /// A press on a closed select's trigger: a release away from the
     /// trigger and the list closes the list the press opened, as Base UI's
     /// `SelectTrigger` watches the next `mouseup`.
-    fn arm_release(self) {
+    fn arm_release(self, trigger_id: &str) {
         let select = self.context.select;
         let is_open = select.is_open_now();
         if is_open {
             return;
         }
-        let trigger_id = select.id.peek().clone();
+        let trigger_id = trigger_id.to_string();
         let positioner_id = select.positioner_id.cloned();
         // No popup of the select carries a root owner id, so the release
         // never lands in a menu tree.
