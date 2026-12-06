@@ -2,6 +2,7 @@
 
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
+use ndekoui_dioxus::menu::TooltipMenuTrigger as TooltipMenuTriggerPrimitive;
 pub use ndekoui_dioxus::tooltip::{Align, Side, TooltipHandle, TooltipPayload, TooltipStore};
 use ndekoui_dioxus::tooltip::{
     OpenChangeReason, PROVIDER_TIMEOUT, TooltipArrow, TooltipPopup, TooltipPortal,
@@ -120,6 +121,22 @@ pub fn TooltipTrigger(
             attributes,
             {children}
         }
+    }
+}
+
+/// The element the tooltip describes when it also opens the dropdown menu
+/// it is drawn in, as a `TooltipTrigger` whose `render` is a
+/// `DropdownMenuTrigger`.
+#[component]
+pub fn TooltipMenuTrigger(
+    #[props(into)] class: Option<String>,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+    children: Element,
+) -> Element {
+    let mut attributes = attributes;
+    attributes.push(Attribute::new("data-slot", "tooltip-trigger", None, false));
+    rsx! {
+        TooltipMenuTriggerPrimitive { class, attributes, {children} }
     }
 }
 

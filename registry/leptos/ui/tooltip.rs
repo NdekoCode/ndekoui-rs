@@ -2,6 +2,7 @@
 
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
+use ndekoui_leptos::menu::TooltipMenuTrigger as TooltipMenuTriggerPrimitive;
 pub use ndekoui_leptos::tooltip::{Align, Side, TooltipHandle, TooltipPayload};
 use ndekoui_leptos::tooltip::{
     OpenChangeReason, PROVIDER_TIMEOUT, TooltipArrow, TooltipPopup, TooltipPortal,
@@ -121,6 +122,21 @@ pub fn TooltipTrigger(
         >
             {children()}
         </TooltipTriggerPrimitive>
+    }
+}
+
+/// The element the tooltip describes when it also opens the dropdown menu
+/// it is drawn in, as a `TooltipTrigger` whose `render` is a
+/// `DropdownMenuTrigger`. Attributes added with `attr:` land on its button.
+#[component]
+pub fn TooltipMenuTrigger(
+    #[prop(into, optional)] class: MaybeProp<String>,
+    children: ChildrenFn,
+) -> impl IntoView {
+    view! {
+        <TooltipMenuTriggerPrimitive class=class attr:data-slot="tooltip-trigger">
+            {children()}
+        </TooltipMenuTriggerPrimitive>
     }
 }
 
