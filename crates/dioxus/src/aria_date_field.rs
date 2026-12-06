@@ -437,7 +437,7 @@ fn HiddenDateInput(context: FieldContext) -> Element {
                 step,
                 tabindex: "-1",
                 r#type: input_type,
-                initial_value: value,
+                value,
                 oninput: fill,
             }
         }
@@ -549,7 +549,7 @@ pub fn DateInput(
             hidden: true,
             title,
             r#type: "text",
-            initial_value: input_value,
+            value: input_value,
         }
     }
 }
