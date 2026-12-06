@@ -50,6 +50,9 @@ pub fn Popover(
 pub fn PopoverTrigger(
     #[props(into)] class: Option<String>,
     #[props(default)] disabled: bool,
+    /// The button's id, else a generated one.
+    #[props(into)]
+    id: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -57,6 +60,7 @@ pub fn PopoverTrigger(
         PopoverTriggerPrimitive {
             class,
             disabled,
+            id,
             "data-slot": "popover-trigger",
             attributes,
             {children}

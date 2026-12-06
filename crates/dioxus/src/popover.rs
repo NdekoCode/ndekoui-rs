@@ -386,11 +386,15 @@ pub fn PopoverTrigger(
     /// Whether the button is disabled.
     #[props(default)]
     disabled: bool,
+    /// The button's id, else a generated one.
+    #[props(into)]
+    id: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
     let context = use_popover();
-    let id = use_id();
+    let generated_id = use_id();
+    let id = id.unwrap_or(generated_id);
     let anchor = use_anchor();
     let mut last_pointer = use_signal(String::new);
     let record = TriggerRecord {

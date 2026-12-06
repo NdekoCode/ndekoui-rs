@@ -362,10 +362,14 @@ pub fn PopoverTrigger(
     /// Whether the button is disabled.
     #[prop(into, optional)]
     disabled: Signal<bool>,
+    /// The button's id, else a generated one.
+    #[prop(into, optional)]
+    id: Option<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let context = use_popover();
-    let id = use_id();
+    let generated_id = use_id();
+    let id = id.unwrap_or(generated_id);
     let node = RwSignal::new_local(None::<Element>);
     let opened_here = Signal::derive(move || {
         let is_open = context.open.get();
