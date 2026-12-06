@@ -8245,6 +8245,14 @@ class Unit {
         params.push({ rust, type: typed.type, spelled: `&${typed.rust}` });
         continue;
       }
+      // A list of an enum's values, a constant's or a state's: borrowed.
+      const isEnumList = typed.type.startsWith('array:enum:');
+      if (isEnumList) {
+        const entryRust = rustType(typed.type.slice('array:'.length));
+        scope.set(parameter.name.text, { kind: 'local', rust, type: typed.type, isRef: true });
+        params.push({ rust, type: typed.type, spelled: `&[${entryRust}]` });
+        continue;
+      }
       const paramBinding = { kind: 'local', rust, type: typed.type };
       // A whole number this function hands on to a float parameter: told
       // so, the file is translated again, this parameter an `f64` too.
@@ -8337,6 +8345,13 @@ class Unit {
       const isBuiltStruct = isStruct && isAnyBuilt;
       if (isBuiltStruct) {
         return { type: declared.type, rust: rustType(declared.type) };
+      }
+      // `PlanStatus[]` the function builds: an owned list.
+      const isEnumList = declared.type.startsWith('array:enum:');
+      const ownedList = `vec:${declared.type.slice('array:'.length)}`;
+      const isAllOwned = returns.every((entry) => entry.value.type === ownedList);
+      if (isEnumList && isAllOwned) {
+        return { type: ownedList, rust: rustType(ownedList) };
       }
       return { type: declared.type, rust: declared.rust };
     }
@@ -9724,7 +9739,8 @@ class Unit {
     }
     const index = unwrap(node.argumentExpression);
     const isFixed = ts.isNumericLiteral(index);
-    if (!isFixed) {
+    const isOwnedCopyList = isFixed && isEnumListType(this.expression(node.expression, context).type);
+    if (!isFixed || isOwnedCopyList) {
       return this.computedEntry(node, context);
     }
     const list = this.expression(node.expression, context);
@@ -9744,7 +9760,8 @@ class Unit {
   computedEntry(node, context) {
     const list = this.expression(node.expression, context);
     const isRows = list.type.startsWith('array:struct:');
-    const isCopyList = list.type.startsWith('array:') && isCopyType(list.type.slice('array:'.length));
+    const isConstantCopyList = list.type.startsWith('array:') && isCopyType(list.type.slice('array:'.length));
+    const isCopyList = isConstantCopyList || isEnumListType(list.type);
     if (!isRows && !isCopyList) {
       skip(`element access at a computed index on a ${list.type}`);
     }
@@ -9755,7 +9772,7 @@ class Unit {
     const indexCode = this.convert(index, 'usize', 'the index');
     const reads = [...new Set([...list.reads, ...index.reads])];
     const entry = `${this.parenthesised(list, 9)}[${indexCode}]`;
-    const entryType = list.type.slice('array:'.length);
+    const entryType = listEntryType(list.type);
     if (isCopyList) {
       return value(entry, entryType, 9, reads);
     }
@@ -10950,6 +10967,11 @@ class Unit {
   }
 
   argument(item, type, owner) {
+    // An owned list of an enum's values lent where a list is read.
+    const isLentEnumList = type.startsWith('array:enum:') && item.type === `vec:${type.slice('array:'.length)}`;
+    if (isLentEnumList) {
+      return `&${this.parenthesised(item, 9)}`;
+    }
     const isText = type === 'str';
     // A text already borrowed, as a match arm binds it: handed on.
     const isBorrowedText = isText && item.type === 'String' && item.isRef === true;
@@ -11076,6 +11098,67 @@ class Unit {
     return value(code, `vec:${item.type}`, 9, reads);
   }
 
+  /** `state.tasks.filter((status) => status === 'done')` on a list of an
+   * enum's values: the ones that pass, copied into a new list. */
+  enumListFilter(list, argument, context) {
+    const test = unwrap(argument);
+    const isArrow = ts.isArrowFunction(test) && test.parameters.length === 1;
+    const isNamed = isArrow && ts.isIdentifier(test.parameters[0].name);
+    if (!isNamed || !ts.isExpression(test.body)) {
+      skip('filter of an enum list without a one-name arrow');
+    }
+    const entryType = listEntryType(list.type);
+    const rust = localName(test.parameters[0].name.text);
+    const scope = new Scope(context.scope);
+    scope.set(test.parameters[0].name.text, { kind: 'local', rust: `**${rust}`, type: entryType, isDeref: true });
+    const passes = this.expression(test.body, { ...context, scope });
+    if (passes.type !== 'bool') {
+      skip(`filter of an enum list by a ${passes.type}`);
+    }
+    const reads = [...new Set([...list.reads, ...passes.reads])];
+    const receiver = this.parenthesised(list, 9);
+    const code = `${receiver}.iter().filter(|${rust}| ${passes.code}).copied().collect::<Vec<_>>()`;
+    return value(code, `vec:${entryType}`, 9, reads);
+  }
+
+  /** `state.tasks.map((current, position) => { … })` on a list of an
+   * enum's values: each entry worked out again, as a reducer replaces one,
+   * into a new list. */
+  enumListMap(list, argument, context) {
+    const mapper = unwrap(argument);
+    const isArrow = ts.isArrowFunction(mapper) && mapper.parameters.length >= 1 && mapper.parameters.length <= 2;
+    const areNamed = isArrow && mapper.parameters.every((parameter) => ts.isIdentifier(parameter.name));
+    if (!areNamed) {
+      skip('map of an enum list without named parameters');
+    }
+    const entryType = listEntryType(list.type);
+    const [entry, place] = mapper.parameters;
+    const entryRust = localName(entry.name.text);
+    const scope = new Scope(context.scope);
+    scope.set(entry.name.text, { kind: 'local', rust: entryRust, type: entryType });
+    let pattern = `&${entryRust}`;
+    let iterator = `${this.parenthesised(list, 9)}.iter()`;
+    if (place !== undefined) {
+      const placeRust = localName(place.name.text);
+      scope.set(place.name.text, { kind: 'local', rust: placeRust, type: 'usize', isPosition: true });
+      pattern = `(${placeRust}, &${entryRust})`;
+      iterator = `${iterator}.enumerate()`;
+    }
+    const returnType = { type: entryType, rust: rustType(entryType) };
+    const bodyContext = { ...context, scope, mode: 'function', returns: [], isTop: true };
+    let body = '';
+    if (ts.isExpression(mapper.body)) {
+      const item = this.expression(mapper.body, bodyContext);
+      body = this.convert(item, entryType, 'the map');
+    } else {
+      const lines = this.block(mapper.body.statements, bodyContext, 1);
+      const fixed = this.fixReturns(lines, bodyContext.returns, returnType);
+      body = `{\n${fixed.join('\n')}\n}`;
+    }
+    const code = `${iterator}.map(|${pattern}| ${body}).collect::<Vec<_>>()`;
+    return value(code, `vec:${entryType}`, 9, list.reads);
+  }
+
   /** `current.filter((widget) => widget !== value)` on a list of owned
    * texts: the entries that pass, copied into a new list. */
   textListFilter(list, argument, context) {
@@ -11186,6 +11269,15 @@ class Unit {
     }
     const isConstantCopyList = object.type.startsWith('array:') && isCopyType(object.type.slice('array:'.length));
     const isCopyList = isConstantCopyList || isEnumListType(object.type);
+    const isEnumList = isEnumListType(object.type) || object.type.startsWith('array:enum:');
+    const isEnumListFilter = isEnumList && method === 'filter' && isOneArgument;
+    if (isEnumListFilter) {
+      return this.enumListFilter(object, args[0], context);
+    }
+    const isEnumListMap = isEnumList && method === 'map' && isOneArgument;
+    if (isEnumListMap) {
+      return this.enumListMap(object, args[0], context);
+    }
     const isValueSearch = method === 'includes' || method === 'indexOf';
     const isListValueSearch = isCopyList && isValueSearch && isOneArgument;
     if (isListValueSearch) {
