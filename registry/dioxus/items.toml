@@ -1880,3 +1880,6 @@ crates = ["ndekoui-dioxus"]
 
 [file-upload-01]
 crates = ["ndekoui-dioxus"]
+
+[file-upload-06]
+crates = ["ndekoui-dioxus"]
