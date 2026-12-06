@@ -72,6 +72,7 @@ use crate::components::badge::badge_07::Badge07;
 use crate::components::badge::badge_08::Badge08;
 use crate::components::badge::badge_09::Badge09;
 use crate::components::badge::badge_10::Badge10;
+use crate::components::badge::badge_11::Badge11;
 use crate::components::badge::badge_12::Badge12;
 use crate::components::badge::badge_13::Badge13;
 use crate::components::banner::banner_01::Banner01;
@@ -1018,6 +1019,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Failed status badge",
         width: PreviewWidth::Compact,
         demo: badge_10,
+    },
+    ComponentPage {
+        category: "badge",
+        category_name: "Badge",
+        name: "badge-11",
+        title: "Selectable badge",
+        width: PreviewWidth::Compact,
+        demo: badge_11,
     },
     ComponentPage {
         category: "badge",
@@ -4776,6 +4785,12 @@ fn badge_09() -> Element {
 fn badge_10() -> Element {
     rsx! {
         Badge10 {}
+    }
+}
+
+fn badge_11() -> Element {
+    rsx! {
+        Badge11 {}
     }
 }
 

@@ -1910,3 +1910,6 @@ crates = ["ndekoui-dioxus"]
 
 [radio-20]
 crates = ["ndekoui-dioxus"]
+
+[badge-11]
+crates = ["ndekoui-dioxus"]
