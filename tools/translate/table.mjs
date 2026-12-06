@@ -2500,6 +2500,7 @@ export const MODULES = {
           className: CLASS,
           size: { kind: 'enum', rust: 'size', enum: 'ControlSize', enumPath: 'lib::recipes', values: CONTROL_SIZES },
           disabled: { kind: 'bool', rust: 'disabled' },
+          id: { kind: 'string', rust: 'id' },
         },
         attributes: GLOBAL_ATTRIBUTES,
         children: true,
