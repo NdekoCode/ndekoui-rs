@@ -241,6 +241,9 @@ const INLINE_SHEET_CLOSERS = { button: 'Button', grip: 'Grip', none: 'None' };
 /** Where a morph button's work stands, as `MorphState`'s variants. */
 const MORPH_STATES = { idle: 'Idle', busy: 'Busy', done: 'Done' };
 
+/** A tool call's status, `CallStatus` in `lib::agent_run`. */
+const CALL_STATUSES = { queued: 'Queued', running: 'Running', waiting: 'Waiting', done: 'Done', failed: 'Failed' };
+
 /** A mesh tile's sizes, as `MeshTileSize`'s variants. */
 const MESH_TILE_SIZES = { sm: 'Sm', md: 'Md', lg: 'Lg' };
 const COMPANY_MARK_SIZES = { sm: 'Sm', md: 'Md', lg: 'Lg' };
@@ -1371,6 +1374,23 @@ export const MODULES = {
       MorphState: { kind: 'enum-type', rust: 'MorphState', labels: { struct: 'MorphLabels', keys: ['idle', 'busy', 'done'] } },
     },
   },
+  // A tool call's status: its glyph and its word, swapped as it changes.
+  '@/registry/ndeko/ui/call-status': {
+    item: 'call-status',
+    path: 'ui::call_status',
+    exports: {
+      CallStatusMark: {
+        kind: 'component',
+        rust: 'CallStatusMark',
+        props: {
+          status: { kind: 'enum', rust: 'status', enum: 'CallStatus', enumPath: 'lib::agent_run', values: CALL_STATUSES },
+          className: CLASS,
+        },
+        attributes: { leptos: 'none' },
+        children: false,
+      },
+    },
+  },
   // A sheet that rises inside its block rather than over the page.
   '@/registry/ndeko/ui/inline-sheet': {
     item: 'inline-sheet',
@@ -2383,9 +2403,13 @@ export const MODULES = {
   '@/registry/ndeko/lib/agent-run': {
     item: 'agent-run',
     path: 'lib::agent_run',
-    enums: [['SeriesSlot', { name: 'SeriesSlot', variants: { 1: 'One', 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five' } }]],
+    enums: [
+      ['SeriesSlot', { name: 'SeriesSlot', variants: { 1: 'One', 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five' } }],
+      ['CallStatus', { name: 'CallStatus', variants: CALL_STATUSES }],
+    ],
     exports: {
       SeriesSlot: { kind: 'enum-type', rust: 'SeriesSlot' },
+      CallStatus: { kind: 'enum-type', rust: 'CallStatus' },
       seriesColorOf: { kind: 'lib-fn', rust: 'series_color_of', params: ['enum:SeriesSlot'], returns: 'str' },
       formatTokens: { kind: 'lib-fn', rust: 'format_tokens', params: ['f64'], returns: 'String' },
       formatCost: { kind: 'lib-fn', rust: 'format_cost', params: ['f64'], returns: 'String' },
