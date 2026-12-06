@@ -18755,8 +18755,18 @@ class Unit {
         return `${prop.rust}=${prop.handler.code}`;
       case 'node-ref':
         return `node_ref=${prop.rust}`;
-      case 'value':
-        return `${prop.rust}=${this.leptosHoisted(prop.value, prop.rust)}`;
+      case 'value': {
+        const hoisted = this.leptosHoisted(prop.value, prop.rust);
+        // Children drawn more than once copy an owned value each time.
+        const isOwnedText = prop.value.type === 'String';
+        const isOwnedList = prop.value.type.startsWith('vec:');
+        const isOwned = isOwnedText || isOwnedList;
+        const needsCopy = isOwned && this.inCalledChildren === true;
+        if (needsCopy) {
+          return `${prop.rust}=${hoisted}.clone()`;
+        }
+        return `${prop.rust}=${hoisted}`;
+      }
       case 'view': {
         const tree = this.leptosNode(prop.node);
         const drawn = this.leptosOneLine(tree);
