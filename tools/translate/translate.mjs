@@ -113,6 +113,16 @@ function skip(reason) {
   throw failure;
 }
 
+/** A callback a Leptos row helper takes as a parameter, and each row
+ * around that row. */
+function markCapturedUsed(binding) {
+  let current = binding;
+  while (current !== undefined && current.isCaptured === true) {
+    current.used = true;
+    current = current.outer;
+  }
+}
+
 /** The lists of numbers a helper function fills. */
 const NUMBER_LISTS = new Set(['vec:i32', 'vec:f64', 'vec:usize']);
 
@@ -4616,6 +4626,7 @@ class Unit {
 
   /** `onPick(next)` on a callback prop: Leptos runs it, Dioxus calls it. */
   callbackPropCall(binding, args, context) {
+    markCapturedUsed(binding);
     let expected = 0;
     if (binding.param !== null) {
       expected = 1;
@@ -4646,6 +4657,7 @@ class Unit {
   /** `onClick={onEdit}`: the event calls the callback prop, with the
    * value the event gives when the callback takes one. */
   callbackPropHandler(binding, name, valueType) {
+    markCapturedUsed(binding);
     let method = 'call';
     if (this.isLeptos) {
       method = 'run';
@@ -17905,6 +17917,22 @@ class Unit {
         const isDerived = binding.kind === 'derived';
         if (isDerived) {
           rowScope.set(name, { kind: 'row-derived', rust: binding.rust, node: binding.node, type: binding.type, source: binding });
+          continue;
+        }
+        // A callback the component was handed, as `onNavigate`: Leptos's
+        // `Callback` is `Copy`.
+        const isCallbackProp = binding.kind === 'callback-prop';
+        if (isCallbackProp) {
+          let inner = '()';
+          if (binding.param !== null) {
+            inner = rustType(binding.param.type);
+          }
+          const parameterType = `Callback<${inner}>`;
+          const rowBinding = { ...binding, isCaptured: true, used: false, parameterType, argument: binding.rust };
+          // A row inside a row: the outer row takes it too.
+          rowBinding.outer = binding;
+          rowScope.set(name, rowBinding);
+          captured.push(rowBinding);
           continue;
         }
         // A handler the row's events call, as `toggleOne(account.id,
