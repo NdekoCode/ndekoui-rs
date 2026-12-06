@@ -364,6 +364,7 @@ use crate::components::slider::slider_15::Slider15;
 use crate::components::slider::slider_16::Slider16;
 use crate::components::slider::slider_19::Slider19;
 use crate::components::slider::slider_20::Slider20;
+use crate::components::slider::slider_21::Slider21;
 use crate::components::slider::slider_22::Slider22;
 use crate::components::slider::slider_23::Slider23;
 use crate::components::stepper::stepper_01::Stepper01;
@@ -3332,6 +3333,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "slider",
         category_name: "Slider",
+        name: "slider-21",
+        title: "Price range with apply",
+        width: PreviewWidth::Compact,
+        demo: slider_21,
+    },
+    ComponentPage {
+        category: "slider",
+        category_name: "Slider",
         name: "slider-22",
         title: "Vertical slider",
         width: PreviewWidth::Compact,
@@ -6294,6 +6303,12 @@ fn slider_19() -> Element {
 fn slider_20() -> Element {
     rsx! {
         Slider20 {}
+    }
+}
+
+fn slider_21() -> Element {
+    rsx! {
+        Slider21 {}
     }
 }
 
