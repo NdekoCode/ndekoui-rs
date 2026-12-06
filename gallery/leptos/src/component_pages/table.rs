@@ -173,6 +173,7 @@ use crate::components::dialog::dialog_04::Dialog04;
 use crate::components::dialog::dialog_05::Dialog05;
 use crate::components::dialog::dialog_06::Dialog06;
 use crate::components::dialog::dialog_08::Dialog08;
+use crate::components::dialog::dialog_09::Dialog09;
 use crate::components::dialog::dialog_13::Dialog13;
 use crate::components::dialog::dialog_14::Dialog14;
 use crate::components::dialog::dialog_18::Dialog18;
@@ -1802,6 +1803,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Typed confirmation",
         width: PreviewWidth::Compact,
         demo: dialog_08,
+    },
+    ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
+        name: "dialog-09",
+        title: "Newsletter dialog",
+        width: PreviewWidth::Compact,
+        demo: dialog_09,
     },
     ComponentPage {
         category: "dialog",
@@ -4835,6 +4844,10 @@ fn dialog_06() -> AnyView {
 
 fn dialog_08() -> AnyView {
     view! { <Dialog08 /> }.into_any()
+}
+
+fn dialog_09() -> AnyView {
+    view! { <Dialog09 /> }.into_any()
 }
 
 fn dialog_13() -> AnyView {

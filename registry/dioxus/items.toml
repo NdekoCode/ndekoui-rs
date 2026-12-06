@@ -1838,3 +1838,6 @@ crates = ["ndekoui-dioxus"]
 
 [input-63]
 crates = ["ndekoui-dioxus"]
+
+[dialog-09]
+crates = ["ndekoui-dioxus"]

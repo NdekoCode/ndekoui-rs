@@ -16,9 +16,20 @@ pub mod dialog_05;
 pub mod dialog_06;
 #[path = "../../../../../registry/leptos/components/dialog/dialog_08.rs"]
 pub mod dialog_08;
+#[path = "../../../../../registry/leptos/components/dialog/dialog_09.rs"]
+pub mod dialog_09;
 #[path = "../../../../../registry/leptos/components/dialog/dialog_13.rs"]
 pub mod dialog_13;
 #[path = "../../../../../registry/leptos/components/dialog/dialog_14.rs"]
 pub mod dialog_14;
 #[path = "../../../../../registry/leptos/components/dialog/dialog_18.rs"]
 pub mod dialog_18;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/leptos/components/dialog/parts"]
+pub mod parts {
+    #[path = "submit_content.rs"]
+    pub mod submit_content;
+}
