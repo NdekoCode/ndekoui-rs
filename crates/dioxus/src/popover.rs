@@ -677,6 +677,38 @@ pub fn PopoverPopup(
     }
 }
 
+/// An arrow that points from the popup to its anchor, as Base UI's
+/// `Popover.Arrow`.
+#[component]
+pub fn PopoverArrow(
+    /// The arrow's classes.
+    #[props(into)]
+    class: Option<String>,
+    children: Element,
+) -> Element {
+    let context = use_popover();
+    let anchored = use_positioner().anchored;
+    let is_open = context.is_open();
+    let uncentered = presence_attribute(anchored.arrow_uncentered());
+    rsx! {
+        div {
+            "data-ndekoui-arrow": anchored.arrow_mark(),
+            onmounted: move |event| anchored.on_arrow_mounted(event),
+            style: anchored.arrow_style(),
+            top: anchored.arrow_top(),
+            left: anchored.arrow_left(),
+            "aria-hidden": TRUE,
+            class,
+            "data-open": open_attribute(is_open),
+            "data-closed": closed_attribute(is_open),
+            "data-side": anchored.side().as_str(),
+            "data-align": anchored.align().as_str(),
+            "data-uncentered": uncentered,
+            {children}
+        }
+    }
+}
+
 /// A heading that labels the popover, as Base UI's `Popover.Title`. Other
 /// attributes reach the `<h2>`.
 #[component]

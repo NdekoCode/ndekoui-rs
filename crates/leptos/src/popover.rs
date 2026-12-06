@@ -677,6 +677,40 @@ pub fn PopoverPopup(
     }
 }
 
+/// An arrow that points from the popup to its anchor, as Base UI's
+/// `Popover.Arrow`.
+#[component]
+pub fn PopoverArrow(
+    /// The arrow's classes.
+    #[prop(into, optional)]
+    class: MaybeProp<String>,
+    #[prop(optional)] children: Option<Children>,
+) -> impl IntoView {
+    let context = use_popover();
+    let anchored = use_positioner().anchored;
+    let open = move || open_attribute(context.open.get());
+    let closed = move || closed_attribute(context.open.get());
+    let side_name = move || anchored.side().as_str();
+    let align_name = move || anchored.align().as_str();
+    let uncentered = move || presence_attribute(anchored.arrow_uncentered());
+    let content = children.map(|children| children());
+    view! {
+        <div
+            node_ref=anchored.arrow_node()
+            style=move || anchored.arrow_style()
+            aria-hidden=TRUE
+            class=move || class.get()
+            data-open=open
+            data-closed=closed
+            data-side=side_name
+            data-align=align_name
+            data-uncentered=uncentered
+        >
+            {content}
+        </div>
+    }
+}
+
 /// A heading that labels the popover, as Base UI's `Popover.Title`.
 #[component]
 pub fn PopoverTitle(
