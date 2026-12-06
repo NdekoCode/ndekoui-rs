@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/leptos/components/tree/tree_01.rs"]
 pub mod tree_01;
+#[path = "../../../../../registry/leptos/components/tree/tree_02.rs"]
+pub mod tree_02;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
