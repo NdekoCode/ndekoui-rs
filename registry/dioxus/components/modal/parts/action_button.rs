@@ -132,6 +132,7 @@ pub fn ActionButton(
     #[props(default)] variant: ButtonVariant,
     #[props(default)] size: ButtonSize,
     #[props(default)] disabled: bool,
+    #[props(into)] r#type: Option<String>,
     #[props(into)] class: Option<String>,
     onclick: Option<EventHandler<MouseEvent>>,
 ) -> Element {
@@ -155,6 +156,7 @@ pub fn ActionButton(
             variant,
             size,
             disabled,
+            r#type,
             class: caller_classes,
             onclick: click,
             aria_busy: busy,

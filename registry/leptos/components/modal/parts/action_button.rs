@@ -127,6 +127,7 @@ pub fn ActionButton(
     #[prop(into, optional)] variant: Signal<ButtonVariant>,
     #[prop(into, optional)] size: Signal<ButtonSize>,
     #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] r#type: MaybeProp<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] on_click: Option<Callback<ev::MouseEvent>>,
 ) -> impl IntoView {
@@ -158,6 +159,7 @@ pub fn ActionButton(
             variant=variant
             size=size
             disabled=disabled
+            r#type=r#type
             class=class
             on_click=click
             attr:aria-busy=is_working
