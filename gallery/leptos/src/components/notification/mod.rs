@@ -50,6 +50,8 @@ pub mod notification_22;
 pub mod notification_23;
 #[path = "../../../../../registry/leptos/components/notification/notification_27.rs"]
 pub mod notification_27;
+#[path = "../../../../../registry/leptos/components/notification/notification_28.rs"]
+pub mod notification_28;
 #[path = "../../../../../registry/leptos/components/notification/notification_29.rs"]
 pub mod notification_29;
 
