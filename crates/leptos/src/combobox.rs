@@ -550,6 +550,10 @@ pub fn ComboboxRoot(
     /// Runs with the new text of the input.
     #[prop(into, optional)]
     on_input_value_change: Option<Callback<String>>,
+    /// The input's text, when the caller holds it, as Base UI's
+    /// `inputValue`.
+    #[prop(into, optional)]
+    input_value: MaybeProp<String>,
     /// Whether the list is open, when the caller controls it.
     #[prop(into, optional)]
     open: MaybeProp<bool>,
@@ -603,8 +607,23 @@ pub fn ComboboxRoot(
         let from_field = field.is_some_and(FieldContext::is_disabled);
         own || from_field
     });
-    let first_label = starting_label(items, values, multiple);
+    let given_input = input_value;
+    let starting = starting_label(items, values, multiple);
+    let given_text = given_input.get_untracked();
+    let first_label = given_text.unwrap_or(starting);
     let input_value = RwSignal::new(first_label);
+    // Effects run after mount, and never on the server. The caller's text
+    // replaces the kept one whenever it changes.
+    Effect::new(move |_| {
+        let Some(given) = given_input.get() else {
+            return;
+        };
+        let is_same = input_value.with_untracked(|text| *text == given);
+        if is_same {
+            return;
+        }
+        input_value.set(given);
+    });
     let close_query = RwSignal::new(None);
     let query_changed = RwSignal::new(false);
     let filtered = Memo::new(move |_| {

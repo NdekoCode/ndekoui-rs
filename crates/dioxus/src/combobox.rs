@@ -678,6 +678,9 @@ pub fn ComboboxRoot(
     default_value: Vec<String>,
     on_value_change: Option<EventHandler<Vec<String>>>,
     on_input_value_change: Option<EventHandler<String>>,
+    /// The input's text, when the caller holds it, as Base UI's
+    /// `inputValue`.
+    input_value: Option<String>,
     /// Whether the list is open, when the caller holds it.
     open: Option<bool>,
     #[props(default)] default_open: bool,
@@ -706,7 +709,10 @@ pub fn ComboboxRoot(
     let initial_open = open.unwrap_or(default_open);
     let open_signal = use_signal(move || initial_open);
     let initial_values = value.clone().unwrap_or_else(|| default_value.clone());
-    let first_label = starting_label(&items, &initial_values, multiple);
+    let given_input = input_value;
+    let starting = starting_label(&items, &initial_values, multiple);
+    let given_text = given_input.clone();
+    let first_label = given_text.unwrap_or(starting);
     let values_signal = use_signal(move || initial_values);
     let labels = use_signal(|| items.clone());
     let input_value = use_signal(move || first_label);
@@ -775,6 +781,7 @@ pub fn ComboboxRoot(
     });
     follow_props(combobox, &control_id, items, is_disabled);
     follow_controlled(combobox, open, value);
+    follow_input(combobox, given_input);
     let mut controlled_open = combobox.controlled_open;
     controlled_open.set(open.is_some());
     let mut on_open = combobox.on_open_change;
@@ -850,6 +857,24 @@ fn follow_controlled(combobox: Combobox, open: Option<bool>, value: Option<Vec<S
         held.set(given);
     });
     use_effect(follow_value);
+}
+
+/// Puts the caller's text in the input whenever it changes, while the
+/// caller holds it.
+fn follow_input(combobox: Combobox, given_input: Option<String>) {
+    // Effects run once the page has the render, and never on the server.
+    let follow = use_reactive((&given_input,), move |(given,)| {
+        let Some(given) = given else {
+            return;
+        };
+        let current = combobox.input_value.peek().clone();
+        if current == given {
+            return;
+        }
+        let mut held = combobox.input_value;
+        held.set(given);
+    });
+    use_effect(follow);
 }
 
 /// The input's first text: the label of a single chosen value.
