@@ -167,6 +167,7 @@ use crate::components::checkbox::checkbox_14::Checkbox14;
 use crate::components::checkbox::checkbox_15::Checkbox15;
 use crate::components::checkbox::checkbox_16::Checkbox16;
 use crate::components::checkbox::checkbox_17::Checkbox17;
+use crate::components::checkbox::checkbox_18::Checkbox18;
 use crate::components::checkbox::checkbox_19::Checkbox19;
 use crate::components::dialog::dialog_01::Dialog01;
 use crate::components::dialog::dialog_02::Dialog02;
@@ -1775,6 +1776,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Checkbox tiles",
         width: PreviewWidth::Compact,
         demo: checkbox_17,
+    },
+    ComponentPage {
+        category: "checkbox",
+        category_name: "Checkbox",
+        name: "checkbox-18",
+        title: "Checkbox tree",
+        width: PreviewWidth::Compact,
+        demo: checkbox_18,
     },
     ComponentPage {
         category: "checkbox",
@@ -5319,6 +5328,12 @@ fn checkbox_16() -> Element {
 fn checkbox_17() -> Element {
     rsx! {
         Checkbox17 {}
+    }
+}
+
+fn checkbox_18() -> Element {
+    rsx! {
+        Checkbox18 {}
     }
 }
 

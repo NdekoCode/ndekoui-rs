@@ -1902,3 +1902,6 @@ crates = ["ndekoui-leptos"]
 
 [textarea-16]
 crates = ["ndekoui-leptos"]
+
+[checkbox-18]
+crates = ["ndekoui-leptos"]
