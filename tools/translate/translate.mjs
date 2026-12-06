@@ -905,6 +905,16 @@ function textPatternBinding(target, context) {
   return binding;
 }
 
+/** A separator `split` cuts a text at: a `char` for one plain character,
+ * as clippy prefers, else a text. */
+function splitSeparator(separator) {
+  const isPlainCharacter = separator.length === 1 && separator !== "'" && separator !== '\\';
+  if (isPlainCharacter) {
+    return `'${separator}'`;
+  }
+  return rustString(separator);
+}
+
 function visibilityOf(isPublic) {
   if (isPublic) {
     return 'pub ';
@@ -8951,6 +8961,10 @@ class Unit {
    * pressed values: each named entry as an owned text, empty past the end
    * where JavaScript gives `undefined`. */
   textListPattern(declaration, context) {
+    const split = this.splitPattern(declaration, context);
+    if (split !== null) {
+      return split;
+    }
     const item = this.expression(declaration.initializer, context);
     const isTextList = item.type === 'vec:String';
     if (!isTextList) {
@@ -8973,6 +8987,49 @@ class Unit {
         entry = 'first()';
       }
       const code = `${this.parenthesised(item, 9)}.${entry}.cloned().unwrap_or_default()`;
+      lines.push(`let ${rust} = ${code};`);
+    }
+    return lines;
+  }
+
+  /** `const [firstName] = person.name.split(' ');`: each named entry of
+   * a text cut at a fixed separator, borrowed from the text, empty past the
+   * end where JavaScript gives `undefined`. Null for another pattern. */
+  splitPattern(declaration, context) {
+    const initializer = unwrap(declaration.initializer);
+    const isCall = ts.isCallExpression(initializer) && ts.isPropertyAccessExpression(initializer.expression);
+    if (!isCall) {
+      return null;
+    }
+    const isSplit = initializer.expression.name.text === 'split';
+    const [separator] = initializer.arguments;
+    const hasTextSeparator = initializer.arguments.length === 1 && ts.isStringLiteral(separator);
+    if (!isSplit || !hasTextSeparator) {
+      return null;
+    }
+    const text = this.expression(initializer.expression.expression, context);
+    const isText = text.type === 'str' || text.type === 'String';
+    if (!isText) {
+      return null;
+    }
+    const pattern = splitSeparator(separator.text);
+    const lines = [];
+    for (const [index, element] of declaration.name.elements.entries()) {
+      if (ts.isOmittedExpression(element)) {
+        continue;
+      }
+      const isPlain = ts.isIdentifier(element.name) && element.dotDotDotToken === undefined && element.initializer === undefined;
+      if (!isPlain) {
+        skip('local list pattern with a rest, a default or a nested pattern');
+      }
+      const name = element.name.text;
+      const rust = localName(name);
+      context.scope.set(name, { kind: 'local', rust, type: 'str' });
+      let entry = `nth(${index})`;
+      if (index === 0) {
+        entry = 'next()';
+      }
+      const code = `${this.parenthesised(text, 9)}.split(${pattern}).${entry}.unwrap_or_default()`;
       lines.push(`let ${rust} = ${code};`);
     }
     return lines;
