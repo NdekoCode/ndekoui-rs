@@ -126,6 +126,15 @@ pub fn default_month_frame(props: MonthFrameProps) -> AnyView {
     view! { <div class=props.class>{children()}</div> }.into_any()
 }
 
+/// Gives the style of a day's cell from its date and the selection on
+/// show, as a react-day-picker `components.Day` that sets `style` does.
+pub type DayStyle = fn(CalendarDate, Option<&DaySelection>) -> Option<String>;
+
+/// react-day-picker's own cells, which have no style.
+fn no_day_style(_day: CalendarDate, _selected: Option<&DaySelection>) -> Option<String> {
+    None
+}
+
 /// The props that shape the picker, gathered so its parts can copy them.
 #[derive(Clone, Copy)]
 struct Settings {
@@ -158,6 +167,7 @@ struct Settings {
     class_names: Signal<DayPickerClassNames>,
     chevron: Chevron,
     month_frame: MonthFrame,
+    day_style: DayStyle,
 }
 
 impl Settings {
@@ -591,6 +601,9 @@ pub fn DayPicker(
     /// Draws the frame of each month, react-day-picker's `<div>` by default.
     #[prop(optional)]
     month_frame: Option<MonthFrame>,
+    /// Gives each day's cell a style, none by default.
+    #[prop(optional)]
+    day_style: Option<DayStyle>,
 ) -> impl IntoView {
     let settings = Settings {
         mode,
@@ -622,6 +635,7 @@ pub fn DayPicker(
         class_names,
         chevron: chevron.unwrap_or(default_chevron),
         month_frame: month_frame.unwrap_or(default_month_frame),
+        day_style: day_style.unwrap_or(no_day_style),
     };
     let page_today = use_today();
     let known_today = Memo::new(move |_| {
@@ -953,6 +967,10 @@ fn day_view(picker: Picker, day: CalendarDay) -> impl IntoView {
     let outside = flag(day.is_outside());
     let focused = move || state.with(|state| flag(state.focused));
     let today = move || state.with(|state| flag(state.flags.today));
+    let style = move || {
+        let draw = settings.day_style;
+        picker.selection.with(|chosen| draw(date, chosen.as_ref()))
+    };
     let inside = move || {
         let kind = content.get();
         match kind {
@@ -976,6 +994,7 @@ fn day_view(picker: Picker, day: CalendarDay) -> impl IntoView {
             data-outside=outside
             data-focused=focused
             data-today=today
+            style=style
         >
             {inside}
         </td>

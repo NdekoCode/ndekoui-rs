@@ -145,6 +145,23 @@ pub fn default_month_frame(props: MonthFrameProps) -> Element {
     }
 }
 
+/// Gives the style of a day's cell from its date and the selection on
+/// show, as a react-day-picker `components.Day` that sets `style` does.
+/// Wrapped to compare by address, as `Chevron` is.
+#[derive(Clone, Copy, Debug)]
+pub struct DayStyle(pub fn(CalendarDate, Option<&DaySelection>) -> Option<String>);
+
+impl PartialEq for DayStyle {
+    fn eq(&self, other: &Self) -> bool {
+        std::ptr::fn_addr_eq(self.0, other.0)
+    }
+}
+
+/// react-day-picker's own cells, which have no style.
+fn no_day_style(_day: CalendarDate, _selected: Option<&DaySelection>) -> Option<String> {
+    None
+}
+
 /// The props that shape the picker, handed from the part to the drawing.
 #[derive(Clone, PartialEq)]
 struct Settings {
@@ -177,6 +194,7 @@ struct Settings {
     class_names: DayPickerClassNames,
     chevron: Chevron,
     month_frame: MonthFrame,
+    day_style: DayStyle,
 }
 
 impl Settings {
@@ -507,6 +525,8 @@ pub fn DayPicker(
     chevron: Option<Chevron>,
     /// Draws the frame of each month, react-day-picker's `<div>` by default.
     month_frame: Option<MonthFrame>,
+    /// Gives each day's cell a style, none by default.
+    day_style: Option<DayStyle>,
 ) -> Element {
     let page_today = use_today();
     let page_day = page_today();
@@ -544,6 +564,7 @@ pub fn DayPicker(
         class_names,
         chevron: chevron.unwrap_or(Chevron(default_chevron)),
         month_frame: month_frame.unwrap_or(MonthFrame(default_month_frame)),
+        day_style: day_style.unwrap_or(DayStyle(no_day_style)),
     };
     rsx! {
         PickerRoot { settings, today }
@@ -824,6 +845,8 @@ fn day_view(
     let focus_picker = picker.clone();
     let blur_picker = picker.clone();
     let key_picker = picker.clone();
+    let DayStyle(draw_style) = settings.day_style;
+    let style = draw_style(day.date, selection);
 
     rsx! {
         td {
@@ -840,6 +863,7 @@ fn day_view(
             "data-outside": flag(day.is_outside()),
             "data-focused": flag(state.focused),
             "data-today": flag(state.flags.today),
+            style,
             if has_button {
                 DayButton {
                     class: settings.class_of(DayPickerPart::DayButton),
