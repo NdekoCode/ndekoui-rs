@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 use ndekoui_leptos::motion::{
-    CubicBezier, Length, PresenceMotion, Target, Transition, TravelGroup, use_travel,
+    CubicBezier, LayoutSlide, Length, PresenceMotion, Target, Transition, TravelGroup, use_travel,
 };
 
 /// How a swapped content crossfades.
@@ -180,4 +180,32 @@ pub fn TravelMark(
 ) -> impl IntoView {
     let mark = use_travel(travel, transition);
     view! { <span node_ref=mark.node() aria-hidden="true" class=class></span> }
+}
+
+/// The list as the page last drew it. It follows `source`, and before each
+/// change the children of the slide's element slide to their new places,
+/// as items with `layout`.
+pub fn use_slid_list<T>(
+    source: Memo<Vec<T>>,
+    slide: LayoutSlide,
+    transition: Transition,
+    should_reduce_motion: Signal<bool>,
+) -> RwSignal<Vec<T>>
+where
+    T: Clone + PartialEq + Send + Sync + 'static,
+{
+    let drawn = RwSignal::new(source.get_untracked());
+    // Effects run after mount, and never on the server. The children slide
+    // to their new places, measured before the page shows the new ones.
+    Effect::new(move |_| {
+        let next = source.get();
+        let is_drawn = drawn.with_untracked(|items| *items == next);
+        if is_drawn {
+            return;
+        }
+        let reduce = should_reduce_motion.get_untracked();
+        slide.slide_on_change(transition, reduce);
+        drawn.set(next);
+    });
+    drawn
 }
