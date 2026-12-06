@@ -12,6 +12,8 @@ pub mod subtask_04;
 pub mod subtask_05;
 #[path = "../../../../../registry/leptos/components/subtask/subtask_06.rs"]
 pub mod subtask_06;
+#[path = "../../../../../registry/leptos/components/subtask/subtask_07.rs"]
+pub mod subtask_07;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.

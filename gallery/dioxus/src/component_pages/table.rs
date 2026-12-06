@@ -377,6 +377,7 @@ use crate::components::subtask::subtask_02::Subtask02;
 use crate::components::subtask::subtask_04::Subtask04;
 use crate::components::subtask::subtask_05::Subtask05;
 use crate::components::subtask::subtask_06::Subtask06;
+use crate::components::subtask::subtask_07::Subtask07;
 use crate::components::switch::switch_01::Switch01;
 use crate::components::switch::switch_02::Switch02;
 use crate::components::switch::switch_03::Switch03;
@@ -3420,6 +3421,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: subtask_06,
     },
     ComponentPage {
+        category: "subtask",
+        category_name: "Sub-task",
+        name: "subtask-07",
+        title: "Convert a note line",
+        width: PreviewWidth::Wide,
+        demo: subtask_07,
+    },
+    ComponentPage {
         category: "switch",
         category_name: "Switch",
         name: "switch-01",
@@ -6246,6 +6255,12 @@ fn subtask_05() -> Element {
 fn subtask_06() -> Element {
     rsx! {
         Subtask06 {}
+    }
+}
+
+fn subtask_07() -> Element {
+    rsx! {
+        Subtask07 {}
     }
 }
 
