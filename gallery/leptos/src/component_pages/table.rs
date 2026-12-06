@@ -232,6 +232,7 @@ use crate::components::input::input_53::Input53;
 use crate::components::input::input_54::Input54;
 use crate::components::input::input_57::Input57;
 use crate::components::input::input_62::Input62;
+use crate::components::modal::modal_04::Modal04;
 use crate::components::modal::modal_05::Modal05;
 use crate::components::modal::modal_13::Modal13;
 use crate::components::modal::modal_14::Modal14;
@@ -2241,6 +2242,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Confirm password with match state",
         width: PreviewWidth::Compact,
         demo: input_62,
+    },
+    ComponentPage {
+        category: "modal",
+        category_name: "Modal",
+        name: "modal-04",
+        title: "Invite into a project",
+        width: PreviewWidth::Full,
+        demo: modal_04,
     },
     ComponentPage {
         category: "modal",
@@ -4774,6 +4783,10 @@ fn input_57() -> AnyView {
 
 fn input_62() -> AnyView {
     view! { <Input62 /> }.into_any()
+}
+
+fn modal_04() -> AnyView {
+    view! { <Modal04 /> }.into_any()
 }
 
 fn modal_05() -> AnyView {
