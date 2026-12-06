@@ -282,6 +282,7 @@ use crate::components::pagination::pagination_02::Pagination02;
 use crate::components::pagination::pagination_03::Pagination03;
 use crate::components::pagination::pagination_04::Pagination04;
 use crate::components::pagination::pagination_05::Pagination05;
+use crate::components::pagination::pagination_10::Pagination10;
 use crate::components::popover::popover_01::Popover01;
 use crate::components::popover::popover_04::Popover04;
 use crate::components::popover::popover_05::Popover05;
@@ -2662,6 +2663,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Page count with text links",
         width: PreviewWidth::Wide,
         demo: pagination_05,
+    },
+    ComponentPage {
+        category: "pagination",
+        category_name: "Pagination",
+        name: "pagination-10",
+        title: "Table footer",
+        width: PreviewWidth::Full,
+        demo: pagination_10,
     },
     ComponentPage {
         category: "popover",
@@ -5712,6 +5721,12 @@ fn pagination_04() -> Element {
 fn pagination_05() -> Element {
     rsx! {
         Pagination05 {}
+    }
+}
+
+fn pagination_10() -> Element {
+    rsx! {
+        Pagination10 {}
     }
 }
 
