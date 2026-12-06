@@ -2449,6 +2449,32 @@ function isIndexOnlyArrow(node) {
   return isUnusedEntry && isNamedIndex && isExpressionBody;
 }
 
+/** Whether the JSX `node` holds a part, an element whose tag starts with
+ * a capital or names a member, as `<DrawnCheck />` or `<motion.span>`. */
+function holdsPart(node) {
+  let opening = null;
+  if (ts.isJsxElement(node)) {
+    opening = node.openingElement;
+  }
+  if (ts.isJsxSelfClosingElement(node)) {
+    opening = node;
+  }
+  if (opening !== null) {
+    const tag = opening.tagName;
+    const isHost = ts.isIdentifier(tag) && /^[a-z]/.test(tag.text);
+    if (!isHost) {
+      return true;
+    }
+  }
+  let found = false;
+  ts.forEachChild(node, (child) => {
+    if (holdsPart(child)) {
+      found = true;
+    }
+  });
+  return found;
+}
+
 /** Whether a type node is `React.CSSProperties` or `CSSProperties`. */
 function isStyleTypeNode(node) {
   const isReference = ts.isTypeReferenceNode(node);
@@ -14530,10 +14556,10 @@ class Unit {
       skip('AnimatePresence around something else than a condition');
     }
     const drawn = unwrap(inner.right);
-    // `{isConnected && <span>…</span>}`: an element that plays no looks
-    // of its own, and holds no motion element of the file, shows and hides
-    // at once. A part inside plays the looks its Rust port has.
-    const isPlainElement = isJsx(drawn) && !this.holdsMotionNode(drawn, context);
+    // `{isConnected && <span>…</span>}`: an element of the page that holds
+    // only elements of the page shows and hides at once. A motion element
+    // or a part inside may play an exit React waits for.
+    const isPlainElement = isJsx(drawn) && !this.holdsMotionNode(drawn, context) && !holdsPart(drawn);
     if (isPlainElement) {
       return this.optionalNode(inner.left, unwrap(inner.right), context);
     }
