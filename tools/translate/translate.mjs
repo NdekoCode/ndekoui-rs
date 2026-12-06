@@ -14434,6 +14434,10 @@ class Unit {
   /** `event.key`, the key a press names, as a text: Leptos's
    * `KeyboardEvent::key`, Dioxus's `Key` written out. */
   keyEventField(binding, name) {
+    const isShift = name === 'shiftKey';
+    if (isShift) {
+      return this.shiftKeyField(binding);
+    }
     if (name !== 'key') {
       skip(`${binding.rust}.${name} on a key press`);
     }
@@ -14441,6 +14445,15 @@ class Unit {
       return value(`${binding.rust}.key()`, 'String', 9, []);
     }
     return value(`${binding.rust}.key().to_string()`, 'String', 9, []);
+  }
+
+  /** `event.shiftKey`, whether Shift is held: Leptos's `shift_key()`,
+   * Dioxus's modifiers. */
+  shiftKeyField(binding) {
+    if (this.isLeptos) {
+      return value(`${binding.rust}.shift_key()`, 'bool', 9, []);
+    }
+    return value(`${binding.rust}.modifiers().shift()`, 'bool', 9, []);
   }
 
   /** Whether the number parameter `name` of the component's function
