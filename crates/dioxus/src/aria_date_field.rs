@@ -46,13 +46,12 @@ pub use ndekoui_core::aria_date_field::{FieldValue, Granularity, HourCycle, Time
 pub use ndekoui_core::date::CalendarDate;
 
 use crate::aria_interactions::{
-    PressOptions, PressPointer, TextInput, focus_into_view, is_mac, use_aria_mark, use_focus_ring,
-    use_focus_within, use_hover, use_press, use_text_input,
+    PressOptions, PressPointer, TextInput, focus_into_view, is_mac, shown_mark, use_aria_id,
+    use_aria_mark, use_focus_ring, use_focus_within, use_hover, use_press, use_text_input,
 };
 use crate::date::use_today;
 use crate::description::use_description;
 use crate::live_announcer::{DEFAULT_TIMEOUT_MS, Politeness, announce, clear_announcer};
-use crate::use_id;
 
 /// What a `data-*` or `aria-*` attribute that is set holds.
 const TRUE: &str = "true";
@@ -248,7 +247,7 @@ fn use_field(
             state.write().replace_value(next);
         }
     });
-    let label_id = use_id();
+    let label_id = use_aria_id();
     let context = use_hook(|| FieldContext {
         state,
         label_id: CopyValue::new(label_id),
@@ -436,7 +435,7 @@ pub fn DateInput(
     let context = use_context::<FieldContext>();
     let class = class.unwrap_or_else(|| DATE_INPUT_CLASS.to_string());
     let segment_class = segment_class.unwrap_or_else(|| DATE_SEGMENT_CLASS.to_string());
-    let group_id = use_id();
+    let group_id = use_aria_id();
     let mark = use_aria_mark();
     let ring = use_focus_ring();
     let hover = use_hover(&mark, false);
@@ -586,7 +585,7 @@ fn EditableSegment(
     described_by: Option<String>,
 ) -> Element {
     let context = use_context::<FieldContext>();
-    let id = use_id();
+    let id = use_aria_id();
     let mark = use_aria_mark();
     let ring = use_focus_ring();
     let hover = use_hover(&mark, false);

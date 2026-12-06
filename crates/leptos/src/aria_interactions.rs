@@ -36,6 +36,10 @@ pub use ndekoui_core::aria_interactions::{Modality, PressPointer};
 use web_sys::{Element, Event, EventTarget, FocusOptions, HtmlElement, HtmlInputElement, Node};
 
 use crate::listener::{BUBBLE, CAPTURE, Listener};
+use crate::use_id;
+
+/// What React Aria's ids start with.
+const ID_PREFIX: &str = "react-aria-";
 
 /// The attribute React Aria gives every pressable element.
 pub const PRESSABLE_ATTRIBUTE: &str = "data-react-aria-pressable";
@@ -1019,4 +1023,10 @@ fn refocus(active: &Element) {
         return;
     };
     focus_without_scrolling(active);
+}
+
+/// An id for one part, as React Aria writes it (`react-aria-` first).
+pub(crate) fn use_aria_id() -> String {
+    let id = use_id();
+    format!("{ID_PREFIX}{id}")
 }

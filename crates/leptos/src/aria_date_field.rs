@@ -49,13 +49,12 @@ pub use ndekoui_core::date::CalendarDate;
 use web_sys::{Element, HtmlElement, Node};
 
 use crate::aria_interactions::{
-    PressOptions, PressPointer, is_mac, use_focus_ring, use_hover, use_press,
+    PressOptions, PressPointer, is_mac, use_aria_id, use_focus_ring, use_hover, use_press,
 };
 use crate::date::use_today;
 use crate::description::use_description;
 use crate::listener::{BUBBLE, Listener};
 use crate::live_announcer::{DEFAULT_TIMEOUT_MS, Politeness, announce, clear_announcer};
-use crate::use_id;
 
 /// What a `data-*` or `aria-*` attribute that is set holds.
 const TRUE: &str = "true";
@@ -294,10 +293,11 @@ fn use_field(
     let segments = Memo::new(move |_| state.with(DateFieldState::segments));
     let text = Signal::derive(move || state.with(DateFieldState::description));
     let description = use_description(text);
+    let label_id = use_aria_id();
     FieldContext {
         state,
         segments,
-        label_id: StoredValue::new(use_id()),
+        label_id: StoredValue::new(label_id),
         group: NodeRef::new(),
         on_change: StoredValue::new(on_change),
         description,
@@ -587,7 +587,7 @@ pub fn DateInput(
             class=class
             data-rac=""
             role="group"
-            id=use_id()
+            id=use_aria_id()
             aria-labelledby=context.label_id.get_value()
             aria-describedby=described_by
             data-react-aria-pressable="true"
@@ -646,7 +646,7 @@ fn editable_segment(
     class: String,
     segment: Memo<Option<FieldSegment>>,
 ) -> AnyView {
-    let id = use_id();
+    let id = use_aria_id();
     let label_id = context.label_id.get_value();
     let labelled_by = format!("{id} {label_id}");
     let label = format!("{}, ", kind.display_name());

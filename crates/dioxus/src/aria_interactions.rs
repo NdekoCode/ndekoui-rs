@@ -483,6 +483,24 @@ impl AriaMark {
     }
 }
 
+/// A part's mark for the page script, written once the part is mounted:
+/// React's server markup has no such attribute.
+pub(crate) fn shown_mark(mark: &AriaMark, is_mounted: bool) -> Option<String> {
+    if !is_mounted {
+        return None;
+    }
+    Some(mark.value())
+}
+
+/// What React Aria's ids start with.
+const ID_PREFIX: &str = "react-aria-";
+
+/// An id for one part, as React Aria writes it (`react-aria-` first).
+pub(crate) fn use_aria_id() -> String {
+    let id = use_id();
+    format!("{ID_PREFIX}{id}")
+}
+
 /// A mark for one part, kept for the component's life. It starts the page
 /// script once mounted.
 pub fn use_aria_mark() -> AriaMark {
