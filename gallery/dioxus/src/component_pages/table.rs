@@ -31,6 +31,7 @@ use crate::components::activity::activity_01::Activity01;
 use crate::components::activity::activity_02::Activity02;
 use crate::components::activity::activity_03::Activity03;
 use crate::components::activity::activity_05::Activity05;
+use crate::components::activity::activity_06::Activity06;
 use crate::components::alert::alert_01::Alert01;
 use crate::components::alert::alert_02::Alert02;
 use crate::components::alert::alert_03::Alert03;
@@ -696,6 +697,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Live feed",
         width: PreviewWidth::Wide,
         demo: activity_05,
+    },
+    ComponentPage {
+        category: "activity",
+        category_name: "Activity",
+        name: "activity-06",
+        title: "Folded runs of changes",
+        width: PreviewWidth::Wide,
+        demo: activity_06,
     },
     ComponentPage {
         category: "alert",
@@ -4584,6 +4593,12 @@ fn activity_03() -> Element {
 fn activity_05() -> Element {
     rsx! {
         Activity05 {}
+    }
+}
+
+fn activity_06() -> Element {
+    rsx! {
+        Activity06 {}
     }
 }
 

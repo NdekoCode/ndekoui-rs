@@ -1928,3 +1928,6 @@ crates = ["ndekoui-dioxus"]
 
 [activity-05]
 crates = ["ndekoui-dioxus"]
+
+[activity-06]
+crates = ["ndekoui-dioxus"]
