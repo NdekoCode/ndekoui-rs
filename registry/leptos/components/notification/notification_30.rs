@@ -157,9 +157,12 @@ fn use_save_state() -> (Signal<SaveState>, Callback<()>) {
 #[component]
 fn PreferenceRow(
     preference: Preference,
-    is_enabled: Signal<bool>,
+    enabled: RwSignal<Enabled>,
     on_toggle: Callback<(NotificationKind, bool)>,
 ) -> impl IntoView {
+    let kind = preference.kind;
+    let read_state = move || enabled.with(|current| is_enabled_in(current, kind));
+    let is_enabled = Signal::derive(read_state);
     let label_id = use_id();
     let trigger_id = use_id();
     let labelled_by = label_id.clone();
@@ -170,7 +173,6 @@ fn PreferenceRow(
         let faded = faded_of(is_enabled.get());
         cn(&[BADGE, faded])
     };
-    let kind = preference.kind;
     let toggle = move |checked: bool| on_toggle.run((kind, checked));
     view! {
         <li class="flex items-center gap-3 py-2.5">
@@ -236,13 +238,7 @@ pub fn Notification30() -> impl IntoView {
             </header>
             <ul aria-label="Kinds of notification" class="mt-2">
                 <For each=move || PREFERENCES key=|preference| preference.title let:preference>
-                    <PreferenceRow
-                        preference=preference
-                        is_enabled=Signal::derive(move || {
-                            enabled.with(|current| is_enabled_in(current, preference.kind))
-                        })
-                        on_toggle=toggle
-                    />
+                    <PreferenceRow preference=preference enabled=enabled on_toggle=toggle />
                 </For>
             </ul>
         </section>
