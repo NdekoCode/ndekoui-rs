@@ -28,6 +28,8 @@ pub mod dialog_13;
 pub mod dialog_14;
 #[path = "../../../../../registry/dioxus/components/dialog/dialog_18.rs"]
 pub mod dialog_18;
+#[path = "../../../../../registry/dioxus/components/dialog/dialog_20.rs"]
+pub mod dialog_20;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.

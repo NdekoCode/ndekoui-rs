@@ -181,6 +181,7 @@ use crate::components::dialog::dialog_11::Dialog11;
 use crate::components::dialog::dialog_13::Dialog13;
 use crate::components::dialog::dialog_14::Dialog14;
 use crate::components::dialog::dialog_18::Dialog18;
+use crate::components::dialog::dialog_20::Dialog20;
 use crate::components::dropdown::dropdown_01::Dropdown01;
 use crate::components::dropdown::dropdown_02::Dropdown02;
 use crate::components::dropdown::dropdown_03::Dropdown03;
@@ -1874,6 +1875,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Plan dialog",
         width: PreviewWidth::Compact,
         demo: dialog_18,
+    },
+    ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
+        name: "dialog-20",
+        title: "Onboarding dialog",
+        width: PreviewWidth::Compact,
+        demo: dialog_20,
     },
     ComponentPage {
         category: "dropdown",
@@ -5286,6 +5295,12 @@ fn dialog_14() -> Element {
 fn dialog_18() -> Element {
     rsx! {
         Dialog18 {}
+    }
+}
+
+fn dialog_20() -> Element {
+    rsx! {
+        Dialog20 {}
     }
 }
 
