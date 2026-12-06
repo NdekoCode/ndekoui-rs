@@ -180,13 +180,15 @@ pub fn Switch(
 
 /// Base UI's `Switch.Thumb`: the `<span>` that slides with the switch's
 /// state, with the switch's state attributes for its styles. Other
-/// attributes reach the `<span>` through `attributes`.
+/// attributes reach the `<span>` through `attributes`. Children, such as
+/// icons, are drawn inside it.
 #[component]
 pub fn SwitchThumb(
     /// The classes of the `<span>`.
     #[props(into)]
     class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+    children: Element,
 ) -> Element {
     let context = use_context::<SwitchContext>();
     let state = (context.state)();
@@ -200,6 +202,7 @@ pub fn SwitchThumb(
             "data-readonly": state.data_readonly(),
             "data-required": state.data_required(),
             ..attributes,
+            {children}
         }
     }
 }

@@ -200,15 +200,18 @@ pub fn Switch(
 }
 
 /// Base UI's `Switch.Thumb`: the `<span>` that slides with the switch's
-/// state, with the switch's state attributes for its styles.
+/// state, with the switch's state attributes for its styles. Children,
+/// such as icons, are drawn inside it.
 #[component]
 pub fn SwitchThumb(
     /// The classes of the `<span>`.
     #[prop(into, optional)]
     class: MaybeProp<String>,
+    #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let context = expect_context::<SwitchContext>();
     let state = context.state;
+    let content = children.map(|children| children());
 
     view! {
         <span
@@ -218,6 +221,8 @@ pub fn SwitchThumb(
             data-disabled=move || state.get().data_disabled()
             data-readonly=move || state.get().data_readonly()
             data-required=move || state.get().data_required()
-        ></span>
+        >
+            {content}
+        </span>
     }
 }
