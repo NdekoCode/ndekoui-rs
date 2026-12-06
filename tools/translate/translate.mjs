@@ -4543,7 +4543,7 @@ class Unit {
   /** `onPick: (fact: FactId) => void`: a callback the component calls
    * with the one value it hands over, or with nothing. Leptos's
    * `Callback`, Dioxus's `EventHandler`. Null for another type. */
-  callbackProp(node, name) {
+  callbackProp(node, name, key) {
     const isFunction = node !== undefined && ts.isFunctionTypeNode(node);
     if (!isFunction) {
       return null;
@@ -4562,9 +4562,10 @@ class Unit {
     const [parameter] = node.parameters;
     if (parameter !== undefined) {
       param = this.typeOf(parameter.type, `the value the prop ${name} hands over`);
-      // A text handed over, as what the person types: owned.
-      const isText = param.type === 'str';
-      if (isText) {
+      // A text the component hands from an owned one, as what the person
+      // types: owned (callbackPropCall).
+      const isOwnedText = param.type === 'str' && this.ownedTextProps.has(key);
+      if (isOwnedText) {
         param = { type: 'String', rust: 'String' };
       }
       type = `callback:${param.type}`;
@@ -4591,6 +4592,12 @@ class Unit {
     if (binding.param !== null) {
       const item = this.expression(args[0], context);
       reads.push(...item.reads);
+      // An owned text handed to a callback of static text: the callback
+      // takes a `String`, once the item's files are translated again.
+      const isOwnedText = item.type === 'String' && binding.param.type === 'str' && binding.component !== undefined;
+      if (isOwnedText) {
+        throw new OwnedTextProp(binding.component, binding.name);
+      }
       argument = this.convert(item, binding.param.type, binding.rust);
     }
     let method = 'call';
@@ -12041,7 +12048,7 @@ class Unit {
         props.push(this.optionalProp(node, name, member, defaultNode));
         continue;
       }
-      const callback = this.callbackProp(member.type, name);
+      const callback = this.callbackProp(member.type, name, `${node.name.text}.${name}`);
       if (callback !== null) {
         props.push(callback);
         continue;
@@ -12194,7 +12201,7 @@ class Unit {
         continue;
       }
       if (prop.isCallback) {
-        const binding = { kind: 'callback-prop', rust: prop.rust, type: prop.type, param: prop.param };
+        const binding = { kind: 'callback-prop', rust: prop.rust, type: prop.type, param: prop.param, component: node.name.text, name: prop.name };
         scope.set(prop.name, binding);
         props.push({ name: prop.name, binding, isClass: false, rust: prop.rust, spelled: prop.spelled, isCallback: true });
         continue;
