@@ -17,6 +17,7 @@ pub mod file_upload;
 pub mod hooks;
 pub mod input;
 pub mod lib;
+pub mod modal;
 pub mod navbar;
 pub mod notification;
 pub mod pagination;

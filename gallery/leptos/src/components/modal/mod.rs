@@ -1,0 +1,21 @@
+//! The components of the `modal` category, read from the registry itself, so
+//! the gallery shows the very code that `cargo ndekoui add` copies into a
+//! project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/leptos/components/modal/modal_14.rs"]
+pub mod modal_14;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/leptos/components/modal/parts"]
+pub mod parts {
+    #[path = "action_button.rs"]
+    pub mod action_button;
+    #[path = "modal_frame.rs"]
+    pub mod modal_frame;
+    #[path = "motion.rs"]
+    pub mod motion;
+    #[path = "swap.rs"]
+    pub mod swap;
+}
