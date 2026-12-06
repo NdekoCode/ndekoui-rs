@@ -2449,6 +2449,29 @@ function isIndexOnlyArrow(node) {
   return isUnusedEntry && isNamedIndex && isExpressionBody;
 }
 
+/** The object literal of the module constant `name` in `source`, else
+ * null. */
+function moduleObjectOf(source, name) {
+  for (const statement of source.statements) {
+    if (!ts.isVariableStatement(statement)) {
+      continue;
+    }
+    for (const declaration of statement.declarationList.declarations) {
+      const isNamed = ts.isIdentifier(declaration.name) && declaration.name.text === name;
+      if (!isNamed) {
+        continue;
+      }
+      const initial = unwrap(declaration.initializer);
+      const isObject = initial !== undefined && ts.isObjectLiteralExpression(initial);
+      if (!isObject) {
+        return null;
+      }
+      return initial;
+    }
+  }
+  return null;
+}
+
 /** Whether `node` calls `Array.from`. */
 function isArrayFromCall(node) {
   const isCall = ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression);
@@ -4998,6 +5021,11 @@ class Unit {
       this.collectCounts(name, rust, values, order, isExported);
       return;
     }
+    const words = this.splitTextOf(inner);
+    if (words !== null) {
+      this.collectTexts(name, rust, words, order, isExported);
+      return;
+    }
     const mappedCounts = this.mappedCountsOf(inner);
     const isMappedCounts = mappedCounts !== null && !isExported;
     if (isMappedCounts) {
@@ -6381,6 +6409,70 @@ class Unit {
       codes.push(code);
     });
     return `&[${codes.join(', ')}]`;
+  }
+
+  /** `SECTION.caption.split(' ')` on a text the module knows: its
+   * pieces, else null. */
+  splitTextOf(node) {
+    const isCall = ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression);
+    const isSplit = isCall && node.expression.name.text === 'split' && node.arguments.length === 1;
+    if (!isSplit) {
+      return null;
+    }
+    const separator = this.knownText(unwrap(node.arguments[0]));
+    const text = this.moduleText(unwrap(node.expression.expression));
+    const isKnown = separator !== null && text !== null;
+    if (!isKnown) {
+      return null;
+    }
+    return text.split(separator);
+  }
+
+  /** A literal text, a text constant, or a text field of an object
+   * constant the module writes, as `SECTION.caption`: its text, else null. */
+  moduleText(node) {
+    const known = this.knownText(node);
+    if (known !== null) {
+      return known;
+    }
+    const isField = ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression);
+    if (!isField) {
+      return null;
+    }
+    const object = moduleObjectOf(this.source, node.expression.text);
+    if (object === null) {
+      return null;
+    }
+    for (const property of object.properties) {
+      const isNamed = ts.isPropertyAssignment(property) && ts.isIdentifier(property.name);
+      const isWanted = isNamed && property.name.text === node.name.text;
+      if (!isWanted) {
+        continue;
+      }
+      const initial = unwrap(property.initializer);
+      const isText = ts.isStringLiteral(initial) || ts.isNoSubstitutionTemplateLiteral(initial);
+      if (!isText) {
+        return null;
+      }
+      return initial.text;
+    }
+    return null;
+  }
+
+  /** A module list of texts the module works out, as `&str`s; an exported
+   * one is a slice, which other files import. */
+  collectTexts(name, rust, words, order, isExported) {
+    const texts = words.map(rustString);
+    const count = words.length;
+    if (isExported) {
+      const binding = { kind: 'const', rust, type: 'array:str', length: count, isSlice: true };
+      this.scope.set(name, binding);
+      this.items.push({ order, code: `pub const ${rust}: &[&str] = &[${texts.join(', ')}];` });
+      this.exportConstant(name, binding, isExported);
+      return;
+    }
+    this.scope.set(name, { kind: 'const', rust, type: 'array:str', length: count });
+    this.items.push({ order, code: `const ${rust}: [&str; ${count}] = [${texts.join(', ')}];` });
   }
 
   /** A module list of counts the module works out, as
