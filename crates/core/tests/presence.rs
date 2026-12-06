@@ -326,3 +326,56 @@ fn a_look_that_closes_its_padding_moves_it_with_its_height() {
     );
     assert_eq!(leaving.step(&SURFACE_FOLD), PresenceStep::Wait(500.0));
 }
+
+const CLIPPED: Target = Target {
+    height: Some(Length::Px(0.0)),
+    opacity: Some(0.0),
+    css: &[("overflow", "hidden")],
+    ..Target::NONE
+};
+
+/// A row that opens with its overflow clipped, and lets it show once open,
+/// as `transitionEnd: { overflow: 'visible' }`.
+const ROW: PresenceMotion = PresenceMotion {
+    initial: CLIPPED,
+    animate: Target {
+        height: Some(Length::Auto),
+        opacity: Some(1.0),
+        rest_css: &[("overflow", "visible")],
+        ..Target::NONE
+    },
+    exit: CLIPPED,
+    ..FADE
+};
+
+#[test]
+fn a_look_at_rest_writes_its_rest_css_last() {
+    let present = PresenceState::first(true);
+
+    let style = ROW.style(&present);
+
+    assert_eq!(style, "height:auto;opacity:1;overflow:visible");
+}
+
+#[test]
+fn an_entering_element_keeps_the_initial_value_of_a_rest_css_property() {
+    let entering = PresenceState::first(false).shown().measured(40.0);
+
+    let style = ROW.style(&entering);
+
+    let expected = "height:40px;opacity:1;overflow:hidden;transition:height 250ms cubic-bezier(0.23, 1, 0.32, 1), opacity 250ms cubic-bezier(0.23, 1, 0.32, 1)";
+    assert_eq!(style, expected);
+}
+
+#[test]
+fn a_holding_element_rests_then_leaves_with_the_exit_css() {
+    let held = PresenceState::first(true).hidden(&ROW).measured(40.0);
+    let held_style = ROW.style(&held);
+    assert_eq!(held_style, "height:40px;opacity:1;overflow:visible");
+
+    let leaving = held.measured(40.0);
+    let style = ROW.style(&leaving);
+
+    assert_eq!(leaving.phase, PresencePhase::Leaving);
+    assert!(style.starts_with("overflow:hidden;height:0px;opacity:0;transition:"));
+}

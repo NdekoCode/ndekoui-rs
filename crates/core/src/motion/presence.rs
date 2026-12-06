@@ -72,6 +72,12 @@ pub struct Target {
     /// is. A transform given here replaces the one the offsets and the
     /// scale would write. Give each property once.
     pub css: &'static [(&'static str, &'static str)],
+    /// Properties given as CSS text that the element takes once it rests
+    /// at this look, as motion's `transitionEnd`, such as `&[("overflow",
+    /// "visible")]`: written after the others at rest, in place of the same
+    /// property of `css`. While the element moves to this look, each keeps
+    /// the value the `initial` look's `css` gives it.
+    pub rest_css: &'static [(&'static str, &'static str)],
 }
 
 impl Target {
@@ -87,6 +93,7 @@ impl Target {
         padding_bottom: None,
         opacity_transition: None,
         css: &[],
+        rest_css: &[],
     };
 
     /// The transition that moves `property` to this look: opacity's own
@@ -152,13 +159,16 @@ impl PresenceMotion {
             PresencePhase::Appearing => still_style(&self.initial, None),
             PresencePhase::Entering => {
                 let delay = self.delay;
-                moving_style(&self.animate, content_height, &self.transition, delay)
+                let carried = carried_css(&self.animate, &self.initial);
+                let transition = &self.transition;
+                moving_style(&self.animate, content_height, transition, delay, &carried)
             }
-            PresencePhase::Present => still_style(&self.animate, None),
-            PresencePhase::Holding => still_style(&self.animate, content_height),
+            PresencePhase::Present => resting_style(&self.animate, None),
+            PresencePhase::Holding => resting_style(&self.animate, content_height),
             PresencePhase::Returning | PresencePhase::Leaving => {
                 let delay = self.exit_delay;
-                moving_style(&self.exit, content_height, &self.exit_transition, delay)
+                let transition = &self.exit_transition;
+                moving_style(&self.exit, content_height, transition, delay, &[])
             }
             PresencePhase::Left => still_style(&self.exit, None),
         }
@@ -432,28 +442,86 @@ fn still_style(target: &Target, content_height: Option<f64>) -> String {
     parts.join(DECLARATION_SEPARATOR)
 }
 
-/// A look as an inline style, with the transition that moves each property
-/// it sets, `delay` seconds late.
+/// A look at rest: its declarations, then its `rest_css`, which replaces
+/// the same property of its `css`.
+fn resting_style(target: &Target, content_height: Option<f64>) -> String {
+    let declarations = declarations_of(target, content_height);
+    let mut parts = Vec::new();
+    for declaration in &declarations {
+        let property = declaration.property;
+        let is_replaced = rests_with(target, property);
+        if is_replaced {
+            continue;
+        }
+        let value = &declaration.value;
+        let part = format!("{property}:{value}");
+        parts.push(part);
+    }
+    for (property, value) in target.rest_css {
+        let part = format!("{property}:{value}");
+        parts.push(part);
+    }
+    parts.join(DECLARATION_SEPARATOR)
+}
+
+/// Whether the look's `rest_css` sets `property`.
+fn rests_with(target: &Target, property: &str) -> bool {
+    let mut entries = target.rest_css.iter();
+    entries.any(|(name, _)| *name == property)
+}
+
+/// The value the look's `css` gives `property`, if any.
+fn css_value_of(target: &Target, property: &str) -> Option<&'static str> {
+    let mut entries = target.css.iter();
+    let found = entries.find(|(name, _)| *name == property);
+    found.map(|(_, value)| *value)
+}
+
+/// What a look's `rest_css` properties show while the element moves to
+/// it: the values the look it comes from gives them, as motion leaves a
+/// value alone until `transitionEnd` sets it.
+fn carried_css(target: &Target, from: &Target) -> Vec<(&'static str, &'static str)> {
+    let mut carried = Vec::new();
+    for (property, _) in target.rest_css {
+        let from_value = css_value_of(from, property);
+        if let Some(value) = from_value {
+            carried.push((*property, value));
+        }
+    }
+    carried
+}
+
+/// A look as an inline style, with the `carried` properties it keeps from
+/// the look before, then the transition that moves each property it sets,
+/// `delay` seconds late.
 fn moving_style(
     target: &Target,
     content_height: Option<f64>,
     transition: &Transition,
     delay: f64,
+    carried: &[(&'static str, &'static str)],
 ) -> String {
     let look = still_style(target, content_height);
-    let properties = properties_of(target);
-    let is_empty = properties.is_empty();
-    if is_empty {
-        return look;
+    let mut parts = Vec::new();
+    let has_look = !look.is_empty();
+    if has_look {
+        parts.push(look);
     }
+    for (property, value) in carried {
+        let part = format!("{property}:{value}");
+        parts.push(part);
+    }
+    let properties = properties_of(target);
     let mut moves = Vec::new();
     for property in properties {
         let property_transition = target.transition_of(property, transition);
         moves.push((property, property_transition));
     }
-    let transitions = property_transition_declarations(&moves, delay);
-    let mut parts = vec![look];
-    parts.extend(transitions);
+    let has_moves = !moves.is_empty();
+    if has_moves {
+        let transitions = property_transition_declarations(&moves, delay);
+        parts.extend(transitions);
+    }
     parts.join(DECLARATION_SEPARATOR)
 }
 
