@@ -71,14 +71,17 @@ const ROLE_OPTIONS: [SegmentOption; 3] = [
     SegmentOption {
         value: "admin",
         label: "Admin",
+        icon: None,
     },
     SegmentOption {
         value: "editor",
         label: "Editor",
+        icon: None,
     },
     SegmentOption {
         value: "viewer",
         label: "Viewer",
+        icon: None,
     },
 ];
 

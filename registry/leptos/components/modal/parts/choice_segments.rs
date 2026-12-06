@@ -1,18 +1,36 @@
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
+use ndekoui_leptos::icons::{LightbulbIcon, ThumbsUpIcon, TriangleAlertIcon};
 
 use crate::components::ui::toggle::ToggleSize;
 use crate::components::ui::toggle_group::{ToggleGroup, ToggleGroupItem};
+
+/// The glyph a segment shows before its label.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SegmentGlyph {
+    Lightbulb,
+    TriangleAlert,
+    ThumbsUp,
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SegmentOption {
     pub value: &'static str,
     pub label: &'static str,
+    pub icon: Option<SegmentGlyph>,
 }
 
 const THUMB: &str = "bg-card shadow-[0_1px_2px_rgb(0_0_0/0.08)] hairline-ring ring-foreground/10 dark:bg-foreground/[0.09] dark:ring-foreground/15";
 
 const TRACK: &str = "bg-foreground/[0.05] w-full rounded-lg p-0.5";
+
+fn glyph_view_of(glyph: SegmentGlyph) -> AnyView {
+    match glyph {
+        SegmentGlyph::Lightbulb => view! { <LightbulbIcon /> }.into_any(),
+        SegmentGlyph::TriangleAlert => view! { <TriangleAlertIcon /> }.into_any(),
+        SegmentGlyph::ThumbsUp => view! { <ThumbsUpIcon /> }.into_any(),
+    }
+}
 
 /// The option the group pressed, if it is one of `options`.
 fn option_of(options: &[SegmentOption], next_values: &[String]) -> Option<SegmentOption> {
@@ -65,6 +83,7 @@ pub fn ChoiceSegments(
         >
             <For each=listed key=|option| option.value let:option>
                 <ToggleGroupItem value=option.value class="flex-1 rounded-md">
+                    {option.icon.map(glyph_view_of)}
                     {option.label}
                 </ToggleGroupItem>
             </For>
