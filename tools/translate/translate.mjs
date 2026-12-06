@@ -113,6 +113,18 @@ function skip(reason) {
   throw failure;
 }
 
+/** The lists of numbers a helper function fills. */
+const NUMBER_LISTS = new Set(['vec:i32', 'vec:f64', 'vec:usize']);
+
+/** `const lines: number[] = []`: an empty list typed as a list. */
+function isEmptyTypedList(declaration) {
+  const initializer = declaration.initializer;
+  const isList = initializer !== undefined && ts.isArrayLiteralExpression(unwrap(initializer));
+  const isEmpty = isList && unwrap(initializer).elements.length === 0;
+  const hasListType = declaration.type !== undefined && ts.isArrayTypeNode(declaration.type);
+  return isEmpty && hasListType;
+}
+
 function kindName(node) {
   return K[node.kind];
 }
@@ -8798,6 +8810,11 @@ class Unit {
         skip('local constant with a pattern');
       }
       const name = declaration.name.text;
+      const isFilledList = context.mode === 'function' && isEmptyTypedList(declaration);
+      if (isFilledList) {
+        lines.push(this.filledList(declaration, context));
+        continue;
+      }
       const timer = this.timerStart(declaration.initializer, context);
       if (timer !== null) {
         const rust = localName(name);
@@ -8814,6 +8831,46 @@ class Unit {
       lines.push(`let ${rust} = ${item.code};`);
     }
     return lines;
+  }
+
+  /** `const lines: number[] = [];` in a helper function: a list the
+   * function fills with `push`. Its entries are floats once a float is
+   * pushed (FloatParam). */
+  filledList(declaration, context) {
+    const name = declaration.name.text;
+    const floatKey = `${this.fileKey}:let@${declaration.pos}`;
+    let entry = this.typeOf(declaration.type.elementType, `list ${name}`);
+    const isWidened = entry.type === 'i32' && this.floatParamKeys.has(floatKey);
+    if (isWidened) {
+      entry = { type: 'f64', rust: 'f64' };
+    }
+    const rust = localName(name);
+    context.scope.set(name, { kind: 'local', rust, type: `vec:${entry.type}`, isFilled: true, floatKey });
+    return `let mut ${rust}: Vec<${entry.rust}> = Vec::new();`;
+  }
+
+  /** `lines.push(hours)` on a list the function fills. */
+  listPush(call, context) {
+    const callee = call.expression;
+    const isMethod = ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression);
+    if (!isMethod) {
+      return null;
+    }
+    const isPush = callee.name.text === 'push';
+    const binding = context.scope.get(callee.expression.text);
+    const isFilled = binding !== undefined && binding.isFilled === true;
+    const isListPush = isPush && isFilled;
+    if (!isListPush) {
+      return null;
+    }
+    if (call.arguments.length !== 1) {
+      skip('push of several entries');
+    }
+    const item = this.expression(call.arguments[0], context);
+    const entryType = binding.type.slice('vec:'.length);
+    this.widenWholeLocal(binding, entryType, item);
+    const code = this.convert(item, entryType, `an entry of ${callee.expression.text}`);
+    return [`${binding.rust}.push(${code});`];
   }
 
   /** A float stored where a `let` local or a filled list holds whole
@@ -9361,6 +9418,10 @@ class Unit {
     const cleared = this.timerClear(inner, context);
     if (cleared !== null) {
       return [cleared];
+    }
+    const pushed = this.listPush(inner, context);
+    if (pushed !== null) {
+      return pushed;
     }
     const delayed = this.delayedHandlerCall(inner, context);
     if (delayed !== null) {
@@ -17883,6 +17944,13 @@ class Unit {
     if (isCountListProp) {
       return { kind: 'counts', array: binding.rust, type: 'usize', name: inner.text, isSlice: true };
     }
+    // A list of numbers a helper function filled.
+    const isNumberVec = NUMBER_LISTS.has(binding.type);
+    const isNumberList = binding.kind === 'local' && isNumberVec;
+    if (isNumberList) {
+      const element = binding.type.slice('vec:'.length);
+      return { kind: 'counts', array: binding.rust, type: element, name: inner.text, isSlice: true };
+    }
     const isEnumList = binding.type !== undefined && binding.type.startsWith('array:enum:');
     const isNamedList = binding.kind === 'local' || binding.kind === 'const';
     const isEnumListName = isEnumList && isNamedList;
@@ -18069,7 +18137,7 @@ class Unit {
       rowType = "&'static str";
     }
     if (source.kind === 'counts') {
-      rowType = 'usize';
+      rowType = source.type;
     }
     if (source.kind === 'enums') {
       rowType = source.type.slice('enum:'.length);
