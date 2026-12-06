@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{
@@ -66,15 +68,15 @@ const CONSEQUENCES: [Consequence; 4] = [
 ];
 
 const DELETE_LABELS: ActionLabels = ActionLabels {
-    idle: "Delete workspace",
-    working: "Deleting",
-    done: "Deleted",
+    idle: Cow::Borrowed("Delete workspace"),
+    working: Cow::Borrowed("Deleting"),
+    done: Cow::Borrowed("Deleted"),
 };
 
 const EXPORT_LABELS: ActionLabels = ActionLabels {
-    idle: "Export the data first",
-    working: "Preparing the export",
-    done: "Export sent by e-mail",
+    idle: Cow::Borrowed("Export the data first"),
+    working: Cow::Borrowed("Preparing the export"),
+    done: Cow::Borrowed("Export sent by e-mail"),
 };
 
 const WORKSPACE_GEM: &str = "--gem:var(--primary)";

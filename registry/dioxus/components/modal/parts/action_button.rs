@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use dioxus::core::Task;
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{CheckIcon, LoaderCircleIcon};
@@ -18,11 +20,11 @@ pub enum ActionState {
 }
 
 /// The label a button shows in each state.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ActionLabels {
-    pub idle: &'static str,
-    pub working: &'static str,
-    pub done: &'static str,
+    pub idle: Cow<'static, str>,
+    pub working: Cow<'static, str>,
+    pub done: Cow<'static, str>,
 }
 
 const WORKING_MS: u64 = 800;
@@ -37,12 +39,13 @@ fn key_of(state: ActionState) -> &'static str {
     }
 }
 
-fn label_of(labels: ActionLabels, state: ActionState) -> &'static str {
-    match state {
-        ActionState::Idle => labels.idle,
-        ActionState::Working => labels.working,
-        ActionState::Done => labels.done,
-    }
+fn label_of(labels: &ActionLabels, state: ActionState) -> String {
+    let label = match state {
+        ActionState::Idle => &labels.idle,
+        ActionState::Working => &labels.working,
+        ActionState::Done => &labels.done,
+    };
+    label.to_string()
 }
 
 fn stop(mut timer: CopyValue<Option<Task>>) {
@@ -141,7 +144,7 @@ pub fn ActionButton(
     let has_icon = !is_idle || has_idle_icon;
     let icon = icon_of(state, idle_icon);
     let icon_key = key_of(state);
-    let label = label_of(labels, state);
+    let label = label_of(&labels, state);
     let is_working = state == ActionState::Working;
     let is_done = state == ActionState::Done;
     let busy = is_working.to_string();
@@ -164,7 +167,7 @@ pub fn ActionButton(
                 Swap { swap_key: icon_key, {icon} }
             }
             AnimatedSize { axis: SizeAxis::Width, r#as: AnimatedSizeAs::Span,
-                Swap { swap_key: label, kind: SwapKind::Label, "{label}" }
+                Swap { swap_key: label.clone(), kind: SwapKind::Label, "{label}" }
             }
         }
         span { class: "sr-only", role: "status",

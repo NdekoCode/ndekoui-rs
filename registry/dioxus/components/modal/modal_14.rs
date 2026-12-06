@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{BriefcaseIcon, CheckIcon, ClockIcon, DownloadIcon};
 use ndekoui_dioxus::number_format::{
@@ -50,9 +52,9 @@ const MINUTES_PER_HOUR: u32 = 60;
 const CLIENT_GEM: &str = "--gem:var(--info)";
 
 const EXPORT_LABELS: ActionLabels = ActionLabels {
-    idle: "Export invoice",
-    working: "Exporting",
-    done: "Exported",
+    idle: Cow::Borrowed("Export invoice"),
+    working: Cow::Borrowed("Exporting"),
+    done: Cow::Borrowed("Exported"),
 };
 
 /// An amount in dollars, as `Intl.NumberFormat('en-US', { style:
@@ -86,15 +88,15 @@ fn total_minutes_of(entries: &[TimeEntry]) -> u32 {
 fn payment_labels_of(is_paid: bool) -> ActionLabels {
     if is_paid {
         return ActionLabels {
-            idle: "Mark as unpaid",
-            working: "Saving",
-            done: "Saved",
+            idle: Cow::Borrowed("Mark as unpaid"),
+            working: Cow::Borrowed("Saving"),
+            done: Cow::Borrowed("Saved"),
         };
     }
     ActionLabels {
-        idle: "Mark as paid",
-        working: "Saving",
-        done: "Saved",
+        idle: Cow::Borrowed("Mark as paid"),
+        working: Cow::Borrowed("Saving"),
+        done: Cow::Borrowed("Saved"),
     }
 }
 

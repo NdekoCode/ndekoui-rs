@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::time::Duration;
 
 use leptos::ev;
@@ -19,11 +20,11 @@ pub enum ActionState {
 }
 
 /// The label a button shows in each state.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ActionLabels {
-    pub idle: &'static str,
-    pub working: &'static str,
-    pub done: &'static str,
+    pub idle: Cow<'static, str>,
+    pub working: Cow<'static, str>,
+    pub done: Cow<'static, str>,
 }
 
 const WORKING_MS: u64 = 800;
@@ -38,12 +39,13 @@ fn key_of(state: ActionState) -> &'static str {
     }
 }
 
-fn label_of(labels: ActionLabels, state: ActionState) -> &'static str {
-    match state {
-        ActionState::Idle => labels.idle,
-        ActionState::Working => labels.working,
-        ActionState::Done => labels.done,
-    }
+fn label_of(labels: &ActionLabels, state: ActionState) -> String {
+    let label = match state {
+        ActionState::Idle => &labels.idle,
+        ActionState::Working => &labels.working,
+        ActionState::Done => &labels.done,
+    };
+    label.to_string()
 }
 
 fn clear_timer(timer: StoredValue<Option<TimeoutHandle>>) {
@@ -139,15 +141,18 @@ pub fn ActionButton(
     };
     let icon_key = Signal::derive(move || key_of(state.get()).to_string());
     let draw_icon = move || icon_of(state.get(), idle_icon);
-    let label = Signal::derive(move || label_of(labels.get(), state.get()));
-    let label_key = Signal::derive(move || label.get().to_string());
+    let label = Signal::derive(move || {
+        let current_state = state.get();
+        labels.with(|labels| label_of(labels, current_state))
+    });
     let is_working = move || {
         let working = state.get() == ActionState::Working;
         working.to_string()
     };
     let done_label = move || {
         let is_done = state.get() == ActionState::Done;
-        is_done.then(|| labels.get().done)
+        let done = labels.with(|labels| labels.done.to_string());
+        is_done.then_some(done)
     };
     let click = move |event: ev::MouseEvent| {
         if let Some(on_click) = on_click {
@@ -168,7 +173,7 @@ pub fn ActionButton(
                 <Swap swap_key=icon_key>{draw_icon}</Swap>
             </Show>
             <AnimatedSize axis=SizeAxis::Width r#as=AnimatedSizeAs::Span>
-                <Swap swap_key=label_key kind=SwapKind::Label>
+                <Swap swap_key=label kind=SwapKind::Label>
                     {move || label.get()}
                 </Swap>
             </AnimatedSize>
