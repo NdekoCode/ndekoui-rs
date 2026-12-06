@@ -797,7 +797,16 @@ export const MODULES = {
         attributes: GLOBAL_ATTRIBUTES,
         children: true,
       },
-      CollapsibleTrigger: plainPart('CollapsibleTrigger'),
+      CollapsibleTrigger: {
+        kind: 'component',
+        rust: 'CollapsibleTrigger',
+        props: {
+          className: CLASS,
+          render: { kind: 'render-button', rust: 'class' },
+        },
+        attributes: GLOBAL_ATTRIBUTES,
+        children: true,
+      },
       CollapsibleContent: collapsibleContent(),
       // ndekoui exports `CollapsibleContent` under this name too.
       CollapsiblePanel: collapsibleContent(),
