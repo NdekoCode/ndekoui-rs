@@ -16,6 +16,8 @@ pub mod slider_05;
 pub mod slider_06;
 #[path = "../../../../../registry/dioxus/components/slider/slider_07.rs"]
 pub mod slider_07;
+#[path = "../../../../../registry/dioxus/components/slider/slider_08.rs"]
+pub mod slider_08;
 #[path = "../../../../../registry/dioxus/components/slider/slider_09.rs"]
 pub mod slider_09;
 #[path = "../../../../../registry/dioxus/components/slider/slider_11.rs"]
@@ -30,3 +32,12 @@ pub mod slider_19;
 pub mod slider_22;
 #[path = "../../../../../registry/dioxus/components/slider/slider_23.rs"]
 pub mod slider_23;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/dioxus/components/slider/parts"]
+pub mod parts {
+    #[path = "sliding_figure.rs"]
+    pub mod sliding_figure;
+}

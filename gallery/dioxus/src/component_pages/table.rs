@@ -355,6 +355,7 @@ use crate::components::slider::slider_04::Slider04;
 use crate::components::slider::slider_05::Slider05;
 use crate::components::slider::slider_06::Slider06;
 use crate::components::slider::slider_07::Slider07;
+use crate::components::slider::slider_08::Slider08;
 use crate::components::slider::slider_09::Slider09;
 use crate::components::slider::slider_11::Slider11;
 use crate::components::slider::slider_15::Slider15;
@@ -3252,6 +3253,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Slider with ticks",
         width: PreviewWidth::Compact,
         demo: slider_07,
+    },
+    ComponentPage {
+        category: "slider",
+        category_name: "Slider",
+        name: "slider-08",
+        title: "Slider with value",
+        width: PreviewWidth::Compact,
+        demo: slider_08,
     },
     ComponentPage {
         category: "slider",
@@ -6204,6 +6213,12 @@ fn slider_06() -> Element {
 fn slider_07() -> Element {
     rsx! {
         Slider07 {}
+    }
+}
+
+fn slider_08() -> Element {
+    rsx! {
+        Slider08 {}
     }
 }
 
