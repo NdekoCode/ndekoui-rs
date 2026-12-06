@@ -8816,6 +8816,17 @@ class Unit {
     return lines;
   }
 
+  /** A float stored where a `let` local or a filled list holds whole
+   * numbers: the file is translated again with it a float. */
+  widenWholeLocal(binding, type, item) {
+    const isWholeSlot = type === 'i32' && binding.floatKey !== undefined;
+    const isFloatItem = item.type === 'f64';
+    const isWidening = isWholeSlot && isFloatItem;
+    if (isWidening) {
+      this.widen(binding.floatKey);
+    }
+  }
+
   /** `const [next] = values;` on a list of texts, as a toggle group's
    * pressed values: each named entry as an owned text, empty past the end
    * where JavaScript gives `undefined`. */
@@ -8861,7 +8872,12 @@ class Unit {
         skip('let variable without a name and a value');
       }
       const name = declaration.name.text;
-      const item = this.expression(declaration.initializer, context);
+      const floatKey = `${this.fileKey}:let@${declaration.pos}`;
+      let item = this.expression(declaration.initializer, context);
+      const isWidened = item.type === 'i32' && this.floatParamKeys.has(floatKey);
+      if (isWidened) {
+        item = this.floatLiteral(item);
+      }
       const isNumeric = isNumber(item.type);
       // A list of an enum's values worked out again below.
       const isEnumList = isEnumListType(item.type);
@@ -8869,7 +8885,7 @@ class Unit {
         skip(`let variable ${name} of a ${item.type}`);
       }
       const rust = localName(name);
-      context.scope.set(name, { kind: 'local', rust, type: item.type, isMutable: true });
+      context.scope.set(name, { kind: 'local', rust, type: item.type, isMutable: true, floatKey });
       lines.push(`let mut ${rust} = ${item.code};`);
     }
     return lines;
@@ -9431,6 +9447,7 @@ class Unit {
       skip('assignment to something else than a let variable');
     }
     const item = this.expression(node.right, context);
+    this.widenWholeLocal(binding, binding.type, item);
     const code = this.convert(item, binding.type, target.text);
     return [`${binding.rust} = ${code};`];
   }
@@ -9448,6 +9465,7 @@ class Unit {
     }
     const operator = COMPOUND_ASSIGNMENTS[node.operatorToken.kind];
     const item = this.expression(node.right, context);
+    this.widenWholeLocal(binding, binding.type, item);
     const code = this.convert(item, binding.type, target.text);
     return [`${binding.rust} ${operator} ${code};`];
   }
