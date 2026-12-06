@@ -2697,6 +2697,13 @@ export const MODULES = {
     path: 'hooks::use_autoplay',
     exports: { useAutoplay: { kind: 'autoplay-hook' } },
   },
+  // Timers that belong to the component: `schedule(task, delay)` runs a
+  // task once later, `clearAll()` drops the ones still waiting.
+  '@/registry/ndeko/hooks/use-timeouts': {
+    item: 'use-timeouts',
+    path: 'hooks::use_timeouts',
+    exports: { useTimeouts: { kind: 'timeouts-hook' } },
+  },
   // The tallest height a looping piece reached, kept as its minimum.
   '@/registry/ndeko/hooks/use-kept-height': {
     item: 'use-kept-height',

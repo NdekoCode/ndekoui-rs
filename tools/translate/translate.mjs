@@ -12030,6 +12030,11 @@ class Unit {
           this.session(binding, declaration, initializer, context);
           continue;
         }
+        const isTimeouts = binding !== undefined && binding.kind === 'timeouts-hook';
+        if (isTimeouts) {
+          this.timeouts(binding, declaration, context);
+          continue;
+        }
         const isPress = binding !== undefined && binding.kind === 'press-hook';
         if (isPress) {
           this.press(binding, declaration, initializer, context);
@@ -12880,6 +12885,36 @@ class Unit {
     }
   }
 
+  /** `const { schedule, clearAll } = useTimeouts()`: the component's
+   * timers, whose fields are methods on `use_timeouts()`'s value. */
+  timeouts(binding, declaration, context) {
+    const pattern = declaration.name;
+    if (!ts.isObjectBindingPattern(pattern)) {
+      skip('useTimeouts into something else than an object pattern');
+    }
+    this.useItem(binding.row.path, 'use_timeouts');
+    const local = context.frame.name('timeouts');
+    context.frame.lines.push(`let ${local} = use_timeouts();`);
+    const methods = {
+      schedule: { rust: 'schedule', params: ['task', 'u64'] },
+      clearAll: { rust: 'clear_all', params: [] },
+    };
+    for (const element of pattern.elements) {
+      const hasRename = element.propertyName !== undefined;
+      const isName = ts.isIdentifier(element.name);
+      const isPlain = isName && !hasRename;
+      if (!isPlain) {
+        skip('useTimeouts field renamed or nested');
+      }
+      const name = element.name.text;
+      const method = methods[name];
+      if (method === undefined) {
+        skip(`useTimeouts field ${name}`);
+      }
+      context.scope.set(name, { kind: 'hook-method', rust: `${local}.${method.rust}`, params: method.params });
+    }
+  }
+
   /** The options object of a struct hook, as the row's struct literal:
    * every field written, the left-out ones at the row's default. */
   structHookOptions(binding, call, context) {
@@ -12990,9 +13025,15 @@ class Unit {
     const codes = [];
     const reads = [];
     for (const [index, argument] of args.entries()) {
+      const type = binding.params[index];
+      // A task run later, `() => setStep(entry.step)`: a closure.
+      if (type === 'task') {
+        codes.push(this.autoplayAction(argument, 'task', context));
+        continue;
+      }
       const item = this.expression(argument, context);
       reads.push(...item.reads);
-      codes.push(this.hookArgument(binding, binding.params[index], item));
+      codes.push(this.hookArgument(binding, type, item));
     }
     return value(`${binding.rust}(${codes.join(', ')})`, 'unit', 9, [...new Set(reads)]);
   }
@@ -13012,6 +13053,9 @@ class Unit {
     }
     if (type === 'usize') {
       return this.convert(item, 'usize', `${binding.rust}'s index`);
+    }
+    if (type === 'u64') {
+      return this.convert(item, 'u64', `${binding.rust}'s delay`);
     }
     skip(`${binding.rust} given a ${item.type} for a ${type}`);
   }
