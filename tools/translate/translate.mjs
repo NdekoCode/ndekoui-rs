@@ -2795,6 +2795,12 @@ function ownedType(type, owner) {
   if (type === 'array:str') {
     return 'vec:String';
   }
+  // A list of an enum's values, as each step's status: owned, the values
+  // copied.
+  const isEnumList = type.startsWith('array:enum:');
+  if (isEnumList) {
+    return `vec:${type.slice('array:'.length)}`;
+  }
   const isOptional = type.startsWith('option:');
   if (isOptional) {
     const inner = ownedType(type.slice('option:'.length), owner);
@@ -14043,6 +14049,13 @@ class Unit {
     const isAbsent = type.startsWith('option:') && isAbsentLiteral(inner);
     if (isAbsent) {
       return value('None', type, 9, []);
+    }
+    // `['done', 'waiting']` for a list of an enum's values: its variants.
+    const isEnumTexts = isEnumListType(type) && ts.isArrayLiteralExpression(inner);
+    if (isEnumTexts) {
+      const entryType = listEntryType(type);
+      const variants = inner.elements.map((element) => this.enumValue(entryType, unwrap(element), owner));
+      return value(`vec![${variants.join(', ')}]`, type, 9, []);
     }
     const item = this.expression(inner, context);
     const isEmptyText = item.code === '""' && type === 'String';
