@@ -19,6 +19,9 @@
 //! so its inline style stays the render's, and nothing runs once it has
 //! arrived.
 
+use std::collections::HashMap;
+use std::hash::{DefaultHasher, Hash, Hasher};
+
 use js_sys::{Array, Function, Object, Reflect};
 use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
@@ -31,18 +34,33 @@ use web_sys::Element;
 
 /// The Web Animations method that plays keyframes on an element.
 const ANIMATE: &str = "animate";
+/// The part of a group that is the group itself.
+const GROUP_PART: u64 = 0;
 
 /// A group of choices that share one travelling indicator, as one
 /// `layoutId`: it keeps where its last indicator was drawn.
 #[derive(Clone, Copy)]
 pub struct TravelGroup {
-    last_box: StoredValue<Option<PageBox>>,
+    /// The last box of the group and of each of its parts.
+    last_boxes: StoredValue<HashMap<u64, PageBox>>,
+    part: u64,
 }
 
 impl TravelGroup {
+    /// The group of one item of a list, as a `layoutId` made from the
+    /// item's `key`: each part keeps its own last box, so an item that
+    /// moves to another list travels from where it stood.
+    pub fn part(self, key: &str) -> Self {
+        let part = part_number_of(key);
+        Self { part, ..self }
+    }
+
     /// Where the group's last indicator was drawn before the page lost it.
     fn last_box(self) -> Option<PageBox> {
-        let kept = self.last_box.try_get_value();
+        let part = self.part;
+        let kept = self
+            .last_boxes
+            .try_with_value(|boxes| boxes.get(&part).copied());
         kept.flatten()
     }
 
@@ -53,16 +71,30 @@ impl TravelGroup {
             return;
         }
         let measured = page_box_of(element);
-        let _ = self.last_box.try_set_value(Some(measured));
+        let part = self.part;
+        let _ = self
+            .last_boxes
+            .try_update_value(|boxes| boxes.insert(part, measured));
     }
+}
+
+/// The number of a part, from its key: the same key gives the same
+/// number.
+fn part_number_of(key: &str) -> u64 {
+    let mut hasher = DefaultHasher::new();
+    key.hash(&mut hasher);
+    hasher.finish()
 }
 
 /// Starts a group of choices that share one travelling indicator, once per
 /// group, as React's `useId()` gives the group its `layoutId`. Hand it to
 /// the component that draws the indicator, for example through a context.
 pub fn use_travel_group() -> TravelGroup {
-    let last_box = StoredValue::new(None);
-    TravelGroup { last_box }
+    let last_boxes = StoredValue::new(HashMap::new());
+    TravelGroup {
+        last_boxes,
+        part: GROUP_PART,
+    }
 }
 
 /// The indicator of a group, drawn in the active choice: hand `node()` to

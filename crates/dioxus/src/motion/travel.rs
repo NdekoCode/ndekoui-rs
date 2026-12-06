@@ -33,6 +33,7 @@
 //! B.V. THIRD_PARTY_NOTICES.md holds the full notice.
 
 use std::cell::RefCell;
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -69,9 +70,18 @@ const box = { left, top, width: rect.width, height: rect.height };
 window.__ndekouiTravel.set("__GROUP__", box);
 "#;
 
-/// Forgets the box the group `__GROUP__` keeps.
+/// Forgets the boxes the group `__GROUP__` and its parts keep.
 const FORGET_BOX: &str = r#"
-window.__ndekouiTravel?.delete("__GROUP__");
+const boxes = window.__ndekouiTravel;
+if (!boxes) {
+  return;
+}
+for (const key of [...boxes.keys()]) {
+  const isGroupBox = key.startsWith("__GROUP__-");
+  if (isGroupBox) {
+    boxes.delete(key);
+  }
+}
 "#;
 
 /// Plays the travel of the indicator marked `__MARK__`, from the box its
@@ -179,6 +189,9 @@ if (!isPlaying) {
 
 /// The number of the next group.
 static NEXT_GROUP: AtomicU64 = AtomicU64::new(0);
+
+/// The part of a group that is the group itself.
+const GROUP_PART: u64 = 0;
 /// The number of the next indicator.
 static NEXT_INDICATOR: AtomicU64 = AtomicU64::new(0);
 
@@ -191,18 +204,28 @@ type MountedPage = Rc<RefCell<Option<Rc<dyn Document>>>>;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TravelGroup {
     number: u64,
+    part: u64,
 }
 
 impl TravelGroup {
-    /// The group's number in the page's scripts.
-    fn value(self) -> String {
-        let number = self.number;
-        number.to_string()
+    /// The group of one item of a list, as a `layoutId` made from the
+    /// item's `key`: each part keeps its own last box, so an item that
+    /// moves to another list travels from where it stood.
+    pub fn part(self, key: &str) -> Self {
+        let part = part_number_of(key);
+        Self { part, ..self }
     }
 
-    /// Lets the page forget the group's last box.
+    /// The name of the box this group or part keeps in the page's scripts.
+    fn value(self) -> String {
+        let number = self.number;
+        let part = self.part;
+        format!("{number}-{part}")
+    }
+
+    /// Lets the page forget the last boxes of the group and its parts.
     fn forget(self, page: &Rc<dyn Document>) {
-        let group = self.value();
+        let group = self.number.to_string();
         let script = FORGET_BOX.replace(GROUP_SLOT, &group);
         // The script needs no answer: it runs on its own.
         let _ = page.eval(script);
@@ -214,7 +237,10 @@ impl TravelGroup {
 /// the component that draws the indicator, for example through a context.
 pub fn use_travel_group() -> TravelGroup {
     let number = use_hook(next_group_number);
-    let group = TravelGroup { number };
+    let group = TravelGroup {
+        number,
+        part: GROUP_PART,
+    };
     let page = use_hook(MountedPage::default);
     let mounted_page = page.clone();
     // Effects run once the page has the render, and never on the server.
@@ -358,6 +384,14 @@ fn use_travel_sized(group: TravelGroup, transition: Transition, keeps_size: bool
         }
     });
     travel
+}
+
+/// The number of a part, from its key: the same key gives the same
+/// number.
+fn part_number_of(key: &str) -> u64 {
+    let mut hasher = DefaultHasher::new();
+    key.hash(&mut hasher);
+    hasher.finish()
 }
 
 fn next_group_number() -> u64 {
