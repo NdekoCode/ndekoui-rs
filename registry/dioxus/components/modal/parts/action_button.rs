@@ -31,7 +31,8 @@ const WORKING_MS: u64 = 800;
 
 const DONE_MS: u64 = 1600;
 
-fn key_of(state: ActionState) -> &'static str {
+/// The state as a key, so a swap follows it.
+pub fn key_of(state: ActionState) -> &'static str {
     match state {
         ActionState::Idle => "idle",
         ActionState::Working => "working",
