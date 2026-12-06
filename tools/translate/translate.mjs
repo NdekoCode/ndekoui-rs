@@ -6252,7 +6252,8 @@ class Unit {
     let code = '';
     if (structName === null) {
       structName = pascal(name);
-      code = this.objectStruct(structName, node, name, isExported, order);
+      const entryStruct = this.declaredEntryStruct(node);
+      code = this.objectStruct(structName, node, name, isExported, order, entryStruct);
     } else {
       code = this.structValue(structName, node, name);
     }
@@ -6289,9 +6290,12 @@ class Unit {
    * struct of its own, `HeroAnnouncement` for `HERO.announcement`, unless
    * every field holds an object of the same keys: those share one struct,
    * `Action` for `ACTIONS.primary` and `ACTIONS.secondary`. */
-  objectStruct(structName, node, owner, isPublic, order) {
+  objectStruct(structName, node, owner, isPublic, order, entryStruct = null) {
     const entries = this.objectEntries(node, owner);
-    const sharedName = this.sharedShapeName(entries, owner);
+    let sharedName = entryStruct;
+    if (sharedName === null) {
+      sharedName = this.sharedShapeName(entries, owner);
+    }
     const fieldTypes = new Map();
     const values = [];
     for (const [key, valueNode] of entries) {
@@ -8092,6 +8096,32 @@ class Unit {
     }
     this.addHelper(helper, lines.join('\n'));
     return { code: helper, type };
+  }
+
+  /** The struct each field of an object holds when the object declares
+   * `satisfies Record<string, TileCopy>`, or null. */
+  declaredEntryStruct(node) {
+    const parent = node.parent;
+    const isTyped = parent !== undefined && ts.isSatisfiesExpression(parent);
+    if (!isTyped) {
+      return null;
+    }
+    const typeNode = parent.type;
+    const isRecord = ts.isTypeReferenceNode(typeNode) && typeNode.typeName.getText(this.source) === 'Record';
+    const hasEntryType = isRecord && typeNode.typeArguments?.length === 2;
+    if (!hasEntryType) {
+      return null;
+    }
+    const entryType = typeNode.typeArguments[1];
+    if (!ts.isTypeReferenceNode(entryType)) {
+      return null;
+    }
+    const binding = this.scope.get(entryType.typeName.getText(this.source));
+    const isObjectType = binding !== undefined && binding.kind === 'object-type';
+    if (!isObjectType) {
+      return null;
+    }
+    return this.structOfType(binding);
   }
 
   /** The struct of rows a list declares with `satisfies InvoiceLine[]` or
