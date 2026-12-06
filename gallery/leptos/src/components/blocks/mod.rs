@@ -16,6 +16,8 @@ pub mod faqs_02;
 pub mod features_01;
 #[path = "../../../../../registry/leptos/blocks/features/features_02/mod.rs"]
 pub mod features_02;
+#[path = "../../../../../registry/leptos/blocks/features/features_04/mod.rs"]
+pub mod features_04;
 #[path = "../../../../../registry/leptos/blocks/footers/footers_02/mod.rs"]
 pub mod footers_02;
 #[path = "../../../../../registry/leptos/blocks/footers/footers_03/mod.rs"]
