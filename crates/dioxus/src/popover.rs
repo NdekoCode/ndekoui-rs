@@ -560,6 +560,9 @@ pub fn PopoverPositioner(
     /// Whether the popup stays in view while its trigger scrolls out.
     #[props(default)]
     sticky: bool,
+    /// The element the popup is placed against, else the trigger that
+    /// opened it, as Base UI's `anchor`.
+    anchor: Option<Anchor>,
     /// The positioner's classes.
     #[props(into)]
     class: Option<String>,
@@ -576,7 +579,8 @@ pub fn PopoverPositioner(
         arrow_padding: DEFAULT_ARROW_PADDING,
         ..PositionerOptions::default()
     };
-    let anchor = context.active_anchor();
+    let trigger_anchor = context.active_anchor();
+    let anchor = anchor.or(trigger_anchor);
     let anchored = use_anchor_position(options, anchor);
     use_context_provider(|| PositionerContext { anchored });
     let mounted = move |event: MountedEvent| {

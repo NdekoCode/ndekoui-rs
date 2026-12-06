@@ -528,6 +528,10 @@ pub fn PopoverPositioner(
     /// Whether the popup stays in view while its trigger scrolls out.
     #[prop(optional)]
     sticky: bool,
+    /// The element the popup is placed against while it holds one, else
+    /// the trigger that opened it, as Base UI's `anchor`.
+    #[prop(optional)]
+    anchor: Option<Signal<Option<Element>, LocalStorage>>,
     /// The positioner's classes.
     #[prop(into, optional)]
     class: MaybeProp<String>,
@@ -547,8 +551,10 @@ pub fn PopoverPositioner(
     let anchored = use_anchor_position(options);
     // Effects run after mount, and never on the server.
     Effect::new(move |_| {
-        let anchor = context.active_trigger.get();
-        anchored.set_anchor(anchor);
+        let chosen = anchor.and_then(|anchor| anchor.get());
+        let trigger = context.active_trigger.get();
+        let element = chosen.or(trigger);
+        anchored.set_anchor(element);
     });
     Effect::new(move |_| {
         let element = anchored.positioner();
