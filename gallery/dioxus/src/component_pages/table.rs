@@ -448,6 +448,7 @@ use crate::components::review::review_15::Review15;
 use crate::components::review::review_16::Review16;
 use crate::components::review::review_17::Review17;
 use crate::components::run::run_05::Run05;
+use crate::components::run::run_06::Run06;
 use crate::components::run::run_13::Run13;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
@@ -4194,6 +4195,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Context window bar",
         width: PreviewWidth::Wide,
         demo: run_05,
+    },
+    ComponentPage {
+        category: "run",
+        category_name: "Run",
+        name: "run-06",
+        title: "Context cells",
+        width: PreviewWidth::Wide,
+        demo: run_06,
     },
     ComponentPage {
         category: "run",
@@ -8544,6 +8553,12 @@ fn review_17() -> Element {
 fn run_05() -> Element {
     rsx! {
         Run05 {}
+    }
+}
+
+fn run_06() -> Element {
+    rsx! {
+        Run06 {}
     }
 }
 
