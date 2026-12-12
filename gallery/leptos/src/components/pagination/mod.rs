@@ -24,3 +24,5 @@ pub mod pagination_09;
 pub mod pagination_10;
 #[path = "../../../../../registry/leptos/components/pagination/pagination_11.rs"]
 pub mod pagination_11;
+#[path = "../../../../../registry/leptos/components/pagination/pagination_12.rs"]
+pub mod pagination_12;
