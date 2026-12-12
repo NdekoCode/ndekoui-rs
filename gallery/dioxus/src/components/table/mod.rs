@@ -22,6 +22,8 @@ pub mod table_08;
 pub mod table_09;
 #[path = "../../../../../registry/dioxus/components/table/table_10.rs"]
 pub mod table_10;
+#[path = "../../../../../registry/dioxus/components/table/table_11.rs"]
+pub mod table_11;
 #[path = "../../../../../registry/dioxus/components/table/table_12.rs"]
 pub mod table_12;
 #[path = "../../../../../registry/dioxus/components/table/table_14.rs"]

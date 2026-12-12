@@ -524,6 +524,7 @@ use crate::components::table::table_07::Table07;
 use crate::components::table::table_08::Table08;
 use crate::components::table::table_09::Table09;
 use crate::components::table::table_10::Table10;
+use crate::components::table::table_11::Table11;
 use crate::components::table::table_12::Table12;
 use crate::components::table::table_14::Table14;
 use crate::components::table::table_15::Table15;
@@ -4737,6 +4738,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "table",
         category_name: "Table",
+        name: "table-11",
+        title: "Availability matrix",
+        width: PreviewWidth::Full,
+        demo: table_11,
+    },
+    ComponentPage {
+        category: "table",
+        category_name: "Table",
         name: "table-12",
         title: "Basic data table",
         width: PreviewWidth::Full,
@@ -8379,6 +8388,12 @@ fn table_09() -> Element {
 fn table_10() -> Element {
     rsx! {
         Table10 {}
+    }
+}
+
+fn table_11() -> Element {
+    rsx! {
+        Table11 {}
     }
 }
 
