@@ -429,6 +429,7 @@ use crate::components::radio::radio_17::Radio17;
 use crate::components::radio::radio_18::Radio18;
 use crate::components::radio::radio_19::Radio19;
 use crate::components::radio::radio_20::Radio20;
+use crate::components::review::review_02::Review02;
 use crate::components::review::review_12::Review12;
 use crate::components::review::review_15::Review15;
 use crate::components::select::select_01::Select01;
@@ -4019,6 +4020,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "review",
         category_name: "Review",
+        name: "review-02",
+        title: "Permission request",
+        width: PreviewWidth::Wide,
+        demo: review_02,
+    },
+    ComponentPage {
+        category: "review",
+        category_name: "Review",
         name: "review-12",
         title: "Agent question",
         width: PreviewWidth::Wide,
@@ -7344,6 +7353,10 @@ fn radio_19() -> AnyView {
 
 fn radio_20() -> AnyView {
     view! { <Radio20 /> }.into_any()
+}
+
+fn review_02() -> AnyView {
+    view! { <Review02 /> }.into_any()
 }
 
 fn review_12() -> AnyView {
