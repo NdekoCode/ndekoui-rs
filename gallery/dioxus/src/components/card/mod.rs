@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/dioxus/components/card/card_01.rs"]
 pub mod card_01;
+#[path = "../../../../../registry/dioxus/components/card/card_02.rs"]
+pub mod card_02;
 #[path = "../../../../../registry/dioxus/components/card/card_03.rs"]
 pub mod card_03;
 #[path = "../../../../../registry/dioxus/components/card/card_08.rs"]
