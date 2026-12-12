@@ -526,6 +526,7 @@ use crate::components::table::table_09::Table09;
 use crate::components::table::table_10::Table10;
 use crate::components::table::table_11::Table11;
 use crate::components::table::table_12::Table12;
+use crate::components::table::table_13::Table13;
 use crate::components::table::table_14::Table14;
 use crate::components::table::table_15::Table15;
 use crate::components::table::table_17::Table17;
@@ -4754,6 +4755,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "table",
         category_name: "Table",
+        name: "table-13",
+        title: "Filterable data table",
+        width: PreviewWidth::Full,
+        demo: table_13,
+    },
+    ComponentPage {
+        category: "table",
+        category_name: "Table",
         name: "table-14",
         title: "Resizable columns",
         width: PreviewWidth::Full,
@@ -8400,6 +8409,12 @@ fn table_11() -> Element {
 fn table_12() -> Element {
     rsx! {
         Table12 {}
+    }
+}
+
+fn table_13() -> Element {
+    rsx! {
+        Table13 {}
     }
 }
 
