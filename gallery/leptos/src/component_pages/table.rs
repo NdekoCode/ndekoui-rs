@@ -531,6 +531,7 @@ use crate::components::table::table_14::Table14;
 use crate::components::table::table_15::Table15;
 use crate::components::table::table_17::Table17;
 use crate::components::table::table_18::Table18;
+use crate::components::table::table_19::Table19;
 use crate::components::tabs::tabs_01::Tabs01;
 use crate::components::tabs::tabs_02::Tabs02;
 use crate::components::tabs::tabs_03::Tabs03;
@@ -4794,6 +4795,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: table_18,
     },
     ComponentPage {
+        category: "table",
+        category_name: "Table",
+        name: "table-19",
+        title: "Numbered pagination",
+        width: PreviewWidth::Full,
+        demo: table_19,
+    },
+    ComponentPage {
         category: "tabs",
         category_name: "Tabs",
         name: "tabs-01",
@@ -7401,6 +7410,10 @@ fn table_17() -> AnyView {
 
 fn table_18() -> AnyView {
     view! { <Table18 /> }.into_any()
+}
+
+fn table_19() -> AnyView {
+    view! { <Table19 /> }.into_any()
 }
 
 fn tabs_01() -> AnyView {
