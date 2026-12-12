@@ -38,6 +38,8 @@ pub mod table_17;
 pub mod table_18;
 #[path = "../../../../../registry/leptos/components/table/table_19.rs"]
 pub mod table_19;
+#[path = "../../../../../registry/leptos/components/table/table_20.rs"]
+pub mod table_20;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
