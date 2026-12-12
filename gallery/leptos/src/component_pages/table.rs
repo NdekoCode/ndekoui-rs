@@ -499,6 +499,7 @@ use crate::components::textarea::textarea_18::Textarea18;
 use crate::components::textarea::textarea_19::Textarea19;
 use crate::components::timeline::timeline_01::Timeline01;
 use crate::components::timeline::timeline_02::Timeline02;
+use crate::components::timeline::timeline_03::Timeline03;
 use crate::components::timeline::timeline_08::Timeline08;
 use crate::components::timeline::timeline_10::Timeline10;
 use crate::components::tooltip::tooltip_01::Tooltip01;
@@ -4461,6 +4462,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "timeline",
         category_name: "Timeline",
+        name: "timeline-03",
+        title: "Timeline with dates",
+        width: PreviewWidth::Wide,
+        demo: timeline_03,
+    },
+    ComponentPage {
+        category: "timeline",
+        category_name: "Timeline",
         name: "timeline-08",
         title: "Alternating timeline",
         width: PreviewWidth::Wide,
@@ -6562,6 +6571,10 @@ fn timeline_01() -> AnyView {
 
 fn timeline_02() -> AnyView {
     view! { <Timeline02 /> }.into_any()
+}
+
+fn timeline_03() -> AnyView {
+    view! { <Timeline03 /> }.into_any()
 }
 
 fn timeline_08() -> AnyView {

@@ -6,6 +6,8 @@
 pub mod timeline_01;
 #[path = "../../../../../registry/dioxus/components/timeline/timeline_02.rs"]
 pub mod timeline_02;
+#[path = "../../../../../registry/dioxus/components/timeline/timeline_03.rs"]
+pub mod timeline_03;
 #[path = "../../../../../registry/dioxus/components/timeline/timeline_08.rs"]
 pub mod timeline_08;
 #[path = "../../../../../registry/dioxus/components/timeline/timeline_10.rs"]
