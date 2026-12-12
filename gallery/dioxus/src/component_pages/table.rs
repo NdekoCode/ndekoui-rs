@@ -433,6 +433,7 @@ use crate::components::radio::radio_19::Radio19;
 use crate::components::radio::radio_20::Radio20;
 use crate::components::review::review_02::Review02;
 use crate::components::review::review_12::Review12;
+use crate::components::review::review_13::Review13;
 use crate::components::review::review_15::Review15;
 use crate::components::review::review_17::Review17;
 use crate::components::select::select_01::Select01;
@@ -4059,6 +4060,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Agent question",
         width: PreviewWidth::Wide,
         demo: review_12,
+    },
+    ComponentPage {
+        category: "review",
+        category_name: "Review",
+        name: "review-13",
+        title: "Staged action",
+        width: PreviewWidth::Wide,
+        demo: review_13,
     },
     ComponentPage {
         category: "review",
@@ -8319,6 +8328,12 @@ fn review_02() -> Element {
 fn review_12() -> Element {
     rsx! {
         Review12 {}
+    }
+}
+
+fn review_13() -> Element {
+    rsx! {
+        Review13 {}
     }
 }
 
