@@ -190,6 +190,7 @@ use crate::components::card::card_01::Card01;
 use crate::components::card::card_02::Card02;
 use crate::components::card::card_03::Card03;
 use crate::components::card::card_04::Card04;
+use crate::components::card::card_05::Card05;
 use crate::components::card::card_08::Card08;
 use crate::components::card::card_09::Card09;
 use crate::components::card::card_10::Card10;
@@ -2074,6 +2075,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Post deck",
         width: PreviewWidth::Compact,
         demo: card_04,
+    },
+    ComponentPage {
+        category: "card",
+        category_name: "Card",
+        name: "card-05",
+        title: "Story quote",
+        width: PreviewWidth::Compact,
+        demo: card_05,
     },
     ComponentPage {
         category: "card",
@@ -6127,6 +6136,10 @@ fn card_03() -> AnyView {
 
 fn card_04() -> AnyView {
     view! { <Card04 /> }.into_any()
+}
+
+fn card_05() -> AnyView {
+    view! { <Card05 /> }.into_any()
 }
 
 fn card_08() -> AnyView {
