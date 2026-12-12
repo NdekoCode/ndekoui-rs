@@ -172,6 +172,7 @@ use crate::components::calendar_date_picker::calendar_date_picker_08::CalendarDa
 use crate::components::calendar_date_picker::calendar_date_picker_09::CalendarDatePicker09;
 use crate::components::calendar_date_picker::calendar_date_picker_10::CalendarDatePicker10;
 use crate::components::calendar_date_picker::calendar_date_picker_14::CalendarDatePicker14;
+use crate::components::calendar_date_picker::calendar_date_picker_15::CalendarDatePicker15;
 use crate::components::checkbox::checkbox_01::Checkbox01;
 use crate::components::checkbox::checkbox_02::Checkbox02;
 use crate::components::checkbox::checkbox_03::Checkbox03;
@@ -1879,6 +1880,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Back to the current month",
         width: PreviewWidth::Wide,
         demo: calendar_date_picker_14,
+    },
+    ComponentPage {
+        category: "calendar-date-picker",
+        category_name: "Date picker",
+        name: "calendar-date-picker-15",
+        title: "Jump to today",
+        width: PreviewWidth::Wide,
+        demo: calendar_date_picker_15,
     },
     ComponentPage {
         category: "checkbox",
@@ -5925,6 +5934,12 @@ fn calendar_date_picker_10() -> Element {
 fn calendar_date_picker_14() -> Element {
     rsx! {
         CalendarDatePicker14 {}
+    }
+}
+
+fn calendar_date_picker_15() -> Element {
+    rsx! {
+        CalendarDatePicker15 {}
     }
 }
 
