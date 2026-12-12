@@ -204,6 +204,7 @@ use crate::components::checkbox::checkbox_20::Checkbox20;
 use crate::components::comment::comment_04::Comment04;
 use crate::components::comment::comment_05::Comment05;
 use crate::components::comment::comment_07::Comment07;
+use crate::components::comment::comment_08::Comment08;
 use crate::components::dialog::dialog_01::Dialog01;
 use crate::components::dialog::dialog_02::Dialog02;
 use crate::components::dialog::dialog_03::Dialog03;
@@ -2156,6 +2157,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Unread marker",
         width: PreviewWidth::Wide,
         demo: comment_07,
+    },
+    ComponentPage {
+        category: "comment",
+        category_name: "Comment",
+        name: "comment-08",
+        title: "Someone is typing",
+        width: PreviewWidth::Wide,
+        demo: comment_08,
     },
     ComponentPage {
         category: "dialog",
@@ -6306,6 +6315,12 @@ fn comment_05() -> Element {
 fn comment_07() -> Element {
     rsx! {
         Comment07 {}
+    }
+}
+
+fn comment_08() -> Element {
+    rsx! {
+        Comment08 {}
     }
 }
 
