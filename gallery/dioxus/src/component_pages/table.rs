@@ -219,6 +219,7 @@ use crate::components::file_upload::file_upload_08::FileUpload08;
 use crate::components::file_upload::file_upload_09::FileUpload09;
 use crate::components::file_upload::file_upload_10::FileUpload10;
 use crate::components::file_upload::file_upload_11::FileUpload11;
+use crate::components::file_upload::file_upload_12::FileUpload12;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -2235,6 +2236,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "File table uploader",
         width: PreviewWidth::Full,
         demo: file_upload_11,
+    },
+    ComponentPage {
+        category: "file-upload",
+        category_name: "File upload",
+        name: "file-upload-12",
+        title: "File card grid",
+        width: PreviewWidth::Wide,
+        demo: file_upload_12,
     },
     ComponentPage {
         category: "input",
@@ -6027,6 +6036,12 @@ fn file_upload_10() -> Element {
 fn file_upload_11() -> Element {
     rsx! {
         FileUpload11 {}
+    }
+}
+
+fn file_upload_12() -> Element {
+    rsx! {
+        FileUpload12 {}
     }
 }
 

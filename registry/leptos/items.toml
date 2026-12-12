@@ -2034,3 +2034,6 @@ crates = ["ndekoui-leptos"]
 
 [file-upload-11]
 crates = ["ndekoui-leptos"]
+
+[file-upload-12]
+crates = ["ndekoui-leptos"]
