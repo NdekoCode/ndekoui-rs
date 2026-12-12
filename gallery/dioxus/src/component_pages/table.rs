@@ -39,6 +39,7 @@ use crate::components::agent::agent_05::Agent05;
 use crate::components::agent::agent_10::Agent10;
 use crate::components::agent::agent_11::Agent11;
 use crate::components::agent::agent_12::Agent12;
+use crate::components::agent::agent_13::Agent13;
 use crate::components::alert::alert_01::Alert01;
 use crate::components::alert::alert_02::Alert02;
 use crate::components::alert::alert_03::Alert03;
@@ -930,6 +931,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Scheduled agent",
         width: PreviewWidth::Wide,
         demo: agent_12,
+    },
+    ComponentPage {
+        category: "agent",
+        category_name: "Agent",
+        name: "agent-13",
+        title: "Tool servers",
+        width: PreviewWidth::Wide,
+        demo: agent_13,
     },
     ComponentPage {
         category: "alert",
@@ -6162,6 +6171,12 @@ fn agent_11() -> Element {
 fn agent_12() -> Element {
     rsx! {
         Agent12 {}
+    }
+}
+
+fn agent_13() -> Element {
+    rsx! {
+        Agent13 {}
     }
 }
 

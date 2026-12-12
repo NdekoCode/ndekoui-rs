@@ -12,6 +12,8 @@ pub mod agent_10;
 pub mod agent_11;
 #[path = "../../../../../registry/dioxus/components/agent/agent_12.rs"]
 pub mod agent_12;
+#[path = "../../../../../registry/dioxus/components/agent/agent_13.rs"]
+pub mod agent_13;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
