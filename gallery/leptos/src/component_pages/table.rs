@@ -284,6 +284,7 @@ use crate::components::input::input_36::Input36;
 use crate::components::input::input_37::Input37;
 use crate::components::input::input_38::Input38;
 use crate::components::input::input_39::Input39;
+use crate::components::input::input_40::Input40;
 use crate::components::input::input_44::Input44;
 use crate::components::input::input_45::Input45;
 use crate::components::input::input_46::Input46;
@@ -2787,6 +2788,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Time input with end icon",
         width: PreviewWidth::Compact,
         demo: input_39,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-40",
+        title: "Date and time input",
+        width: PreviewWidth::Compact,
+        demo: input_40,
     },
     ComponentPage {
         category: "input",
@@ -6152,6 +6161,10 @@ fn input_38() -> AnyView {
 
 fn input_39() -> AnyView {
     view! { <Input39 /> }.into_any()
+}
+
+fn input_40() -> AnyView {
+    view! { <Input40 /> }.into_any()
 }
 
 fn input_44() -> AnyView {
