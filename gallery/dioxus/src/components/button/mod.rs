@@ -128,6 +128,8 @@ pub mod button_61;
 pub mod button_62;
 #[path = "../../../../../registry/dioxus/components/button/button_63.rs"]
 pub mod button_63;
+#[path = "../../../../../registry/dioxus/components/button/button_64.rs"]
+pub mod button_64;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
