@@ -8,6 +8,8 @@ pub mod timeline_01;
 pub mod timeline_02;
 #[path = "../../../../../registry/leptos/components/timeline/timeline_03.rs"]
 pub mod timeline_03;
+#[path = "../../../../../registry/leptos/components/timeline/timeline_04.rs"]
+pub mod timeline_04;
 #[path = "../../../../../registry/leptos/components/timeline/timeline_08.rs"]
 pub mod timeline_08;
 #[path = "../../../../../registry/leptos/components/timeline/timeline_10.rs"]
@@ -18,6 +20,8 @@ pub mod timeline_10;
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/components/timeline/parts"]
 pub mod parts {
+    #[path = "ago_time.rs"]
+    pub mod ago_time;
     #[path = "dates.rs"]
     pub mod dates;
     #[path = "step_state.rs"]

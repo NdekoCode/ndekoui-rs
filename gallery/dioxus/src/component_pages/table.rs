@@ -500,6 +500,7 @@ use crate::components::textarea::textarea_19::Textarea19;
 use crate::components::timeline::timeline_01::Timeline01;
 use crate::components::timeline::timeline_02::Timeline02;
 use crate::components::timeline::timeline_03::Timeline03;
+use crate::components::timeline::timeline_04::Timeline04;
 use crate::components::timeline::timeline_08::Timeline08;
 use crate::components::timeline::timeline_10::Timeline10;
 use crate::components::tooltip::tooltip_01::Tooltip01;
@@ -4470,6 +4471,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "timeline",
         category_name: "Timeline",
+        name: "timeline-04",
+        title: "Pull request timeline",
+        width: PreviewWidth::Wide,
+        demo: timeline_04,
+    },
+    ComponentPage {
+        category: "timeline",
+        category_name: "Timeline",
         name: "timeline-08",
         title: "Alternating timeline",
         width: PreviewWidth::Wide,
@@ -7560,6 +7569,12 @@ fn timeline_02() -> Element {
 fn timeline_03() -> Element {
     rsx! {
         Timeline03 {}
+    }
+}
+
+fn timeline_04() -> Element {
+    rsx! {
+        Timeline04 {}
     }
 }
 

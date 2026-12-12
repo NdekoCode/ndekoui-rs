@@ -1982,3 +1982,6 @@ crates = ["ndekoui-dioxus"]
 
 [timeline-03]
 crates = ["ndekoui-dioxus"]
+
+[timeline-04]
+crates = ["ndekoui-dioxus"]
