@@ -284,6 +284,7 @@ use crate::components::illustration::illustration_03::Illustration03;
 use crate::components::illustration::illustration_04::Illustration04;
 use crate::components::illustration::illustration_05::Illustration05;
 use crate::components::illustration::illustration_06::Illustration06;
+use crate::components::illustration::illustration_07::Illustration07;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -2847,6 +2848,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Task flow",
         width: PreviewWidth::Wide,
         demo: illustration_06,
+    },
+    ComponentPage {
+        category: "illustration",
+        category_name: "Illustration",
+        name: "illustration-07",
+        title: "Tool beam",
+        width: PreviewWidth::Wide,
+        demo: illustration_07,
     },
     ComponentPage {
         category: "input",
@@ -7245,6 +7254,12 @@ fn illustration_05() -> Element {
 fn illustration_06() -> Element {
     rsx! {
         Illustration06 {}
+    }
+}
+
+fn illustration_07() -> Element {
+    rsx! {
+        Illustration07 {}
     }
 }
 
