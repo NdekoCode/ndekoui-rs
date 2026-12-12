@@ -2139,3 +2139,6 @@ crates = ["ndekoui-leptos"]
 
 [select-42]
 crates = ["ndekoui-leptos"]
+
+[popover-09]
+crates = ["ndekoui-leptos"]

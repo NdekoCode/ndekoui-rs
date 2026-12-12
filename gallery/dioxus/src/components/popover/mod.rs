@@ -14,3 +14,5 @@ pub mod popover_06;
 pub mod popover_07;
 #[path = "../../../../../registry/dioxus/components/popover/popover_08.rs"]
 pub mod popover_08;
+#[path = "../../../../../registry/dioxus/components/popover/popover_09.rs"]
+pub mod popover_09;

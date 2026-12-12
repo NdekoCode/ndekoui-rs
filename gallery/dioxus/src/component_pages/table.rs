@@ -363,6 +363,7 @@ use crate::components::popover::popover_05::Popover05;
 use crate::components::popover::popover_06::Popover06;
 use crate::components::popover::popover_07::Popover07;
 use crate::components::popover::popover_08::Popover08;
+use crate::components::popover::popover_09::Popover09;
 use crate::components::radio::radio_01::Radio01;
 use crate::components::radio::radio_02::Radio02;
 use crate::components::radio::radio_03::Radio03;
@@ -3422,6 +3423,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Feedback popover",
         width: PreviewWidth::Compact,
         demo: popover_08,
+    },
+    ComponentPage {
+        category: "popover",
+        category_name: "Popover",
+        name: "popover-09",
+        title: "Guided tour",
+        width: PreviewWidth::Compact,
+        demo: popover_09,
     },
     ComponentPage {
         category: "radio",
@@ -7206,6 +7215,12 @@ fn popover_07() -> Element {
 fn popover_08() -> Element {
     rsx! {
         Popover08 {}
+    }
+}
+
+fn popover_09() -> Element {
+    rsx! {
+        Popover09 {}
     }
 }
 
