@@ -1,0 +1,23 @@
+//! The components of the `comment` category, read from the registry itself, so
+//! the gallery shows the very code that `cargo ndekoui add` copies into a
+//! project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/dioxus/components/comment/comment_04.rs"]
+pub mod comment_04;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/dioxus/components/comment/parts"]
+pub mod parts {
+    #[path = "comment_model.rs"]
+    pub mod comment_model;
+    #[path = "comment_parts.rs"]
+    pub mod comment_parts;
+    #[path = "motion_parts.rs"]
+    pub mod motion_parts;
+    #[path = "people.rs"]
+    pub mod people;
+    #[path = "time.rs"]
+    pub mod time;
+}
