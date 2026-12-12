@@ -12,6 +12,8 @@ pub mod navbar_10;
 pub mod navbar_15;
 #[path = "../../../../../registry/dioxus/components/navbar/navbar_16.rs"]
 pub mod navbar_16;
+#[path = "../../../../../registry/dioxus/components/navbar/navbar_17.rs"]
+pub mod navbar_17;
 #[path = "../../../../../registry/dioxus/components/navbar/navbar_19.rs"]
 pub mod navbar_19;
 
@@ -20,6 +22,10 @@ pub mod navbar_19;
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/navbar/parts"]
 pub mod parts {
+    #[path = "date_picker.rs"]
+    pub mod date_picker;
+    #[path = "filters.rs"]
+    pub mod filters;
     #[path = "ghost_select.rs"]
     pub mod ghost_select;
     #[path = "info_menu.rs"]

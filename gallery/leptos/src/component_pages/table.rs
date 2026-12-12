@@ -350,6 +350,7 @@ use crate::components::navbar::navbar_07::Navbar07;
 use crate::components::navbar::navbar_10::Navbar10;
 use crate::components::navbar::navbar_15::Navbar15;
 use crate::components::navbar::navbar_16::Navbar16;
+use crate::components::navbar::navbar_17::Navbar17;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::notification::notification_01::Notification01;
 use crate::components::notification::notification_02::Notification02;
@@ -3368,6 +3369,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Dashboard navbar",
         width: PreviewWidth::Full,
         demo: navbar_16,
+    },
+    ComponentPage {
+        category: "navbar",
+        category_name: "Navbar",
+        name: "navbar-17",
+        title: "Report navbar",
+        width: PreviewWidth::Full,
+        demo: navbar_17,
     },
     ComponentPage {
         category: "navbar",
@@ -6893,6 +6902,10 @@ fn navbar_15() -> AnyView {
 
 fn navbar_16() -> AnyView {
     view! { <Navbar16 /> }.into_any()
+}
+
+fn navbar_17() -> AnyView {
+    view! { <Navbar17 /> }.into_any()
 }
 
 fn navbar_19() -> AnyView {
