@@ -411,6 +411,7 @@ use crate::components::popover::popover_06::Popover06;
 use crate::components::popover::popover_07::Popover07;
 use crate::components::popover::popover_08::Popover08;
 use crate::components::popover::popover_09::Popover09;
+use crate::components::prompt::prompt_12::Prompt12;
 use crate::components::radio::radio_01::Radio01;
 use crate::components::radio::radio_02::Radio02;
 use crate::components::radio::radio_03::Radio03;
@@ -3887,6 +3888,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Guided tour",
         width: PreviewWidth::Compact,
         demo: popover_09,
+    },
+    ComponentPage {
+        category: "prompt",
+        category_name: "Prompt",
+        name: "prompt-12",
+        title: "Mention picker",
+        width: PreviewWidth::Wide,
+        demo: prompt_12,
     },
     ComponentPage {
         category: "radio",
@@ -7416,6 +7425,10 @@ fn popover_08() -> AnyView {
 
 fn popover_09() -> AnyView {
     view! { <Popover09 /> }.into_any()
+}
+
+fn prompt_12() -> AnyView {
+    view! { <Prompt12 /> }.into_any()
 }
 
 fn radio_01() -> AnyView {

@@ -1,0 +1,23 @@
+//! The components of the `prompt` category, read from the registry itself, so
+//! the gallery shows the very code that `cargo ndekoui add` copies into a
+//! project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/dioxus/components/prompt/prompt_12.rs"]
+pub mod prompt_12;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/dioxus/components/prompt/parts"]
+pub mod parts {
+    #[path = "list_keys.rs"]
+    pub mod list_keys;
+    #[path = "marked.rs"]
+    pub mod marked;
+    #[path = "option_list.rs"]
+    pub mod option_list;
+    #[path = "use_active_row.rs"]
+    pub mod use_active_row;
+    #[path = "use_autosize.rs"]
+    pub mod use_autosize;
+}
