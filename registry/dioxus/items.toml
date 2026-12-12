@@ -2003,3 +2003,6 @@ crates = ["ndekoui-dioxus"]
 
 [timeline-12]
 crates = ["ndekoui-dioxus"]
+
+[pagination-06]
+crates = ["ndekoui-dioxus"]

@@ -2004,3 +2004,6 @@ crates = ["ndekoui-leptos"]
 
 [timeline-12]
 crates = ["ndekoui-leptos"]
+
+[pagination-06]
+crates = ["ndekoui-leptos"]
