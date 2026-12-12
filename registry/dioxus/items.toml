@@ -2042,3 +2042,6 @@ crates = ["ndekoui-dioxus"]
 
 [file-upload-15]
 crates = ["ndekoui-dioxus"]
+
+[button-14]
+crates = ["ndekoui-dioxus"]

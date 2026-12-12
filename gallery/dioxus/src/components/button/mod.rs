@@ -28,6 +28,8 @@ pub mod button_11;
 pub mod button_12;
 #[path = "../../../../../registry/dioxus/components/button/button_13.rs"]
 pub mod button_13;
+#[path = "../../../../../registry/dioxus/components/button/button_14.rs"]
+pub mod button_14;
 #[path = "../../../../../registry/dioxus/components/button/button_15.rs"]
 pub mod button_15;
 #[path = "../../../../../registry/dioxus/components/button/button_16.rs"]
