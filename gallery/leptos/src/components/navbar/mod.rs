@@ -10,6 +10,8 @@ pub mod navbar_07;
 pub mod navbar_10;
 #[path = "../../../../../registry/leptos/components/navbar/navbar_15.rs"]
 pub mod navbar_15;
+#[path = "../../../../../registry/leptos/components/navbar/navbar_16.rs"]
+pub mod navbar_16;
 #[path = "../../../../../registry/leptos/components/navbar/navbar_19.rs"]
 pub mod navbar_19;
 
@@ -20,6 +22,8 @@ pub mod navbar_19;
 pub mod parts {
     #[path = "ghost_select.rs"]
     pub mod ghost_select;
+    #[path = "info_menu.rs"]
+    pub mod info_menu;
     #[path = "logo.rs"]
     pub mod logo;
     #[path = "mobile_nav.rs"]
@@ -32,6 +36,8 @@ pub mod parts {
     pub mod notification_menu;
     #[path = "search_field.rs"]
     pub mod search_field;
+    #[path = "settings_menu.rs"]
+    pub mod settings_menu;
     #[path = "theme_toggle.rs"]
     pub mod theme_toggle;
     #[path = "user_menu.rs"]

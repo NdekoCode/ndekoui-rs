@@ -349,6 +349,7 @@ use crate::components::navbar::navbar_02::Navbar02;
 use crate::components::navbar::navbar_07::Navbar07;
 use crate::components::navbar::navbar_10::Navbar10;
 use crate::components::navbar::navbar_15::Navbar15;
+use crate::components::navbar::navbar_16::Navbar16;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::notification::notification_01::Notification01;
 use crate::components::notification::notification_02::Notification02;
@@ -3359,6 +3360,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Chat navbar",
         width: PreviewWidth::Full,
         demo: navbar_15,
+    },
+    ComponentPage {
+        category: "navbar",
+        category_name: "Navbar",
+        name: "navbar-16",
+        title: "Dashboard navbar",
+        width: PreviewWidth::Full,
+        demo: navbar_16,
     },
     ComponentPage {
         category: "navbar",
@@ -7563,6 +7572,12 @@ fn navbar_10() -> Element {
 fn navbar_15() -> Element {
     rsx! {
         Navbar15 {}
+    }
+}
+
+fn navbar_16() -> Element {
+    rsx! {
+        Navbar16 {}
     }
 }
 
