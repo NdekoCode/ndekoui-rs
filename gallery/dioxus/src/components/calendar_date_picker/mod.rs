@@ -26,6 +26,8 @@ pub mod calendar_date_picker_17;
 pub mod calendar_date_picker_19;
 #[path = "../../../../../registry/dioxus/components/calendar_date_picker/calendar_date_picker_20.rs"]
 pub mod calendar_date_picker_20;
+#[path = "../../../../../registry/dioxus/components/calendar_date_picker/calendar_date_picker_21.rs"]
+pub mod calendar_date_picker_21;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
