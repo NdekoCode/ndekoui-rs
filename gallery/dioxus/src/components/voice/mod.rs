@@ -8,3 +8,24 @@ pub mod voice_01;
 pub mod voice_02;
 #[path = "../../../../../registry/dioxus/components/voice/voice_03.rs"]
 pub mod voice_03;
+#[path = "../../../../../registry/dioxus/components/voice/voice_05.rs"]
+pub mod voice_05;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/dioxus/components/voice/parts"]
+pub mod parts {
+    #[path = "level.rs"]
+    pub mod level;
+    #[path = "ring_geometry.rs"]
+    pub mod ring_geometry;
+    #[path = "ring_loops.rs"]
+    pub mod ring_loops;
+    #[path = "ring_pace.rs"]
+    pub mod ring_pace;
+    #[path = "use_play_while_seen.rs"]
+    pub mod use_play_while_seen;
+    #[path = "use_ring_motion.rs"]
+    pub mod use_ring_motion;
+}
