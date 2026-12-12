@@ -11,6 +11,7 @@ pub mod blocks;
 pub mod breadcrumb;
 pub mod button;
 pub mod calendar_date_picker;
+pub mod card;
 pub mod checkbox;
 pub mod comment;
 pub mod core;

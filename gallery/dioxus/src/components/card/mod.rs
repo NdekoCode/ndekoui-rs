@@ -1,0 +1,19 @@
+//! The components of the `card` category, read from the registry itself, so the
+//! gallery shows the very code that `cargo ndekoui add` copies into a project.
+//! The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/dioxus/components/card/card_08.rs"]
+pub mod card_08;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/dioxus/components/card/parts"]
+pub mod parts {
+    #[path = "pressed_shape.rs"]
+    pub mod pressed_shape;
+    #[path = "use_card_demo.rs"]
+    pub mod use_card_demo;
+    #[path = "use_peek.rs"]
+    pub mod use_peek;
+}

@@ -181,6 +181,7 @@ use crate::components::calendar_date_picker::calendar_date_picker_20::CalendarDa
 use crate::components::calendar_date_picker::calendar_date_picker_21::CalendarDatePicker21;
 use crate::components::calendar_date_picker::calendar_date_picker_22::CalendarDatePicker22;
 use crate::components::calendar_date_picker::calendar_date_picker_23::CalendarDatePicker23;
+use crate::components::card::card_08::Card08;
 use crate::components::checkbox::checkbox_01::Checkbox01;
 use crate::components::checkbox::checkbox_02::Checkbox02;
 use crate::components::checkbox::checkbox_03::Checkbox03;
@@ -1979,6 +1980,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Three months",
         width: PreviewWidth::Full,
         demo: calendar_date_picker_23,
+    },
+    ComponentPage {
+        category: "card",
+        category_name: "Card",
+        name: "card-08",
+        title: "Folder",
+        width: PreviewWidth::Compact,
+        demo: card_08,
     },
     ComponentPage {
         category: "checkbox",
@@ -5884,6 +5893,10 @@ fn calendar_date_picker_22() -> AnyView {
 
 fn calendar_date_picker_23() -> AnyView {
     view! { <CalendarDatePicker23 /> }.into_any()
+}
+
+fn card_08() -> AnyView {
+    view! { <Card08 /> }.into_any()
 }
 
 fn checkbox_01() -> AnyView {
