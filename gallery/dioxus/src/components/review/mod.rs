@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/dioxus/components/review/review_12.rs"]
 pub mod review_12;
+#[path = "../../../../../registry/dioxus/components/review/review_15.rs"]
+pub mod review_15;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.

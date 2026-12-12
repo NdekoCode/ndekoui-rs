@@ -430,6 +430,7 @@ use crate::components::radio::radio_18::Radio18;
 use crate::components::radio::radio_19::Radio19;
 use crate::components::radio::radio_20::Radio20;
 use crate::components::review::review_12::Review12;
+use crate::components::review::review_15::Review15;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
 use crate::components::select::select_03::Select03;
@@ -4024,6 +4025,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: review_12,
     },
     ComponentPage {
+        category: "review",
+        category_name: "Review",
+        name: "review-15",
+        title: "Guardrail check",
+        width: PreviewWidth::Wide,
+        demo: review_15,
+    },
+    ComponentPage {
         category: "select",
         category_name: "Select",
         name: "select-01",
@@ -7339,6 +7348,10 @@ fn radio_20() -> AnyView {
 
 fn review_12() -> AnyView {
     view! { <Review12 /> }.into_any()
+}
+
+fn review_15() -> AnyView {
+    view! { <Review15 /> }.into_any()
 }
 
 fn select_01() -> AnyView {
