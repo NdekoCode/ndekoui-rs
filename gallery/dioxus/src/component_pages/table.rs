@@ -182,6 +182,7 @@ use crate::components::calendar_date_picker::calendar_date_picker_21::CalendarDa
 use crate::components::calendar_date_picker::calendar_date_picker_22::CalendarDatePicker22;
 use crate::components::calendar_date_picker::calendar_date_picker_23::CalendarDatePicker23;
 use crate::components::card::card_08::Card08;
+use crate::components::card::card_09::Card09;
 use crate::components::checkbox::checkbox_01::Checkbox01;
 use crate::components::checkbox::checkbox_02::Checkbox02;
 use crate::components::checkbox::checkbox_03::Checkbox03;
@@ -1988,6 +1989,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Folder",
         width: PreviewWidth::Compact,
         demo: card_08,
+    },
+    ComponentPage {
+        category: "card",
+        category_name: "Card",
+        name: "card-09",
+        title: "Done pile",
+        width: PreviewWidth::Compact,
+        demo: card_09,
     },
     ComponentPage {
         category: "checkbox",
@@ -6246,6 +6255,12 @@ fn calendar_date_picker_23() -> Element {
 fn card_08() -> Element {
     rsx! {
         Card08 {}
+    }
+}
+
+fn card_09() -> Element {
+    rsx! {
+        Card09 {}
     }
 }
 

@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/dioxus/components/card/card_08.rs"]
 pub mod card_08;
+#[path = "../../../../../registry/dioxus/components/card/card_09.rs"]
+pub mod card_09;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
@@ -12,6 +14,8 @@ pub mod card_08;
 pub mod parts {
     #[path = "pressed_shape.rs"]
     pub mod pressed_shape;
+    #[path = "sample_note.rs"]
+    pub mod sample_note;
     #[path = "use_card_demo.rs"]
     pub mod use_card_demo;
     #[path = "use_peek.rs"]
