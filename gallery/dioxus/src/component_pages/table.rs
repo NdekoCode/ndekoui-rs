@@ -220,6 +220,7 @@ use crate::components::file_upload::file_upload_09::FileUpload09;
 use crate::components::file_upload::file_upload_10::FileUpload10;
 use crate::components::file_upload::file_upload_11::FileUpload11;
 use crate::components::file_upload::file_upload_12::FileUpload12;
+use crate::components::file_upload::file_upload_13::FileUpload13;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -2244,6 +2245,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "File card grid",
         width: PreviewWidth::Wide,
         demo: file_upload_12,
+    },
+    ComponentPage {
+        category: "file-upload",
+        category_name: "File upload",
+        name: "file-upload-13",
+        title: "Upload with progress",
+        width: PreviewWidth::Wide,
+        demo: file_upload_13,
     },
     ComponentPage {
         category: "input",
@@ -6042,6 +6051,12 @@ fn file_upload_11() -> Element {
 fn file_upload_12() -> Element {
     rsx! {
         FileUpload12 {}
+    }
+}
+
+fn file_upload_13() -> Element {
+    rsx! {
+        FileUpload13 {}
     }
 }
 
