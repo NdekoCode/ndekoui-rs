@@ -6,3 +6,5 @@
 pub mod voice_01;
 #[path = "../../../../../registry/dioxus/components/voice/voice_02.rs"]
 pub mod voice_02;
+#[path = "../../../../../registry/dioxus/components/voice/voice_03.rs"]
+pub mod voice_03;
