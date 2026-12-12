@@ -280,6 +280,7 @@ use crate::components::file_upload::file_upload_12::FileUpload12;
 use crate::components::file_upload::file_upload_13::FileUpload13;
 use crate::components::file_upload::file_upload_15::FileUpload15;
 use crate::components::illustration::illustration_01::Illustration01;
+use crate::components::illustration::illustration_03::Illustration03;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -2811,6 +2812,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Model orbit",
         width: PreviewWidth::Wide,
         demo: illustration_01,
+    },
+    ComponentPage {
+        category: "illustration",
+        category_name: "Illustration",
+        name: "illustration-03",
+        title: "Run pulse",
+        width: PreviewWidth::Wide,
+        demo: illustration_03,
     },
     ComponentPage {
         category: "input",
@@ -7185,6 +7194,12 @@ fn file_upload_15() -> Element {
 fn illustration_01() -> Element {
     rsx! {
         Illustration01 {}
+    }
+}
+
+fn illustration_03() -> Element {
+    rsx! {
+        Illustration03 {}
     }
 }
 

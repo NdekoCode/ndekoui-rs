@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/leptos/components/illustration/illustration_01.rs"]
 pub mod illustration_01;
+#[path = "../../../../../registry/leptos/components/illustration/illustration_03.rs"]
+pub mod illustration_03;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
@@ -14,6 +16,8 @@ pub mod parts {
     pub mod geometry;
     #[path = "models.rs"]
     pub mod models;
+    #[path = "use_scene_animations.rs"]
+    pub mod use_scene_animations;
     #[path = "use_scene_frames.rs"]
     pub mod use_scene_frames;
     #[path = "use_scene_play.rs"]
