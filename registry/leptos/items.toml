@@ -2430,3 +2430,6 @@ crates = ["ndekoui-leptos"]
 
 [agent-05]
 crates = ["ndekoui-leptos"]
+
+[agent-10]
+crates = ["ndekoui-leptos"]
