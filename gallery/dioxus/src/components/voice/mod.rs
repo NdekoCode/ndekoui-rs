@@ -8,6 +8,8 @@ pub mod voice_01;
 pub mod voice_02;
 #[path = "../../../../../registry/dioxus/components/voice/voice_03.rs"]
 pub mod voice_03;
+#[path = "../../../../../registry/dioxus/components/voice/voice_04.rs"]
+pub mod voice_04;
 #[path = "../../../../../registry/dioxus/components/voice/voice_05.rs"]
 pub mod voice_05;
 
@@ -16,8 +18,12 @@ pub mod voice_05;
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/voice/parts"]
 pub mod parts {
+    #[path = "canvas.rs"]
+    pub mod canvas;
     #[path = "level.rs"]
     pub mod level;
+    #[path = "particle_field.rs"]
+    pub mod particle_field;
     #[path = "ring_geometry.rs"]
     pub mod ring_geometry;
     #[path = "ring_loops.rs"]
@@ -28,4 +34,6 @@ pub mod parts {
     pub mod use_play_while_seen;
     #[path = "use_ring_motion.rs"]
     pub mod use_ring_motion;
+    #[path = "voice_state.rs"]
+    pub mod voice_state;
 }

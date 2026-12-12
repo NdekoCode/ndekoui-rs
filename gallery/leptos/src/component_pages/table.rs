@@ -644,6 +644,7 @@ use crate::components::tree::tree_04::Tree04;
 use crate::components::voice::voice_01::Voice01;
 use crate::components::voice::voice_02::Voice02;
 use crate::components::voice::voice_03::Voice03;
+use crate::components::voice::voice_04::Voice04;
 use crate::components::voice::voice_05::Voice05;
 use crate::kit::PreviewWidth;
 
@@ -5750,6 +5751,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "voice",
         category_name: "Voice",
+        name: "voice-04",
+        title: "Particle orb",
+        width: PreviewWidth::Wide,
+        demo: voice_04,
+    },
+    ComponentPage {
+        category: "voice",
+        category_name: "Voice",
         name: "voice-05",
         title: "Sound ring",
         width: PreviewWidth::Wide,
@@ -8303,6 +8312,10 @@ fn voice_02() -> AnyView {
 
 fn voice_03() -> AnyView {
     view! { <Voice03 /> }.into_any()
+}
+
+fn voice_04() -> AnyView {
+    view! { <Voice04 /> }.into_any()
 }
 
 fn voice_05() -> AnyView {
