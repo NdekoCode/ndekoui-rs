@@ -189,6 +189,7 @@ use crate::components::calendar_date_picker::calendar_date_picker_23::CalendarDa
 use crate::components::card::card_01::Card01;
 use crate::components::card::card_02::Card02;
 use crate::components::card::card_03::Card03;
+use crate::components::card::card_04::Card04;
 use crate::components::card::card_08::Card08;
 use crate::components::card::card_09::Card09;
 use crate::components::card::card_10::Card10;
@@ -2065,6 +2066,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Revenue card",
         width: PreviewWidth::Compact,
         demo: card_03,
+    },
+    ComponentPage {
+        category: "card",
+        category_name: "Card",
+        name: "card-04",
+        title: "Post deck",
+        width: PreviewWidth::Compact,
+        demo: card_04,
     },
     ComponentPage {
         category: "card",
@@ -6114,6 +6123,10 @@ fn card_02() -> AnyView {
 
 fn card_03() -> AnyView {
     view! { <Card03 /> }.into_any()
+}
+
+fn card_04() -> AnyView {
+    view! { <Card04 /> }.into_any()
 }
 
 fn card_08() -> AnyView {
