@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/leptos/components/navbar/navbar_02.rs"]
 pub mod navbar_02;
+#[path = "../../../../../registry/leptos/components/navbar/navbar_07.rs"]
+pub mod navbar_07;
 #[path = "../../../../../registry/leptos/components/navbar/navbar_15.rs"]
 pub mod navbar_15;
 #[path = "../../../../../registry/leptos/components/navbar/navbar_19.rs"]
@@ -14,6 +16,8 @@ pub mod navbar_19;
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/components/navbar/parts"]
 pub mod parts {
+    #[path = "ghost_select.rs"]
+    pub mod ghost_select;
     #[path = "logo.rs"]
     pub mod logo;
     #[path = "mobile_nav.rs"]
@@ -22,6 +26,8 @@ pub mod parts {
     pub mod morphing_label;
     #[path = "nav_links.rs"]
     pub mod nav_links;
+    #[path = "notification_menu.rs"]
+    pub mod notification_menu;
     #[path = "user_menu.rs"]
     pub mod user_menu;
 }
