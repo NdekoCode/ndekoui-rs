@@ -175,6 +175,7 @@ use crate::components::button::button_63::Button63;
 use crate::components::button::button_64::Button64;
 use crate::components::calendar_date_picker::calendar_date_picker_01::CalendarDatePicker01;
 use crate::components::calendar_date_picker::calendar_date_picker_02::CalendarDatePicker02;
+use crate::components::calendar_date_picker::calendar_date_picker_03::CalendarDatePicker03;
 use crate::components::calendar_date_picker::calendar_date_picker_04::CalendarDatePicker04;
 use crate::components::calendar_date_picker::calendar_date_picker_05::CalendarDatePicker05;
 use crate::components::calendar_date_picker::calendar_date_picker_07::CalendarDatePicker07;
@@ -1963,6 +1964,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Range calendar",
         width: PreviewWidth::Wide,
         demo: calendar_date_picker_02,
+    },
+    ComponentPage {
+        category: "calendar-date-picker",
+        category_name: "Date picker",
+        name: "calendar-date-picker-03",
+        title: "Calendar with unavailable dates",
+        width: PreviewWidth::Wide,
+        demo: calendar_date_picker_03,
     },
     ComponentPage {
         category: "calendar-date-picker",
@@ -6148,6 +6157,10 @@ fn calendar_date_picker_01() -> AnyView {
 
 fn calendar_date_picker_02() -> AnyView {
     view! { <CalendarDatePicker02 /> }.into_any()
+}
+
+fn calendar_date_picker_03() -> AnyView {
+    view! { <CalendarDatePicker03 /> }.into_any()
 }
 
 fn calendar_date_picker_04() -> AnyView {
