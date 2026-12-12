@@ -6,6 +6,8 @@
 pub mod aside_02;
 #[path = "../../../../../registry/leptos/components/aside/aside_03.rs"]
 pub mod aside_03;
+#[path = "../../../../../registry/leptos/components/aside/aside_04.rs"]
+pub mod aside_04;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
