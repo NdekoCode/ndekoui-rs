@@ -2060,3 +2060,6 @@ crates = ["ndekoui-dioxus"]
 
 [dialog-07]
 crates = ["ndekoui-dioxus"]
+
+[dialog-12]
+crates = ["ndekoui-dioxus"]

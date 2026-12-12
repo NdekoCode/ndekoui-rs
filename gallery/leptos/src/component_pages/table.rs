@@ -195,6 +195,7 @@ use crate::components::dialog::dialog_08::Dialog08;
 use crate::components::dialog::dialog_09::Dialog09;
 use crate::components::dialog::dialog_10::Dialog10;
 use crate::components::dialog::dialog_11::Dialog11;
+use crate::components::dialog::dialog_12::Dialog12;
 use crate::components::dialog::dialog_13::Dialog13;
 use crate::components::dialog::dialog_14::Dialog14;
 use crate::components::dialog::dialog_18::Dialog18;
@@ -2052,6 +2053,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Rating dialog",
         width: PreviewWidth::Compact,
         demo: dialog_11,
+    },
+    ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
+        name: "dialog-12",
+        title: "Confirmation code dialog",
+        width: PreviewWidth::Compact,
+        demo: dialog_12,
     },
     ComponentPage {
         category: "dialog",
@@ -5589,6 +5598,10 @@ fn dialog_10() -> AnyView {
 
 fn dialog_11() -> AnyView {
     view! { <Dialog11 /> }.into_any()
+}
+
+fn dialog_12() -> AnyView {
+    view! { <Dialog12 /> }.into_any()
 }
 
 fn dialog_13() -> AnyView {
