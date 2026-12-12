@@ -2204,3 +2204,6 @@ crates = ["ndekoui-dioxus"]
 
 [aside-04]
 crates = ["ndekoui-dioxus"]
+
+[aside-07]
+crates = ["ndekoui-dioxus"]

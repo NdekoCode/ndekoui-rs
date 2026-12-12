@@ -49,6 +49,7 @@ use crate::components::alert::alert_12::Alert12;
 use crate::components::aside::aside_02::Aside02;
 use crate::components::aside::aside_03::Aside03;
 use crate::components::aside::aside_04::Aside04;
+use crate::components::aside::aside_07::Aside07;
 use crate::components::avatar::avatar_01::Avatar01;
 use crate::components::avatar::avatar_02::Avatar02;
 use crate::components::avatar::avatar_03::Avatar03;
@@ -932,6 +933,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Notification settings",
         width: PreviewWidth::Wide,
         demo: aside_04,
+    },
+    ComponentPage {
+        category: "aside",
+        category_name: "Side panel",
+        name: "aside-07",
+        title: "Keyboard shortcuts",
+        width: PreviewWidth::Wide,
+        demo: aside_07,
     },
     ComponentPage {
         category: "avatar",
@@ -5520,6 +5529,12 @@ fn aside_03() -> Element {
 fn aside_04() -> Element {
     rsx! {
         Aside04 {}
+    }
+}
+
+fn aside_07() -> Element {
+    rsx! {
+        Aside07 {}
     }
 }
 
