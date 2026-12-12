@@ -175,6 +175,7 @@ use crate::components::calendar_date_picker::calendar_date_picker_14::CalendarDa
 use crate::components::calendar_date_picker::calendar_date_picker_15::CalendarDatePicker15;
 use crate::components::calendar_date_picker::calendar_date_picker_16::CalendarDatePicker16;
 use crate::components::calendar_date_picker::calendar_date_picker_17::CalendarDatePicker17;
+use crate::components::calendar_date_picker::calendar_date_picker_19::CalendarDatePicker19;
 use crate::components::checkbox::checkbox_01::Checkbox01;
 use crate::components::checkbox::checkbox_02::Checkbox02;
 use crate::components::checkbox::checkbox_03::Checkbox03;
@@ -1906,6 +1907,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Calendar with time field",
         width: PreviewWidth::Wide,
         demo: calendar_date_picker_17,
+    },
+    ComponentPage {
+        category: "calendar-date-picker",
+        category_name: "Date picker",
+        name: "calendar-date-picker-19",
+        title: "Appointment picker",
+        width: PreviewWidth::Full,
+        demo: calendar_date_picker_19,
     },
     ComponentPage {
         category: "checkbox",
@@ -5970,6 +5979,12 @@ fn calendar_date_picker_16() -> Element {
 fn calendar_date_picker_17() -> Element {
     rsx! {
         CalendarDatePicker17 {}
+    }
+}
+
+fn calendar_date_picker_19() -> Element {
+    rsx! {
+        CalendarDatePicker19 {}
     }
 }
 
