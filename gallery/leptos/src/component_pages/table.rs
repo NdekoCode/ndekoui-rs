@@ -279,6 +279,7 @@ use crate::components::file_upload::file_upload_11::FileUpload11;
 use crate::components::file_upload::file_upload_12::FileUpload12;
 use crate::components::file_upload::file_upload_13::FileUpload13;
 use crate::components::file_upload::file_upload_15::FileUpload15;
+use crate::components::illustration::illustration_01::Illustration01;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -2802,6 +2803,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Folder that takes files",
         width: PreviewWidth::Wide,
         demo: file_upload_15,
+    },
+    ComponentPage {
+        category: "illustration",
+        category_name: "Illustration",
+        name: "illustration-01",
+        title: "Model orbit",
+        width: PreviewWidth::Wide,
+        demo: illustration_01,
     },
     ComponentPage {
         category: "input",
@@ -6627,6 +6636,10 @@ fn file_upload_13() -> AnyView {
 
 fn file_upload_15() -> AnyView {
     view! { <FileUpload15 /> }.into_any()
+}
+
+fn illustration_01() -> AnyView {
+    view! { <Illustration01 /> }.into_any()
 }
 
 fn input_01() -> AnyView {
