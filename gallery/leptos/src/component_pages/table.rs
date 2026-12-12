@@ -174,6 +174,7 @@ use crate::components::calendar_date_picker::calendar_date_picker_10::CalendarDa
 use crate::components::calendar_date_picker::calendar_date_picker_14::CalendarDatePicker14;
 use crate::components::calendar_date_picker::calendar_date_picker_15::CalendarDatePicker15;
 use crate::components::calendar_date_picker::calendar_date_picker_16::CalendarDatePicker16;
+use crate::components::calendar_date_picker::calendar_date_picker_17::CalendarDatePicker17;
 use crate::components::checkbox::checkbox_01::Checkbox01;
 use crate::components::checkbox::checkbox_02::Checkbox02;
 use crate::components::checkbox::checkbox_03::Checkbox03;
@@ -1897,6 +1898,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Calendar with date field",
         width: PreviewWidth::Wide,
         demo: calendar_date_picker_16,
+    },
+    ComponentPage {
+        category: "calendar-date-picker",
+        category_name: "Date picker",
+        name: "calendar-date-picker-17",
+        title: "Calendar with time field",
+        width: PreviewWidth::Wide,
+        demo: calendar_date_picker_17,
     },
     ComponentPage {
         category: "checkbox",
@@ -5622,6 +5631,10 @@ fn calendar_date_picker_15() -> AnyView {
 
 fn calendar_date_picker_16() -> AnyView {
     view! { <CalendarDatePicker16 /> }.into_any()
+}
+
+fn calendar_date_picker_17() -> AnyView {
+    view! { <CalendarDatePicker17 /> }.into_any()
 }
 
 fn checkbox_01() -> AnyView {
