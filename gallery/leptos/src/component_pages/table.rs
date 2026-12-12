@@ -412,6 +412,7 @@ use crate::components::popover::popover_07::Popover07;
 use crate::components::popover::popover_08::Popover08;
 use crate::components::popover::popover_09::Popover09;
 use crate::components::prompt::prompt_12::Prompt12;
+use crate::components::prompt::prompt_13::Prompt13;
 use crate::components::radio::radio_01::Radio01;
 use crate::components::radio::radio_02::Radio02;
 use crate::components::radio::radio_03::Radio03;
@@ -3896,6 +3897,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Mention picker",
         width: PreviewWidth::Wide,
         demo: prompt_12,
+    },
+    ComponentPage {
+        category: "prompt",
+        category_name: "Prompt",
+        name: "prompt-13",
+        title: "Slash commands",
+        width: PreviewWidth::Wide,
+        demo: prompt_13,
     },
     ComponentPage {
         category: "radio",
@@ -7429,6 +7438,10 @@ fn popover_09() -> AnyView {
 
 fn prompt_12() -> AnyView {
     view! { <Prompt12 /> }.into_any()
+}
+
+fn prompt_13() -> AnyView {
+    view! { <Prompt13 /> }.into_any()
 }
 
 fn radio_01() -> AnyView {
