@@ -1970,3 +1970,6 @@ crates = ["ndekoui-dioxus"]
 
 [slider-25]
 crates = ["ndekoui-dioxus"]
+
+[slider-26]
+crates = ["ndekoui-dioxus"]

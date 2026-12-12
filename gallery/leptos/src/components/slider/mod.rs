@@ -52,6 +52,8 @@ pub mod slider_23;
 pub mod slider_24;
 #[path = "../../../../../registry/leptos/components/slider/slider_25.rs"]
 pub mod slider_25;
+#[path = "../../../../../registry/leptos/components/slider/slider_26.rs"]
+pub mod slider_26;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
