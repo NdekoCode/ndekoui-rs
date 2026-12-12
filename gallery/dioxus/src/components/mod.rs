@@ -5,6 +5,7 @@ pub mod accordion;
 pub mod activity;
 pub mod agent;
 pub mod alert;
+pub mod answer;
 pub mod aside;
 pub mod avatar;
 pub mod badge;

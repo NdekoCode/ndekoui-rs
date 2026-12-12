@@ -52,6 +52,7 @@ use crate::components::alert::alert_09::Alert09;
 use crate::components::alert::alert_10::Alert10;
 use crate::components::alert::alert_11::Alert11;
 use crate::components::alert::alert_12::Alert12;
+use crate::components::answer::answer_05::Answer05;
 use crate::components::aside::aside_01::Aside01;
 use crate::components::aside::aside_02::Aside02;
 use crate::components::aside::aside_03::Aside03;
@@ -1035,6 +1036,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Tinted error alert with list",
         width: PreviewWidth::Wide,
         demo: alert_12,
+    },
+    ComponentPage {
+        category: "answer",
+        category_name: "Answer",
+        name: "answer-05",
+        title: "Model arena",
+        width: PreviewWidth::Full,
+        demo: answer_05,
     },
     ComponentPage {
         category: "aside",
@@ -6249,6 +6258,12 @@ fn alert_11() -> Element {
 fn alert_12() -> Element {
     rsx! {
         Alert12 {}
+    }
+}
+
+fn answer_05() -> Element {
+    rsx! {
+        Answer05 {}
     }
 }
 

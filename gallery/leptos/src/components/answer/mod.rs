@@ -1,0 +1,21 @@
+//! The components of the `answer` category, read from the registry itself, so
+//! the gallery shows the very code that `cargo ndekoui add` copies into a
+//! project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/leptos/components/answer/answer_05.rs"]
+pub mod answer_05;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/leptos/components/answer/parts"]
+pub mod parts {
+    #[path = "in_view.rs"]
+    pub mod in_view;
+    #[path = "lab_tile.rs"]
+    pub mod lab_tile;
+    #[path = "labs.rs"]
+    pub mod labs;
+    #[path = "use_container_width.rs"]
+    pub mod use_container_width;
+}
