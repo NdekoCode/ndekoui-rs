@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/dioxus/components/comment/comment_01.rs"]
 pub mod comment_01;
+#[path = "../../../../../registry/dioxus/components/comment/comment_03.rs"]
+pub mod comment_03;
 #[path = "../../../../../registry/dioxus/components/comment/comment_04.rs"]
 pub mod comment_04;
 #[path = "../../../../../registry/dioxus/components/comment/comment_05.rs"]

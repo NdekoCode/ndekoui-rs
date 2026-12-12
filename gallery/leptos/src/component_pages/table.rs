@@ -202,6 +202,7 @@ use crate::components::checkbox::checkbox_18::Checkbox18;
 use crate::components::checkbox::checkbox_19::Checkbox19;
 use crate::components::checkbox::checkbox_20::Checkbox20;
 use crate::components::comment::comment_01::Comment01;
+use crate::components::comment::comment_03::Comment03;
 use crate::components::comment::comment_04::Comment04;
 use crate::components::comment::comment_05::Comment05;
 use crate::components::comment::comment_07::Comment07;
@@ -2146,6 +2147,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Thread with replies",
         width: PreviewWidth::Wide,
         demo: comment_01,
+    },
+    ComponentPage {
+        category: "comment",
+        category_name: "Comment",
+        name: "comment-03",
+        title: "Reactions",
+        width: PreviewWidth::Wide,
+        demo: comment_03,
     },
     ComponentPage {
         category: "comment",
@@ -5959,6 +5968,10 @@ fn checkbox_20() -> AnyView {
 
 fn comment_01() -> AnyView {
     view! { <Comment01 /> }.into_any()
+}
+
+fn comment_03() -> AnyView {
+    view! { <Comment03 /> }.into_any()
 }
 
 fn comment_04() -> AnyView {
