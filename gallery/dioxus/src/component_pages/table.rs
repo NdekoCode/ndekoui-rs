@@ -507,6 +507,7 @@ use crate::components::timeline::timeline_07::Timeline07;
 use crate::components::timeline::timeline_08::Timeline08;
 use crate::components::timeline::timeline_09::Timeline09;
 use crate::components::timeline::timeline_10::Timeline10;
+use crate::components::timeline::timeline_11::Timeline11;
 use crate::components::tooltip::tooltip_01::Tooltip01;
 use crate::components::tooltip::tooltip_02::Tooltip02;
 use crate::components::tooltip::tooltip_03::Tooltip03;
@@ -4529,6 +4530,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: timeline_10,
     },
     ComponentPage {
+        category: "timeline",
+        category_name: "Timeline",
+        name: "timeline-11",
+        title: "Horizontal timeline",
+        width: PreviewWidth::Full,
+        demo: timeline_11,
+    },
+    ComponentPage {
         category: "tooltip",
         category_name: "Tooltip",
         name: "tooltip-01",
@@ -7647,6 +7656,12 @@ fn timeline_09() -> Element {
 fn timeline_10() -> Element {
     rsx! {
         Timeline10 {}
+    }
+}
+
+fn timeline_11() -> Element {
+    rsx! {
+        Timeline11 {}
     }
 }
 

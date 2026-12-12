@@ -22,6 +22,8 @@ pub mod timeline_08;
 pub mod timeline_09;
 #[path = "../../../../../registry/dioxus/components/timeline/timeline_10.rs"]
 pub mod timeline_10;
+#[path = "../../../../../registry/dioxus/components/timeline/timeline_11.rs"]
+pub mod timeline_11;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
@@ -30,6 +32,8 @@ pub mod timeline_10;
 pub mod parts {
     #[path = "ago_time.rs"]
     pub mod ago_time;
+    #[path = "by_width.rs"]
+    pub mod by_width;
     #[path = "dates.rs"]
     pub mod dates;
     #[path = "markers.rs"]
