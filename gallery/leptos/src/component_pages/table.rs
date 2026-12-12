@@ -221,6 +221,7 @@ use crate::components::file_upload::file_upload_10::FileUpload10;
 use crate::components::file_upload::file_upload_11::FileUpload11;
 use crate::components::file_upload::file_upload_12::FileUpload12;
 use crate::components::file_upload::file_upload_13::FileUpload13;
+use crate::components::file_upload::file_upload_15::FileUpload15;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -2253,6 +2254,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Upload with progress",
         width: PreviewWidth::Wide,
         demo: file_upload_13,
+    },
+    ComponentPage {
+        category: "file-upload",
+        category_name: "File upload",
+        name: "file-upload-15",
+        title: "Folder that takes files",
+        width: PreviewWidth::Wide,
+        demo: file_upload_15,
     },
     ComponentPage {
         category: "input",
@@ -5630,6 +5639,10 @@ fn file_upload_12() -> AnyView {
 
 fn file_upload_13() -> AnyView {
     view! { <FileUpload13 /> }.into_any()
+}
+
+fn file_upload_15() -> AnyView {
+    view! { <FileUpload15 /> }.into_any()
 }
 
 fn input_01() -> AnyView {
