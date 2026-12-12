@@ -10,6 +10,7 @@ pub mod banner;
 pub mod blocks;
 pub mod breadcrumb;
 pub mod button;
+pub mod calendar_date_picker;
 pub mod checkbox;
 pub mod core;
 pub mod dialog;

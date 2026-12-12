@@ -2072,3 +2072,6 @@ crates = ["ndekoui-dioxus"]
 
 [button-61]
 crates = ["ndekoui-dioxus"]
+
+[calendar-date-picker-04]
+crates = ["ndekoui-dioxus"]
