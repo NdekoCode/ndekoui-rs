@@ -203,6 +203,7 @@ use crate::components::checkbox::checkbox_19::Checkbox19;
 use crate::components::checkbox::checkbox_20::Checkbox20;
 use crate::components::comment::comment_04::Comment04;
 use crate::components::comment::comment_05::Comment05;
+use crate::components::comment::comment_07::Comment07;
 use crate::components::dialog::dialog_01::Dialog01;
 use crate::components::dialog::dialog_02::Dialog02;
 use crate::components::dialog::dialog_03::Dialog03;
@@ -2147,6 +2148,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Resolved thread",
         width: PreviewWidth::Wide,
         demo: comment_05,
+    },
+    ComponentPage {
+        category: "comment",
+        category_name: "Comment",
+        name: "comment-07",
+        title: "Unread marker",
+        width: PreviewWidth::Wide,
+        demo: comment_07,
     },
     ComponentPage {
         category: "dialog",
@@ -5900,6 +5909,10 @@ fn comment_04() -> AnyView {
 
 fn comment_05() -> AnyView {
     view! { <Comment05 /> }.into_any()
+}
+
+fn comment_07() -> AnyView {
+    view! { <Comment07 /> }.into_any()
 }
 
 fn dialog_01() -> AnyView {
