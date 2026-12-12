@@ -2342,3 +2342,6 @@ crates = ["ndekoui-dioxus"]
 
 [popover-02]
 crates = ["ndekoui-dioxus"]
+
+[popover-03]
+crates = ["ndekoui-dioxus"]

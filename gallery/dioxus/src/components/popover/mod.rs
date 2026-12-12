@@ -6,6 +6,8 @@
 pub mod popover_01;
 #[path = "../../../../../registry/dioxus/components/popover/popover_02.rs"]
 pub mod popover_02;
+#[path = "../../../../../registry/dioxus/components/popover/popover_03.rs"]
+pub mod popover_03;
 #[path = "../../../../../registry/dioxus/components/popover/popover_04.rs"]
 pub mod popover_04;
 #[path = "../../../../../registry/dioxus/components/popover/popover_05.rs"]

@@ -404,6 +404,7 @@ use crate::components::pagination::pagination_11::Pagination11;
 use crate::components::pagination::pagination_12::Pagination12;
 use crate::components::popover::popover_01::Popover01;
 use crate::components::popover::popover_02::Popover02;
+use crate::components::popover::popover_03::Popover03;
 use crate::components::popover::popover_04::Popover04;
 use crate::components::popover::popover_05::Popover05;
 use crate::components::popover::popover_06::Popover06;
@@ -3818,6 +3819,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Notifications popover",
         width: PreviewWidth::Compact,
         demo: popover_02,
+    },
+    ComponentPage {
+        category: "popover",
+        category_name: "Popover",
+        name: "popover-03",
+        title: "Notifications with avatars",
+        width: PreviewWidth::Compact,
+        demo: popover_03,
     },
     ComponentPage {
         category: "popover",
@@ -8064,6 +8073,12 @@ fn popover_01() -> Element {
 fn popover_02() -> Element {
     rsx! {
         Popover02 {}
+    }
+}
+
+fn popover_03() -> Element {
+    rsx! {
+        Popover03 {}
     }
 }
 
