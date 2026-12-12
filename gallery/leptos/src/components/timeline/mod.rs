@@ -24,6 +24,8 @@ pub mod timeline_09;
 pub mod timeline_10;
 #[path = "../../../../../registry/leptos/components/timeline/timeline_11.rs"]
 pub mod timeline_11;
+#[path = "../../../../../registry/leptos/components/timeline/timeline_12.rs"]
+pub mod timeline_12;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
