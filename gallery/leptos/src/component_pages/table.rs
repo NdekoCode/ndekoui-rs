@@ -283,6 +283,7 @@ use crate::components::illustration::illustration_01::Illustration01;
 use crate::components::illustration::illustration_03::Illustration03;
 use crate::components::illustration::illustration_04::Illustration04;
 use crate::components::illustration::illustration_05::Illustration05;
+use crate::components::illustration::illustration_06::Illustration06;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -2838,6 +2839,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Tab overload",
         width: PreviewWidth::Wide,
         demo: illustration_05,
+    },
+    ComponentPage {
+        category: "illustration",
+        category_name: "Illustration",
+        name: "illustration-06",
+        title: "Task flow",
+        width: PreviewWidth::Wide,
+        demo: illustration_06,
     },
     ComponentPage {
         category: "input",
@@ -6679,6 +6688,10 @@ fn illustration_04() -> AnyView {
 
 fn illustration_05() -> AnyView {
     view! { <Illustration05 /> }.into_any()
+}
+
+fn illustration_06() -> AnyView {
+    view! { <Illustration06 /> }.into_any()
 }
 
 fn input_01() -> AnyView {
