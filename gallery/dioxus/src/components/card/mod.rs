@@ -12,6 +12,8 @@ pub mod card_09;
 pub mod card_10;
 #[path = "../../../../../registry/dioxus/components/card/card_11.rs"]
 pub mod card_11;
+#[path = "../../../../../registry/dioxus/components/card/card_13.rs"]
+pub mod card_13;
 #[path = "../../../../../registry/dioxus/components/card/card_14.rs"]
 pub mod card_14;
 
@@ -20,6 +22,10 @@ pub mod card_14;
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/card/parts"]
 pub mod parts {
+    #[path = "deck.rs"]
+    pub mod deck;
+    #[path = "keys.rs"]
+    pub mod keys;
     #[path = "people.rs"]
     pub mod people;
     #[path = "pressed_shape.rs"]

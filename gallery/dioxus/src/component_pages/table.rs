@@ -190,6 +190,7 @@ use crate::components::card::card_08::Card08;
 use crate::components::card::card_09::Card09;
 use crate::components::card::card_10::Card10;
 use crate::components::card::card_11::Card11;
+use crate::components::card::card_13::Card13;
 use crate::components::card::card_14::Card14;
 use crate::components::checkbox::checkbox_01::Checkbox01;
 use crate::components::checkbox::checkbox_02::Checkbox02;
@@ -2066,6 +2067,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Pass",
         width: PreviewWidth::Wide,
         demo: card_11,
+    },
+    ComponentPage {
+        category: "card",
+        category_name: "Card",
+        name: "card-13",
+        title: "Nights",
+        width: PreviewWidth::Compact,
+        demo: card_13,
     },
     ComponentPage {
         category: "card",
@@ -6420,6 +6429,12 @@ fn card_10() -> Element {
 fn card_11() -> Element {
     rsx! {
         Card11 {}
+    }
+}
+
+fn card_13() -> Element {
+    rsx! {
+        Card13 {}
     }
 }
 
