@@ -322,6 +322,7 @@ use crate::components::input::input_53::Input53;
 use crate::components::input::input_54::Input54;
 use crate::components::input::input_57::Input57;
 use crate::components::input::input_58::Input58;
+use crate::components::input::input_59::Input59;
 use crate::components::input::input_60::Input60;
 use crate::components::input::input_61::Input61;
 use crate::components::input::input_62::Input62;
@@ -3136,6 +3137,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Input with tags",
         width: PreviewWidth::Compact,
         demo: input_58,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-59",
+        title: "Input with inner tags",
+        width: PreviewWidth::Compact,
+        demo: input_59,
     },
     ComponentPage {
         category: "input",
@@ -7338,6 +7347,12 @@ fn input_57() -> Element {
 fn input_58() -> Element {
     rsx! {
         Input58 {}
+    }
+}
+
+fn input_59() -> Element {
+    rsx! {
+        Input59 {}
     }
 }
 
