@@ -584,6 +584,7 @@ use crate::components::tabs::tabs_20::Tabs20;
 use crate::components::text_effect::text_effect_01::TextEffect01;
 use crate::components::text_effect::text_effect_02::TextEffect02;
 use crate::components::text_effect::text_effect_05::TextEffect05;
+use crate::components::text_effect::text_effect_06::TextEffect06;
 use crate::components::textarea::textarea_01::Textarea01;
 use crate::components::textarea::textarea_02::Textarea02;
 use crate::components::textarea::textarea_03::Textarea03;
@@ -5254,6 +5255,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: text_effect_05,
     },
     ComponentPage {
+        category: "text-effect",
+        category_name: "Text effect",
+        name: "text-effect-06",
+        title: "Rolling letters",
+        width: PreviewWidth::Wide,
+        demo: text_effect_06,
+    },
+    ComponentPage {
         category: "textarea",
         category_name: "Textarea",
         name: "textarea-01",
@@ -7937,6 +7946,10 @@ fn text_effect_02() -> AnyView {
 
 fn text_effect_05() -> AnyView {
     view! { <TextEffect05 /> }.into_any()
+}
+
+fn text_effect_06() -> AnyView {
+    view! { <TextEffect06 /> }.into_any()
 }
 
 fn textarea_01() -> AnyView {
