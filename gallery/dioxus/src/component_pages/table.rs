@@ -422,6 +422,7 @@ use crate::components::select::select_38::Select38;
 use crate::components::select::select_39::Select39;
 use crate::components::select::select_40::Select40;
 use crate::components::select::select_41::Select41;
+use crate::components::select::select_42::Select42;
 use crate::components::select::select_44::Select44;
 use crate::components::select::select_45::Select45;
 use crate::components::select::select_48::Select48;
@@ -3893,6 +3894,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Searchable select",
         width: PreviewWidth::Compact,
         demo: select_41,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-42",
+        title: "Organization switcher",
+        width: PreviewWidth::Compact,
+        demo: select_42,
     },
     ComponentPage {
         category: "select",
@@ -7551,6 +7560,12 @@ fn select_40() -> Element {
 fn select_41() -> Element {
     rsx! {
         Select41 {}
+    }
+}
+
+fn select_42() -> Element {
+    rsx! {
+        Select42 {}
     }
 }
 

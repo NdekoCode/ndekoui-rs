@@ -422,6 +422,7 @@ use crate::components::select::select_38::Select38;
 use crate::components::select::select_39::Select39;
 use crate::components::select::select_40::Select40;
 use crate::components::select::select_41::Select41;
+use crate::components::select::select_42::Select42;
 use crate::components::select::select_44::Select44;
 use crate::components::select::select_45::Select45;
 use crate::components::select::select_48::Select48;
@@ -3897,6 +3898,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "select",
         category_name: "Select",
+        name: "select-42",
+        title: "Organization switcher",
+        width: PreviewWidth::Compact,
+        demo: select_42,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
         name: "select-44",
         title: "Searchable country select",
         width: PreviewWidth::Compact,
@@ -6722,6 +6731,10 @@ fn select_40() -> AnyView {
 
 fn select_41() -> AnyView {
     view! { <Select41 /> }.into_any()
+}
+
+fn select_42() -> AnyView {
+    view! { <Select42 /> }.into_any()
 }
 
 fn select_44() -> AnyView {
