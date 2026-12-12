@@ -6,12 +6,16 @@
 pub mod card_08;
 #[path = "../../../../../registry/leptos/components/card/card_09.rs"]
 pub mod card_09;
+#[path = "../../../../../registry/leptos/components/card/card_10.rs"]
+pub mod card_10;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/components/card/parts"]
 pub mod parts {
+    #[path = "people.rs"]
+    pub mod people;
     #[path = "pressed_shape.rs"]
     pub mod pressed_shape;
     #[path = "sample_note.rs"]
