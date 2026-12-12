@@ -14,6 +14,8 @@ pub mod activity_04;
 pub mod activity_05;
 #[path = "../../../../../registry/dioxus/components/activity/activity_06.rs"]
 pub mod activity_06;
+#[path = "../../../../../registry/dioxus/components/activity/activity_07.rs"]
+pub mod activity_07;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.

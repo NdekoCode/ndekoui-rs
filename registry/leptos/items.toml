@@ -2022,3 +2022,6 @@ crates = ["ndekoui-leptos"]
 
 [activity-04]
 crates = ["ndekoui-leptos"]
+
+[activity-07]
+crates = ["ndekoui-leptos"]
