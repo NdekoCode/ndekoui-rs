@@ -30,6 +30,8 @@ pub mod tabs_12;
 pub mod tabs_13;
 #[path = "../../../../../registry/leptos/components/tabs/tabs_14.rs"]
 pub mod tabs_14;
+#[path = "../../../../../registry/leptos/components/tabs/tabs_16.rs"]
+pub mod tabs_16;
 #[path = "../../../../../registry/leptos/components/tabs/tabs_17.rs"]
 pub mod tabs_17;
 #[path = "../../../../../registry/leptos/components/tabs/tabs_18.rs"]
@@ -38,3 +40,12 @@ pub mod tabs_18;
 pub mod tabs_19;
 #[path = "../../../../../registry/leptos/components/tabs/tabs_20.rs"]
 pub mod tabs_20;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/leptos/components/tabs/parts"]
+pub mod parts {
+    #[path = "hinted_tabs.rs"]
+    pub mod hinted_tabs;
+}
