@@ -20,3 +20,5 @@ pub mod file_upload_07;
 pub mod file_upload_08;
 #[path = "../../../../../registry/dioxus/components/file_upload/file_upload_09.rs"]
 pub mod file_upload_09;
+#[path = "../../../../../registry/dioxus/components/file_upload/file_upload_10.rs"]
+pub mod file_upload_10;

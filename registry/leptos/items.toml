@@ -2028,3 +2028,6 @@ crates = ["ndekoui-leptos"]
 
 [input-60]
 crates = ["ndekoui-leptos"]
+
+[file-upload-10]
+crates = ["ndekoui-leptos"]
