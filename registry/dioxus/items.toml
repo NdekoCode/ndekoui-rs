@@ -2354,3 +2354,6 @@ crates = ["ndekoui-dioxus"]
 
 [select-47]
 crates = ["ndekoui-dioxus"]
+
+[voice-01]
+crates = ["ndekoui-dioxus"]

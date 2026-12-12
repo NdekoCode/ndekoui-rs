@@ -43,3 +43,4 @@ pub mod timeline;
 pub mod tooltip;
 pub mod tree;
 pub mod ui;
+pub mod voice;
