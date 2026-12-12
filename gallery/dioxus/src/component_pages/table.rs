@@ -166,6 +166,7 @@ use crate::components::button::button_61::Button61;
 use crate::components::button::button_62::Button62;
 use crate::components::button::button_63::Button63;
 use crate::components::calendar_date_picker::calendar_date_picker_04::CalendarDatePicker04;
+use crate::components::calendar_date_picker::calendar_date_picker_05::CalendarDatePicker05;
 use crate::components::checkbox::checkbox_01::Checkbox01;
 use crate::components::checkbox::checkbox_02::Checkbox02;
 use crate::components::checkbox::checkbox_03::Checkbox03;
@@ -1825,6 +1826,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Day picker calendar",
         width: PreviewWidth::Wide,
         demo: calendar_date_picker_04,
+    },
+    ComponentPage {
+        category: "calendar-date-picker",
+        category_name: "Date picker",
+        name: "calendar-date-picker-05",
+        title: "Day picker range",
+        width: PreviewWidth::Wide,
+        demo: calendar_date_picker_05,
     },
     ComponentPage {
         category: "checkbox",
@@ -5835,6 +5844,12 @@ fn button_63() -> Element {
 fn calendar_date_picker_04() -> Element {
     rsx! {
         CalendarDatePicker04 {}
+    }
+}
+
+fn calendar_date_picker_05() -> Element {
+    rsx! {
+        CalendarDatePicker05 {}
     }
 }
 
