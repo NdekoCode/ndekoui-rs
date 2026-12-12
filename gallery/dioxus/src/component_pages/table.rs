@@ -85,6 +85,7 @@ use crate::components::avatar::avatar_21::Avatar21;
 use crate::components::avatar::avatar_22::Avatar22;
 use crate::components::avatar::avatar_23::Avatar23;
 use crate::components::background::background_01::Background01;
+use crate::components::background::background_04::Background04;
 use crate::components::badge::badge_01::Badge01;
 use crate::components::badge::badge_02::Badge02;
 use crate::components::badge::badge_03::Badge03;
@@ -1302,6 +1303,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Drifting fields",
         width: PreviewWidth::Full,
         demo: background_01,
+    },
+    ComponentPage {
+        category: "background",
+        category_name: "Background",
+        name: "background-04",
+        title: "Dot spotlight",
+        width: PreviewWidth::Full,
+        demo: background_04,
     },
     ComponentPage {
         category: "badge",
@@ -6474,6 +6483,12 @@ fn avatar_23() -> Element {
 fn background_01() -> Element {
     rsx! {
         Background01 {}
+    }
+}
+
+fn background_04() -> Element {
+    rsx! {
+        Background04 {}
     }
 }
 

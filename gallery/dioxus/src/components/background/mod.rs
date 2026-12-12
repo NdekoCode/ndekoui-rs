@@ -4,18 +4,26 @@
 
 #[path = "../../../../../registry/dioxus/components/background/background_01.rs"]
 pub mod background_01;
+#[path = "../../../../../registry/dioxus/components/background/background_04.rs"]
+pub mod background_04;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/background/parts"]
 pub mod parts {
+    #[path = "aim.rs"]
+    pub mod aim;
     #[path = "demo_band.rs"]
     pub mod demo_band;
     #[path = "hue.rs"]
     pub mod hue;
     #[path = "loops.rs"]
     pub mod loops;
+    #[path = "math.rs"]
+    pub mod math;
+    #[path = "pointer.rs"]
+    pub mod pointer;
     #[path = "showing.rs"]
     pub mod showing;
     #[path = "soft_field.rs"]
