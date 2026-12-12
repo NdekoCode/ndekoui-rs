@@ -170,6 +170,7 @@ use crate::components::calendar_date_picker::calendar_date_picker_05::CalendarDa
 use crate::components::calendar_date_picker::calendar_date_picker_07::CalendarDatePicker07;
 use crate::components::calendar_date_picker::calendar_date_picker_08::CalendarDatePicker08;
 use crate::components::calendar_date_picker::calendar_date_picker_09::CalendarDatePicker09;
+use crate::components::calendar_date_picker::calendar_date_picker_10::CalendarDatePicker10;
 use crate::components::checkbox::checkbox_01::Checkbox01;
 use crate::components::checkbox::checkbox_02::Checkbox02;
 use crate::components::checkbox::checkbox_03::Checkbox03;
@@ -1861,6 +1862,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Round range ends",
         width: PreviewWidth::Wide,
         demo: calendar_date_picker_09,
+    },
+    ComponentPage {
+        category: "calendar-date-picker",
+        category_name: "Date picker",
+        name: "calendar-date-picker-10",
+        title: "Navigation on the right",
+        width: PreviewWidth::Wide,
+        demo: calendar_date_picker_10,
     },
     ComponentPage {
         category: "checkbox",
@@ -5570,6 +5579,10 @@ fn calendar_date_picker_08() -> AnyView {
 
 fn calendar_date_picker_09() -> AnyView {
     view! { <CalendarDatePicker09 /> }.into_any()
+}
+
+fn calendar_date_picker_10() -> AnyView {
+    view! { <CalendarDatePicker10 /> }.into_any()
 }
 
 fn checkbox_01() -> AnyView {
