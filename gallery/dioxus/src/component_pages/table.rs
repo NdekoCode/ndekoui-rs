@@ -581,6 +581,7 @@ use crate::components::tabs::tabs_17::Tabs17;
 use crate::components::tabs::tabs_18::Tabs18;
 use crate::components::tabs::tabs_19::Tabs19;
 use crate::components::tabs::tabs_20::Tabs20;
+use crate::components::text_effect::text_effect_01::TextEffect01;
 use crate::components::textarea::textarea_01::Textarea01;
 use crate::components::textarea::textarea_02::Textarea02;
 use crate::components::textarea::textarea_03::Textarea03;
@@ -5227,6 +5228,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: tabs_20,
     },
     ComponentPage {
+        category: "text-effect",
+        category_name: "Text effect",
+        name: "text-effect-01",
+        title: "Typewriter",
+        width: PreviewWidth::Wide,
+        demo: text_effect_01,
+    },
+    ComponentPage {
         category: "textarea",
         category_name: "Textarea",
         name: "textarea-01",
@@ -9045,6 +9054,12 @@ fn tabs_19() -> Element {
 fn tabs_20() -> Element {
     rsx! {
         Tabs20 {}
+    }
+}
+
+fn text_effect_01() -> Element {
+    rsx! {
+        TextEffect01 {}
     }
 }
 

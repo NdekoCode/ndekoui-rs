@@ -36,6 +36,7 @@ pub mod subtask;
 pub mod switch;
 pub mod table;
 pub mod tabs;
+pub mod text_effect;
 pub mod textarea;
 pub mod timeline;
 pub mod tooltip;

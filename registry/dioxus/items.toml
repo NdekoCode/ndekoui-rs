@@ -2315,3 +2315,6 @@ crates = ["ndekoui-dioxus"]
 
 [illustration-09]
 crates = ["ndekoui-dioxus"]
+
+[text-effect-01]
+crates = ["ndekoui-dioxus"]
