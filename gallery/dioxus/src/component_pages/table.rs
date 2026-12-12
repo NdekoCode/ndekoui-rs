@@ -280,6 +280,7 @@ use crate::components::input::input_32::Input32;
 use crate::components::input::input_33::Input33;
 use crate::components::input::input_34::Input34;
 use crate::components::input::input_35::Input35;
+use crate::components::input::input_36::Input36;
 use crate::components::input::input_44::Input44;
 use crate::components::input::input_45::Input45;
 use crate::components::input::input_46::Input46;
@@ -2751,6 +2752,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Input with characters left",
         width: PreviewWidth::Compact,
         demo: input_35,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-36",
+        title: "Date input",
+        width: PreviewWidth::Compact,
+        demo: input_36,
     },
     ComponentPage {
         category: "input",
@@ -6645,6 +6654,12 @@ fn input_34() -> Element {
 fn input_35() -> Element {
     rsx! {
         Input35 {}
+    }
+}
+
+fn input_36() -> Element {
+    rsx! {
+        Input36 {}
     }
 }
 
