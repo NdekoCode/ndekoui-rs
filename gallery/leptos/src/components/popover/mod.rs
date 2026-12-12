@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/leptos/components/popover/popover_01.rs"]
 pub mod popover_01;
+#[path = "../../../../../registry/leptos/components/popover/popover_02.rs"]
+pub mod popover_02;
 #[path = "../../../../../registry/leptos/components/popover/popover_04.rs"]
 pub mod popover_04;
 #[path = "../../../../../registry/leptos/components/popover/popover_05.rs"]
@@ -16,3 +18,12 @@ pub mod popover_07;
 pub mod popover_08;
 #[path = "../../../../../registry/leptos/components/popover/popover_09.rs"]
 pub mod popover_09;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/leptos/components/popover/parts"]
+pub mod parts {
+    #[path = "notification_inbox.rs"]
+    pub mod notification_inbox;
+}
