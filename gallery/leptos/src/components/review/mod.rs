@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/leptos/components/review/review_02.rs"]
 pub mod review_02;
+#[path = "../../../../../registry/leptos/components/review/review_06.rs"]
+pub mod review_06;
 #[path = "../../../../../registry/leptos/components/review/review_12.rs"]
 pub mod review_12;
 #[path = "../../../../../registry/leptos/components/review/review_13.rs"]
@@ -20,6 +22,10 @@ pub mod review_17;
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/components/review/parts"]
 pub mod parts {
+    #[path = "diff.rs"]
+    pub mod diff;
+    #[path = "path_parts.rs"]
+    pub mod path_parts;
     #[path = "risk_badge.rs"]
     pub mod risk_badge;
     #[path = "settled_line.rs"]

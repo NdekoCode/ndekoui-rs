@@ -432,6 +432,7 @@ use crate::components::radio::radio_18::Radio18;
 use crate::components::radio::radio_19::Radio19;
 use crate::components::radio::radio_20::Radio20;
 use crate::components::review::review_02::Review02;
+use crate::components::review::review_06::Review06;
 use crate::components::review::review_12::Review12;
 use crate::components::review::review_13::Review13;
 use crate::components::review::review_14::Review14;
@@ -4053,6 +4054,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Permission request",
         width: PreviewWidth::Wide,
         demo: review_02,
+    },
+    ComponentPage {
+        category: "review",
+        category_name: "Review",
+        name: "review-06",
+        title: "Change summary",
+        width: PreviewWidth::Wide,
+        demo: review_06,
     },
     ComponentPage {
         category: "review",
@@ -8331,6 +8340,12 @@ fn radio_20() -> Element {
 fn review_02() -> Element {
     rsx! {
         Review02 {}
+    }
+}
+
+fn review_06() -> Element {
+    rsx! {
+        Review06 {}
     }
 }
 
