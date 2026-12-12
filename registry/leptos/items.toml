@@ -2418,3 +2418,6 @@ crates = ["ndekoui-leptos"]
 
 [run-06]
 crates = ["ndekoui-leptos"]
+
+[run-11]
+crates = ["ndekoui-leptos"]

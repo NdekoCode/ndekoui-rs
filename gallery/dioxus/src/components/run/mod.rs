@@ -6,6 +6,8 @@
 pub mod run_05;
 #[path = "../../../../../registry/dioxus/components/run/run_06.rs"]
 pub mod run_06;
+#[path = "../../../../../registry/dioxus/components/run/run_11.rs"]
+pub mod run_11;
 #[path = "../../../../../registry/dioxus/components/run/run_13.rs"]
 pub mod run_13;
 
@@ -26,4 +28,8 @@ pub mod parts {
     pub mod token_count;
     #[path = "use_context_demo.rs"]
     pub mod use_context_demo;
+    #[path = "use_open_state.rs"]
+    pub mod use_open_state;
+    #[path = "use_own_clock.rs"]
+    pub mod use_own_clock;
 }
