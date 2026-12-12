@@ -201,6 +201,7 @@ use crate::components::dialog::dialog_14::Dialog14;
 use crate::components::dialog::dialog_18::Dialog18;
 use crate::components::dialog::dialog_19::Dialog19;
 use crate::components::dialog::dialog_20::Dialog20;
+use crate::components::dialog::dialog_21::Dialog21;
 use crate::components::dropdown::dropdown_01::Dropdown01;
 use crate::components::dropdown::dropdown_02::Dropdown02;
 use crate::components::dropdown::dropdown_03::Dropdown03;
@@ -2102,6 +2103,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Onboarding dialog",
         width: PreviewWidth::Compact,
         demo: dialog_20,
+    },
+    ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
+        name: "dialog-21",
+        title: "Command palette",
+        width: PreviewWidth::Compact,
+        demo: dialog_21,
     },
     ComponentPage {
         category: "dropdown",
@@ -5631,6 +5640,10 @@ fn dialog_19() -> AnyView {
 
 fn dialog_20() -> AnyView {
     view! { <Dialog20 /> }.into_any()
+}
+
+fn dialog_21() -> AnyView {
+    view! { <Dialog21 /> }.into_any()
 }
 
 fn dropdown_01() -> AnyView {

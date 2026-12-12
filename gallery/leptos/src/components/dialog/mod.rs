@@ -36,6 +36,8 @@ pub mod dialog_18;
 pub mod dialog_19;
 #[path = "../../../../../registry/leptos/components/dialog/dialog_20.rs"]
 pub mod dialog_20;
+#[path = "../../../../../registry/leptos/components/dialog/dialog_21.rs"]
+pub mod dialog_21;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
