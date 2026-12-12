@@ -8,16 +8,22 @@ pub mod review_02;
 pub mod review_12;
 #[path = "../../../../../registry/leptos/components/review/review_15.rs"]
 pub mod review_15;
+#[path = "../../../../../registry/leptos/components/review/review_17.rs"]
+pub mod review_17;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/components/review/parts"]
 pub mod parts {
+    #[path = "risk_badge.rs"]
+    pub mod risk_badge;
     #[path = "settled_line.rs"]
     pub mod settled_line;
     #[path = "shake.rs"]
     pub mod shake;
+    #[path = "use_container_width.rs"]
+    pub mod use_container_width;
     #[path = "use_focus_hand_off.rs"]
     pub mod use_focus_hand_off;
 }

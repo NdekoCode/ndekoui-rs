@@ -432,6 +432,7 @@ use crate::components::radio::radio_20::Radio20;
 use crate::components::review::review_02::Review02;
 use crate::components::review::review_12::Review12;
 use crate::components::review::review_15::Review15;
+use crate::components::review::review_17::Review17;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
 use crate::components::select::select_03::Select03;
@@ -4040,6 +4041,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Guardrail check",
         width: PreviewWidth::Wide,
         demo: review_15,
+    },
+    ComponentPage {
+        category: "review",
+        category_name: "Review",
+        name: "review-17",
+        title: "Connect an app",
+        width: PreviewWidth::Wide,
+        demo: review_17,
     },
     ComponentPage {
         category: "select",
@@ -8214,6 +8223,12 @@ fn review_12() -> Element {
 fn review_15() -> Element {
     rsx! {
         Review15 {}
+    }
+}
+
+fn review_17() -> Element {
+    rsx! {
+        Review17 {}
     }
 }
 
