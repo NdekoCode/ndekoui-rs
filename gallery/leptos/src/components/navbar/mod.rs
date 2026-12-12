@@ -14,6 +14,8 @@ pub mod navbar_15;
 pub mod navbar_16;
 #[path = "../../../../../registry/leptos/components/navbar/navbar_17.rs"]
 pub mod navbar_17;
+#[path = "../../../../../registry/leptos/components/navbar/navbar_18.rs"]
+pub mod navbar_18;
 #[path = "../../../../../registry/leptos/components/navbar/navbar_19.rs"]
 pub mod navbar_19;
 
@@ -22,6 +24,8 @@ pub mod navbar_19;
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/components/navbar/parts"]
 pub mod parts {
+    #[path = "app_toggle.rs"]
+    pub mod app_toggle;
     #[path = "date_picker.rs"]
     pub mod date_picker;
     #[path = "filters.rs"]
@@ -44,6 +48,8 @@ pub mod parts {
     pub mod search_field;
     #[path = "settings_menu.rs"]
     pub mod settings_menu;
+    #[path = "team_switcher.rs"]
+    pub mod team_switcher;
     #[path = "theme_toggle.rs"]
     pub mod theme_toggle;
     #[path = "user_menu.rs"]

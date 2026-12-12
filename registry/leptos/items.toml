@@ -2292,3 +2292,6 @@ crates = ["ndekoui-leptos"]
 
 [navbar-17]
 crates = ["ndekoui-leptos"]
+
+[navbar-18]
+crates = ["ndekoui-leptos"]
