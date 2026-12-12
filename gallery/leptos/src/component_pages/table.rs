@@ -593,6 +593,7 @@ use crate::components::tooltip::tooltip_05::Tooltip05;
 use crate::components::tooltip::tooltip_06::Tooltip06;
 use crate::components::tooltip::tooltip_07::Tooltip07;
 use crate::components::tooltip::tooltip_08::Tooltip08;
+use crate::components::tooltip::tooltip_09::Tooltip09;
 use crate::components::tooltip::tooltip_10::Tooltip10;
 use crate::components::tooltip::tooltip_11::Tooltip11;
 use crate::components::tooltip::tooltip_12::Tooltip12;
@@ -5297,6 +5298,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "tooltip",
         category_name: "Tooltip",
+        name: "tooltip-09",
+        title: "Chart readout",
+        width: PreviewWidth::Wide,
+        demo: tooltip_09,
+    },
+    ComponentPage {
+        category: "tooltip",
+        category_name: "Tooltip",
         name: "tooltip-10",
         title: "Profile hover card",
         width: PreviewWidth::Compact,
@@ -7694,6 +7703,10 @@ fn tooltip_07() -> AnyView {
 
 fn tooltip_08() -> AnyView {
     view! { <Tooltip08 /> }.into_any()
+}
+
+fn tooltip_09() -> AnyView {
+    view! { <Tooltip09 /> }.into_any()
 }
 
 fn tooltip_10() -> AnyView {
