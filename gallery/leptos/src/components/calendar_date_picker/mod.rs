@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/leptos/components/calendar_date_picker/calendar_date_picker_01.rs"]
 pub mod calendar_date_picker_01;
+#[path = "../../../../../registry/leptos/components/calendar_date_picker/calendar_date_picker_02.rs"]
+pub mod calendar_date_picker_02;
 #[path = "../../../../../registry/leptos/components/calendar_date_picker/calendar_date_picker_04.rs"]
 pub mod calendar_date_picker_04;
 #[path = "../../../../../registry/leptos/components/calendar_date_picker/calendar_date_picker_05.rs"]

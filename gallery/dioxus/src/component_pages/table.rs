@@ -174,6 +174,7 @@ use crate::components::button::button_62::Button62;
 use crate::components::button::button_63::Button63;
 use crate::components::button::button_64::Button64;
 use crate::components::calendar_date_picker::calendar_date_picker_01::CalendarDatePicker01;
+use crate::components::calendar_date_picker::calendar_date_picker_02::CalendarDatePicker02;
 use crate::components::calendar_date_picker::calendar_date_picker_04::CalendarDatePicker04;
 use crate::components::calendar_date_picker::calendar_date_picker_05::CalendarDatePicker05;
 use crate::components::calendar_date_picker::calendar_date_picker_07::CalendarDatePicker07;
@@ -1954,6 +1955,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Calendar",
         width: PreviewWidth::Wide,
         demo: calendar_date_picker_01,
+    },
+    ComponentPage {
+        category: "calendar-date-picker",
+        category_name: "Date picker",
+        name: "calendar-date-picker-02",
+        title: "Range calendar",
+        width: PreviewWidth::Wide,
+        demo: calendar_date_picker_02,
     },
     ComponentPage {
         category: "calendar-date-picker",
@@ -6468,6 +6477,12 @@ fn button_64() -> Element {
 fn calendar_date_picker_01() -> Element {
     rsx! {
         CalendarDatePicker01 {}
+    }
+}
+
+fn calendar_date_picker_02() -> Element {
+    rsx! {
+        CalendarDatePicker02 {}
     }
 }
 
