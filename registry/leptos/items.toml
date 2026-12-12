@@ -2013,3 +2013,6 @@ crates = ["ndekoui-leptos"]
 
 [pagination-08]
 crates = ["ndekoui-leptos"]
+
+[pagination-09]
+crates = ["ndekoui-leptos"]

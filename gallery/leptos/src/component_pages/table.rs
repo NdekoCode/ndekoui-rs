@@ -314,6 +314,7 @@ use crate::components::pagination::pagination_05::Pagination05;
 use crate::components::pagination::pagination_06::Pagination06;
 use crate::components::pagination::pagination_07::Pagination07;
 use crate::components::pagination::pagination_08::Pagination08;
+use crate::components::pagination::pagination_09::Pagination09;
 use crate::components::pagination::pagination_10::Pagination10;
 use crate::components::pagination::pagination_11::Pagination11;
 use crate::components::popover::popover_01::Popover01;
@@ -2988,6 +2989,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Grouped pages",
         width: PreviewWidth::Wide,
         demo: pagination_08,
+    },
+    ComponentPage {
+        category: "pagination",
+        category_name: "Pagination",
+        name: "pagination-09",
+        title: "Pages with results per page",
+        width: PreviewWidth::Full,
+        demo: pagination_09,
     },
     ComponentPage {
         category: "pagination",
@@ -5921,6 +5930,10 @@ fn pagination_07() -> AnyView {
 
 fn pagination_08() -> AnyView {
     view! { <Pagination08 /> }.into_any()
+}
+
+fn pagination_09() -> AnyView {
+    view! { <Pagination09 /> }.into_any()
 }
 
 fn pagination_10() -> AnyView {
