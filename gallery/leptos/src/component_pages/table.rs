@@ -53,6 +53,7 @@ use crate::components::alert::alert_10::Alert10;
 use crate::components::alert::alert_11::Alert11;
 use crate::components::alert::alert_12::Alert12;
 use crate::components::answer::answer_05::Answer05;
+use crate::components::answer::answer_06::Answer06;
 use crate::components::aside::aside_01::Aside01;
 use crate::components::aside::aside_02::Aside02;
 use crate::components::aside::aside_03::Aside03;
@@ -1044,6 +1045,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Model arena",
         width: PreviewWidth::Full,
         demo: answer_05,
+    },
+    ComponentPage {
+        category: "answer",
+        category_name: "Answer",
+        name: "answer-06",
+        title: "Artifact canvas",
+        width: PreviewWidth::Full,
+        demo: answer_06,
     },
     ComponentPage {
         category: "aside",
@@ -6173,6 +6182,10 @@ fn alert_12() -> AnyView {
 
 fn answer_05() -> AnyView {
     view! { <Answer05 /> }.into_any()
+}
+
+fn answer_06() -> AnyView {
+    view! { <Answer06 /> }.into_any()
 }
 
 fn aside_01() -> AnyView {
