@@ -24,6 +24,8 @@ pub mod calendar_date_picker_16;
 pub mod calendar_date_picker_17;
 #[path = "../../../../../registry/leptos/components/calendar_date_picker/calendar_date_picker_19.rs"]
 pub mod calendar_date_picker_19;
+#[path = "../../../../../registry/leptos/components/calendar_date_picker/calendar_date_picker_20.rs"]
+pub mod calendar_date_picker_20;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
