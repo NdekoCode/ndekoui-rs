@@ -38,6 +38,7 @@ use crate::components::agent::agent_04::Agent04;
 use crate::components::agent::agent_05::Agent05;
 use crate::components::agent::agent_10::Agent10;
 use crate::components::agent::agent_11::Agent11;
+use crate::components::agent::agent_12::Agent12;
 use crate::components::alert::alert_01::Alert01;
 use crate::components::alert::alert_02::Alert02;
 use crate::components::alert::alert_03::Alert03;
@@ -921,6 +922,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Task checklist",
         width: PreviewWidth::Wide,
         demo: agent_11,
+    },
+    ComponentPage {
+        category: "agent",
+        category_name: "Agent",
+        name: "agent-12",
+        title: "Scheduled agent",
+        width: PreviewWidth::Wide,
+        demo: agent_12,
     },
     ComponentPage {
         category: "alert",
@@ -6086,6 +6095,10 @@ fn agent_10() -> AnyView {
 
 fn agent_11() -> AnyView {
     view! { <Agent11 /> }.into_any()
+}
+
+fn agent_12() -> AnyView {
+    view! { <Agent12 /> }.into_any()
 }
 
 fn alert_01() -> AnyView {

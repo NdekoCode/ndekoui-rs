@@ -10,6 +10,8 @@ pub mod agent_05;
 pub mod agent_10;
 #[path = "../../../../../registry/leptos/components/agent/agent_11.rs"]
 pub mod agent_11;
+#[path = "../../../../../registry/leptos/components/agent/agent_12.rs"]
+pub mod agent_12;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
