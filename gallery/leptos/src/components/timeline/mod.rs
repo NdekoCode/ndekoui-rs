@@ -4,7 +4,20 @@
 
 #[path = "../../../../../registry/leptos/components/timeline/timeline_01.rs"]
 pub mod timeline_01;
+#[path = "../../../../../registry/leptos/components/timeline/timeline_02.rs"]
+pub mod timeline_02;
 #[path = "../../../../../registry/leptos/components/timeline/timeline_08.rs"]
 pub mod timeline_08;
 #[path = "../../../../../registry/leptos/components/timeline/timeline_10.rs"]
 pub mod timeline_10;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/leptos/components/timeline/parts"]
+pub mod parts {
+    #[path = "dates.rs"]
+    pub mod dates;
+    #[path = "step_state.rs"]
+    pub mod step_state;
+}
