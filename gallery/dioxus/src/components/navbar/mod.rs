@@ -2,6 +2,8 @@
 //! the gallery shows the very code that `cargo ndekoui add` copies into a
 //! project. The translator's `pages.mjs` writes this file.
 
+#[path = "../../../../../registry/dioxus/components/navbar/navbar_02.rs"]
+pub mod navbar_02;
 #[path = "../../../../../registry/dioxus/components/navbar/navbar_15.rs"]
 pub mod navbar_15;
 #[path = "../../../../../registry/dioxus/components/navbar/navbar_19.rs"]
@@ -12,8 +14,14 @@ pub mod navbar_19;
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/navbar/parts"]
 pub mod parts {
+    #[path = "logo.rs"]
+    pub mod logo;
+    #[path = "mobile_nav.rs"]
+    pub mod mobile_nav;
     #[path = "morphing_label.rs"]
     pub mod morphing_label;
+    #[path = "nav_links.rs"]
+    pub mod nav_links;
     #[path = "user_menu.rs"]
     pub mod user_menu;
 }
