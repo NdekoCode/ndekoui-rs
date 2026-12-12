@@ -40,3 +40,5 @@ pub mod textarea_17;
 pub mod textarea_18;
 #[path = "../../../../../registry/dioxus/components/textarea/textarea_19.rs"]
 pub mod textarea_19;
+#[path = "../../../../../registry/dioxus/components/textarea/textarea_20.rs"]
+pub mod textarea_20;

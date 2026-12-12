@@ -623,6 +623,7 @@ use crate::components::textarea::textarea_16::Textarea16;
 use crate::components::textarea::textarea_17::Textarea17;
 use crate::components::textarea::textarea_18::Textarea18;
 use crate::components::textarea::textarea_19::Textarea19;
+use crate::components::textarea::textarea_20::Textarea20;
 use crate::components::timeline::timeline_01::Timeline01;
 use crate::components::timeline::timeline_02::Timeline02;
 use crate::components::timeline::timeline_03::Timeline03;
@@ -5591,6 +5592,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: textarea_19,
     },
     ComponentPage {
+        category: "textarea",
+        category_name: "Textarea",
+        name: "textarea-20",
+        title: "Rewind",
+        width: PreviewWidth::Compact,
+        demo: textarea_20,
+    },
+    ComponentPage {
         category: "timeline",
         category_name: "Timeline",
         name: "timeline-01",
@@ -8318,6 +8327,10 @@ fn textarea_18() -> AnyView {
 
 fn textarea_19() -> AnyView {
     view! { <Textarea19 /> }.into_any()
+}
+
+fn textarea_20() -> AnyView {
+    view! { <Textarea20 /> }.into_any()
 }
 
 fn timeline_01() -> AnyView {

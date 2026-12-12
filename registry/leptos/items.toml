@@ -2400,3 +2400,6 @@ crates = ["ndekoui-leptos"]
 
 [input-65]
 crates = ["ndekoui-leptos"]
+
+[textarea-20]
+crates = ["ndekoui-leptos"]
