@@ -282,6 +282,7 @@ use crate::components::input::input_34::Input34;
 use crate::components::input::input_35::Input35;
 use crate::components::input::input_36::Input36;
 use crate::components::input::input_37::Input37;
+use crate::components::input::input_38::Input38;
 use crate::components::input::input_44::Input44;
 use crate::components::input::input_45::Input45;
 use crate::components::input::input_46::Input46;
@@ -2769,6 +2770,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Time input",
         width: PreviewWidth::Compact,
         demo: input_37,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-38",
+        title: "Time input with start icon",
+        width: PreviewWidth::Compact,
+        demo: input_38,
     },
     ComponentPage {
         category: "input",
@@ -6675,6 +6684,12 @@ fn input_36() -> Element {
 fn input_37() -> Element {
     rsx! {
         Input37 {}
+    }
+}
+
+fn input_38() -> Element {
+    rsx! {
+        Input38 {}
     }
 }
 

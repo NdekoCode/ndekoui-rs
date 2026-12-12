@@ -72,6 +72,8 @@ pub mod input_35;
 pub mod input_36;
 #[path = "../../../../../registry/leptos/components/input/input_37.rs"]
 pub mod input_37;
+#[path = "../../../../../registry/leptos/components/input/input_38.rs"]
+pub mod input_38;
 #[path = "../../../../../registry/leptos/components/input/input_44.rs"]
 pub mod input_44;
 #[path = "../../../../../registry/leptos/components/input/input_45.rs"]
