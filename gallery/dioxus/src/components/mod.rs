@@ -31,6 +31,7 @@ pub mod popover;
 pub mod prompt;
 pub mod radio;
 pub mod review;
+pub mod run;
 pub mod select;
 pub mod slider;
 pub mod stepper;

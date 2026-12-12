@@ -447,6 +447,7 @@ use crate::components::review::review_14::Review14;
 use crate::components::review::review_15::Review15;
 use crate::components::review::review_16::Review16;
 use crate::components::review::review_17::Review17;
+use crate::components::run::run_13::Run13;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
 use crate::components::select::select_03::Select03;
@@ -4184,6 +4185,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Connect an app",
         width: PreviewWidth::Wide,
         demo: review_17,
+    },
+    ComponentPage {
+        category: "run",
+        category_name: "Run",
+        name: "run-13",
+        title: "Sandbox preview",
+        width: PreviewWidth::Wide,
+        demo: run_13,
     },
     ComponentPage {
         category: "select",
@@ -8520,6 +8529,12 @@ fn review_16() -> Element {
 fn review_17() -> Element {
     rsx! {
         Review17 {}
+    }
+}
+
+fn run_13() -> Element {
+    rsx! {
+        Run13 {}
     }
 }
 
