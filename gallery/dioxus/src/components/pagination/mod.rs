@@ -14,6 +14,8 @@ pub mod pagination_04;
 pub mod pagination_05;
 #[path = "../../../../../registry/dioxus/components/pagination/pagination_06.rs"]
 pub mod pagination_06;
+#[path = "../../../../../registry/dioxus/components/pagination/pagination_07.rs"]
+pub mod pagination_07;
 #[path = "../../../../../registry/dioxus/components/pagination/pagination_10.rs"]
 pub mod pagination_10;
 #[path = "../../../../../registry/dioxus/components/pagination/pagination_11.rs"]

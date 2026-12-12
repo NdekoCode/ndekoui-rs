@@ -2006,3 +2006,6 @@ crates = ["ndekoui-dioxus"]
 
 [pagination-06]
 crates = ["ndekoui-dioxus"]
+
+[pagination-07]
+crates = ["ndekoui-dioxus"]
