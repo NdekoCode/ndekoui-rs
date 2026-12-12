@@ -2048,3 +2048,6 @@ crates = ["ndekoui-dioxus"]
 
 [button-24]
 crates = ["ndekoui-dioxus"]
+
+[button-51]
+crates = ["ndekoui-dioxus"]

@@ -102,6 +102,8 @@ pub mod button_48;
 pub mod button_49;
 #[path = "../../../../../registry/leptos/components/button/button_50.rs"]
 pub mod button_50;
+#[path = "../../../../../registry/leptos/components/button/button_51.rs"]
+pub mod button_51;
 #[path = "../../../../../registry/leptos/components/button/button_53.rs"]
 pub mod button_53;
 #[path = "../../../../../registry/leptos/components/button/button_54.rs"]
@@ -120,3 +122,12 @@ pub mod button_60;
 pub mod button_62;
 #[path = "../../../../../registry/leptos/components/button/button_63.rs"]
 pub mod button_63;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/leptos/components/button/parts"]
+pub mod parts {
+    #[path = "image_upload.rs"]
+    pub mod image_upload;
+}

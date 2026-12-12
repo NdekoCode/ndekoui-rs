@@ -152,6 +152,7 @@ use crate::components::button::button_47::Button47;
 use crate::components::button::button_48::Button48;
 use crate::components::button::button_49::Button49;
 use crate::components::button::button_50::Button50;
+use crate::components::button::button_51::Button51;
 use crate::components::button::button_53::Button53;
 use crate::components::button::button_54::Button54;
 use crate::components::button::button_55::Button55;
@@ -1704,6 +1705,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Back link",
         width: PreviewWidth::Compact,
         demo: button_50,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-51",
+        title: "Image upload button",
+        width: PreviewWidth::Compact,
+        demo: button_51,
     },
     ComponentPage {
         category: "button",
@@ -5381,6 +5390,10 @@ fn button_49() -> AnyView {
 
 fn button_50() -> AnyView {
     view! { <Button50 /> }.into_any()
+}
+
+fn button_51() -> AnyView {
+    view! { <Button51 /> }.into_any()
 }
 
 fn button_53() -> AnyView {
