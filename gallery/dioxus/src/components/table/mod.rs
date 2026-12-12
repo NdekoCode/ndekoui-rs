@@ -26,6 +26,8 @@ pub mod table_10;
 pub mod table_12;
 #[path = "../../../../../registry/dioxus/components/table/table_14.rs"]
 pub mod table_14;
+#[path = "../../../../../registry/dioxus/components/table/table_15.rs"]
+pub mod table_15;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.

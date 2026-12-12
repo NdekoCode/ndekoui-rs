@@ -514,6 +514,7 @@ use crate::components::table::table_09::Table09;
 use crate::components::table::table_10::Table10;
 use crate::components::table::table_12::Table12;
 use crate::components::table::table_14::Table14;
+use crate::components::table::table_15::Table15;
 use crate::components::tabs::tabs_01::Tabs01;
 use crate::components::tabs::tabs_02::Tabs02;
 use crate::components::tabs::tabs_03::Tabs03;
@@ -4641,6 +4642,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: table_14,
     },
     ComponentPage {
+        category: "table",
+        category_name: "Table",
+        name: "table-15",
+        title: "Pinnable columns",
+        width: PreviewWidth::Full,
+        demo: table_15,
+    },
+    ComponentPage {
         category: "tabs",
         category_name: "Tabs",
         name: "tabs-01",
@@ -7180,6 +7189,10 @@ fn table_12() -> AnyView {
 
 fn table_14() -> AnyView {
     view! { <Table14 /> }.into_any()
+}
+
+fn table_15() -> AnyView {
+    view! { <Table15 /> }.into_any()
 }
 
 fn tabs_01() -> AnyView {

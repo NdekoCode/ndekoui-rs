@@ -2165,3 +2165,6 @@ crates = ["ndekoui-dioxus"]
 
 [table-14]
 crates = ["ndekoui-dioxus"]
+
+[table-15]
+crates = ["ndekoui-dioxus"]
