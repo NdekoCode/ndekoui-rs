@@ -162,6 +162,7 @@ use crate::components::button::button_57::Button57;
 use crate::components::button::button_58::Button58;
 use crate::components::button::button_59::Button59;
 use crate::components::button::button_60::Button60;
+use crate::components::button::button_61::Button61;
 use crate::components::button::button_62::Button62;
 use crate::components::button::button_63::Button63;
 use crate::components::checkbox::checkbox_01::Checkbox01;
@@ -1791,6 +1792,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Publish with states",
         width: PreviewWidth::Compact,
         demo: button_60,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-61",
+        title: "Download with progress",
+        width: PreviewWidth::Compact,
+        demo: button_61,
     },
     ComponentPage {
         category: "button",
@@ -5484,6 +5493,10 @@ fn button_59() -> AnyView {
 
 fn button_60() -> AnyView {
     view! { <Button60 /> }.into_any()
+}
+
+fn button_61() -> AnyView {
+    view! { <Button61 /> }.into_any()
 }
 
 fn button_62() -> AnyView {
