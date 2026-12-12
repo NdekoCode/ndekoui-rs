@@ -29,6 +29,7 @@ pub mod notification;
 pub mod pagination;
 pub mod popover;
 pub mod radio;
+pub mod review;
 pub mod select;
 pub mod slider;
 pub mod stepper;

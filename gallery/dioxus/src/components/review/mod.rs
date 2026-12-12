@@ -1,0 +1,19 @@
+//! The components of the `review` category, read from the registry itself, so
+//! the gallery shows the very code that `cargo ndekoui add` copies into a
+//! project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/dioxus/components/review/review_12.rs"]
+pub mod review_12;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/dioxus/components/review/parts"]
+pub mod parts {
+    #[path = "settled_line.rs"]
+    pub mod settled_line;
+    #[path = "shake.rs"]
+    pub mod shake;
+    #[path = "use_focus_hand_off.rs"]
+    pub mod use_focus_hand_off;
+}
