@@ -6,6 +6,8 @@
 pub mod navbar_02;
 #[path = "../../../../../registry/dioxus/components/navbar/navbar_07.rs"]
 pub mod navbar_07;
+#[path = "../../../../../registry/dioxus/components/navbar/navbar_10.rs"]
+pub mod navbar_10;
 #[path = "../../../../../registry/dioxus/components/navbar/navbar_15.rs"]
 pub mod navbar_15;
 #[path = "../../../../../registry/dioxus/components/navbar/navbar_19.rs"]
@@ -28,6 +30,10 @@ pub mod parts {
     pub mod nav_links;
     #[path = "notification_menu.rs"]
     pub mod notification_menu;
+    #[path = "search_field.rs"]
+    pub mod search_field;
+    #[path = "theme_toggle.rs"]
+    pub mod theme_toggle;
     #[path = "user_menu.rs"]
     pub mod user_menu;
 }
