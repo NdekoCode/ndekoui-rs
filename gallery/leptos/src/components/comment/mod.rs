@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/leptos/components/comment/comment_04.rs"]
 pub mod comment_04;
+#[path = "../../../../../registry/leptos/components/comment/comment_05.rs"]
+pub mod comment_05;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.

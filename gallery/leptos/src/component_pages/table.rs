@@ -202,6 +202,7 @@ use crate::components::checkbox::checkbox_18::Checkbox18;
 use crate::components::checkbox::checkbox_19::Checkbox19;
 use crate::components::checkbox::checkbox_20::Checkbox20;
 use crate::components::comment::comment_04::Comment04;
+use crate::components::comment::comment_05::Comment05;
 use crate::components::dialog::dialog_01::Dialog01;
 use crate::components::dialog::dialog_02::Dialog02;
 use crate::components::dialog::dialog_03::Dialog03;
@@ -2138,6 +2139,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Edit in place",
         width: PreviewWidth::Wide,
         demo: comment_04,
+    },
+    ComponentPage {
+        category: "comment",
+        category_name: "Comment",
+        name: "comment-05",
+        title: "Resolved thread",
+        width: PreviewWidth::Wide,
+        demo: comment_05,
     },
     ComponentPage {
         category: "dialog",
@@ -5887,6 +5896,10 @@ fn checkbox_20() -> AnyView {
 
 fn comment_04() -> AnyView {
     view! { <Comment04 /> }.into_any()
+}
+
+fn comment_05() -> AnyView {
+    view! { <Comment05 /> }.into_any()
 }
 
 fn dialog_01() -> AnyView {
