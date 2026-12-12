@@ -191,6 +191,7 @@ use crate::components::card::card_02::Card02;
 use crate::components::card::card_03::Card03;
 use crate::components::card::card_04::Card04;
 use crate::components::card::card_05::Card05;
+use crate::components::card::card_06::Card06;
 use crate::components::card::card_08::Card08;
 use crate::components::card::card_09::Card09;
 use crate::components::card::card_10::Card10;
@@ -2083,6 +2084,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Story quote",
         width: PreviewWidth::Compact,
         demo: card_05,
+    },
+    ComponentPage {
+        category: "card",
+        category_name: "Card",
+        name: "card-06",
+        title: "Tag rows",
+        width: PreviewWidth::Compact,
+        demo: card_06,
     },
     ComponentPage {
         category: "card",
@@ -6507,6 +6516,12 @@ fn card_04() -> Element {
 fn card_05() -> Element {
     rsx! {
         Card05 {}
+    }
+}
+
+fn card_06() -> Element {
+    rsx! {
+        Card06 {}
     }
 }
 
