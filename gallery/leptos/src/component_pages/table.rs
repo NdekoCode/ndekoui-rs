@@ -125,6 +125,7 @@ use crate::components::button::button_20::Button20;
 use crate::components::button::button_21::Button21;
 use crate::components::button::button_22::Button22;
 use crate::components::button::button_23::Button23;
+use crate::components::button::button_24::Button24;
 use crate::components::button::button_25::Button25;
 use crate::components::button::button_26::Button26;
 use crate::components::button::button_27::Button27;
@@ -1487,6 +1488,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Menu button",
         width: PreviewWidth::Compact,
         demo: button_23,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-24",
+        title: "Bookmark toggle",
+        width: PreviewWidth::Compact,
+        demo: button_24,
     },
     ComponentPage {
         category: "button",
@@ -5264,6 +5273,10 @@ fn button_22() -> AnyView {
 
 fn button_23() -> AnyView {
     view! { <Button23 /> }.into_any()
+}
+
+fn button_24() -> AnyView {
+    view! { <Button24 /> }.into_any()
 }
 
 fn button_25() -> AnyView {
