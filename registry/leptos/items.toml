@@ -2115,3 +2115,6 @@ crates = ["ndekoui-leptos"]
 
 [calendar-date-picker-22]
 crates = ["ndekoui-leptos"]
+
+[calendar-date-picker-23]
+crates = ["ndekoui-leptos"]
