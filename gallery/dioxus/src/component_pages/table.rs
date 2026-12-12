@@ -428,6 +428,7 @@ use crate::components::select::select_44::Select44;
 use crate::components::select::select_45::Select45;
 use crate::components::select::select_48::Select48;
 use crate::components::select::select_52::Select52;
+use crate::components::select::select_53::Select53;
 use crate::components::slider::slider_01::Slider01;
 use crate::components::slider::slider_02::Slider02;
 use crate::components::slider::slider_03::Slider03;
@@ -3944,6 +3945,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Popup around the pointer",
         width: PreviewWidth::Compact,
         demo: select_52,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-53",
+        title: "Settings as a sentence",
+        width: PreviewWidth::Compact,
+        demo: select_53,
     },
     ComponentPage {
         category: "slider",
@@ -7614,6 +7623,12 @@ fn select_48() -> Element {
 fn select_52() -> Element {
     rsx! {
         Select52 {}
+    }
+}
+
+fn select_53() -> Element {
+    rsx! {
+        Select53 {}
     }
 }
 

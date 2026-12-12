@@ -90,6 +90,8 @@ pub mod select_45;
 pub mod select_48;
 #[path = "../../../../../registry/dioxus/components/select/select_52.rs"]
 pub mod select_52;
+#[path = "../../../../../registry/dioxus/components/select/select_53.rs"]
+pub mod select_53;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.

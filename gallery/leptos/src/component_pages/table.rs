@@ -428,6 +428,7 @@ use crate::components::select::select_44::Select44;
 use crate::components::select::select_45::Select45;
 use crate::components::select::select_48::Select48;
 use crate::components::select::select_52::Select52;
+use crate::components::select::select_53::Select53;
 use crate::components::slider::slider_01::Slider01;
 use crate::components::slider::slider_02::Slider02;
 use crate::components::slider::slider_03::Slider03;
@@ -3946,6 +3947,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: select_52,
     },
     ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-53",
+        title: "Settings as a sentence",
+        width: PreviewWidth::Compact,
+        demo: select_53,
+    },
+    ComponentPage {
         category: "slider",
         category_name: "Slider",
         name: "slider-01",
@@ -6773,6 +6782,10 @@ fn select_48() -> AnyView {
 
 fn select_52() -> AnyView {
     view! { <Select52 /> }.into_any()
+}
+
+fn select_53() -> AnyView {
+    view! { <Select53 /> }.into_any()
 }
 
 fn slider_01() -> AnyView {
