@@ -313,6 +313,7 @@ use crate::components::pagination::pagination_04::Pagination04;
 use crate::components::pagination::pagination_05::Pagination05;
 use crate::components::pagination::pagination_06::Pagination06;
 use crate::components::pagination::pagination_07::Pagination07;
+use crate::components::pagination::pagination_08::Pagination08;
 use crate::components::pagination::pagination_10::Pagination10;
 use crate::components::pagination::pagination_11::Pagination11;
 use crate::components::popover::popover_01::Popover01;
@@ -2979,6 +2980,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Numbered pages with first and last",
         width: PreviewWidth::Wide,
         demo: pagination_07,
+    },
+    ComponentPage {
+        category: "pagination",
+        category_name: "Pagination",
+        name: "pagination-08",
+        title: "Grouped pages",
+        width: PreviewWidth::Wide,
+        demo: pagination_08,
     },
     ComponentPage {
         category: "pagination",
@@ -6519,6 +6528,12 @@ fn pagination_06() -> Element {
 fn pagination_07() -> Element {
     rsx! {
         Pagination07 {}
+    }
+}
+
+fn pagination_08() -> Element {
+    rsx! {
+        Pagination08 {}
     }
 }
 
