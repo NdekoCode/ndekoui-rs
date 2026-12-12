@@ -4,14 +4,30 @@
 
 #[path = "../../../../../registry/leptos/components/agent/agent_04.rs"]
 pub mod agent_04;
+#[path = "../../../../../registry/leptos/components/agent/agent_05.rs"]
+pub mod agent_05;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/components/agent/parts"]
 pub mod parts {
+    #[path = "agent_actions.rs"]
+    pub mod agent_actions;
+    #[path = "agent_clock.rs"]
+    pub mod agent_clock;
+    #[path = "agent_status.rs"]
+    pub mod agent_status;
     #[path = "agent_tile.rs"]
     pub mod agent_tile;
+    #[path = "cost_figure.rs"]
+    pub mod cost_figure;
     #[path = "crew.rs"]
     pub mod crew;
+    #[path = "demo.rs"]
+    pub mod demo;
+    #[path = "focus_later.rs"]
+    pub mod focus_later;
+    #[path = "use_agent_announcement.rs"]
+    pub mod use_agent_announcement;
 }

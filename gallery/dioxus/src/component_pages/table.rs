@@ -35,6 +35,7 @@ use crate::components::activity::activity_05::Activity05;
 use crate::components::activity::activity_06::Activity06;
 use crate::components::activity::activity_07::Activity07;
 use crate::components::agent::agent_04::Agent04;
+use crate::components::agent::agent_05::Agent05;
 use crate::components::alert::alert_01::Alert01;
 use crate::components::alert::alert_02::Alert02;
 use crate::components::alert::alert_03::Alert03;
@@ -894,6 +895,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Agent handoff",
         width: PreviewWidth::Wide,
         demo: agent_04,
+    },
+    ComponentPage {
+        category: "agent",
+        category_name: "Agent",
+        name: "agent-05",
+        title: "Agent tree",
+        width: PreviewWidth::Wide,
+        demo: agent_05,
     },
     ComponentPage {
         category: "alert",
@@ -6102,6 +6111,12 @@ fn activity_07() -> Element {
 fn agent_04() -> Element {
     rsx! {
         Agent04 {}
+    }
+}
+
+fn agent_05() -> Element {
+    rsx! {
+        Agent05 {}
     }
 }
 
