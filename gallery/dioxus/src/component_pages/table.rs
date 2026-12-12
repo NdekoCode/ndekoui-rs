@@ -439,6 +439,7 @@ use crate::components::radio::radio_20::Radio20;
 use crate::components::review::review_01::Review01;
 use crate::components::review::review_02::Review02;
 use crate::components::review::review_06::Review06;
+use crate::components::review::review_08::Review08;
 use crate::components::review::review_11::Review11;
 use crate::components::review::review_12::Review12;
 use crate::components::review::review_13::Review13;
@@ -4119,6 +4120,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Change summary",
         width: PreviewWidth::Wide,
         demo: review_06,
+    },
+    ComponentPage {
+        category: "review",
+        category_name: "Review",
+        name: "review-08",
+        title: "Branch conflicts",
+        width: PreviewWidth::Full,
+        demo: review_08,
     },
     ComponentPage {
         category: "review",
@@ -8463,6 +8472,12 @@ fn review_02() -> Element {
 fn review_06() -> Element {
     rsx! {
         Review06 {}
+    }
+}
+
+fn review_08() -> Element {
+    rsx! {
+        Review08 {}
     }
 }
 

@@ -8,6 +8,8 @@ pub mod review_01;
 pub mod review_02;
 #[path = "../../../../../registry/dioxus/components/review/review_06.rs"]
 pub mod review_06;
+#[path = "../../../../../registry/dioxus/components/review/review_08.rs"]
+pub mod review_08;
 #[path = "../../../../../registry/dioxus/components/review/review_11.rs"]
 pub mod review_11;
 #[path = "../../../../../registry/dioxus/components/review/review_12.rs"]
