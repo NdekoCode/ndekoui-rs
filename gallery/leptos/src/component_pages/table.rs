@@ -411,6 +411,7 @@ use crate::components::popover::popover_06::Popover06;
 use crate::components::popover::popover_07::Popover07;
 use crate::components::popover::popover_08::Popover08;
 use crate::components::popover::popover_09::Popover09;
+use crate::components::prompt::prompt_05::Prompt05;
 use crate::components::prompt::prompt_12::Prompt12;
 use crate::components::prompt::prompt_13::Prompt13;
 use crate::components::radio::radio_01::Radio01;
@@ -3889,6 +3890,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Guided tour",
         width: PreviewWidth::Compact,
         demo: popover_09,
+    },
+    ComponentPage {
+        category: "prompt",
+        category_name: "Prompt",
+        name: "prompt-05",
+        title: "Ghost text",
+        width: PreviewWidth::Wide,
+        demo: prompt_05,
     },
     ComponentPage {
         category: "prompt",
@@ -7434,6 +7443,10 @@ fn popover_08() -> AnyView {
 
 fn popover_09() -> AnyView {
     view! { <Popover09 /> }.into_any()
+}
+
+fn prompt_05() -> AnyView {
+    view! { <Prompt05 /> }.into_any()
 }
 
 fn prompt_12() -> AnyView {
