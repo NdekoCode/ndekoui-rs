@@ -88,3 +88,16 @@ pub mod select_44;
 pub mod select_45;
 #[path = "../../../../../registry/dioxus/components/select/select_48.rs"]
 pub mod select_48;
+#[path = "../../../../../registry/dioxus/components/select/select_52.rs"]
+pub mod select_52;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/dioxus/components/select/parts"]
+pub mod parts {
+    #[path = "inline_listbox.rs"]
+    pub mod inline_listbox;
+    #[path = "use_inline_listbox.rs"]
+    pub mod use_inline_listbox;
+}
