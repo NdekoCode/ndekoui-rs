@@ -82,6 +82,10 @@ const FOLDER_MODULE: &str = "mod";
 /// The folder of a category's shared parts in ndekoui, and its module.
 const PARTS_FOLDER: &str = "_parts";
 const PARTS_MODULE: &str = "parts";
+/// How a component's own file reaches a part of its category, and how a
+/// part reaches another.
+const ITEM_PART_PATH: &str = "parts::";
+const SIBLING_PART_PATH: &str = "super::";
 const GAP: &str = "gap";
 const STATES: [&str; 3] = ["todo", "done", GAP];
 
@@ -409,8 +413,9 @@ fn upstream_entry<'a>(
     ))
 }
 
-/// The item's files: ndekoui's, at their places in this repository, or none
-/// when its listing says `files = []`.
+/// The item's files: ndekoui's, at their places in this repository, then
+/// the parts of a component's category that they reach and ndekoui does
+/// not list, or none when its listing says `files = []`.
 fn files(
     workspace: &Path,
     flavour: Flavour,
@@ -430,7 +435,160 @@ fn files(
         let file = mirrored_file(workspace, flavour, name, upstream_file)?;
         files.push(file);
     }
+    let parts = reached_parts(workspace, flavour, name, &files)?;
+    files.extend(parts);
     Ok(files)
+}
+
+/// The parts of its category that a component's files reach and ndekoui
+/// does not list, sorted by name: the modules its own file reaches through
+/// `parts::`, and the siblings a part reaches through `super::`, followed
+/// until none is new. A reached name without a part file is some other
+/// module, and is left out.
+fn reached_parts(
+    workspace: &Path,
+    flavour: Flavour,
+    owner: &str,
+    files: &[ItemFile],
+) -> Result<Vec<ItemFile>, String> {
+    let place = PLACES
+        .iter()
+        .find(|place| matches!(place.nesting, Nesting::Category));
+    let place = place.ok_or("build-registry has no place for the components")?;
+    let mut known = BTreeSet::new();
+    let mut pending = Vec::new();
+    for file in files {
+        let Some((category, module)) = component_modules(flavour, place, &file.path) else {
+            continue;
+        };
+        let part = part_name(module);
+        let Some(part) = part else {
+            let reached = reached_modules(&file.content, ITEM_PART_PATH);
+            queue_parts(&mut pending, category, reached);
+            continue;
+        };
+        let part_module = part_module_path(category, part);
+        known.insert(part_module);
+        let reached = reached_modules(&file.content, SIBLING_PART_PATH);
+        queue_parts(&mut pending, category, reached);
+    }
+
+    let mut parts = BTreeMap::new();
+    while let Some((category, part)) = pending.pop() {
+        let part_module = part_module_path(&category, &part);
+        let is_new = known.insert(part_module.clone());
+        if !is_new {
+            continue;
+        }
+        let modules = same_paths(part_module.clone());
+        let path = registry_path(flavour, place, &modules);
+        let full_path = workspace.join(&path);
+        let has_file = full_path.is_file();
+        if !has_file {
+            continue;
+        }
+        let file = placed_file(workspace, owner, place, &modules, path)?;
+        let reached = reached_modules(&file.content, SIBLING_PART_PATH);
+        queue_parts(&mut pending, &category, reached);
+        parts.insert(part_module, file);
+    }
+    let parts = parts.into_values().collect();
+    Ok(parts)
+}
+
+/// The module path of a file of the components in this repository, split
+/// after its category: `slider` and `slider_08` for
+/// `registry/leptos/components/slider/slider_08.rs`, and `slider` and
+/// `parts/sliding_figure` for a part of the category.
+fn component_modules<'a>(
+    flavour: Flavour,
+    place: &Place,
+    path: &'a str,
+) -> Option<(&'a str, &'a str)> {
+    let flavour_name = flavour.name();
+    let folder = place.folder;
+    let prefix = format!("registry/{flavour_name}/{folder}/");
+    let module = path.strip_prefix(&prefix)?;
+    let module = module.strip_suffix(".rs")?;
+    module.split_once('/')
+}
+
+/// The part that a module path in a category names: `sliding_figure` for
+/// `parts/sliding_figure`, and none for `slider_08`.
+fn part_name(module: &str) -> Option<&str> {
+    let rest = module.strip_prefix(PARTS_MODULE)?;
+    rest.strip_prefix('/')
+}
+
+fn queue_parts(pending: &mut Vec<(String, String)>, category: &str, parts: Vec<String>) {
+    for part in parts {
+        let entry = (category.to_string(), part);
+        pending.push(entry);
+    }
+}
+
+/// The modules that `text` reaches through `path`: `sliding_figure` for
+/// `parts::sliding_figure::SlidingFigure`, and `a` and `b` for
+/// `parts::{a, b::C}`. A path that continues a word, such as
+/// `event_parts::`, is another one.
+fn reached_modules(text: &str, path: &str) -> Vec<String> {
+    let mut modules = Vec::new();
+    for (start, _) in text.match_indices(path) {
+        let before = text[..start].chars().next_back();
+        let continues_a_word = before.is_some_and(is_identifier_character);
+        if continues_a_word {
+            continue;
+        }
+        let end = start + path.len();
+        let after = &text[end..];
+        let group = after.strip_prefix('{');
+        let Some(group) = group else {
+            push_leading_name(&mut modules, after);
+            continue;
+        };
+        for member in group_members(group) {
+            push_leading_name(&mut modules, member);
+        }
+    }
+    modules
+}
+
+/// The members of a `{...}` group, from the text after its `{` up to the
+/// `}` that closes it: `a` and ` b::{C, D}` for `a, b::{C, D}};`.
+fn group_members(group: &str) -> Vec<&str> {
+    let mut members = Vec::new();
+    let mut depth = 0;
+    let mut start = 0;
+    for (index, character) in group.char_indices() {
+        let is_top = depth == 0;
+        match character {
+            '{' => depth += 1,
+            '}' if is_top => {
+                members.push(&group[start..index]);
+                return members;
+            }
+            '}' => depth -= 1,
+            ',' if is_top => {
+                members.push(&group[start..index]);
+                start = index + 1;
+            }
+            _ => {}
+        }
+    }
+    members
+}
+
+/// Adds the name that `text` starts with, after its spaces, if any.
+fn push_leading_name(names: &mut Vec<String>, text: &str) {
+    let text = text.trim_start();
+    let end = text.find(|character| !is_identifier_character(character));
+    let length = end.unwrap_or(text.len());
+    let has_name = length > 0;
+    if !has_name {
+        return;
+    }
+    let name = text[..length].to_string();
+    names.push(name);
 }
 
 /// The Rust file of one of ndekoui's files: `registry/ndeko/ui/alert-dialog.tsx`
@@ -466,12 +624,29 @@ fn mirrored_file(
         .and_then(Value::as_str)
         .ok_or_else(|| format!("{upstream_path} has no type in ndekoui's registry.json"))?;
     let (place, modules) = place_of(upstream_path, file_type)?;
+    let path = registry_path(flavour, place, &modules);
+    placed_file(workspace, owner, place, &modules, path)
+}
+
+/// Where this repository keeps a file of `place`, from its module paths.
+fn registry_path(flavour: Flavour, place: &Place, modules: &ModulePaths) -> String {
     let flavour_name = flavour.name();
     let folder = place.folder;
-    let target_folder = place.target_folder;
     let registry_module = &modules.registry;
+    format!("registry/{flavour_name}/{folder}/{registry_module}.rs")
+}
+
+/// The file of `place` that this repository keeps at `path`, with where a
+/// project gets it.
+fn placed_file(
+    workspace: &Path,
+    owner: &str,
+    place: &Place,
+    modules: &ModulePaths,
+    path: String,
+) -> Result<ItemFile, String> {
+    let target_folder = place.target_folder;
     let project_module = &modules.project;
-    let path = format!("registry/{flavour_name}/{folder}/{registry_module}.rs");
     let target = format!("{target_folder}/{project_module}.rs");
     let full_path = workspace.join(&path);
     let bytes = fs::read(&full_path).map_err(|error| format!("`{owner}` needs {path}: {error}"))?;
@@ -480,7 +655,7 @@ fn mirrored_file(
         String::from_utf8(bytes).map_err(|error| format!("{path} is not UTF-8 text: {error}"))?;
     Ok(ItemFile {
         path,
-        file_type: file_type.to_string(),
+        file_type: place.file_type.to_string(),
         target,
         sha256,
         content,
@@ -555,7 +730,7 @@ fn module_paths(place: &Place, file_name: &str) -> Option<ModulePaths> {
             };
             let stem = script_stem(part_name)?;
             let part_module = module_name(stem)?;
-            let module = format!("{category_module}/{PARTS_MODULE}/{part_module}");
+            let module = part_module_path(&category_module, &part_module);
             Some(same_paths(module))
         }
         Nesting::ItemFolder => {
@@ -570,6 +745,11 @@ fn module_paths(place: &Place, file_name: &str) -> Option<ModulePaths> {
             Some(ModulePaths { registry, project })
         }
     }
+}
+
+/// The module path of a part of a category: `notification/parts/collapse`.
+fn part_module_path(category_module: &str, part_module: &str) -> String {
+    format!("{category_module}/{PARTS_MODULE}/{part_module}")
 }
 
 /// The same module path here and in a project.
@@ -727,4 +907,76 @@ fn is_identifier_character(character: char) -> bool {
     let is_alphanumeric = character.is_alphanumeric();
     let is_underscore = character == '_';
     is_alphanumeric || is_underscore
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    const COMPONENTS: &str = "registry/leptos/components/slider";
+    /// The item reaches `listed`, which ndekoui lists too, `rust_only`,
+    /// which it does not, and `missing`, which has no file.
+    const ITEM: &str = "use super::parts::{listed, rust_only::RustOnly};
+use super::parts::missing::Missing;
+";
+    const LISTED: &str = "pub struct Listed;\n";
+    /// `rust_only` reaches its sibling `axis`, and `listed` again.
+    const RUST_ONLY: &str = "use super::axis::Axis;\nuse super::listed::Listed;\n";
+    const AXIS: &str = "pub struct Axis;\n";
+
+    /// Writes `content` at `path` in the slider's folder of `workspace`.
+    fn write_file(workspace: &Path, path: &str, content: &str) {
+        let full_path = workspace.join(COMPONENTS).join(path);
+        let folder = full_path.parent().unwrap();
+        fs::create_dir_all(folder).unwrap();
+        fs::write(&full_path, content).unwrap();
+    }
+
+    #[test]
+    fn ships_the_rust_parts_an_item_reaches() {
+        let process = std::process::id();
+        let folder_name = format!("xtask-reached-parts-{process}");
+        let workspace = env::temp_dir().join(folder_name);
+        write_file(&workspace, "slider_08.rs", ITEM);
+        write_file(&workspace, "parts/listed.rs", LISTED);
+        write_file(&workspace, "parts/rust_only.rs", RUST_ONLY);
+        write_file(&workspace, "parts/axis.rs", AXIS);
+        let listing = Listing {
+            name: "slider-08".to_string(),
+            crates: Vec::new(),
+            has_files: true,
+        };
+        let entry = json!({
+            "files": [
+                {
+                    "path": "registry/ndeko/components/slider/slider-08.tsx",
+                    "type": "registry:component",
+                },
+                {
+                    "path": "registry/ndeko/components/slider/_parts/listed.ts",
+                    "type": "registry:component",
+                },
+            ],
+        });
+        let entry = entry.as_object().unwrap();
+
+        let result = files(&workspace, Flavour::Leptos, &listing, entry);
+        fs::remove_dir_all(&workspace).unwrap();
+        let files = result.unwrap();
+
+        let paths: Vec<&str> = files.iter().map(|file| file.path.as_str()).collect();
+        let expected_paths = [
+            format!("{COMPONENTS}/slider_08.rs"),
+            format!("{COMPONENTS}/parts/listed.rs"),
+            format!("{COMPONENTS}/parts/axis.rs"),
+            format!("{COMPONENTS}/parts/rust_only.rs"),
+        ];
+        assert_eq!(paths, expected_paths);
+        let rust_only = &files[3];
+        assert_eq!(rust_only.target, "src/components/slider/parts/rust_only.rs");
+        assert_eq!(rust_only.file_type, "registry:component");
+        assert_eq!(rust_only.content, RUST_ONLY);
+    }
 }
