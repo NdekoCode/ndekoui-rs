@@ -14,6 +14,8 @@ pub mod card_04;
 pub mod card_05;
 #[path = "../../../../../registry/leptos/components/card/card_06.rs"]
 pub mod card_06;
+#[path = "../../../../../registry/leptos/components/card/card_07.rs"]
+pub mod card_07;
 #[path = "../../../../../registry/leptos/components/card/card_08.rs"]
 pub mod card_08;
 #[path = "../../../../../registry/leptos/components/card/card_09.rs"]

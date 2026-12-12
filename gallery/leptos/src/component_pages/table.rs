@@ -192,6 +192,7 @@ use crate::components::card::card_03::Card03;
 use crate::components::card::card_04::Card04;
 use crate::components::card::card_05::Card05;
 use crate::components::card::card_06::Card06;
+use crate::components::card::card_07::Card07;
 use crate::components::card::card_08::Card08;
 use crate::components::card::card_09::Card09;
 use crate::components::card::card_10::Card10;
@@ -2092,6 +2093,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Tag rows",
         width: PreviewWidth::Compact,
         demo: card_06,
+    },
+    ComponentPage {
+        category: "card",
+        category_name: "Card",
+        name: "card-07",
+        title: "Week in figures",
+        width: PreviewWidth::Compact,
+        demo: card_07,
     },
     ComponentPage {
         category: "card",
@@ -6153,6 +6162,10 @@ fn card_05() -> AnyView {
 
 fn card_06() -> AnyView {
     view! { <Card06 /> }.into_any()
+}
+
+fn card_07() -> AnyView {
+    view! { <Card07 /> }.into_any()
 }
 
 fn card_08() -> AnyView {
