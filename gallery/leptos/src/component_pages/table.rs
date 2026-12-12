@@ -190,6 +190,7 @@ use crate::components::dialog::dialog_03::Dialog03;
 use crate::components::dialog::dialog_04::Dialog04;
 use crate::components::dialog::dialog_05::Dialog05;
 use crate::components::dialog::dialog_06::Dialog06;
+use crate::components::dialog::dialog_07::Dialog07;
 use crate::components::dialog::dialog_08::Dialog08;
 use crate::components::dialog::dialog_09::Dialog09;
 use crate::components::dialog::dialog_10::Dialog10;
@@ -2011,6 +2012,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Dialog with fixed footer",
         width: PreviewWidth::Compact,
         demo: dialog_06,
+    },
+    ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
+        name: "dialog-07",
+        title: "Terms dialog",
+        width: PreviewWidth::Compact,
+        demo: dialog_07,
     },
     ComponentPage {
         category: "dialog",
@@ -5560,6 +5569,10 @@ fn dialog_05() -> AnyView {
 
 fn dialog_06() -> AnyView {
     view! { <Dialog06 /> }.into_any()
+}
+
+fn dialog_07() -> AnyView {
+    view! { <Dialog07 /> }.into_any()
 }
 
 fn dialog_08() -> AnyView {
