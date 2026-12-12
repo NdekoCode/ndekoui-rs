@@ -258,6 +258,7 @@ use crate::components::input::input_53::Input53;
 use crate::components::input::input_54::Input54;
 use crate::components::input::input_57::Input57;
 use crate::components::input::input_58::Input58;
+use crate::components::input::input_60::Input60;
 use crate::components::input::input_61::Input61;
 use crate::components::input::input_62::Input62;
 use crate::components::input::input_63::Input63;
@@ -2544,6 +2545,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Input with tags",
         width: PreviewWidth::Compact,
         demo: input_58,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-60",
+        title: "Password with morphing reveal",
+        width: PreviewWidth::Compact,
+        demo: input_60,
     },
     ComponentPage {
         category: "input",
@@ -5733,6 +5742,10 @@ fn input_57() -> AnyView {
 
 fn input_58() -> AnyView {
     view! { <Input58 /> }.into_any()
+}
+
+fn input_60() -> AnyView {
+    view! { <Input60 /> }.into_any()
 }
 
 fn input_61() -> AnyView {

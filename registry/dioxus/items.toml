@@ -2024,3 +2024,6 @@ crates = ["ndekoui-dioxus"]
 
 [activity-07]
 crates = ["ndekoui-dioxus"]
+
+[input-60]
+crates = ["ndekoui-dioxus"]

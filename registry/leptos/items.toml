@@ -2025,3 +2025,6 @@ crates = ["ndekoui-leptos"]
 
 [activity-07]
 crates = ["ndekoui-leptos"]
+
+[input-60]
+crates = ["ndekoui-leptos"]
