@@ -70,6 +70,8 @@ pub mod input_34;
 pub mod input_35;
 #[path = "../../../../../registry/dioxus/components/input/input_36.rs"]
 pub mod input_36;
+#[path = "../../../../../registry/dioxus/components/input/input_37.rs"]
+pub mod input_37;
 #[path = "../../../../../registry/dioxus/components/input/input_44.rs"]
 pub mod input_44;
 #[path = "../../../../../registry/dioxus/components/input/input_45.rs"]

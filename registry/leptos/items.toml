@@ -2121,3 +2121,6 @@ crates = ["ndekoui-leptos"]
 
 [input-36]
 crates = ["ndekoui-leptos"]
+
+[input-37]
+crates = ["ndekoui-leptos"]
