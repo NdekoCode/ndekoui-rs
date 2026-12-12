@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/dioxus/components/aside/aside_02.rs"]
 pub mod aside_02;
+#[path = "../../../../../registry/dioxus/components/aside/aside_03.rs"]
+pub mod aside_03;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
