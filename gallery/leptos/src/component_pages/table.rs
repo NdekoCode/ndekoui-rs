@@ -34,6 +34,7 @@ use crate::components::activity::activity_04::Activity04;
 use crate::components::activity::activity_05::Activity05;
 use crate::components::activity::activity_06::Activity06;
 use crate::components::activity::activity_07::Activity07;
+use crate::components::agent::agent_04::Agent04;
 use crate::components::alert::alert_01::Alert01;
 use crate::components::alert::alert_02::Alert02;
 use crate::components::alert::alert_03::Alert03;
@@ -885,6 +886,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Mentions with quotes",
         width: PreviewWidth::Wide,
         demo: activity_07,
+    },
+    ComponentPage {
+        category: "agent",
+        category_name: "Agent",
+        name: "agent-04",
+        title: "Agent handoff",
+        width: PreviewWidth::Wide,
+        demo: agent_04,
     },
     ComponentPage {
         category: "alert",
@@ -6034,6 +6043,10 @@ fn activity_06() -> AnyView {
 
 fn activity_07() -> AnyView {
     view! { <Activity07 /> }.into_any()
+}
+
+fn agent_04() -> AnyView {
+    view! { <Agent04 /> }.into_any()
 }
 
 fn alert_01() -> AnyView {

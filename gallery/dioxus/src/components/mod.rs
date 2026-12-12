@@ -3,6 +3,7 @@
 
 pub mod accordion;
 pub mod activity;
+pub mod agent;
 pub mod alert;
 pub mod aside;
 pub mod avatar;
