@@ -582,6 +582,7 @@ use crate::components::tabs::tabs_11::Tabs11;
 use crate::components::tabs::tabs_12::Tabs12;
 use crate::components::tabs::tabs_13::Tabs13;
 use crate::components::tabs::tabs_14::Tabs14;
+use crate::components::tabs::tabs_15::Tabs15;
 use crate::components::tabs::tabs_16::Tabs16;
 use crate::components::tabs::tabs_17::Tabs17;
 use crate::components::tabs::tabs_18::Tabs18;
@@ -5247,6 +5248,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "tabs",
         category_name: "Tabs",
+        name: "tabs-15",
+        title: "Icon tabs with tooltips",
+        width: PreviewWidth::Wide,
+        demo: tabs_15,
+    },
+    ComponentPage {
+        category: "tabs",
+        category_name: "Tabs",
         name: "tabs-16",
         title: "Vertical icon tabs with tooltips",
         width: PreviewWidth::Wide,
@@ -7992,6 +8001,10 @@ fn tabs_13() -> AnyView {
 
 fn tabs_14() -> AnyView {
     view! { <Tabs14 /> }.into_any()
+}
+
+fn tabs_15() -> AnyView {
+    view! { <Tabs15 /> }.into_any()
 }
 
 fn tabs_16() -> AnyView {

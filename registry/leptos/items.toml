@@ -2346,3 +2346,6 @@ crates = ["ndekoui-leptos"]
 
 [popover-03]
 crates = ["ndekoui-leptos"]
+
+[tabs-15]
+crates = ["ndekoui-leptos"]
