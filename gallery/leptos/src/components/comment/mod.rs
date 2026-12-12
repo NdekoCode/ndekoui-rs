@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/leptos/components/comment/comment_01.rs"]
 pub mod comment_01;
+#[path = "../../../../../registry/leptos/components/comment/comment_02.rs"]
+pub mod comment_02;
 #[path = "../../../../../registry/leptos/components/comment/comment_03.rs"]
 pub mod comment_03;
 #[path = "../../../../../registry/leptos/components/comment/comment_04.rs"]

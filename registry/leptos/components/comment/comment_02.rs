@@ -1,0 +1,552 @@
+use leptos::ev;
+use leptos::html::{Div, Textarea};
+use leptos::prelude::*;
+use ndekoui_leptos::icons::AtSignIcon;
+use ndekoui_leptos::motion::{
+    PresenceMode, PresenceMotion, PresenceRow, Target, Transition, use_presence, use_presence_list,
+    use_row_presence,
+};
+use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
+
+use crate::components::lib::recipes::MENU_ITEM;
+use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
+
+use super::parts::comment_model::{
+    CommentItem, MENTION_TRIGGER, Segment, comment_of, draft_comment_of, segments_of,
+};
+use super::parts::comment_parts::{CommentBlock, PersonAvatar};
+use super::parts::motion_parts::{EASE_OUT_STRONG, height_presence_of};
+use super::parts::people::{CURRENT_USER_ID, PEOPLE, Person};
+
+/// The longest text after `@` still read as a name being typed.
+const MAX_QUERY_LENGTH: usize = 24;
+
+const MAX_SUGGESTIONS: usize = 5;
+
+/// The field and the layer of marks under it share one box and one text
+/// setting, or the marks drift off the words.
+const FIELD_BOX: &str = "col-start-1 row-start-1 max-h-40 min-h-16 w-full px-3 pt-2.5 pb-1";
+
+const FIELD_TEXT: &str =
+    "text-base leading-5 whitespace-pre-wrap [overflow-wrap:anywhere] md:text-[13px]";
+
+const MENTION_MARK: &str = "rounded-[3px] bg-primary/15 text-transparent dark:bg-primary/25";
+
+/// Keeps a last empty line drawn in the layer when the text ends with a
+/// line break.
+const MIRROR_TAIL: &str = "\u{200B}";
+
+const FORM: &str = "bg-card hairline-ring ring-foreground/12 focus-within:ring-ring/25 dark:bg-foreground/[0.04] dark:ring-foreground/15 relative rounded-lg shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-shadow duration-150 focus-within:ring-[3px]";
+
+const POPUP: &str =
+    "surface-raised absolute bottom-full left-0 z-20 mb-2 w-60 origin-bottom-left rounded-xl p-1";
+
+const POPUP_ENTER: Transition = Transition::tween(0.15, EASE_OUT_STRONG);
+
+const POPUP_EXIT: Transition = Transition::tween(0.1, EASE_OUT_STRONG);
+
+const POPUP_HIDDEN: Target = Target {
+    opacity: Some(0.0),
+    scale: Some(0.95),
+    ..Target::NONE
+};
+
+const POPUP_MOTION: PresenceMotion = PresenceMotion {
+    initial: POPUP_HIDDEN,
+    animate: Target {
+        opacity: Some(1.0),
+        scale: Some(1.0),
+        ..Target::NONE
+    },
+    exit: POPUP_HIDDEN,
+    transition: POPUP_ENTER,
+    delay: 0.0,
+    exit_transition: POPUP_EXIT,
+    exit_delay: 0.0,
+};
+
+const FADE_HIDDEN: Target = Target {
+    opacity: Some(0.0),
+    ..Target::NONE
+};
+
+const POPUP_FADE: PresenceMotion = PresenceMotion {
+    initial: FADE_HIDDEN,
+    animate: Target {
+        opacity: Some(1.0),
+        ..Target::NONE
+    },
+    exit: FADE_HIDDEN,
+    transition: POPUP_ENTER,
+    delay: 0.0,
+    exit_transition: POPUP_EXIT,
+    exit_delay: 0.0,
+};
+
+/// The name being typed after `@`: where the `@` stands, in UTF-16 units as
+/// the field counts, and the text after it.
+#[derive(Clone, Debug, PartialEq)]
+struct MentionQuery {
+    start: usize,
+    text: String,
+}
+
+/// The field's text after an edit, with where the caret goes.
+#[derive(Clone, Debug, PartialEq)]
+struct TextEdit {
+    value: String,
+    caret: usize,
+}
+
+fn first_comments() -> Vec<CommentItem> {
+    vec![comment_of(
+        "m1",
+        "leo",
+        "2026-11-05T10:02:00",
+        "The column picker is in review. @Tomás Rivera has the dates part.",
+    )]
+}
+
+fn popup_motion_of(should_reduce_motion: bool) -> PresenceMotion {
+    if should_reduce_motion {
+        return POPUP_FADE;
+    }
+    POPUP_MOTION
+}
+
+fn utf16_length_of(text: &str) -> usize {
+    text.encode_utf16().count()
+}
+
+/// The byte index of `text` at `units` UTF-16 units, as the field counts
+/// its caret; the end of the text past it.
+fn byte_index_of(text: &str, units: usize) -> usize {
+    let mut counted = 0;
+    for (index, letter) in text.char_indices() {
+        if counted >= units {
+            return index;
+        }
+        counted += letter.len_utf16();
+    }
+    text.len()
+}
+
+fn starts_word(text: &str, index: usize) -> bool {
+    if index == 0 {
+        return true;
+    }
+    let end = byte_index_of(text, index);
+    let before = &text[..end];
+    let previous = before.chars().next_back();
+    previous.is_some_and(char::is_whitespace)
+}
+
+fn mention_query_before(text: &str, caret: usize) -> Option<MentionQuery> {
+    let caret_index = byte_index_of(text, caret);
+    let before = &text[..caret_index];
+    let start_index = before.rfind(MENTION_TRIGGER)?;
+    let start = utf16_length_of(&text[..start_index]);
+    if !starts_word(text, start) {
+        return None;
+    }
+    let query_index = start_index + MENTION_TRIGGER.len();
+    let query = &before[query_index..];
+    let is_short_enough = utf16_length_of(query) <= MAX_QUERY_LENGTH;
+    let is_one_line = !query.contains('\n');
+    let space_count = query.matches(' ').count();
+    let is_two_words_at_most = space_count <= 1;
+    let is_one_short_line = is_short_enough && is_one_line;
+    let is_query = is_one_short_line && is_two_words_at_most;
+    if !is_query {
+        return None;
+    }
+    let mention = MentionQuery {
+        start,
+        text: query.to_string(),
+    };
+    Some(mention)
+}
+
+fn matches_query(person: &Person, query: &str) -> bool {
+    let lowered = query.to_lowercase();
+    let name = person.name.to_lowercase();
+    if name.starts_with(&lowered) {
+        return true;
+    }
+    let mut words = name.split(' ');
+    words.any(|word| word.starts_with(&lowered))
+}
+
+fn suggestions_of(query: Option<&MentionQuery>) -> Vec<Person> {
+    let Some(query) = query else {
+        return Vec::new();
+    };
+    let others = PEOPLE.iter().filter(|person| person.id != CURRENT_USER_ID);
+    let matching = others.filter(|person| matches_query(person, &query.text));
+    matching.take(MAX_SUGGESTIONS).copied().collect()
+}
+
+fn wrapped_index(index: isize, count: usize) -> usize {
+    let count = count as isize;
+    let shifted = index + count;
+    let wrapped = shifted.rem_euclid(count);
+    wrapped as usize
+}
+
+fn trigger_for(text: &str, caret: usize) -> String {
+    if starts_word(text, caret) {
+        return MENTION_TRIGGER.to_string();
+    }
+    format!(" {MENTION_TRIGGER}")
+}
+
+fn inserted_at(text: &str, start: usize, end: usize, insert: &str) -> TextEdit {
+    let start_index = byte_index_of(text, start);
+    let end_index = byte_index_of(text, end);
+    let head = &text[..start_index];
+    let tail = &text[end_index..];
+    let value = format!("{head}{insert}{tail}");
+    let caret = start + utf16_length_of(insert);
+    TextEdit { value, caret }
+}
+
+/// The index of the highlighted suggestion, kept inside the list.
+fn highlighted_of(active_index: usize, count: usize) -> usize {
+    let last = count.saturating_sub(1);
+    active_index.min(last)
+}
+
+fn option_id_of(list_id: &str, index: usize) -> String {
+    format!("{list_id}-{index}")
+}
+
+fn mark_view_of(segment: Segment) -> AnyView {
+    if segment.is_mention {
+        return view! { <mark class=MENTION_MARK>{segment.text}</mark> }.into_any();
+    }
+    view! { <span>{segment.text}</span> }.into_any()
+}
+
+fn caret_of(field: NodeRef<Textarea>, body: &str) -> usize {
+    let fallback = utf16_length_of(body);
+    let Some(field) = field.get_untracked() else {
+        return fallback;
+    };
+    let selection = field.selection_start().ok().flatten();
+    selection.map_or(fallback, |caret| caret as usize)
+}
+
+/// The words of the field drawn again under it, with each mention marked,
+/// so the mentions show tinted through the transparent field.
+#[component]
+fn MentionLayer(#[prop(into)] text: Signal<String>, layer_ref: NodeRef<Div>) -> impl IntoView {
+    let classes = cn(&[
+        FIELD_BOX,
+        FIELD_TEXT,
+        "pointer-events-none overflow-hidden text-transparent",
+    ]);
+    let marks = move || {
+        let segments = text.with(|text| segments_of(text));
+        segments.into_iter().map(mark_view_of).collect_view()
+    };
+    view! {
+        <div aria-hidden="true" class=classes node_ref=layer_ref>
+            {marks}
+            {MIRROR_TAIL}
+        </div>
+    }
+}
+
+#[component]
+fn SuggestionOption(
+    person: Person,
+    index: usize,
+    list_id: String,
+    highlighted: Signal<usize>,
+    on_pick: Callback<Person>,
+    on_highlight: Callback<usize>,
+) -> impl IntoView {
+    let is_active = Signal::derive(move || highlighted.get() == index);
+    let highlighted_mark = move || is_active.get().then_some("true");
+    let pick = move |event: ev::MouseEvent| {
+        event.prevent_default();
+        on_pick.run(person);
+    };
+    let classes = cn(&[MENU_ITEM, "cursor-pointer"]);
+    view! {
+        <div
+            id=option_id_of(&list_id, index)
+            role="option"
+            tabindex="-1"
+            aria-selected=move || is_active.get().to_string()
+            data-highlighted=highlighted_mark
+            on:mousedown=pick
+            on:mouseenter=move |_| on_highlight.run(index)
+            class=classes
+        >
+            <PersonAvatar person=person class="size-5 text-[9px]" />
+            <span class="min-w-0 flex-1 truncate">{person.name}</span>
+        </div>
+    }
+}
+
+#[component]
+fn PostedComment(
+    comment: CommentItem,
+    presence: PresenceRow,
+    motion: Signal<PresenceMotion>,
+) -> impl IntoView {
+    let presence = use_row_presence(presence, motion);
+    view! {
+        <li class="overflow-hidden" style=move || presence.style() node_ref=presence.node()>
+            <CommentBlock comment=comment class="pb-4" />
+        </li>
+    }
+}
+
+/// A comment field that suggests people as one types `@` and a name, marks
+/// each mention in the text, and posts the comment above it.
+#[component]
+pub fn Comment02() -> impl IntoView {
+    let list_id = use_id();
+    let field_ref = NodeRef::<Textarea>::new();
+    let layer_ref = NodeRef::<Div>::new();
+    let should_reduce_motion = use_prefers_reduced_motion();
+    let row_motion = Signal::derive(move || height_presence_of(should_reduce_motion.get()));
+    let popup_motion = Signal::derive(move || popup_motion_of(should_reduce_motion.get()));
+    let comments = RwSignal::new(first_comments());
+    let body = RwSignal::new(String::new());
+    let query = RwSignal::new(None::<MentionQuery>);
+    let active_index = RwSignal::new(0usize);
+    let suggestions = Memo::new(move |_| query.with(|query| suggestions_of(query.as_ref())));
+    let shows_suggestions = Signal::derive(move || suggestions.with(|people| !people.is_empty()));
+    let highlighted = Signal::derive(move || {
+        let count = suggestions.with(Vec::len);
+        highlighted_of(active_index.get(), count)
+    });
+    let can_send = Signal::derive(move || body.with(|text| !text.trim().is_empty()));
+    let cannot_send = Signal::derive(move || !can_send.get());
+    let active_list_id = list_id.clone();
+    let active_option_id = move || {
+        let is_shown = shows_suggestions.get();
+        is_shown.then(|| option_id_of(&active_list_id, highlighted.get()))
+    };
+    // The list keeps the people it showed last while it closes.
+    let shown_people = Memo::new(move |previous: Option<&Vec<Person>>| {
+        let people = suggestions.get();
+        if people.is_empty() {
+            return previous.cloned().unwrap_or_default();
+        }
+        people
+    });
+    let rows = use_presence_list(
+        comments,
+        |comment: &CommentItem| comment.id.clone(),
+        PresenceMode::Sync,
+    );
+    let popup = use_presence(shows_suggestions, popup_motion);
+    let read_query = move |text: &str, caret: usize| {
+        query.set(mention_query_before(text, caret));
+        active_index.set(0);
+    };
+    let apply = move |edit: TextEdit| {
+        body.set(edit.value.clone());
+        read_query(&edit.value, edit.caret);
+        let caret = edit.caret as u32;
+        request_animation_frame(move || {
+            let Some(field) = field_ref.get_untracked() else {
+                return;
+            };
+            let _ = field.focus();
+            let _ = field.set_selection_range(caret, caret);
+        });
+    };
+    let pick = Callback::new(move |person: Person| {
+        let Some(current) = query.get_untracked() else {
+            return;
+        };
+        let mention = format!("{MENTION_TRIGGER}{} ", person.name);
+        let text = body.get_untracked();
+        let caret = caret_of(field_ref, &text);
+        let edit = inserted_at(&text, current.start, caret, &mention);
+        apply(edit);
+    });
+    let highlight = Callback::new(move |index: usize| active_index.set(index));
+    let start_mention = move |_| {
+        let text = body.get_untracked();
+        let caret = caret_of(field_ref, &text);
+        let trigger = trigger_for(&text, caret);
+        let edit = inserted_at(&text, caret, caret, &trigger);
+        apply(edit);
+    };
+    let send = move || {
+        if !can_send.get_untracked() {
+            return;
+        }
+        let trimmed = body.with_untracked(|text| text.trim().to_string());
+        let comment = draft_comment_of(&trimmed);
+        comments.update(|current| current.push(comment));
+        body.set(String::new());
+        query.set(None);
+    };
+    let handle_suggestion_key = move |event: &ev::KeyboardEvent| -> bool {
+        let count = suggestions.with_untracked(Vec::len);
+        let current = highlighted.get_untracked() as isize;
+        let key = event.key();
+        if key == "ArrowDown" {
+            event.prevent_default();
+            active_index.set(wrapped_index(current + 1, count));
+            return true;
+        }
+        if key == "ArrowUp" {
+            event.prevent_default();
+            active_index.set(wrapped_index(current - 1, count));
+            return true;
+        }
+        let is_pick_key = key == "Enter" || key == "Tab";
+        if is_pick_key {
+            event.prevent_default();
+            let people = suggestions.get_untracked();
+            let index = highlighted.get_untracked();
+            if let Some(person) = people.get(index) {
+                pick.run(*person);
+            }
+            return true;
+        }
+        if key == "Escape" {
+            event.prevent_default();
+            event.stop_propagation();
+            query.set(None);
+            return true;
+        }
+        false
+    };
+    let handle_key_down = move |event: ev::KeyboardEvent| {
+        let is_open = shows_suggestions.get_untracked();
+        if is_open {
+            let is_handled = handle_suggestion_key(&event);
+            if is_handled {
+                return;
+            }
+        }
+        let is_command = event.meta_key() || event.ctrl_key();
+        let is_send_key = is_command && event.key() == "Enter";
+        if is_send_key {
+            event.prevent_default();
+            send();
+        }
+    };
+    let handle_input = move |_: ev::Event| {
+        let Some(field) = field_ref.get_untracked() else {
+            return;
+        };
+        let text = field.value();
+        let caret = caret_of(field_ref, &text);
+        body.set(text.clone());
+        read_query(&text, caret);
+    };
+    let handle_select = move |_: ev::Event| {
+        let Some(field) = field_ref.get_untracked() else {
+            return;
+        };
+        let text = field.value();
+        let caret = caret_of(field_ref, &text);
+        query.set(mention_query_before(&text, caret));
+    };
+    let sync_layer = move |_: ev::Event| {
+        let field = field_ref.get_untracked();
+        let layer = layer_ref.get_untracked();
+        let (Some(field), Some(layer)) = (field, layer) else {
+            return;
+        };
+        layer.set_scroll_top(field.scroll_top());
+    };
+    let handle_submit = move |event: ev::SubmitEvent| {
+        event.prevent_default();
+        send();
+    };
+    let field_classes = cn(&[
+        FIELD_BOX,
+        FIELD_TEXT,
+        "placeholder:text-muted-foreground/75 relative resize-none bg-transparent outline-none",
+    ]);
+    let popup_list_id = list_id.clone();
+    let options = move || {
+        let people = shown_people.get();
+        let list_id = popup_list_id.clone();
+        people
+            .into_iter()
+            .enumerate()
+            .map(|(index, person)| {
+                view! {
+                    <SuggestionOption
+                        person=person
+                        index=index
+                        list_id=list_id.clone()
+                        highlighted=highlighted
+                        on_pick=pick
+                        on_highlight=highlight
+                    />
+                }
+            })
+            .collect_view()
+    };
+    let listbox_id = list_id.clone();
+    view! {
+        <section aria-label="Comments" class="w-full max-w-md">
+            <ul>
+                <For each=move || rows.rows() key=|row| row.key.clone() let:row>
+                    <PostedComment comment=row.item presence=row.presence motion=row_motion />
+                </For>
+            </ul>
+            <form on:submit=handle_submit class=FORM>
+                <div class="grid">
+                    <MentionLayer text=body layer_ref=layer_ref />
+                    <textarea
+                        node_ref=field_ref
+                        prop:value=body
+                        on:input=handle_input
+                        on:select=handle_select
+                        on:keydown=handle_key_down
+                        on:scroll=sync_layer
+                        on:blur=move |_| query.set(None)
+                        rows="2"
+                        aria-label="Comment, type @ to mention someone"
+                        aria-autocomplete="list"
+                        aria-controls=list_id
+                        aria-activedescendant=active_option_id
+                        placeholder="Comment or type @ to mention someone"
+                        class=field_classes
+                    ></textarea>
+                </div>
+                <div class="flex items-center justify-between px-1.5 pb-1.5">
+                    <Button
+                        r#type="button"
+                        variant=ButtonVariant::Ghost
+                        size=ButtonSize::IconSm
+                        attr:aria-label="Mention someone"
+                        on_click=start_mention
+                        class="text-muted-foreground"
+                    >
+                        <AtSignIcon />
+                    </Button>
+                    <Button r#type="submit" size=ButtonSize::Sm disabled=cannot_send>
+                        "Comment"
+                    </Button>
+                </div>
+                <Show when=move || popup.is_mounted()>
+                    <div
+                        id=listbox_id.clone()
+                        role="listbox"
+                        aria-label="People to mention"
+                        class=POPUP
+                        style=move || popup.style()
+                        node_ref=popup.node()
+                    >
+                        {options.clone()}
+                    </div>
+                </Show>
+            </form>
+        </section>
+    }
+}
