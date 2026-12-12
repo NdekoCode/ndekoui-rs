@@ -6,16 +6,24 @@
 pub mod illustration_01;
 #[path = "../../../../../registry/dioxus/components/illustration/illustration_03.rs"]
 pub mod illustration_03;
+#[path = "../../../../../registry/dioxus/components/illustration/illustration_04.rs"]
+pub mod illustration_04;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/illustration/parts"]
 pub mod parts {
+    #[path = "delay.rs"]
+    pub mod delay;
     #[path = "geometry.rs"]
     pub mod geometry;
     #[path = "models.rs"]
     pub mod models;
+    #[path = "prompt_field.rs"]
+    pub mod prompt_field;
+    #[path = "typing.rs"]
+    pub mod typing;
     #[path = "use_scene_animations.rs"]
     pub mod use_scene_animations;
     #[path = "use_scene_frames.rs"]
