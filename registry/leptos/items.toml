@@ -2226,3 +2226,6 @@ crates = ["ndekoui-leptos"]
 
 [card-13]
 crates = ["ndekoui-leptos"]
+
+[aside-06]
+crates = ["ndekoui-leptos"]

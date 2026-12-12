@@ -8,6 +8,8 @@ pub mod aside_02;
 pub mod aside_03;
 #[path = "../../../../../registry/dioxus/components/aside/aside_04.rs"]
 pub mod aside_04;
+#[path = "../../../../../registry/dioxus/components/aside/aside_06.rs"]
+pub mod aside_06;
 #[path = "../../../../../registry/dioxus/components/aside/aside_07.rs"]
 pub mod aside_07;
 
