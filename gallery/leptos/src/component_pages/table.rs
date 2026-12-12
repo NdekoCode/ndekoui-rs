@@ -30,6 +30,7 @@ use crate::components::accordion::accordion_20::Accordion20;
 use crate::components::activity::activity_01::Activity01;
 use crate::components::activity::activity_02::Activity02;
 use crate::components::activity::activity_03::Activity03;
+use crate::components::activity::activity_04::Activity04;
 use crate::components::activity::activity_05::Activity05;
 use crate::components::activity::activity_06::Activity06;
 use crate::components::alert::alert_01::Alert01;
@@ -718,6 +719,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Compact side feed",
         width: PreviewWidth::Compact,
         demo: activity_03,
+    },
+    ComponentPage {
+        category: "activity",
+        category_name: "Activity",
+        name: "activity-04",
+        title: "Team activity stream",
+        width: PreviewWidth::Wide,
+        demo: activity_04,
     },
     ComponentPage {
         category: "activity",
@@ -4803,6 +4812,10 @@ fn activity_02() -> AnyView {
 
 fn activity_03() -> AnyView {
     view! { <Activity03 /> }.into_any()
+}
+
+fn activity_04() -> AnyView {
+    view! { <Activity04 /> }.into_any()
 }
 
 fn activity_05() -> AnyView {
