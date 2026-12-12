@@ -186,6 +186,7 @@ use crate::components::calendar_date_picker::calendar_date_picker_20::CalendarDa
 use crate::components::calendar_date_picker::calendar_date_picker_21::CalendarDatePicker21;
 use crate::components::calendar_date_picker::calendar_date_picker_22::CalendarDatePicker22;
 use crate::components::calendar_date_picker::calendar_date_picker_23::CalendarDatePicker23;
+use crate::components::card::card_01::Card01;
 use crate::components::card::card_03::Card03;
 use crate::components::card::card_08::Card08;
 use crate::components::card::card_09::Card09;
@@ -2039,6 +2040,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Three months",
         width: PreviewWidth::Full,
         demo: calendar_date_picker_23,
+    },
+    ComponentPage {
+        category: "card",
+        category_name: "Card",
+        name: "card-01",
+        title: "Contact stack",
+        width: PreviewWidth::Compact,
+        demo: card_01,
     },
     ComponentPage {
         category: "card",
@@ -6441,6 +6450,12 @@ fn calendar_date_picker_22() -> Element {
 fn calendar_date_picker_23() -> Element {
     rsx! {
         CalendarDatePicker23 {}
+    }
+}
+
+fn card_01() -> Element {
+    rsx! {
+        Card01 {}
     }
 }
 
