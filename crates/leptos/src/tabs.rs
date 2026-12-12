@@ -218,6 +218,20 @@ pub fn Tabs(
         }
     });
 
+    // Without a class at mount, the root writes no class attribute, as Base UI's does: Leptos
+    // writes an empty `class=""` for a class that reads `None`.
+    let has_class = class.with_untracked(Option::is_some);
+    if !has_class {
+        return view! {
+            <div
+                data-orientation=move || context.orientation_name()
+                data-activation-direction=move || context.direction_name()
+            >
+                <Provider value=context>{children()}</Provider>
+            </div>
+        }
+        .into_any();
+    }
     view! {
         <div
             data-orientation=move || context.orientation_name()
@@ -227,6 +241,7 @@ pub fn Tabs(
             <Provider value=context>{children()}</Provider>
         </div>
     }
+    .into_any()
 }
 
 /// Base UI's `Tabs.List`: a `<div>` with the `tablist` role that moves its
