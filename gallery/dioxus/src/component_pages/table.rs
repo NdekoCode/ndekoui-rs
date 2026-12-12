@@ -407,6 +407,7 @@ use crate::components::slider::slider_23::Slider23;
 use crate::components::slider::slider_24::Slider24;
 use crate::components::slider::slider_25::Slider25;
 use crate::components::slider::slider_26::Slider26;
+use crate::components::slider::slider_27::Slider27;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
 use crate::components::stepper::stepper_03::Stepper03;
@@ -3721,6 +3722,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: slider_26,
     },
     ComponentPage {
+        category: "slider",
+        category_name: "Slider",
+        name: "slider-27",
+        title: "Equalizer",
+        width: PreviewWidth::Wide,
+        demo: slider_27,
+    },
+    ComponentPage {
         category: "stepper",
         category_name: "Stepper",
         name: "stepper-01",
@@ -6975,6 +6984,12 @@ fn slider_25() -> Element {
 fn slider_26() -> Element {
     rsx! {
         Slider26 {}
+    }
+}
+
+fn slider_27() -> Element {
+    rsx! {
+        Slider27 {}
     }
 }
 
