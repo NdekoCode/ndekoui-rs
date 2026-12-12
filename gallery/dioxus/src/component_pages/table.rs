@@ -46,6 +46,7 @@ use crate::components::alert::alert_09::Alert09;
 use crate::components::alert::alert_10::Alert10;
 use crate::components::alert::alert_11::Alert11;
 use crate::components::alert::alert_12::Alert12;
+use crate::components::aside::aside_02::Aside02;
 use crate::components::avatar::avatar_01::Avatar01;
 use crate::components::avatar::avatar_02::Avatar02;
 use crate::components::avatar::avatar_03::Avatar03;
@@ -905,6 +906,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Tinted error alert with list",
         width: PreviewWidth::Wide,
         demo: alert_12,
+    },
+    ComponentPage {
+        category: "aside",
+        category_name: "Side panel",
+        name: "aside-02",
+        title: "Member profile",
+        width: PreviewWidth::Wide,
+        demo: aside_02,
     },
     ComponentPage {
         category: "avatar",
@@ -5475,6 +5484,12 @@ fn alert_11() -> Element {
 fn alert_12() -> Element {
     rsx! {
         Alert12 {}
+    }
+}
+
+fn aside_02() -> Element {
+    rsx! {
+        Aside02 {}
     }
 }
 
