@@ -6,6 +6,8 @@
 pub mod review_02;
 #[path = "../../../../../registry/dioxus/components/review/review_06.rs"]
 pub mod review_06;
+#[path = "../../../../../registry/dioxus/components/review/review_11.rs"]
+pub mod review_11;
 #[path = "../../../../../registry/dioxus/components/review/review_12.rs"]
 pub mod review_12;
 #[path = "../../../../../registry/dioxus/components/review/review_13.rs"]
@@ -24,6 +26,8 @@ pub mod review_17;
 pub mod parts {
     #[path = "diff.rs"]
     pub mod diff;
+    #[path = "keys.rs"]
+    pub mod keys;
     #[path = "path_parts.rs"]
     pub mod path_parts;
     #[path = "risk_badge.rs"]
