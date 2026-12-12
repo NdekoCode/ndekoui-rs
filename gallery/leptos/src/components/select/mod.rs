@@ -86,6 +86,8 @@ pub mod select_42;
 pub mod select_44;
 #[path = "../../../../../registry/leptos/components/select/select_45.rs"]
 pub mod select_45;
+#[path = "../../../../../registry/leptos/components/select/select_46.rs"]
+pub mod select_46;
 #[path = "../../../../../registry/leptos/components/select/select_48.rs"]
 pub mod select_48;
 #[path = "../../../../../registry/leptos/components/select/select_52.rs"]
@@ -100,6 +102,8 @@ pub mod select_53;
 pub mod parts {
     #[path = "inline_listbox.rs"]
     pub mod inline_listbox;
+    #[path = "motion_chips.rs"]
+    pub mod motion_chips;
     #[path = "use_inline_listbox.rs"]
     pub mod use_inline_listbox;
 }

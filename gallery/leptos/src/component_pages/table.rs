@@ -477,6 +477,7 @@ use crate::components::select::select_41::Select41;
 use crate::components::select::select_42::Select42;
 use crate::components::select::select_44::Select44;
 use crate::components::select::select_45::Select45;
+use crate::components::select::select_46::Select46;
 use crate::components::select::select_48::Select48;
 use crate::components::select::select_52::Select52;
 use crate::components::select::select_53::Select53;
@@ -4408,6 +4409,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "select",
         category_name: "Select",
+        name: "select-46",
+        title: "Multiselect",
+        width: PreviewWidth::Compact,
+        demo: select_46,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
         name: "select-48",
         title: "Native multiple select",
         width: PreviewWidth::Compact,
@@ -7581,6 +7590,10 @@ fn select_44() -> AnyView {
 
 fn select_45() -> AnyView {
     view! { <Select45 /> }.into_any()
+}
+
+fn select_46() -> AnyView {
+    view! { <Select46 /> }.into_any()
 }
 
 fn select_48() -> AnyView {
