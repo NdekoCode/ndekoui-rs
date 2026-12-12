@@ -10,6 +10,8 @@ pub mod timeline_02;
 pub mod timeline_03;
 #[path = "../../../../../registry/dioxus/components/timeline/timeline_04.rs"]
 pub mod timeline_04;
+#[path = "../../../../../registry/dioxus/components/timeline/timeline_05.rs"]
+pub mod timeline_05;
 #[path = "../../../../../registry/dioxus/components/timeline/timeline_08.rs"]
 pub mod timeline_08;
 #[path = "../../../../../registry/dioxus/components/timeline/timeline_10.rs"]
@@ -24,6 +26,8 @@ pub mod parts {
     pub mod ago_time;
     #[path = "dates.rs"]
     pub mod dates;
+    #[path = "markers.rs"]
+    pub mod markers;
     #[path = "step_state.rs"]
     pub mod step_state;
 }
