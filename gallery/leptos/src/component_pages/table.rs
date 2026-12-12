@@ -530,6 +530,7 @@ use crate::components::table::table_13::Table13;
 use crate::components::table::table_14::Table14;
 use crate::components::table::table_15::Table15;
 use crate::components::table::table_17::Table17;
+use crate::components::table::table_18::Table18;
 use crate::components::tabs::tabs_01::Tabs01;
 use crate::components::tabs::tabs_02::Tabs02;
 use crate::components::tabs::tabs_03::Tabs03;
@@ -4785,6 +4786,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: table_17,
     },
     ComponentPage {
+        category: "table",
+        category_name: "Table",
+        name: "table-18",
+        title: "Paginated table",
+        width: PreviewWidth::Full,
+        demo: table_18,
+    },
+    ComponentPage {
         category: "tabs",
         category_name: "Tabs",
         name: "tabs-01",
@@ -7388,6 +7397,10 @@ fn table_15() -> AnyView {
 
 fn table_17() -> AnyView {
     view! { <Table17 /> }.into_any()
+}
+
+fn table_18() -> AnyView {
+    view! { <Table18 /> }.into_any()
 }
 
 fn tabs_01() -> AnyView {

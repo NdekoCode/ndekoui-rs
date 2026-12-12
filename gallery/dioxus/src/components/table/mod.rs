@@ -34,12 +34,18 @@ pub mod table_14;
 pub mod table_15;
 #[path = "../../../../../registry/dioxus/components/table/table_17.rs"]
 pub mod table_17;
+#[path = "../../../../../registry/dioxus/components/table/table_18.rs"]
+pub mod table_18;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/table/parts"]
 pub mod parts {
+    #[path = "account_table.rs"]
+    pub mod account_table;
+    #[path = "accounts.rs"]
+    pub mod accounts;
     #[path = "employees.rs"]
     pub mod employees;
     #[path = "resize_handle.rs"]
