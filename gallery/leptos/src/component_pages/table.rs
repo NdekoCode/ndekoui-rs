@@ -451,6 +451,7 @@ use crate::components::run::run_05::Run05;
 use crate::components::run::run_06::Run06;
 use crate::components::run::run_11::Run11;
 use crate::components::run::run_13::Run13;
+use crate::components::run::run_14::Run14;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
 use crate::components::select::select_03::Select03;
@@ -4222,6 +4223,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: run_13,
     },
     ComponentPage {
+        category: "run",
+        category_name: "Run",
+        name: "run-14",
+        title: "Background tasks",
+        width: PreviewWidth::Wide,
+        demo: run_14,
+    },
+    ComponentPage {
         category: "select",
         category_name: "Select",
         name: "select-01",
@@ -7693,6 +7702,10 @@ fn run_11() -> AnyView {
 
 fn run_13() -> AnyView {
     view! { <Run13 /> }.into_any()
+}
+
+fn run_14() -> AnyView {
+    view! { <Run14 /> }.into_any()
 }
 
 fn select_01() -> AnyView {

@@ -10,6 +10,8 @@ pub mod run_06;
 pub mod run_11;
 #[path = "../../../../../registry/leptos/components/run/run_13.rs"]
 pub mod run_13;
+#[path = "../../../../../registry/leptos/components/run/run_14.rs"]
+pub mod run_14;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.

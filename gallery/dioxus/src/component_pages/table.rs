@@ -451,6 +451,7 @@ use crate::components::run::run_05::Run05;
 use crate::components::run::run_06::Run06;
 use crate::components::run::run_11::Run11;
 use crate::components::run::run_13::Run13;
+use crate::components::run::run_14::Run14;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
 use crate::components::select::select_03::Select03;
@@ -4220,6 +4221,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Sandbox preview",
         width: PreviewWidth::Wide,
         demo: run_13,
+    },
+    ComponentPage {
+        category: "run",
+        category_name: "Run",
+        name: "run-14",
+        title: "Background tasks",
+        width: PreviewWidth::Wide,
+        demo: run_14,
     },
     ComponentPage {
         category: "select",
@@ -8580,6 +8589,12 @@ fn run_11() -> Element {
 fn run_13() -> Element {
     rsx! {
         Run13 {}
+    }
+}
+
+fn run_14() -> Element {
+    rsx! {
+        Run14 {}
     }
 }
 
