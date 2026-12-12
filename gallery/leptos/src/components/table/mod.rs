@@ -24,3 +24,18 @@ pub mod table_09;
 pub mod table_10;
 #[path = "../../../../../registry/leptos/components/table/table_12.rs"]
 pub mod table_12;
+#[path = "../../../../../registry/leptos/components/table/table_14.rs"]
+pub mod table_14;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/leptos/components/table/parts"]
+pub mod parts {
+    #[path = "employees.rs"]
+    pub mod employees;
+    #[path = "resize_handle.rs"]
+    pub mod resize_handle;
+    #[path = "sort_glyph.rs"]
+    pub mod sort_glyph;
+}

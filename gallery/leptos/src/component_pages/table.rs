@@ -513,6 +513,7 @@ use crate::components::table::table_08::Table08;
 use crate::components::table::table_09::Table09;
 use crate::components::table::table_10::Table10;
 use crate::components::table::table_12::Table12;
+use crate::components::table::table_14::Table14;
 use crate::components::tabs::tabs_01::Tabs01;
 use crate::components::tabs::tabs_02::Tabs02;
 use crate::components::tabs::tabs_03::Tabs03;
@@ -4632,6 +4633,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: table_12,
     },
     ComponentPage {
+        category: "table",
+        category_name: "Table",
+        name: "table-14",
+        title: "Resizable columns",
+        width: PreviewWidth::Full,
+        demo: table_14,
+    },
+    ComponentPage {
         category: "tabs",
         category_name: "Tabs",
         name: "tabs-01",
@@ -7167,6 +7176,10 @@ fn table_10() -> AnyView {
 
 fn table_12() -> AnyView {
     view! { <Table12 /> }.into_any()
+}
+
+fn table_14() -> AnyView {
+    view! { <Table14 /> }.into_any()
 }
 
 fn tabs_01() -> AnyView {
