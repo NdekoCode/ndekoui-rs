@@ -106,6 +106,8 @@ pub mod input_62;
 pub mod input_63;
 #[path = "../../../../../registry/leptos/components/input/input_64.rs"]
 pub mod input_64;
+#[path = "../../../../../registry/leptos/components/input/input_65.rs"]
+pub mod input_65;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.

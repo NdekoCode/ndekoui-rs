@@ -338,6 +338,7 @@ use crate::components::input::input_61::Input61;
 use crate::components::input::input_62::Input62;
 use crate::components::input::input_63::Input63;
 use crate::components::input::input_64::Input64;
+use crate::components::input::input_65::Input65;
 use crate::components::modal::modal_01::Modal01;
 use crate::components::modal::modal_02::Modal02;
 use crate::components::modal::modal_03::Modal03;
@@ -3308,6 +3309,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Password rule chips",
         width: PreviewWidth::Compact,
         demo: input_64,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-65",
+        title: "Password with a generator",
+        width: PreviewWidth::Compact,
+        demo: input_65,
     },
     ComponentPage {
         category: "modal",
@@ -7169,6 +7178,10 @@ fn input_63() -> AnyView {
 
 fn input_64() -> AnyView {
     view! { <Input64 /> }.into_any()
+}
+
+fn input_65() -> AnyView {
+    view! { <Input65 /> }.into_any()
 }
 
 fn modal_01() -> AnyView {
