@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/leptos/components/prompt/prompt_05.rs"]
 pub mod prompt_05;
+#[path = "../../../../../registry/leptos/components/prompt/prompt_07.rs"]
+pub mod prompt_07;
 #[path = "../../../../../registry/leptos/components/prompt/prompt_12.rs"]
 pub mod prompt_12;
 #[path = "../../../../../registry/leptos/components/prompt/prompt_13.rs"]

@@ -412,6 +412,7 @@ use crate::components::popover::popover_07::Popover07;
 use crate::components::popover::popover_08::Popover08;
 use crate::components::popover::popover_09::Popover09;
 use crate::components::prompt::prompt_05::Prompt05;
+use crate::components::prompt::prompt_07::Prompt07;
 use crate::components::prompt::prompt_12::Prompt12;
 use crate::components::prompt::prompt_13::Prompt13;
 use crate::components::radio::radio_01::Radio01;
@@ -3898,6 +3899,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Ghost text",
         width: PreviewWidth::Wide,
         demo: prompt_05,
+    },
+    ComponentPage {
+        category: "prompt",
+        category_name: "Prompt",
+        name: "prompt-07",
+        title: "Prompt templates",
+        width: PreviewWidth::Full,
+        demo: prompt_07,
     },
     ComponentPage {
         category: "prompt",
@@ -8256,6 +8265,12 @@ fn popover_09() -> Element {
 fn prompt_05() -> Element {
     rsx! {
         Prompt05 {}
+    }
+}
+
+fn prompt_07() -> Element {
+    rsx! {
+        Prompt07 {}
     }
 }
 
