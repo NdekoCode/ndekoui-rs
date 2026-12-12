@@ -185,6 +185,7 @@ use crate::components::card::card_08::Card08;
 use crate::components::card::card_09::Card09;
 use crate::components::card::card_10::Card10;
 use crate::components::card::card_11::Card11;
+use crate::components::card::card_14::Card14;
 use crate::components::checkbox::checkbox_01::Checkbox01;
 use crate::components::checkbox::checkbox_02::Checkbox02;
 use crate::components::checkbox::checkbox_03::Checkbox03;
@@ -2015,6 +2016,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Pass",
         width: PreviewWidth::Wide,
         demo: card_11,
+    },
+    ComponentPage {
+        category: "card",
+        category_name: "Card",
+        name: "card-14",
+        title: "Range summary",
+        width: PreviewWidth::Compact,
+        demo: card_14,
     },
     ComponentPage {
         category: "checkbox",
@@ -5936,6 +5945,10 @@ fn card_10() -> AnyView {
 
 fn card_11() -> AnyView {
     view! { <Card11 /> }.into_any()
+}
+
+fn card_14() -> AnyView {
+    view! { <Card14 /> }.into_any()
 }
 
 fn checkbox_01() -> AnyView {

@@ -10,6 +10,8 @@ pub mod card_09;
 pub mod card_10;
 #[path = "../../../../../registry/dioxus/components/card/card_11.rs"]
 pub mod card_11;
+#[path = "../../../../../registry/dioxus/components/card/card_14.rs"]
+pub mod card_14;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
