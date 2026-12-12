@@ -234,6 +234,7 @@ use crate::components::dialog::dialog_11::Dialog11;
 use crate::components::dialog::dialog_12::Dialog12;
 use crate::components::dialog::dialog_13::Dialog13;
 use crate::components::dialog::dialog_14::Dialog14;
+use crate::components::dialog::dialog_15::Dialog15;
 use crate::components::dialog::dialog_18::Dialog18;
 use crate::components::dialog::dialog_19::Dialog19;
 use crate::components::dialog::dialog_20::Dialog20;
@@ -2422,6 +2423,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Sign-in dialog",
         width: PreviewWidth::Compact,
         demo: dialog_14,
+    },
+    ComponentPage {
+        category: "dialog",
+        category_name: "Dialog",
+        name: "dialog-15",
+        title: "Invite dialog",
+        width: PreviewWidth::Compact,
+        demo: dialog_15,
     },
     ComponentPage {
         category: "dialog",
@@ -6720,6 +6729,12 @@ fn dialog_13() -> Element {
 fn dialog_14() -> Element {
     rsx! {
         Dialog14 {}
+    }
+}
+
+fn dialog_15() -> Element {
+    rsx! {
+        Dialog15 {}
     }
 }
 

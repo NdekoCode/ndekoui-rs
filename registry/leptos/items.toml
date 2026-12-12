@@ -2235,3 +2235,6 @@ crates = ["ndekoui-leptos"]
 
 [tooltip-09]
 crates = ["ndekoui-leptos"]
+
+[dialog-15]
+crates = ["ndekoui-leptos"]
