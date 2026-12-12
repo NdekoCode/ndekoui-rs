@@ -8,6 +8,7 @@ pub mod alert;
 pub mod answer;
 pub mod aside;
 pub mod avatar;
+pub mod background;
 pub mod badge;
 pub mod banner;
 pub mod blocks;
