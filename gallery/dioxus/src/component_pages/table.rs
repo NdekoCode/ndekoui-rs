@@ -642,6 +642,7 @@ use crate::components::tree::tree_02::Tree02;
 use crate::components::tree::tree_03::Tree03;
 use crate::components::tree::tree_04::Tree04;
 use crate::components::voice::voice_01::Voice01;
+use crate::components::voice::voice_02::Voice02;
 use crate::kit::PreviewWidth;
 
 /// Every ported component's page, in catalogue order. Each field keeps a
@@ -5728,6 +5729,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         width: PreviewWidth::Wide,
         demo: voice_01,
     },
+    ComponentPage {
+        category: "voice",
+        category_name: "Voice",
+        name: "voice-02",
+        title: "Voice note",
+        width: PreviewWidth::Wide,
+        demo: voice_02,
+    },
 ];
 
 fn accordion_01() -> Element {
@@ -9537,5 +9546,11 @@ fn tree_04() -> Element {
 fn voice_01() -> Element {
     rsx! {
         Voice01 {}
+    }
+}
+
+fn voice_02() -> Element {
+    rsx! {
+        Voice02 {}
     }
 }

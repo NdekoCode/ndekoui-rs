@@ -2358,3 +2358,6 @@ crates = ["ndekoui-leptos"]
 
 [voice-01]
 crates = ["ndekoui-leptos"]
+
+[voice-02]
+crates = ["ndekoui-leptos"]
