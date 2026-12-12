@@ -582,6 +582,7 @@ use crate::components::tabs::tabs_18::Tabs18;
 use crate::components::tabs::tabs_19::Tabs19;
 use crate::components::tabs::tabs_20::Tabs20;
 use crate::components::text_effect::text_effect_01::TextEffect01;
+use crate::components::text_effect::text_effect_02::TextEffect02;
 use crate::components::textarea::textarea_01::Textarea01;
 use crate::components::textarea::textarea_02::Textarea02;
 use crate::components::textarea::textarea_03::Textarea03;
@@ -5236,6 +5237,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: text_effect_01,
     },
     ComponentPage {
+        category: "text-effect",
+        category_name: "Text effect",
+        name: "text-effect-02",
+        title: "Slice text",
+        width: PreviewWidth::Wide,
+        demo: text_effect_02,
+    },
+    ComponentPage {
         category: "textarea",
         category_name: "Textarea",
         name: "textarea-01",
@@ -9060,6 +9069,12 @@ fn tabs_20() -> Element {
 fn text_effect_01() -> Element {
     rsx! {
         TextEffect01 {}
+    }
+}
+
+fn text_effect_02() -> Element {
+    rsx! {
+        TextEffect02 {}
     }
 }
 
