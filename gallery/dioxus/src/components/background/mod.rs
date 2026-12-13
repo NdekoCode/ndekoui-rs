@@ -12,6 +12,8 @@ pub mod background_06;
 pub mod background_07;
 #[path = "../../../../../registry/dioxus/components/background/background_09.rs"]
 pub mod background_09;
+#[path = "../../../../../registry/dioxus/components/background/background_10.rs"]
+pub mod background_10;
 #[path = "../../../../../registry/dioxus/components/background/background_11.rs"]
 pub mod background_11;
 
@@ -32,6 +34,8 @@ pub mod parts {
     pub mod math;
     #[path = "pointer.rs"]
     pub mod pointer;
+    #[path = "seeded.rs"]
+    pub mod seeded;
     #[path = "showing.rs"]
     pub mod showing;
     #[path = "soft_field.rs"]

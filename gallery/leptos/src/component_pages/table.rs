@@ -97,6 +97,7 @@ use crate::components::background::background_04::Background04;
 use crate::components::background::background_06::Background06;
 use crate::components::background::background_07::Background07;
 use crate::components::background::background_09::Background09;
+use crate::components::background::background_10::Background10;
 use crate::components::background::background_11::Background11;
 use crate::components::badge::badge_01::Badge01;
 use crate::components::badge::badge_02::Badge02;
@@ -1465,6 +1466,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Perspective grid",
         width: PreviewWidth::Full,
         demo: background_09,
+    },
+    ComponentPage {
+        category: "background",
+        category_name: "Background",
+        name: "background-10",
+        title: "Signal lines",
+        width: PreviewWidth::Full,
+        demo: background_10,
     },
     ComponentPage {
         category: "background",
@@ -6970,6 +6979,10 @@ fn background_07() -> AnyView {
 
 fn background_09() -> AnyView {
     view! { <Background09 /> }.into_any()
+}
+
+fn background_10() -> AnyView {
+    view! { <Background10 /> }.into_any()
 }
 
 fn background_11() -> AnyView {
