@@ -41,7 +41,8 @@ def environment(target):
 
 
 def in_slot(command):
-    return ["bash", str(LANES / "slot.sh"), "build", "4", "--", *command]
+    # One heavy job at a time is loadguard's work, around the whole run.
+    return command
 
 
 def dependency_lines(repo, flavour):

@@ -87,7 +87,7 @@ def add_listing(repo, item, flavour, code):
 
 
 def build_registry(repo, target, ndekoui):
-    command = ["bash", str(LANES / "slot.sh"), "build", "4", "--", "cargo", "xtask", "build-registry", "--ndekoui", ndekoui]
+    command = ["cargo", "xtask", "build-registry", "--ndekoui", ndekoui]
     run = subprocess.run(command, cwd=repo, capture_output=True, text=True, env=environment(target))
     restore_dist(repo)
     if run.returncode != 0:
