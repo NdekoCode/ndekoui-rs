@@ -15,8 +15,9 @@
 //! category's `parts` module, keeps its own copy of them in its folder's
 //! `parts` module, which its `mod.rs` declares. A theme item's folder
 //! holds its stylesheet, and a `mod.rs` that says how `tailwind.css` imports
-//! it. An item without files, such as `utils`, is no component there: the
-//! items that need it list its crates.
+//! it. An item without files, such as `utils`, or with ndekoui's plain files
+//! only, such as `sample-scenes`, is no component there: the items that need
+//! it list its crates.
 //!
 //! dx looks for a component that another needs in the git registry the need
 //! names, so each need names this repository at the release's tag, as the
@@ -28,7 +29,7 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 
-use super::{CrateNeed, Entry, Item, ItemFile, Outputs, pretty_json};
+use super::{CrateNeed, Entry, Item, ItemFile, Outputs, PLAIN_FILE_TYPE, pretty_json};
 use crate::sync_theme::{self, BASE_THEME, THEME_TYPE};
 
 /// Where the tree lives, from the workspace root.
@@ -89,14 +90,14 @@ struct Needs<'a> {
 
 /// The files of the tree, named from the workspace root: the repository's
 /// `component.json`, which points at the tree, the tree's own, which lists
-/// the folders, and one folder for each item that has files.
+/// the folders, and one folder for each item that has code files.
 pub(super) fn outputs(items: &[Item], release: &str) -> Result<Outputs, String> {
     let tag = format!("{TAG_PREFIX}{release}");
     let mut outputs = Outputs::new();
     let mut members = Vec::new();
     let core_paths = core_rewrites(items)?;
     for item in items {
-        let has_files = !item.files.is_empty();
+        let has_files = has_code(item);
         if !has_files {
             continue;
         }
@@ -181,6 +182,19 @@ fn find_item<'a>(items: &'a [Item], name: &str) -> Result<&'a Item, String> {
     found.ok_or_else(|| format!("The Dioxus registry has no item {name}"))
 }
 
+/// Whether the item has a file other than ndekoui's plain files. dx copies
+/// an item's folder under `src/components/`, where no build tool serves an
+/// image, so an item of plain files only gets no folder, as one without files.
+fn has_code(item: &Item) -> bool {
+    for file in &item.files {
+        let is_plain = file.file_type == PLAIN_FILE_TYPE;
+        if !is_plain {
+            return true;
+        }
+    }
+    false
+}
+
 fn add_crates<'a>(crates: &mut Crates<'a>, needs: &'a [CrateNeed]) {
     for need in needs {
         let name = need.name.as_str();
@@ -201,7 +215,7 @@ fn item_needs<'a>(item: &'a Item, items: &'a [Item]) -> Result<Needs<'a>, String
     add_crates(&mut crates, &item.crates);
     for need in &item.info.needs {
         let needed = find_item(items, need)?;
-        let has_files = !needed.files.is_empty();
+        let has_files = has_code(needed);
         if has_files {
             let module = module_name(need)?;
             components.push(module);
