@@ -619,14 +619,41 @@ pub fn CommandInput(
     /// The field's classes.
     #[props(into)]
     class: Option<String>,
+    /// The search, when the caller holds it, as cmdk's `value`. Without it
+    /// the menu holds the search.
+    #[props(into)]
+    value: Option<String>,
+    /// Called with each search typed, as cmdk's `onValueChange`.
+    on_value_change: Option<EventHandler<String>>,
     #[props(extends = GlobalAttributes, extends = input)] attributes: Vec<Attribute>,
 ) -> Element {
     let state = use_context::<CommandState>();
+    // The caller's search becomes the menu's, as cmdk's effect on `value`.
+    let follow_value = use_reactive((&value,), move |(held,)| {
+        let Some(held) = held else {
+            return;
+        };
+        let is_same = *state.search.peek() == held;
+        if is_same {
+            return;
+        }
+        let mut search = state.search;
+        search.set(held);
+    });
+    use_effect(follow_value);
     let search = state.search.read().clone();
+    let is_held = value.is_some();
+    let shown = value.unwrap_or(search);
     let selected_id = state.selected_id();
     let oninput = move |event: FormEvent| {
-        let mut search = state.search;
-        search.set(event.value());
+        let typed = event.value();
+        if !is_held {
+            let mut search = state.search;
+            search.set(typed.clone());
+        }
+        if let Some(handler) = on_value_change {
+            handler.call(typed);
+        }
     };
     rsx! {
         input {
@@ -643,7 +670,7 @@ pub fn CommandInput(
             "aria-activedescendant": selected_id,
             id: state.input_id.cloned(),
             r#type: "text",
-            value: search,
+            value: shown,
             oninput,
             ..attributes,
         }

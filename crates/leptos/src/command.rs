@@ -598,9 +598,31 @@ pub fn CommandInput(
     /// The text shown while the field is empty.
     #[prop(into, optional)]
     placeholder: MaybeProp<String>,
+    /// The search, when the caller holds it, as cmdk's `value`. Without it
+    /// the menu holds the search.
+    #[prop(into, optional)]
+    value: MaybeProp<String>,
+    /// Called with each search typed, as cmdk's `onValueChange`.
+    #[prop(into, optional)]
+    on_value_change: Option<Callback<String>>,
 ) -> impl IntoView {
     let state = use_state();
     let node = NodeRef::<Input>::new();
+    // The caller's search becomes the menu's, as cmdk's effect on `value`.
+    Effect::new(move |_| {
+        let Some(held) = value.get() else {
+            return;
+        };
+        let is_same = state.search.with_untracked(|search| *search == held);
+        if is_same {
+            return;
+        }
+        state.search.set(held);
+    });
+    let shown = move || {
+        let held = value.get();
+        held.unwrap_or_else(|| state.search.get())
+    };
     let on_input = move |event: web_sys::Event| {
         let input = event
             .target()
@@ -608,7 +630,15 @@ pub fn CommandInput(
         let Some(input) = input else {
             return;
         };
-        state.search.set(input.value());
+        let typed = input.value();
+        let held = value.get_untracked();
+        let is_held = held.is_some();
+        if !is_held {
+            state.search.set(typed.clone());
+        }
+        if let Some(callback) = on_value_change {
+            callback.run(typed);
+        }
     };
     let selected_id = move || state.selected_id();
     let list_id = state.list_id.get_value();
@@ -631,8 +661,8 @@ pub fn CommandInput(
             aria-activedescendant=selected_id
             id=input_id
             type="text"
-            value=move || state.search.get()
-            prop:value=move || state.search.get()
+            value=shown
+            prop:value=shown
             on:input=on_input
         />
     }
