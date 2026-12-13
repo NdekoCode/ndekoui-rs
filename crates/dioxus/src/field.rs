@@ -38,6 +38,8 @@ use crate::motion::{render_deferred_steps, use_transition_status};
 use crate::time::wait_ms;
 
 pub use ndekoui_core::field::{ErrorMatch, ValidationMode, ValidityCheck};
+/// The element a description is drawn as, from `ndekoui_core::popup`.
+pub use ndekoui_core::popup::DescriptionElement;
 
 /// Answers the checks the browser made of the control whose id arrives, or
 /// `null` when it is not in the page.
@@ -646,17 +648,21 @@ pub fn FieldLabel(
     }
 }
 
-/// Base UI's `Field.Description`: a `<p>` that describes the field's
-/// control through its `aria-describedby`, with the field's state
-/// attributes. Other attributes reach the `<p>` through `attributes`.
+/// Base UI's `Field.Description`: a `<p>`, or the element `element` names,
+/// as `render={<div />}` draws it, that describes the field's control
+/// through its `aria-describedby`, with the field's state attributes.
+/// Other attributes reach the element through `attributes`.
 #[component]
 pub fn FieldDescription(
     /// `id`, in place of the one the part makes.
     #[props(into)]
     id: Option<String>,
-    /// The classes of the `<p>`.
+    /// The classes of the element.
     #[props(into)]
     class: Option<String>,
+    /// The element the description is drawn as.
+    #[props(default)]
+    element: DescriptionElement,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     /// The description.
     children: Element,
@@ -681,6 +687,24 @@ pub fn FieldDescription(
     use_effect(register);
     use_drop(move || forget_message(labelable, listed));
     let state = state_of(field);
+    let is_div = element == DescriptionElement::Div;
+    if is_div {
+        return rsx! {
+            div {
+                id: description_id,
+                class,
+                "data-disabled": state.data_disabled(),
+                "data-touched": state.data_touched(),
+                "data-dirty": state.data_dirty(),
+                "data-valid": state.data_valid(),
+                "data-invalid": state.data_invalid(),
+                "data-filled": state.data_filled(),
+                "data-focused": state.data_focused(),
+                ..attributes,
+                {children}
+            }
+        };
+    }
 
     rsx! {
         p {

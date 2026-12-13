@@ -25,6 +25,7 @@
 use std::time::Duration;
 
 use leptos::context::Provider;
+use leptos::either::Either;
 use leptos::ev;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
@@ -39,6 +40,8 @@ use crate::labelable::Labelable;
 use crate::motion::{render_deferred_steps, use_transition_status};
 
 pub use ndekoui_core::field::{ErrorMatch, ValidationMode, ValidityCheck};
+/// The element a description is drawn as, from `ndekoui_core::popup`.
+pub use ndekoui_core::popup::DescriptionElement;
 
 /// The elements a click on a label leaves alone.
 const INTERACTIVE: &str = "button,input,select,textarea";
@@ -430,17 +433,21 @@ pub fn FieldLabel(
     }
 }
 
-/// Base UI's `Field.Description`: a `<p>` that describes the field's
-/// control through its `aria-describedby`, with the field's state
-/// attributes. Other attributes reach the `<p>` through `attr:`.
+/// Base UI's `Field.Description`: a `<p>`, or the element `element` names,
+/// as `render={<div />}` draws it, that describes the field's control
+/// through its `aria-describedby`, with the field's state attributes.
+/// Other attributes reach the element through `attr:`.
 #[component]
 pub fn FieldDescription(
     /// `id`, in place of the one the part makes.
     #[prop(into, optional)]
     id: Option<String>,
-    /// The classes of the `<p>`.
+    /// The classes of the element.
     #[prop(into, optional)]
     class: MaybeProp<String>,
+    /// The element the description is drawn as.
+    #[prop(optional)]
+    element: DescriptionElement,
     /// The description.
     #[prop(optional)]
     children: Option<Children>,
@@ -457,8 +464,26 @@ pub fn FieldDescription(
     }
     let state = Signal::derive(move || state_of(field));
     let content = children.map(|children| children());
+    let is_div = element == DescriptionElement::Div;
+    if is_div {
+        return Either::Right(view! {
+            <div
+                id=description_id
+                class=move || class.get()
+                data-disabled=move || state.get().data_disabled()
+                data-touched=move || state.get().data_touched()
+                data-dirty=move || state.get().data_dirty()
+                data-valid=move || state.get().data_valid()
+                data-invalid=move || state.get().data_invalid()
+                data-filled=move || state.get().data_filled()
+                data-focused=move || state.get().data_focused()
+            >
+                {content}
+            </div>
+        });
+    }
 
-    view! {
+    Either::Left(view! {
         <p
             id=description_id
             class=move || class.get()
@@ -472,7 +497,7 @@ pub fn FieldDescription(
         >
             {content}
         </p>
-    }
+    })
 }
 
 /// Base UI's `Field.Error`: a `<div>` drawn while the field's validation
