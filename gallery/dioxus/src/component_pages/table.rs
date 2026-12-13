@@ -55,6 +55,7 @@ use crate::components::alert::alert_12::Alert12;
 use crate::components::answer::answer_01::Answer01;
 use crate::components::answer::answer_02::Answer02;
 use crate::components::answer::answer_03::Answer03;
+use crate::components::answer::answer_04::Answer04;
 use crate::components::answer::answer_05::Answer05;
 use crate::components::answer::answer_06::Answer06;
 use crate::components::aside::aside_01::Aside01;
@@ -1117,6 +1118,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Message actions",
         width: PreviewWidth::Wide,
         demo: answer_03,
+    },
+    ComponentPage {
+        category: "answer",
+        category_name: "Answer",
+        name: "answer-04",
+        title: "Thinking state",
+        width: PreviewWidth::Wide,
+        demo: answer_04,
     },
     ComponentPage {
         category: "answer",
@@ -6789,6 +6798,12 @@ fn answer_02() -> Element {
 fn answer_03() -> Element {
     rsx! {
         Answer03 {}
+    }
+}
+
+fn answer_04() -> Element {
+    rsx! {
+        Answer04 {}
     }
 }
 
