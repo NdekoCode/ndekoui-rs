@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/leptos/components/chart/chart_04.rs"]
 pub mod chart_04;
+#[path = "../../../../../registry/leptos/components/chart/chart_05.rs"]
+pub mod chart_05;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
@@ -30,6 +32,8 @@ pub mod parts {
     pub mod readout;
     #[path = "scale.rs"]
     pub mod scale;
+    #[path = "today_mark.rs"]
+    pub mod today_mark;
     #[path = "use_chart_demo.rs"]
     pub mod use_chart_demo;
     #[path = "use_plot_width.rs"]
