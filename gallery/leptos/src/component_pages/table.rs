@@ -54,6 +54,7 @@ use crate::components::alert::alert_11::Alert11;
 use crate::components::alert::alert_12::Alert12;
 use crate::components::answer::answer_01::Answer01;
 use crate::components::answer::answer_02::Answer02;
+use crate::components::answer::answer_03::Answer03;
 use crate::components::answer::answer_05::Answer05;
 use crate::components::answer::answer_06::Answer06;
 use crate::components::aside::aside_01::Aside01;
@@ -1108,6 +1109,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Grounded answer",
         width: PreviewWidth::Wide,
         demo: answer_02,
+    },
+    ComponentPage {
+        category: "answer",
+        category_name: "Answer",
+        name: "answer-03",
+        title: "Message actions",
+        width: PreviewWidth::Wide,
+        demo: answer_03,
     },
     ComponentPage {
         category: "answer",
@@ -6681,6 +6690,10 @@ fn answer_01() -> AnyView {
 
 fn answer_02() -> AnyView {
     view! { <Answer02 /> }.into_any()
+}
+
+fn answer_03() -> AnyView {
+    view! { <Answer03 /> }.into_any()
 }
 
 fn answer_05() -> AnyView {

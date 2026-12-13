@@ -2613,3 +2613,6 @@ crates = ["ndekoui-leptos"]
 
 [answer-02]
 crates = ["ndekoui-leptos"]
+
+[answer-03]
+crates = ["ndekoui-leptos"]

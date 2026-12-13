@@ -6,6 +6,8 @@
 pub mod answer_01;
 #[path = "../../../../../registry/leptos/components/answer/answer_02.rs"]
 pub mod answer_02;
+#[path = "../../../../../registry/leptos/components/answer/answer_03.rs"]
+pub mod answer_03;
 #[path = "../../../../../registry/leptos/components/answer/answer_05.rs"]
 pub mod answer_05;
 #[path = "../../../../../registry/leptos/components/answer/answer_06.rs"]
