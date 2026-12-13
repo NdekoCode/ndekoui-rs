@@ -49,6 +49,7 @@ pub mod navigation_menu;
 pub mod number_field;
 pub mod object_url;
 pub mod otp_field;
+pub mod payment_inputs;
 pub mod popover;
 pub mod portal;
 pub mod position;
