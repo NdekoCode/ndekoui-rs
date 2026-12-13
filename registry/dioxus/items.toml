@@ -2770,3 +2770,6 @@ crates = ["ndekoui-dioxus"]
 
 [chart-08]
 crates = ["ndekoui-dioxus"]
+
+[chart-11]
+crates = ["ndekoui-dioxus"]

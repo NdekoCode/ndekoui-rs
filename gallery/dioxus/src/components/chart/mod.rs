@@ -22,6 +22,8 @@ pub mod chart_08;
 pub mod chart_09;
 #[path = "../../../../../registry/dioxus/components/chart/chart_10.rs"]
 pub mod chart_10;
+#[path = "../../../../../registry/dioxus/components/chart/chart_11.rs"]
+pub mod chart_11;
 #[path = "../../../../../registry/dioxus/components/chart/chart_13.rs"]
 pub mod chart_13;
 
