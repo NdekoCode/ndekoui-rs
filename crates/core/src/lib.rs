@@ -32,6 +32,7 @@ pub mod field;
 pub mod file_drop;
 pub mod file_upload;
 pub mod focus_open;
+pub mod globe;
 pub mod hatch;
 pub mod highlight;
 pub mod hover_intent;

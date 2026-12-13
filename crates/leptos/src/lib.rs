@@ -90,6 +90,7 @@ pub use ndekoui_core::cn;
 pub use ndekoui_core::cropper;
 pub use ndekoui_core::demonstration;
 pub use ndekoui_core::file_upload;
+pub use ndekoui_core::globe;
 pub use ndekoui_core::hatch;
 pub use ndekoui_core::highlight;
 pub use ndekoui_core::js_cos;

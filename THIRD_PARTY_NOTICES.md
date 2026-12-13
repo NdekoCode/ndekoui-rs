@@ -210,6 +210,10 @@ SOFTWARE.
 
 The land grid of ndekoui's `components/core/dotted-map-points.ts`, shipped with the `motion-dotted-map` item, is generated from the countries data that ships with dotted-map (<https://github.com/NTag/dotted-map>, MIT). Its Rust port reuses that grid.
 
+## cobe
+
+The `motion-globe` item draws its globe the way cobe 2.0.1 (<https://github.com/shuding/cobe>, MIT, Copyright (c) 2021 Shu Ding) does in ndekoui's `components/core/globe.tsx`. Its Rust port keeps cobe's shaders and dot map as cobe ships them, in `crates/core/src/globe.rs`.
+
 ## Base UI
 
 ndekoui's primitives are built on Base UI 1.9.0 (<https://github.com/mui/base-ui>). The headless parts of `ndekoui-core`, `ndekoui-leptos` and `ndekoui-dioxus` reproduce how Base UI's parts behave, read from its source so that they give the same results: keyboard maps, focus, ARIA and data attributes, transition states (`transition_status.rs`), composite navigation (`composite.rs`, `list_index.rs`), popups and their dismissal (`popup.rs`, `dismiss.rs`, `scroll_lock.rs`, `tabbable.rs`), toggles, avatars, inputs and separators.
