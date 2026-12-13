@@ -14,6 +14,10 @@ use crate::report;
 use crate::tailwind;
 use crate::{ProjectOptions, RegistryOptions, StyleOptions};
 
+/// The kind of ndekoui's plain files, such as sample-scenes' images, which
+/// land at their target as they are.
+const PLAIN_FILE_TYPE: &str = "registry:file";
+
 #[derive(Args)]
 pub struct AddArgs {
     /// Items to add, by name
@@ -120,15 +124,17 @@ fn style(
 }
 
 /// Each file of an item is a stylesheet of the theme, laid beside the
-/// Tailwind input, or a Rust file under `src/`, which gets its `mod` lines.
+/// Tailwind input, a plain file, laid at its target, or a Rust file under
+/// `src/`, which gets its `mod` lines.
 pub fn check_supported(item: &Item) -> Result<(), String> {
     for file in &item.files {
         let is_theme = tailwind::is_theme_file(file);
         let is_rust = modules::is_rust_target(&file.target);
-        let is_placed = is_theme || is_rust;
+        let is_plain = file.file_type == PLAIN_FILE_TYPE;
+        let is_placed = is_theme || is_rust || is_plain;
         if !is_placed {
             return Err(format!(
-                "`{}` has the {} file `{}`, and this version of cargo ndekoui places theme files, and Rust files under src/, only",
+                "`{}` has the {} file `{}`, and this version of cargo ndekoui places theme files, plain files at their target, and Rust files under src/, only",
                 item.name, file.file_type, file.target
             ));
         }
