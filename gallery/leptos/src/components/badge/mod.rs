@@ -30,6 +30,8 @@ pub mod badge_12;
 pub mod badge_13;
 #[path = "../../../../../registry/leptos/components/badge/badge_14.rs"]
 pub mod badge_14;
+#[path = "../../../../../registry/leptos/components/badge/badge_15.rs"]
+pub mod badge_15;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
