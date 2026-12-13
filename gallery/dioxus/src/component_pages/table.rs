@@ -384,6 +384,7 @@ use crate::components::navbar::navbar_02::Navbar02;
 use crate::components::navbar::navbar_03::Navbar03;
 use crate::components::navbar::navbar_04::Navbar04;
 use crate::components::navbar::navbar_05::Navbar05;
+use crate::components::navbar::navbar_06::Navbar06;
 use crate::components::navbar::navbar_07::Navbar07;
 use crate::components::navbar::navbar_10::Navbar10;
 use crate::components::navbar::navbar_15::Navbar15;
@@ -3715,6 +3716,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Navbar with account",
         width: PreviewWidth::Full,
         demo: navbar_05,
+    },
+    ComponentPage {
+        category: "navbar",
+        category_name: "Navbar",
+        name: "navbar-06",
+        title: "Icon navbar",
+        width: PreviewWidth::Full,
+        demo: navbar_06,
     },
     ComponentPage {
         category: "navbar",
@@ -8457,6 +8466,12 @@ fn navbar_04() -> Element {
 fn navbar_05() -> Element {
     rsx! {
         Navbar05 {}
+    }
+}
+
+fn navbar_06() -> Element {
+    rsx! {
+        Navbar06 {}
     }
 }
 
