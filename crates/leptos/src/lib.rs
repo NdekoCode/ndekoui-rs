@@ -83,6 +83,7 @@ pub use ndekoui_core::Orientation;
 pub use ndekoui_core::character_limit;
 pub use ndekoui_core::checkbox_tree;
 pub use ndekoui_core::cn;
+pub use ndekoui_core::cropper;
 pub use ndekoui_core::demonstration;
 pub use ndekoui_core::file_upload;
 pub use ndekoui_core::hatch;
