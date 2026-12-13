@@ -6,6 +6,8 @@
 pub mod run_05;
 #[path = "../../../../../registry/dioxus/components/run/run_06.rs"]
 pub mod run_06;
+#[path = "../../../../../registry/dioxus/components/run/run_07.rs"]
+pub mod run_07;
 #[path = "../../../../../registry/dioxus/components/run/run_11.rs"]
 pub mod run_11;
 #[path = "../../../../../registry/dioxus/components/run/run_13.rs"]
@@ -18,6 +20,8 @@ pub mod run_14;
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/run/parts"]
 pub mod parts {
+    #[path = "collapse.rs"]
+    pub mod collapse;
     #[path = "compact_offer.rs"]
     pub mod compact_offer;
     #[path = "context.rs"]
