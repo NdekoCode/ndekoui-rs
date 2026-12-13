@@ -8,6 +8,8 @@ pub mod teams_01;
 pub mod teams_02;
 #[path = "../../../../../registry/dioxus/components/teams/teams_03.rs"]
 pub mod teams_03;
+#[path = "../../../../../registry/dioxus/components/teams/teams_04.rs"]
+pub mod teams_04;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
@@ -16,6 +18,8 @@ pub mod teams_03;
 pub mod parts {
     #[path = "avatar_stack.rs"]
     pub mod avatar_stack;
+    #[path = "collapse.rs"]
+    pub mod collapse;
     #[path = "morph_label.rs"]
     pub mod morph_label;
     #[path = "people.rs"]
