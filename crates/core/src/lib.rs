@@ -55,6 +55,7 @@ pub mod number_format;
 mod orientation;
 pub mod otp_field;
 pub mod pagination;
+pub mod payment_card;
 pub mod popup;
 pub mod position;
 pub mod progress;

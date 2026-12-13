@@ -95,6 +95,7 @@ pub use ndekoui_core::media_clock;
 pub use ndekoui_core::mesh;
 pub use ndekoui_core::number_format;
 pub use ndekoui_core::pagination;
+pub use ndekoui_core::payment_card;
 pub use ndekoui_core::seeded;
 pub use ndekoui_core::slider_input;
 pub use ndekoui_core::speech_envelope;
