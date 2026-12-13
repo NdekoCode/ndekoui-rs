@@ -2,6 +2,8 @@
 //! gallery shows the very code that `cargo ndekoui add` copies into a project.
 //! The translator's `pages.mjs` writes this file.
 
+#[path = "../../../../../registry/leptos/components/run/run_01.rs"]
+pub mod run_01;
 #[path = "../../../../../registry/leptos/components/run/run_05.rs"]
 pub mod run_05;
 #[path = "../../../../../registry/leptos/components/run/run_06.rs"]
@@ -34,6 +36,8 @@ pub mod parts {
     pub mod context_header;
     #[path = "pricing_page.rs"]
     pub mod pricing_page;
+    #[path = "scenario.rs"]
+    pub mod scenario;
     #[path = "token_count.rs"]
     pub mod token_count;
     #[path = "use_context_demo.rs"]

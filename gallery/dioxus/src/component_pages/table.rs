@@ -525,6 +525,7 @@ use crate::components::review::review_14::Review14;
 use crate::components::review::review_15::Review15;
 use crate::components::review::review_16::Review16;
 use crate::components::review::review_17::Review17;
+use crate::components::run::run_01::Run01;
 use crate::components::run::run_05::Run05;
 use crate::components::run::run_06::Run06;
 use crate::components::run::run_07::Run07;
@@ -4902,6 +4903,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Connect an app",
         width: PreviewWidth::Wide,
         demo: review_17,
+    },
+    ComponentPage {
+        category: "run",
+        category_name: "Run",
+        name: "run-01",
+        title: "Tool calls",
+        width: PreviewWidth::Wide,
+        demo: run_01,
     },
     ComponentPage {
         category: "run",
@@ -9834,6 +9843,12 @@ fn review_16() -> Element {
 fn review_17() -> Element {
     rsx! {
         Review17 {}
+    }
+}
+
+fn run_01() -> Element {
+    rsx! {
+        Run01 {}
     }
 }
 
