@@ -115,6 +115,10 @@ pub fn CommandInput(
     /// Called with each search typed.
     #[prop(into, optional)]
     on_value_change: Option<Callback<String>>,
+    /// The field's name for screen readers, on the field itself rather than
+    /// on its wrapper.
+    #[prop(into, optional)]
+    aria_label: MaybeProp<String>,
 ) -> impl IntoView {
     let classes = classes_with(INPUT, class);
     view! {
@@ -126,6 +130,7 @@ pub fn CommandInput(
                 value=value
                 nostrip:on_value_change=on_value_change
                 attr:data-slot="command-input"
+                attr:aria-label=move || aria_label.get()
             />
         </div>
     }
