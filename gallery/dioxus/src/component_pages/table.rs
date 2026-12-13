@@ -389,6 +389,7 @@ use crate::components::navbar::navbar_07::Navbar07;
 use crate::components::navbar::navbar_08::Navbar08;
 use crate::components::navbar::navbar_09::Navbar09;
 use crate::components::navbar::navbar_10::Navbar10;
+use crate::components::navbar::navbar_11::Navbar11;
 use crate::components::navbar::navbar_15::Navbar15;
 use crate::components::navbar::navbar_16::Navbar16;
 use crate::components::navbar::navbar_17::Navbar17;
@@ -3758,6 +3759,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Navbar with voice search",
         width: PreviewWidth::Full,
         demo: navbar_10,
+    },
+    ComponentPage {
+        category: "navbar",
+        category_name: "Navbar",
+        name: "navbar-11",
+        title: "Navbar with icon links",
+        width: PreviewWidth::Full,
+        demo: navbar_11,
     },
     ComponentPage {
         category: "navbar",
@@ -8514,6 +8523,12 @@ fn navbar_09() -> Element {
 fn navbar_10() -> Element {
     rsx! {
         Navbar10 {}
+    }
+}
+
+fn navbar_11() -> Element {
+    rsx! {
+        Navbar11 {}
     }
 }
 

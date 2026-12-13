@@ -22,6 +22,8 @@ pub mod navbar_08;
 pub mod navbar_09;
 #[path = "../../../../../registry/leptos/components/navbar/navbar_10.rs"]
 pub mod navbar_10;
+#[path = "../../../../../registry/leptos/components/navbar/navbar_11.rs"]
+pub mod navbar_11;
 #[path = "../../../../../registry/leptos/components/navbar/navbar_15.rs"]
 pub mod navbar_15;
 #[path = "../../../../../registry/leptos/components/navbar/navbar_16.rs"]
