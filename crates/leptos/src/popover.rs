@@ -502,14 +502,20 @@ pub fn PopoverTrigger(
 /// Draws its children in a portal while the popover is in the page, as
 /// Base UI's `Popover.Portal`.
 #[component]
-pub fn PopoverPortal(children: ChildrenFn) -> impl IntoView {
+pub fn PopoverPortal(
+    /// The element the portal draws in, else the end of `<body>`, as Base
+    /// UI's `container`.
+    #[prop(optional)]
+    container: Option<Signal<Option<Element>, LocalStorage>>,
+    children: ChildrenFn,
+) -> impl IntoView {
     let context = use_popover();
     let is_mounted = move || context.is_mounted();
     view! {
         <Show when=is_mounted>
             {
                 let children = children.clone();
-                view! { <Portal>{children()}</Portal> }
+                view! { <Portal nostrip:container=container>{children()}</Portal> }
             }
         </Show>
     }

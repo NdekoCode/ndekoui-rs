@@ -253,13 +253,18 @@ fn focus(element: Option<HtmlElement>) {
 struct PortalNode(StoredValue<HtmlElement, LocalStorage>);
 
 /// Draws `children` in a node of their own at the end of `<body>`, or at
-/// the end of the node of the portal it is drawn in.
+/// the end of the node of the portal it is drawn in, or at the end of
+/// `container` when one is given.
 #[component]
 pub fn Portal(
     /// The role of the hidden element that owns the node while a non-modal
     /// popup is open, as Base UI's `portalOwnerRole`.
     #[prop(optional)]
     owner_role: Option<&'static str>,
+    /// The element the node goes into, as Base UI's `container`: the
+    /// portal waits for it to be in the page.
+    #[prop(optional)]
+    container: Option<Signal<Option<Element>, LocalStorage>>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let id = use_id();
@@ -268,7 +273,7 @@ pub fn Portal(
     let node_id = id.clone();
     // Effects run after mount, and never on the server.
     Effect::new(move |_| {
-        let container = container_of(parent);
+        let container = container_of(parent, container);
         let Some(container) = container else {
             return;
         };
@@ -368,8 +373,15 @@ fn follow_focus(link: PortalLink) {
     });
 }
 
-/// The element a portal's node goes into.
-fn container_of(parent: Option<PortalNode>) -> Option<Element> {
+/// The element a portal's node goes into: the chosen container once it is
+/// in the page, else the node of the portal around it, else `<body>`.
+fn container_of(
+    parent: Option<PortalNode>,
+    chosen: Option<Signal<Option<Element>, LocalStorage>>,
+) -> Option<Element> {
+    if let Some(chosen) = chosen {
+        return chosen.get();
+    }
     if let Some(parent) = parent {
         let node = parent.0.try_get_value()?;
         return Some(node.into());
