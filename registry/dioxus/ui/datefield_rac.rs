@@ -68,9 +68,14 @@ pub const DATE_INPUT_STYLE: &str = concat!(
     "data-focus-within:has-aria-invalid:border-destructive/60 data-focus-within:has-aria-invalid:ring-destructive/20 dark:data-focus-within:has-aria-invalid:ring-destructive/40",
 );
 
-/// The field's segments in a box, styled unless `unstyled`.
+/// The field's segments in a box, styled unless `unstyled`. In a range
+/// picker, `field_slot` (React's `slot`) says which end it holds.
 #[component]
-pub fn DateInput(class: Option<String>, #[props(default)] unstyled: bool) -> Element {
+pub fn DateInput(
+    class: Option<String>,
+    #[props(default)] unstyled: bool,
+    field_slot: Option<&'static str>,
+) -> Element {
     let is_styled = !unstyled;
     let caller_classes = class.unwrap_or_default();
     let mut style = "";
@@ -80,6 +85,6 @@ pub fn DateInput(class: Option<String>, #[props(default)] unstyled: bool) -> Ele
     let class = cn(&[style, &caller_classes]);
     let segment_class = cn(&[SEGMENT]);
     rsx! {
-        DateInputRac { class, segment_class }
+        DateInputRac { class, segment_class, field_slot }
     }
 }

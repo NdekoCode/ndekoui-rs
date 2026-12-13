@@ -4,6 +4,7 @@ use ndekoui_dioxus::aria_calendar::{
     CalendarGrid as CalendarGridRac, CalendarHeading as HeadingRac, CalendarRange, CalendarSlot,
     RangeCalendar as RangeCalendarRac, WeekdayIndex,
 };
+use ndekoui_dioxus::aria_date_picker::DatePickerState;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::{ChevronLeftIcon, ChevronRightIcon};
 
@@ -85,6 +86,7 @@ fn root_class(class: Option<String>) -> String {
 }
 
 /// A month grid to choose one day, with the buttons that turn the month.
+/// Inside a date picker it shows the picker's day, and a choice closes it.
 #[component]
 pub fn Calendar(
     aria_label: Option<String>,
@@ -101,6 +103,11 @@ pub fn Calendar(
     class: Option<String>,
     today: Option<CalendarDate>,
 ) -> Element {
+    let picker = try_use_context::<DatePickerState>();
+    let value = picker.map(|picker| picker.day_value()).or(value);
+    let on_change = picker.map(|picker| picker.day_change()).or(on_change);
+    let picker_invalid = picker.map(|picker| picker.is_invalid());
+    let is_invalid = picker_invalid.unwrap_or(is_invalid);
     rsx! {
         CalendarRac {
             aria_label,
@@ -123,7 +130,8 @@ pub fn Calendar(
 }
 
 /// A month grid to choose a range of days, with the buttons that turn the
-/// month.
+/// month. Inside a range picker it shows the picker's range, and a choice
+/// closes it.
 #[component]
 pub fn RangeCalendar(
     aria_label: Option<String>,
@@ -140,6 +148,11 @@ pub fn RangeCalendar(
     class: Option<String>,
     today: Option<CalendarDate>,
 ) -> Element {
+    let picker = try_use_context::<DatePickerState>();
+    let value = picker.map(|picker| picker.range_value()).or(value);
+    let on_change = picker.map(|picker| picker.range_change()).or(on_change);
+    let picker_invalid = picker.map(|picker| picker.is_invalid());
+    let is_invalid = picker_invalid.unwrap_or(is_invalid);
     rsx! {
         RangeCalendarRac {
             aria_label,

@@ -4,6 +4,7 @@ use ndekoui_leptos::aria_calendar::{
     CalendarGrid as CalendarGridRac, CalendarHeading as HeadingRac, CalendarRange, CalendarSlot,
     RangeCalendar as RangeCalendarRac, WeekdayIndex,
 };
+use ndekoui_leptos::aria_date_picker::DatePickerState;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::{ChevronLeftIcon, ChevronRightIcon};
 
@@ -89,6 +90,7 @@ fn root_class(class: MaybeProp<String>) -> Signal<String> {
 }
 
 /// A month grid to choose one day, with the buttons that turn the month.
+/// Inside a date picker it shows the picker's day, and a choice closes it.
 #[component]
 pub fn Calendar(
     #[prop(into, optional)] aria_label: MaybeProp<String>,
@@ -105,6 +107,11 @@ pub fn Calendar(
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(optional)] today: Option<CalendarDate>,
 ) -> impl IntoView {
+    let picker = use_context::<DatePickerState>();
+    let value = picker.map(|picker| picker.day_value()).or(value);
+    let on_change = picker.map(|picker| picker.day_change()).or(on_change);
+    let picker_invalid = picker.map(|picker| picker.invalid());
+    let is_invalid = picker_invalid.unwrap_or(is_invalid);
     view! {
         <CalendarRac
             aria_label=aria_label
@@ -128,7 +135,8 @@ pub fn Calendar(
 }
 
 /// A month grid to choose a range of days, with the buttons that turn the
-/// month.
+/// month. Inside a range picker it shows the picker's range, and a choice
+/// closes it.
 #[component]
 pub fn RangeCalendar(
     #[prop(into, optional)] aria_label: MaybeProp<String>,
@@ -145,6 +153,11 @@ pub fn RangeCalendar(
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(optional)] today: Option<CalendarDate>,
 ) -> impl IntoView {
+    let picker = use_context::<DatePickerState>();
+    let value = picker.map(|picker| picker.range_value()).or(value);
+    let on_change = picker.map(|picker| picker.range_change()).or(on_change);
+    let picker_invalid = picker.map(|picker| picker.invalid());
+    let is_invalid = picker_invalid.unwrap_or(is_invalid);
     view! {
         <RangeCalendarRac
             aria_label=aria_label
