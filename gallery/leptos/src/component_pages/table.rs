@@ -293,6 +293,7 @@ use crate::components::event_calendar::event_calendar_01::EventCalendar01;
 use crate::components::event_calendar::event_calendar_02::EventCalendar02;
 use crate::components::event_calendar::event_calendar_03::EventCalendar03;
 use crate::components::event_calendar::event_calendar_04::EventCalendar04;
+use crate::components::event_calendar::event_calendar_05::EventCalendar05;
 use crate::components::file_upload::file_upload_01::FileUpload01;
 use crate::components::file_upload::file_upload_02::FileUpload02;
 use crate::components::file_upload::file_upload_03::FileUpload03;
@@ -3005,6 +3006,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Day view",
         width: PreviewWidth::Full,
         demo: event_calendar_04,
+    },
+    ComponentPage {
+        category: "event-calendar",
+        category_name: "Event calendar",
+        name: "event-calendar-05",
+        title: "Year view",
+        width: PreviewWidth::Full,
+        demo: event_calendar_05,
     },
     ComponentPage {
         category: "file-upload",
@@ -7502,6 +7511,10 @@ fn event_calendar_03() -> AnyView {
 
 fn event_calendar_04() -> AnyView {
     view! { <EventCalendar04 /> }.into_any()
+}
+
+fn event_calendar_05() -> AnyView {
+    view! { <EventCalendar05 /> }.into_any()
 }
 
 fn file_upload_01() -> AnyView {
