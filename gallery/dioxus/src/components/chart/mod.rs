@@ -6,6 +6,8 @@
 pub mod chart_04;
 #[path = "../../../../../registry/dioxus/components/chart/chart_05.rs"]
 pub mod chart_05;
+#[path = "../../../../../registry/dioxus/components/chart/chart_06.rs"]
+pub mod chart_06;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
@@ -40,6 +42,8 @@ pub mod parts {
     pub mod use_plot_width;
     #[path = "use_reading.rs"]
     pub mod use_reading;
+    #[path = "use_step_drag.rs"]
+    pub mod use_step_drag;
     #[path = "use_svg_id.rs"]
     pub mod use_svg_id;
 }
