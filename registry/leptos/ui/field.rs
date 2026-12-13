@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
-pub use ndekoui_leptos::field::{ErrorMatch, ValidationMode};
+pub use ndekoui_leptos::field::{DescriptionElement, ErrorMatch, ValidationMode};
 use ndekoui_leptos::field::{
     Field as FieldPrimitive, FieldDescription as FieldDescriptionPrimitive,
     FieldError as FieldErrorPrimitive, FieldLabel as FieldLabelPrimitive,
@@ -73,11 +73,14 @@ pub fn FieldLabel(
 }
 
 /// A hint under the field's control, in small muted text, which describes
-/// the control. Its other attributes reach the `<p>` through `attr:`.
+/// the control: a `<p>`, or a `<div>` with `DescriptionElement::Div` for a
+/// hint made of blocks such as a list. Its other attributes reach the
+/// element through `attr:`.
 #[component]
 pub fn FieldDescription(
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] id: Option<String>,
+    #[prop(optional)] element: DescriptionElement,
     #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {
@@ -90,6 +93,7 @@ pub fn FieldDescription(
         <FieldDescriptionPrimitive
             class=classes
             nostrip:id=id
+            element=element
             attr:data-slot="field-description"
         >
             {children.map(|children| children())}
