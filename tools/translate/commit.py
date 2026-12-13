@@ -175,7 +175,7 @@ def message(item, entry, result):
     return f"feat({scope}): port {item}\n\n{wrapped}\n"
 
 
-def commit_item(repo, target, ndekoui, upstream, result):
+def commit_item(repo, target, ndekoui, upstream, result, checks_registry):
     item = result["item"]
     outputs = result.get("outputs", [result["output"]])
     paths = []
@@ -197,7 +197,8 @@ def commit_item(repo, target, ndekoui, upstream, result):
     parity = [sys.executable, "-I", str(LANES / "parity.py"), str(repo), item, "--new", *CHECKS]
     subprocess.run(parity, check=True, capture_output=True, text=True)
     problem = write_pages(repo, upstream)
-    if problem is None:
+    should_build_registry = problem is None and checks_registry
+    if should_build_registry:
         problem = build_registry(repo, target, ndekoui)
     if problem is not None:
         roll_back(repo, paths, created)
@@ -219,6 +220,9 @@ def main():
     parser.add_argument("--ndekoui", default=str(ndekoui_directory()))
     parser.add_argument("--results", required=True)
     parser.add_argument("--upstream", default=UPSTREAM)
+    # --no-registry: one `cargo xtask build-registry` after the whole wave
+    # instead of one per item.
+    parser.add_argument("--no-registry", action="store_true")
     parser.add_argument("items", nargs="*")
     arguments = parser.parse_args()
     repo = Path(arguments.repo).resolve()
@@ -236,7 +240,7 @@ def main():
         if is_listed:
             print(f"{result['item']}: in parity.json already")
             continue
-        outcome = commit_item(repo, arguments.target, arguments.ndekoui, arguments.upstream, result)
+        outcome = commit_item(repo, arguments.target, arguments.ndekoui, arguments.upstream, result, not arguments.no_registry)
         print(f"{result['item']}: {outcome}")
 
 
