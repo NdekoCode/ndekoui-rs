@@ -41,12 +41,15 @@ use crate::id::use_id;
 const SCRIPT: &str = include_str!("portal.js");
 /// Where the script takes the id of the portal's node.
 const NODE_SLOT: &str = "__NODE__";
+/// Where the script takes the selector of the chosen container.
+const CONTAINER_SLOT: &str = "__CONTAINER__";
 /// The style of the element that owns the portal's node, Base UI's
 /// `ownerVisuallyHidden`.
 const OWNER_STYLE: &str = "clip-path:inset(50%);position:fixed;top:0;left:0";
 
 /// Draws `children` in a node of their own at the end of the page, or at
-/// the end of the node of the portal it is drawn in.
+/// the end of the node of the portal it is drawn in, or at the end of the
+/// element `container` selects.
 #[component]
 pub fn Portal(
     /// Whether the portal draws its focus guards and the element that owns
@@ -57,6 +60,9 @@ pub fn Portal(
     /// The role of the element that owns the node, as Base UI's
     /// `portalOwnerRole`.
     owner_role: Option<&'static str>,
+    /// A selector of the element the node goes into, as Base UI's
+    /// `container`: it must be in the page once the portal draws.
+    container: Option<String>,
     children: Element,
 ) -> Element {
     let id = use_id();
@@ -69,7 +75,9 @@ pub fn Portal(
     if !has_mounted {
         return rsx! {};
     }
+    let chosen = container.unwrap_or_default();
     let source = SCRIPT.replace(NODE_SLOT, &id);
+    let source = source.replace(CONTAINER_SLOT, &chosen);
     let move_node = move |_| {
         document::eval(&source);
     };

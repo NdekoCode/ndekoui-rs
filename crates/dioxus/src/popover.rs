@@ -531,7 +531,12 @@ fn interaction_of(pointer_type: &str) -> Option<InteractionType> {
 /// the guards that lead the Tab key from the trigger into the popup and out
 /// of it.
 #[component]
-pub fn PopoverPortal(children: Element) -> Element {
+pub fn PopoverPortal(
+    /// A selector of the element the portal draws in, else the end of the
+    /// page, as Base UI's `container`.
+    container: Option<String>,
+    children: Element,
+) -> Element {
     let context = use_popover();
     let is_mounted = context.transition.is_mounted();
     if !is_mounted {
@@ -539,7 +544,7 @@ pub fn PopoverPortal(children: Element) -> Element {
     }
     let is_open = context.is_open();
     rsx! {
-        Portal { guards: is_open, {children} }
+        Portal { guards: is_open, container, {children} }
     }
 }
 
