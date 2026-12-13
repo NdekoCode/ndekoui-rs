@@ -148,6 +148,225 @@ function kindName(node) {
   return K[node.kind];
 }
 
+/** React's wrappers that change when React draws again, never what it
+ * draws: `memo(function Row(…) {…})` is the component `Row`,
+ * `useCallback(handler, deps)` the handler, `useMemo(() => value, deps)`
+ * the value. */
+const MEMO_WRAPPERS = new Set(['memo', 'useCallback', 'useMemo']);
+
+/** The file's text with React's memo wrappers written out, and their
+ * names dropped from the React import once no call of them is left. A
+ * wrapper in another place than a module constant, a `const` or a
+ * `return` stays, and stops the file as before. */
+function withoutMemoWrappers(fileName, text) {
+  let current = text;
+  for (;;) {
+    const source = ts.createSourceFile(fileName, current, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const wrappers = reactWrapperNames(source);
+    if (wrappers.size === 0) {
+      return current;
+    }
+    const edits = memoWrapperEdits(source, wrappers);
+    if (edits.length === 0) {
+      return withoutUnusedWrapperImports(source, wrappers);
+    }
+    edits.sort((first, second) => second.start - first.start);
+    for (const edit of edits) {
+      const before = current.slice(0, edit.start);
+      const after = current.slice(edit.end);
+      current = `${before}${edit.text}${after}`;
+    }
+  }
+}
+
+/** The local names the file's React import gives `memo`, `useCallback`
+ * and `useMemo`, each with the wrapper it names. */
+function reactWrapperNames(source) {
+  const names = new Map();
+  for (const statement of source.statements) {
+    const isReactImport = ts.isImportDeclaration(statement) && statement.moduleSpecifier.text === 'react';
+    if (!isReactImport) {
+      continue;
+    }
+    const bindings = statement.importClause?.namedBindings;
+    const isNamed = bindings !== undefined && ts.isNamedImports(bindings);
+    if (!isNamed) {
+      continue;
+    }
+    for (const element of bindings.elements) {
+      const exported = (element.propertyName ?? element.name).text;
+      if (MEMO_WRAPPERS.has(exported)) {
+        names.set(element.name.text, exported);
+      }
+    }
+  }
+  return names;
+}
+
+/** The edits that write out the outermost memo wrappers of `source`. */
+function memoWrapperEdits(source, wrappers) {
+  const edits = [];
+  const visit = (node) => {
+    const edit = memoWrapperEdit(node, source, wrappers);
+    if (edit !== null) {
+      edits.push(edit);
+      return;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return edits;
+}
+
+/** The edit that writes out `node`, a memo wrapper, or null. */
+function memoWrapperEdit(node, source, wrappers) {
+  if (ts.isVariableStatement(node)) {
+    return memoComponentEdit(node, source, wrappers);
+  }
+  const isCall = ts.isCallExpression(node) && ts.isIdentifier(node.expression);
+  if (!isCall) {
+    return null;
+  }
+  const wrapper = wrappers.get(node.expression.text);
+  const isHookWrapper = wrapper === 'useCallback' || wrapper === 'useMemo';
+  const isWholeValue = isWholeValueSlot(node);
+  const hasDeps = node.arguments.length === 2;
+  const isWritable = isHookWrapper && isWholeValue && hasDeps;
+  if (!isWritable) {
+    return null;
+  }
+  const [first] = node.arguments;
+  const start = node.getStart(source);
+  if (wrapper === 'useCallback') {
+    const isFunction = ts.isArrowFunction(first) || ts.isFunctionExpression(first);
+    if (!isFunction) {
+      return null;
+    }
+    return { start, end: node.end, text: first.getText(source) };
+  }
+  const value = memoValueOf(first);
+  if (value === null) {
+    return null;
+  }
+  return { start, end: node.end, text: value.getText(source) };
+}
+
+/** `export const Row = memo(function Row(…) {…});` written as `export
+ * function Row(…) {…}`, or null. */
+function memoComponentEdit(statement, source, wrappers) {
+  const declarations = statement.declarationList.declarations;
+  if (declarations.length !== 1) {
+    return null;
+  }
+  const [declaration] = declarations;
+  const initializer = declaration.initializer;
+  const isCall = initializer !== undefined && ts.isCallExpression(initializer) && ts.isIdentifier(initializer.expression);
+  if (!isCall) {
+    return null;
+  }
+  const isMemo = wrappers.get(initializer.expression.text) === 'memo';
+  const hasOneArgument = initializer.arguments.length === 1;
+  if (!isMemo || !hasOneArgument) {
+    return null;
+  }
+  const [component] = initializer.arguments;
+  const isFunction = ts.isFunctionExpression(component) && component.name !== undefined;
+  const isNamedName = ts.isIdentifier(declaration.name);
+  if (!isFunction || !isNamedName) {
+    return null;
+  }
+  const isSameName = component.name.text === declaration.name.text;
+  if (!isSameName) {
+    return null;
+  }
+  const modifiers = ts.getModifiers(statement) ?? [];
+  const isExported = modifiers.some((modifier) => modifier.kind === K.ExportKeyword);
+  let prefix = '';
+  if (isExported) {
+    prefix = 'export ';
+  }
+  const text = `${prefix}${component.getText(source)}`;
+  return { start: statement.getStart(source), end: statement.end, text };
+}
+
+/** Whether `call` is a whole value: a `const`'s value or what a `return`
+ * gives, where its argument's text can stand in its place as it is. */
+function isWholeValueSlot(call) {
+  const parent = call.parent;
+  const isDeclared = ts.isVariableDeclaration(parent) && parent.initializer === call;
+  const isReturned = ts.isReturnStatement(parent) && parent.expression === call;
+  return isDeclared || isReturned;
+}
+
+/** The value `useMemo(() => value, deps)` works out: the arrow's body, or
+ * the one `return` of its block. Null for another function. */
+function memoValueOf(node) {
+  const isArrow = ts.isArrowFunction(node) && node.parameters.length === 0;
+  if (!isArrow) {
+    return null;
+  }
+  const body = node.body;
+  if (!ts.isBlock(body)) {
+    return body;
+  }
+  const [only] = body.statements;
+  const isOneReturn = body.statements.length === 1 && ts.isReturnStatement(only);
+  if (!isOneReturn) {
+    return null;
+  }
+  return only.expression ?? null;
+}
+
+/** `source`'s text without the React import's wrapper names that no code
+ * reads any more. */
+function withoutUnusedWrapperImports(source, wrappers) {
+  const read = new Set();
+  const visit = (node) => {
+    if (ts.isImportDeclaration(node)) {
+      return;
+    }
+    const isWrapperName = ts.isIdentifier(node) && wrappers.has(node.text);
+    if (isWrapperName) {
+      read.add(node.text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  const text = source.text;
+  for (const statement of source.statements) {
+    const isReactImport = ts.isImportDeclaration(statement) && statement.moduleSpecifier.text === 'react';
+    if (!isReactImport) {
+      continue;
+    }
+    const bindings = statement.importClause?.namedBindings;
+    const isNamed = bindings !== undefined && ts.isNamedImports(bindings);
+    if (!isNamed) {
+      continue;
+    }
+    const kept = bindings.elements.filter((element) => {
+      const isWrapper = wrappers.has(element.name.text);
+      return !isWrapper || read.has(element.name.text);
+    });
+    const dropsNothing = kept.length === bindings.elements.length;
+    if (dropsNothing) {
+      continue;
+    }
+    const keptTexts = kept.map((element) => element.getText(source));
+    let replacement = '';
+    let start = statement.getStart(source);
+    let end = statement.end;
+    if (kept.length > 0) {
+      replacement = `{ ${keptTexts.join(', ')} }`;
+      start = bindings.getStart(source);
+      end = bindings.end;
+    }
+    const before = text.slice(0, start);
+    const after = text.slice(end);
+    return `${before}${replacement}${after}`;
+  }
+  return text;
+}
+
 /** The local names an import declaration binds by name, as `collapse` and
  * `rowOf` in `import { collapse, rowOf as rowOf } from '…'`. */
 function namedImports(statement) {
@@ -3003,7 +3222,8 @@ class Unit {
     this.isLeptos = flavour === 'leptos';
     this.texts = FLAVOUR_TEXTS[flavour];
     this.crateName = this.texts.crateName;
-    this.source = ts.createSourceFile(input.file, input.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const text = withoutMemoWrappers(input.file, input.source);
+    this.source = ts.createSourceFile(input.file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
     this.scope = new Scope();
     this.crateUses = new Set();
     this.icons = new Set();
