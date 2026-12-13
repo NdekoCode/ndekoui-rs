@@ -46,6 +46,7 @@ pub mod live_announcer;
 pub mod menu;
 pub mod motion;
 pub mod navigation_menu;
+pub mod number_field;
 pub mod object_url;
 pub mod otp_field;
 pub mod popover;
