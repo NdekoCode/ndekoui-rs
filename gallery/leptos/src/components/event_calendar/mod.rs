@@ -8,6 +8,8 @@ pub mod event_calendar_01;
 pub mod event_calendar_02;
 #[path = "../../../../../registry/leptos/components/event_calendar/event_calendar_03.rs"]
 pub mod event_calendar_03;
+#[path = "../../../../../registry/leptos/components/event_calendar/event_calendar_04.rs"]
+pub mod event_calendar_04;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
