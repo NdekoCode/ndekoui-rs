@@ -46,6 +46,8 @@ pub mod calendar_date_picker_26;
 pub mod calendar_date_picker_27;
 #[path = "../../../../../registry/dioxus/components/calendar_date_picker/calendar_date_picker_28.rs"]
 pub mod calendar_date_picker_28;
+#[path = "../../../../../registry/dioxus/components/calendar_date_picker/calendar_date_picker_29.rs"]
+pub mod calendar_date_picker_29;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
@@ -60,4 +62,10 @@ pub mod parts {
     pub mod settling_days;
     #[path = "swap_text.rs"]
     pub mod swap_text;
+    #[path = "today.rs"]
+    pub mod today;
+    #[path = "typed_date.rs"]
+    pub mod typed_date;
+    #[path = "use_typed_date.rs"]
+    pub mod use_typed_date;
 }
