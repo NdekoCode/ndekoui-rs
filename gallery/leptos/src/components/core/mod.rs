@@ -5,3 +5,5 @@
 pub mod motion_number;
 #[path = "../../../../../registry/leptos/core/word_roll.rs"]
 pub mod word_roll;
+#[path = "../../../../../registry/leptos/core/word_rotate.rs"]
+pub mod word_rotate;
