@@ -254,6 +254,7 @@ use crate::components::chart::chart_04::Chart04;
 use crate::components::chart::chart_05::Chart05;
 use crate::components::chart::chart_06::Chart06;
 use crate::components::chart::chart_07::Chart07;
+use crate::components::chart::chart_08::Chart08;
 use crate::components::chart::chart_09::Chart09;
 use crate::components::chart::chart_10::Chart10;
 use crate::components::chart::chart_13::Chart13;
@@ -2752,6 +2753,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Metric explainer",
         width: PreviewWidth::Wide,
         demo: chart_07,
+    },
+    ComponentPage {
+        category: "chart",
+        category_name: "Chart",
+        name: "chart-08",
+        title: "Shift",
+        width: PreviewWidth::Compact,
+        demo: chart_08,
     },
     ComponentPage {
         category: "chart",
@@ -8370,6 +8379,12 @@ fn chart_06() -> Element {
 fn chart_07() -> Element {
     rsx! {
         Chart07 {}
+    }
+}
+
+fn chart_08() -> Element {
+    rsx! {
+        Chart08 {}
     }
 }
 

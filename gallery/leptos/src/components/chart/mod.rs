@@ -16,6 +16,8 @@ pub mod chart_05;
 pub mod chart_06;
 #[path = "../../../../../registry/leptos/components/chart/chart_07.rs"]
 pub mod chart_07;
+#[path = "../../../../../registry/leptos/components/chart/chart_08.rs"]
+pub mod chart_08;
 #[path = "../../../../../registry/leptos/components/chart/chart_09.rs"]
 pub mod chart_09;
 #[path = "../../../../../registry/leptos/components/chart/chart_10.rs"]
@@ -72,4 +74,6 @@ pub mod parts {
     pub mod use_svg_id;
     #[path = "use_word_stream.rs"]
     pub mod use_word_stream;
+    #[path = "wrapping_roll.rs"]
+    pub mod wrapping_roll;
 }
