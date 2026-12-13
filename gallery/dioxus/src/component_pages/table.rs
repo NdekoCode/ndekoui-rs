@@ -89,6 +89,7 @@ use crate::components::background::background_04::Background04;
 use crate::components::background::background_06::Background06;
 use crate::components::background::background_07::Background07;
 use crate::components::background::background_09::Background09;
+use crate::components::background::background_11::Background11;
 use crate::components::badge::badge_01::Badge01;
 use crate::components::badge::badge_02::Badge02;
 use crate::components::badge::badge_03::Badge03;
@@ -1338,6 +1339,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Perspective grid",
         width: PreviewWidth::Full,
         demo: background_09,
+    },
+    ComponentPage {
+        category: "background",
+        category_name: "Background",
+        name: "background-11",
+        title: "Glass bands",
+        width: PreviewWidth::Full,
+        demo: background_11,
     },
     ComponentPage {
         category: "badge",
@@ -6534,6 +6543,12 @@ fn background_07() -> Element {
 fn background_09() -> Element {
     rsx! {
         Background09 {}
+    }
+}
+
+fn background_11() -> Element {
+    rsx! {
+        Background11 {}
     }
 }
 
