@@ -383,6 +383,7 @@ use crate::components::input::input_62::Input62;
 use crate::components::input::input_63::Input63;
 use crate::components::input::input_64::Input64;
 use crate::components::input::input_65::Input65;
+use crate::components::input::input_66::Input66;
 use crate::components::loading::loading_01::Loading01;
 use crate::components::loading::loading_02::Loading02;
 use crate::components::loading::loading_03::Loading03;
@@ -3752,6 +3753,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Password with a generator",
         width: PreviewWidth::Compact,
         demo: input_65,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-66",
+        title: "Waitlist field",
+        width: PreviewWidth::Compact,
+        demo: input_66,
     },
     ComponentPage {
         category: "loading",
@@ -8856,6 +8865,12 @@ fn input_64() -> Element {
 fn input_65() -> Element {
     rsx! {
         Input65 {}
+    }
+}
+
+fn input_66() -> Element {
+    rsx! {
+        Input66 {}
     }
 }
 

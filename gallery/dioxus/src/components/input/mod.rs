@@ -108,6 +108,8 @@ pub mod input_63;
 pub mod input_64;
 #[path = "../../../../../registry/dioxus/components/input/input_65.rs"]
 pub mod input_65;
+#[path = "../../../../../registry/dioxus/components/input/input_66.rs"]
+pub mod input_66;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
@@ -116,4 +118,8 @@ pub mod input_65;
 pub mod parts {
     #[path = "sliding_count.rs"]
     pub mod sliding_count;
+    #[path = "use_hover.rs"]
+    pub mod use_hover;
+    #[path = "waitlist_stack.rs"]
+    pub mod waitlist_stack;
 }
