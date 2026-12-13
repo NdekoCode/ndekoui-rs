@@ -2,8 +2,8 @@ use leptos::context::Provider;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::ChevronDownIcon;
-pub use ndekoui_leptos::tree::use_tree;
-use ndekoui_leptos::tree::{TreeInstance, TreeItemInstance, TreeItemRoot, TreeRoot};
+pub use ndekoui_leptos::tree::{use_tree, use_tree_with};
+use ndekoui_leptos::tree::{TreeInstance, TreeItemElement, TreeItemInstance, TreeItemRoot, TreeRoot};
 
 /// The indent of one level, in pixels, when the tree gives none.
 const DEFAULT_INDENT: f64 = 20.0;
@@ -22,12 +22,15 @@ const LABEL: &str = concat!(
 
 const CHEVRON_CLASS: &str = "text-muted-foreground size-4 transition-transform duration-200 ease-(--ease-out-strong) in-aria-[expanded=false]:-rotate-90";
 
-/// What a tree hands its rows: the indent of one level and, inside a row,
-/// the row itself. Each part provides it from an owner of its own, so a row
-/// never hands its item to the rows beside it.
+const DRAG_LINE: &str = "bg-primary before:border-primary before:bg-background absolute z-30 -mt-px h-0.5 w-[unset] before:absolute before:-top-[3px] before:left-0 before:size-2 before:rounded-full before:border-2";
+
+/// What a tree hands its parts: the indent of one level, the tree and,
+/// inside a row, the row itself. Each part provides it from an owner of its
+/// own, so a row never hands its item to the rows beside it.
 #[derive(Clone)]
 struct TreeContext {
     indent: Signal<f64>,
+    tree: Option<TreeInstance>,
     current_item: Option<TreeItemInstance>,
 }
 
@@ -35,6 +38,7 @@ fn tree_context() -> TreeContext {
     let provided = use_context::<TreeContext>();
     provided.unwrap_or_else(|| TreeContext {
         indent: Signal::stored(DEFAULT_INDENT),
+        tree: None,
         current_item: None,
     })
 }
@@ -55,6 +59,36 @@ fn bool_text(value: bool) -> &'static str {
     "false"
 }
 
+/// `data-selected`, on the rows of a tree that selects only.
+fn selected_state_of(item: &TreeItemInstance) -> Option<&'static str> {
+    let tree = item.tree();
+    if !tree.has_selection() {
+        return None;
+    }
+    let is_selected = item.is_selected();
+    Some(bool_text(is_selected))
+}
+
+/// `data-drag-target`, on the rows of a tree with drag and drop only.
+fn drag_target_state_of(item: &TreeItemInstance) -> Option<&'static str> {
+    let tree = item.tree();
+    if !tree.has_drag() {
+        return None;
+    }
+    let is_drag_target = item.is_drag_target();
+    Some(bool_text(is_drag_target))
+}
+
+/// `data-search-match`, on the rows of a tree that searches only.
+fn search_state_of(item: &TreeItemInstance) -> Option<&'static str> {
+    let tree = item.tree();
+    if !tree.has_search() {
+        return None;
+    }
+    let is_matching = item.is_matching_search();
+    Some(bool_text(is_matching))
+}
+
 /// A tree of rows, each indented by its level. `tree` comes from
 /// `use_tree`, and its rows are drawn as `TreeItem`s.
 #[component]
@@ -68,6 +102,7 @@ pub fn Tree(
 ) -> impl IntoView {
     let context = TreeContext {
         indent,
+        tree: Some(tree),
         current_item: None,
     };
     let classes = Signal::derive(move || {
@@ -95,11 +130,12 @@ pub fn Tree(
     }
 }
 
-/// A row of the tree: a `<button>` indented by its level, which opens or
-/// closes a folder.
+/// A row of the tree: a `<button>`, or the element `element` names,
+/// indented by its level, which opens or closes a folder.
 #[component]
 pub fn TreeItem(
     item: TreeItemInstance,
+    #[prop(optional)] element: TreeItemElement,
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] style: MaybeProp<String>,
     children: Children,
@@ -107,6 +143,7 @@ pub fn TreeItem(
     let indent = tree_context().indent;
     let context = TreeContext {
         indent,
+        tree: Some(item.tree()),
         current_item: Some(item.clone()),
     };
     let is_folder = item.is_folder();
@@ -124,6 +161,18 @@ pub fn TreeItem(
         let item = item.clone();
         move || bool_text(item.is_focused())
     };
+    let selected_state = {
+        let item = item.clone();
+        move || selected_state_of(&item)
+    };
+    let drag_target_state = {
+        let item = item.clone();
+        move || drag_target_state_of(&item)
+    };
+    let search_state = {
+        let item = item.clone();
+        move || search_state_of(&item)
+    };
     let classes = Signal::derive(move || {
         let caller_class = class.get();
         let caller_classes = caller_class.unwrap_or_default();
@@ -134,11 +183,15 @@ pub fn TreeItem(
         <Provider value=context>
             <TreeItemRoot
                 item=item
+                element=element
                 class=classes
                 style=item_style
                 attr:data-slot="tree-item"
                 attr:data-focus=focus_state
                 attr:data-folder=bool_text(is_folder)
+                attr:data-selected=selected_state
+                attr:data-drag-target=drag_target_state
+                attr:data-search-match=search_state
             >
                 {children()}
             </TreeItemRoot>
@@ -181,8 +234,22 @@ pub fn TreeItemLabel(
     .into_any()
 }
 
-/// The line that shows where a dragged row would land. The tree has no drag
-/// and drop yet, so it draws nothing, as ndekoui's draws nothing for a tree
-/// without headless-tree's drag and drop.
+/// The line that shows where the rows dragged would land between two rows,
+/// placed by the tree around it. It draws nothing outside a tree with drag
+/// and drop, as ndekoui's draws nothing without headless-tree's.
 #[component]
-pub fn TreeDragLine() -> impl IntoView {}
+pub fn TreeDragLine(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
+    let tree = tree_context().tree;
+    let dragging_tree = tree.filter(TreeInstance::has_drag);
+    let Some(tree) = dragging_tree else {
+        return ().into_any();
+    };
+    let line_style = move || tree.drag_line_style();
+    let classes = move || {
+        let caller_class = class.get();
+        let caller_classes = caller_class.unwrap_or_default();
+        cn(&[DRAG_LINE, &caller_classes])
+    };
+
+    view! { <div style=line_style class=classes></div> }.into_any()
+}

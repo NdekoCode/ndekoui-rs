@@ -1,8 +1,8 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::ChevronDownIcon;
-pub use ndekoui_dioxus::tree::use_tree;
-use ndekoui_dioxus::tree::{TreeInstance, TreeItemInstance, TreeItemRoot, TreeRoot};
+pub use ndekoui_dioxus::tree::{use_tree, use_tree_with};
+use ndekoui_dioxus::tree::{TreeInstance, TreeItemElement, TreeItemInstance, TreeItemRoot, TreeRoot};
 
 /// The indent of one level, in pixels, when the tree gives none.
 const DEFAULT_INDENT: f64 = 20.0;
@@ -21,12 +21,15 @@ const LABEL: &str = concat!(
 
 const CHEVRON_CLASS: &str = "text-muted-foreground size-4 transition-transform duration-200 ease-(--ease-out-strong) in-aria-[expanded=false]:-rotate-90";
 
-/// What a tree hands its rows: the indent of one level and, inside a row,
-/// the row itself. Each part provides it as a memo of its props, so a row
-/// follows a new indent and a label follows a new item.
+const DRAG_LINE: &str = "bg-primary before:border-primary before:bg-background absolute z-30 -mt-px h-0.5 w-[unset] before:absolute before:-top-[3px] before:left-0 before:size-2 before:rounded-full before:border-2";
+
+/// What a tree hands its parts: the indent of one level, the tree and,
+/// inside a row, the row itself. Each part provides it as a memo of its
+/// props, so a row follows a new indent and a label follows a new item.
 #[derive(Clone, PartialEq)]
 struct TreeContext {
     indent: f64,
+    tree: Option<TreeInstance>,
     current_item: Option<TreeItemInstance>,
 }
 
@@ -50,6 +53,13 @@ fn current_item_of(around: Option<Memo<TreeContext>>) -> Option<TreeItemInstance
     current.current_item.clone()
 }
 
+/// The tree around, if any.
+fn tree_of(around: Option<Memo<TreeContext>>) -> Option<TreeInstance> {
+    let context = around?;
+    let current = context.read();
+    current.tree
+}
+
 /// The caller's inline style, then one custom property.
 fn style_with(caller_style: Option<String>, property: &str, pixels: f64) -> String {
     let own = format!("{property}:{pixels}px");
@@ -66,6 +76,36 @@ fn bool_text(value: bool) -> &'static str {
     "false"
 }
 
+/// `data-selected`, on the rows of a tree that selects only.
+fn selected_state_of(item: &TreeItemInstance) -> Option<&'static str> {
+    let tree = item.tree();
+    if !tree.has_selection() {
+        return None;
+    }
+    let is_selected = item.is_selected();
+    Some(bool_text(is_selected))
+}
+
+/// `data-drag-target`, on the rows of a tree with drag and drop only.
+fn drag_target_state_of(item: &TreeItemInstance) -> Option<&'static str> {
+    let tree = item.tree();
+    if !tree.has_drag() {
+        return None;
+    }
+    let is_drag_target = item.is_drag_target();
+    Some(bool_text(is_drag_target))
+}
+
+/// `data-search-match`, on the rows of a tree that searches only.
+fn search_state_of(item: &TreeItemInstance) -> Option<&'static str> {
+    let tree = item.tree();
+    if !tree.has_search() {
+        return None;
+    }
+    let is_matching = item.is_matching_search();
+    Some(bool_text(is_matching))
+}
+
 /// A tree of rows, each indented by its level. `tree` comes from
 /// `use_tree`, and its rows are drawn as `TreeItem`s.
 #[component]
@@ -78,8 +118,9 @@ pub fn Tree(
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
-    let context = use_memo(use_reactive((&indent,), |(indent,)| TreeContext {
+    let context = use_memo(use_reactive((&indent, &tree), |(indent, tree)| TreeContext {
         indent,
+        tree: Some(tree),
         current_item: None,
     }));
     use_context_provider(|| context);
@@ -100,11 +141,12 @@ pub fn Tree(
     }
 }
 
-/// A row of the tree: a `<button>` indented by its level, which opens or
-/// closes a folder.
+/// A row of the tree: a `<button>`, or the element `element` names,
+/// indented by its level, which opens or closes a folder.
 #[component]
 pub fn TreeItem(
     item: TreeItemInstance,
+    #[props(default)] element: TreeItemElement,
     #[props(into)] class: Option<String>,
     #[props(into)] style: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
@@ -115,6 +157,7 @@ pub fn TreeItem(
     let context = use_memo(use_reactive((&indent, &item), |(indent, item)| {
         TreeContext {
             indent,
+            tree: Some(item.tree()),
             current_item: Some(item),
         }
     }));
@@ -125,18 +168,25 @@ pub fn TreeItem(
     let padding = level as f64 * indent;
     let item_style = style_with(style, "--tree-padding", padding);
     let is_focused = item.is_focused();
+    let selected_state = selected_state_of(&item);
+    let drag_target_state = drag_target_state_of(&item);
+    let search_state = search_state_of(&item);
     let caller_classes = class.unwrap_or_default();
     let classes = cn(&[TREE_ITEM_CLASS, &caller_classes]);
 
     rsx! {
         TreeItemRoot {
             item,
+            element,
             class: classes,
             style: item_style,
             attributes,
             "data-slot": "tree-item",
             "data-focus": bool_text(is_focused),
             "data-folder": bool_text(is_folder),
+            "data-selected": selected_state,
+            "data-drag-target": drag_target_state,
+            "data-search-match": search_state,
             {children}
         }
     }
@@ -177,10 +227,25 @@ pub fn TreeItemLabel(
     }
 }
 
-/// The line that shows where a dragged row would land. The tree has no drag
-/// and drop yet, so it draws nothing, as ndekoui's draws nothing for a tree
-/// without headless-tree's drag and drop.
+/// The line that shows where the rows dragged would land between two rows,
+/// placed by the tree around it. It draws nothing outside a tree with drag
+/// and drop, as ndekoui's draws nothing without headless-tree's.
 #[component]
-pub fn TreeDragLine() -> Element {
-    rsx! {}
+pub fn TreeDragLine(
+    #[props(into)] class: Option<String>,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+) -> Element {
+    let around = use_tree_context();
+    let tree = tree_of(around);
+    let dragging_tree = tree.filter(TreeInstance::has_drag);
+    let Some(tree) = dragging_tree else {
+        return rsx! {};
+    };
+    let line_style = tree.drag_line_style();
+    let caller_classes = class.unwrap_or_default();
+    let classes = cn(&[DRAG_LINE, &caller_classes]);
+
+    rsx! {
+        div { style: line_style, class: classes, ..attributes }
+    }
 }
