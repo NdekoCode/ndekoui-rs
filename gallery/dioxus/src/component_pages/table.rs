@@ -303,6 +303,7 @@ use crate::components::dropdown::dropdown_13::Dropdown13;
 use crate::components::dropdown::dropdown_14::Dropdown14;
 use crate::components::dropdown::dropdown_15::Dropdown15;
 use crate::components::effect::effect_01::Effect01;
+use crate::components::effect::effect_02::Effect02;
 use crate::components::effect::effect_04::Effect04;
 use crate::components::effect::effect_05::Effect05;
 use crate::components::event_calendar::event_calendar_01::EventCalendar01;
@@ -3118,6 +3119,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Fan stack",
         width: PreviewWidth::Compact,
         demo: effect_01,
+    },
+    ComponentPage {
+        category: "effect",
+        category_name: "Effect",
+        name: "effect-02",
+        title: "Parallax card",
+        width: PreviewWidth::Compact,
+        demo: effect_02,
     },
     ComponentPage {
         category: "effect",
@@ -8430,6 +8439,12 @@ fn dropdown_15() -> Element {
 fn effect_01() -> Element {
     rsx! {
         Effect01 {}
+    }
+}
+
+fn effect_02() -> Element {
+    rsx! {
+        Effect02 {}
     }
 }
 

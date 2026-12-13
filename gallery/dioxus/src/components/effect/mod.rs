@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/dioxus/components/effect/effect_01.rs"]
 pub mod effect_01;
+#[path = "../../../../../registry/dioxus/components/effect/effect_02.rs"]
+pub mod effect_02;
 #[path = "../../../../../registry/dioxus/components/effect/effect_04.rs"]
 pub mod effect_04;
 #[path = "../../../../../registry/dioxus/components/effect/effect_05.rs"]
@@ -16,6 +18,8 @@ pub mod effect_05;
 pub mod parts {
     #[path = "flap.rs"]
     pub mod flap;
+    #[path = "follower.rs"]
+    pub mod follower;
     #[path = "on_screen.rs"]
     pub mod on_screen;
     #[path = "page.rs"]
