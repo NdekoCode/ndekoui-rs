@@ -518,6 +518,7 @@ use crate::components::review::review_17::Review17;
 use crate::components::run::run_05::Run05;
 use crate::components::run::run_06::Run06;
 use crate::components::run::run_07::Run07;
+use crate::components::run::run_09::Run09;
 use crate::components::run::run_11::Run11;
 use crate::components::run::run_13::Run13;
 use crate::components::run::run_14::Run14;
@@ -4838,6 +4839,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "run",
         category_name: "Run",
+        name: "run-09",
+        title: "Usage by model",
+        width: PreviewWidth::Wide,
+        demo: run_09,
+    },
+    ComponentPage {
+        category: "run",
+        category_name: "Run",
         name: "run-11",
         title: "Error and retry",
         width: PreviewWidth::Wide,
@@ -8663,6 +8672,10 @@ fn run_06() -> AnyView {
 
 fn run_07() -> AnyView {
     view! { <Run07 /> }.into_any()
+}
+
+fn run_09() -> AnyView {
+    view! { <Run09 /> }.into_any()
 }
 
 fn run_11() -> AnyView {

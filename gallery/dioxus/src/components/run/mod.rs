@@ -8,6 +8,8 @@ pub mod run_05;
 pub mod run_06;
 #[path = "../../../../../registry/dioxus/components/run/run_07.rs"]
 pub mod run_07;
+#[path = "../../../../../registry/dioxus/components/run/run_09.rs"]
+pub mod run_09;
 #[path = "../../../../../registry/dioxus/components/run/run_11.rs"]
 pub mod run_11;
 #[path = "../../../../../registry/dioxus/components/run/run_13.rs"]

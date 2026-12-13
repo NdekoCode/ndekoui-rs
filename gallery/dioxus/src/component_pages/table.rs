@@ -518,6 +518,7 @@ use crate::components::review::review_17::Review17;
 use crate::components::run::run_05::Run05;
 use crate::components::run::run_06::Run06;
 use crate::components::run::run_07::Run07;
+use crate::components::run::run_09::Run09;
 use crate::components::run::run_11::Run11;
 use crate::components::run::run_13::Run13;
 use crate::components::run::run_14::Run14;
@@ -4834,6 +4835,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Context ring",
         width: PreviewWidth::Wide,
         demo: run_07,
+    },
+    ComponentPage {
+        category: "run",
+        category_name: "Run",
+        name: "run-09",
+        title: "Usage by model",
+        width: PreviewWidth::Wide,
+        demo: run_09,
     },
     ComponentPage {
         category: "run",
@@ -9684,6 +9693,12 @@ fn run_06() -> Element {
 fn run_07() -> Element {
     rsx! {
         Run07 {}
+    }
+}
+
+fn run_09() -> Element {
+    rsx! {
+        Run09 {}
     }
 }
 
