@@ -81,6 +81,8 @@ pub use ndekoui_core::demonstration;
 pub use ndekoui_core::file_upload;
 pub use ndekoui_core::hatch;
 pub use ndekoui_core::highlight;
+pub use ndekoui_core::js_cos;
+pub use ndekoui_core::js_sin;
 pub use ndekoui_core::json;
 pub use ndekoui_core::markdown;
 pub use ndekoui_core::media_clock;

@@ -73,5 +73,6 @@ pub mod transition_status;
 pub mod tree;
 pub mod typeahead;
 
+pub use js::{js_cos, js_sin};
 pub use merge::cn;
 pub use orientation::Orientation;
