@@ -82,7 +82,7 @@ const HIDDEN_HOUR_INPUT_STEP: &str = "3600";
 
 /// How fine a field's value is and the clock of its hour.
 #[derive(Clone, Copy, Default)]
-struct Clock {
+pub(crate) struct Clock {
     granularity: Granularity,
     hour_cycle: HourCycle,
 }
@@ -95,18 +95,51 @@ fn flag(is_set: bool) -> Option<&'static str> {
     is_set.then_some(TRUE)
 }
 
+/// The `slot` of a range picker's start input.
+pub(crate) const START_SLOT: &str = "start";
+
+/// The `slot` of a range picker's end input.
+pub(crate) const END_SLOT: &str = "end";
+
+/// What a date picker gives one of its fields.
+#[derive(Clone, PartialEq)]
+pub(crate) struct PickerField {
+    /// The input box's id; a range picker's boxes have none.
+    pub(crate) input_id: Option<String>,
+    /// The field's own label, which each segment's label ends with:
+    /// `Start Date`.
+    pub(crate) field_label: Option<&'static str>,
+    /// What the picker's value says to screen readers.
+    pub(crate) description: Memo<String>,
+    /// The picker's `aria-describedby`, from the id of that description,
+    /// which the first segment adds after the field's own ids.
+    pub(crate) described_by: Callback<Option<String>, Option<String>>,
+    /// Whether the picker shows its value as invalid.
+    pub(crate) is_invalid: Memo<bool>,
+}
+
+/// The two fields of a range picker, which the inputs of its `start` and
+/// `end` slots read.
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) struct RangeFields {
+    pub(crate) start: FieldContext,
+    pub(crate) end: FieldContext,
+}
+
 /// What a field shares with its label, its input and its segments.
 #[derive(Clone, Copy, PartialEq)]
-struct FieldContext {
-    state: Signal<DateFieldState>,
-    label_id: CopyValue<String>,
-    marks: Signal<Vec<Option<String>>>,
-    focused: Signal<Option<usize>>,
-    on_change: CopyValue<Option<Callback<Option<FieldValue>>>>,
+pub(crate) struct FieldContext {
+    pub(crate) state: Signal<DateFieldState>,
+    pub(crate) label_id: CopyValue<String>,
+    pub(crate) marks: Signal<Vec<Option<String>>>,
+    pub(crate) focused: Signal<Option<usize>>,
+    pub(crate) on_change: CopyValue<Option<Callback<Option<FieldValue>>>>,
     /// The ids `useSlotId` gives the field's description and error
     /// message, joined by a space.
-    slot_ids: CopyValue<String>,
-    is_mounted: Signal<bool>,
+    pub(crate) slot_ids: CopyValue<String>,
+    pub(crate) is_mounted: Signal<bool>,
+    /// What the field's picker gives it, inside a date picker.
+    pub(crate) picker: CopyValue<Option<PickerField>>,
 }
 
 impl FieldContext {
@@ -130,13 +163,56 @@ impl FieldContext {
 
     /// The field's `aria-describedby`: `value_description` and, until the
     /// field is mounted, the ids of its description and error message,
-    /// which `useSlotId` drops once no element carries them.
+    /// which `useSlotId` drops once no element carries them. Inside a
+    /// picker, the picker's ids follow the field's own.
     fn described_by(&self, value_description: Option<&str>) -> Option<String> {
         let is_mounted = (self.is_mounted)();
         let slot_ids = self.slot_ids.peek();
         let slots_pending = !is_mounted;
         let slots = slots_pending.then_some(slot_ids.as_str());
+        let picker = self.picker.peek().clone();
+        if let Some(picker) = picker {
+            let description_id = value_description.map(str::to_string);
+            let picker_ids = picker.described_by.call(description_id);
+            return described_by(&[slots, picker_ids.as_deref()]);
+        }
         described_by(&[value_description, slots])
+    }
+
+    /// Whether the field's picker shows its value as invalid.
+    fn is_invalid(&self) -> bool {
+        let picker = self.picker.peek().clone();
+        picker.is_some_and(|picker| (picker.is_invalid)())
+    }
+
+    /// The label a picker's field adds to each segment's.
+    fn field_label(&self) -> Option<&'static str> {
+        let picker = self.picker.peek().clone();
+        picker.and_then(|picker| picker.field_label)
+    }
+
+    /// Whether every segment the user edits is empty.
+    pub(crate) fn is_all_empty(&self) -> bool {
+        let segments = self.state.peek().segments();
+        let mut editable = segments.iter().filter(|segment| segment.is_editable);
+        editable.all(|segment| segment.is_placeholder)
+    }
+
+    /// Whether the last segment the user edits is empty.
+    pub(crate) fn ends_empty(&self) -> bool {
+        let segments = self.state.peek().segments();
+        let editable = segments.iter().filter(|segment| segment.is_editable);
+        let last = editable.last();
+        last.is_some_and(|segment| segment.is_placeholder)
+    }
+
+    /// Focuses the last segment (`focusLast`).
+    fn focus_last(&self) {
+        let marks = self.marks.peek();
+        let last = marks.iter().flatten().last();
+        if let Some(mark) = last {
+            focus_into_view(mark);
+        }
     }
 
     /// Focuses the segment `step` places from `from`, skipping literals;
@@ -172,7 +248,7 @@ impl FieldContext {
 
     /// Focuses the last segment, then goes back over empty segments to the
     /// first of them (`focusLast` in `useDatePickerGroup`).
-    fn focus_from_pointer(&self) {
+    pub(crate) fn focus_from_pointer(&self) {
         let segments = self.state.peek().segments();
         let editable: Vec<(usize, bool)> = segments
             .iter()
@@ -230,7 +306,7 @@ fn fallback_today() -> CalendarDate {
 }
 
 /// The state of a field of `kind`, with its value and today.
-fn use_field(
+pub(crate) fn use_field(
     kind: FieldKind,
     clock: Clock,
     value: Option<Memo<Option<FieldValue>>>,
@@ -275,6 +351,7 @@ fn use_field(
         on_change: CopyValue::new(on_change),
         slot_ids: CopyValue::new(format!("{description_id} {error_message_id}")),
         is_mounted,
+        picker: CopyValue::new(None),
     });
     let mut stored = context.on_change;
     stored.set(on_change);
@@ -407,7 +484,7 @@ fn hidden_input_kind(granularity: Granularity) -> (&'static str, &'static str) {
 /// The hidden `type=date` input browsers fill on autofill, beside the
 /// field; `type=datetime-local` for a field with a time.
 #[component]
-fn HiddenDateInput(context: FieldContext) -> Element {
+pub(crate) fn HiddenDateInput(context: FieldContext) -> Element {
     let value = context.state.read().input_value();
     let granularity = context.state.peek().granularity();
     let (input_type, step) = hidden_input_kind(granularity);
@@ -444,16 +521,82 @@ fn HiddenDateInput(context: FieldContext) -> Element {
     }
 }
 
+/// Moves the focus from one field of a range picker to the other, past the
+/// end of the field it leaves, as the picker's group moves it.
+fn focus_across(fields: Option<RangeFields>, slot: Option<&str>, action: GroupKey) {
+    let Some(fields) = fields else {
+        return;
+    };
+    let is_start = slot == Some(START_SLOT);
+    let is_end = slot == Some(END_SLOT);
+    let leaves_start = is_start && action == GroupKey::Next;
+    if leaves_start {
+        fields.end.focus_first();
+        return;
+    }
+    let leaves_end = is_end && action == GroupKey::Previous;
+    if leaves_end {
+        fields.start.focus_last();
+    }
+}
+
+/// The field an input reads: a range picker's end field for the `end`
+/// slot, else the field around it.
+fn use_field_for(slot: Option<&str>) -> FieldContext {
+    let fields = try_use_context::<RangeFields>();
+    let field = use_context::<FieldContext>();
+    let is_end = slot == Some(END_SLOT);
+    let end = fields.filter(|_| is_end);
+    if let Some(fields) = end {
+        return fields.end;
+    }
+    field
+}
+
+/// The role of a field's box: a group, or nothing of its own inside a
+/// picker, whose group names the field.
+fn box_role(in_picker: bool) -> &'static str {
+    if in_picker {
+        return "presentation";
+    }
+    "group"
+}
+
+/// The id of a field's box: the picker's, inside a picker, else its own.
+fn box_id(picker: Option<&PickerField>, own: String) -> Option<String> {
+    let Some(picker) = picker else {
+        return Some(own);
+    };
+    picker.input_id.clone()
+}
+
+/// The text the field's value description reads: its picker's, inside a
+/// picker.
+fn description_text(picker: Option<&PickerField>, own: String) -> String {
+    let Some(picker) = picker else {
+        return own;
+    };
+    (picker.description)()
+}
+
 /// The field's segments, in a `role=group` box, and the hidden input that
-/// carries the value into a form.
+/// carries the value into a form. Inside a date picker the box is a
+/// `presentation`, which the picker's group names; a range picker's inputs
+/// take the `start` and `end` slots.
 #[component]
 pub fn DateInput(
     /// Classes for the box.
     class: Option<String>,
     /// Classes for each segment.
     segment_class: Option<String>,
+    /// The input's `slot` in a range picker: `start` or `end`.
+    field_slot: Option<&'static str>,
 ) -> Element {
-    let context = use_context::<FieldContext>();
+    let context = use_field_for(field_slot);
+    use_context_provider(|| context);
+    let range_fields = try_use_context::<RangeFields>();
+    let picker = context.picker.peek().clone();
+    let in_picker = picker.is_some();
     let class = class.unwrap_or_else(|| DATE_INPUT_CLASS.to_string());
     let segment_class = segment_class.unwrap_or_else(|| DATE_SEGMENT_CLASS.to_string());
     let group_id = use_aria_id();
@@ -505,15 +648,24 @@ pub fn DateInput(
             GroupKey::Previous => -1,
             GroupKey::Next => 1,
         };
-        context.focus_beside(from, step);
+        let moved = context.focus_beside(from, step);
+        if !moved {
+            focus_across(range_fields, field_slot, action);
+        }
     };
     let state = context.state.read();
-    let description = state.description();
+    let own_description = state.description();
     let input_value = state.input_value();
     let count = state.segments().len();
     drop(state);
+    let description = description_text(picker.as_ref(), own_description);
     let value_description = use_description(description);
     let described_by = context.described_by(value_description.as_deref());
+    let box_described_by = described_by.clone().filter(|_| !in_picker);
+    let labelled_by = context.label_id.peek().clone();
+    let box_labelled_by = Some(labelled_by).filter(|_| !in_picker);
+    let id = box_id(picker.as_ref(), group_id);
+    let is_invalid = context.is_invalid();
     let is_mounted = (context.is_mounted)();
     let group_mark = shown_mark(&mark, is_mounted);
     // Native validation gives the input an empty title once mounted, so
@@ -524,15 +676,17 @@ pub fn DateInput(
         div {
             class,
             "data-rac": "",
-            role: "group",
-            id: group_id,
-            aria_labelledby: context.label_id.peek().clone(),
-            aria_describedby: described_by.clone(),
+            role: box_role(in_picker),
+            id,
+            "slot": field_slot,
+            aria_labelledby: box_labelled_by,
+            aria_describedby: box_described_by,
             "data-react-aria-pressable": TRUE,
             style: GROUP_STYLE,
             "data-focus-within": flag(ring.is_focused()),
             "data-hovered": flag(hover.is_hovered()),
             "data-focus-visible": flag(shows_ring),
+            "data-invalid": flag(is_invalid),
             "data-ndekoui-aria": group_mark,
             onkeydown: key_down,
             for index in 0..count {
@@ -741,7 +895,8 @@ fn EditableSegment(
     };
     let label_id = context.label_id.peek().clone();
     let labelled_by = format!("{id} {label_id}");
-    let label = format!("{}, ", kind.display_name());
+    let label = segment_label(kind, context.field_label());
+    let is_invalid = context.is_invalid();
     let first_editable = first_editable_index(&context.state.read());
     let is_first = first_editable == Some(index);
     let described_by = described_by.filter(|_| is_first);
@@ -778,12 +933,24 @@ fn EditableSegment(
             "data-focused": flag(ring.is_focused()),
             "data-focus-visible": flag(shows_ring),
             "data-ndekoui-aria": segment_mark,
+            "aria-invalid": flag(is_invalid),
+            "data-invalid": flag(is_invalid),
             onkeydown: key_down,
             onfocus: focus,
             onblur: blur,
             "{segment.text}"
         }
     }
+}
+
+/// A segment's label: its name, then its field's label inside a range
+/// picker: `month, Start Date, `.
+fn segment_label(kind: SegmentKind, field_label: Option<&str>) -> String {
+    let name = kind.display_name();
+    let Some(field_label) = field_label else {
+        return format!("{name}, ");
+    };
+    format!("{name}, {field_label}, ")
 }
 
 /// Runs a segment's shortcut; a step clears the keys typed so far.
