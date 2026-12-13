@@ -515,6 +515,7 @@ use crate::components::review::review_06::Review06;
 use crate::components::review::review_07::Review07;
 use crate::components::review::review_08::Review08;
 use crate::components::review::review_09::Review09;
+use crate::components::review::review_10::Review10;
 use crate::components::review::review_11::Review11;
 use crate::components::review::review_12::Review12;
 use crate::components::review::review_13::Review13;
@@ -4819,6 +4820,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Extraction review",
         width: PreviewWidth::Full,
         demo: review_09,
+    },
+    ComponentPage {
+        category: "review",
+        category_name: "Review",
+        name: "review-10",
+        title: "Computer use viewer",
+        width: PreviewWidth::Full,
+        demo: review_10,
     },
     ComponentPage {
         category: "review",
@@ -9747,6 +9756,12 @@ fn review_08() -> Element {
 fn review_09() -> Element {
     rsx! {
         Review09 {}
+    }
+}
+
+fn review_10() -> Element {
+    rsx! {
+        Review10 {}
     }
 }
 
