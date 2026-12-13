@@ -41,6 +41,7 @@ use crate::components::agent::agent_04::Agent04;
 use crate::components::agent::agent_05::Agent05;
 use crate::components::agent::agent_06::Agent06;
 use crate::components::agent::agent_07::Agent07;
+use crate::components::agent::agent_08::Agent08;
 use crate::components::agent::agent_09::Agent09;
 use crate::components::agent::agent_10::Agent10;
 use crate::components::agent::agent_11::Agent11;
@@ -1036,6 +1037,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Agent monitor",
         width: PreviewWidth::Wide,
         demo: agent_07,
+    },
+    ComponentPage {
+        category: "agent",
+        category_name: "Agent",
+        name: "agent-08",
+        title: "Agent memory",
+        width: PreviewWidth::Wide,
+        demo: agent_08,
     },
     ComponentPage {
         category: "agent",
@@ -6984,6 +6993,12 @@ fn agent_06() -> Element {
 fn agent_07() -> Element {
     rsx! {
         Agent07 {}
+    }
+}
+
+fn agent_08() -> Element {
+    rsx! {
+        Agent08 {}
     }
 }
 
