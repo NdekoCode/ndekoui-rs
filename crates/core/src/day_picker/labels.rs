@@ -18,6 +18,10 @@ pub const LABEL_PREVIOUS: &str = "Go to the Previous Month";
 pub const LABEL_NEXT: &str = "Go to the Next Month";
 /// The label of the week numbers' head.
 pub const LABEL_WEEK_NUMBER_HEADER: &str = "Week Number";
+/// The label of a caption's month dropdown.
+pub const LABEL_MONTH_DROPDOWN: &str = "Choose the Month";
+/// The label of a caption's year dropdown.
+pub const LABEL_YEAR_DROPDOWN: &str = "Choose the Year";
 
 const MONTH_NAMES: [&str; 12] = [
     "January",
@@ -83,15 +87,22 @@ fn ordinal_suffix(number: u32) -> &'static str {
     }
 }
 
-/// The long date with the day as an ordinal, as date-fns' `PPPP` writes it
-/// in `en-US`: `Friday, November 20th, 2026`.
-fn long_date(date: CalendarDate) -> String {
-    let weekday = weekday_name(date);
+/// The long date with the day as an ordinal, as date-fns' `PPP` writes it
+/// in `en-US`: `November 20th, 2026`.
+pub fn format_long_date(date: CalendarDate) -> String {
     let month = month_name(date);
     let day = date.day();
     let suffix = ordinal_suffix(day);
     let year = era_year(date);
-    format!("{weekday}, {month} {day}{suffix}, {year}")
+    format!("{month} {day}{suffix}, {year}")
+}
+
+/// The long date with the day as an ordinal, as date-fns' `PPPP` writes it
+/// in `en-US`: `Friday, November 20th, 2026`.
+fn long_date(date: CalendarDate) -> String {
+    let weekday = weekday_name(date);
+    let date_text = format_long_date(date);
+    format!("{weekday}, {date_text}")
 }
 
 /// The caption of a month, as `formatCaption` writes it (`LLLL y`):
@@ -108,6 +119,19 @@ pub fn label_grid(month: CalendarDate) -> String {
     let name = month_name(month);
     let year = year_digits(era_year(month));
     format!("{name} {year}")
+}
+
+/// A month in a caption's dropdowns, as `formatMonthDropdown` writes it
+/// (`LLLL`): `November`.
+pub fn format_month_dropdown(month: CalendarDate) -> &'static str {
+    month_name(month)
+}
+
+/// A year in a caption's dropdowns, as `formatYearDropdown` writes it
+/// (`yyyy`): `2026`.
+pub fn format_year_dropdown(year: CalendarDate) -> String {
+    let era = era_year(year);
+    year_digits(era)
 }
 
 /// The number a day's button shows, as `formatDay` writes it: `20`.

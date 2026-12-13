@@ -29,15 +29,17 @@ use dioxus::prelude::*;
 use ndekoui_core::composite::item_tab_index;
 use ndekoui_core::date::{CalendarDate, WeekdayIndex};
 use ndekoui_core::day_picker::{
-    CalendarDay, CalendarMonth, CalendarWeek, DayPickerOptions, DayState, LABEL_NAV, LABEL_NEXT,
-    LABEL_PREVIOUS, LABEL_WEEK_NUMBER_HEADER, LOCALE_CODE, calendar_months, day_classes, day_state,
-    focus_move_of, focus_target, format_caption, format_day, format_week_number,
-    format_weekday_name, initial_month, label_grid, label_gridcell, label_week_number,
-    month_to_show, next_month, previous_month, step_focus, weekdays,
+    CAPTION_STATUS_STYLE, CalendarDay, CalendarMonth, CalendarWeek, DayPickerOptions, DayState,
+    LABEL_MONTH_DROPDOWN, LABEL_NAV, LABEL_NEXT, LABEL_PREVIOUS, LABEL_WEEK_NUMBER_HEADER,
+    LABEL_YEAR_DROPDOWN, LOCALE_CODE, calendar_months, day_classes, day_state, focus_move_of,
+    focus_target, format_caption, format_day, format_month_dropdown, format_week_number,
+    format_weekday_name, format_year_dropdown, initial_month, label_grid, label_gridcell,
+    label_week_number, month_options, month_to_show, next_month, previous_month, step_focus,
+    weekdays, with_month_index, with_year, year_options,
 };
 pub use ndekoui_core::day_picker::{
     CustomModifier, DateRange, DayPickerClassNames, DayPickerMode, DayPickerPart, DaySelection,
-    Matcher, SUNDAY, label_weekday,
+    DropdownOption, Matcher, SUNDAY, format_long_date, label_weekday,
 };
 
 use crate::date::use_today;
@@ -162,6 +164,164 @@ fn no_day_style(_day: CalendarDate, _selected: Option<&DaySelection>) -> Option<
     None
 }
 
+/// What the picker hands the label of a month's caption, as
+/// react-day-picker hands its `CaptionLabel` component.
+pub struct CaptionLabelProps {
+    /// The class of `caption_label` in the picker's class names.
+    pub class: String,
+    /// The month's caption: `November 2026`.
+    pub text: String,
+}
+
+/// Draws the label of a month's caption, as react-day-picker's
+/// `components.CaptionLabel` does. It runs while the picker draws, so it
+/// calls no hooks: a label with state returns a component. Wrapped to
+/// compare by address, as `Chevron` is.
+#[derive(Clone, Copy, Debug)]
+pub struct CaptionLabel(pub fn(CaptionLabelProps) -> Element);
+
+impl PartialEq for CaptionLabel {
+    fn eq(&self, other: &Self) -> bool {
+        std::ptr::fn_addr_eq(self.0, other.0)
+    }
+}
+
+/// react-day-picker's own label: a `<span>` screen readers follow.
+pub fn default_caption_label(props: CaptionLabelProps) -> Element {
+    rsx! {
+        span { class: props.class, role: "status", "aria-live": "polite", {props.text} }
+    }
+}
+
+/// What the picker hands the frame of a month's grid, as react-day-picker
+/// hands its `MonthGrid` component.
+pub struct MonthGridProps {
+    /// The month's `<table>`.
+    pub children: Element,
+}
+
+/// Draws the frame of a month's grid around its `<table>`, as
+/// react-day-picker's `components.MonthGrid` does. It calls no hooks, as
+/// `MonthFrame` does not. Wrapped to compare by address.
+#[derive(Clone, Copy, Debug)]
+pub struct MonthGrid(pub fn(MonthGridProps) -> Element);
+
+impl PartialEq for MonthGrid {
+    fn eq(&self, other: &Self) -> bool {
+        std::ptr::fn_addr_eq(self.0, other.0)
+    }
+}
+
+/// react-day-picker's own grid: the `<table>` alone.
+pub fn default_month_grid(props: MonthGridProps) -> Element {
+    props.children
+}
+
+/// Draws what a day's button holds from its date, as a react-day-picker
+/// `components.DayButton` that hands its own children to `DayButton` does.
+/// Wrapped to compare by address.
+#[derive(Clone, Copy, Debug)]
+pub struct DayButtonContent(pub fn(CalendarDate) -> Element);
+
+impl PartialEq for DayButtonContent {
+    fn eq(&self, other: &Self) -> bool {
+        std::ptr::fn_addr_eq(self.0, other.0)
+    }
+}
+
+/// react-day-picker's own button content: the day's number.
+pub fn default_day_button_content(date: CalendarDate) -> Element {
+    let text = format_day(date);
+    rsx! {
+        {text}
+    }
+}
+
+/// Draws what a week's number cell holds from the week's number, as a
+/// react-day-picker `components.WeekNumber` that keeps the cell's props
+/// does. Wrapped to compare by address.
+#[derive(Clone, Copy, Debug)]
+pub struct WeekNumberContent(pub fn(u32) -> Element);
+
+impl PartialEq for WeekNumberContent {
+    fn eq(&self, other: &Self) -> bool {
+        std::ptr::fn_addr_eq(self.0, other.0)
+    }
+}
+
+/// react-day-picker's own content: the number in two digits.
+pub fn default_week_number_content(number: u32) -> Element {
+    let text = format_week_number(number);
+    rsx! {
+        {text}
+    }
+}
+
+/// What the picker hands a caption's month or year dropdown, as
+/// react-day-picker hands its `MonthsDropdown` and `YearsDropdown`.
+pub struct DropdownProps {
+    /// The month's index from 0, or the year, on show.
+    pub value: i32,
+    /// The choices.
+    pub options: Vec<DropdownOption>,
+    /// The dropdown's label: `Choose the Month` or `Choose the Year`.
+    pub aria_label: &'static str,
+    /// Shows the month or the year chosen.
+    pub on_change: EventHandler<i32>,
+}
+
+/// Draws a caption's month or year dropdown. It calls no hooks: a dropdown
+/// with state returns a component. Wrapped to compare by address.
+#[derive(Clone, Copy, Debug)]
+pub struct Dropdown(pub fn(DropdownProps) -> Element);
+
+impl PartialEq for Dropdown {
+    fn eq(&self, other: &Self) -> bool {
+        std::ptr::fn_addr_eq(self.0, other.0)
+    }
+}
+
+/// What the picker hands the box of a caption's dropdowns, as
+/// react-day-picker hands its `DropdownNav`.
+pub struct DropdownNavProps {
+    /// The month's control, the year's and the caption screen readers
+    /// follow.
+    pub children: Element,
+}
+
+/// Draws the box of a caption's dropdowns. It calls no hooks. Wrapped to
+/// compare by address.
+#[derive(Clone, Copy, Debug)]
+pub struct DropdownNav(pub fn(DropdownNavProps) -> Element);
+
+impl PartialEq for DropdownNav {
+    fn eq(&self, other: &Self) -> bool {
+        std::ptr::fn_addr_eq(self.0, other.0)
+    }
+}
+
+/// A caption that reads as dropdowns, as react-day-picker's
+/// `captionLayout` draws it: `dropdown` with both, `dropdown-months` with
+/// `months` alone, `dropdown-years` with `years` alone. A control left out
+/// shows its month or year as text.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CaptionDropdowns {
+    /// Draws the box, as `components.DropdownNav`.
+    pub nav: DropdownNav,
+    /// Draws the month's dropdown, as `components.MonthsDropdown`.
+    pub months: Option<Dropdown>,
+    /// Draws the year's dropdown, as `components.YearsDropdown`.
+    pub years: Option<Dropdown>,
+}
+
+/// Whether the caption shows a year dropdown.
+fn has_year_dropdown(dropdowns: Option<CaptionDropdowns>) -> bool {
+    let Some(dropdowns) = dropdowns else {
+        return false;
+    };
+    dropdowns.years.is_some()
+}
+
 /// The props that shape the picker, handed from the part to the drawing.
 #[derive(Clone, PartialEq)]
 struct Settings {
@@ -195,6 +355,12 @@ struct Settings {
     chevron: Chevron,
     month_frame: MonthFrame,
     day_style: DayStyle,
+    exclude_disabled: bool,
+    caption_label: CaptionLabel,
+    month_grid: MonthGrid,
+    day_button_content: DayButtonContent,
+    week_number_content: WeekNumberContent,
+    caption_dropdowns: Option<CaptionDropdowns>,
 }
 
 impl Settings {
@@ -222,6 +388,8 @@ impl Settings {
             min: self.min,
             max: self.max,
             is_rtl,
+            exclude_disabled: self.exclude_disabled,
+            has_year_dropdown: has_year_dropdown(self.caption_dropdowns),
         }
     }
 
@@ -527,6 +695,23 @@ pub fn DayPicker(
     month_frame: Option<MonthFrame>,
     /// Gives each day's cell a style, none by default.
     day_style: Option<DayStyle>,
+    /// Whether a range over a disabled day starts again from the clicked
+    /// day.
+    #[props(default)]
+    exclude_disabled: bool,
+    /// Draws the label of each month's caption, react-day-picker's
+    /// `<span>` by default.
+    caption_label: Option<CaptionLabel>,
+    /// Draws the frame of each month's grid, the `<table>` alone by
+    /// default.
+    month_grid: Option<MonthGrid>,
+    /// Draws what each day's button holds, the day's number by default.
+    day_button_content: Option<DayButtonContent>,
+    /// Draws what each week's number cell holds, the number in two digits
+    /// by default.
+    week_number_content: Option<WeekNumberContent>,
+    /// Shows each month's caption as dropdowns instead of its label.
+    caption_dropdowns: Option<CaptionDropdowns>,
 ) -> Element {
     let page_today = use_today();
     let page_day = page_today();
@@ -565,6 +750,14 @@ pub fn DayPicker(
         chevron: chevron.unwrap_or(Chevron(default_chevron)),
         month_frame: month_frame.unwrap_or(MonthFrame(default_month_frame)),
         day_style: day_style.unwrap_or(DayStyle(no_day_style)),
+        exclude_disabled,
+        caption_label: caption_label.unwrap_or(CaptionLabel(default_caption_label)),
+        month_grid: month_grid.unwrap_or(MonthGrid(default_month_grid)),
+        day_button_content: day_button_content
+            .unwrap_or(DayButtonContent(default_day_button_content)),
+        week_number_content: week_number_content
+            .unwrap_or(WeekNumberContent(default_week_number_content)),
+        caption_dropdowns,
     };
     rsx! {
         PickerRoot { settings, today }
@@ -691,6 +884,98 @@ fn nav(picker: &Picker) -> Element {
     }
 }
 
+/// The month's index from 0, as a month dropdown holds it.
+fn month_index_of(date: CalendarDate) -> i32 {
+    let month_number = date.month() as i32;
+    month_number - 1
+}
+
+/// The month's control in a dropdown caption: its dropdown, or its name.
+fn month_control(
+    picker: &Picker,
+    display_month: CalendarDate,
+    dropdown: Option<Dropdown>,
+) -> Element {
+    let Some(Dropdown(draw)) = dropdown else {
+        let name = format_month_dropdown(display_month);
+        return rsx! {
+            span { {name} }
+        };
+    };
+    let value = month_index_of(display_month);
+    let options = month_options(display_month, &picker.options);
+    let change_picker = picker.clone();
+    let on_change = EventHandler::new(move |index: i32| {
+        let target = with_month_index(display_month, index);
+        change_picker.go_to_month(target);
+    });
+    let props = DropdownProps {
+        value,
+        options,
+        aria_label: LABEL_MONTH_DROPDOWN,
+        on_change,
+    };
+    draw(props)
+}
+
+/// The year's control in a dropdown caption: its dropdown, or the year.
+fn year_control(
+    picker: &Picker,
+    display_month: CalendarDate,
+    dropdown: Option<Dropdown>,
+) -> Element {
+    let Some(Dropdown(draw)) = dropdown else {
+        let year = format_year_dropdown(display_month);
+        return rsx! {
+            span { {year} }
+        };
+    };
+    let value = display_month.year();
+    let options = year_options(&picker.options);
+    let change_picker = picker.clone();
+    let on_change = EventHandler::new(move |year: i32| {
+        let target = with_year(display_month, year);
+        change_picker.go_to_month(target);
+    });
+    let props = DropdownProps {
+        value,
+        options,
+        aria_label: LABEL_YEAR_DROPDOWN,
+        on_change,
+    };
+    draw(props)
+}
+
+/// What a month's caption holds: its label, or its dropdowns, the month's
+/// control and the year's, then the caption screen readers follow, hidden.
+fn caption_view(picker: &Picker, display_month: CalendarDate) -> Element {
+    let settings = picker.settings.as_ref();
+    let text = format_caption(display_month);
+    let Some(dropdowns) = settings.caption_dropdowns else {
+        let props = CaptionLabelProps {
+            class: settings.class_of(DayPickerPart::CaptionLabel),
+            text,
+        };
+        let CaptionLabel(draw) = settings.caption_label;
+        return draw(props);
+    };
+    let month_part = month_control(picker, display_month, dropdowns.months);
+    let year_part = year_control(picker, display_month, dropdowns.years);
+    let children = rsx! {
+        {month_part}
+        {year_part}
+        span {
+            role: "status",
+            "aria-live": "polite",
+            style: CAPTION_STATUS_STYLE,
+            {text}
+        }
+    };
+    let props = DropdownNavProps { children };
+    let DropdownNav(draw) = dropdowns.nav;
+    draw(props)
+}
+
 fn month_view(
     picker: &Picker,
     index: usize,
@@ -699,7 +984,7 @@ fn month_view(
     tab_stop: Option<CalendarDay>,
 ) -> Element {
     let settings = picker.settings.as_ref();
-    let caption = format_caption(month.date);
+    let caption = caption_view(picker, month.date);
     let grid_label = label_grid(month.date);
     let is_multiselectable = settings.mode.is_some_and(DayPickerMode::is_multiselectable);
     let multiselectable_text = bool_text(is_multiselectable);
@@ -709,15 +994,7 @@ fn month_view(
         .weeks
         .iter()
         .map(|week| week_view(picker, week, focused_day, tab_stop));
-    let content = rsx! {
-        div { class: settings.class_of(DayPickerPart::MonthCaption),
-            span {
-                class: settings.class_of(DayPickerPart::CaptionLabel),
-                role: "status",
-                "aria-live": "polite",
-                {caption}
-            }
-        }
+    let table = rsx! {
         table {
             role: "grid",
             "aria-multiselectable": multiselectable_text,
@@ -728,6 +1005,13 @@ fn month_view(
             }
             tbody { class: settings.class_of(DayPickerPart::Weeks), {weeks} }
         }
+    };
+    let grid_props = MonthGridProps { children: table };
+    let MonthGrid(draw_grid) = settings.month_grid;
+    let grid = draw_grid(grid_props);
+    let content = rsx! {
+        div { class: settings.class_of(DayPickerPart::MonthCaption), {caption} }
+        {grid}
     };
     let props = MonthFrameProps {
         month: month.date,
@@ -793,7 +1077,8 @@ fn week_view(
     let number = week.number;
     let shows_numbers = settings.show_week_number;
     let number_label = label_week_number(number);
-    let number_text = format_week_number(number);
+    let WeekNumberContent(draw_number) = settings.week_number_content;
+    let number_content = draw_number(number);
     let days = week
         .days
         .iter()
@@ -807,7 +1092,7 @@ fn week_view(
                     class: settings.class_of(DayPickerPart::WeekNumber),
                     scope: "row",
                     role: "rowheader",
-                    {number_text}
+                    {number_content}
                 }
             }
             {days}
@@ -838,6 +1123,7 @@ fn day_view(
     let cell_label = gridcell_label_of(&state, day.date, is_interactive);
     let key = day.key();
     let text = format_day(day.date);
+    let content = settings.day_button_content;
     let is_target = tab_stop == Some(day);
     let tab_index = item_tab_index(is_target);
     let is_day_disabled = state.flags.disabled;
@@ -871,7 +1157,8 @@ fn day_view(
                     aria_disabled: state.is_button_aria_disabled(),
                     tab_index,
                     label: state.button_label(day.date),
-                    text: text.clone(),
+                    date: day.date,
+                    content,
                     focused: state.focused,
                     onclick: move |event| click_picker.click(event, day, is_day_disabled),
                     onfocus: move |_| focus_picker.focus(day),
@@ -895,7 +1182,8 @@ fn DayButton(
     aria_disabled: bool,
     tab_index: i32,
     label: String,
-    text: String,
+    date: CalendarDate,
+    content: DayButtonContent,
     focused: bool,
     onclick: EventHandler<MouseEvent>,
     onfocus: EventHandler<FocusEvent>,
@@ -917,6 +1205,8 @@ fn DayButton(
         });
     });
     use_effect(follow);
+    let DayButtonContent(draw) = content;
+    let inside = draw(date);
 
     rsx! {
         button {
@@ -931,7 +1221,7 @@ fn DayButton(
             onfocus: move |event| onfocus.call(event),
             onkeydown: move |event| onkeydown.call(event),
             onmounted: move |event| element.set(Some(event.data())),
-            {text}
+            {inside}
         }
     }
 }

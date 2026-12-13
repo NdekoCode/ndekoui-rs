@@ -31,15 +31,17 @@ use leptos::prelude::*;
 use ndekoui_core::composite::item_tab_index;
 use ndekoui_core::date::{CalendarDate, WeekdayIndex};
 use ndekoui_core::day_picker::{
-    CalendarDay, CalendarMonth, CalendarWeek, DayPickerOptions, DayState, LABEL_NAV, LABEL_NEXT,
-    LABEL_PREVIOUS, LABEL_WEEK_NUMBER_HEADER, LOCALE_CODE, calendar_months, day_classes, day_state,
-    focus_move_of, focus_target, format_caption, format_day, format_week_number,
-    format_weekday_name, initial_month, label_grid, label_gridcell, label_week_number,
-    month_to_show, next_month, previous_month, step_focus, weekdays,
+    CAPTION_STATUS_STYLE, CalendarDay, CalendarMonth, CalendarWeek, DayPickerOptions, DayState,
+    LABEL_MONTH_DROPDOWN, LABEL_NAV, LABEL_NEXT, LABEL_PREVIOUS, LABEL_WEEK_NUMBER_HEADER,
+    LABEL_YEAR_DROPDOWN, LOCALE_CODE, calendar_months, day_classes, day_state, focus_move_of,
+    focus_target, format_caption, format_day, format_month_dropdown, format_week_number,
+    format_weekday_name, format_year_dropdown, initial_month, label_grid, label_gridcell,
+    label_week_number, month_options, month_to_show, next_month, previous_month, step_focus,
+    weekdays, with_month_index, with_year, year_options,
 };
 pub use ndekoui_core::day_picker::{
     CustomModifier, DateRange, DayPickerClassNames, DayPickerMode, DayPickerPart, DaySelection,
-    Matcher, SUNDAY, label_weekday,
+    DropdownOption, Matcher, SUNDAY, format_long_date, label_weekday,
 };
 
 use crate::date::use_today;
@@ -135,6 +137,114 @@ fn no_day_style(_day: CalendarDate, _selected: Option<&DaySelection>) -> Option<
     None
 }
 
+/// What the picker hands the label of a month's caption, as
+/// react-day-picker hands its `CaptionLabel` component.
+pub struct CaptionLabelProps {
+    /// The class of `caption_label` in the picker's class names.
+    pub class: Signal<String>,
+    /// The month's caption: `November 2026`.
+    pub text: Signal<String>,
+}
+
+/// Draws the label of a month's caption, as react-day-picker's
+/// `components.CaptionLabel` does.
+pub type CaptionLabel = fn(CaptionLabelProps) -> AnyView;
+
+/// react-day-picker's own label: a `<span>` screen readers follow.
+pub fn default_caption_label(props: CaptionLabelProps) -> AnyView {
+    view! {
+        <span class=props.class role="status" aria-live="polite">
+            {props.text}
+        </span>
+    }
+    .into_any()
+}
+
+/// What the picker hands the frame of a month's grid, as react-day-picker
+/// hands its `MonthGrid` component.
+pub struct MonthGridProps {
+    /// Draws the month's `<table>`.
+    pub children: ChildrenFn,
+}
+
+/// Draws the frame of a month's grid around its `<table>`, as
+/// react-day-picker's `components.MonthGrid` does.
+pub type MonthGrid = fn(MonthGridProps) -> AnyView;
+
+/// react-day-picker's own grid: the `<table>` alone.
+pub fn default_month_grid(props: MonthGridProps) -> AnyView {
+    let children = props.children;
+    children()
+}
+
+/// Draws what a day's button holds from its date, as a react-day-picker
+/// `components.DayButton` that hands its own children to `DayButton` does.
+pub type DayButtonContent = fn(CalendarDate) -> AnyView;
+
+/// react-day-picker's own button content: the day's number.
+pub fn default_day_button_content(date: CalendarDate) -> AnyView {
+    format_day(date).into_any()
+}
+
+/// Draws what a week's number cell holds from the week's number, as a
+/// react-day-picker `components.WeekNumber` that keeps the cell's props
+/// does.
+pub type WeekNumberContent = fn(u32) -> AnyView;
+
+/// react-day-picker's own content: the number in two digits.
+pub fn default_week_number_content(number: u32) -> AnyView {
+    format_week_number(number).into_any()
+}
+
+/// What the picker hands a caption's month or year dropdown, as
+/// react-day-picker hands its `MonthsDropdown` and `YearsDropdown`.
+pub struct DropdownProps {
+    /// The month's index from 0, or the year, on show.
+    pub value: Signal<i32>,
+    /// The choices.
+    pub options: Signal<Vec<DropdownOption>>,
+    /// The dropdown's label: `Choose the Month` or `Choose the Year`.
+    pub aria_label: &'static str,
+    /// Shows the month or the year chosen.
+    pub on_change: Callback<i32>,
+}
+
+/// Draws a caption's month or year dropdown.
+pub type Dropdown = fn(DropdownProps) -> AnyView;
+
+/// What the picker hands the box of a caption's dropdowns, as
+/// react-day-picker hands its `DropdownNav`.
+pub struct DropdownNavProps {
+    /// The month's control, the year's and the caption screen readers
+    /// follow.
+    pub children: ChildrenFn,
+}
+
+/// Draws the box of a caption's dropdowns.
+pub type DropdownNav = fn(DropdownNavProps) -> AnyView;
+
+/// A caption that reads as dropdowns, as react-day-picker's
+/// `captionLayout` draws it: `dropdown` with both, `dropdown-months` with
+/// `months` alone, `dropdown-years` with `years` alone. A control left out
+/// shows its month or year as text.
+#[derive(Clone, Copy)]
+pub struct CaptionDropdowns {
+    /// Draws the box, as `components.DropdownNav`.
+    pub nav: DropdownNav,
+    /// Draws the month's dropdown, as `components.MonthsDropdown`.
+    pub months: Option<Dropdown>,
+    /// Draws the year's dropdown, as `components.YearsDropdown`.
+    pub years: Option<Dropdown>,
+}
+
+/// Whether the caption shows a year dropdown.
+fn has_year_dropdown(dropdowns: Option<CaptionDropdowns>) -> bool {
+    let Some(dropdowns) = dropdowns else {
+        return false;
+    };
+    dropdowns.years.is_some()
+}
+
 /// The props that shape the picker, gathered so its parts can copy them.
 #[derive(Clone, Copy)]
 struct Settings {
@@ -168,6 +278,12 @@ struct Settings {
     chevron: Chevron,
     month_frame: MonthFrame,
     day_style: DayStyle,
+    exclude_disabled: Signal<bool>,
+    caption_label: CaptionLabel,
+    month_grid: MonthGrid,
+    day_button_content: DayButtonContent,
+    week_number_content: WeekNumberContent,
+    caption_dropdowns: Option<CaptionDropdowns>,
 }
 
 impl Settings {
@@ -196,6 +312,8 @@ impl Settings {
             min: self.min.get(),
             max: self.max.get(),
             is_rtl,
+            exclude_disabled: self.exclude_disabled.get(),
+            has_year_dropdown: has_year_dropdown(self.caption_dropdowns),
         }
     }
 
@@ -604,6 +722,28 @@ pub fn DayPicker(
     /// Gives each day's cell a style, none by default.
     #[prop(optional)]
     day_style: Option<DayStyle>,
+    /// Whether a range over a disabled day starts again from the clicked
+    /// day.
+    #[prop(into, optional)]
+    exclude_disabled: Signal<bool>,
+    /// Draws the label of each month's caption, react-day-picker's
+    /// `<span>` by default.
+    #[prop(optional)]
+    caption_label: Option<CaptionLabel>,
+    /// Draws the frame of each month's grid, the `<table>` alone by
+    /// default.
+    #[prop(optional)]
+    month_grid: Option<MonthGrid>,
+    /// Draws what each day's button holds, the day's number by default.
+    #[prop(optional)]
+    day_button_content: Option<DayButtonContent>,
+    /// Draws what each week's number cell holds, the number in two digits
+    /// by default.
+    #[prop(optional)]
+    week_number_content: Option<WeekNumberContent>,
+    /// Shows each month's caption as dropdowns instead of its label.
+    #[prop(optional)]
+    caption_dropdowns: Option<CaptionDropdowns>,
 ) -> impl IntoView {
     let settings = Settings {
         mode,
@@ -636,6 +776,12 @@ pub fn DayPicker(
         chevron: chevron.unwrap_or(default_chevron),
         month_frame: month_frame.unwrap_or(default_month_frame),
         day_style: day_style.unwrap_or(no_day_style),
+        exclude_disabled,
+        caption_label: caption_label.unwrap_or(default_caption_label),
+        month_grid: month_grid.unwrap_or(default_month_grid),
+        day_button_content: day_button_content.unwrap_or(default_day_button_content),
+        week_number_content: week_number_content.unwrap_or(default_week_number_content),
+        caption_dropdowns,
     };
     let page_today = use_today();
     let known_today = Memo::new(move |_| {
@@ -816,14 +962,147 @@ fn month_view(picker: Picker, index: usize) -> AnyView {
     draw(props)
 }
 
+/// The first day of the month on show, the placeholder until there is one.
+fn display_month_of(month: Memo<Option<CalendarMonth>>) -> CalendarDate {
+    let date = month.with(|month| month.as_ref().map(|month| month.date));
+    date.unwrap_or_else(placeholder_day)
+}
+
+/// The month's index from 0, as a month dropdown holds it.
+fn month_index_of(date: CalendarDate) -> i32 {
+    let month_number = date.month() as i32;
+    month_number - 1
+}
+
+/// The month's control in a dropdown caption: its dropdown, or its name.
+fn month_control(
+    picker: Picker,
+    display_month: Signal<CalendarDate>,
+    dropdown: Option<Dropdown>,
+) -> AnyView {
+    let Some(draw) = dropdown else {
+        let name = move || {
+            let date = display_month.get();
+            format_month_dropdown(date)
+        };
+        return view! { <span>{name}</span> }.into_any();
+    };
+    let value = Signal::derive(move || {
+        let date = display_month.get();
+        month_index_of(date)
+    });
+    let options = Signal::derive(move || {
+        let date = display_month.get();
+        picker.options.with(|options| month_options(date, options))
+    });
+    let on_change = Callback::new(move |index: i32| {
+        let date = display_month.get_untracked();
+        let target = with_month_index(date, index);
+        picker.go_to_month(target);
+    });
+    let props = DropdownProps {
+        value,
+        options,
+        aria_label: LABEL_MONTH_DROPDOWN,
+        on_change,
+    };
+    draw(props)
+}
+
+/// The year's control in a dropdown caption: its dropdown, or the year.
+fn year_control(
+    picker: Picker,
+    display_month: Signal<CalendarDate>,
+    dropdown: Option<Dropdown>,
+) -> AnyView {
+    let Some(draw) = dropdown else {
+        let year = move || {
+            let date = display_month.get();
+            format_year_dropdown(date)
+        };
+        return view! { <span>{year}</span> }.into_any();
+    };
+    let value = Signal::derive(move || {
+        let date = display_month.get();
+        date.year()
+    });
+    let options = Signal::derive(move || picker.options.with(year_options));
+    let on_change = Callback::new(move |year: i32| {
+        let date = display_month.get_untracked();
+        let target = with_year(date, year);
+        picker.go_to_month(target);
+    });
+    let props = DropdownProps {
+        value,
+        options,
+        aria_label: LABEL_YEAR_DROPDOWN,
+        on_change,
+    };
+    draw(props)
+}
+
+/// A caption that reads as dropdowns: the month's control and the year's,
+/// then the caption screen readers follow, hidden.
+fn dropdown_caption(
+    picker: Picker,
+    month: Memo<Option<CalendarMonth>>,
+    dropdowns: CaptionDropdowns,
+    text: Signal<String>,
+) -> AnyView {
+    let display_month = Signal::derive(move || display_month_of(month));
+    let children: ChildrenFn = Arc::new(move || {
+        let month_part = month_control(picker, display_month, dropdowns.months);
+        let year_part = year_control(picker, display_month, dropdowns.years);
+        view! {
+            {month_part}
+            {year_part}
+            <span role="status" aria-live="polite" style=CAPTION_STATUS_STYLE>
+                {text}
+            </span>
+        }
+        .into_any()
+    });
+    let props = DropdownNavProps { children };
+    let draw = dropdowns.nav;
+    draw(props)
+}
+
+/// What a month's caption holds: its label, or its dropdowns.
+fn caption_view(picker: Picker, month: Memo<Option<CalendarMonth>>) -> AnyView {
+    let settings = picker.settings;
+    let text = Signal::derive(move || {
+        let date = display_month_of(month);
+        format_caption(date)
+    });
+    if let Some(dropdowns) = settings.caption_dropdowns {
+        return dropdown_caption(picker, month, dropdowns, text);
+    }
+    let class = Signal::derive(move || settings.class_of(DayPickerPart::CaptionLabel));
+    let props = CaptionLabelProps { class, text };
+    let draw = settings.caption_label;
+    draw(props)
+}
+
 /// A month's caption and grid.
 fn month_content(picker: Picker, month: Memo<Option<CalendarMonth>>) -> impl IntoView {
     let settings = picker.settings;
+    let table: ChildrenFn = Arc::new(move || month_table(picker, month).into_any());
+    let props = MonthGridProps { children: table };
+    let draw_grid = settings.month_grid;
+    let grid = draw_grid(props);
+
+    view! {
+        <div class=move || settings.class_of(DayPickerPart::MonthCaption)>
+            {caption_view(picker, month)}
+        </div>
+        {grid}
+    }
+}
+
+/// A month's `<table>`: the weekday heads and the weeks.
+fn month_table(picker: Picker, month: Memo<Option<CalendarMonth>>) -> impl IntoView {
+    let settings = picker.settings;
     let month_date = move || month.with(|month| month.as_ref().map(|month| month.date));
-    let caption = move || {
-        let date = month_date();
-        date.map(format_caption)
-    };
     let grid_label = move || {
         let date = month_date();
         date.map(label_grid)
@@ -842,15 +1121,6 @@ fn month_content(picker: Picker, month: Memo<Option<CalendarMonth>>) -> impl Int
     };
 
     view! {
-        <div class=move || settings.class_of(DayPickerPart::MonthCaption)>
-            <span
-                class=move || settings.class_of(DayPickerPart::CaptionLabel)
-                role="status"
-                aria-live="polite"
-            >
-                {caption}
-            </span>
-        </div>
         <table
             role="grid"
             aria-multiselectable=is_multiselectable
@@ -913,6 +1183,7 @@ fn weekday_head(day: CalendarDate, class: String) -> impl IntoView {
 fn week_view(picker: Picker, week: CalendarWeek) -> impl IntoView {
     let settings = picker.settings;
     let number = week.number;
+    let draw_number = settings.week_number_content;
     let number_cell = move || {
         let shows_numbers = settings.show_week_number.get();
         if !shows_numbers {
@@ -925,7 +1196,7 @@ fn week_view(picker: Picker, week: CalendarWeek) -> impl IntoView {
                 scope="row"
                 role="rowheader"
             >
-                {format_week_number(number)}
+                {draw_number(number)}
             </th>
         };
         Some(cell)
@@ -1004,6 +1275,7 @@ fn day_view(picker: Picker, day: CalendarDay) -> impl IntoView {
 fn day_button(picker: Picker, day: CalendarDay, state: Memo<DayState>) -> impl IntoView {
     let settings = picker.settings;
     let date = day.date;
+    let draw_content = settings.day_button_content;
     let button = NodeRef::<html::Button>::new();
     let is_focused = Memo::new(move |_| state.with(|state| state.focused));
     // react-day-picker's DayButton focuses itself once it holds the focus.
@@ -1064,7 +1336,7 @@ fn day_button(picker: Picker, day: CalendarDay, state: Memo<DayState>) -> impl I
             on:blur=leave
             on:keydown=move |event| picker.press_key(event)
         >
-            {format_day(date)}
+            {draw_content(date)}
         </button>
     }
 }

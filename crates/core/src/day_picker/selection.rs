@@ -7,7 +7,7 @@
 
 use crate::date::CalendarDate;
 
-use super::{DayPickerMode, DayPickerOptions};
+use super::{DayPickerMode, DayPickerOptions, Matcher};
 
 /// A span of days, as react-day-picker's `DateRange`: an end is missing
 /// while the span is being chosen.
@@ -247,10 +247,55 @@ impl DaySelection {
             Self::Multiple(days) => select_multiple(days, date, options),
             Self::Range(range) => {
                 let next = add_to_range(date, *range, options.min, options.max, required);
-                Some(Self::Range(next))
+                let kept = clear_of_disabled(next, date, options);
+                Some(Self::Range(kept))
             }
         }
     }
+}
+
+/// Whether `matcher` marks a day from `from` to `to`, as
+/// react-day-picker's `rangeContainsModifiers` tests one matcher: a range
+/// matcher counts only with both its ends.
+fn marks_a_day_between(matcher: &Matcher, from: CalendarDate, to: CalendarDate) -> bool {
+    if let Matcher::Range(range) = matcher {
+        let has_both_ends = range.from.is_some() && range.to.is_some();
+        if !has_both_ends {
+            return false;
+        }
+    }
+    let span = to.days_since(from);
+    (0..=span).any(|offset| {
+        let day = from.add_days(offset);
+        matcher.matches(day)
+    })
+}
+
+/// The range a click gives with `exclude_disabled`: a full range over a
+/// disabled day starts again from the clicked day, as `useRange` does.
+fn clear_of_disabled(
+    range: Option<DateRange>,
+    date: CalendarDate,
+    options: &DayPickerOptions,
+) -> Option<DateRange> {
+    if !options.exclude_disabled {
+        return range;
+    }
+    let found = range?;
+    let (Some(from), Some(to)) = (found.from, found.to) else {
+        return range;
+    };
+    let holds_disabled = options
+        .disabled
+        .iter()
+        .any(|matcher| marks_a_day_between(matcher, from, to));
+    if !holds_disabled {
+        return range;
+    }
+    Some(DateRange {
+        from: Some(date),
+        to: None,
+    })
 }
 
 fn select_multiple(

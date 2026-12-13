@@ -31,9 +31,10 @@ use crate::date::{CalendarDate, WeekdayIndex};
 
 pub use self::class_names::{DayPickerClassNames, DayPickerPart};
 pub use self::labels::{
-    LABEL_NAV, LABEL_NEXT, LABEL_PREVIOUS, LABEL_WEEK_NUMBER_HEADER, LOCALE_CODE, format_caption,
-    format_day, format_week_number, format_weekday_name, label_day_button, label_grid,
-    label_gridcell, label_week_number, label_weekday,
+    LABEL_MONTH_DROPDOWN, LABEL_NAV, LABEL_NEXT, LABEL_PREVIOUS, LABEL_WEEK_NUMBER_HEADER,
+    LABEL_YEAR_DROPDOWN, LOCALE_CODE, format_caption, format_day, format_long_date,
+    format_month_dropdown, format_week_number, format_weekday_name, format_year_dropdown,
+    label_day_button, label_grid, label_gridcell, label_week_number, label_weekday,
 };
 pub use self::selection::{DateRange, DaySelection, add_to_range, range_includes_date};
 
@@ -46,6 +47,13 @@ const FIXED_WEEK_DAYS: usize = 42;
 const MOST_FOCUS_ATTEMPTS: u32 = 365;
 /// The first week of a year is the one holding 1 January, in `en-US`.
 const FIRST_WEEK_CONTAINS_DATE: u32 = 1;
+/// How many years back a year dropdown reaches without `start_month`.
+const DROPDOWN_YEARS_BACK: i32 = 100;
+/// The months after January in a year.
+const MONTHS_AFTER_JANUARY: i32 = 11;
+/// The style of the caption a dropdown caption keeps for screen readers,
+/// as react-day-picker writes it on the server.
+pub const CAPTION_STATUS_STYLE: &str = "border:0;clip:rect(0 0 0 0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;width:1px;white-space:nowrap;word-wrap:normal";
 
 /// How a picker chooses days, as `mode` sets it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -246,6 +254,14 @@ pub struct DayPickerOptions {
     pub max: u32,
     /// `dir="rtl"`: the left and right arrows swap.
     pub is_rtl: bool,
+    /// `excludeDisabled`: a range that would hold a disabled day starts
+    /// again from the clicked day.
+    pub exclude_disabled: bool,
+    /// Whether the caption shows a year dropdown (`captionLayout` of
+    /// `dropdown` or `dropdown-years`): the months then stop a century
+    /// before today and at the end of today's year, unless `start_month`
+    /// and `end_month` say otherwise.
+    pub has_year_dropdown: bool,
 }
 
 impl DayPickerOptions {
@@ -270,6 +286,8 @@ impl DayPickerOptions {
             min: 0,
             max: 0,
             is_rtl: false,
+            exclude_disabled: false,
+            has_year_dropdown: false,
         }
     }
 
@@ -283,16 +301,32 @@ impl DayPickerOptions {
         self.mode.is_some()
     }
 
-    /// The first day the picker may reach: the first day of `start_month`.
+    /// The first day the picker may reach: the first day of `start_month`,
+    /// else, with a year dropdown, the first day of the year a century
+    /// before today, as `getNavMonths` finds it.
     pub fn nav_start(&self) -> Option<CalendarDate> {
-        let start = self.start_month?;
-        Some(start.start_of_month())
+        if let Some(start) = self.start_month {
+            return Some(start.start_of_month());
+        }
+        if !self.has_year_dropdown {
+            return None;
+        }
+        let century_ago = self.today.add_years(-DROPDOWN_YEARS_BACK);
+        Some(century_ago.start_of_year())
     }
 
-    /// The last day the picker may reach: the last day of `end_month`.
+    /// The last day the picker may reach: the last day of `end_month`,
+    /// else, with a year dropdown, the last day of today's year.
     pub fn nav_end(&self) -> Option<CalendarDate> {
-        let end = self.end_month?;
-        Some(end.end_of_month())
+        if let Some(end) = self.end_month {
+            return Some(end.end_of_month());
+        }
+        if !self.has_year_dropdown {
+            return None;
+        }
+        let year_start = self.today.start_of_year();
+        let december = year_start.add_months(MONTHS_AFTER_JANUARY);
+        Some(december.end_of_month())
     }
 }
 
@@ -563,6 +597,84 @@ pub fn month_to_show(date: CalendarDate, options: &DayPickerOptions) -> Option<C
         }
     }
     Some(month)
+}
+
+/// A choice of a caption's dropdown, as react-day-picker's
+/// `DropdownOption`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DropdownOption {
+    /// The month's index from 0, or the year.
+    pub value: i32,
+    /// The text the choice shows.
+    pub label: String,
+    /// Whether the choice is out of the months the picker may show.
+    pub disabled: bool,
+}
+
+/// The months of `display_month`'s year a month dropdown offers, the ones
+/// out of reach disabled, as `getMonthOptions` lists them.
+pub fn month_options(
+    display_month: CalendarDate,
+    options: &DayPickerOptions,
+) -> Vec<DropdownOption> {
+    let nav_start = options.nav_start();
+    let nav_end = options.nav_end();
+    let first_allowed = nav_start.map(CalendarDate::start_of_month);
+    let last_allowed = nav_end.map(CalendarDate::start_of_month);
+    let january = display_month.start_of_year();
+    let mut choices = Vec::new();
+    for index in 0..=MONTHS_AFTER_JANUARY {
+        let month = january.add_months(index);
+        let is_too_early = first_allowed.is_some_and(|first| month < first);
+        let is_too_late = last_allowed.is_some_and(|last| month > last);
+        let disabled = is_too_early || is_too_late;
+        let label = format_month_dropdown(month).to_string();
+        choices.push(DropdownOption {
+            value: index,
+            label,
+            disabled,
+        });
+    }
+    choices
+}
+
+/// The years a year dropdown offers, from the first the picker may reach to
+/// the last, as `getYearOptions` lists them; none without both ends.
+pub fn year_options(options: &DayPickerOptions) -> Vec<DropdownOption> {
+    let nav_start = options.nav_start();
+    let nav_end = options.nav_end();
+    let (Some(start), Some(end)) = (nav_start, nav_end) else {
+        return Vec::new();
+    };
+    let first_january = start.start_of_year();
+    let first_year = start.year();
+    let mut choices = Vec::new();
+    for year in first_year..=end.year() {
+        let years_on = year - first_year;
+        let shown = first_january.add_years(years_on);
+        let label = format_year_dropdown(shown);
+        choices.push(DropdownOption {
+            value: year,
+            label,
+            disabled: false,
+        });
+    }
+    choices
+}
+
+/// The month a month dropdown goes to: the month at `month_index` (from 0)
+/// in `display_month`'s year, as `handleMonthChange` finds it.
+pub fn with_month_index(display_month: CalendarDate, month_index: i32) -> CalendarDate {
+    let january = display_month.start_of_year();
+    january.add_months(month_index)
+}
+
+/// The month a year dropdown goes to: `display_month` in `year`, as
+/// `handleYearChange` finds it.
+pub fn with_year(display_month: CalendarDate, year: i32) -> CalendarDate {
+    let first_day = display_month.start_of_month();
+    let years_on = year - first_day.year();
+    first_day.add_years(years_on)
 }
 
 /// The seven days whose names head the columns, from the first day of the
