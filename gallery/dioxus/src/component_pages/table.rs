@@ -526,6 +526,7 @@ use crate::components::review::review_15::Review15;
 use crate::components::review::review_16::Review16;
 use crate::components::review::review_17::Review17;
 use crate::components::run::run_01::Run01;
+use crate::components::run::run_03::Run03;
 use crate::components::run::run_05::Run05;
 use crate::components::run::run_06::Run06;
 use crate::components::run::run_07::Run07;
@@ -4911,6 +4912,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Tool calls",
         width: PreviewWidth::Wide,
         demo: run_01,
+    },
+    ComponentPage {
+        category: "run",
+        category_name: "Run",
+        name: "run-03",
+        title: "Run in sentences",
+        width: PreviewWidth::Wide,
+        demo: run_03,
     },
     ComponentPage {
         category: "run",
@@ -9849,6 +9858,12 @@ fn review_17() -> Element {
 fn run_01() -> Element {
     rsx! {
         Run01 {}
+    }
+}
+
+fn run_03() -> Element {
+    rsx! {
+        Run03 {}
     }
 }
 

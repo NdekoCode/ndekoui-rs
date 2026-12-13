@@ -526,6 +526,7 @@ use crate::components::review::review_15::Review15;
 use crate::components::review::review_16::Review16;
 use crate::components::review::review_17::Review17;
 use crate::components::run::run_01::Run01;
+use crate::components::run::run_03::Run03;
 use crate::components::run::run_05::Run05;
 use crate::components::run::run_06::Run06;
 use crate::components::run::run_07::Run07;
@@ -4915,6 +4916,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "run",
         category_name: "Run",
+        name: "run-03",
+        title: "Run in sentences",
+        width: PreviewWidth::Wide,
+        demo: run_03,
+    },
+    ComponentPage {
+        category: "run",
+        category_name: "Run",
         name: "run-05",
         title: "Context window bar",
         width: PreviewWidth::Wide,
@@ -8812,6 +8821,10 @@ fn review_17() -> AnyView {
 
 fn run_01() -> AnyView {
     view! { <Run01 /> }.into_any()
+}
+
+fn run_03() -> AnyView {
+    view! { <Run03 /> }.into_any()
 }
 
 fn run_05() -> AnyView {
