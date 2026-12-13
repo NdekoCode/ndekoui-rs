@@ -30,6 +30,10 @@ pub fn PlotFrame(
     /// Measures the plot, for a chart that lays out by the room it has.
     plot_width: PlotWidth,
     reading: Reading,
+    /// The marks are their own hit targets and call `reading.point_to`: the plot keeps only the
+    /// leave, focus, blur and key handlers, as React's `markHandlers`.
+    #[props(default)]
+    by_marks: bool,
     #[props(into)] plot_class: Option<String>,
     #[props(into)] value_axis_class: Option<String>,
     #[props(into)] class: Option<String>,
@@ -49,6 +53,18 @@ pub fn PlotFrame(
         &plot_caller_classes,
     ]);
     let size = px_of(height);
+    let point = move |event: PointerEvent| {
+        if by_marks {
+            return;
+        }
+        reading.point_at(event);
+    };
+    let click = move |event: MouseEvent| {
+        if by_marks {
+            return;
+        }
+        reading.click(event);
+    };
     rsx! {
         div { class: "{classes}",
             ValueAxis {
@@ -65,13 +81,13 @@ pub fn PlotFrame(
                 style: "height:{size}",
                 onresize: move |event| plot_width.measure(event),
                 onmounted: move |event| reading.mount(event),
-                onpointermove: move |event| reading.point_at(event),
-                onpointerdown: move |event| reading.point_at(event),
+                onpointermove: point,
+                onpointerdown: point,
                 onpointerleave: move |event| reading.leave(event),
                 onfocus: move |_| reading.focus(),
                 onblur: move |_| reading.blur(),
                 onkeydown: move |event| reading.press_key(event),
-                onclick: move |event| reading.click(event),
+                onclick: click,
                 GridLines { scale, height }
                 {children}
             }

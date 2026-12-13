@@ -1,5 +1,6 @@
 #![allow(dead_code, reason = "each chart uses only some of the plot pieces")]
 
+use leptos::ev::{MouseEvent, PointerEvent};
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
@@ -30,6 +31,10 @@ pub fn PlotFrame(
     /// Measures the plot, for a chart that lays out by the room it has.
     plot_width: PlotWidth,
     reading: Reading,
+    /// The marks are their own hit targets and call `reading.point_to`: the plot keeps only the
+    /// leave, focus, blur and key handlers, as React's `markHandlers`.
+    #[prop(optional)]
+    by_marks: bool,
     #[prop(into, optional)] plot_class: Option<String>,
     #[prop(into, optional)] value_axis_class: Option<String>,
     #[prop(into, optional)] class: Option<String>,
@@ -52,6 +57,18 @@ pub fn PlotFrame(
         let size = px_of(height.get());
         format!("height:{size}")
     };
+    let point = move |event: PointerEvent| {
+        if by_marks {
+            return;
+        }
+        reading.point_at(&event);
+    };
+    let click = move |event: MouseEvent| {
+        if by_marks {
+            return;
+        }
+        reading.click(&event);
+    };
     view! {
         <div class=classes>
             <ValueAxis scale=scale height=height format=format_tick class=axis_classes />
@@ -62,13 +79,13 @@ pub fn PlotFrame(
                 aria-label=label
                 class=plot_classes
                 style=style
-                on:pointermove=move |event| reading.point_at(&event)
-                on:pointerdown=move |event| reading.point_at(&event)
+                on:pointermove=point
+                on:pointerdown=point
                 on:pointerleave=move |event| reading.leave(&event)
                 on:focus=move |event| reading.focus(&event)
                 on:blur=move |_| reading.blur()
                 on:keydown=move |event| reading.press_key(&event)
-                on:click=move |event| reading.click(&event)
+                on:click=click
             >
                 <GridLines scale=scale height=height />
                 {children()}

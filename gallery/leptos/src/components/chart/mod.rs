@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/leptos/components/chart/chart_01.rs"]
 pub mod chart_01;
+#[path = "../../../../../registry/leptos/components/chart/chart_02.rs"]
+pub mod chart_02;
 #[path = "../../../../../registry/leptos/components/chart/chart_03.rs"]
 pub mod chart_03;
 #[path = "../../../../../registry/leptos/components/chart/chart_04.rs"]
@@ -30,6 +32,8 @@ pub mod parts {
     pub mod axis;
     #[path = "chart_card.rs"]
     pub mod chart_card;
+    #[path = "corners.rs"]
+    pub mod corners;
     #[path = "data_table.rs"]
     pub mod data_table;
     #[path = "demo.rs"]
