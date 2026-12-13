@@ -36,6 +36,7 @@ use crate::components::activity::activity_06::Activity06;
 use crate::components::activity::activity_07::Activity07;
 use crate::components::agent::agent_01::Agent01;
 use crate::components::agent::agent_02::Agent02;
+use crate::components::agent::agent_03::Agent03;
 use crate::components::agent::agent_04::Agent04;
 use crate::components::agent::agent_05::Agent05;
 use crate::components::agent::agent_06::Agent06;
@@ -995,6 +996,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Agent lanes",
         width: PreviewWidth::Full,
         demo: agent_02,
+    },
+    ComponentPage {
+        category: "agent",
+        category_name: "Agent",
+        name: "agent-03",
+        title: "Agent graph",
+        width: PreviewWidth::Full,
+        demo: agent_03,
     },
     ComponentPage {
         category: "agent",
@@ -6945,6 +6954,12 @@ fn agent_01() -> Element {
 fn agent_02() -> Element {
     rsx! {
         Agent02 {}
+    }
+}
+
+fn agent_03() -> Element {
+    rsx! {
+        Agent03 {}
     }
 }
 

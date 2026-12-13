@@ -6,6 +6,8 @@
 pub mod agent_01;
 #[path = "../../../../../registry/dioxus/components/agent/agent_02.rs"]
 pub mod agent_02;
+#[path = "../../../../../registry/dioxus/components/agent/agent_03.rs"]
+pub mod agent_03;
 #[path = "../../../../../registry/dioxus/components/agent/agent_04.rs"]
 pub mod agent_04;
 #[path = "../../../../../registry/dioxus/components/agent/agent_05.rs"]
