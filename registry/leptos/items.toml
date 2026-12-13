@@ -2625,3 +2625,6 @@ crates = ["ndekoui-leptos"]
 
 [answer-08]
 crates = ["ndekoui-leptos"]
+
+[agent-02]
+crates = ["ndekoui-leptos"]

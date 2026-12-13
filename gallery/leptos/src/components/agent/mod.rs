@@ -2,6 +2,8 @@
 //! the gallery shows the very code that `cargo ndekoui add` copies into a
 //! project. The translator's `pages.mjs` writes this file.
 
+#[path = "../../../../../registry/leptos/components/agent/agent_02.rs"]
+pub mod agent_02;
 #[path = "../../../../../registry/leptos/components/agent/agent_04.rs"]
 pub mod agent_04;
 #[path = "../../../../../registry/leptos/components/agent/agent_05.rs"]
