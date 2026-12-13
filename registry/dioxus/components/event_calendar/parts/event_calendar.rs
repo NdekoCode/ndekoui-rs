@@ -2,6 +2,7 @@
 //! and the view switcher, then the chosen view, and the dialog that edits events.
 
 use dioxus::prelude::*;
+use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::PlusIcon;
 use ndekoui_dioxus::time::Frames;
 
@@ -12,14 +13,16 @@ use super::agenda_view::AgendaView;
 use super::calendar_dnd_context::CalendarDndProvider;
 use super::calendar_header::CalendarHeader;
 use super::calendar_time::{Moment, now};
-use super::constants::{EVENT_GAP, EVENT_HEIGHT, SCROLL_AREA_HEIGHT, WEEK_CELLS_HEIGHT, all_views};
+use super::constants::{
+    EVENT_COLORS, EVENT_GAP, EVENT_HEIGHT, SCROLL_AREA_HEIGHT, WEEK_CELLS_HEIGHT, all_views,
+};
 use super::day_events_panel::DayEventsPanel;
 use super::day_view::DayView;
 use super::event_dialog::EventDialog;
 use super::month_view::MonthView;
 use super::navigation::{period_key_of, shift_date};
-use super::types::{CalendarEvent, CalendarView};
-use super::use_event_editor::use_event_editor;
+use super::types::{CalendarEvent, CalendarView, EventColorOption};
+use super::use_event_editor::{EventEditor, use_event_editor};
 use super::use_event_list::EventList;
 use super::utils::default_start_of;
 use super::view_switcher::ViewSwitcher;
@@ -27,6 +30,18 @@ use super::week_view::WeekView;
 use super::year_view::YearView;
 
 const ROOT: &str = "@container bg-card hairline-ring ring-border flex w-full min-w-0 flex-col rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
+
+/// The calendar takes the height of its parent, as in an app shell.
+const FILL_HEIGHT: &str = "h-full min-h-0";
+
+/// A view that fills the calendar scrolls inside it, with no height cap of its own.
+const FILL_SCROLL_HEIGHT: &str = "none";
+
+const FILL_FRAME: &str = "flex min-h-0 flex-1 flex-col";
+
+const FADE_FRAME: &str = "flex flex-col";
+
+const NEW_EVENT: &str = "@max-md:w-8 @max-md:px-0";
 
 /// The new period starts slightly faded rather than blank, so quick clicks never flash.
 const FADED_STYLE: &str = "opacity:0.35";
@@ -75,9 +90,24 @@ fn first_view_of(initial_view: CalendarView, views: &[CalendarView]) -> Calendar
     views.first().copied().unwrap_or(initial_view)
 }
 
-fn root_style() -> String {
+fn root_class_of(fill_height: bool) -> String {
+    if fill_height {
+        return cn(&[ROOT, FILL_HEIGHT]);
+    }
+    ROOT.to_string()
+}
+
+fn scroll_height_of(fill_height: bool) -> &'static str {
+    if fill_height {
+        return FILL_SCROLL_HEIGHT;
+    }
+    SCROLL_AREA_HEIGHT
+}
+
+fn root_style_of(fill_height: bool) -> String {
+    let scroll_height = scroll_height_of(fill_height);
     format!(
-        "--event-height:{EVENT_HEIGHT}px;--event-gap:{EVENT_GAP}px;--week-cells-height:{WEEK_CELLS_HEIGHT}px;--calendar-scroll-height:{SCROLL_AREA_HEIGHT}"
+        "--event-height:{EVENT_HEIGHT}px;--event-gap:{EVENT_GAP}px;--week-cells-height:{WEEK_CELLS_HEIGHT}px;--calendar-scroll-height:{scroll_height}"
     )
 }
 
@@ -88,7 +118,7 @@ fn direction_towards(target: Moment, from: Moment) -> i64 {
 
 /// The new period or view replaces the old one in place, with a short fade and no sliding.
 #[component]
-fn ViewFade(change_key: String, children: Element) -> Element {
+fn ViewFade(change_key: String, class: &'static str, children: Element) -> Element {
     let mut step = use_signal(|| FadeStep::Rest);
     let mut previous_key = use_signal(|| change_key.clone());
     // Effects run after the page shows the new period.
@@ -107,7 +137,22 @@ fn ViewFade(change_key: String, children: Element) -> Element {
         });
     }));
     rsx! {
-        div { class: "flex flex-col", style: fade_style_of(step()), {children} }
+        div { class, style: fade_style_of(step()), {children} }
+    }
+}
+
+/// Fills the calendar, each view scrolling inside, or grows and shrinks to the view.
+#[component]
+fn ViewFrame(fill_height: bool, change_key: String, children: Element) -> Element {
+    if fill_height {
+        return rsx! {
+            ViewFade { change_key, class: FILL_FRAME, {children} }
+        };
+    }
+    rsx! {
+        AnimatedSize { class: "m-0 rounded-b-xl", content_class: "p-0",
+            ViewFade { change_key, class: FADE_FRAME, {children} }
+        }
     }
 }
 
@@ -184,9 +229,10 @@ fn change_key_of(date: Moment, view: CalendarView) -> String {
 
 /// The plus button of the header. It keeps its label on a wide calendar only.
 #[component]
-fn NewEventButton(on_click: EventHandler<MouseEvent>) -> Element {
+fn NewEventButton(class: &'static str, on_click: EventHandler<MouseEvent>) -> Element {
+    let classes = cn(&[NEW_EVENT, class]);
     rsx! {
-        Button { class: "@max-md:w-8 @max-md:px-0", onclick: on_click,
+        Button { class: classes, onclick: on_click,
             PlusIcon {}
             span { class: "sr-only @md:not-sr-only", "New event" }
         }
@@ -198,6 +244,7 @@ fn NewEventButton(on_click: EventHandler<MouseEvent>) -> Element {
 struct ViewContext {
     current_date: Moment,
     can_open_day: bool,
+    fill_height: bool,
     open_day: Option<EventHandler<Moment>>,
     open_month: Option<EventHandler<Moment>>,
     select_day: EventHandler<Moment>,
@@ -213,6 +260,7 @@ fn view_of(
     let ViewContext {
         current_date,
         can_open_day,
+        fill_height,
         open_day,
         open_month,
         select_day,
@@ -227,6 +275,7 @@ fn view_of(
                 on_event_select,
                 on_event_create,
                 on_day_select: open_day,
+                fill_height,
             }
         },
         CalendarView::Week => rsx! {
@@ -271,8 +320,24 @@ pub fn EventCalendar(
     /// The views people can switch between, in this order. A single view hides the switcher.
     #[props(default = all_views())]
     views: Vec<CalendarView>,
+    /// The day the calendar shows, when the parent drives it, for example from a mini month.
+    date: Option<Moment>,
+    on_date_change: Option<EventHandler<Moment>>,
+    /// Fills the height of its parent, each view scrolling inside, as in an app shell.
+    #[props(default)]
+    fill_height: bool,
+    /// An editor from `use_event_editor`, when something outside the calendar also opens the dialog.
+    editor: Option<EventEditor>,
+    /// Named colours for the dialog, such as the calendars of an app.
+    #[props(default = EVENT_COLORS)]
+    color_options: &'static [EventColorOption],
+    #[props(default = "Colour")] color_legend: &'static str,
+    /// Placed before Today in the header.
+    header_start: Option<Element>,
+    #[props(default)] new_event_class: &'static str,
 ) -> Element {
-    let editor = use_event_editor(list);
+    let own_editor = use_event_editor(list);
+    let active_editor = editor.unwrap_or(own_editor);
     let mut own_date = use_signal(now);
     let mut calendar_view = use_signal(|| first_view_of(CalendarView::Month, &views));
     let mut direction = use_signal(|| 0_i64);
@@ -282,20 +347,25 @@ pub fn EventCalendar(
     let mut change_date = move |next_date: Moment, next_direction: i64| {
         own_date.set(next_date);
         direction.set(next_direction);
+        if let Some(on_date_change) = on_date_change {
+            on_date_change.call(next_date);
+        }
     };
     let change_view = move |next_view: CalendarView| {
         calendar_view.set(next_view);
         direction.set(0);
     };
     let mut navigate = move |step: i64| {
-        let shown_date = *own_date.peek();
+        let own_shown_date = *own_date.peek();
+        let shown_date = date.unwrap_or(own_shown_date);
         let shown_view = *calendar_view.peek();
         let next_date = shift_date(shown_date, shown_view, step);
         change_date(next_date, step);
     };
     let mut go_to_today = move || {
         let today = now();
-        let shown_date = *own_date.peek();
+        let own_shown_date = *own_date.peek();
+        let shown_date = date.unwrap_or(own_shown_date);
         let shown_view = *calendar_view.peek();
         let is_same_period = is_same_period_of(today, shown_date, shown_view);
         let next_direction = today_direction_of(today, shown_date, is_same_period);
@@ -313,11 +383,12 @@ pub fn EventCalendar(
     });
     let create_from_header = move |_: MouseEvent| {
         let today = now();
-        let shown_date = *own_date.peek();
+        let own_shown_date = *own_date.peek();
+        let shown_date = date.unwrap_or(own_shown_date);
         let shown_view = *calendar_view.peek();
         let is_today_in_view = is_same_period_of(today, shown_date, shown_view);
         let anchor_day = anchor_day_of(today, shown_date, is_today_in_view);
-        editor.open_new_event(default_start_of(anchor_day));
+        active_editor.open_new_event(default_start_of(anchor_day));
     };
     let shortcut_views = views.clone();
     let handle_shortcut = move |key_event: KeyboardEvent| {
@@ -325,7 +396,7 @@ pub fn EventCalendar(
             return;
         }
         // Keys typed in the dialog belong to the dialog.
-        let is_dialog_open = editor.is_open;
+        let is_dialog_open = active_editor.is_open;
         if *is_dialog_open.peek() {
             return;
         }
@@ -345,16 +416,22 @@ pub fn EventCalendar(
         calendar_view.set(next_view);
         direction.set(0);
     };
-    let shown_date = own_date();
+    let own_shown_date = own_date();
+    let shown_date = date.unwrap_or(own_shown_date);
     let shown_view = calendar_view();
     let context = ViewContext {
         current_date: shown_date,
         can_open_day,
+        fill_height,
         open_day: can_open_day.then_some(select_day),
         open_month: can_open_month.then_some(select_month),
         select_day,
-        on_event_select: EventHandler::new(move |event: CalendarEvent| editor.open_event(event)),
-        on_event_create: EventHandler::new(move |start: Moment| editor.open_new_event(start)),
+        on_event_select: EventHandler::new(move |event: CalendarEvent| {
+            active_editor.open_event(event)
+        }),
+        on_event_create: EventHandler::new(move |start: Moment| {
+            active_editor.open_new_event(start)
+        }),
     };
     let change_key = change_key_of(shown_date, shown_view);
     let events = list.events;
@@ -362,13 +439,14 @@ pub fn EventCalendar(
         div {
             "data-slot": "event-calendar",
             onkeydown: handle_shortcut,
-            class: ROOT,
-            style: root_style(),
+            class: root_class_of(fill_height),
+            style: root_style_of(fill_height),
             CalendarDndProvider {
                 CalendarHeader {
                     view: shown_view,
                     date: shown_date,
                     direction: direction(),
+                    start: header_start,
                     on_previous: move |_| navigate(-1),
                     on_next: move |_| navigate(1),
                     on_today: move |_| go_to_today(),
@@ -379,12 +457,12 @@ pub fn EventCalendar(
                             on_value_change: change_view,
                         }
                     }
-                    NewEventButton { on_click: create_from_header }
+                    NewEventButton { class: new_event_class, on_click: create_from_header }
                 }
-                AnimatedSize { class: "m-0 rounded-b-xl", content_class: "p-0",
-                    ViewFade { change_key, {view_of(shown_view, events(), context)} }
+                ViewFrame { fill_height, change_key,
+                    {view_of(shown_view, events(), context)}
                 }
-                EventDialog { editor }
+                EventDialog { editor: active_editor, color_options, color_legend }
             }
         }
     }

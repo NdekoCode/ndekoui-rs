@@ -34,6 +34,13 @@ const DAY_NUMBER_BUTTON: &str = concat!(
 /// Room for two events on a narrow calendar, up to four on a wide one.
 const CELL_CONTENT: &str = "flex-1 min-h-[calc((var(--event-height)+var(--event-gap))*2)] @2xl:min-h-[calc((var(--event-height)+var(--event-gap))*3)] @4xl:min-h-[calc((var(--event-height)+var(--event-gap))*4)]";
 
+/// Room for one event when the rows share the height of the calendar.
+const CELL_CONTENT_FILL: &str = "flex-1 min-h-[calc(var(--event-height)+var(--event-gap))]";
+
+const GRID: &str = "grid min-h-0 flex-1 auto-rows-fr";
+
+const GRID_FILL: &str = "grid min-h-0 flex-1 auto-rows-fr overflow-y-auto";
+
 const MORE_TRIGGER: &str = "text-muted-foreground hover:text-foreground focus-visible:ring-ring/25 hover:bg-foreground/5 mt-(--event-gap) flex h-(--event-height) w-full cursor-pointer items-center overflow-hidden rounded-sm px-1 text-left text-[11px] font-medium tabular-nums outline-none select-none focus-visible:ring-[3px] @3xl:px-1.5 @3xl:text-xs";
 
 const DAYS_PER_WEEK: usize = 7;
@@ -203,12 +210,27 @@ fn day_number_of(
     }
 }
 
+fn cell_content_class_of(fill_height: bool) -> &'static str {
+    if fill_height {
+        return CELL_CONTENT_FILL;
+    }
+    CELL_CONTENT
+}
+
+fn grid_class_of(fill_height: bool) -> &'static str {
+    if fill_height {
+        return GRID_FILL;
+    }
+    GRID
+}
+
 /// What every cell of the month needs to draw itself.
 #[derive(Clone, Copy, PartialEq)]
 struct CellContext {
     current_date: Moment,
     roving: RovingDay,
     content_height: Option<f64>,
+    cell_content_class: &'static str,
     on_event_select: EventHandler<CalendarEvent>,
     on_event_create: EventHandler<Moment>,
     on_day_select: Option<EventHandler<Moment>>,
@@ -253,7 +275,7 @@ fn MonthCell(
                 class: "not-data-dragging:hover:bg-foreground/[0.02] cursor-pointer",
                 on_click: create_event_on,
                 {day_number_of(day, event_count, context.roving, context.on_day_select)}
-                div { class: CELL_CONTENT, onresize: measure,
+                div { class: context.cell_content_class, onresize: measure,
                     if has_shown_events {
                         for (index, event) in cell_events.into_iter().enumerate() {
                             {day_event(event, day, index >= visible_count, on_event_select)}
@@ -309,6 +331,9 @@ pub fn MonthView(
     on_event_create: EventHandler<Moment>,
     /// Opens a day, for example in the day view. Without it the day numbers are plain text.
     on_day_select: Option<EventHandler<Moment>>,
+    /// The rows share the height of the calendar instead of growing to their events.
+    #[props(default)]
+    fill_height: bool,
 ) -> Element {
     let month_start = start_of(day_of(current_date).start_of_month());
     let month_end = start_of(day_of(current_date).end_of_month());
@@ -319,6 +344,7 @@ pub fn MonthView(
         current_date,
         roving,
         content_height,
+        cell_content_class: cell_content_class_of(fill_height),
         on_event_select,
         on_event_create,
         on_day_select,
@@ -341,7 +367,7 @@ pub fn MonthView(
                     }
                 }
             }
-            div { class: "grid min-h-0 flex-1 auto-rows-fr",
+            div { class: grid_class_of(fill_height),
                 for (week_index, week) in weeks.into_iter().enumerate() {
                     {month_week(week_index, week, &events, context, on_measure)}
                 }

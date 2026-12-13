@@ -95,13 +95,13 @@ impl EventEditor {
                 id: new_event_id(),
                 ..event.clone()
             };
-            self.list.add(added);
+            self.list.add.call(added);
             notify(message, &event, None);
             self.close();
             return;
         }
         let message = format!("Saved \"{}\"", event.title);
-        self.list.update(event.clone());
+        self.list.update.call(event.clone());
         notify(message, &event, None);
         self.close();
     }
@@ -113,7 +113,7 @@ impl EventEditor {
             .iter()
             .find(|event| event.id == event_id)
             .cloned();
-        self.list.delete(event_id);
+        self.list.delete.call(event_id.to_string());
         self.close();
         let Some(deleted_event) = deleted_event else {
             return;
@@ -121,7 +121,7 @@ impl EventEditor {
         let message = format!("Deleted \"{}\"", deleted_event.title);
         let list = self.list;
         let restored = deleted_event.clone();
-        let undo = ToastAction::new("Undo", move |_| list.add(restored.clone()));
+        let undo = ToastAction::new("Undo", move |_| list.add.call(restored.clone()));
         notify(message, &deleted_event, Some(undo));
     }
 }

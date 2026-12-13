@@ -215,8 +215,8 @@ fn swap_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     SWAP_VARIANTS
 }
 
-fn label_of_color(color: EventColor) -> String {
-    let option = EVENT_COLORS.iter().find(|option| option.value == color);
+fn label_of_color(color: EventColor, options: &[EventColorOption]) -> String {
+    let option = options.iter().find(|option| option.value == color);
     let label = option.map(|option| option.label);
     label.unwrap_or_default().to_string()
 }
@@ -372,14 +372,18 @@ fn swatch_of(option: &EventColorOption) -> Element {
 
 /// The colours to pick from, with the name of the picked one beside the legend.
 #[component]
-fn ColorField(color: Signal<EventColor>, legend: &'static str) -> Element {
+fn ColorField(
+    color: Signal<EventColor>,
+    options: &'static [EventColorOption],
+    legend: &'static str,
+) -> Element {
     let mut color = color;
     let pick_color = move |value: String| {
         if let Some(picked) = EventColor::from_token(&value) {
             color.set(picked);
         }
     };
-    let picked_label = label_of_color(color());
+    let picked_label = label_of_color(color(), options);
     let value = color().token().to_string();
     rsx! {
         fieldset {
@@ -395,7 +399,7 @@ fn ColorField(color: Signal<EventColor>, legend: &'static str) -> Element {
                 class: "flex flex-wrap gap-1.5",
                 value,
                 on_value_change: pick_color,
-                for option in EVENT_COLORS.iter() {
+                for option in options.iter() {
                     {swatch_of(option)}
                 }
             }
@@ -473,7 +477,12 @@ fn title_or_untitled(title: String) -> String {
 
 /// The form of the dialog, started from the event it was opened for.
 #[component]
-fn EventForm(editor: EventEditor, event: CalendarEvent) -> Element {
+fn EventForm(
+    editor: EventEditor,
+    event: CalendarEvent,
+    color_options: &'static [EventColorOption],
+    color_legend: &'static str,
+) -> Element {
     let id = use_id();
     let start = use_hook(|| form_start_of(&event));
     let mut title = use_signal(|| start.title.clone());
@@ -627,7 +636,7 @@ fn EventForm(editor: EventEditor, event: CalendarEvent) -> Element {
                         rows: 3,
                     }
                 }
-                ColorField { color, legend: "Colour" }
+                ColorField { color, options: color_options, legend: color_legend }
             }
             DialogFooter { class: "flex-row sm:justify-between",
                 if is_existing {
@@ -656,7 +665,13 @@ fn EventForm(editor: EventEditor, event: CalendarEvent) -> Element {
 
 /// The dialog that reads and edits the event the editor opened.
 #[component]
-pub fn EventDialog(editor: EventEditor) -> Element {
+pub fn EventDialog(
+    editor: EventEditor,
+    /// Named colours to pick from, such as the calendars of an app.
+    #[props(default = EVENT_COLORS)]
+    color_options: &'static [EventColorOption],
+    #[props(default = "Colour")] color_legend: &'static str,
+) -> Element {
     let handle_open_change = move |open: bool| {
         if !open {
             editor.close();
@@ -670,7 +685,13 @@ pub fn EventDialog(editor: EventEditor) -> Element {
         Dialog { open: is_open(), on_open_change: handle_open_change,
             DialogContent { class: "sm:max-w-md",
                 if let Some(event) = event {
-                    EventForm { key: "{session}", editor, event }
+                    EventForm {
+                        key: "{session}",
+                        editor,
+                        event,
+                        color_options,
+                        color_legend,
+                    }
                 }
             }
         }

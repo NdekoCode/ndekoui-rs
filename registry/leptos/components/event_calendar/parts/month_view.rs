@@ -35,6 +35,13 @@ const DAY_NUMBER_BUTTON: &str = concat!(
 /// Room for two events on a narrow calendar, up to four on a wide one.
 const CELL_CONTENT: &str = "flex-1 min-h-[calc((var(--event-height)+var(--event-gap))*2)] @2xl:min-h-[calc((var(--event-height)+var(--event-gap))*3)] @4xl:min-h-[calc((var(--event-height)+var(--event-gap))*4)]";
 
+/// Room for one event when the rows share the height of the calendar.
+const CELL_CONTENT_FILL: &str = "flex-1 min-h-[calc(var(--event-height)+var(--event-gap))]";
+
+const GRID: &str = "grid min-h-0 flex-1 auto-rows-fr";
+
+const GRID_FILL: &str = "grid min-h-0 flex-1 auto-rows-fr overflow-y-auto";
+
 const MORE_TRIGGER: &str = "text-muted-foreground hover:text-foreground focus-visible:ring-ring/25 hover:bg-foreground/5 mt-(--event-gap) flex h-(--event-height) w-full cursor-pointer items-center overflow-hidden rounded-sm px-1 text-left text-[11px] font-medium tabular-nums outline-none select-none focus-visible:ring-[3px] @3xl:px-1.5 @3xl:text-xs";
 
 const DAYS_PER_WEEK: usize = 7;
@@ -195,17 +202,31 @@ fn day_number_of(
     .into_any()
 }
 
+fn cell_content_class_of(fill_height: bool) -> &'static str {
+    if fill_height {
+        return CELL_CONTENT_FILL;
+    }
+    CELL_CONTENT
+}
+
+fn grid_class_of(fill_height: bool) -> &'static str {
+    if fill_height {
+        return GRID_FILL;
+    }
+    GRID
+}
+
 /// The events of a cell. The first cell is measured: its height sets how many events fit.
 fn cell_content(
     is_reference_cell: bool,
     measured: MeasuredElement,
+    class: &'static str,
     children: impl IntoView + 'static,
 ) -> AnyView {
     if is_reference_cell {
-        return view! { <div node_ref=measured.node() class=CELL_CONTENT>{children}</div> }
-            .into_any();
+        return view! { <div node_ref=measured.node() class=class>{children}</div> }.into_any();
     }
-    view! { <div class=CELL_CONTENT>{children}</div> }.into_any()
+    view! { <div class=class>{children}</div> }.into_any()
 }
 
 /// What every cell of the month needs to draw itself.
@@ -215,6 +236,7 @@ struct CellContext {
     roving: RovingDay,
     measured: MeasuredElement,
     content_height: Option<f64>,
+    cell_content_class: &'static str,
     on_event_select: Callback<CalendarEvent>,
     on_event_create: Callback<Moment>,
     on_day_select: Option<Callback<Moment>>,
@@ -264,6 +286,7 @@ fn month_cell(
     let content = cell_content(
         is_reference_cell,
         context.measured,
+        context.cell_content_class,
         view! { {shown_events}{more} },
     );
     view! {
@@ -292,6 +315,9 @@ pub fn MonthView(
     /// Opens a day, for example in the day view. Without it the day numbers are plain text.
     #[prop(default = None)]
     on_day_select: Option<Callback<Moment>>,
+    /// The rows share the height of the calendar instead of growing to their events.
+    #[prop(optional)]
+    fill_height: bool,
 ) -> impl IntoView {
     let month_start = Memo::new(move |_| {
         let first_day = day_of(current_date.get()).start_of_month();
@@ -323,6 +349,7 @@ pub fn MonthView(
             roving,
             measured,
             content_height,
+            cell_content_class: cell_content_class_of(fill_height),
             on_event_select,
             on_event_create,
             on_day_select,
@@ -348,7 +375,7 @@ pub fn MonthView(
     view! {
         <div data-slot="month-view" class="flex min-h-0 flex-1 flex-col">
             <div class="hairline-b border-border grid grid-cols-7">{weekdays}</div>
-            <div class="grid min-h-0 flex-1 auto-rows-fr">{weeks}</div>
+            <div class=grid_class_of(fill_height)>{weeks}</div>
         </div>
     }
     .into_any()

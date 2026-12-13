@@ -60,6 +60,7 @@ impl EventColor {
     }
 }
 
+#[derive(PartialEq)]
 pub struct EventColorOption {
     pub value: EventColor,
     pub label: &'static str,

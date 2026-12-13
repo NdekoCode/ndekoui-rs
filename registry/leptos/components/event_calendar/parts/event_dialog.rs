@@ -37,7 +37,7 @@ use super::calendar_time::{
     month_day_time, start_of, time_label, weekday_month_day,
 };
 use super::constants::{END_HOUR, EVENT_COLORS, START_HOUR};
-use super::types::{CalendarEvent, EventColor};
+use super::types::{CalendarEvent, EventColor, EventColorOption};
 use super::use_event_editor::EventEditor;
 
 const EASE_OUT: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);
@@ -216,8 +216,8 @@ fn swap_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     SWAP_VARIANTS
 }
 
-fn label_of_color(color: EventColor) -> String {
-    let option = EVENT_COLORS.iter().find(|option| option.value == color);
+fn label_of_color(color: EventColor, options: &[EventColorOption]) -> String {
+    let option = options.iter().find(|option| option.value == color);
     let label = option.map(|option| option.label);
     label.unwrap_or_default().to_string()
 }
@@ -351,17 +351,21 @@ fn SwapRow(presence: PresenceRow, motion: Signal<PresenceMotion>, text: String) 
 
 /// The colours to pick from, with the name of the picked one beside the legend.
 #[component]
-fn ColorField(color: RwSignal<EventColor>, legend: &'static str) -> impl IntoView {
+fn ColorField(
+    color: RwSignal<EventColor>,
+    options: &'static [EventColorOption],
+    legend: &'static str,
+) -> impl IntoView {
     let pick_color = move |value: String| {
         if let Some(picked) = EventColor::from_token(&value) {
             color.set(picked);
         }
     };
-    let picked_label = Signal::derive(move || label_of_color(color.get()));
+    let picked_label = Signal::derive(move || label_of_color(color.get(), options));
     let value = Signal::derive(move || color.get().token().to_string());
     // Built lazily, inside the radio group, so each item sees the group.
     let swatches = move || {
-        EVENT_COLORS
+        options
             .iter()
             .map(|option| {
                 let swatch_style = format!("--swatch:var(--{})", option.value.token());
@@ -462,7 +466,12 @@ fn title_or_untitled(title: String) -> String {
 
 /// The form of the dialog, started from the event it was opened for.
 #[component]
-fn EventForm(editor: EventEditor, event: CalendarEvent) -> impl IntoView {
+fn EventForm(
+    editor: EventEditor,
+    event: CalendarEvent,
+    color_options: &'static [EventColorOption],
+    color_legend: &'static str,
+) -> impl IntoView {
     let id = use_id();
     let start = form_start_of(&event);
     let title = RwSignal::new(start.title);
@@ -622,7 +631,7 @@ fn EventForm(editor: EventEditor, event: CalendarEvent) -> impl IntoView {
                         attr:rows=3
                     />
                 </div>
-                <ColorField color=color legend="Colour" />
+                <ColorField color=color options=color_options legend=color_legend />
             </div>
             <DialogFooter class="flex-row sm:justify-between">
                 <Show when=move || is_existing>
@@ -650,7 +659,13 @@ fn EventForm(editor: EventEditor, event: CalendarEvent) -> impl IntoView {
 
 /// The dialog that reads and edits the event the editor opened.
 #[component]
-pub fn EventDialog(editor: EventEditor) -> impl IntoView {
+pub fn EventDialog(
+    editor: EventEditor,
+    /// Named colours to pick from, such as the calendars of an app.
+    #[prop(default = EVENT_COLORS)]
+    color_options: &'static [EventColorOption],
+    #[prop(default = "Colour")] color_legend: &'static str,
+) -> impl IntoView {
     let handle_open_change = move |open: bool| {
         if !open {
             editor.close();
@@ -662,7 +677,16 @@ pub fn EventDialog(editor: EventEditor) -> impl IntoView {
                 {move || {
                     editor.session.get();
                     let event = editor.event.get_untracked();
-                    event.map(|event| view! { <EventForm editor=editor event=event /> })
+                    event.map(|event| {
+                        view! {
+                            <EventForm
+                                editor=editor
+                                event=event
+                                color_options=color_options
+                                color_legend=color_legend
+                            />
+                        }
+                    })
                 }}
             </DialogContent>
         </Dialog>
