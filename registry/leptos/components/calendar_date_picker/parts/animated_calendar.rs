@@ -7,7 +7,8 @@ use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::date::CalendarDate;
 use ndekoui_leptos::day_picker::{
-    DayPickerMode, DayPickerPart, DaySelection, Matcher, MonthFrameProps,
+    CaptionDropdowns, CaptionLabel, DayButtonContent, DayPickerMode, DayPickerPart, DaySelection,
+    Matcher, MonthFrameProps, MonthGrid, WeekNumberContent,
 };
 use ndekoui_leptos::motion::{
     CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,
@@ -220,13 +221,25 @@ pub fn AnimatedCalendar(
     #[prop(into, optional)] selected: MaybeProp<DaySelection>,
     #[prop(into, optional)] on_select: Option<Callback<DaySelection>>,
     #[prop(into, optional)] month: MaybeProp<CalendarDate>,
+    #[prop(into, optional)] default_month: MaybeProp<CalendarDate>,
     #[prop(into, optional)] on_month_change: Option<Callback<CalendarDate>>,
     #[prop(into, optional)] number_of_months: MaybeProp<u32>,
     #[prop(into, optional)] paged_navigation: Signal<bool>,
+    #[prop(into, optional)] hide_navigation: Signal<bool>,
+    #[prop(into, optional)] start_month: MaybeProp<CalendarDate>,
+    #[prop(into, optional)] end_month: MaybeProp<CalendarDate>,
     #[prop(into, optional)] show_outside_days: MaybeProp<bool>,
+    #[prop(into, optional)] fixed_weeks: Signal<bool>,
+    #[prop(into, optional)] show_week_number: Signal<bool>,
     #[prop(into, optional)] disabled: Signal<Vec<Matcher>>,
+    #[prop(into, optional)] exclude_disabled: Signal<bool>,
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] class_names: Signal<Vec<(DayPickerPart, String)>>,
+    #[prop(optional)] caption_label: Option<CaptionLabel>,
+    #[prop(optional)] month_grid: Option<MonthGrid>,
+    #[prop(optional)] day_button_content: Option<DayButtonContent>,
+    #[prop(optional)] week_number_content: Option<WeekNumberContent>,
+    #[prop(optional)] caption_dropdowns: Option<CaptionDropdowns>,
 ) -> impl IntoView {
     let names = Signal::derive(move || class_names.with(|overrides| with_settling_days(overrides)));
 
@@ -237,15 +250,27 @@ pub fn AnimatedCalendar(
             selected=selected
             nostrip:on_select=on_select
             month=month
+            default_month=default_month
             nostrip:on_month_change=on_month_change
             number_of_months=number_of_months
             paged_navigation=paged_navigation
+            hide_navigation=hide_navigation
+            start_month=start_month
+            end_month=end_month
             show_outside_days=show_outside_days
+            fixed_weeks=fixed_weeks
+            show_week_number=show_week_number
             disabled=disabled
+            exclude_disabled=exclude_disabled
             class=class
             class_names=names
             month_frame=sliding_month
             day_style=range_delay_style
+            nostrip:caption_label=caption_label
+            nostrip:month_grid=month_grid
+            nostrip:day_button_content=day_button_content
+            nostrip:week_number_content=week_number_content
+            nostrip:caption_dropdowns=caption_dropdowns
         />
     }
 }

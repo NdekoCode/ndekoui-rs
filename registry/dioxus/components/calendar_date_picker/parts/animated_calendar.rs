@@ -7,7 +7,8 @@ use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::date::CalendarDate;
 use ndekoui_dioxus::day_picker::{
-    DayPickerMode, DayPickerPart, DaySelection, DayStyle, Matcher, MonthFrame, MonthFrameProps,
+    CaptionDropdowns, CaptionLabel, DayButtonContent, DayPickerMode, DayPickerPart, DaySelection,
+    DayStyle, Matcher, MonthFrame, MonthFrameProps, MonthGrid, WeekNumberContent,
 };
 use ndekoui_dioxus::motion::{
     CubicBezier, PresenceItem, PresenceMotion, PresenceRow, Target, Transition, use_row_presence,
@@ -234,13 +235,25 @@ pub fn AnimatedCalendar(
     selected: Option<DaySelection>,
     on_select: Option<EventHandler<DaySelection>>,
     month: Option<CalendarDate>,
+    default_month: Option<CalendarDate>,
     on_month_change: Option<EventHandler<CalendarDate>>,
     number_of_months: Option<u32>,
     #[props(default)] paged_navigation: bool,
+    #[props(default)] hide_navigation: bool,
+    start_month: Option<CalendarDate>,
+    end_month: Option<CalendarDate>,
     show_outside_days: Option<bool>,
+    #[props(default)] fixed_weeks: bool,
+    #[props(default)] show_week_number: bool,
     #[props(default)] disabled: Vec<Matcher>,
+    #[props(default)] exclude_disabled: bool,
     #[props(into)] class: Option<String>,
     #[props(default)] class_names: Vec<(DayPickerPart, String)>,
+    caption_label: Option<CaptionLabel>,
+    month_grid: Option<MonthGrid>,
+    day_button_content: Option<DayButtonContent>,
+    week_number_content: Option<WeekNumberContent>,
+    caption_dropdowns: Option<CaptionDropdowns>,
 ) -> Element {
     let names = with_settling_days(&class_names);
 
@@ -251,15 +264,27 @@ pub fn AnimatedCalendar(
             selected,
             on_select,
             month,
+            default_month,
             on_month_change,
             number_of_months,
             paged_navigation,
+            hide_navigation,
+            start_month,
+            end_month,
             show_outside_days,
+            fixed_weeks,
+            show_week_number,
             disabled,
+            exclude_disabled,
             class,
             class_names: names,
             month_frame: MonthFrame(sliding_month),
             day_style: DayStyle(range_delay_style),
+            caption_label,
+            month_grid,
+            day_button_content,
+            week_number_content,
+            caption_dropdowns,
         }
     }
 }

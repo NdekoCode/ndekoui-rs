@@ -231,6 +231,7 @@ use crate::components::calendar_date_picker::calendar_date_picker_22::CalendarDa
 use crate::components::calendar_date_picker::calendar_date_picker_23::CalendarDatePicker23;
 use crate::components::calendar_date_picker::calendar_date_picker_25::CalendarDatePicker25;
 use crate::components::calendar_date_picker::calendar_date_picker_26::CalendarDatePicker26;
+use crate::components::calendar_date_picker::calendar_date_picker_27::CalendarDatePicker27;
 use crate::components::card::card_01::Card01;
 use crate::components::card::card_02::Card02;
 use crate::components::card::card_03::Card03;
@@ -2564,6 +2565,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Date range picker",
         width: PreviewWidth::Wide,
         demo: calendar_date_picker_26,
+    },
+    ComponentPage {
+        category: "calendar-date-picker",
+        category_name: "Date picker",
+        name: "calendar-date-picker-27",
+        title: "Popover date picker",
+        width: PreviewWidth::Wide,
+        demo: calendar_date_picker_27,
     },
     ComponentPage {
         category: "card",
@@ -7749,6 +7758,10 @@ fn calendar_date_picker_25() -> AnyView {
 
 fn calendar_date_picker_26() -> AnyView {
     view! { <CalendarDatePicker26 /> }.into_any()
+}
+
+fn calendar_date_picker_27() -> AnyView {
+    view! { <CalendarDatePicker27 /> }.into_any()
 }
 
 fn card_01() -> AnyView {
