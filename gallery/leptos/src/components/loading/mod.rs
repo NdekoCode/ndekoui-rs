@@ -10,6 +10,8 @@ pub mod loading_02;
 pub mod loading_03;
 #[path = "../../../../../registry/leptos/components/loading/loading_04.rs"]
 pub mod loading_04;
+#[path = "../../../../../registry/leptos/components/loading/loading_06.rs"]
+pub mod loading_06;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
@@ -22,6 +24,8 @@ pub mod parts {
     pub mod loops;
     #[path = "shimmer_label.rs"]
     pub mod shimmer_label;
+    #[path = "sweep.rs"]
+    pub mod sweep;
     #[path = "thinking_demo.rs"]
     pub mod thinking_demo;
     #[path = "thinking_status.rs"]

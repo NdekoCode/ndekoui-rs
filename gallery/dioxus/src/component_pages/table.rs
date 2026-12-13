@@ -363,6 +363,7 @@ use crate::components::loading::loading_01::Loading01;
 use crate::components::loading::loading_02::Loading02;
 use crate::components::loading::loading_03::Loading03;
 use crate::components::loading::loading_04::Loading04;
+use crate::components::loading::loading_06::Loading06;
 use crate::components::modal::modal_01::Modal01;
 use crate::components::modal::modal_02::Modal02;
 use crate::components::modal::modal_03::Modal03;
@@ -3541,6 +3542,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Thinking visor",
         width: PreviewWidth::Wide,
         demo: loading_04,
+    },
+    ComponentPage {
+        category: "loading",
+        category_name: "Loading",
+        name: "loading-06",
+        title: "Skeleton presets",
+        width: PreviewWidth::Wide,
+        demo: loading_06,
     },
     ComponentPage {
         category: "modal",
@@ -8277,6 +8286,12 @@ fn loading_03() -> Element {
 fn loading_04() -> Element {
     rsx! {
         Loading04 {}
+    }
+}
+
+fn loading_06() -> Element {
+    rsx! {
+        Loading06 {}
     }
 }
 

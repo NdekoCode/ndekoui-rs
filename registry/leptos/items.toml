@@ -2496,3 +2496,6 @@ crates = ["ndekoui-leptos"]
 
 [loading-04]
 crates = ["ndekoui-leptos"]
+
+[loading-06]
+crates = ["ndekoui-leptos"]
