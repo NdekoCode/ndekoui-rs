@@ -2660,3 +2660,8 @@ crates = ["ndekoui-dioxus"]
 
 [run-10]
 crates = ["ndekoui-dioxus"]
+
+# ndekoui's eight sample landscapes, plain files kept once in
+# registry/files/ and installed at public/images/scenes/.
+[sample-scenes]
+crates = []
