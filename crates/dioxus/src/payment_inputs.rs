@@ -25,7 +25,9 @@
 //!
 //! Dioxus writes an input's `value` again each time it draws it, so the
 //! hook holds what each field shows and the field takes it as its
-//! `value`. Dioxus hands events to a component through its props, so each
+//! `value`. It holds nothing until the field is first changed, so the
+//! server draws no `value`, as the library leaves the input's value alone
+//! until then. Dioxus hands events to a component through its props, so each
 //! field also takes the hook's `oninput` and `onkeydown` handlers; its
 //! attributes carry its `keypress` listener. The hook finds a field by
 //! the id its attributes were given, to focus it and put its caret back
@@ -67,16 +69,16 @@ if (field) {
 "#;
 
 /// A field the hook holds: the id of its input, as React's ref finds it,
-/// and what it shows.
+/// and what it shows, none until it is first changed.
 #[derive(Clone, Copy)]
 struct TiedField {
     id: CopyValue<Option<String>>,
-    value: Signal<String>,
+    value: Signal<Option<String>>,
 }
 
 fn use_tied_field() -> TiedField {
     let id = use_hook(|| CopyValue::new(None));
-    let value = use_signal(String::new);
+    let value = use_signal(|| None);
     TiedField { id, value }
 }
 
@@ -93,11 +95,12 @@ impl TiedField {
 
     fn show(self, value: String) {
         let mut shown = self.value;
-        shown.set(value);
+        shown.set(Some(value));
     }
 
     fn shown_now(self) -> String {
-        self.value.peek().clone()
+        let shown = self.value.peek().clone();
+        shown.unwrap_or_default()
     }
 
     /// Focuses the field's input, when the form has it.
@@ -144,18 +147,18 @@ impl PaymentInputs {
         self.card_type.cloned()
     }
 
-    /// What the card number input shows.
-    pub fn card_number(self) -> String {
+    /// What the card number input shows, none until it is first changed.
+    pub fn card_number(self) -> Option<String> {
         self.card_number.value.cloned()
     }
 
-    /// What the expiry date input shows.
-    pub fn expiry_date(self) -> String {
+    /// What the expiry date input shows, none until it is first changed.
+    pub fn expiry_date(self) -> Option<String> {
         self.expiry_date.value.cloned()
     }
 
-    /// What the security code input shows.
-    pub fn cvc(self) -> String {
+    /// What the security code input shows, none until it is first changed.
+    pub fn cvc(self) -> Option<String> {
         self.cvc.value.cloned()
     }
 
