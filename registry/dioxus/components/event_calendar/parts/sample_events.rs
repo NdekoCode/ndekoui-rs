@@ -13,7 +13,7 @@ const SPRINT_WEEKS: i64 = 2;
 const MINUTES_PER_HOUR: f64 = 60.0;
 
 /// What a sample event says about itself.
-struct Details {
+pub struct Details {
     title: &'static str,
     color: EventColor,
     location: &'static str,
@@ -22,17 +22,17 @@ struct Details {
 
 /// A timed event on `day`, from and to hours written as numbers: 9.5 is
 /// 9:30. `end_day` is for an event that ends on a later day.
-struct Timed {
-    id: &'static str,
-    details: Details,
-    day: i64,
-    end_day: Option<i64>,
-    from: f64,
-    to: f64,
+pub struct Timed {
+    pub id: &'static str,
+    pub details: Details,
+    pub day: i64,
+    pub end_day: Option<i64>,
+    pub from: f64,
+    pub to: f64,
 }
 
 /// An event over the whole days from `first` to `last`, as offsets from today.
-struct AllDay {
+pub struct AllDay {
     id: &'static str,
     details: Details,
     first: i64,
@@ -60,7 +60,7 @@ fn event_of(id: String, details: &Details, start: Moment, end: Moment) -> Calend
     }
 }
 
-fn timed_event_on(
+pub fn timed_event_on(
     id: String,
     details: &Details,
     day: CalendarDate,
@@ -73,7 +73,7 @@ fn timed_event_on(
     event_of(id, details, start, end)
 }
 
-fn timed_event(today: CalendarDate, spec: &Timed) -> CalendarEvent {
+pub fn timed_event(today: CalendarDate, spec: &Timed) -> CalendarEvent {
     let day = today.add_days(spec.day);
     let end_offset = spec.end_day.unwrap_or(spec.day);
     let end_day = today.add_days(end_offset);
@@ -81,7 +81,7 @@ fn timed_event(today: CalendarDate, spec: &Timed) -> CalendarEvent {
     timed_event_on(id, &spec.details, day, end_day, spec.from, spec.to)
 }
 
-fn all_day_event(today: CalendarDate, spec: &AllDay) -> CalendarEvent {
+pub fn all_day_event(today: CalendarDate, spec: &AllDay) -> CalendarEvent {
     let first = today.add_days(spec.first);
     let last = today.add_days(spec.last);
     let start = start_of(first);
@@ -125,7 +125,7 @@ fn first_weekday_of_months(
     days
 }
 
-const fn details(
+pub const fn details(
     title: &'static str,
     color: EventColor,
     location: &'static str,
@@ -139,7 +139,7 @@ const fn details(
     }
 }
 
-const fn timed(id: &'static str, details: Details, day: i64, from: f64, to: f64) -> Timed {
+pub const fn timed(id: &'static str, details: Details, day: i64, from: f64, to: f64) -> Timed {
     Timed {
         id,
         details,
@@ -150,7 +150,7 @@ const fn timed(id: &'static str, details: Details, day: i64, from: f64, to: f64)
     }
 }
 
-const fn all_day(id: &'static str, details: Details, first: i64, last: i64) -> AllDay {
+pub const fn all_day(id: &'static str, details: Details, first: i64, last: i64) -> AllDay {
     AllDay {
         id,
         details,
@@ -440,7 +440,7 @@ const SPRINT_REVIEW: Details = details("Sprint review", EventColor::Primary, "Ro
 
 const ALL_HANDS: Details = details("Company all-hands", EventColor::Info, "Main hall", "");
 
-fn sprint_reviews(today: CalendarDate) -> Vec<CalendarEvent> {
+pub fn sprint_reviews(today: CalendarDate) -> Vec<CalendarEvent> {
     let days = every_few_weeks(today, THURSDAY, SPRINT_WEEKS, -22, 4);
     days.into_iter()
         .enumerate()
@@ -451,7 +451,7 @@ fn sprint_reviews(today: CalendarDate) -> Vec<CalendarEvent> {
         .collect()
 }
 
-fn all_hands(today: CalendarDate) -> Vec<CalendarEvent> {
+pub fn all_hands(today: CalendarDate) -> Vec<CalendarEvent> {
     let days = first_weekday_of_months(today, TUESDAY, -11, 2);
     days.into_iter()
         .enumerate()
