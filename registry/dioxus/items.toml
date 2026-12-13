@@ -2474,3 +2474,6 @@ crates = ["ndekoui-dioxus"]
 
 [badge-16]
 crates = ["ndekoui-dioxus"]
+
+[button-66]
+crates = ["ndekoui-dioxus"]

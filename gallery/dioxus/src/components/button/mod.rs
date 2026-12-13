@@ -130,6 +130,8 @@ pub mod button_62;
 pub mod button_63;
 #[path = "../../../../../registry/dioxus/components/button/button_64.rs"]
 pub mod button_64;
+#[path = "../../../../../registry/dioxus/components/button/button_66.rs"]
+pub mod button_66;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
@@ -138,4 +140,10 @@ pub mod button_64;
 pub mod parts {
     #[path = "image_upload.rs"]
     pub mod image_upload;
+    #[path = "living_glyphs.rs"]
+    pub mod living_glyphs;
+    #[path = "use_hover.rs"]
+    pub mod use_hover;
+    #[path = "use_pose.rs"]
+    pub mod use_pose;
 }

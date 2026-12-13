@@ -190,6 +190,7 @@ use crate::components::button::button_61::Button61;
 use crate::components::button::button_62::Button62;
 use crate::components::button::button_63::Button63;
 use crate::components::button::button_64::Button64;
+use crate::components::button::button_66::Button66;
 use crate::components::calendar_date_picker::calendar_date_picker_01::CalendarDatePicker01;
 use crate::components::calendar_date_picker::calendar_date_picker_02::CalendarDatePicker02;
 use crate::components::calendar_date_picker::calendar_date_picker_03::CalendarDatePicker03;
@@ -2150,6 +2151,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Confirm on second press",
         width: PreviewWidth::Compact,
         demo: button_64,
+    },
+    ComponentPage {
+        category: "button",
+        category_name: "Button",
+        name: "button-66",
+        title: "Buttons with living icons",
+        width: PreviewWidth::Compact,
+        demo: button_66,
     },
     ComponentPage {
         category: "calendar-date-picker",
@@ -7176,6 +7185,12 @@ fn button_63() -> Element {
 fn button_64() -> Element {
     rsx! {
         Button64 {}
+    }
+}
+
+fn button_66() -> Element {
+    rsx! {
+        Button66 {}
     }
 }
 
