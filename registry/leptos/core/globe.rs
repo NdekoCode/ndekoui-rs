@@ -200,7 +200,7 @@ impl Gl {
         }
         let float = self.constant("FLOAT");
         let index = number(location);
-        self.call("enableVertexAttribArray", &[index.clone()]);
+        self.call("enableVertexAttribArray", std::slice::from_ref(&index));
         let arguments = [
             index,
             number(size),
@@ -231,7 +231,10 @@ impl Gl {
             return;
         }
         for _ in 0..count {
-            self.call("drawArrays", &[mode.clone(), first.clone(), vertices.clone()]);
+            self.call(
+                "drawArrays",
+                &[mode.clone(), first.clone(), vertices.clone()],
+            );
         }
     }
 
@@ -269,7 +272,7 @@ fn shader_of(gl: &Gl, kind: &str, source: &str) -> Option<JsValue> {
     }
     let source = JsValue::from_str(source);
     gl.call("shaderSource", &[shader.clone(), source]);
-    gl.call("compileShader", &[shader.clone()]);
+    gl.call("compileShader", std::slice::from_ref(&shader));
     let status_name = gl.constant("COMPILE_STATUS");
     let status = gl.call("getShaderParameter", &[shader.clone(), status_name]);
     let is_compiled = status.is_truthy();
@@ -287,7 +290,7 @@ fn program_of(gl: &Gl, vertex: &str, fragment: &str) -> Option<JsValue> {
     let program = gl.call("createProgram", &[]);
     gl.call("attachShader", &[program.clone(), vertex_shader.clone()]);
     gl.call("attachShader", &[program.clone(), fragment_shader.clone()]);
-    gl.call("linkProgram", &[program.clone()]);
+    gl.call("linkProgram", std::slice::from_ref(&program));
     let status_name = gl.constant("LINK_STATUS");
     let status = gl.call("getProgramParameter", &[program.clone(), status_name]);
     let is_linked = status.is_truthy();
@@ -358,7 +361,10 @@ fn set_nearest(gl: &Gl) {
     let nearest = gl.constant("NEAREST");
     let min_filter = gl.constant("TEXTURE_MIN_FILTER");
     let mag_filter = gl.constant("TEXTURE_MAG_FILTER");
-    gl.call("texParameteri", &[target.clone(), min_filter, nearest.clone()]);
+    gl.call(
+        "texParameteri",
+        &[target.clone(), min_filter, nearest.clone()],
+    );
     gl.call("texParameteri", &[target, mag_filter, nearest]);
 }
 
@@ -466,7 +472,12 @@ struct Renderer {
 impl Renderer {
     /// `None` when the canvas has no WebGL, or the sphere does not compile:
     /// the globe then turns and draws nothing, as cobe does.
-    fn new(canvas: HtmlCanvasElement, side: f64, pixel_ratio: f64, colors: GlobeColors) -> Option<Self> {
+    fn new(
+        canvas: HtmlCanvasElement,
+        side: f64,
+        pixel_ratio: f64,
+        colors: GlobeColors,
+    ) -> Option<Self> {
         let gl = Gl::of(&canvas)?;
         size_canvas(&canvas, side, pixel_ratio);
         let sphere_shaders = (SPHERE_VERTEX, SPHERE_FRAGMENT);
@@ -540,10 +551,20 @@ impl Renderer {
 
     fn draw_sphere(&self, phi: f64, theta: f64, width: f64, height: f64) {
         let gl = &self.gl;
-        let [size, angles, samples, scale, offset, base, glow, lighting, base_brightness, map] =
-            &self.sphere.uniforms;
+        let [
+            size,
+            angles,
+            samples,
+            scale,
+            offset,
+            base,
+            glow,
+            lighting,
+            base_brightness,
+            map,
+        ] = &self.sphere.uniforms;
         let [position] = self.sphere.attributes;
-        gl.call("useProgram", &[self.sphere.program.clone()]);
+        gl.call("useProgram", std::slice::from_ref(&self.sphere.program));
         gl.bind_array_buffer(&self.quad);
         gl.feed(position, 2.0, 0.0, 0.0, PER_VERTEX);
         gl.uniform2f(size, width, height);
@@ -581,7 +602,7 @@ impl Renderer {
         let [phi_at, theta_at, size, scale, offset, color, elevation] = &pass.uniforms;
         let [strip, from, to, arc_height, arc_width, own_color, has_color] = pass.attributes;
         let stride = f64::from(ARC_STRIDE);
-        gl.call("useProgram", &[pass.program.clone()]);
+        gl.call("useProgram", std::slice::from_ref(&pass.program));
         gl.bind_array_buffer(&self.strip);
         gl.feed(strip, 2.0, 0.0, 0.0, PER_VERTEX);
         gl.bind_array_buffer(&self.arc_buffer);
@@ -612,7 +633,7 @@ impl Renderer {
         let [phi_at, theta_at, size, scale, offset, color, elevation] = &pass.uniforms;
         let [corner, place, radius, own_color, has_color] = pass.attributes;
         let stride = f64::from(MARKER_STRIDE);
-        gl.call("useProgram", &[pass.program.clone()]);
+        gl.call("useProgram", std::slice::from_ref(&pass.program));
         gl.bind_array_buffer(&self.quad);
         gl.feed(corner, 2.0, 0.0, 0.0, PER_VERTEX);
         gl.bind_array_buffer(&self.marker_buffer);
@@ -634,16 +655,16 @@ impl Renderer {
 impl Drop for Renderer {
     fn drop(&mut self) {
         let gl = &self.gl;
-        gl.call("deleteBuffer", &[self.quad.clone()]);
-        gl.call("deleteBuffer", &[self.strip.clone()]);
-        gl.call("deleteBuffer", &[self.marker_buffer.clone()]);
-        gl.call("deleteBuffer", &[self.arc_buffer.clone()]);
-        gl.call("deleteProgram", &[self.sphere.program.clone()]);
+        gl.call("deleteBuffer", std::slice::from_ref(&self.quad));
+        gl.call("deleteBuffer", std::slice::from_ref(&self.strip));
+        gl.call("deleteBuffer", std::slice::from_ref(&self.marker_buffer));
+        gl.call("deleteBuffer", std::slice::from_ref(&self.arc_buffer));
+        gl.call("deleteProgram", std::slice::from_ref(&self.sphere.program));
         if let Some(pass) = &self.marker_pass {
-            gl.call("deleteProgram", &[pass.program.clone()]);
+            gl.call("deleteProgram", std::slice::from_ref(&pass.program));
         }
         if let Some(pass) = &self.arc_pass {
-            gl.call("deleteProgram", &[pass.program.clone()]);
+            gl.call("deleteProgram", std::slice::from_ref(&pass.program));
         }
     }
 }
@@ -884,7 +905,8 @@ fn configure(controller: &Rc<Controller>, settings: &Settings) {
         .iter()
         .map(|marker| marker_entry_of(marker, marker_size))
         .collect();
-    let arcs: Vec<(GlobeLocation, GlobeLocation)> = settings.arcs.iter().map(arc_entry_of).collect();
+    let arcs: Vec<(GlobeLocation, GlobeLocation)> =
+        settings.arcs.iter().map(arc_entry_of).collect();
     let mut renderer = controller.renderer.borrow_mut();
     if let Some(renderer) = renderer.as_mut() {
         renderer.set_markers(&markers);
@@ -893,7 +915,11 @@ fn configure(controller: &Rc<Controller>, settings: &Settings) {
     drop(renderer);
     draw(controller);
     let mut turning = controller.turning.borrow_mut();
-    turning.motion.configure(settings.auto_rotate, settings.turn_duration, settings.reduced_motion);
+    turning.motion.configure(
+        settings.auto_rotate,
+        settings.turn_duration,
+        settings.reduced_motion,
+    );
     drop(turning);
     schedule(controller);
 }
@@ -905,7 +931,11 @@ fn focus(controller: &Rc<Controller>, location: Option<GlobeLocation>) {
 
 fn nudge(controller: &Rc<Controller>, turn: (f64, f64)) {
     let (delta_phi, delta_theta) = turn;
-    controller.turning.borrow_mut().motion.nudge(delta_phi, delta_theta);
+    controller
+        .turning
+        .borrow_mut()
+        .motion
+        .nudge(delta_phi, delta_theta);
     schedule(controller);
 }
 
