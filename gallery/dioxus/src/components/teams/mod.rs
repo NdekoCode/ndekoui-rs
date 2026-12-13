@@ -12,6 +12,8 @@ pub mod teams_03;
 pub mod teams_04;
 #[path = "../../../../../registry/dioxus/components/teams/teams_05.rs"]
 pub mod teams_05;
+#[path = "../../../../../registry/dioxus/components/teams/teams_06.rs"]
+pub mod teams_06;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
@@ -30,6 +32,8 @@ pub mod parts {
     pub mod presence_avatar;
     #[path = "role_menu.rs"]
     pub mod role_menu;
+    #[path = "segments.rs"]
+    pub mod segments;
     #[path = "sliding_count.rs"]
     pub mod sliding_count;
     #[path = "swap.rs"]
