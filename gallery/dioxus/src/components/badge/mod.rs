@@ -32,6 +32,8 @@ pub mod badge_13;
 pub mod badge_14;
 #[path = "../../../../../registry/dioxus/components/badge/badge_15.rs"]
 pub mod badge_15;
+#[path = "../../../../../registry/dioxus/components/badge/badge_16.rs"]
+pub mod badge_16;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
@@ -42,6 +44,10 @@ pub mod parts {
     pub mod scan_cells;
     #[path = "scan_pattern.rs"]
     pub mod scan_pattern;
+    #[path = "seal_ring.rs"]
+    pub mod seal_ring;
     #[path = "use_hover.rs"]
     pub mod use_hover;
+    #[path = "use_play_while_seen.rs"]
+    pub mod use_play_while_seen;
 }

@@ -105,6 +105,7 @@ use crate::components::badge::badge_12::Badge12;
 use crate::components::badge::badge_13::Badge13;
 use crate::components::badge::badge_14::Badge14;
 use crate::components::badge::badge_15::Badge15;
+use crate::components::badge::badge_16::Badge16;
 use crate::components::banner::banner_01::Banner01;
 use crate::components::banner::banner_02::Banner02;
 use crate::components::banner::banner_03::Banner03;
@@ -1469,6 +1470,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Price pill",
         width: PreviewWidth::Compact,
         demo: badge_15,
+    },
+    ComponentPage {
+        category: "badge",
+        category_name: "Badge",
+        name: "badge-16",
+        title: "Seal",
+        width: PreviewWidth::Compact,
+        demo: badge_16,
     },
     ComponentPage {
         category: "banner",
@@ -6462,6 +6471,10 @@ fn badge_14() -> AnyView {
 
 fn badge_15() -> AnyView {
     view! { <Badge15 /> }.into_any()
+}
+
+fn badge_16() -> AnyView {
+    view! { <Badge16 /> }.into_any()
 }
 
 fn banner_01() -> AnyView {
