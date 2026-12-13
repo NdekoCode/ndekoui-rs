@@ -28,6 +28,8 @@ pub mod navbar_11;
 pub mod navbar_12;
 #[path = "../../../../../registry/dioxus/components/navbar/navbar_13.rs"]
 pub mod navbar_13;
+#[path = "../../../../../registry/dioxus/components/navbar/navbar_14.rs"]
+pub mod navbar_14;
 #[path = "../../../../../registry/dioxus/components/navbar/navbar_15.rs"]
 pub mod navbar_15;
 #[path = "../../../../../registry/dioxus/components/navbar/navbar_16.rs"]
