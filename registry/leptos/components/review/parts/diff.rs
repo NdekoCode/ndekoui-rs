@@ -1,6 +1,8 @@
 //! Line diffs of two texts, as the review group's `diff`: the longest
 //! common run of lines decides what stays, the rest is removed or added.
 
+use std::collections::HashMap;
+
 /// What happened to a line between the two versions.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LineKind {
@@ -17,6 +19,20 @@ pub struct DiffLine {
     pub text: String,
     pub old_number: Option<usize>,
     pub new_number: Option<usize>,
+}
+
+/// A run of words in a changed line, marked when the other version lacks it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WordPiece {
+    pub text: String,
+    pub is_changed: bool,
+}
+
+/// The words of a changed line in each version.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WordDiff {
+    pub before: Vec<WordPiece>,
+    pub after: Vec<WordPiece>,
 }
 
 /// Whether a block shows its lines or folds them behind a count.
@@ -150,6 +166,110 @@ pub fn line_diff_of(before: &[&str], after: &[&str]) -> Vec<DiffLine> {
     lines
 }
 
+/// The runs of spaces and of other characters of a text, in order.
+fn tokens_of(text: &str) -> Vec<&str> {
+    let mut tokens = Vec::new();
+    let mut start = 0;
+    let mut last_is_space = None;
+    for (index, character) in text.char_indices() {
+        let is_space = character.is_whitespace();
+        let is_new_run = last_is_space != Some(is_space);
+        let has_run = index > start;
+        if is_new_run && has_run {
+            tokens.push(&text[start..index]);
+            start = index;
+        }
+        last_is_space = Some(is_space);
+    }
+    let has_rest = start < text.len();
+    if has_rest {
+        tokens.push(&text[start..]);
+    }
+    tokens
+}
+
+fn push_piece(pieces: &mut Vec<WordPiece>, text: &str, is_changed: bool) {
+    let last = pieces.last_mut();
+    let extended = last.filter(|piece| piece.is_changed == is_changed);
+    if let Some(piece) = extended {
+        piece.text.push_str(text);
+        return;
+    }
+    pieces.push(WordPiece {
+        text: text.to_string(),
+        is_changed,
+    });
+}
+
+pub fn word_diff_of(before: &str, after: &str) -> WordDiff {
+    let before_tokens = tokens_of(before);
+    let after_tokens = tokens_of(after);
+    let steps = steps_of(&before_tokens, &after_tokens);
+    let mut before_pieces = Vec::new();
+    let mut after_pieces = Vec::new();
+    let mut old_index = 0;
+    let mut new_index = 0;
+    for step in steps {
+        if step == Step::Same {
+            push_piece(&mut before_pieces, before_tokens[old_index], false);
+            push_piece(&mut after_pieces, after_tokens[new_index], false);
+            old_index += 1;
+            new_index += 1;
+            continue;
+        }
+        if step == Step::Remove {
+            push_piece(&mut before_pieces, before_tokens[old_index], true);
+            old_index += 1;
+            continue;
+        }
+        push_piece(&mut after_pieces, after_tokens[new_index], true);
+        new_index += 1;
+    }
+    WordDiff {
+        before: before_pieces,
+        after: after_pieces,
+    }
+}
+
+/// Pairs the removed and added lines of one change by position, both ways.
+fn settle(
+    partners: &mut HashMap<String, DiffLine>,
+    removed: &mut Vec<DiffLine>,
+    added: &mut Vec<DiffLine>,
+) {
+    let taken_removed = std::mem::take(removed);
+    let taken_added = std::mem::take(added);
+    for (old, new) in taken_removed.into_iter().zip(taken_added) {
+        partners.insert(old.key.clone(), new.clone());
+        partners.insert(new.key.clone(), old);
+    }
+}
+
+/// Pairs each removed line with the added line in the same position of its
+/// change, both ways.
+pub fn partners_of(lines: &[DiffLine]) -> HashMap<String, DiffLine> {
+    let mut partners = HashMap::new();
+    let mut removed = Vec::new();
+    let mut added = Vec::new();
+    for line in lines {
+        if line.kind == LineKind::Same {
+            settle(&mut partners, &mut removed, &mut added);
+            continue;
+        }
+        if line.kind == LineKind::Removed {
+            let is_new_change = !added.is_empty();
+            if is_new_change {
+                settle(&mut partners, &mut removed, &mut added);
+            }
+            removed.push(line.clone());
+            continue;
+        }
+        added.push(line.clone());
+    }
+    settle(&mut partners, &mut removed, &mut added);
+    partners
+}
+
 fn near_change_of(lines: &[DiffLine], context: usize) -> Vec<bool> {
     let mut is_near = vec![false; lines.len()];
     let last_index = lines.len().saturating_sub(1);
@@ -223,13 +343,33 @@ pub fn blocks_of(lines: &[DiffLine], context: usize, min_fold: usize) -> Vec<Dif
     blocks
 }
 
-fn count_of_kind(lines: &[DiffLine], kind: LineKind) -> usize {
-    lines.iter().filter(|line| line.kind == kind).count()
+fn first_number_of(numbers: impl Iterator<Item = Option<usize>>) -> usize {
+    let mut found = numbers.flatten();
+    found.next().unwrap_or(0)
+}
+
+fn count_of_kind(lines: &[DiffLine], kinds: &[LineKind]) -> usize {
+    lines
+        .iter()
+        .filter(|line| kinds.contains(&line.kind))
+        .count()
+}
+
+/// "@@ -12,4 +12,6 @@": where the hunk starts in each version and how many
+/// lines it covers there.
+pub fn hunk_header_of(lines: &[DiffLine]) -> String {
+    let old_numbers = lines.iter().map(|line| line.old_number);
+    let new_numbers = lines.iter().map(|line| line.new_number);
+    let old_start = first_number_of(old_numbers);
+    let new_start = first_number_of(new_numbers);
+    let old_count = count_of_kind(lines, &[LineKind::Same, LineKind::Removed]);
+    let new_count = count_of_kind(lines, &[LineKind::Same, LineKind::Added]);
+    format!("@@ -{old_start},{old_count} +{new_start},{new_count} @@")
 }
 
 pub fn change_counts_of(lines: &[DiffLine]) -> ChangeCounts {
-    let additions = count_of_kind(lines, LineKind::Added);
-    let deletions = count_of_kind(lines, LineKind::Removed);
+    let additions = count_of_kind(lines, &[LineKind::Added]);
+    let deletions = count_of_kind(lines, &[LineKind::Removed]);
     ChangeCounts {
         additions,
         deletions,

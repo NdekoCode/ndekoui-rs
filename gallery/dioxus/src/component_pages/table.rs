@@ -499,6 +499,7 @@ use crate::components::radio::radio_20::Radio20;
 use crate::components::review::review_01::Review01;
 use crate::components::review::review_02::Review02;
 use crate::components::review::review_04::Review04;
+use crate::components::review::review_05::Review05;
 use crate::components::review::review_06::Review06;
 use crate::components::review::review_08::Review08;
 use crate::components::review::review_11::Review11;
@@ -4675,6 +4676,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Diff review",
         width: PreviewWidth::Full,
         demo: review_04,
+    },
+    ComponentPage {
+        category: "review",
+        category_name: "Review",
+        name: "review-05",
+        title: "Inline diff",
+        width: PreviewWidth::Full,
+        demo: review_05,
     },
     ComponentPage {
         category: "review",
@@ -9507,6 +9516,12 @@ fn review_02() -> Element {
 fn review_04() -> Element {
     rsx! {
         Review04 {}
+    }
+}
+
+fn review_05() -> Element {
+    rsx! {
+        Review05 {}
     }
 }
 
