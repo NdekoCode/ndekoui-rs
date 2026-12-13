@@ -141,6 +141,8 @@ pub fn CalendarHeader(
     on_previous: EventHandler<MouseEvent>,
     on_next: EventHandler<MouseEvent>,
     on_today: EventHandler<MouseEvent>,
+    /// Placed before Today, for example a button that opens a sidebar.
+    start: Option<Element>,
     children: Element,
 ) -> Element {
     let unit = period_unit_of(view);
@@ -148,6 +150,7 @@ pub fn CalendarHeader(
     let next_label = format!("Next {unit}");
     rsx! {
         div { class: "flex flex-wrap items-center gap-2 p-3 @2xl:flex-nowrap @2xl:gap-3 @2xl:px-4",
+            {start}
             Button { variant: ButtonVariant::Outline, onclick: on_today, "Today" }
             div { class: "flex items-center",
                 Button {

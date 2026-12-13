@@ -142,12 +142,16 @@ pub fn CalendarHeader(
     #[prop(into)] on_previous: Callback<ev::MouseEvent>,
     #[prop(into)] on_next: Callback<ev::MouseEvent>,
     #[prop(into)] on_today: Callback<ev::MouseEvent>,
+    /// Placed before Today, for example a button that opens a sidebar.
+    #[prop(optional, into)]
+    start: Option<ViewFn>,
     children: Children,
 ) -> impl IntoView {
     let previous_label = move || format!("Previous {}", period_unit_of(view.get()));
     let next_label = move || format!("Next {}", period_unit_of(view.get()));
     view! {
         <div class="flex flex-wrap items-center gap-2 p-3 @2xl:flex-nowrap @2xl:gap-3 @2xl:px-4">
+            {start.map(|start| start.run())}
             <Button variant=ButtonVariant::Outline on_click=on_today>
                 "Today"
             </Button>
