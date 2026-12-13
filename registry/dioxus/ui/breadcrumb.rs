@@ -82,6 +82,7 @@ pub fn BreadcrumbItem(
 pub fn BreadcrumbLink(
     #[props(into)] href: Option<String>,
     #[props(into)] class: Option<String>,
+    onclick: Option<EventHandler<MouseEvent>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -91,6 +92,11 @@ pub fn BreadcrumbLink(
             "data-slot": "breadcrumb-link",
             class: classes,
             href,
+            onclick: move |event: MouseEvent| {
+                if let Some(handler) = onclick {
+                    handler.call(event);
+                }
+            },
             ..attributes,
             {children}
         }
