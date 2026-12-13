@@ -284,6 +284,7 @@ use crate::components::dropdown::dropdown_13::Dropdown13;
 use crate::components::dropdown::dropdown_14::Dropdown14;
 use crate::components::dropdown::dropdown_15::Dropdown15;
 use crate::components::effect::effect_04::Effect04;
+use crate::components::effect::effect_05::Effect05;
 use crate::components::file_upload::file_upload_01::FileUpload01;
 use crate::components::file_upload::file_upload_02::FileUpload02;
 use crate::components::file_upload::file_upload_03::FileUpload03;
@@ -2904,6 +2905,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Announcement pill",
         width: PreviewWidth::Compact,
         demo: effect_04,
+    },
+    ComponentPage {
+        category: "effect",
+        category_name: "Effect",
+        name: "effect-05",
+        title: "Flap clock",
+        width: PreviewWidth::Compact,
+        demo: effect_05,
     },
     ComponentPage {
         category: "file-upload",
@@ -7205,6 +7214,10 @@ fn dropdown_15() -> AnyView {
 
 fn effect_04() -> AnyView {
     view! { <Effect04 /> }.into_any()
+}
+
+fn effect_05() -> AnyView {
+    view! { <Effect05 /> }.into_any()
 }
 
 fn file_upload_01() -> AnyView {

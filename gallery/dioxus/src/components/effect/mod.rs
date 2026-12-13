@@ -4,12 +4,18 @@
 
 #[path = "../../../../../registry/dioxus/components/effect/effect_04.rs"]
 pub mod effect_04;
+#[path = "../../../../../registry/dioxus/components/effect/effect_05.rs"]
+pub mod effect_05;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/effect/parts"]
 pub mod parts {
+    #[path = "flap.rs"]
+    pub mod flap;
+    #[path = "on_screen.rs"]
+    pub mod on_screen;
     #[path = "page.rs"]
     pub mod page;
     #[path = "rounded.rs"]

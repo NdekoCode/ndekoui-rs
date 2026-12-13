@@ -2480,3 +2480,6 @@ crates = ["ndekoui-dioxus"]
 
 [effect-04]
 crates = ["ndekoui-dioxus"]
+
+[effect-05]
+crates = ["ndekoui-dioxus"]
