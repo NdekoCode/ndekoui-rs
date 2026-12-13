@@ -5,6 +5,8 @@
 pub mod dotted_map;
 #[path = "../../../../../registry/dioxus/core/dotted_map_points.rs"]
 pub mod dotted_map_points;
+#[path = "../../../../../registry/dioxus/core/globe.rs"]
+pub mod globe;
 #[path = "../../../../../registry/dioxus/core/infinite_slider.rs"]
 pub mod infinite_slider;
 #[path = "../../../../../registry/dioxus/core/motion_number.rs"]
