@@ -204,6 +204,11 @@ pub fn InlineSheet(
     children: Element,
 ) -> Element {
     let grip_id = use_id();
+    // The grip carries its id once it is on the page, so the server render
+    // matches React's, which has none.
+    let mut is_grip_mounted = use_signal(|| false);
+    let is_grip_on_page = is_grip_mounted();
+    let grip_mark = is_grip_on_page.then(|| grip_id.clone());
     let mut start_y = use_signal(|| None::<f64>);
     let mut pulled = use_signal(|| 0.0_f64);
     let mut pull_distance = use_signal(|| None::<f64>);
@@ -212,7 +217,7 @@ pub fn InlineSheet(
     let shows_grip = has_grip_closer && is_bottom;
     let shows_button = closer == InlineSheetCloser::Button;
 
-    let capture_id = grip_id.clone();
+    let capture_id = grip_id;
     let start_pull = move |event: PointerEvent| {
         let pointer = event.pointer_id();
         let pointer_text = pointer.to_string();
@@ -270,7 +275,8 @@ pub fn InlineSheet(
         side.state(is_open),
     ]);
     let is_shut = !is_open;
-    let inert = is_shut.then_some("");
+    // The server drops an empty `inert`, so it is written as `true`.
+    let inert = is_shut.then_some(true);
     let distance = *pull_distance.read();
     let panel_style = pull_style(distance);
     let aria_modal = aria_modal_of(is_modal);
@@ -294,10 +300,11 @@ pub fn InlineSheet(
                 style: panel_style,
                 if shows_grip {
                     button {
-                        id: grip_id,
+                        id: grip_mark,
                         r#type: "button",
                         "data-sheet-close": name.clone(),
                         aria_label: close_label.clone(),
+                        onmounted: move |_| is_grip_mounted.set(true),
                         onclick: close_from_grip,
                         onpointerdown: start_pull,
                         onpointermove: pull,
