@@ -10,6 +10,8 @@ pub mod run_06;
 pub mod run_07;
 #[path = "../../../../../registry/leptos/components/run/run_09.rs"]
 pub mod run_09;
+#[path = "../../../../../registry/leptos/components/run/run_10.rs"]
+pub mod run_10;
 #[path = "../../../../../registry/leptos/components/run/run_11.rs"]
 pub mod run_11;
 #[path = "../../../../../registry/leptos/components/run/run_13.rs"]

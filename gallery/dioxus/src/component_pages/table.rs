@@ -519,6 +519,7 @@ use crate::components::run::run_05::Run05;
 use crate::components::run::run_06::Run06;
 use crate::components::run::run_07::Run07;
 use crate::components::run::run_09::Run09;
+use crate::components::run::run_10::Run10;
 use crate::components::run::run_11::Run11;
 use crate::components::run::run_13::Run13;
 use crate::components::run::run_14::Run14;
@@ -4843,6 +4844,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Usage by model",
         width: PreviewWidth::Wide,
         demo: run_09,
+    },
+    ComponentPage {
+        category: "run",
+        category_name: "Run",
+        name: "run-10",
+        title: "Agent health",
+        width: PreviewWidth::Wide,
+        demo: run_10,
     },
     ComponentPage {
         category: "run",
@@ -9699,6 +9708,12 @@ fn run_07() -> Element {
 fn run_09() -> Element {
     rsx! {
         Run09 {}
+    }
+}
+
+fn run_10() -> Element {
+    rsx! {
+        Run10 {}
     }
 }
 

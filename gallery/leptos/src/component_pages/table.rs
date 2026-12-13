@@ -519,6 +519,7 @@ use crate::components::run::run_05::Run05;
 use crate::components::run::run_06::Run06;
 use crate::components::run::run_07::Run07;
 use crate::components::run::run_09::Run09;
+use crate::components::run::run_10::Run10;
 use crate::components::run::run_11::Run11;
 use crate::components::run::run_13::Run13;
 use crate::components::run::run_14::Run14;
@@ -4847,6 +4848,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "run",
         category_name: "Run",
+        name: "run-10",
+        title: "Agent health",
+        width: PreviewWidth::Wide,
+        demo: run_10,
+    },
+    ComponentPage {
+        category: "run",
+        category_name: "Run",
         name: "run-11",
         title: "Error and retry",
         width: PreviewWidth::Wide,
@@ -8676,6 +8685,10 @@ fn run_07() -> AnyView {
 
 fn run_09() -> AnyView {
     view! { <Run09 /> }.into_any()
+}
+
+fn run_10() -> AnyView {
+    view! { <Run10 /> }.into_any()
 }
 
 fn run_11() -> AnyView {
