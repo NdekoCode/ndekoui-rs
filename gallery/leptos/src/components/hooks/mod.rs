@@ -11,6 +11,8 @@ pub mod use_character_limit;
 pub mod use_demo_run;
 #[path = "../../../../../registry/leptos/hooks/use_file_upload.rs"]
 pub mod use_file_upload;
+#[path = "../../../../../registry/leptos/hooks/use_follow_bottom.rs"]
+pub mod use_follow_bottom;
 #[path = "../../../../../registry/leptos/hooks/use_is_narrow.rs"]
 pub mod use_is_narrow;
 #[path = "../../../../../registry/leptos/hooks/use_kept_height.rs"]

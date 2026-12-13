@@ -2666,3 +2666,6 @@ crates = ["ndekoui-leptos"]
 # registry/files/ and installed at public/images/scenes/.
 [sample-scenes]
 crates = []
+
+[use-follow-bottom]
+crates = ["ndekoui-leptos"]

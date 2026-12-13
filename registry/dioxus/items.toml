@@ -2665,3 +2665,6 @@ crates = ["ndekoui-dioxus"]
 # registry/files/ and installed at public/images/scenes/.
 [sample-scenes]
 crates = []
+
+[use-follow-bottom]
+crates = []
