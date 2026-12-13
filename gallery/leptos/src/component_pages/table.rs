@@ -59,6 +59,7 @@ use crate::components::answer::answer_04::Answer04;
 use crate::components::answer::answer_05::Answer05;
 use crate::components::answer::answer_06::Answer06;
 use crate::components::answer::answer_07::Answer07;
+use crate::components::answer::answer_08::Answer08;
 use crate::components::aside::aside_01::Aside01;
 use crate::components::aside::aside_02::Aside02;
 use crate::components::aside::aside_03::Aside03;
@@ -1151,6 +1152,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Retrieved passages",
         width: PreviewWidth::Wide,
         demo: answer_07,
+    },
+    ComponentPage {
+        category: "answer",
+        category_name: "Answer",
+        name: "answer-08",
+        title: "Query result",
+        width: PreviewWidth::Wide,
+        demo: answer_08,
     },
     ComponentPage {
         category: "aside",
@@ -6728,6 +6737,10 @@ fn answer_06() -> AnyView {
 
 fn answer_07() -> AnyView {
     view! { <Answer07 /> }.into_any()
+}
+
+fn answer_08() -> AnyView {
+    view! { <Answer08 /> }.into_any()
 }
 
 fn aside_01() -> AnyView {

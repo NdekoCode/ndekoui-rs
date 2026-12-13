@@ -16,6 +16,8 @@ pub mod answer_05;
 pub mod answer_06;
 #[path = "../../../../../registry/leptos/components/answer/answer_07.rs"]
 pub mod answer_07;
+#[path = "../../../../../registry/leptos/components/answer/answer_08.rs"]
+pub mod answer_08;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
@@ -24,6 +26,8 @@ pub mod answer_07;
 pub mod parts {
     #[path = "copy_action.rs"]
     pub mod copy_action;
+    #[path = "copy_label_button.rs"]
+    pub mod copy_label_button;
     #[path = "in_view.rs"]
     pub mod in_view;
     #[path = "lab_tile.rs"]
@@ -32,6 +36,8 @@ pub mod parts {
     pub mod labs;
     #[path = "passage_words.rs"]
     pub mod passage_words;
+    #[path = "sql.rs"]
+    pub mod sql;
     #[path = "use_container_width.rs"]
     pub mod use_container_width;
 }
