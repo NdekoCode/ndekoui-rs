@@ -667,6 +667,7 @@ use crate::components::teams::teams_04::Teams04;
 use crate::components::teams::teams_05::Teams05;
 use crate::components::teams::teams_06::Teams06;
 use crate::components::teams::teams_07::Teams07;
+use crate::components::teams::teams_08::Teams08;
 use crate::components::text_effect::text_effect_01::TextEffect01;
 use crate::components::text_effect::text_effect_02::TextEffect02;
 use crate::components::text_effect::text_effect_05::TextEffect05;
@@ -6011,6 +6012,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: teams_07,
     },
     ComponentPage {
+        category: "teams",
+        category_name: "Teams",
+        name: "teams-08",
+        title: "Workload per member",
+        width: PreviewWidth::Wide,
+        demo: teams_08,
+    },
+    ComponentPage {
         category: "text-effect",
         category_name: "Text effect",
         name: "text-effect-01",
@@ -10425,6 +10434,12 @@ fn teams_06() -> Element {
 fn teams_07() -> Element {
     rsx! {
         Teams07 {}
+    }
+}
+
+fn teams_08() -> Element {
+    rsx! {
+        Teams08 {}
     }
 }
 

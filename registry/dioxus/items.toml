@@ -2603,3 +2603,6 @@ crates = ["ndekoui-dioxus"]
 
 [teams-07]
 crates = ["ndekoui-dioxus"]
+
+[teams-08]
+crates = ["ndekoui-dioxus"]
