@@ -101,6 +101,7 @@ use crate::components::background::background_01::Background01;
 use crate::components::background::background_02::Background02;
 use crate::components::background::background_03::Background03;
 use crate::components::background::background_04::Background04;
+use crate::components::background::background_05::Background05;
 use crate::components::background::background_06::Background06;
 use crate::components::background::background_07::Background07;
 use crate::components::background::background_09::Background09;
@@ -1519,6 +1520,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Dot spotlight",
         width: PreviewWidth::Full,
         demo: background_04,
+    },
+    ComponentPage {
+        category: "background",
+        category_name: "Background",
+        name: "background-05",
+        title: "Flickering grid",
+        width: PreviewWidth::Full,
+        demo: background_05,
     },
     ComponentPage {
         category: "background",
@@ -7371,6 +7380,12 @@ fn background_03() -> Element {
 fn background_04() -> Element {
     rsx! {
         Background04 {}
+    }
+}
+
+fn background_05() -> Element {
+    rsx! {
+        Background05 {}
     }
 }
 

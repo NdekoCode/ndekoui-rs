@@ -42,3 +42,30 @@ pub fn seed_of(first: u32, second: u32) -> u32 {
     let second_hash = second.wrapping_mul(SECOND_PRIME);
     first_hash ^ second_hash
 }
+
+/// `randomOf`, as page JavaScript a scene body declares before it uses
+/// it: the same stream as `random_of` for the same seed.
+pub const SEEDED_JS: &str = r#"
+function randomOf(seed) {
+  let state = seed >>> 0;
+  function next() {
+    const stepped = state + 0x6d2b79f5;
+    state = stepped >>> 0;
+    const shifted = state >>> 15;
+    const folded = state ^ shifted;
+    const odd = state | 1;
+    const first = Math.imul(folded, odd);
+    const reshifted = first >>> 7;
+    const refolded = first ^ reshifted;
+    const salted = first | 61;
+    const second = Math.imul(refolded, salted);
+    const summed = first + second;
+    const mixed = first ^ summed;
+    const lastShift = mixed >>> 14;
+    const settled = mixed ^ lastShift;
+    const positive = settled >>> 0;
+    return positive / 4294967296;
+  }
+  return next;
+}
+"#;

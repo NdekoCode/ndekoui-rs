@@ -10,6 +10,8 @@ pub mod background_02;
 pub mod background_03;
 #[path = "../../../../../registry/leptos/components/background/background_04.rs"]
 pub mod background_04;
+#[path = "../../../../../registry/leptos/components/background/background_05.rs"]
+pub mod background_05;
 #[path = "../../../../../registry/leptos/components/background/background_06.rs"]
 pub mod background_06;
 #[path = "../../../../../registry/leptos/components/background/background_07.rs"]

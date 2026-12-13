@@ -2740,3 +2740,6 @@ crates = ["ndekoui-dioxus"]
 
 [background-03]
 crates = ["ndekoui-dioxus"]
+
+[background-05]
+crates = ["ndekoui-dioxus"]
