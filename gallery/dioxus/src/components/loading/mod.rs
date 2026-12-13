@@ -6,6 +6,8 @@
 pub mod loading_01;
 #[path = "../../../../../registry/dioxus/components/loading/loading_02.rs"]
 pub mod loading_02;
+#[path = "../../../../../registry/dioxus/components/loading/loading_03.rs"]
+pub mod loading_03;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
