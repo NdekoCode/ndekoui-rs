@@ -2573,3 +2573,6 @@ crates = ["ndekoui-dioxus"]
 
 [event-calendar-06]
 crates = ["ndekoui-dioxus"]
+
+[event-calendar-07]
+crates = ["ndekoui-dioxus"]

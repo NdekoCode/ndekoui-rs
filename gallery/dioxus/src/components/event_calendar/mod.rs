@@ -14,6 +14,8 @@ pub mod event_calendar_04;
 pub mod event_calendar_05;
 #[path = "../../../../../registry/dioxus/components/event_calendar/event_calendar_06.rs"]
 pub mod event_calendar_06;
+#[path = "../../../../../registry/dioxus/components/event_calendar/event_calendar_07.rs"]
+pub mod event_calendar_07;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
