@@ -1,0 +1,64 @@
+use leptos::prelude::*;
+
+use crate::components::ui::button::{Button, ButtonVariant};
+
+use super::parts::logo::LogoLink;
+use super::parts::mobile_nav::{MobileNav, MobileNavLinks};
+use super::parts::nav_links::{NavLinkItem, NavLinks};
+use super::parts::use_active_link::use_active_link;
+
+const LINKS: [NavLinkItem; 4] = [
+    NavLinkItem {
+        href: "#",
+        label: "Home",
+        icon: None,
+    },
+    NavLinkItem {
+        href: "#",
+        label: "Features",
+        icon: None,
+    },
+    NavLinkItem {
+        href: "#",
+        label: "Pricing",
+        icon: None,
+    },
+    NavLinkItem {
+        href: "#",
+        label: "About",
+        icon: None,
+    },
+];
+
+/// A logo, links whose active pill slides from link to link, and sign-in
+/// buttons.
+#[component]
+pub fn Navbar01() -> impl IntoView {
+    let (active_label, navigate) = use_active_link("Home");
+    view! {
+        <header class="hairline-b border-border px-4 md:px-6">
+            <div class="flex h-16 items-center justify-between gap-4">
+                <div class="flex items-center gap-2">
+                    <MobileNav class="w-36">
+                        <MobileNavLinks links=&LINKS active_label=active_label on_navigate=navigate />
+                    </MobileNav>
+                    <div class="flex items-center gap-6">
+                        <LogoLink />
+                        <NavLinks
+                            links=&LINKS
+                            active_label=active_label
+                            on_navigate=navigate
+                            class="max-md:hidden"
+                        />
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <Button variant=ButtonVariant::Ghost href="#">
+                        "Sign in"
+                    </Button>
+                    <Button href="#">"Get started"</Button>
+                </div>
+            </div>
+        </header>
+    }
+}

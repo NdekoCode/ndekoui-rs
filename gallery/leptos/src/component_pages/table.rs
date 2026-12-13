@@ -379,6 +379,7 @@ use crate::components::modal::modal_11::Modal11;
 use crate::components::modal::modal_12::Modal12;
 use crate::components::modal::modal_13::Modal13;
 use crate::components::modal::modal_14::Modal14;
+use crate::components::navbar::navbar_01::Navbar01;
 use crate::components::navbar::navbar_02::Navbar02;
 use crate::components::navbar::navbar_07::Navbar07;
 use crate::components::navbar::navbar_10::Navbar10;
@@ -3671,6 +3672,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Payment record",
         width: PreviewWidth::Full,
         demo: modal_14,
+    },
+    ComponentPage {
+        category: "navbar",
+        category_name: "Navbar",
+        name: "navbar-01",
+        title: "Simple navbar",
+        width: PreviewWidth::Full,
+        demo: navbar_01,
     },
     ComponentPage {
         category: "navbar",
@@ -7648,6 +7657,10 @@ fn modal_13() -> AnyView {
 
 fn modal_14() -> AnyView {
     view! { <Modal14 /> }.into_any()
+}
+
+fn navbar_01() -> AnyView {
+    view! { <Navbar01 /> }.into_any()
 }
 
 fn navbar_02() -> AnyView {

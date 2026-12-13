@@ -2,6 +2,8 @@
 //! the gallery shows the very code that `cargo ndekoui add` copies into a
 //! project. The translator's `pages.mjs` writes this file.
 
+#[path = "../../../../../registry/dioxus/components/navbar/navbar_01.rs"]
+pub mod navbar_01;
 #[path = "../../../../../registry/dioxus/components/navbar/navbar_02.rs"]
 pub mod navbar_02;
 #[path = "../../../../../registry/dioxus/components/navbar/navbar_07.rs"]
@@ -52,6 +54,8 @@ pub mod parts {
     pub mod team_switcher;
     #[path = "theme_toggle.rs"]
     pub mod theme_toggle;
+    #[path = "use_active_link.rs"]
+    pub mod use_active_link;
     #[path = "user_menu.rs"]
     pub mod user_menu;
 }
