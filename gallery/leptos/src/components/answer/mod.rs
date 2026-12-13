@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/leptos/components/answer/answer_01.rs"]
 pub mod answer_01;
+#[path = "../../../../../registry/leptos/components/answer/answer_02.rs"]
+pub mod answer_02;
 #[path = "../../../../../registry/leptos/components/answer/answer_05.rs"]
 pub mod answer_05;
 #[path = "../../../../../registry/leptos/components/answer/answer_06.rs"]
@@ -22,6 +24,8 @@ pub mod parts {
     pub mod lab_tile;
     #[path = "labs.rs"]
     pub mod labs;
+    #[path = "passage_words.rs"]
+    pub mod passage_words;
     #[path = "use_container_width.rs"]
     pub mod use_container_width;
 }
