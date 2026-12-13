@@ -8,6 +8,8 @@ pub mod agent_02;
 pub mod agent_04;
 #[path = "../../../../../registry/leptos/components/agent/agent_05.rs"]
 pub mod agent_05;
+#[path = "../../../../../registry/leptos/components/agent/agent_07.rs"]
+pub mod agent_07;
 #[path = "../../../../../registry/leptos/components/agent/agent_09.rs"]
 pub mod agent_09;
 #[path = "../../../../../registry/leptos/components/agent/agent_10.rs"]
@@ -40,8 +42,12 @@ pub mod parts {
     pub mod demo;
     #[path = "focus_later.rs"]
     pub mod focus_later;
+    #[path = "keyed_height.rs"]
+    pub mod keyed_height;
     #[path = "relative_time.rs"]
     pub mod relative_time;
+    #[path = "tool_tile.rs"]
+    pub mod tool_tile;
     #[path = "use_agent_announcement.rs"]
     pub mod use_agent_announcement;
     #[path = "use_open_state.rs"]
