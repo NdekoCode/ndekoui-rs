@@ -10,6 +10,8 @@ pub mod loading_02;
 pub mod loading_03;
 #[path = "../../../../../registry/leptos/components/loading/loading_04.rs"]
 pub mod loading_04;
+#[path = "../../../../../registry/leptos/components/loading/loading_05.rs"]
+pub mod loading_05;
 #[path = "../../../../../registry/leptos/components/loading/loading_06.rs"]
 pub mod loading_06;
 #[path = "../../../../../registry/leptos/components/loading/loading_07.rs"]

@@ -376,6 +376,7 @@ use crate::components::loading::loading_01::Loading01;
 use crate::components::loading::loading_02::Loading02;
 use crate::components::loading::loading_03::Loading03;
 use crate::components::loading::loading_04::Loading04;
+use crate::components::loading::loading_05::Loading05;
 use crate::components::loading::loading_06::Loading06;
 use crate::components::loading::loading_07::Loading07;
 use crate::components::modal::modal_01::Modal01;
@@ -3674,6 +3675,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Thinking visor",
         width: PreviewWidth::Wide,
         demo: loading_04,
+    },
+    ComponentPage {
+        category: "loading",
+        category_name: "Loading",
+        name: "loading-05",
+        title: "One sweep for every skeleton",
+        width: PreviewWidth::Wide,
+        demo: loading_05,
     },
     ComponentPage {
         category: "loading",
@@ -7879,6 +7888,10 @@ fn loading_03() -> AnyView {
 
 fn loading_04() -> AnyView {
     view! { <Loading04 /> }.into_any()
+}
+
+fn loading_05() -> AnyView {
+    view! { <Loading05 /> }.into_any()
 }
 
 fn loading_06() -> AnyView {
