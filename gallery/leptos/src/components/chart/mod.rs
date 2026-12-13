@@ -2,6 +2,8 @@
 //! the gallery shows the very code that `cargo ndekoui add` copies into a
 //! project. The translator's `pages.mjs` writes this file.
 
+#[path = "../../../../../registry/leptos/components/chart/chart_01.rs"]
+pub mod chart_01;
 #[path = "../../../../../registry/leptos/components/chart/chart_04.rs"]
 pub mod chart_04;
 #[path = "../../../../../registry/leptos/components/chart/chart_05.rs"]
@@ -26,16 +28,22 @@ pub mod parts {
     pub mod demo;
     #[path = "format.rs"]
     pub mod format;
+    #[path = "legend.rs"]
+    pub mod legend;
     #[path = "morph_path.rs"]
     pub mod morph_path;
     #[path = "path.rs"]
     pub mod path;
     #[path = "plot.rs"]
     pub mod plot;
+    #[path = "random.rs"]
+    pub mod random;
     #[path = "readout.rs"]
     pub mod readout;
     #[path = "scale.rs"]
     pub mod scale;
+    #[path = "series_color.rs"]
+    pub mod series_color;
     #[path = "today_mark.rs"]
     pub mod today_mark;
     #[path = "use_chart_demo.rs"]
