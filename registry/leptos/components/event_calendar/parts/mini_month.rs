@@ -55,6 +55,11 @@ pub fn MiniMonth(
     #[prop(into)] events: Signal<Vec<CalendarEvent>>,
     #[prop(into)] selected: Signal<Moment>,
     #[prop(into)] on_select: Callback<Moment>,
+    /// The month on screen, when the parent follows it.
+    #[prop(into, optional)]
+    month: MaybeProp<CalendarDate>,
+    #[prop(into, optional)] on_month_change: Option<Callback<CalendarDate>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let modifiers = Signal::derive(move || events.with(|events| busy_modifiers_of(events)));
     let modifier_classes = vec![(BUSY.to_string(), BUSY_MARK.to_string())];
@@ -76,10 +81,13 @@ pub fn MiniMonth(
             selected=selection
             on_select=pick
             today=today
+            month=month
+            nostrip:on_month_change=on_month_change
             default_month=first_month
             modifiers=modifiers
             modifiers_class_names=modifier_classes
             class_names=compact_class_names()
+            class=class
         />
     }
     .into_any()

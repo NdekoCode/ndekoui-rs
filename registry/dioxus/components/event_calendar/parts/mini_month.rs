@@ -55,6 +55,10 @@ pub fn MiniMonth(
     events: Vec<CalendarEvent>,
     selected: Moment,
     on_select: EventHandler<Moment>,
+    /// The month on screen, when the parent follows it.
+    month: Option<CalendarDate>,
+    on_month_change: Option<EventHandler<CalendarDate>>,
+    #[props(into)] class: Option<String>,
 ) -> Element {
     let modifiers = busy_modifiers_of(&events);
     let modifier_classes = vec![(BUSY.to_string(), BUSY_MARK.to_string())];
@@ -73,10 +77,13 @@ pub fn MiniMonth(
             selected: selection,
             on_select: pick,
             today,
+            month,
+            on_month_change,
             default_month: first_month,
             modifiers,
             modifiers_class_names: modifier_classes,
             class_names: compact_class_names(),
+            class,
         }
     }
 }
