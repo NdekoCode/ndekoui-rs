@@ -58,6 +58,7 @@ use crate::components::answer::answer_03::Answer03;
 use crate::components::answer::answer_04::Answer04;
 use crate::components::answer::answer_05::Answer05;
 use crate::components::answer::answer_06::Answer06;
+use crate::components::answer::answer_07::Answer07;
 use crate::components::aside::aside_01::Aside01;
 use crate::components::aside::aside_02::Aside02;
 use crate::components::aside::aside_03::Aside03;
@@ -1142,6 +1143,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Artifact canvas",
         width: PreviewWidth::Full,
         demo: answer_06,
+    },
+    ComponentPage {
+        category: "answer",
+        category_name: "Answer",
+        name: "answer-07",
+        title: "Retrieved passages",
+        width: PreviewWidth::Wide,
+        demo: answer_07,
     },
     ComponentPage {
         category: "aside",
@@ -6816,6 +6825,12 @@ fn answer_05() -> Element {
 fn answer_06() -> Element {
     rsx! {
         Answer06 {}
+    }
+}
+
+fn answer_07() -> Element {
+    rsx! {
+        Answer07 {}
     }
 }
 
