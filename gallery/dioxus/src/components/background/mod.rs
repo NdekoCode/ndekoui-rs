@@ -6,6 +6,8 @@
 pub mod background_01;
 #[path = "../../../../../registry/dioxus/components/background/background_02.rs"]
 pub mod background_02;
+#[path = "../../../../../registry/dioxus/components/background/background_03.rs"]
+pub mod background_03;
 #[path = "../../../../../registry/dioxus/components/background/background_04.rs"]
 pub mod background_04;
 #[path = "../../../../../registry/dioxus/components/background/background_06.rs"]
