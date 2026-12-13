@@ -209,11 +209,16 @@ pub fn DrawnCheck(
     #[prop(optional)] entrance: DrawnCheckEntrance,
     #[prop(optional)] pace: DrawnCheckPace,
     #[prop(into, optional)] class: MaybeProp<String>,
+    /// Present on the first render of an `AnimatePresence initial={false}`:
+    /// the mark is simply there, with no entrance.
+    #[prop(optional)]
+    starts_at_rest: bool,
 ) -> impl IntoView {
     // The preference the page knows as the mark mounts: false while the
     // page is first drawn, as motion picks the first look on the first
     // render.
     let fades = use_prefers_reduced_motion().get_untracked();
+    let starts_drawn = fades || starts_at_rest;
     let chip = NodeRef::<Span>::new();
     let classes = move || {
         let caller_class = class.get();
@@ -240,7 +245,7 @@ pub fn DrawnCheck(
             let is_seen = use_seen(chip);
             view! {
                 <span node_ref=chip aria-hidden=is_hidden class=classes>
-                    <Stroke pace=pace is_cued=is_seen starts_drawn=fades />
+                    <Stroke pace=pace is_cued=is_seen starts_drawn=starts_drawn />
                     {read_label}
                 </span>
             }
@@ -248,7 +253,7 @@ pub fn DrawnCheck(
         }
         DrawnCheckEntrance::Draw => view! {
             <span aria-hidden=is_hidden class=classes>
-                <Stroke pace=pace is_cued=on_mount starts_drawn=fades />
+                <Stroke pace=pace is_cued=on_mount starts_drawn=starts_drawn />
                 {read_label}
             </span>
         }
@@ -261,11 +266,11 @@ pub fn DrawnCheck(
                 let _ = element.offset_height();
                 true
             };
-            let phase = use_entrance(on_mount, false, POP_MS, read_chip);
+            let phase = use_entrance(on_mount, starts_at_rest, POP_MS, read_chip);
             let style = move || chip_style_of(phase.get(), fades);
             view! {
                 <span node_ref=chip aria-hidden=is_hidden class=classes style=style>
-                    <Stroke pace=pace is_cued=on_mount starts_drawn=fades />
+                    <Stroke pace=pace is_cued=on_mount starts_drawn=starts_drawn />
                     {read_label}
                 </span>
             }
