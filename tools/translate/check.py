@@ -378,4 +378,5 @@ def main():
     (work / "results.json").write_text(json.dumps(entries, indent=1) + "\n")
 
 
-main()
+if __name__ == "__main__":
+    main()
