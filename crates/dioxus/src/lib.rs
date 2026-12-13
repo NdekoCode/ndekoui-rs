@@ -26,6 +26,7 @@ pub mod default_slot;
 pub mod description;
 pub mod dialog;
 pub mod dismiss;
+pub mod dnd;
 pub mod effect;
 pub mod field;
 pub mod file_drop;
