@@ -666,6 +666,7 @@ use crate::components::teams::teams_03::Teams03;
 use crate::components::teams::teams_04::Teams04;
 use crate::components::teams::teams_05::Teams05;
 use crate::components::teams::teams_06::Teams06;
+use crate::components::teams::teams_07::Teams07;
 use crate::components::text_effect::text_effect_01::TextEffect01;
 use crate::components::text_effect::text_effect_02::TextEffect02;
 use crate::components::text_effect::text_effect_05::TextEffect05;
@@ -6002,6 +6003,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: teams_06,
     },
     ComponentPage {
+        category: "teams",
+        category_name: "Teams",
+        name: "teams-07",
+        title: "Member card that flips",
+        width: PreviewWidth::Compact,
+        demo: teams_07,
+    },
+    ComponentPage {
         category: "text-effect",
         category_name: "Text effect",
         name: "text-effect-01",
@@ -9093,6 +9102,10 @@ fn teams_05() -> AnyView {
 
 fn teams_06() -> AnyView {
     view! { <Teams06 /> }.into_any()
+}
+
+fn teams_07() -> AnyView {
+    view! { <Teams07 /> }.into_any()
 }
 
 fn text_effect_01() -> AnyView {
