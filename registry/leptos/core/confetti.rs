@@ -632,7 +632,11 @@ pub fn confetti(options: ConfettiOptions) {
     if count == 0 {
         return;
     }
-    let colors: Vec<String> = options.colors.iter().map(|color| resolve_color(color)).collect();
+    let colors: Vec<String> = options
+        .colors
+        .iter()
+        .map(|color| resolve_color(color))
+        .collect();
     let start = origin_point_of(options.origin.as_ref());
     let mut particles = Vec::new();
     for _ in 0..count {

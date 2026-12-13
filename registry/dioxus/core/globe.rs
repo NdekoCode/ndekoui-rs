@@ -954,7 +954,13 @@ pub fn Globe(
         .collect();
     let script_arcs: Vec<ScriptArc> = arcs.iter().map(script_arc_of).collect();
     let reduced_motion = should_reduce_motion();
-    let settings = (script_markers, script_arcs, auto_rotate, turn_duration, reduced_motion);
+    let settings = (
+        script_markers,
+        script_arcs,
+        auto_rotate,
+        turn_duration,
+        reduced_motion,
+    );
     tell(script, told, settings, focus);
     let caller_class = class.unwrap_or_default();
     let root_class = cn(&[ROOT_CLASS, &caller_class]);
