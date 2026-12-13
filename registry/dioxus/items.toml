@@ -2680,3 +2680,6 @@ crates = ["ndekoui-dioxus"]
 
 [effect-03]
 crates = ["ndekoui-dioxus"]
+
+[chart-07]
+crates = ["ndekoui-dioxus"]

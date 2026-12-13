@@ -237,6 +237,7 @@ use crate::components::chart::chart_03::Chart03;
 use crate::components::chart::chart_04::Chart04;
 use crate::components::chart::chart_05::Chart05;
 use crate::components::chart::chart_06::Chart06;
+use crate::components::chart::chart_07::Chart07;
 use crate::components::chart::chart_09::Chart09;
 use crate::components::chart::chart_10::Chart10;
 use crate::components::chart::chart_13::Chart13;
@@ -2592,6 +2593,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Goal numerals",
         width: PreviewWidth::Compact,
         demo: chart_06,
+    },
+    ComponentPage {
+        category: "chart",
+        category_name: "Chart",
+        name: "chart-07",
+        title: "Metric explainer",
+        width: PreviewWidth::Wide,
+        demo: chart_07,
     },
     ComponentPage {
         category: "chart",
@@ -7593,6 +7602,10 @@ fn chart_05() -> AnyView {
 
 fn chart_06() -> AnyView {
     view! { <Chart06 /> }.into_any()
+}
+
+fn chart_07() -> AnyView {
+    view! { <Chart07 /> }.into_any()
 }
 
 fn chart_09() -> AnyView {

@@ -12,6 +12,8 @@ pub mod chart_04;
 pub mod chart_05;
 #[path = "../../../../../registry/dioxus/components/chart/chart_06.rs"]
 pub mod chart_06;
+#[path = "../../../../../registry/dioxus/components/chart/chart_07.rs"]
+pub mod chart_07;
 #[path = "../../../../../registry/dioxus/components/chart/chart_09.rs"]
 pub mod chart_09;
 #[path = "../../../../../registry/dioxus/components/chart/chart_10.rs"]
@@ -50,6 +52,8 @@ pub mod parts {
     pub mod scale;
     #[path = "series_color.rs"]
     pub mod series_color;
+    #[path = "streamed_words.rs"]
+    pub mod streamed_words;
     #[path = "today_mark.rs"]
     pub mod today_mark;
     #[path = "use_chart_demo.rs"]
@@ -62,4 +66,6 @@ pub mod parts {
     pub mod use_step_drag;
     #[path = "use_svg_id.rs"]
     pub mod use_svg_id;
+    #[path = "use_word_stream.rs"]
+    pub mod use_word_stream;
 }
