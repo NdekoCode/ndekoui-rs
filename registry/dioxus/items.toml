@@ -2627,3 +2627,6 @@ crates = ["ndekoui-dioxus"]
 
 [agent-02]
 crates = ["ndekoui-dioxus"]
+
+[agent-09]
+crates = ["ndekoui-dioxus"]

@@ -37,6 +37,7 @@ use crate::components::activity::activity_07::Activity07;
 use crate::components::agent::agent_02::Agent02;
 use crate::components::agent::agent_04::Agent04;
 use crate::components::agent::agent_05::Agent05;
+use crate::components::agent::agent_09::Agent09;
 use crate::components::agent::agent_10::Agent10;
 use crate::components::agent::agent_11::Agent11;
 use crate::components::agent::agent_12::Agent12;
@@ -977,6 +978,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Agent tree",
         width: PreviewWidth::Wide,
         demo: agent_05,
+    },
+    ComponentPage {
+        category: "agent",
+        category_name: "Agent",
+        name: "agent-09",
+        title: "Knowledge sources",
+        width: PreviewWidth::Wide,
+        demo: agent_09,
     },
     ComponentPage {
         category: "agent",
@@ -6717,6 +6726,12 @@ fn agent_04() -> Element {
 fn agent_05() -> Element {
     rsx! {
         Agent05 {}
+    }
+}
+
+fn agent_09() -> Element {
+    rsx! {
+        Agent09 {}
     }
 }
 
