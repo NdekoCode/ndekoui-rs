@@ -360,6 +360,7 @@ use crate::components::input::input_63::Input63;
 use crate::components::input::input_64::Input64;
 use crate::components::input::input_65::Input65;
 use crate::components::loading::loading_01::Loading01;
+use crate::components::loading::loading_02::Loading02;
 use crate::components::modal::modal_01::Modal01;
 use crate::components::modal::modal_02::Modal02;
 use crate::components::modal::modal_03::Modal03;
@@ -3514,6 +3515,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Thinking ring",
         width: PreviewWidth::Wide,
         demo: loading_01,
+    },
+    ComponentPage {
+        category: "loading",
+        category_name: "Loading",
+        name: "loading-02",
+        title: "Thinking wave",
+        width: PreviewWidth::Wide,
+        demo: loading_02,
     },
     ComponentPage {
         category: "modal",
@@ -8232,6 +8241,12 @@ fn input_65() -> Element {
 fn loading_01() -> Element {
     rsx! {
         Loading01 {}
+    }
+}
+
+fn loading_02() -> Element {
+    rsx! {
+        Loading02 {}
     }
 }
 
