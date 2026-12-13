@@ -291,6 +291,7 @@ use crate::components::effect::effect_04::Effect04;
 use crate::components::effect::effect_05::Effect05;
 use crate::components::event_calendar::event_calendar_01::EventCalendar01;
 use crate::components::event_calendar::event_calendar_02::EventCalendar02;
+use crate::components::event_calendar::event_calendar_03::EventCalendar03;
 use crate::components::file_upload::file_upload_01::FileUpload01;
 use crate::components::file_upload::file_upload_02::FileUpload02;
 use crate::components::file_upload::file_upload_03::FileUpload03;
@@ -2987,6 +2988,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Month view",
         width: PreviewWidth::Full,
         demo: event_calendar_02,
+    },
+    ComponentPage {
+        category: "event-calendar",
+        category_name: "Event calendar",
+        name: "event-calendar-03",
+        title: "Week view",
+        width: PreviewWidth::Full,
+        demo: event_calendar_03,
     },
     ComponentPage {
         category: "file-upload",
@@ -8043,6 +8052,12 @@ fn event_calendar_01() -> Element {
 fn event_calendar_02() -> Element {
     rsx! {
         EventCalendar02 {}
+    }
+}
+
+fn event_calendar_03() -> Element {
+    rsx! {
+        EventCalendar03 {}
     }
 }
 
