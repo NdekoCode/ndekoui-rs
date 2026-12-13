@@ -398,6 +398,7 @@ use crate::components::navbar::navbar_16::Navbar16;
 use crate::components::navbar::navbar_17::Navbar17;
 use crate::components::navbar::navbar_18::Navbar18;
 use crate::components::navbar::navbar_19::Navbar19;
+use crate::components::navbar::navbar_20::Navbar20;
 use crate::components::notification::notification_01::Notification01;
 use crate::components::notification::notification_02::Notification02;
 use crate::components::notification::notification_03::Notification03;
@@ -3834,6 +3835,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Document navbar",
         width: PreviewWidth::Full,
         demo: navbar_19,
+    },
+    ComponentPage {
+        category: "navbar",
+        category_name: "Navbar",
+        name: "navbar-20",
+        title: "Server navbar",
+        width: PreviewWidth::Full,
+        demo: navbar_20,
     },
     ComponentPage {
         category: "notification",
@@ -8604,6 +8613,12 @@ fn navbar_18() -> Element {
 fn navbar_19() -> Element {
     rsx! {
         Navbar19 {}
+    }
+}
+
+fn navbar_20() -> Element {
+    rsx! {
+        Navbar20 {}
     }
 }
 

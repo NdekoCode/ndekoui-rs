@@ -40,6 +40,8 @@ pub mod navbar_17;
 pub mod navbar_18;
 #[path = "../../../../../registry/leptos/components/navbar/navbar_19.rs"]
 pub mod navbar_19;
+#[path = "../../../../../registry/leptos/components/navbar/navbar_20.rs"]
+pub mod navbar_20;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
