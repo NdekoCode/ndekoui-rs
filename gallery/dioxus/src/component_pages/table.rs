@@ -237,6 +237,7 @@ use crate::components::chart::chart_05::Chart05;
 use crate::components::chart::chart_06::Chart06;
 use crate::components::chart::chart_09::Chart09;
 use crate::components::chart::chart_10::Chart10;
+use crate::components::chart::chart_13::Chart13;
 use crate::components::checkbox::checkbox_01::Checkbox01;
 use crate::components::checkbox::checkbox_02::Checkbox02;
 use crate::components::checkbox::checkbox_03::Checkbox03;
@@ -2582,6 +2583,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Dot histogram",
         width: PreviewWidth::Wide,
         demo: chart_10,
+    },
+    ComponentPage {
+        category: "chart",
+        category_name: "Chart",
+        name: "chart-13",
+        title: "Flow funnel",
+        width: PreviewWidth::Wide,
+        demo: chart_13,
     },
     ComponentPage {
         category: "checkbox",
@@ -7962,6 +7971,12 @@ fn chart_09() -> Element {
 fn chart_10() -> Element {
     rsx! {
         Chart10 {}
+    }
+}
+
+fn chart_13() -> Element {
+    rsx! {
+        Chart13 {}
     }
 }
 

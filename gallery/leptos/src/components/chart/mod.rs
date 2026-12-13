@@ -16,6 +16,8 @@ pub mod chart_06;
 pub mod chart_09;
 #[path = "../../../../../registry/leptos/components/chart/chart_10.rs"]
 pub mod chart_10;
+#[path = "../../../../../registry/leptos/components/chart/chart_13.rs"]
+pub mod chart_13;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
