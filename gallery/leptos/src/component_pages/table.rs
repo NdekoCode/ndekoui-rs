@@ -265,6 +265,7 @@ use crate::components::comment::comment_02::Comment02;
 use crate::components::comment::comment_03::Comment03;
 use crate::components::comment::comment_04::Comment04;
 use crate::components::comment::comment_05::Comment05;
+use crate::components::comment::comment_06::Comment06;
 use crate::components::comment::comment_07::Comment07;
 use crate::components::comment::comment_08::Comment08;
 use crate::components::dialog::dialog_01::Dialog01;
@@ -2812,6 +2813,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Resolved thread",
         width: PreviewWidth::Wide,
         demo: comment_05,
+    },
+    ComponentPage {
+        category: "comment",
+        category_name: "Comment",
+        name: "comment-06",
+        title: "Comment with attachments",
+        width: PreviewWidth::Wide,
+        demo: comment_06,
     },
     ComponentPage {
         category: "comment",
@@ -7669,6 +7678,10 @@ fn comment_04() -> AnyView {
 
 fn comment_05() -> AnyView {
     view! { <Comment05 /> }.into_any()
+}
+
+fn comment_06() -> AnyView {
+    view! { <Comment06 /> }.into_any()
 }
 
 fn comment_07() -> AnyView {

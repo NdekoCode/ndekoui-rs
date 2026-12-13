@@ -12,6 +12,8 @@ pub mod comment_03;
 pub mod comment_04;
 #[path = "../../../../../registry/leptos/components/comment/comment_05.rs"]
 pub mod comment_05;
+#[path = "../../../../../registry/leptos/components/comment/comment_06.rs"]
+pub mod comment_06;
 #[path = "../../../../../registry/leptos/components/comment/comment_07.rs"]
 pub mod comment_07;
 #[path = "../../../../../registry/leptos/components/comment/comment_08.rs"]
