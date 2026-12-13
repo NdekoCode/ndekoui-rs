@@ -23,6 +23,7 @@ pub mod core;
 pub mod dialog;
 pub mod dropdown;
 pub mod effect;
+pub mod event_calendar;
 pub mod file_upload;
 pub mod hooks;
 pub mod illustration;

@@ -289,6 +289,7 @@ use crate::components::dropdown::dropdown_14::Dropdown14;
 use crate::components::dropdown::dropdown_15::Dropdown15;
 use crate::components::effect::effect_04::Effect04;
 use crate::components::effect::effect_05::Effect05;
+use crate::components::event_calendar::event_calendar_01::EventCalendar01;
 use crate::components::file_upload::file_upload_01::FileUpload01;
 use crate::components::file_upload::file_upload_02::FileUpload02;
 use crate::components::file_upload::file_upload_03::FileUpload03;
@@ -2969,6 +2970,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Flap clock",
         width: PreviewWidth::Compact,
         demo: effect_05,
+    },
+    ComponentPage {
+        category: "event-calendar",
+        category_name: "Event calendar",
+        name: "event-calendar-01",
+        title: "Event calendar",
+        width: PreviewWidth::Full,
+        demo: event_calendar_01,
     },
     ComponentPage {
         category: "file-upload",
@@ -8013,6 +8022,12 @@ fn effect_04() -> Element {
 fn effect_05() -> Element {
     rsx! {
         Effect05 {}
+    }
+}
+
+fn event_calendar_01() -> Element {
+    rsx! {
+        EventCalendar01 {}
     }
 }
 
