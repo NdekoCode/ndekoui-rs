@@ -1,6 +1,8 @@
 //! ndekoui's core components, read from the registry itself, so the gallery
 //! shows the very code that `cargo ndekoui add` copies into a project.
 
+#[path = "../../../../../registry/leptos/core/infinite_slider.rs"]
+pub mod infinite_slider;
 #[path = "../../../../../registry/leptos/core/motion_number.rs"]
 pub mod motion_number;
 #[path = "../../../../../registry/leptos/core/word_roll.rs"]

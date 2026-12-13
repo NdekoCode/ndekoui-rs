@@ -204,6 +204,23 @@
         "worst case": { "result": "passed", "date": "2026-11-20" }
       }
     },
+    "motion-infinite-slider": {
+      "commit": "02233b0837bbd6100a310493509a83baa682134b",
+      "leptos": "done",
+      "dioxus": "done",
+      "checks": {
+        "lint": { "result": "not run", "date": "2026-12-17" },
+        "same as ndekoui": { "result": "not run", "date": "2026-12-17" },
+        "unit tests": { "result": "not run", "date": "2026-12-17" },
+        "builds": { "result": "not run", "date": "2026-12-17" },
+        "side by side": { "result": "not run", "date": "2026-12-17" },
+        "motion": { "result": "not run", "date": "2026-12-17" },
+        "engines": { "result": "not run", "date": "2026-12-17" },
+        "keyboard": { "result": "not run", "date": "2026-12-17" },
+        "at rest": { "result": "not run", "date": "2026-12-17" },
+        "worst case": { "result": "not run", "date": "2026-12-17" }
+      }
+    },
     "motion-number": {
       "commit": "02233b0837bbd6100a310493509a83baa682134b",
       "leptos": "done",

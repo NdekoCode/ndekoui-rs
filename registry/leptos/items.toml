@@ -36,6 +36,9 @@ crates = ["ndekoui-leptos"]
 [animated-size]
 crates = ["ndekoui-leptos"]
 
+[motion-infinite-slider]
+crates = ["ndekoui-leptos"]
+
 [motion-number]
 crates = ["ndekoui-leptos"]
 
