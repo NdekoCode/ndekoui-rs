@@ -528,6 +528,7 @@ use crate::components::review::review_16::Review16;
 use crate::components::review::review_17::Review17;
 use crate::components::run::run_01::Run01;
 use crate::components::run::run_03::Run03;
+use crate::components::run::run_04::Run04;
 use crate::components::run::run_05::Run05;
 use crate::components::run::run_06::Run06;
 use crate::components::run::run_07::Run07;
@@ -4949,6 +4950,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "run",
         category_name: "Run",
+        name: "run-04",
+        title: "Agent terminal",
+        width: PreviewWidth::Full,
+        demo: run_04,
+    },
+    ComponentPage {
+        category: "run",
+        category_name: "Run",
         name: "run-07",
         title: "Context ring",
         width: PreviewWidth::Wide,
@@ -8846,6 +8855,10 @@ fn run_05() -> AnyView {
 
 fn run_06() -> AnyView {
     view! { <Run06 /> }.into_any()
+}
+
+fn run_04() -> AnyView {
+    view! { <Run04 /> }.into_any()
 }
 
 fn run_07() -> AnyView {
