@@ -93,13 +93,24 @@ pub fn CommandInput(
     /// Classes added to the field's.
     #[props(into)]
     class: Option<String>,
+    /// The search, when the caller holds it.
+    #[props(into)]
+    value: Option<String>,
+    /// Called with each search typed.
+    on_value_change: Option<EventHandler<String>>,
     #[props(extends = GlobalAttributes, extends = input)] attributes: Vec<Attribute>,
 ) -> Element {
     let classes = classes_with(INPUT, class);
     rsx! {
         div { "data-slot": "command-input-wrapper", class: INPUT_WRAPPER,
             SearchIcon { class: INPUT_ICON }
-            CommandInputPrimitive { class: classes, "data-slot": "command-input", attributes }
+            CommandInputPrimitive {
+                class: classes,
+                value,
+                on_value_change,
+                "data-slot": "command-input",
+                attributes,
+            }
         }
     }
 }

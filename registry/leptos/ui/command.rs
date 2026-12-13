@@ -109,6 +109,12 @@ pub fn CommandInput(
     /// The text shown while the field is empty.
     #[prop(into, optional)]
     placeholder: MaybeProp<String>,
+    /// The search, when the caller holds it.
+    #[prop(into, optional)]
+    value: MaybeProp<String>,
+    /// Called with each search typed.
+    #[prop(into, optional)]
+    on_value_change: Option<Callback<String>>,
 ) -> impl IntoView {
     let classes = classes_with(INPUT, class);
     view! {
@@ -117,6 +123,8 @@ pub fn CommandInput(
             <CommandInputPrimitive
                 class=Signal::derive(classes)
                 placeholder=placeholder
+                value=value
+                nostrip:on_value_change=on_value_change
                 attr:data-slot="command-input"
             />
         </div>
