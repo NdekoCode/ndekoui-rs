@@ -1,0 +1,90 @@
+use leptos::prelude::*;
+
+use crate::components::ui::button::{Button, ButtonVariant};
+
+use super::parts::expandable_search::ExpandableSearch;
+use super::parts::logo::LogoLink;
+use super::parts::mobile_nav::{MobileNav, MobileNavLink, MobileNavLinks, MobileNavSeparator};
+use super::parts::nav_links::{NavLinkItem, NavLinks};
+use super::parts::use_active_link::use_active_link;
+
+const LINKS: [NavLinkItem; 3] = [
+    NavLinkItem {
+        href: "#",
+        label: "Products",
+        icon: None,
+    },
+    NavLinkItem {
+        href: "#",
+        label: "Categories",
+        icon: None,
+    },
+    NavLinkItem {
+        href: "#",
+        label: "Deals",
+        icon: None,
+    },
+];
+
+const CART_COUNT: usize = 2;
+
+fn cart_label_of(count: usize) -> String {
+    if count == 1 {
+        return "Cart, 1 item".to_string();
+    }
+    format!("Cart, {count} items")
+}
+
+#[component]
+fn CartCount(count: usize) -> impl IntoView {
+    view! { <span class="text-primary-foreground/60 text-xs tabular-nums">{count}</span> }
+}
+
+/// A shop's navbar: links, a search that widens from its button, sign-in
+/// and the cart with its count.
+#[component]
+pub fn Navbar04() -> impl IntoView {
+    let (active_label, navigate) = use_active_link("");
+    let cart_label = cart_label_of(CART_COUNT);
+    let mobile_cart_label = cart_label.clone();
+    view! {
+        <header class="hairline-b border-border px-4 md:px-6">
+            <div class="flex h-16 items-center justify-between gap-4">
+                <div class="flex flex-1 items-center gap-2">
+                    <MobileNav class="w-40">
+                        <MobileNavLinks links=&LINKS active_label=active_label on_navigate=navigate />
+                        <MobileNavSeparator />
+                        <ul class="flex flex-col">
+                            <li>
+                                <MobileNavLink href="#">"Sign in"</MobileNavLink>
+                            </li>
+                        </ul>
+                        <Button attr:aria-label=mobile_cart_label.clone() class="mt-1 w-full" href="#">
+                            "Cart"
+                            <CartCount count=CART_COUNT />
+                        </Button>
+                    </MobileNav>
+                    <div class="flex flex-1 items-center gap-6 max-md:justify-between">
+                        <LogoLink />
+                        <NavLinks
+                            links=&LINKS
+                            active_label=active_label
+                            on_navigate=navigate
+                            class="max-md:hidden"
+                        />
+                        <ExpandableSearch />
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 max-md:hidden">
+                    <Button variant=ButtonVariant::Ghost href="#">
+                        "Sign in"
+                    </Button>
+                    <Button attr:aria-label=cart_label href="#">
+                        "Cart"
+                        <CartCount count=CART_COUNT />
+                    </Button>
+                </div>
+            </div>
+        </header>
+    }
+}

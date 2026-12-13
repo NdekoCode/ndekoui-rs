@@ -382,6 +382,7 @@ use crate::components::modal::modal_14::Modal14;
 use crate::components::navbar::navbar_01::Navbar01;
 use crate::components::navbar::navbar_02::Navbar02;
 use crate::components::navbar::navbar_03::Navbar03;
+use crate::components::navbar::navbar_04::Navbar04;
 use crate::components::navbar::navbar_07::Navbar07;
 use crate::components::navbar::navbar_10::Navbar10;
 use crate::components::navbar::navbar_15::Navbar15;
@@ -3697,6 +3698,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Navbar with underline",
         width: PreviewWidth::Full,
         demo: navbar_03,
+    },
+    ComponentPage {
+        category: "navbar",
+        category_name: "Navbar",
+        name: "navbar-04",
+        title: "Store navbar",
+        width: PreviewWidth::Full,
+        demo: navbar_04,
     },
     ComponentPage {
         category: "navbar",
@@ -7678,6 +7687,10 @@ fn navbar_02() -> AnyView {
 
 fn navbar_03() -> AnyView {
     view! { <Navbar03 /> }.into_any()
+}
+
+fn navbar_04() -> AnyView {
+    view! { <Navbar04 /> }.into_any()
 }
 
 fn navbar_07() -> AnyView {

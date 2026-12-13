@@ -8,6 +8,8 @@ pub mod navbar_01;
 pub mod navbar_02;
 #[path = "../../../../../registry/leptos/components/navbar/navbar_03.rs"]
 pub mod navbar_03;
+#[path = "../../../../../registry/leptos/components/navbar/navbar_04.rs"]
+pub mod navbar_04;
 #[path = "../../../../../registry/leptos/components/navbar/navbar_07.rs"]
 pub mod navbar_07;
 #[path = "../../../../../registry/leptos/components/navbar/navbar_10.rs"]
@@ -32,6 +34,8 @@ pub mod parts {
     pub mod app_toggle;
     #[path = "date_picker.rs"]
     pub mod date_picker;
+    #[path = "expandable_search.rs"]
+    pub mod expandable_search;
     #[path = "filters.rs"]
     pub mod filters;
     #[path = "ghost_select.rs"]
