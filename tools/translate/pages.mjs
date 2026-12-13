@@ -27,6 +27,7 @@
 // `components/mod.rs`, and `gallery/<flavour>/src/bundle_pages/table.rs`.
 // Then it formats what it wrote: rustfmt, and dx fmt for Dioxus.
 import { execFileSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -597,10 +598,48 @@ function format(file, flavour) {
   }
 }
 
+/**
+ * What each file was last written from and formatted to, so a file whose
+ * text did not change is not formatted again (one item at a time, the
+ * formatters took most of the run). Kept outside the repository.
+ */
+const FORMAT_CACHE = path.join(process.env.HOME, '.cache/ndekoui-rs-tools/pages-format-cache.json');
+
+function readFormatCache() {
+  if (!fs.existsSync(FORMAT_CACHE)) {
+    return {};
+  }
+  return JSON.parse(fs.readFileSync(FORMAT_CACHE, 'utf8'));
+}
+
+const formatCache = readFormatCache();
+
+function hashOf(text) {
+  return crypto.createHash('sha256').update(text).digest('hex');
+}
+
+function isFormattedAlready(file, rawHash) {
+  const entry = formatCache[file];
+  if (entry === undefined || entry.raw !== rawHash) {
+    return false;
+  }
+  if (!fs.existsSync(file)) {
+    return false;
+  }
+  const currentHash = hashOf(fs.readFileSync(file, 'utf8'));
+  return currentHash === entry.formatted;
+}
+
 function write(file, text, flavour) {
+  const rawHash = hashOf(text);
+  if (isFormattedAlready(file, rawHash)) {
+    return;
+  }
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, text);
   format(file, flavour);
+  const formattedHash = hashOf(fs.readFileSync(file, 'utf8'));
+  formatCache[file] = { raw: rawHash, formatted: formattedHash };
 }
 
 /** Groups the pages by their category's module, in catalogue order. */
@@ -652,6 +691,8 @@ function main() {
   for (const flavour of FLAVOURS) {
     writeFlavour(repo, flavour, pages, bundlePages);
   }
+  fs.mkdirSync(path.dirname(FORMAT_CACHE), { recursive: true });
+  fs.writeFileSync(FORMAT_CACHE, JSON.stringify(formatCache));
   const categories = byCategory(pages);
   const summary = `pages: ${pages.length} components in ${categories.size} categories, ${bundlePages.length} blocks and templates\n`;
   process.stdout.write(summary);
