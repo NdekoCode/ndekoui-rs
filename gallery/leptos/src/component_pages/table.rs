@@ -498,6 +498,7 @@ use crate::components::radio::radio_19::Radio19;
 use crate::components::radio::radio_20::Radio20;
 use crate::components::review::review_01::Review01;
 use crate::components::review::review_02::Review02;
+use crate::components::review::review_04::Review04;
 use crate::components::review::review_06::Review06;
 use crate::components::review::review_08::Review08;
 use crate::components::review::review_11::Review11;
@@ -4670,6 +4671,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "review",
         category_name: "Review",
+        name: "review-04",
+        title: "Diff review",
+        width: PreviewWidth::Full,
+        demo: review_04,
+    },
+    ComponentPage {
+        category: "review",
+        category_name: "Review",
         name: "review-06",
         title: "Change summary",
         width: PreviewWidth::Wide,
@@ -8511,6 +8520,10 @@ fn review_01() -> AnyView {
 
 fn review_02() -> AnyView {
     view! { <Review02 /> }.into_any()
+}
+
+fn review_04() -> AnyView {
+    view! { <Review04 /> }.into_any()
 }
 
 fn review_06() -> AnyView {

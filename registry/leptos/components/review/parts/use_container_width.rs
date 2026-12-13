@@ -2,24 +2,28 @@
 //! `useContainerWidth`. A piece in a narrow column of a wide window
 //! switches layout by the room it has, which the viewport cannot tell.
 
+use js_sys::Array;
 use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
-use web_sys::{Element, ResizeObserver};
+use web_sys::{Element, ResizeObserver, ResizeObserverEntry};
 
 /// Reads the width again each time the element changes size. Dropping it
 /// stops watching.
 struct WidthWatch {
     observer: ResizeObserver,
-    _on_resize: Closure<dyn Fn()>,
+    _on_resize: Closure<dyn Fn(Array)>,
 }
 
 impl WidthWatch {
     fn start(element: Element, width: RwSignal<f64>) -> Option<Self> {
-        let measured = element.clone();
-        let on_resize = Closure::<dyn Fn()>::new(move || {
-            let next = width_of(&measured);
+        let on_resize = Closure::<dyn Fn(Array)>::new(move |entries: Array| {
+            let first = entries.get(0);
+            let Some(entry) = first.dyn_ref::<ResizeObserverEntry>() else {
+                return;
+            };
+            let next = width_of(entry);
             width.try_set(next);
         });
         let callback = on_resize.as_ref().unchecked_ref();
@@ -39,10 +43,10 @@ impl Drop for WidthWatch {
     }
 }
 
-/// The width of the element's box. The elements this group measures have
-/// no padding or border, so it is their content box, as React reads it.
-fn width_of(element: &Element) -> f64 {
-    let rect = element.get_bounding_client_rect();
+/// The width inside the element's padding and border, its content box, as
+/// React reads it.
+fn width_of(entry: &ResizeObserverEntry) -> f64 {
+    let rect = entry.content_rect();
     rect.width()
 }
 
