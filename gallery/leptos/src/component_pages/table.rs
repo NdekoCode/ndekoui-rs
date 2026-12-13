@@ -364,6 +364,7 @@ use crate::components::loading::loading_02::Loading02;
 use crate::components::loading::loading_03::Loading03;
 use crate::components::loading::loading_04::Loading04;
 use crate::components::loading::loading_06::Loading06;
+use crate::components::loading::loading_07::Loading07;
 use crate::components::modal::modal_01::Modal01;
 use crate::components::modal::modal_02::Modal02;
 use crate::components::modal::modal_03::Modal03;
@@ -3550,6 +3551,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Skeleton presets",
         width: PreviewWidth::Wide,
         demo: loading_06,
+    },
+    ComponentPage {
+        category: "loading",
+        category_name: "Loading",
+        name: "loading-07",
+        title: "Loading gate",
+        width: PreviewWidth::Wide,
+        demo: loading_07,
     },
     ComponentPage {
         category: "modal",
@@ -7579,6 +7588,10 @@ fn loading_04() -> AnyView {
 
 fn loading_06() -> AnyView {
     view! { <Loading06 /> }.into_any()
+}
+
+fn loading_07() -> AnyView {
+    view! { <Loading07 /> }.into_any()
 }
 
 fn modal_01() -> AnyView {
