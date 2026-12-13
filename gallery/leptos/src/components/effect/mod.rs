@@ -1,0 +1,19 @@
+//! The components of the `effect` category, read from the registry itself, so
+//! the gallery shows the very code that `cargo ndekoui add` copies into a
+//! project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/leptos/components/effect/effect_04.rs"]
+pub mod effect_04;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/leptos/components/effect/parts"]
+pub mod parts {
+    #[path = "page.rs"]
+    pub mod page;
+    #[path = "rounded.rs"]
+    pub mod rounded;
+    #[path = "use_hover.rs"]
+    pub mod use_hover;
+}

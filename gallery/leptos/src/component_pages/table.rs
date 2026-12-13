@@ -283,6 +283,7 @@ use crate::components::dropdown::dropdown_12::Dropdown12;
 use crate::components::dropdown::dropdown_13::Dropdown13;
 use crate::components::dropdown::dropdown_14::Dropdown14;
 use crate::components::dropdown::dropdown_15::Dropdown15;
+use crate::components::effect::effect_04::Effect04;
 use crate::components::file_upload::file_upload_01::FileUpload01;
 use crate::components::file_upload::file_upload_02::FileUpload02;
 use crate::components::file_upload::file_upload_03::FileUpload03;
@@ -2895,6 +2896,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Theme menu",
         width: PreviewWidth::Compact,
         demo: dropdown_15,
+    },
+    ComponentPage {
+        category: "effect",
+        category_name: "Effect",
+        name: "effect-04",
+        title: "Announcement pill",
+        width: PreviewWidth::Compact,
+        demo: effect_04,
     },
     ComponentPage {
         category: "file-upload",
@@ -7192,6 +7201,10 @@ fn dropdown_14() -> AnyView {
 
 fn dropdown_15() -> AnyView {
     view! { <Dropdown15 /> }.into_any()
+}
+
+fn effect_04() -> AnyView {
+    view! { <Effect04 /> }.into_any()
 }
 
 fn file_upload_01() -> AnyView {
