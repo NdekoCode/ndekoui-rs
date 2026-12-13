@@ -108,6 +108,7 @@ use crate::components::background::background_08::Background08;
 use crate::components::background::background_09::Background09;
 use crate::components::background::background_10::Background10;
 use crate::components::background::background_11::Background11;
+use crate::components::background::background_12::Background12;
 use crate::components::badge::badge_01::Badge01;
 use crate::components::badge::badge_02::Badge02;
 use crate::components::badge::badge_03::Badge03;
@@ -1577,6 +1578,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Glass bands",
         width: PreviewWidth::Full,
         demo: background_11,
+    },
+    ComponentPage {
+        category: "background",
+        category_name: "Background",
+        name: "background-12",
+        title: "Threads",
+        width: PreviewWidth::Full,
+        demo: background_12,
     },
     ComponentPage {
         category: "badge",
@@ -7431,6 +7440,12 @@ fn background_10() -> Element {
 fn background_11() -> Element {
     rsx! {
         Background11 {}
+    }
+}
+
+fn background_12() -> Element {
+    rsx! {
+        Background12 {}
     }
 }
 

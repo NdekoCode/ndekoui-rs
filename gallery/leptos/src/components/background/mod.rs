@@ -24,6 +24,8 @@ pub mod background_09;
 pub mod background_10;
 #[path = "../../../../../registry/leptos/components/background/background_11.rs"]
 pub mod background_11;
+#[path = "../../../../../registry/leptos/components/background/background_12.rs"]
+pub mod background_12;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
