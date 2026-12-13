@@ -6,6 +6,8 @@
 pub mod effect_01;
 #[path = "../../../../../registry/leptos/components/effect/effect_02.rs"]
 pub mod effect_02;
+#[path = "../../../../../registry/leptos/components/effect/effect_03.rs"]
+pub mod effect_03;
 #[path = "../../../../../registry/leptos/components/effect/effect_04.rs"]
 pub mod effect_04;
 #[path = "../../../../../registry/leptos/components/effect/effect_05.rs"]
