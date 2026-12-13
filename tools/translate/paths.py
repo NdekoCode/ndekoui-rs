@@ -2,7 +2,7 @@
 the repository this folder belongs to, ndekoui's checkout (`NDEKOUI_DIR`,
 else the `ndekoui` folder next to the repository or next to one of its
 parent folders) and the lanes' shared tools (`NDEKOUI_RS_LANES`, else
-ndekoui's `.local/rust/tools/lanes`)."""
+ndekoui-rs's `port/tools/lanes`)."""
 import os
 from pathlib import Path
 
@@ -26,4 +26,11 @@ def lanes_directory():
     given = os.environ.get("NDEKOUI_RS_LANES")
     if given is not None:
         return Path(given).resolve()
-    return ndekoui_directory() / ".local" / "rust" / "tools" / "lanes"
+    own = REPO / "port" / "tools" / "lanes"
+    if own.is_dir():
+        return own
+    for folder in REPO.parents:
+        candidate = folder / "ndekoui-rs" / "port" / "tools" / "lanes"
+        if candidate.is_dir():
+            return candidate
+    raise SystemExit("port/tools/lanes not found: set NDEKOUI_RS_LANES to it")

@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '../..');
 const DEFAULT_NDEKOUI = '/Users/ndekocode/Documents/Labs/Business/ndekoui';
-const DEFAULT_TRANSLATE = path.join(DEFAULT_NDEKOUI, '.local/rust/tools/translate/run.mjs');
+const DEFAULT_TRANSLATE = path.join(REPO, 'tools/translate/run.mjs');
 const FLAVOURS = ['leptos', 'dioxus'];
 const REACT_OUT = path.join(HERE, 'src/generated');
 const PAGE_PREFIX = '/view/worst-case/';

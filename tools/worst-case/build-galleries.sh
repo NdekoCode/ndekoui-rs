@@ -9,8 +9,8 @@ set -u
 OUT=$1
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../.." && pwd)
-STRIP=/Users/ndekocode/Documents/Labs/Business/ndekoui/.local/rust/tools/lanes/strip_names.py
-WRITE_INDEX=/Users/ndekocode/Documents/Labs/Business/ndekoui/.local/rust/tools/lanes/pytools/write_index.py
+STRIP=/Users/ndekocode/Documents/Labs/Business/ndekoui-rs/port/tools/lanes/strip_names.py
+WRITE_INDEX=/Users/ndekocode/Documents/Labs/Business/ndekoui-rs/port/tools/lanes/pytools/write_index.py
 : "${CARGO_TARGET_DIR:?set CARGO_TARGET_DIR to your build folder}"
 export CARGO_INCREMENTAL=0
 export PATH="$HOME/.cache/ndekoui-rs-tools/bin:$HOME/.cargo/bin:$PATH"
