@@ -484,6 +484,7 @@ use crate::components::popover::popover_08::Popover08;
 use crate::components::popover::popover_09::Popover09;
 use crate::components::prompt::prompt_05::Prompt05;
 use crate::components::prompt::prompt_07::Prompt07;
+use crate::components::prompt::prompt_08::Prompt08;
 use crate::components::prompt::prompt_12::Prompt12;
 use crate::components::prompt::prompt_13::Prompt13;
 use crate::components::radio::radio_01::Radio01;
@@ -4573,6 +4574,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "prompt",
         category_name: "Prompt",
+        name: "prompt-08",
+        title: "Ask filter",
+        width: PreviewWidth::Full,
+        demo: prompt_08,
+    },
+    ComponentPage {
+        category: "prompt",
+        category_name: "Prompt",
         name: "prompt-12",
         title: "Mention picker",
         width: PreviewWidth::Wide,
@@ -8590,6 +8599,10 @@ fn prompt_05() -> AnyView {
 
 fn prompt_07() -> AnyView {
     view! { <Prompt07 /> }.into_any()
+}
+
+fn prompt_08() -> AnyView {
+    view! { <Prompt08 /> }.into_any()
 }
 
 fn prompt_12() -> AnyView {
