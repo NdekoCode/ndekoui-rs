@@ -232,6 +232,7 @@ use crate::components::calendar_date_picker::calendar_date_picker_23::CalendarDa
 use crate::components::calendar_date_picker::calendar_date_picker_25::CalendarDatePicker25;
 use crate::components::calendar_date_picker::calendar_date_picker_26::CalendarDatePicker26;
 use crate::components::calendar_date_picker::calendar_date_picker_27::CalendarDatePicker27;
+use crate::components::calendar_date_picker::calendar_date_picker_28::CalendarDatePicker28;
 use crate::components::card::card_01::Card01;
 use crate::components::card::card_02::Card02;
 use crate::components::card::card_03::Card03;
@@ -2573,6 +2574,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Popover date picker",
         width: PreviewWidth::Wide,
         demo: calendar_date_picker_27,
+    },
+    ComponentPage {
+        category: "calendar-date-picker",
+        category_name: "Date picker",
+        name: "calendar-date-picker-28",
+        title: "Popover range picker",
+        width: PreviewWidth::Wide,
+        demo: calendar_date_picker_28,
     },
     ComponentPage {
         category: "card",
@@ -8211,6 +8220,12 @@ fn calendar_date_picker_26() -> Element {
 fn calendar_date_picker_27() -> Element {
     rsx! {
         CalendarDatePicker27 {}
+    }
+}
+
+fn calendar_date_picker_28() -> Element {
+    rsx! {
+        CalendarDatePicker28 {}
     }
 }
 
