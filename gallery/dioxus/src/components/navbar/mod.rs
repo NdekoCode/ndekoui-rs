@@ -6,6 +6,8 @@
 pub mod navbar_01;
 #[path = "../../../../../registry/dioxus/components/navbar/navbar_02.rs"]
 pub mod navbar_02;
+#[path = "../../../../../registry/dioxus/components/navbar/navbar_03.rs"]
+pub mod navbar_03;
 #[path = "../../../../../registry/dioxus/components/navbar/navbar_07.rs"]
 pub mod navbar_07;
 #[path = "../../../../../registry/dioxus/components/navbar/navbar_10.rs"]
