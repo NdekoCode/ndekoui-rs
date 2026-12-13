@@ -1,0 +1,41 @@
+//! The components of the `chart` category, read from the registry itself, so
+//! the gallery shows the very code that `cargo ndekoui add` copies into a
+//! project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/dioxus/components/chart/chart_04.rs"]
+pub mod chart_04;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/dioxus/components/chart/parts"]
+pub mod parts {
+    #[path = "axis.rs"]
+    pub mod axis;
+    #[path = "chart_card.rs"]
+    pub mod chart_card;
+    #[path = "data_table.rs"]
+    pub mod data_table;
+    #[path = "demo.rs"]
+    pub mod demo;
+    #[path = "format.rs"]
+    pub mod format;
+    #[path = "morph_path.rs"]
+    pub mod morph_path;
+    #[path = "path.rs"]
+    pub mod path;
+    #[path = "plot.rs"]
+    pub mod plot;
+    #[path = "readout.rs"]
+    pub mod readout;
+    #[path = "scale.rs"]
+    pub mod scale;
+    #[path = "use_chart_demo.rs"]
+    pub mod use_chart_demo;
+    #[path = "use_plot_width.rs"]
+    pub mod use_plot_width;
+    #[path = "use_reading.rs"]
+    pub mod use_reading;
+    #[path = "use_svg_id.rs"]
+    pub mod use_svg_id;
+}

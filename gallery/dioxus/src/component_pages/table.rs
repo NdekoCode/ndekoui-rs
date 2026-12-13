@@ -222,6 +222,7 @@ use crate::components::card::card_10::Card10;
 use crate::components::card::card_11::Card11;
 use crate::components::card::card_13::Card13;
 use crate::components::card::card_14::Card14;
+use crate::components::chart::chart_04::Chart04;
 use crate::components::checkbox::checkbox_01::Checkbox01;
 use crate::components::checkbox::checkbox_02::Checkbox02;
 use crate::components::checkbox::checkbox_03::Checkbox03;
@@ -2429,6 +2430,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Range summary",
         width: PreviewWidth::Compact,
         demo: card_14,
+    },
+    ComponentPage {
+        category: "chart",
+        category_name: "Chart",
+        name: "chart-04",
+        title: "Baseline chart",
+        width: PreviewWidth::Wide,
+        demo: chart_04,
     },
     ComponentPage {
         category: "checkbox",
@@ -7575,6 +7584,12 @@ fn card_13() -> Element {
 fn card_14() -> Element {
     rsx! {
         Card14 {}
+    }
+}
+
+fn chart_04() -> Element {
+    rsx! {
+        Chart04 {}
     }
 }
 
