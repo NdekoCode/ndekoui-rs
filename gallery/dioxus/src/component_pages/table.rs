@@ -645,6 +645,7 @@ use crate::components::tabs::tabs_17::Tabs17;
 use crate::components::tabs::tabs_18::Tabs18;
 use crate::components::tabs::tabs_19::Tabs19;
 use crate::components::tabs::tabs_20::Tabs20;
+use crate::components::teams::teams_01::Teams01;
 use crate::components::text_effect::text_effect_01::TextEffect01;
 use crate::components::text_effect::text_effect_02::TextEffect02;
 use crate::components::text_effect::text_effect_05::TextEffect05;
@@ -5813,6 +5814,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: tabs_20,
     },
     ComponentPage {
+        category: "teams",
+        category_name: "Teams",
+        name: "teams-01",
+        title: "Team card",
+        width: PreviewWidth::Wide,
+        demo: teams_01,
+    },
+    ComponentPage {
         category: "text-effect",
         category_name: "Text effect",
         name: "text-effect-01",
@@ -10095,6 +10104,12 @@ fn tabs_19() -> Element {
 fn tabs_20() -> Element {
     rsx! {
         Tabs20 {}
+    }
+}
+
+fn teams_01() -> Element {
+    rsx! {
+        Teams01 {}
     }
 }
 

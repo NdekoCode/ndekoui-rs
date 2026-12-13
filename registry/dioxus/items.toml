@@ -2537,3 +2537,6 @@ crates = ["ndekoui-dioxus"]
 
 [navbar-20]
 crates = ["ndekoui-dioxus"]
+
+[teams-01]
+crates = ["ndekoui-dioxus"]

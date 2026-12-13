@@ -1,0 +1,25 @@
+//! The components of the `teams` category, read from the registry itself, so
+//! the gallery shows the very code that `cargo ndekoui add` copies into a
+//! project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/leptos/components/teams/teams_01.rs"]
+pub mod teams_01;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/leptos/components/teams/parts"]
+pub mod parts {
+    #[path = "avatar_stack.rs"]
+    pub mod avatar_stack;
+    #[path = "people.rs"]
+    pub mod people;
+    #[path = "sliding_count.rs"]
+    pub mod sliding_count;
+    #[path = "swap.rs"]
+    pub mod swap;
+    #[path = "team_tile.rs"]
+    pub mod team_tile;
+    #[path = "teams.rs"]
+    pub mod teams;
+}
