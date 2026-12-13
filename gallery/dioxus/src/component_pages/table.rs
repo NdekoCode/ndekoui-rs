@@ -501,6 +501,7 @@ use crate::components::review::review_02::Review02;
 use crate::components::review::review_04::Review04;
 use crate::components::review::review_05::Review05;
 use crate::components::review::review_06::Review06;
+use crate::components::review::review_07::Review07;
 use crate::components::review::review_08::Review08;
 use crate::components::review::review_11::Review11;
 use crate::components::review::review_12::Review12;
@@ -4692,6 +4693,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Change summary",
         width: PreviewWidth::Wide,
         demo: review_06,
+    },
+    ComponentPage {
+        category: "review",
+        category_name: "Review",
+        name: "review-07",
+        title: "Branch graph",
+        width: PreviewWidth::Full,
+        demo: review_07,
     },
     ComponentPage {
         category: "review",
@@ -9528,6 +9537,12 @@ fn review_05() -> Element {
 fn review_06() -> Element {
     rsx! {
         Review06 {}
+    }
+}
+
+fn review_07() -> Element {
+    rsx! {
+        Review07 {}
     }
 }
 

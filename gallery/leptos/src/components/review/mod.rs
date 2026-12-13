@@ -12,6 +12,8 @@ pub mod review_04;
 pub mod review_05;
 #[path = "../../../../../registry/leptos/components/review/review_06.rs"]
 pub mod review_06;
+#[path = "../../../../../registry/leptos/components/review/review_07.rs"]
+pub mod review_07;
 #[path = "../../../../../registry/leptos/components/review/review_08.rs"]
 pub mod review_08;
 #[path = "../../../../../registry/leptos/components/review/review_11.rs"]
