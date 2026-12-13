@@ -2726,3 +2726,6 @@ crates = ["ndekoui-leptos"]
 
 [run-04]
 crates = ["ndekoui-leptos"]
+
+[agent-01]
+crates = ["ndekoui-leptos"]
