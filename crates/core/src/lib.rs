@@ -27,6 +27,7 @@ pub mod date_format;
 pub mod day_picker;
 pub mod demonstration;
 pub mod dismiss;
+pub mod dnd;
 pub mod field;
 pub mod file_drop;
 pub mod file_upload;
