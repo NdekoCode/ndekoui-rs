@@ -70,7 +70,6 @@ pub struct ConnectAgent {
 struct ConnectActions {
     toggle_scope: Callback<&'static str>,
     connect: Callback<()>,
-    disconnect: Callback<()>,
 }
 
 /// Switches scopes and connects from outside, for a demonstration or a
@@ -93,13 +92,6 @@ impl ConnectAppHandle {
             return;
         };
         actions.connect.call(());
-    }
-
-    pub fn disconnect(&self) {
-        let Some(actions) = self.actions.cloned() else {
-            return;
-        };
-        actions.disconnect.call(());
     }
 }
 
@@ -522,7 +514,6 @@ fn ConnectApp(
     kept.set(Some(ConnectActions {
         toggle_scope,
         connect,
-        disconnect,
     }));
     let faces = use_swap(&view, view_key_of);
     let rows = faces.rows();

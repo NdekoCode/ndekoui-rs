@@ -58,11 +58,10 @@ pub enum SecretRequestPress {
 #[derive(Clone, Copy)]
 struct SecretActions {
     save: Callback<()>,
-    replace: Callback<()>,
     toggle_reveal: Callback<()>,
 }
 
-/// Saves, replaces or reveals from outside, for a demonstration or a
+/// Saves or reveals from outside, for a demonstration or a
 /// shortcut of the page.
 #[derive(Clone, Copy, PartialEq)]
 pub struct SecretRequestHandle {
@@ -75,13 +74,6 @@ impl SecretRequestHandle {
             return;
         };
         actions.save.call(());
-    }
-
-    pub fn replace(&self) {
-        let Some(actions) = self.actions.cloned() else {
-            return;
-        };
-        actions.replace.call(());
     }
 
     pub fn toggle_reveal(&self) {
@@ -527,7 +519,6 @@ fn SecretRequest(
     let mut kept = handle.actions;
     kept.set(Some(SecretActions {
         save,
-        replace,
         toggle_reveal,
     }));
     let face = face_of(phase(), last_four());

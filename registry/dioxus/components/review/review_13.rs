@@ -84,12 +84,9 @@ pub enum StagedActionPress {
 #[derive(Clone, Copy)]
 struct StagedActions {
     approve: Callback<()>,
-    discard: Callback<()>,
-    undo: Callback<()>,
-    restage: Callback<()>,
 }
 
-/// Approves or discards from outside, for a demonstration or a shortcut of
+/// Approves from outside, for a demonstration or a shortcut of
 /// the page.
 #[derive(Clone, Copy, PartialEq)]
 pub struct StagedActionHandle {
@@ -106,27 +103,6 @@ impl StagedActionHandle {
             return;
         };
         actions.approve.call(());
-    }
-
-    pub fn discard(&self) {
-        let Some(actions) = self.actions() else {
-            return;
-        };
-        actions.discard.call(());
-    }
-
-    pub fn undo(&self) {
-        let Some(actions) = self.actions() else {
-            return;
-        };
-        actions.undo.call(());
-    }
-
-    pub fn restage(&self) {
-        let Some(actions) = self.actions() else {
-            return;
-        };
-        actions.restage.call(());
     }
 }
 
@@ -619,12 +595,7 @@ fn StagedAction(
         }
     });
     let mut kept = handle.actions;
-    kept.set(Some(StagedActions {
-        approve,
-        discard,
-        undo,
-        restage,
-    }));
+    kept.set(Some(StagedActions { approve }));
     let faces = use_swap(&view, view_key_of);
     let rows = faces.rows();
     let is_restage_pressed = pressed == Some(StagedActionPress::Restage);

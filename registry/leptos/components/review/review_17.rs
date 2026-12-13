@@ -75,7 +75,6 @@ pub struct ConnectAgent {
 struct ConnectActions {
     toggle_scope: Callback<&'static str>,
     connect: Callback<()>,
-    disconnect: Callback<()>,
 }
 
 /// Switches scopes and connects from outside, for a demonstration or a
@@ -106,13 +105,6 @@ impl ConnectAppHandle {
             return;
         };
         actions.connect.run(());
-    }
-
-    pub fn disconnect(&self) {
-        let Some(actions) = self.actions.get_value() else {
-            return;
-        };
-        actions.disconnect.run(());
     }
 }
 
@@ -584,7 +576,6 @@ fn ConnectApp(
     handle.actions.set_value(Some(ConnectActions {
         toggle_scope,
         connect,
-        disconnect,
     }));
     let faces = use_swap(view, view_key_of);
     let is_disconnect_pressed =

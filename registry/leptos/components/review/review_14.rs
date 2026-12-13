@@ -64,11 +64,10 @@ pub enum SecretRequestPress {
 #[derive(Clone, Copy)]
 struct SecretActions {
     save: Callback<()>,
-    replace: Callback<()>,
     toggle_reveal: Callback<()>,
 }
 
-/// Saves, replaces or reveals from outside, for a demonstration or a
+/// Saves or reveals from outside, for a demonstration or a
 /// shortcut of the page.
 #[derive(Clone, Copy)]
 pub struct SecretRequestHandle {
@@ -89,13 +88,6 @@ impl SecretRequestHandle {
             return;
         };
         actions.save.run(());
-    }
-
-    pub fn replace(&self) {
-        let Some(actions) = self.actions.get_value() else {
-            return;
-        };
-        actions.replace.run(());
     }
 
     pub fn toggle_reveal(&self) {
@@ -578,7 +570,6 @@ fn SecretRequest(
     });
     handle.actions.set_value(Some(SecretActions {
         save,
-        replace,
         toggle_reveal,
     }));
     let face = Signal::derive(move || face_of(phase.get(), last_four.get()));
