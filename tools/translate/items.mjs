@@ -22,6 +22,10 @@ import { ICONS, UPSTREAM } from './paths.mjs';
 import { FloatParam, HashedEnum, OwnedTextProp, ReactiveProp, Skip, translateFile } from './translate.mjs';
 
 const KINDS = ['blocks', 'templates'];
+// TRANSLATE_ALL_STOPS=1: an item goes on past a file that stops, so its
+// report row lists the stop of every file (`stops`), not only the first.
+// A file importing a stopped file is left out: it waits on that one.
+const LISTS_EVERY_STOP = process.env.TRANSLATE_ALL_STOPS === '1';
 const FLAVOURS = ['leptos', 'dioxus'];
 const INDEX = 'index';
 const INDEX_MODULE = 'mod';
@@ -199,6 +203,21 @@ function inImportOrder(files) {
 
 /** How a file reaches another of its item: the index as `self::data`,
  * the others as `super::data`. */
+/** The first file of the item that `file` imports and that stopped, or
+ * null. */
+function stoppedImport(files, file, stopped) {
+  const typeImports = relativeImports(file.source, true);
+  const valueImports = relativeImports(file.source);
+  const specifiers = [...typeImports, ...valueImports];
+  for (const specifier of specifiers) {
+    const imported = importedFile(files, specifier);
+    if (stopped.has(imported)) {
+      return imported;
+    }
+  }
+  return null;
+}
+
 function pathFrom(importer, imported) {
   if (importer.isIndex) {
     return `self::${imported.module}`;
@@ -385,8 +404,21 @@ function translateItem(root, item, icons) {
     // The structs whose comparison by address a file already wrote: one
     // `impl PartialEq` for the whole item.
     const comparedStructs = new Set();
+    const stopped = new Set();
+    const stops = [];
     for (let position = 0; position < ordered.length; position++) {
       const file = ordered[position];
+      if (position === 0) {
+        stopped.clear();
+        stops.length = 0;
+      }
+      if (LISTS_EVERY_STOP) {
+        const waitsOn = stoppedImport(files, file, stopped);
+        if (waitsOn !== null) {
+          stopped.add(file);
+          continue;
+        }
+      }
       const siblings = siblingRows(item, files, file, exportsOf);
       let kind = 'module';
       let description;
@@ -444,12 +476,24 @@ function translateItem(root, item, icons) {
           continue;
         }
         if (error instanceof Skip) {
-          throw new Skip(`${file.place.fileName}: ${error.reason}`, error.missing);
+          const stop = new Skip(`${file.place.fileName}: ${error.reason}`, error.missing);
+          if (!LISTS_EVERY_STOP) {
+            throw stop;
+          }
+          stops.push(stop);
+          stopped.add(file);
+          continue;
         }
         throw error;
       }
       exportsOf.set(file, translated.exports);
       codes.push({ file, code: translated.code });
+    }
+    if (stops.length > 0) {
+      const [first] = stops;
+      first.stops = stops.map((stop) => stop.reason);
+      first.waiting = stopped.size - stops.length;
+      throw first;
     }
     markUnread(codes);
     outputs[flavour] = codes;
@@ -470,7 +514,7 @@ function resultOf(root, item, icons) {
     return { ...base, status: 'translated', ...translated };
   } catch (error) {
     if (error instanceof Skip) {
-      return { ...base, status: 'skipped', reason: error.reason, missing: error.missing };
+      return { ...base, status: 'skipped', reason: error.reason, missing: error.missing, stops: error.stops, waiting: error.waiting };
     }
     return { ...base, status: 'failed', reason: `translator error: ${error.message}`, missing: [], stack: error.stack };
   }
@@ -496,6 +540,8 @@ function reportEntry(result) {
     status: result.status,
     reason: result.reason,
     missing: result.missing,
+    stops: result.stops,
+    waiting: result.waiting,
   };
   const isTranslated = result.status === 'translated';
   if (!isTranslated) {
