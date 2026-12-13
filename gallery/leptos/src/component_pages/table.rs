@@ -52,6 +52,7 @@ use crate::components::alert::alert_09::Alert09;
 use crate::components::alert::alert_10::Alert10;
 use crate::components::alert::alert_11::Alert11;
 use crate::components::alert::alert_12::Alert12;
+use crate::components::answer::answer_01::Answer01;
 use crate::components::answer::answer_05::Answer05;
 use crate::components::answer::answer_06::Answer06;
 use crate::components::aside::aside_01::Aside01;
@@ -1090,6 +1091,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Tinted error alert with list",
         width: PreviewWidth::Wide,
         demo: alert_12,
+    },
+    ComponentPage {
+        category: "answer",
+        category_name: "Answer",
+        name: "answer-01",
+        title: "Answer with citations",
+        width: PreviewWidth::Wide,
+        demo: answer_01,
     },
     ComponentPage {
         category: "answer",
@@ -6655,6 +6664,10 @@ fn alert_11() -> AnyView {
 
 fn alert_12() -> AnyView {
     view! { <Alert12 /> }.into_any()
+}
+
+fn answer_01() -> AnyView {
+    view! { <Answer01 /> }.into_any()
 }
 
 fn answer_05() -> AnyView {

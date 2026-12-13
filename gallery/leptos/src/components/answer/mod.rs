@@ -2,6 +2,8 @@
 //! the gallery shows the very code that `cargo ndekoui add` copies into a
 //! project. The translator's `pages.mjs` writes this file.
 
+#[path = "../../../../../registry/leptos/components/answer/answer_01.rs"]
+pub mod answer_01;
 #[path = "../../../../../registry/leptos/components/answer/answer_05.rs"]
 pub mod answer_05;
 #[path = "../../../../../registry/leptos/components/answer/answer_06.rs"]
@@ -12,6 +14,8 @@ pub mod answer_06;
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/components/answer/parts"]
 pub mod parts {
+    #[path = "copy_action.rs"]
+    pub mod copy_action;
     #[path = "in_view.rs"]
     pub mod in_view;
     #[path = "lab_tile.rs"]
