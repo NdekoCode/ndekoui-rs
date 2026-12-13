@@ -52,6 +52,7 @@ pub mod object_url;
 pub mod otp_field;
 #[cfg(test)]
 mod owner_probe;
+pub mod payment_inputs;
 pub mod popover;
 pub mod portal;
 pub mod position;
