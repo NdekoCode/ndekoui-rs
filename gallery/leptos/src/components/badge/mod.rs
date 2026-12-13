@@ -28,3 +28,18 @@ pub mod badge_11;
 pub mod badge_12;
 #[path = "../../../../../registry/leptos/components/badge/badge_13.rs"]
 pub mod badge_13;
+#[path = "../../../../../registry/leptos/components/badge/badge_14.rs"]
+pub mod badge_14;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/leptos/components/badge/parts"]
+pub mod parts {
+    #[path = "scan_cells.rs"]
+    pub mod scan_cells;
+    #[path = "scan_pattern.rs"]
+    pub mod scan_pattern;
+    #[path = "use_hover.rs"]
+    pub mod use_hover;
+}
