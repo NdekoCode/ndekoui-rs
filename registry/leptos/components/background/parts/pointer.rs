@@ -7,7 +7,7 @@ use leptos::ev;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
-use web_sys::{Event, HtmlElement, PointerEvent};
+use web_sys::{Element, Event, HtmlElement, PointerEvent};
 
 use super::math::Point;
 
@@ -39,6 +39,17 @@ pub fn place_in(host: &HtmlElement, client_x: f64, client_y: f64) -> Option<Poin
     let x = offset_x * scale_x;
     let y = offset_y * scale_y;
     Some(Point { x, y })
+}
+
+/// Where the centre of `element` falls inside `host`, or `None` when it
+/// falls outside.
+pub fn centre_in(host: &HtmlElement, element: &Element) -> Option<Point> {
+    let rect = element.get_bounding_client_rect();
+    let half_width = rect.width() / 2.0;
+    let half_height = rect.height() / 2.0;
+    let centre_x = rect.left() + half_width;
+    let centre_y = rect.top() + half_height;
+    place_in(host, centre_x, centre_y)
 }
 
 /// What a pointer watch calls: the place inside the host on a move, and

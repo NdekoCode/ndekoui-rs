@@ -98,6 +98,7 @@ use crate::components::avatar::avatar_21::Avatar21;
 use crate::components::avatar::avatar_22::Avatar22;
 use crate::components::avatar::avatar_23::Avatar23;
 use crate::components::background::background_01::Background01;
+use crate::components::background::background_02::Background02;
 use crate::components::background::background_04::Background04;
 use crate::components::background::background_06::Background06;
 use crate::components::background::background_07::Background07;
@@ -1493,6 +1494,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Drifting fields",
         width: PreviewWidth::Full,
         demo: background_01,
+    },
+    ComponentPage {
+        category: "background",
+        category_name: "Background",
+        name: "background-02",
+        title: "Cube field",
+        width: PreviewWidth::Full,
+        demo: background_02,
     },
     ComponentPage {
         category: "background",
@@ -7154,6 +7163,10 @@ fn avatar_23() -> AnyView {
 
 fn background_01() -> AnyView {
     view! { <Background01 /> }.into_any()
+}
+
+fn background_02() -> AnyView {
+    view! { <Background02 /> }.into_any()
 }
 
 fn background_04() -> AnyView {

@@ -2735,3 +2735,6 @@ crates = ["ndekoui-leptos"]
 
 [agent-08]
 crates = ["ndekoui-leptos"]
+
+[background-02]
+crates = ["ndekoui-leptos"]

@@ -1,7 +1,7 @@
 //! Where a pointer falls inside a host, followed from the window, as page
 //! JavaScript a scene body declares before it uses it.
 
-/// `placeIn` and `watchPointer`.
+/// `placeIn`, `centreIn` and `watchPointer`.
 ///
 /// The pointer is followed from the window, as content laid over a
 /// background takes the pointer events of its own box, and read once a
@@ -25,6 +25,14 @@ function placeIn(host, clientX, clientY) {
   const x = (clientX - box.left) * scaleX;
   const y = (clientY - box.top) * scaleY;
   return { x, y };
+}
+function centreIn(host, element) {
+  const box = element.getBoundingClientRect();
+  const halfWidth = box.width / 2;
+  const halfHeight = box.height / 2;
+  const centreX = box.left + halfWidth;
+  const centreY = box.top + halfHeight;
+  return placeIn(host, centreX, centreY);
 }
 function watchPointer(host, onMove, onLeave) {
   let clientX = 0;

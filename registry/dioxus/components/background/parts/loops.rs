@@ -183,6 +183,15 @@ impl Scene {
         let _ = script.send(message);
     }
 
+    /// Hands the message `[name, value]` to the script that runs, if any.
+    pub fn tell(&self, name: &str, value: &str) {
+        let running = self.running.peek();
+        let Some((_, script)) = &*running else {
+            return;
+        };
+        let _ = script.send((name, value));
+    }
+
     /// Sets `property` of the element's inline style to `value`, once it
     /// has mounted.
     pub fn set_style(&self, property: &str, value: &str) {

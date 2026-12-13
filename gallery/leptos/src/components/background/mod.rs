@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/leptos/components/background/background_01.rs"]
 pub mod background_01;
+#[path = "../../../../../registry/leptos/components/background/background_02.rs"]
+pub mod background_02;
 #[path = "../../../../../registry/leptos/components/background/background_04.rs"]
 pub mod background_04;
 #[path = "../../../../../registry/leptos/components/background/background_06.rs"]
@@ -26,6 +28,8 @@ pub mod parts {
     pub mod aim;
     #[path = "demo_band.rs"]
     pub mod demo_band;
+    #[path = "frame_loop.rs"]
+    pub mod frame_loop;
     #[path = "hue.rs"]
     pub mod hue;
     #[path = "loops.rs"]
@@ -40,6 +44,12 @@ pub mod parts {
     pub mod showing;
     #[path = "soft_field.rs"]
     pub mod soft_field;
+    #[path = "stage.rs"]
+    pub mod stage;
+    #[path = "stage_canvas.rs"]
+    pub mod stage_canvas;
+    #[path = "surface.rs"]
+    pub mod surface;
     #[path = "use_cells.rs"]
     pub mod use_cells;
 }
