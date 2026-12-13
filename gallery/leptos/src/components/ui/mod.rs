@@ -81,6 +81,8 @@ pub mod command;
 pub mod company_mark;
 #[path = "../../../../../registry/leptos/ui/copy_button.rs"]
 pub mod copy_button;
+#[path = "../../../../../registry/leptos/ui/cropper.rs"]
+pub mod cropper;
 #[path = "../../../../../registry/leptos/ui/datefield_rac.rs"]
 pub mod datefield_rac;
 #[path = "../../../../../registry/leptos/ui/dialog.rs"]
