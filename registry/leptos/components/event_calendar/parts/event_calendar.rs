@@ -453,8 +453,7 @@ pub fn EventCalendar(
         on_event_select: Callback::new(move |event: CalendarEvent| active_editor.open_event(event)),
         on_event_create: Callback::new(move |start: Moment| active_editor.open_new_event(start)),
     };
-    let change_key =
-        Signal::derive(move || change_key_of(current_date.get(), calendar_view.get()));
+    let change_key = Signal::derive(move || change_key_of(current_date.get(), calendar_view.get()));
     let switcher = has_switcher.then(|| {
         view! { <ViewSwitcher views=views.get_value() value=calendar_view on_value_change=change_view /> }
     });

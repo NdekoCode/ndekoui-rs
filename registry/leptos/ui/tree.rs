@@ -2,8 +2,10 @@ use leptos::context::Provider;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::ChevronDownIcon;
+use ndekoui_leptos::tree::{
+    TreeInstance, TreeItemElement, TreeItemInstance, TreeItemRoot, TreeRoot,
+};
 pub use ndekoui_leptos::tree::{use_tree, use_tree_with};
-use ndekoui_leptos::tree::{TreeInstance, TreeItemElement, TreeItemInstance, TreeItemRoot, TreeRoot};
 
 /// The indent of one level, in pixels, when the tree gives none.
 const DEFAULT_INDENT: f64 = 20.0;

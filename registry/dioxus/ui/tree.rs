@@ -1,8 +1,10 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::ChevronDownIcon;
+use ndekoui_dioxus::tree::{
+    TreeInstance, TreeItemElement, TreeItemInstance, TreeItemRoot, TreeRoot,
+};
 pub use ndekoui_dioxus::tree::{use_tree, use_tree_with};
-use ndekoui_dioxus::tree::{TreeInstance, TreeItemElement, TreeItemInstance, TreeItemRoot, TreeRoot};
 
 /// The indent of one level, in pixels, when the tree gives none.
 const DEFAULT_INDENT: f64 = 20.0;
@@ -118,10 +120,12 @@ pub fn Tree(
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
-    let context = use_memo(use_reactive((&indent, &tree), |(indent, tree)| TreeContext {
-        indent,
-        tree: Some(tree),
-        current_item: None,
+    let context = use_memo(use_reactive((&indent, &tree), |(indent, tree)| {
+        TreeContext {
+            indent,
+            tree: Some(tree),
+            current_item: None,
+        }
     }));
     use_context_provider(|| context);
     let caller_classes = class.unwrap_or_default();

@@ -60,10 +60,7 @@ fn natural_size_of(image: &HtmlImageElement) -> Option<MeasuredSize> {
 
 /// Loads the image at `url` off the page, as the cropper does with
 /// `new Image()`, and sets `natural_size` once it has loaded or failed.
-fn start_loading(
-    url: &str,
-    natural_size: RwSignal<Option<MeasuredSize>>,
-) -> Option<PendingImage> {
+fn start_loading(url: &str, natural_size: RwSignal<Option<MeasuredSize>>) -> Option<PendingImage> {
     let image = HtmlImageElement::new().ok()?;
     let loaded = image.clone();
     let on_end = Closure::<dyn FnMut(Event)>::new(move |_event: Event| {
@@ -294,7 +291,8 @@ pub fn Cropper(
             let point = client_point_of(&event);
             let current_zoom = effective_zoom.get_untracked();
             let current_layout = layout.get_untracked();
-            let step = gesture.with_value(|gesture| gesture.drag(point, current_zoom, &current_layout));
+            let step =
+                gesture.with_value(|gesture| gesture.drag(point, current_zoom, &current_layout));
             if let Some(step) = step {
                 apply(step);
             }
@@ -343,7 +341,8 @@ pub fn Cropper(
         event.prevent_default();
         let points = touch_points_of(&event);
         let current_zoom = effective_zoom.get_untracked();
-        let step = gesture.with_value(|gesture| gesture.touch_move(&points, current_zoom, &current_layout));
+        let step = gesture
+            .with_value(|gesture| gesture.touch_move(&points, current_zoom, &current_layout));
         if let Some(step) = step {
             apply(step);
         }

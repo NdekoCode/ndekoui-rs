@@ -1,7 +1,7 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use dioxus::document::{Eval, EvalError};
 use dioxus::core::Task;
+use dioxus::document::{Eval, EvalError};
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::cropper::{
@@ -301,7 +301,10 @@ impl CropperState {
         };
         let current_layout = self.layout_now();
         let current_zoom = self.zoom_now();
-        let step = self.gesture.peek().drag(point, current_zoom, &current_layout);
+        let step = self
+            .gesture
+            .peek()
+            .drag(point, current_zoom, &current_layout);
         self.apply_some(step);
     }
 
@@ -339,7 +342,10 @@ impl CropperState {
             return;
         }
         let current_zoom = self.zoom_now();
-        let step = self.gesture.peek().touch_move(points, current_zoom, &current_layout);
+        let step = self
+            .gesture
+            .peek()
+            .touch_move(points, current_zoom, &current_layout);
         self.apply_some(step);
     }
 
@@ -424,18 +430,22 @@ pub fn Cropper(
         }
         internal_zoom()
     });
-    let layout = use_memo(use_reactive!(|crop_padding, aspect_ratio, min_zoom, max_zoom| {
-        let measured = container.size();
-        let loaded = natural_size();
-        CropperLayout::new(
-            measured,
-            loaded,
-            crop_padding,
-            aspect_ratio,
-            min_zoom,
-            max_zoom,
-        )
-    }));
+    let layout =
+        use_memo(use_reactive!(|crop_padding,
+                                aspect_ratio,
+                                min_zoom,
+                                max_zoom| {
+            let measured = container.size();
+            let loaded = natural_size();
+            CropperLayout::new(
+                measured,
+                loaded,
+                crop_padding,
+                aspect_ratio,
+                min_zoom,
+                max_zoom,
+            )
+        }));
     let state = CropperState {
         image,
         layout,
