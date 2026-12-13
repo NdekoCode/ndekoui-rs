@@ -7,6 +7,7 @@
 use std::collections::HashMap;
 
 use crate::composite::Modifiers;
+use crate::tree_features::{AssistiveDndState, DndState};
 
 /// The hotkeys of the tree, in the order headless-tree lists them.
 const HOTKEYS: [TreeHotkey; 6] = [
@@ -50,6 +51,12 @@ pub trait TreeSource {
 
     /// Whether `item_id` is a folder: `isItemFolder`. The root is always one.
     fn is_item_folder(&self, item_id: &str) -> bool;
+
+    /// The name of `item_id`: `getItemName`, which the search and the
+    /// renaming read. A tree without them may leave it empty.
+    fn name_of(&self, _item_id: &str) -> String {
+        String::new()
+    }
 }
 
 /// Where a row sits in the tree, as headless-tree's `ItemMeta`.
@@ -327,6 +334,26 @@ impl PressedKeys {
         Some(hotkey)
     }
 
+    /// Notes a `keydown` on the tree, and gives the keys held as the
+    /// features' hotkeys are matched. A key pressed in an `<input>` is
+    /// forgotten at once, since the input sends no `keyup` for it.
+    pub fn press(&mut self, input: KeyInput) -> KeyPress {
+        let resolved = resolve_key_code(input.code, input.key);
+        let is_held = self.keys.iter().any(|held| held == resolved);
+        let is_new_key = !is_held;
+        let has_code = !resolved.is_empty();
+        let adds_key = has_code && is_new_key;
+        if adds_key {
+            self.keys.push(resolved.to_string());
+        }
+        let held = self.keys.clone();
+        let releases_now = input.is_input_focused && has_code;
+        if releases_now {
+            self.keys.retain(|kept| kept != resolved);
+        }
+        KeyPress { held, is_new_key }
+    }
+
     /// Notes a `keyup` anywhere on the page.
     pub fn key_up(&mut self, code: &str, key: &str) {
         let resolved = resolve_key_code(code, key);
@@ -349,6 +376,15 @@ impl PressedKeys {
     pub fn keys(&self) -> &[String] {
         &self.keys
     }
+}
+
+/// The keys held as a `keydown` is matched against the hotkeys.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct KeyPress {
+    /// The keys held, the new one included, in the order they were pressed.
+    pub held: Vec<String>,
+    /// Whether the key was not held already, so the press is not a repeat.
+    pub is_new_key: bool,
 }
 
 /// The `code` of a key, or its `key` when a phone keyboard or a composing
@@ -401,6 +437,25 @@ pub struct TreeState {
     pub expanded_items: Vec<String>,
     /// The item that holds the focus. With none, the first row holds it.
     pub focused_item: Option<String>,
+    /// The selected items, in the order they were selected: the selection
+    /// feature's `selectedItems`.
+    pub selected_items: Vec<String>,
+    /// The checked items, a folder's leaves possibly twice: the checkboxes
+    /// feature's `checkedItems`.
+    pub checked_items: Vec<String>,
+    /// The text searched, `None` while the search is closed: the search
+    /// feature's `search`.
+    pub search: Option<String>,
+    /// The item being renamed: the renaming feature's `renamingItem`.
+    pub renaming_item: Option<String>,
+    /// The name typed for it: `renamingValue`.
+    pub renaming_value: String,
+    /// The drag in progress, from a pointer or from the keyboard: the drag
+    /// and drop feature's `dnd`.
+    pub dnd: Option<DndState>,
+    /// What a drag from the keyboard has done so far: the keyboard drag
+    /// and drop feature's `assistiveDndState`.
+    pub assistive_dnd_state: AssistiveDndState,
 }
 
 impl TreeState {
@@ -410,7 +465,7 @@ impl TreeState {
         let expanded_items = expanded_items.iter().map(|id| id.to_string()).collect();
         Self {
             expanded_items,
-            focused_item: None,
+            ..Self::default()
         }
     }
 

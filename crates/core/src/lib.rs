@@ -71,6 +71,7 @@ pub mod toast;
 pub mod toggle;
 pub mod transition_status;
 pub mod tree;
+pub mod tree_features;
 pub mod typeahead;
 
 pub use js::{js_cos, js_sin};
