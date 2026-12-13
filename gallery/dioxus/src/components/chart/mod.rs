@@ -8,6 +8,8 @@ pub mod chart_04;
 pub mod chart_05;
 #[path = "../../../../../registry/dioxus/components/chart/chart_06.rs"]
 pub mod chart_06;
+#[path = "../../../../../registry/dioxus/components/chart/chart_10.rs"]
+pub mod chart_10;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
