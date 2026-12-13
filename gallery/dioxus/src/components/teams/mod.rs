@@ -10,6 +10,8 @@ pub mod teams_02;
 pub mod teams_03;
 #[path = "../../../../../registry/dioxus/components/teams/teams_04.rs"]
 pub mod teams_04;
+#[path = "../../../../../registry/dioxus/components/teams/teams_05.rs"]
+pub mod teams_05;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
