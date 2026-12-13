@@ -30,6 +30,8 @@ pub mod parts {
     pub mod models;
     #[path = "prompt_field.rs"]
     pub mod prompt_field;
+    #[path = "run_pulse.rs"]
+    pub mod run_pulse;
     #[path = "typing.rs"]
     pub mod typing;
     #[path = "use_scene_animations.rs"]
