@@ -2,6 +2,8 @@
 //! the gallery shows the very code that `cargo ndekoui add` copies into a
 //! project. The translator's `pages.mjs` writes this file.
 
+#[path = "../../../../../registry/dioxus/components/prompt/prompt_03.rs"]
+pub mod prompt_03;
 #[path = "../../../../../registry/dioxus/components/prompt/prompt_05.rs"]
 pub mod prompt_05;
 #[path = "../../../../../registry/dioxus/components/prompt/prompt_07.rs"]
@@ -18,6 +20,10 @@ pub mod prompt_13;
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/prompt/parts"]
 pub mod parts {
+    #[path = "lab_tile.rs"]
+    pub mod lab_tile;
+    #[path = "labs.rs"]
+    pub mod labs;
     #[path = "list_keys.rs"]
     pub mod list_keys;
     #[path = "marked.rs"]
