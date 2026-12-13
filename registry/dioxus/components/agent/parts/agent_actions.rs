@@ -105,6 +105,9 @@ pub fn AgentActions(
     on_approve: Option<EventHandler<String>>,
     on_retry: Option<EventHandler<String>>,
     #[props(default)] has_key_hints: bool,
+    /// Called after Approve or Retry, once the pressed button is about to
+    /// leave.
+    on_decided: Option<EventHandler<String>>,
     /// Shows Approve held down, for a demonstration that presses it.
     #[props(default)]
     is_approve_pressed: bool,
@@ -120,6 +123,7 @@ pub fn AgentActions(
     let pending = pending_approval_of(&approvals, &agent.id);
     let pending_id = pending.map(|approval| approval.id.clone());
     let agent_id = agent.id.clone();
+    let decided_id = agent.id.clone();
     let approve = use_callback(move |()| {
         let Some(pending_id) = pending_id.clone() else {
             return;
@@ -127,10 +131,16 @@ pub fn AgentActions(
         if let Some(on_approve) = on_approve {
             on_approve.call(pending_id);
         }
+        if let Some(on_decided) = on_decided {
+            on_decided.call(decided_id.clone());
+        }
     });
     let retry = use_callback(move |()| {
         if let Some(on_retry) = on_retry {
             on_retry.call(agent_id.clone());
+        }
+        if let Some(on_decided) = on_decided {
+            on_decided.call(agent_id.clone());
         }
     });
     let views = list.rows().into_iter().map(|row| match row.item {
@@ -165,9 +175,12 @@ pub fn AgentActions(
     }
 }
 
-/// A press on an action stays on it: the row around it does not toggle,
-/// and a key pressed on the button is not the row's key.
-fn kept_on_button(event: KeyboardEvent) {
+/// Inside a tree, a key pressed on an action stays on it: it is not the
+/// row's key.
+fn kept_on_button(event: KeyboardEvent, has_key_hints: bool) {
+    if !has_key_hints {
+        return;
+    }
     event.stop_propagation();
 }
 
@@ -200,7 +213,7 @@ fn ApproveRow(
                         event.stop_propagation();
                         on_press.call(());
                     },
-                    onkeydown: kept_on_button,
+                    onkeydown: move |event: KeyboardEvent| kept_on_button(event, has_key_hints),
                     "aria-label": label,
                     class: pressed_class,
                     CheckIcon {}
@@ -243,7 +256,7 @@ fn RetryRow(
                         event.stop_propagation();
                         on_press.call(());
                     },
-                    onkeydown: kept_on_button,
+                    onkeydown: move |event: KeyboardEvent| kept_on_button(event, has_key_hints),
                     "aria-label": label,
                     class: pressed_class,
                     RotateCcwIcon {}

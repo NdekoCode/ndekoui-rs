@@ -8,6 +8,8 @@ pub mod agent_02;
 pub mod agent_04;
 #[path = "../../../../../registry/leptos/components/agent/agent_05.rs"]
 pub mod agent_05;
+#[path = "../../../../../registry/leptos/components/agent/agent_06.rs"]
+pub mod agent_06;
 #[path = "../../../../../registry/leptos/components/agent/agent_07.rs"]
 pub mod agent_07;
 #[path = "../../../../../registry/leptos/components/agent/agent_09.rs"]

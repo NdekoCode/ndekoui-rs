@@ -112,6 +112,10 @@ pub fn AgentActions(
     #[prop(optional_no_strip)] on_approve: Option<Callback<String>>,
     #[prop(optional_no_strip)] on_retry: Option<Callback<String>>,
     #[prop(optional)] has_key_hints: bool,
+    /// Called after Approve or Retry, once the pressed button is about to
+    /// leave.
+    #[prop(into, optional)]
+    on_decided: Option<Callback<String>>,
     /// Shows Approve held down, for a demonstration that presses it.
     #[prop(into, optional)]
     is_approve_pressed: Signal<bool>,
@@ -137,12 +141,18 @@ pub fn AgentActions(
         if let Some(on_approve) = on_approve {
             on_approve.run(pending.id);
         }
+        if let Some(on_decided) = on_decided {
+            on_decided.run(agent_id);
+        }
     });
     let retry = Callback::new(move |event: ev::MouseEvent| {
         event.stop_propagation();
         let agent_id = agent.with_untracked(|current| current.id.clone());
         if let Some(on_retry) = on_retry {
-            on_retry.run(agent_id);
+            on_retry.run(agent_id.clone());
+        }
+        if let Some(on_decided) = on_decided {
+            on_decided.run(agent_id);
         }
     });
     let agent_name = Signal::derive(move || agent.with(|current| current.name.clone()));
