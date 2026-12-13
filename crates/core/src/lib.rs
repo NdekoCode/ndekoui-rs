@@ -35,6 +35,7 @@ pub mod focus_open;
 pub mod hatch;
 pub mod highlight;
 pub mod hover_intent;
+pub mod input_mask;
 pub mod instant_type;
 pub mod is_narrow;
 mod js;
