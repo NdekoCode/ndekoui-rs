@@ -2687,3 +2687,6 @@ crates = ["ndekoui-leptos"]
 
 [prompt-08]
 crates = ["ndekoui-leptos"]
+
+[review-09]
+crates = ["ndekoui-leptos"]
