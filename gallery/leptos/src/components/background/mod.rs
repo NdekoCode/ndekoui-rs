@@ -6,6 +6,8 @@
 pub mod background_01;
 #[path = "../../../../../registry/leptos/components/background/background_04.rs"]
 pub mod background_04;
+#[path = "../../../../../registry/leptos/components/background/background_06.rs"]
+pub mod background_06;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
