@@ -15,8 +15,8 @@ use serde_json::Value;
 use toml_edit::{DocumentMut, Item as TomlItem, TableLike};
 
 use super::{
-    CrateNeed, Entry, Flavour, Item, ItemFile, UpstreamRegistry, is_name_character, item_info,
-    sha256_hex,
+    CrateNeed, Entry, Flavour, Item, ItemFile, PLAIN_FILE_TYPE, PLAIN_FILES_FOLDER,
+    UpstreamRegistry, is_name_character, item_info, sha256_hex,
 };
 
 const MANIFEST: &str = "items.toml";
@@ -608,7 +608,11 @@ fn push_leading_name(names: &mut Vec<String>, text: &str) {
 /// at `src/components/notification/parts/collapse.rs`, and
 /// `registry/ndeko/blocks/features/features-02/index.tsx` is
 /// `registry/<flavour>/blocks/features/features_02/mod.rs`, installed at
-/// `src/components/blocks/features_02/mod.rs`, beside its `data.rs`.
+/// `src/components/blocks/features_02/mod.rs`, beside its `data.rs`. A
+/// plain file is kept once for both flavours:
+/// `public/images/scenes/scene-01.svg` is
+/// `registry/files/public/images/scenes/scene-01.svg`, installed at
+/// ndekoui's target.
 fn mirrored_file(
     workspace: &Path,
     flavour: Flavour,
@@ -623,6 +627,10 @@ fn mirrored_file(
         .get("type")
         .and_then(Value::as_str)
         .ok_or_else(|| format!("{upstream_path} has no type in ndekoui's registry.json"))?;
+    let is_plain = file_type == PLAIN_FILE_TYPE;
+    if is_plain {
+        return plain_file(workspace, owner, upstream_path, upstream_file);
+    }
     let (place, modules) = place_of(upstream_path, file_type)?;
     let path = registry_path(flavour, place, &modules);
     placed_file(workspace, owner, place, &modules, path)
@@ -657,6 +665,33 @@ fn placed_file(
         path,
         file_type: place.file_type.to_string(),
         target,
+        sha256,
+        content,
+    })
+}
+
+/// One of ndekoui's plain files, the same in both flavours: kept at its
+/// path under `registry/files/`, installed at ndekoui's own target.
+fn plain_file(
+    workspace: &Path,
+    owner: &str,
+    upstream_path: &str,
+    upstream_file: &Value,
+) -> Result<ItemFile, String> {
+    let target = upstream_file
+        .get("target")
+        .and_then(Value::as_str)
+        .ok_or_else(|| format!("{upstream_path} has no target in ndekoui's registry.json"))?;
+    let path = format!("{PLAIN_FILES_FOLDER}/{upstream_path}");
+    let full_path = workspace.join(&path);
+    let bytes = fs::read(&full_path).map_err(|error| format!("`{owner}` needs {path}: {error}"))?;
+    let sha256 = sha256_hex(&bytes);
+    let content =
+        String::from_utf8(bytes).map_err(|error| format!("{path} is not UTF-8 text: {error}"))?;
+    Ok(ItemFile {
+        path,
+        file_type: PLAIN_FILE_TYPE.to_string(),
+        target: target.to_string(),
         sha256,
         content,
     })
@@ -925,6 +960,8 @@ use super::parts::missing::Missing;
     /// `rust_only` reaches its sibling `axis`, and `listed` again.
     const RUST_ONLY: &str = "use super::axis::Axis;\nuse super::listed::Listed;\n";
     const AXIS: &str = "pub struct Axis;\n";
+    /// A plain file, which no flavour rewrites.
+    const SCENE: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>\n";
 
     /// Writes `content` at `path` in the slider's folder of `workspace`.
     fn write_file(workspace: &Path, path: &str, content: &str) {
@@ -978,5 +1015,46 @@ use super::parts::missing::Missing;
         assert_eq!(rust_only.target, "src/components/slider/parts/rust_only.rs");
         assert_eq!(rust_only.file_type, "registry:component");
         assert_eq!(rust_only.content, RUST_ONLY);
+    }
+
+    #[test]
+    fn ships_a_plain_file_from_its_shared_copy() {
+        let process = std::process::id();
+        let folder_name = format!("xtask-plain-files-{process}");
+        let workspace = env::temp_dir().join(folder_name);
+        let path = "registry/files/public/images/scenes/scene-01.svg";
+        let full_path = workspace.join(path);
+        let folder = full_path.parent().unwrap();
+        fs::create_dir_all(folder).unwrap();
+        fs::write(&full_path, SCENE).unwrap();
+        let listing = Listing {
+            name: "sample-scenes".to_string(),
+            crates: Vec::new(),
+            has_files: true,
+        };
+        let entry = json!({
+            "files": [
+                {
+                    "path": "public/images/scenes/scene-01.svg",
+                    "type": "registry:file",
+                    "target": "public/images/scenes/scene-01.svg",
+                },
+            ],
+        });
+        let entry = entry.as_object().unwrap();
+
+        let result = files(&workspace, Flavour::Dioxus, &listing, entry);
+        fs::remove_dir_all(&workspace).unwrap();
+        let files = result.unwrap();
+
+        let [scene] = files.as_slice() else {
+            panic!("expected one file, got {}", files.len());
+        };
+        assert_eq!(scene.path, path);
+        assert_eq!(scene.target, "public/images/scenes/scene-01.svg");
+        assert_eq!(scene.file_type, "registry:file");
+        assert_eq!(scene.content, SCENE);
+        let expected_sha256 = sha256_hex(SCENE.as_bytes());
+        assert_eq!(scene.sha256, expected_sha256);
     }
 }

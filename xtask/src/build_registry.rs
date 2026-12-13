@@ -40,6 +40,13 @@ const UPSTREAM_ITEM_URL: &str = "https://ui.ndekocode.dev/r/";
 const RUST_ITEM_URL: &str = "https://ui.ndekocode.dev/r/rs/";
 /// The name the index file takes in each flavour folder.
 const RESERVED_NAME: &str = "index";
+/// The kind of ndekoui's plain files, such as sample-scenes' images, which
+/// both flavours ship as they are.
+const PLAIN_FILE_TYPE: &str = "registry:file";
+/// Where this repository keeps them, once for both flavours, at ndekoui's
+/// path: `public/images/scenes/scene-01.svg` is
+/// `registry/files/public/images/scenes/scene-01.svg`.
+const PLAIN_FILES_FOLDER: &str = "registry/files";
 
 type Outputs = BTreeMap<String, Vec<u8>>;
 type Sources = BTreeMap<String, SourceFile>;
