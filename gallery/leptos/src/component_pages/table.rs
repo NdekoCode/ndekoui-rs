@@ -359,6 +359,7 @@ use crate::components::input::input_62::Input62;
 use crate::components::input::input_63::Input63;
 use crate::components::input::input_64::Input64;
 use crate::components::input::input_65::Input65;
+use crate::components::loading::loading_01::Loading01;
 use crate::components::modal::modal_01::Modal01;
 use crate::components::modal::modal_02::Modal02;
 use crate::components::modal::modal_03::Modal03;
@@ -3505,6 +3506,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Password with a generator",
         width: PreviewWidth::Compact,
         demo: input_65,
+    },
+    ComponentPage {
+        category: "loading",
+        category_name: "Loading",
+        name: "loading-01",
+        title: "Thinking ring",
+        width: PreviewWidth::Wide,
+        demo: loading_01,
     },
     ComponentPage {
         category: "modal",
@@ -7514,6 +7523,10 @@ fn input_64() -> AnyView {
 
 fn input_65() -> AnyView {
     view! { <Input65 /> }.into_any()
+}
+
+fn loading_01() -> AnyView {
+    view! { <Loading01 /> }.into_any()
 }
 
 fn modal_01() -> AnyView {

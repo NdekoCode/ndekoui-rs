@@ -27,6 +27,7 @@ pub mod hooks;
 pub mod illustration;
 pub mod input;
 pub mod lib;
+pub mod loading;
 pub mod modal;
 pub mod navbar;
 pub mod notification;
