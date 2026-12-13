@@ -2672,3 +2672,6 @@ crates = ["ndekoui-leptos"]
 
 [comment-06]
 crates = ["ndekoui-leptos"]
+
+[effect-01]
+crates = ["ndekoui-leptos"]

@@ -302,6 +302,7 @@ use crate::components::dropdown::dropdown_12::Dropdown12;
 use crate::components::dropdown::dropdown_13::Dropdown13;
 use crate::components::dropdown::dropdown_14::Dropdown14;
 use crate::components::dropdown::dropdown_15::Dropdown15;
+use crate::components::effect::effect_01::Effect01;
 use crate::components::effect::effect_04::Effect04;
 use crate::components::effect::effect_05::Effect05;
 use crate::components::event_calendar::event_calendar_01::EventCalendar01;
@@ -3109,6 +3110,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Theme menu",
         width: PreviewWidth::Compact,
         demo: dropdown_15,
+    },
+    ComponentPage {
+        category: "effect",
+        category_name: "Effect",
+        name: "effect-01",
+        title: "Fan stack",
+        width: PreviewWidth::Compact,
+        demo: effect_01,
     },
     ComponentPage {
         category: "effect",
@@ -7826,6 +7835,10 @@ fn dropdown_14() -> AnyView {
 
 fn dropdown_15() -> AnyView {
     view! { <Dropdown15 /> }.into_any()
+}
+
+fn effect_01() -> AnyView {
+    view! { <Effect01 /> }.into_any()
 }
 
 fn effect_04() -> AnyView {
