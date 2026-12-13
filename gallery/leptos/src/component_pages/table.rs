@@ -223,6 +223,7 @@ use crate::components::card::card_11::Card11;
 use crate::components::card::card_13::Card13;
 use crate::components::card::card_14::Card14;
 use crate::components::chart::chart_01::Chart01;
+use crate::components::chart::chart_03::Chart03;
 use crate::components::chart::chart_04::Chart04;
 use crate::components::chart::chart_05::Chart05;
 use crate::components::chart::chart_06::Chart06;
@@ -2449,6 +2450,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Line chart",
         width: PreviewWidth::Wide,
         demo: chart_01,
+    },
+    ComponentPage {
+        category: "chart",
+        category_name: "Chart",
+        name: "chart-03",
+        title: "Area chart and sparklines",
+        width: PreviewWidth::Wide,
+        demo: chart_03,
     },
     ComponentPage {
         category: "chart",
@@ -7258,6 +7267,10 @@ fn card_14() -> AnyView {
 
 fn chart_01() -> AnyView {
     view! { <Chart01 /> }.into_any()
+}
+
+fn chart_03() -> AnyView {
+    view! { <Chart03 /> }.into_any()
 }
 
 fn chart_04() -> AnyView {
