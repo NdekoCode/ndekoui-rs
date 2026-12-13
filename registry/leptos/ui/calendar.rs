@@ -2,8 +2,9 @@ use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::date::CalendarDate;
 use ndekoui_leptos::day_picker::{
-    Chevron, ChevronOrientation, ChevronProps, CustomModifier, DayPicker, DayPickerClassNames,
-    DayPickerMode, DayPickerPart, DaySelection, DayStyle, Matcher, MonthFrame,
+    CaptionDropdowns, CaptionLabel, Chevron, ChevronOrientation, ChevronProps, CustomModifier,
+    DayButtonContent, DayPicker, DayPickerClassNames, DayPickerMode, DayPickerPart, DaySelection,
+    DayStyle, Matcher, MonthFrame, MonthGrid, WeekNumberContent,
 };
 use ndekoui_leptos::icons::{ChevronLeftIcon, ChevronRightIcon};
 
@@ -136,6 +137,12 @@ pub fn Calendar(
     #[prop(optional)] chevron: Option<Chevron>,
     #[prop(optional)] month_frame: Option<MonthFrame>,
     #[prop(optional)] day_style: Option<DayStyle>,
+    #[prop(into, optional)] exclude_disabled: Signal<bool>,
+    #[prop(optional)] caption_label: Option<CaptionLabel>,
+    #[prop(optional)] month_grid: Option<MonthGrid>,
+    #[prop(optional)] day_button_content: Option<DayButtonContent>,
+    #[prop(optional)] week_number_content: Option<WeekNumberContent>,
+    #[prop(optional)] caption_dropdowns: Option<CaptionDropdowns>,
 ) -> impl IntoView {
     let shows_outside_days = Signal::derive(move || {
         let given = show_outside_days.get();
@@ -182,6 +189,12 @@ pub fn Calendar(
             chevron=drawn_chevron
             nostrip:month_frame=month_frame
             nostrip:day_style=day_style
+            exclude_disabled=exclude_disabled
+            nostrip:caption_label=caption_label
+            nostrip:month_grid=month_grid
+            nostrip:day_button_content=day_button_content
+            nostrip:week_number_content=week_number_content
+            nostrip:caption_dropdowns=caption_dropdowns
         />
     }
 }

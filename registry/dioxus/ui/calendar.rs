@@ -2,8 +2,9 @@ use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::date::CalendarDate;
 use ndekoui_dioxus::day_picker::{
-    Chevron, ChevronOrientation, ChevronProps, CustomModifier, DayPicker, DayPickerClassNames,
-    DayPickerMode, DayPickerPart, DaySelection, DayStyle, Matcher, MonthFrame,
+    CaptionDropdowns, CaptionLabel, Chevron, ChevronOrientation, ChevronProps, CustomModifier,
+    DayButtonContent, DayPicker, DayPickerClassNames, DayPickerMode, DayPickerPart, DaySelection,
+    DayStyle, Matcher, MonthFrame, MonthGrid, WeekNumberContent,
 };
 use ndekoui_dioxus::icons::{ChevronLeftIcon, ChevronRightIcon};
 
@@ -140,6 +141,12 @@ pub fn Calendar(
     chevron: Option<Chevron>,
     month_frame: Option<MonthFrame>,
     day_style: Option<DayStyle>,
+    #[props(default)] exclude_disabled: bool,
+    caption_label: Option<CaptionLabel>,
+    month_grid: Option<MonthGrid>,
+    day_button_content: Option<DayButtonContent>,
+    week_number_content: Option<WeekNumberContent>,
+    caption_dropdowns: Option<CaptionDropdowns>,
 ) -> Element {
     let shows_outside_days = show_outside_days.unwrap_or(true);
     let caller_classes = class.unwrap_or_default();
@@ -180,6 +187,12 @@ pub fn Calendar(
             chevron: drawn_chevron,
             month_frame,
             day_style,
+            exclude_disabled,
+            caption_label,
+            month_grid,
+            day_button_content,
+            week_number_content,
+            caption_dropdowns,
         }
     }
 }
