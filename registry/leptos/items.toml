@@ -2520,3 +2520,6 @@ crates = ["ndekoui-leptos"]
 
 [navbar-08]
 crates = ["ndekoui-leptos"]
+
+[navbar-09]
+crates = ["ndekoui-leptos"]

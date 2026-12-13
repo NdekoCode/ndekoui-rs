@@ -18,6 +18,8 @@ pub mod navbar_06;
 pub mod navbar_07;
 #[path = "../../../../../registry/leptos/components/navbar/navbar_08.rs"]
 pub mod navbar_08;
+#[path = "../../../../../registry/leptos/components/navbar/navbar_09.rs"]
+pub mod navbar_09;
 #[path = "../../../../../registry/leptos/components/navbar/navbar_10.rs"]
 pub mod navbar_10;
 #[path = "../../../../../registry/leptos/components/navbar/navbar_15.rs"]
