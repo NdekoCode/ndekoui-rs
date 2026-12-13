@@ -8,6 +8,8 @@ pub mod loading_01;
 pub mod loading_02;
 #[path = "../../../../../registry/leptos/components/loading/loading_03.rs"]
 pub mod loading_03;
+#[path = "../../../../../registry/leptos/components/loading/loading_04.rs"]
+pub mod loading_04;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
