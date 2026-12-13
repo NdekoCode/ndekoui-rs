@@ -104,6 +104,7 @@ use crate::components::background::background_04::Background04;
 use crate::components::background::background_05::Background05;
 use crate::components::background::background_06::Background06;
 use crate::components::background::background_07::Background07;
+use crate::components::background::background_08::Background08;
 use crate::components::background::background_09::Background09;
 use crate::components::background::background_10::Background10;
 use crate::components::background::background_11::Background11;
@@ -1544,6 +1545,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Grid pattern",
         width: PreviewWidth::Full,
         demo: background_07,
+    },
+    ComponentPage {
+        category: "background",
+        category_name: "Background",
+        name: "background-08",
+        title: "Node field",
+        width: PreviewWidth::Full,
+        demo: background_08,
     },
     ComponentPage {
         category: "background",
@@ -7398,6 +7407,12 @@ fn background_06() -> Element {
 fn background_07() -> Element {
     rsx! {
         Background07 {}
+    }
+}
+
+fn background_08() -> Element {
+    rsx! {
+        Background08 {}
     }
 }
 
