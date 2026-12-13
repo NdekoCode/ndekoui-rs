@@ -36,6 +36,9 @@ crates = ["ndekoui-leptos"]
 [animated-size]
 crates = ["ndekoui-leptos"]
 
+[motion-confetti]
+crates = ["ndekoui-leptos"]
+
 [motion-dotted-map]
 crates = ["ndekoui-leptos"]
 

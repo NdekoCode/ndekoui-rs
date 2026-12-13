@@ -36,6 +36,9 @@ crates = ["ndekoui-dioxus"]
 [animated-size]
 crates = ["ndekoui-dioxus"]
 
+[motion-confetti]
+crates = []
+
 [motion-dotted-map]
 crates = ["ndekoui-dioxus"]
 
