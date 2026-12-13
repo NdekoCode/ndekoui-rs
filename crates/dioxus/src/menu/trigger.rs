@@ -172,6 +172,13 @@ pub fn MenuTrigger(
         focusable_when_disabled: false,
     };
     let base = button_attributes(ButtonElement::Native, state);
+    // The caller's `tabindex` replaces Base UI's, as a `tabIndex` prop
+    // does in React.
+    let caller_sets_tab_index = attributes.iter().any(is_tab_index);
+    let mut tab_index = Some(base.tab_index);
+    if caller_sets_tab_index {
+        tab_index = None;
+    }
     let is_open = menu.is_open();
     let expanded = bool_text(is_open);
     let popup_id = menu.popup_id.cloned();
@@ -268,7 +275,7 @@ pub fn MenuTrigger(
         button {
             r#type: base.button_type,
             disabled: base.disabled,
-            tabindex: base.tab_index,
+            tabindex: tab_index,
             "data-disabled": data_disabled,
             class,
             id,
@@ -585,6 +592,10 @@ pub(crate) fn is_press_or_key(event_type: &str) -> bool {
 
 pub(crate) fn is_mouse_like(pointer_type: &str) -> bool {
     pointer_type == MOUSE || pointer_type == PEN
+}
+
+fn is_tab_index(attribute: &Attribute) -> bool {
+    attribute.name == "tabindex"
 }
 
 /// The pointer type a press reports: `virtual` for a screen reader's.
