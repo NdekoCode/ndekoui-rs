@@ -101,6 +101,7 @@ use crate::components::blocks::notifications_01::Notifications01;
 use crate::components::blocks::notifications_02::Notifications02;
 use crate::components::blocks::notifications_03::Notifications03;
 use crate::components::blocks::onboarding_01::Onboarding01;
+use crate::components::blocks::onboarding_02::Onboarding02;
 use crate::components::blocks::pricing_01::Pricing01;
 use crate::components::blocks::stats_02::Stats02;
 use crate::components::blocks::team_01::Team01;
@@ -787,6 +788,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "onboarding",
+        name: "onboarding-02",
+        title: "Setup wizard",
+        demo: onboarding_02,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "pricing",
         name: "pricing-01",
         title: "Two plans with a billing switch",
@@ -1263,6 +1271,10 @@ fn notifications_03() -> AnyView {
 
 fn onboarding_01() -> AnyView {
     view! { <Onboarding01 /> }.into_any()
+}
+
+fn onboarding_02() -> AnyView {
+    view! { <Onboarding02 /> }.into_any()
 }
 
 fn pricing_01() -> AnyView {
