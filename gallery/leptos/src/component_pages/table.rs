@@ -227,6 +227,7 @@ use crate::components::calendar_date_picker::calendar_date_picker_14::CalendarDa
 use crate::components::calendar_date_picker::calendar_date_picker_15::CalendarDatePicker15;
 use crate::components::calendar_date_picker::calendar_date_picker_16::CalendarDatePicker16;
 use crate::components::calendar_date_picker::calendar_date_picker_17::CalendarDatePicker17;
+use crate::components::calendar_date_picker::calendar_date_picker_18::CalendarDatePicker18;
 use crate::components::calendar_date_picker::calendar_date_picker_19::CalendarDatePicker19;
 use crate::components::calendar_date_picker::calendar_date_picker_20::CalendarDatePicker20;
 use crate::components::calendar_date_picker::calendar_date_picker_21::CalendarDatePicker21;
@@ -2556,6 +2557,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Calendar with time field",
         width: PreviewWidth::Wide,
         demo: calendar_date_picker_17,
+    },
+    ComponentPage {
+        category: "calendar-date-picker",
+        category_name: "Date picker",
+        name: "calendar-date-picker-18",
+        title: "Month and year view",
+        width: PreviewWidth::Wide,
+        demo: calendar_date_picker_18,
     },
     ComponentPage {
         category: "calendar-date-picker",
@@ -7949,6 +7958,10 @@ fn calendar_date_picker_16() -> AnyView {
 
 fn calendar_date_picker_17() -> AnyView {
     view! { <CalendarDatePicker17 /> }.into_any()
+}
+
+fn calendar_date_picker_18() -> AnyView {
+    view! { <CalendarDatePicker18 /> }.into_any()
 }
 
 fn calendar_date_picker_19() -> AnyView {

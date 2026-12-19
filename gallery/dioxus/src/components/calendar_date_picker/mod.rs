@@ -34,6 +34,8 @@ pub mod calendar_date_picker_15;
 pub mod calendar_date_picker_16;
 #[path = "../../../../../registry/dioxus/components/calendar_date_picker/calendar_date_picker_17.rs"]
 pub mod calendar_date_picker_17;
+#[path = "../../../../../registry/dioxus/components/calendar_date_picker/calendar_date_picker_18.rs"]
+pub mod calendar_date_picker_18;
 #[path = "../../../../../registry/dioxus/components/calendar_date_picker/calendar_date_picker_19.rs"]
 pub mod calendar_date_picker_19;
 #[path = "../../../../../registry/dioxus/components/calendar_date_picker/calendar_date_picker_20.rs"]
