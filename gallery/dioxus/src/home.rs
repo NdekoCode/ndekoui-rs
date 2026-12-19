@@ -16,6 +16,7 @@ mod hero_showcase;
 mod pause_offscreen;
 mod pieces;
 mod primitives_showcase;
+mod replay;
 mod reveal;
 mod section_heading;
 mod statement;
@@ -25,7 +26,7 @@ mod turns;
 use std::collections::BTreeSet;
 
 use dioxus::prelude::*;
-use ndekoui_dioxus::icons::LayersIcon;
+use ndekoui_dioxus::icons::{LayersIcon, PlayIcon};
 
 use self::ai_kit::AiKitSection;
 use self::announcement_bar::AnnouncementBar;
@@ -34,6 +35,7 @@ use self::hero::{HeroBackdrop, HomeHero};
 use self::hero_showcase::HeroShowcase;
 use self::pause_offscreen::PauseOffscreen;
 use self::primitives_showcase::PrimitivesShowcase;
+use self::replay::ProjectReplay;
 use self::reveal::{Reveal, use_reveal_watch};
 use self::section_heading::SectionHeading;
 use self::statement::Statement;
@@ -115,6 +117,21 @@ pub fn HomePage() -> Element {
                 }
                 Reveal { is_large: true,
                     PauseOffscreen { PrimitivesShowcase {} }
+                }
+            }
+            section { aria_labelledby: "replay-title", class: SECTION_STACK,
+                SectionHeading {
+                    id: "replay-title",
+                    icon: rsx! {
+                        PlayIcon { class: "size-4" }
+                    },
+                    eyebrow: "From prompt to page",
+                    lead: "Ask in your editor",
+                    title: "and it lands in your project",
+                    description: "A replay of the whole path in Claude Code: the ndekoui server finds the component, cargo ndekoui installs it, and it shows up on the page. The tools, the command and the files it writes are the real ones.",
+                }
+                Reveal { is_large: true,
+                    PauseOffscreen { ProjectReplay {} }
                 }
             }
             PauseOffscreen { ClosingBand {} }
