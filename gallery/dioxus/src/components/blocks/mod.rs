@@ -264,3 +264,5 @@ pub mod testimonials_04;
 pub mod testimonials_05;
 #[path = "../../../../../registry/dioxus/blocks/workflows/workflows_01/mod.rs"]
 pub mod workflows_01;
+#[path = "../../../../../registry/dioxus/blocks/workflows/workflows_02/mod.rs"]
+pub mod workflows_02;

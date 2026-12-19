@@ -3295,3 +3295,6 @@ crates = ["ndekoui-dioxus"]
 
 [workflows-01]
 crates = ["ndekoui-dioxus"]
+
+[workflows-02]
+crates = ["ndekoui-dioxus"]

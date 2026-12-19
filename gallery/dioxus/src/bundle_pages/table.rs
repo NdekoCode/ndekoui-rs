@@ -137,6 +137,7 @@ use crate::components::blocks::testimonials_03::Testimonials03;
 use crate::components::blocks::testimonials_04::Testimonials04;
 use crate::components::blocks::testimonials_05::Testimonials05;
 use crate::components::blocks::workflows_01::Workflows01;
+use crate::components::blocks::workflows_02::Workflows02;
 use crate::components::templates::marketing_03::Marketing03;
 use crate::components::templates::marketing_05::Marketing05;
 
@@ -1062,6 +1063,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         demo: workflows_01,
     },
     BundlePage {
+        kind: "blocks",
+        group: "workflows",
+        name: "workflows-02",
+        title: "Node graph editor",
+        demo: workflows_02,
+    },
+    BundlePage {
         kind: "templates",
         group: "contact",
         name: "marketing-05",
@@ -1860,6 +1868,12 @@ fn testimonials_05() -> Element {
 fn workflows_01() -> Element {
     rsx! {
         Workflows01 {}
+    }
+}
+
+fn workflows_02() -> Element {
+    rsx! {
+        Workflows02 {}
     }
 }
 
