@@ -123,6 +123,7 @@ use crate::components::blocks::task_detail_01::TaskDetail01;
 use crate::components::blocks::task_detail_03::TaskDetail03;
 use crate::components::blocks::task_detail_04::TaskDetail04;
 use crate::components::blocks::task_lists_01::TaskLists01;
+use crate::components::blocks::task_lists_02::TaskLists02;
 use crate::components::blocks::team_01::Team01;
 use crate::components::blocks::team_03::Team03;
 use crate::components::blocks::team_04::Team04;
@@ -961,6 +962,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "task-lists",
+        name: "task-lists-02",
+        title: "Task list with bulk edits",
+        demo: task_lists_02,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "team",
         name: "team-01",
         title: "Member cards on one grid",
@@ -1511,6 +1519,10 @@ fn task_detail_04() -> AnyView {
 
 fn task_lists_01() -> AnyView {
     view! { <TaskLists01 /> }.into_any()
+}
+
+fn task_lists_02() -> AnyView {
+    view! { <TaskLists02 /> }.into_any()
 }
 
 fn team_01() -> AnyView {

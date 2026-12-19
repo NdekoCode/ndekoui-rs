@@ -3283,3 +3283,6 @@ crates = ["ndekoui-dioxus"]
 
 [task-lists-01]
 crates = ["ndekoui-dioxus"]
+
+[task-lists-02]
+crates = ["ndekoui-dioxus"]
