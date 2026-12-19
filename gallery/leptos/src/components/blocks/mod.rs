@@ -206,6 +206,8 @@ pub mod pricing_02;
 pub mod pricing_03;
 #[path = "../../../../../registry/leptos/blocks/pricing/pricing_04/mod.rs"]
 pub mod pricing_04;
+#[path = "../../../../../registry/leptos/blocks/pricing/pricing_05/mod.rs"]
+pub mod pricing_05;
 #[path = "../../../../../registry/leptos/blocks/stats/stats_02/mod.rs"]
 pub mod stats_02;
 #[path = "../../../../../registry/leptos/blocks/team/team_01/mod.rs"]
