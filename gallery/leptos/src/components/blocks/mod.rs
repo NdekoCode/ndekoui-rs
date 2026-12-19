@@ -170,6 +170,8 @@ pub mod integrations_01;
 pub mod integrations_02;
 #[path = "../../../../../registry/leptos/blocks/integrations/integrations_03/mod.rs"]
 pub mod integrations_03;
+#[path = "../../../../../registry/leptos/blocks/integrations/integrations_04/mod.rs"]
+pub mod integrations_04;
 #[path = "../../../../../registry/leptos/blocks/logo_clouds/logo_clouds_01/mod.rs"]
 pub mod logo_clouds_01;
 #[path = "../../../../../registry/leptos/blocks/logo_clouds/logo_clouds_02/mod.rs"]
