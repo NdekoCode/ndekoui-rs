@@ -180,6 +180,8 @@ pub mod legal_02;
 pub mod logo_clouds_01;
 #[path = "../../../../../registry/leptos/blocks/logo_clouds/logo_clouds_02/mod.rs"]
 pub mod logo_clouds_02;
+#[path = "../../../../../registry/leptos/blocks/maps/maps_01/mod.rs"]
+pub mod maps_01;
 #[path = "../../../../../registry/leptos/blocks/pricing/pricing_01/mod.rs"]
 pub mod pricing_01;
 #[path = "../../../../../registry/leptos/blocks/stats/stats_02/mod.rs"]
