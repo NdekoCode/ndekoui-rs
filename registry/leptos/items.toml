@@ -3005,3 +3005,6 @@ crates = ["ndekoui-leptos"]
 
 [tree-15]
 crates = ["ndekoui-leptos"]
+
+[agent-chat-01]
+crates = ["ndekoui-leptos"]
