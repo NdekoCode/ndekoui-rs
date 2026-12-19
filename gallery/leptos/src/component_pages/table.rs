@@ -369,6 +369,7 @@ use crate::components::illustration::illustration_06::Illustration06;
 use crate::components::illustration::illustration_07::Illustration07;
 use crate::components::illustration::illustration_08::Illustration08;
 use crate::components::illustration::illustration_09::Illustration09;
+use crate::components::illustration::illustration_10::Illustration10;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -3702,6 +3703,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Prompt keyboard",
         width: PreviewWidth::Wide,
         demo: illustration_09,
+    },
+    ComponentPage {
+        category: "illustration",
+        category_name: "Illustration",
+        name: "illustration-10",
+        title: "Agent face",
+        width: PreviewWidth::Wide,
+        demo: illustration_10,
     },
     ComponentPage {
         category: "input",
@@ -8607,6 +8616,10 @@ fn illustration_08() -> AnyView {
 
 fn illustration_09() -> AnyView {
     view! { <Illustration09 /> }.into_any()
+}
+
+fn illustration_10() -> AnyView {
+    view! { <Illustration10 /> }.into_any()
 }
 
 fn input_01() -> AnyView {

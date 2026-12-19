@@ -20,12 +20,16 @@ pub mod illustration_07;
 pub mod illustration_08;
 #[path = "../../../../../registry/dioxus/components/illustration/illustration_09.rs"]
 pub mod illustration_09;
+#[path = "../../../../../registry/dioxus/components/illustration/illustration_10.rs"]
+pub mod illustration_10;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/illustration/parts"]
 pub mod parts {
+    #[path = "canvas.rs"]
+    pub mod canvas;
     #[path = "delay.rs"]
     pub mod delay;
     #[path = "geometry.rs"]
