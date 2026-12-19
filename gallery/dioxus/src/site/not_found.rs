@@ -1,12 +1,10 @@
 //! The page for an address the gallery does not know, as `app/not-found.tsx`
-//! words it, in the site's frame. The gallery's catalogue is its home page,
-//! so ndekoui's two links, to the components and to the home page, become
-//! one.
+//! draws it in the site's frame.
 
 use dioxus::prelude::*;
 
 use super::site_shell::SiteShell;
-use crate::components::ui::button::Button;
+use crate::components::ui::button::{Button, ButtonVariant};
 
 #[component]
 pub fn NotFound() -> Element {
@@ -21,7 +19,8 @@ pub fn NotFound() -> Element {
                     "The link may be old, or the item moved to another category. The catalogue lists everything that is published."
                 }
                 div { class: "flex flex-wrap justify-center gap-2",
-                    Button { href: "/", "Browse the catalogue" }
+                    Button { href: "/components", "Browse components" }
+                    Button { variant: ButtonVariant::Outline, href: "/", "Go to the home page" }
                 }
             }
         }

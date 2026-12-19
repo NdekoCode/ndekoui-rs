@@ -1,11 +1,9 @@
 //! The page for an address the gallery does not know, as `app/not-found.tsx`
-//! words it, in the site's frame. The gallery's catalogue is its home page,
-//! so ndekoui's two links, to the components and to the home page, become
-//! one.
+//! draws it in the site's frame.
 
 use leptos::prelude::*;
 
-use crate::components::ui::button::Button;
+use crate::components::ui::button::{Button, ButtonVariant};
 use crate::site::site_shell::SiteShell;
 
 #[component]
@@ -21,7 +19,10 @@ pub fn NotFound() -> impl IntoView {
                     "The link may be old, or the item moved to another category. The catalogue lists everything that is published."
                 </p>
                 <div class="flex flex-wrap justify-center gap-2">
-                    <Button href="/">"Browse the catalogue"</Button>
+                    <Button href="/components">"Browse components"</Button>
+                    <Button variant=ButtonVariant::Outline href="/">
+                        "Go to the home page"
+                    </Button>
                 </div>
             </section>
         </SiteShell>
