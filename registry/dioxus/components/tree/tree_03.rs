@@ -1,4 +1,5 @@
 use dioxus::prelude::*;
+use ndekoui_dioxus::icons::FileIcon;
 use ndekoui_dioxus::tree::TreeItemInstance;
 
 use super::parts::tree_data::{Branch, branch_config};
@@ -88,7 +89,7 @@ fn row_label(item: TreeItemInstance) -> Element {
     let name = item.name();
     rsx! {
         TreeItemLabel {
-            {entry_glyph(is_folder)}
+            {entry_glyph(is_folder, FileIcon)}
             span { class: "truncate", "{name}" }
         }
     }

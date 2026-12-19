@@ -1,4 +1,5 @@
 use leptos::prelude::*;
+use ndekoui_leptos::icons::FileIcon;
 use ndekoui_leptos::tree::TreeItemInstance;
 
 use super::parts::tree_data::{Branch, branch_config};
@@ -88,7 +89,7 @@ fn row_label(item: TreeItemInstance) -> AnyView {
     let name = item.name();
     view! {
         <TreeItemLabel>
-            {entry_glyph(is_folder)}
+            {entry_glyph(is_folder, FileIcon)}
             <span class="truncate">{name}</span>
         </TreeItemLabel>
     }
