@@ -12,6 +12,7 @@ use crate::components::blocks::agent_chat_03::AgentChat03;
 use crate::components::blocks::agent_chat_04::AgentChat04;
 use crate::components::blocks::agent_ops_01::AgentOps01;
 use crate::components::blocks::agent_ops_02::AgentOps02;
+use crate::components::blocks::agent_ops_03::AgentOps03;
 use crate::components::blocks::ai_product_05::AiProduct05;
 use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
@@ -94,6 +95,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "agent-ops-02",
         title: "Evals before shipping",
         demo: agent_ops_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "agent-ops",
+        name: "agent-ops-03",
+        title: "AI service status",
+        demo: agent_ops_03,
     },
     BundlePage {
         kind: "blocks",
@@ -371,6 +379,10 @@ fn agent_ops_01() -> AnyView {
 
 fn agent_ops_02() -> AnyView {
     view! { <AgentOps02 /> }.into_any()
+}
+
+fn agent_ops_03() -> AnyView {
+    view! { <AgentOps03 /> }.into_any()
 }
 
 fn ai_product_05() -> AnyView {
