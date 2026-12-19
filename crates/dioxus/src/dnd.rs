@@ -321,8 +321,8 @@ enum ScriptMessage {
 /// over. The callbacks hear each step, and the live region says it.
 #[component]
 pub fn DndContext(
-    /// React's `id`: the draggables are described by
-    /// `DndDescribedBy-{id}`.
+    /// React's `id`, which the hidden instructions take as theirs: it
+    /// describes the draggables, as dnd-kit's `useUniqueId` keeps it.
     id: String,
     sensors: Sensors,
     collision: Callback<CollisionArgs, Vec<Collision>>,
@@ -385,7 +385,6 @@ pub fn DndContext(
     });
     use_effect(follow);
     use_drop(move || dnd.send(&PageMessage::Close));
-    let described_by = described_by_of(&id);
     let instructions = instructions.unwrap_or(DEFAULT_INSTRUCTIONS);
     let live_region_id = live_region_id_of(number);
     let is_mounted = dnd.is_mounted;
@@ -393,7 +392,7 @@ pub fn DndContext(
     rsx! {
         {children}
         if is_mounted() {
-            div { id: described_by, style: HIDDEN_TEXT_STYLE, {instructions} }
+            div { id, style: HIDDEN_TEXT_STYLE, {instructions} }
             div {
                 id: live_region_id,
                 style: LIVE_REGION_STYLE,
@@ -526,7 +525,7 @@ impl Part {
     }
 
     fn described_by(self) -> String {
-        self.dnd.context_id.with(|id| described_by_of(id))
+        self.dnd.context_id.cloned()
     }
 }
 
