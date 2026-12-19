@@ -184,6 +184,8 @@ pub mod logo_clouds_02;
 pub mod maps_01;
 #[path = "../../../../../registry/dioxus/blocks/maps/maps_02/mod.rs"]
 pub mod maps_02;
+#[path = "../../../../../registry/dioxus/blocks/notifications/notifications_01/mod.rs"]
+pub mod notifications_01;
 #[path = "../../../../../registry/dioxus/blocks/pricing/pricing_01/mod.rs"]
 pub mod pricing_01;
 #[path = "../../../../../registry/dioxus/blocks/stats/stats_02/mod.rs"]

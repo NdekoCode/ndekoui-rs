@@ -97,6 +97,7 @@ use crate::components::blocks::logo_clouds_01::LogoClouds01;
 use crate::components::blocks::logo_clouds_02::LogoClouds02;
 use crate::components::blocks::maps_01::Maps01;
 use crate::components::blocks::maps_02::Maps02;
+use crate::components::blocks::notifications_01::Notifications01;
 use crate::components::blocks::pricing_01::Pricing01;
 use crate::components::blocks::stats_02::Stats02;
 use crate::components::blocks::team_01::Team01;
@@ -755,6 +756,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "notifications",
+        name: "notifications-01",
+        title: "Inbox from a bell",
+        demo: notifications_01,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "pricing",
         name: "pricing-01",
         title: "Two plans with a billing switch",
@@ -1215,6 +1223,10 @@ fn maps_01() -> AnyView {
 
 fn maps_02() -> AnyView {
     view! { <Maps02 /> }.into_any()
+}
+
+fn notifications_01() -> AnyView {
+    view! { <Notifications01 /> }.into_any()
 }
 
 fn pricing_01() -> AnyView {
