@@ -3107,3 +3107,6 @@ crates = ["ndekoui-leptos"]
 
 [changelog-03]
 crates = ["ndekoui-leptos"]
+
+[contact-01]
+crates = ["ndekoui-leptos"]

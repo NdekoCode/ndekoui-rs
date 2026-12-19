@@ -41,6 +41,7 @@ use crate::components::blocks::blog_02::Blog02;
 use crate::components::blocks::changelog_01::Changelog01;
 use crate::components::blocks::changelog_02::Changelog02;
 use crate::components::blocks::changelog_03::Changelog03;
+use crate::components::blocks::contact_01::Contact01;
 use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
 use crate::components::blocks::faqs_01::Faqs01;
@@ -325,6 +326,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "changelog-03",
         title: "What’s new popover",
         demo: changelog_03,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "contact",
+        name: "contact-01",
+        title: "Contact form with validation",
+        demo: contact_01,
     },
     BundlePage {
         kind: "blocks",
@@ -711,6 +719,10 @@ fn changelog_02() -> AnyView {
 
 fn changelog_03() -> AnyView {
     view! { <Changelog03 /> }.into_any()
+}
+
+fn contact_01() -> AnyView {
+    view! { <Contact01 /> }.into_any()
 }
 
 fn ctas_01() -> AnyView {
