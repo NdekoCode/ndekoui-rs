@@ -16,6 +16,8 @@ pub mod illustration_05;
 pub mod illustration_06;
 #[path = "../../../../../registry/dioxus/components/illustration/illustration_07.rs"]
 pub mod illustration_07;
+#[path = "../../../../../registry/dioxus/components/illustration/illustration_08.rs"]
+pub mod illustration_08;
 #[path = "../../../../../registry/dioxus/components/illustration/illustration_09.rs"]
 pub mod illustration_09;
 

@@ -367,6 +367,7 @@ use crate::components::illustration::illustration_04::Illustration04;
 use crate::components::illustration::illustration_05::Illustration05;
 use crate::components::illustration::illustration_06::Illustration06;
 use crate::components::illustration::illustration_07::Illustration07;
+use crate::components::illustration::illustration_08::Illustration08;
 use crate::components::illustration::illustration_09::Illustration09;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
@@ -3685,6 +3686,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Tool beam",
         width: PreviewWidth::Wide,
         demo: illustration_07,
+    },
+    ComponentPage {
+        category: "illustration",
+        category_name: "Illustration",
+        name: "illustration-08",
+        title: "Vector search",
+        width: PreviewWidth::Wide,
+        demo: illustration_08,
     },
     ComponentPage {
         category: "illustration",
@@ -9309,6 +9318,12 @@ fn illustration_06() -> Element {
 fn illustration_07() -> Element {
     rsx! {
         Illustration07 {}
+    }
+}
+
+fn illustration_08() -> Element {
+    rsx! {
+        Illustration08 {}
     }
 }
 
