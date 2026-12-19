@@ -2969,3 +2969,6 @@ crates = ["ndekoui-leptos"]
 
 [prompt-09]
 crates = ["ndekoui-leptos"]
+
+[text-effect-03]
+crates = ["ndekoui-leptos"]

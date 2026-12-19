@@ -773,6 +773,7 @@ use crate::components::teams::teams_07::Teams07;
 use crate::components::teams::teams_08::Teams08;
 use crate::components::text_effect::text_effect_01::TextEffect01;
 use crate::components::text_effect::text_effect_02::TextEffect02;
+use crate::components::text_effect::text_effect_03::TextEffect03;
 use crate::components::text_effect::text_effect_05::TextEffect05;
 use crate::components::text_effect::text_effect_06::TextEffect06;
 use crate::components::textarea::textarea_01::Textarea01;
@@ -6965,6 +6966,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "text-effect",
         category_name: "Text effect",
+        name: "text-effect-03",
+        title: "Lit find",
+        width: PreviewWidth::Wide,
+        demo: text_effect_03,
+    },
+    ComponentPage {
+        category: "text-effect",
+        category_name: "Text effect",
         name: "text-effect-05",
         title: "Perspective swap",
         width: PreviewWidth::Wide,
@@ -10466,6 +10475,10 @@ fn text_effect_01() -> AnyView {
 
 fn text_effect_02() -> AnyView {
     view! { <TextEffect02 /> }.into_any()
+}
+
+fn text_effect_03() -> AnyView {
+    view! { <TextEffect03 /> }.into_any()
 }
 
 fn text_effect_05() -> AnyView {

@@ -6,6 +6,8 @@
 pub mod text_effect_01;
 #[path = "../../../../../registry/leptos/components/text_effect/text_effect_02.rs"]
 pub mod text_effect_02;
+#[path = "../../../../../registry/leptos/components/text_effect/text_effect_03.rs"]
+pub mod text_effect_03;
 #[path = "../../../../../registry/leptos/components/text_effect/text_effect_05.rs"]
 pub mod text_effect_05;
 #[path = "../../../../../registry/leptos/components/text_effect/text_effect_06.rs"]
