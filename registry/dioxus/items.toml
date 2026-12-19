@@ -3142,3 +3142,6 @@ crates = ["ndekoui-dioxus"]
 
 [calendars-01]
 crates = ["ndekoui-dioxus"]
+
+[chat-01]
+crates = ["ndekoui-dioxus"]

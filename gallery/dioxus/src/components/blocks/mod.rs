@@ -74,6 +74,8 @@ pub mod changelog_01;
 pub mod changelog_02;
 #[path = "../../../../../registry/dioxus/blocks/changelog/changelog_03/mod.rs"]
 pub mod changelog_03;
+#[path = "../../../../../registry/dioxus/blocks/chat/chat_01/mod.rs"]
+pub mod chat_01;
 #[path = "../../../../../registry/dioxus/blocks/contact/contact_01/mod.rs"]
 pub mod contact_01;
 #[path = "../../../../../registry/dioxus/blocks/ctas/ctas_01/mod.rs"]

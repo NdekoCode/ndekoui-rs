@@ -74,6 +74,8 @@ pub mod changelog_01;
 pub mod changelog_02;
 #[path = "../../../../../registry/leptos/blocks/changelog/changelog_03/mod.rs"]
 pub mod changelog_03;
+#[path = "../../../../../registry/leptos/blocks/chat/chat_01/mod.rs"]
+pub mod chat_01;
 #[path = "../../../../../registry/leptos/blocks/contact/contact_01/mod.rs"]
 pub mod contact_01;
 #[path = "../../../../../registry/leptos/blocks/ctas/ctas_01/mod.rs"]
