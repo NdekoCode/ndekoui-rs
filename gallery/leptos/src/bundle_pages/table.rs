@@ -79,6 +79,7 @@ use crate::components::blocks::help_center_01::HelpCenter01;
 use crate::components::blocks::help_center_02::HelpCenter02;
 use crate::components::blocks::heroes_01::Heroes01;
 use crate::components::blocks::heroes_02::Heroes02;
+use crate::components::blocks::heroes_03::Heroes03;
 use crate::components::blocks::heroes_04::Heroes04;
 use crate::components::blocks::heroes_08::Heroes08;
 use crate::components::blocks::heroes_09::Heroes09;
@@ -619,6 +620,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     BundlePage {
         kind: "blocks",
         group: "heroes",
+        name: "heroes-03",
+        title: "Hero with an email capture",
+        demo: heroes_03,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "heroes",
         name: "heroes-04",
         title: "Statement hero",
         demo: heroes_04,
@@ -1055,6 +1063,10 @@ fn heroes_01() -> AnyView {
 
 fn heroes_02() -> AnyView {
     view! { <Heroes02 /> }.into_any()
+}
+
+fn heroes_03() -> AnyView {
+    view! { <Heroes03 /> }.into_any()
 }
 
 fn heroes_04() -> AnyView {

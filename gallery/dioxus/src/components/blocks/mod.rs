@@ -148,6 +148,8 @@ pub mod help_center_02;
 pub mod heroes_01;
 #[path = "../../../../../registry/dioxus/blocks/heroes/heroes_02/mod.rs"]
 pub mod heroes_02;
+#[path = "../../../../../registry/dioxus/blocks/heroes/heroes_03/mod.rs"]
+pub mod heroes_03;
 #[path = "../../../../../registry/dioxus/blocks/heroes/heroes_04/mod.rs"]
 pub mod heroes_04;
 #[path = "../../../../../registry/dioxus/blocks/heroes/heroes_08/mod.rs"]
