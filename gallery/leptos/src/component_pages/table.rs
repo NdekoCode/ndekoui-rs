@@ -503,6 +503,7 @@ use crate::components::popover::popover_07::Popover07;
 use crate::components::popover::popover_08::Popover08;
 use crate::components::popover::popover_09::Popover09;
 use crate::components::prompt::prompt_03::Prompt03;
+use crate::components::prompt::prompt_04::Prompt04;
 use crate::components::prompt::prompt_05::Prompt05;
 use crate::components::prompt::prompt_07::Prompt07;
 use crate::components::prompt::prompt_08::Prompt08;
@@ -4752,6 +4753,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "prompt",
         category_name: "Prompt",
+        name: "prompt-04",
+        title: "Model and effort",
+        width: PreviewWidth::Wide,
+        demo: prompt_04,
+    },
+    ComponentPage {
+        category: "prompt",
+        category_name: "Prompt",
         name: "prompt-05",
         title: "Ghost text",
         width: PreviewWidth::Wide,
@@ -8909,6 +8918,10 @@ fn popover_09() -> AnyView {
 
 fn prompt_03() -> AnyView {
     view! { <Prompt03 /> }.into_any()
+}
+
+fn prompt_04() -> AnyView {
+    view! { <Prompt04 /> }.into_any()
 }
 
 fn prompt_05() -> AnyView {

@@ -503,6 +503,7 @@ use crate::components::popover::popover_07::Popover07;
 use crate::components::popover::popover_08::Popover08;
 use crate::components::popover::popover_09::Popover09;
 use crate::components::prompt::prompt_03::Prompt03;
+use crate::components::prompt::prompt_04::Prompt04;
 use crate::components::prompt::prompt_05::Prompt05;
 use crate::components::prompt::prompt_07::Prompt07;
 use crate::components::prompt::prompt_08::Prompt08;
@@ -4748,6 +4749,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Model picker",
         width: PreviewWidth::Wide,
         demo: prompt_03,
+    },
+    ComponentPage {
+        category: "prompt",
+        category_name: "Prompt",
+        name: "prompt-04",
+        title: "Model and effort",
+        width: PreviewWidth::Wide,
+        demo: prompt_04,
     },
     ComponentPage {
         category: "prompt",
@@ -9900,6 +9909,12 @@ fn popover_09() -> Element {
 fn prompt_03() -> Element {
     rsx! {
         Prompt03 {}
+    }
+}
+
+fn prompt_04() -> Element {
+    rsx! {
+        Prompt04 {}
     }
 }
 
