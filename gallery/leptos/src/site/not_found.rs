@@ -21,7 +21,7 @@ pub fn NotFound() -> impl IntoView {
                     "The link may be old, or the item moved to another category. The catalogue lists everything that is published."
                 </p>
                 <div class="flex flex-wrap justify-center gap-2">
-                    <Button href="/">"Browse the catalogue"</Button>
+                    <Button href="/kit">"Browse the catalogue"</Button>
                 </div>
             </section>
         </SiteShell>

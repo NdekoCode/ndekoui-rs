@@ -1,0 +1,76 @@
+//! The home page, as `app/page.tsx` lays it out in ndekoui: the hero and its
+//! showcase, a statement, the AI kit, the primitives to try, a replay of an
+//! install, the editors, the questions and a closing band.
+//!
+//! The site's frame draws the header and centres the page, so the sections
+//! leave their width and their side padding to it. The section that plays
+//! components through their states waits for registry items that export
+//! their parts, and the links to the repository and to a hosted MCP server
+//! wait for both to exist.
+
+mod closing_band;
+mod pause_offscreen;
+mod reveal;
+mod section_heading;
+mod statement;
+mod tile_field;
+
+use std::collections::BTreeSet;
+
+use dioxus::prelude::*;
+
+use self::closing_band::ClosingBand;
+use self::pause_offscreen::PauseOffscreen;
+use self::reveal::use_reveal_watch;
+use self::statement::Statement;
+use crate::bundle_pages::BUNDLE_PAGES;
+use crate::component_pages::COMPONENT_PAGES;
+use crate::kit::page::count_label_of;
+
+const PAGE_TITLE: &str = "ndekoui - Animated UI component library for Leptos and Dioxus";
+
+/// One rhythm for the whole page: the same space between sections, the same
+/// space under a heading.
+const PAGE_RHYTHM: &str = "relative flex flex-col gap-24 lg:gap-32";
+
+const BLOCK_KIND: &str = "blocks";
+
+const TEMPLATE_KIND: &str = "templates";
+
+fn family_count() -> usize {
+    let categories = COMPONENT_PAGES.iter().map(|page| page.category);
+    let families: BTreeSet<&str> = categories.collect();
+    families.len()
+}
+
+fn bundle_count_of(kind: &str) -> usize {
+    let bundles = BUNDLE_PAGES.iter().filter(|page| page.kind == kind);
+    bundles.count()
+}
+
+/// How the page gives the component count: numbered variants inside
+/// families, as `componentCountPhraseOf` words it.
+fn component_phrase() -> String {
+    let variants = count_label_of(
+        COMPONENT_PAGES.len(),
+        "component variant",
+        "component variants",
+    );
+    let families = count_label_of(family_count(), "family", "families");
+    format!("{variants} across {families}")
+}
+
+#[component]
+pub fn HomePage() -> Element {
+    use_reveal_watch();
+    let phrase = component_phrase();
+    let blocks = count_label_of(bundle_count_of(BLOCK_KIND), "block", "blocks");
+    let templates = count_label_of(bundle_count_of(TEMPLATE_KIND), "template", "templates");
+    rsx! {
+        document::Title { "{PAGE_TITLE}" }
+        div { class: PAGE_RHYTHM,
+            Statement { component_phrase: phrase, blocks, templates }
+            PauseOffscreen { ClosingBand {} }
+        }
+    }
+}
