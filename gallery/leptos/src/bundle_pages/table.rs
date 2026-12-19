@@ -23,6 +23,7 @@ use crate::components::blocks::agent_review_03::AgentReview03;
 use crate::components::blocks::agent_review_04::AgentReview04;
 use crate::components::blocks::ai_data_01::AiData01;
 use crate::components::blocks::ai_data_03::AiData03;
+use crate::components::blocks::ai_product_01::AiProduct01;
 use crate::components::blocks::ai_product_05::AiProduct05;
 use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
@@ -182,6 +183,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "ai-data-03",
         title: "Sorted support inbox",
         demo: ai_data_03,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "ai-product",
+        name: "ai-product-01",
+        title: "Usage and limits",
+        demo: ai_product_01,
     },
     BundlePage {
         kind: "blocks",
@@ -503,6 +511,10 @@ fn ai_data_01() -> AnyView {
 
 fn ai_data_03() -> AnyView {
     view! { <AiData03 /> }.into_any()
+}
+
+fn ai_product_01() -> AnyView {
+    view! { <AiProduct01 /> }.into_any()
 }
 
 fn ai_product_05() -> AnyView {
