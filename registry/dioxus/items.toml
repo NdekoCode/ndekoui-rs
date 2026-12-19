@@ -3247,3 +3247,6 @@ crates = ["ndekoui-dioxus"]
 
 [pricing-06]
 crates = ["ndekoui-dioxus"]
+
+[search-01]
+crates = ["ndekoui-dioxus"]

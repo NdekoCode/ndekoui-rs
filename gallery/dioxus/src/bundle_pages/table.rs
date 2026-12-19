@@ -110,6 +110,7 @@ use crate::components::blocks::pricing_03::Pricing03;
 use crate::components::blocks::pricing_04::Pricing04;
 use crate::components::blocks::pricing_05::Pricing05;
 use crate::components::blocks::pricing_06::Pricing06;
+use crate::components::blocks::search_01::Search01;
 use crate::components::blocks::stats_02::Stats02;
 use crate::components::blocks::team_01::Team01;
 use crate::components::blocks::team_03::Team03;
@@ -858,6 +859,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "search",
+        name: "search-01",
+        title: "Search results",
+        demo: search_01,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "stats",
         name: "stats-02",
         title: "Results section",
@@ -1570,6 +1578,12 @@ fn pricing_05() -> Element {
 fn pricing_06() -> Element {
     rsx! {
         Pricing06 {}
+    }
+}
+
+fn search_01() -> Element {
+    rsx! {
+        Search01 {}
     }
 }
 
