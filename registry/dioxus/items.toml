@@ -3208,3 +3208,6 @@ crates = ["ndekoui-dioxus"]
 
 [maps-01]
 crates = ["ndekoui-dioxus"]
+
+[maps-02]
+crates = ["ndekoui-dioxus"]
