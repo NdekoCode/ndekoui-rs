@@ -834,6 +834,7 @@ use crate::components::tree::tree_11::Tree11;
 use crate::components::tree::tree_12::Tree12;
 use crate::components::tree::tree_13::Tree13;
 use crate::components::tree::tree_14::Tree14;
+use crate::components::tree::tree_15::Tree15;
 use crate::components::voice::voice_01::Voice01;
 use crate::components::voice::voice_02::Voice02;
 use crate::components::voice::voice_03::Voice03;
@@ -7462,6 +7463,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: tree_14,
     },
     ComponentPage {
+        category: "tree",
+        category_name: "Tree",
+        name: "tree-15",
+        title: "Checkable folders",
+        width: PreviewWidth::Compact,
+        demo: tree_15,
+    },
+    ComponentPage {
         category: "voice",
         category_name: "Voice",
         name: "voice-01",
@@ -10809,6 +10818,10 @@ fn tree_13() -> AnyView {
 
 fn tree_14() -> AnyView {
     view! { <Tree14 /> }.into_any()
+}
+
+fn tree_15() -> AnyView {
+    view! { <Tree15 /> }.into_any()
 }
 
 fn voice_01() -> AnyView {
