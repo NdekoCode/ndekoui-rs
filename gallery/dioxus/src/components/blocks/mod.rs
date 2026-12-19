@@ -122,6 +122,8 @@ pub mod features_02;
 pub mod features_03;
 #[path = "../../../../../registry/dioxus/blocks/features/features_04/mod.rs"]
 pub mod features_04;
+#[path = "../../../../../registry/dioxus/blocks/features/features_05/mod.rs"]
+pub mod features_05;
 #[path = "../../../../../registry/dioxus/blocks/footers/footers_02/mod.rs"]
 pub mod footers_02;
 #[path = "../../../../../registry/dioxus/blocks/footers/footers_03/mod.rs"]
