@@ -58,6 +58,8 @@ pub mod app_shells_03;
 pub mod auth_02;
 #[path = "../../../../../registry/dioxus/blocks/auth/auth_04/mod.rs"]
 pub mod auth_04;
+#[path = "../../../../../registry/dioxus/blocks/automations/automations_01/mod.rs"]
+pub mod automations_01;
 #[path = "../../../../../registry/dioxus/blocks/ctas/ctas_01/mod.rs"]
 pub mod ctas_01;
 #[path = "../../../../../registry/dioxus/blocks/ctas/ctas_02/mod.rs"]

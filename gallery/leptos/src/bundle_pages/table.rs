@@ -34,6 +34,7 @@ use crate::components::blocks::app_shells_01::AppShells01;
 use crate::components::blocks::app_shells_03::AppShells03;
 use crate::components::blocks::auth_02::Auth02;
 use crate::components::blocks::auth_04::Auth04;
+use crate::components::blocks::automations_01::Automations01;
 use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
 use crate::components::blocks::faqs_01::Faqs01;
@@ -269,6 +270,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "auth-04",
         title: "Sign in and pick a workspace",
         demo: auth_04,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "automations",
+        name: "automations-01",
+        title: "Rule builder",
+        demo: automations_01,
     },
     BundlePage {
         kind: "blocks",
@@ -627,6 +635,10 @@ fn auth_02() -> AnyView {
 
 fn auth_04() -> AnyView {
     view! { <Auth04 /> }.into_any()
+}
+
+fn automations_01() -> AnyView {
+    view! { <Automations01 /> }.into_any()
 }
 
 fn ctas_01() -> AnyView {
