@@ -2897,3 +2897,6 @@ crates = ["ndekoui-leptos"]
 
 [image-cropper-01]
 crates = ["ndekoui-leptos"]
+
+[image-cropper-02]
+crates = []

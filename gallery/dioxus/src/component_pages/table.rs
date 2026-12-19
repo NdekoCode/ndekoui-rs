@@ -372,6 +372,7 @@ use crate::components::illustration::illustration_09::Illustration09;
 use crate::components::illustration::illustration_10::Illustration10;
 use crate::components::illustration::illustration_11::Illustration11;
 use crate::components::image_cropper::image_cropper_01::ImageCropper01;
+use crate::components::image_cropper::image_cropper_02::ImageCropper02;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -3729,6 +3730,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Avatar uploader with cropper",
         width: PreviewWidth::Wide,
         demo: image_cropper_01,
+    },
+    ComponentPage {
+        category: "image-cropper",
+        category_name: "Image cropper",
+        name: "image-cropper-02",
+        title: "Image cropper",
+        width: PreviewWidth::Wide,
+        demo: image_cropper_02,
     },
     ComponentPage {
         category: "input",
@@ -9375,6 +9384,12 @@ fn illustration_11() -> Element {
 fn image_cropper_01() -> Element {
     rsx! {
         ImageCropper01 {}
+    }
+}
+
+fn image_cropper_02() -> Element {
+    rsx! {
+        ImageCropper02 {}
     }
 }
 
