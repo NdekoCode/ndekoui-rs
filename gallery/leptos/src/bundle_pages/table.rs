@@ -47,6 +47,7 @@ use crate::components::blocks::ctas_02::Ctas02;
 use crate::components::blocks::ctas_03::Ctas03;
 use crate::components::blocks::dashboards_01::Dashboards01;
 use crate::components::blocks::dashboards_02::Dashboards02;
+use crate::components::blocks::dashboards_03::Dashboards03;
 use crate::components::blocks::faqs_01::Faqs01;
 use crate::components::blocks::faqs_02::Faqs02;
 use crate::components::blocks::features_01::Features01;
@@ -371,6 +372,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "dashboards-02",
         title: "Weekly report",
         demo: dashboards_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "dashboards",
+        name: "dashboards-03",
+        title: "Project health",
+        demo: dashboards_03,
     },
     BundlePage {
         kind: "blocks",
@@ -767,6 +775,10 @@ fn dashboards_01() -> AnyView {
 
 fn dashboards_02() -> AnyView {
     view! { <Dashboards02 /> }.into_any()
+}
+
+fn dashboards_03() -> AnyView {
+    view! { <Dashboards03 /> }.into_any()
 }
 
 fn faqs_01() -> AnyView {

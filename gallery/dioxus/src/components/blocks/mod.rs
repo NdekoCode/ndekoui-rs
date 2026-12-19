@@ -84,6 +84,8 @@ pub mod ctas_03;
 pub mod dashboards_01;
 #[path = "../../../../../registry/dioxus/blocks/dashboards/dashboards_02/mod.rs"]
 pub mod dashboards_02;
+#[path = "../../../../../registry/dioxus/blocks/dashboards/dashboards_03/mod.rs"]
+pub mod dashboards_03;
 #[path = "../../../../../registry/dioxus/blocks/faqs/faqs_01/mod.rs"]
 pub mod faqs_01;
 #[path = "../../../../../registry/dioxus/blocks/faqs/faqs_02/mod.rs"]
