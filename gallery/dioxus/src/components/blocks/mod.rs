@@ -8,6 +8,8 @@ pub mod agent_chat_01;
 pub mod agent_chat_02;
 #[path = "../../../../../registry/dioxus/blocks/agent_chat/agent_chat_03/mod.rs"]
 pub mod agent_chat_03;
+#[path = "../../../../../registry/dioxus/blocks/agent_chat/agent_chat_04/mod.rs"]
+pub mod agent_chat_04;
 #[path = "../../../../../registry/dioxus/blocks/ai_product/ai_product_05/mod.rs"]
 pub mod ai_product_05;
 #[path = "../../../../../registry/dioxus/blocks/ctas/ctas_01/mod.rs"]

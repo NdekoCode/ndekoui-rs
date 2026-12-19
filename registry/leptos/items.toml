@@ -3014,3 +3014,6 @@ crates = ["ndekoui-leptos"]
 
 [agent-chat-03]
 crates = ["ndekoui-leptos"]
+
+[agent-chat-04]
+crates = ["ndekoui-leptos"]
