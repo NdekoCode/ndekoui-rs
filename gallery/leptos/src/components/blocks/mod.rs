@@ -164,6 +164,8 @@ pub mod heroes_09;
 pub mod heroes_10;
 #[path = "../../../../../registry/leptos/blocks/heroes/heroes_11/mod.rs"]
 pub mod heroes_11;
+#[path = "../../../../../registry/leptos/blocks/integrations/integrations_01/mod.rs"]
+pub mod integrations_01;
 #[path = "../../../../../registry/leptos/blocks/integrations/integrations_03/mod.rs"]
 pub mod integrations_03;
 #[path = "../../../../../registry/leptos/blocks/logo_clouds/logo_clouds_01/mod.rs"]

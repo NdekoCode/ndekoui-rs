@@ -87,6 +87,7 @@ use crate::components::blocks::heroes_08::Heroes08;
 use crate::components::blocks::heroes_09::Heroes09;
 use crate::components::blocks::heroes_10::Heroes10;
 use crate::components::blocks::heroes_11::Heroes11;
+use crate::components::blocks::integrations_01::Integrations01;
 use crate::components::blocks::integrations_03::Integrations03;
 use crate::components::blocks::logo_clouds_01::LogoClouds01;
 use crate::components::blocks::logo_clouds_02::LogoClouds02;
@@ -675,6 +676,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "heroes-11",
         title: "Typographic hero",
         demo: heroes_11,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "integrations",
+        name: "integrations-01",
+        title: "Integrations directory",
+        demo: integrations_01,
     },
     BundlePage {
         kind: "blocks",
@@ -1280,6 +1288,12 @@ fn heroes_10() -> Element {
 fn heroes_11() -> Element {
     rsx! {
         Heroes11 {}
+    }
+}
+
+fn integrations_01() -> Element {
+    rsx! {
+        Integrations01 {}
     }
 }
 
