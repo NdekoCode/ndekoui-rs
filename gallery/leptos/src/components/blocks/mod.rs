@@ -56,6 +56,8 @@ pub mod app_shells_01;
 pub mod app_shells_03;
 #[path = "../../../../../registry/leptos/blocks/auth/auth_02/mod.rs"]
 pub mod auth_02;
+#[path = "../../../../../registry/leptos/blocks/auth/auth_04/mod.rs"]
+pub mod auth_04;
 #[path = "../../../../../registry/leptos/blocks/ctas/ctas_01/mod.rs"]
 pub mod ctas_01;
 #[path = "../../../../../registry/leptos/blocks/ctas/ctas_02/mod.rs"]
