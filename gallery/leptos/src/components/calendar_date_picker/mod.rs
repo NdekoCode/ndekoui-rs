@@ -24,6 +24,8 @@ pub mod calendar_date_picker_09;
 pub mod calendar_date_picker_10;
 #[path = "../../../../../registry/leptos/components/calendar_date_picker/calendar_date_picker_11.rs"]
 pub mod calendar_date_picker_11;
+#[path = "../../../../../registry/leptos/components/calendar_date_picker/calendar_date_picker_12.rs"]
+pub mod calendar_date_picker_12;
 #[path = "../../../../../registry/leptos/components/calendar_date_picker/calendar_date_picker_14.rs"]
 pub mod calendar_date_picker_14;
 #[path = "../../../../../registry/leptos/components/calendar_date_picker/calendar_date_picker_15.rs"]
