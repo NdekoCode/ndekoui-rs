@@ -75,6 +75,9 @@ pub fn MenuTrigger(
     /// Whether the trigger ignores the user.
     #[prop(into, optional)]
     disabled: Signal<bool>,
+    /// `tabindex`, in place of the one Base UI gives.
+    #[prop(into, optional)]
+    tabindex: MaybeProp<i32>,
     /// The button's `id`, when another part names it, such as the tooltip
     /// whose trigger it is too. A fresh one otherwise.
     #[prop(optional, into)]
@@ -173,6 +176,7 @@ pub fn MenuTrigger(
             <Button
                 class=class
                 disabled=is_disabled
+                tabindex=tabindex
                 on_click=on_click
                 on_mouse_down=on_mouse_down
                 on_pointer_down=on_pointer_down
