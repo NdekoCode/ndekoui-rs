@@ -24,6 +24,7 @@ use crate::components::blocks::agent_review_04::AgentReview04;
 use crate::components::blocks::ai_data_01::AiData01;
 use crate::components::blocks::ai_data_03::AiData03;
 use crate::components::blocks::ai_product_01::AiProduct01;
+use crate::components::blocks::ai_product_02::AiProduct02;
 use crate::components::blocks::ai_product_05::AiProduct05;
 use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
@@ -190,6 +191,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "ai-product-01",
         title: "Usage and limits",
         demo: ai_product_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "ai-product",
+        name: "ai-product-02",
+        title: "Home for an AI app",
+        demo: ai_product_02,
     },
     BundlePage {
         kind: "blocks",
@@ -550,6 +558,12 @@ fn ai_data_03() -> Element {
 fn ai_product_01() -> Element {
     rsx! {
         AiProduct01 {}
+    }
+}
+
+fn ai_product_02() -> Element {
+    rsx! {
+        AiProduct02 {}
     }
 }
 
