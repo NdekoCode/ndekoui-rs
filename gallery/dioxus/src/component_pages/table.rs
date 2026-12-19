@@ -258,6 +258,7 @@ use crate::components::chart::chart_08::Chart08;
 use crate::components::chart::chart_09::Chart09;
 use crate::components::chart::chart_10::Chart10;
 use crate::components::chart::chart_11::Chart11;
+use crate::components::chart::chart_12::Chart12;
 use crate::components::chart::chart_13::Chart13;
 use crate::components::checkbox::checkbox_01::Checkbox01;
 use crate::components::checkbox::checkbox_02::Checkbox02;
@@ -2786,6 +2787,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Lasso scatter",
         width: PreviewWidth::Wide,
         demo: chart_11,
+    },
+    ComponentPage {
+        category: "chart",
+        category_name: "Chart",
+        name: "chart-12",
+        title: "Matchup",
+        width: PreviewWidth::Compact,
+        demo: chart_12,
     },
     ComponentPage {
         category: "chart",
@@ -8412,6 +8421,12 @@ fn chart_10() -> Element {
 fn chart_11() -> Element {
     rsx! {
         Chart11 {}
+    }
+}
+
+fn chart_12() -> Element {
+    rsx! {
+        Chart12 {}
     }
 }
 
