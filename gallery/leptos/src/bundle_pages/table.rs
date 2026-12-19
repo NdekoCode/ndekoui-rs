@@ -36,6 +36,7 @@ use crate::components::blocks::team_04::Team04;
 use crate::components::blocks::team_sections_02::TeamSections02;
 use crate::components::blocks::team_sections_03::TeamSections03;
 use crate::components::blocks::testimonials_01::Testimonials01;
+use crate::components::blocks::testimonials_02::Testimonials02;
 use crate::components::blocks::testimonials_03::Testimonials03;
 use crate::components::blocks::testimonials_05::Testimonials05;
 
@@ -256,6 +257,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     BundlePage {
         kind: "blocks",
         group: "testimonials",
+        name: "testimonials-02",
+        title: "Quote carousel",
+        demo: testimonials_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "testimonials",
         name: "testimonials-03",
         title: "One large quote",
         demo: testimonials_03,
@@ -387,6 +395,10 @@ fn team_sections_03() -> AnyView {
 
 fn testimonials_01() -> AnyView {
     view! { <Testimonials01 /> }.into_any()
+}
+
+fn testimonials_02() -> AnyView {
+    view! { <Testimonials02 /> }.into_any()
 }
 
 fn testimonials_03() -> AnyView {
