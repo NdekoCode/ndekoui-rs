@@ -91,6 +91,7 @@ use crate::components::blocks::integrations_01::Integrations01;
 use crate::components::blocks::integrations_02::Integrations02;
 use crate::components::blocks::integrations_03::Integrations03;
 use crate::components::blocks::integrations_04::Integrations04;
+use crate::components::blocks::legal_01::Legal01;
 use crate::components::blocks::logo_clouds_01::LogoClouds01;
 use crate::components::blocks::logo_clouds_02::LogoClouds02;
 use crate::components::blocks::pricing_01::Pricing01;
@@ -706,6 +707,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "integrations-04",
         title: "Tools under glass",
         demo: integrations_04,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "legal",
+        name: "legal-01",
+        title: "Policies with a section index",
+        demo: legal_01,
     },
     BundlePage {
         kind: "blocks",
@@ -1328,6 +1336,12 @@ fn integrations_03() -> Element {
 fn integrations_04() -> Element {
     rsx! {
         Integrations04 {}
+    }
+}
+
+fn legal_01() -> Element {
+    rsx! {
+        Legal01 {}
     }
 }
 

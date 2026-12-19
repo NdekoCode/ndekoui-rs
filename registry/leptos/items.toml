@@ -3200,3 +3200,6 @@ crates = ["ndekoui-leptos"]
 
 [integrations-04]
 crates = ["ndekoui-leptos"]
+
+[legal-01]
+crates = ["ndekoui-leptos"]

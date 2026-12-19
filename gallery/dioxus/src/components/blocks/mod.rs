@@ -172,6 +172,8 @@ pub mod integrations_02;
 pub mod integrations_03;
 #[path = "../../../../../registry/dioxus/blocks/integrations/integrations_04/mod.rs"]
 pub mod integrations_04;
+#[path = "../../../../../registry/dioxus/blocks/legal/legal_01/mod.rs"]
+pub mod legal_01;
 #[path = "../../../../../registry/dioxus/blocks/logo_clouds/logo_clouds_01/mod.rs"]
 pub mod logo_clouds_01;
 #[path = "../../../../../registry/dioxus/blocks/logo_clouds/logo_clouds_02/mod.rs"]

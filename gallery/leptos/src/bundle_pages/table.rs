@@ -91,6 +91,7 @@ use crate::components::blocks::integrations_01::Integrations01;
 use crate::components::blocks::integrations_02::Integrations02;
 use crate::components::blocks::integrations_03::Integrations03;
 use crate::components::blocks::integrations_04::Integrations04;
+use crate::components::blocks::legal_01::Legal01;
 use crate::components::blocks::logo_clouds_01::LogoClouds01;
 use crate::components::blocks::logo_clouds_02::LogoClouds02;
 use crate::components::blocks::pricing_01::Pricing01;
@@ -709,6 +710,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "legal",
+        name: "legal-01",
+        title: "Policies with a section index",
+        demo: legal_01,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "logo-clouds",
         name: "logo-clouds-01",
         title: "Marquee of placeholder marks",
@@ -1159,6 +1167,10 @@ fn integrations_03() -> AnyView {
 
 fn integrations_04() -> AnyView {
     view! { <Integrations04 /> }.into_any()
+}
+
+fn legal_01() -> AnyView {
+    view! { <Legal01 /> }.into_any()
 }
 
 fn logo_clouds_01() -> AnyView {
