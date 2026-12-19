@@ -337,7 +337,8 @@ pub fn NumberField(
 
     view! {
         <div
-            class=move || class.get()
+            // A plain attribute: `class=` writes an empty one without a class.
+            {..custom_attribute("class", move || class.get())}
             data-disabled=move || state.get().data_disabled()
             data-touched=move || state.get().data_touched()
             data-dirty=move || state.get().data_dirty()
