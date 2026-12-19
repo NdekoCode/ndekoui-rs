@@ -7,6 +7,7 @@ use leptos::prelude::*;
 
 use super::BundlePage;
 use crate::components::blocks::agent_chat_01::AgentChat01;
+use crate::components::blocks::agent_chat_02::AgentChat02;
 use crate::components::blocks::ai_product_05::AiProduct05;
 use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
@@ -54,6 +55,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "agent-chat-01",
         title: "Agent chat with its run",
         demo: agent_chat_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "agent-chat",
+        name: "agent-chat-02",
+        title: "Chat with an artifact",
+        demo: agent_chat_02,
     },
     BundlePage {
         kind: "blocks",
@@ -311,6 +319,10 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
 
 fn agent_chat_01() -> AnyView {
     view! { <AgentChat01 /> }.into_any()
+}
+
+fn agent_chat_02() -> AnyView {
+    view! { <AgentChat02 /> }.into_any()
 }
 
 fn ai_product_05() -> AnyView {
