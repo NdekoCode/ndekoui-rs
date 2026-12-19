@@ -2878,3 +2878,6 @@ crates = ["ndekoui-dioxus"]
 
 [dialog-17]
 crates = ["ndekoui-dioxus"]
+
+[file-upload-14]
+crates = ["ndekoui-dioxus"]

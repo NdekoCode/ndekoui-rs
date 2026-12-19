@@ -358,6 +358,7 @@ use crate::components::file_upload::file_upload_10::FileUpload10;
 use crate::components::file_upload::file_upload_11::FileUpload11;
 use crate::components::file_upload::file_upload_12::FileUpload12;
 use crate::components::file_upload::file_upload_13::FileUpload13;
+use crate::components::file_upload::file_upload_14::FileUpload14;
 use crate::components::file_upload::file_upload_15::FileUpload15;
 use crate::components::illustration::illustration_01::Illustration01;
 use crate::components::illustration::illustration_03::Illustration03;
@@ -3611,6 +3612,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Upload with progress",
         width: PreviewWidth::Wide,
         demo: file_upload_13,
+    },
+    ComponentPage {
+        category: "file-upload",
+        category_name: "File upload",
+        name: "file-upload-14",
+        title: "Avatar uploader with cropper",
+        width: PreviewWidth::Wide,
+        demo: file_upload_14,
     },
     ComponentPage {
         category: "file-upload",
@@ -8536,6 +8545,10 @@ fn file_upload_12() -> AnyView {
 
 fn file_upload_13() -> AnyView {
     view! { <FileUpload13 /> }.into_any()
+}
+
+fn file_upload_14() -> AnyView {
+    view! { <FileUpload14 /> }.into_any()
 }
 
 fn file_upload_15() -> AnyView {
