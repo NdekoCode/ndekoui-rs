@@ -106,6 +106,8 @@ pub mod empty_states_04;
 pub mod error_pages_01;
 #[path = "../../../../../registry/leptos/blocks/error_pages/error_pages_02/mod.rs"]
 pub mod error_pages_02;
+#[path = "../../../../../registry/leptos/blocks/error_pages/error_pages_03/mod.rs"]
+pub mod error_pages_03;
 #[path = "../../../../../registry/leptos/blocks/faqs/faqs_01/mod.rs"]
 pub mod faqs_01;
 #[path = "../../../../../registry/leptos/blocks/faqs/faqs_02/mod.rs"]

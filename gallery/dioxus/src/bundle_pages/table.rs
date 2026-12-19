@@ -58,6 +58,7 @@ use crate::components::blocks::empty_states_03::EmptyStates03;
 use crate::components::blocks::empty_states_04::EmptyStates04;
 use crate::components::blocks::error_pages_01::ErrorPages01;
 use crate::components::blocks::error_pages_02::ErrorPages02;
+use crate::components::blocks::error_pages_03::ErrorPages03;
 use crate::components::blocks::faqs_01::Faqs01;
 use crate::components::blocks::faqs_02::Faqs02;
 use crate::components::blocks::features_01::Features01;
@@ -459,6 +460,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "error-pages-02",
         title: "Server error",
         demo: error_pages_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "error-pages",
+        name: "error-pages-03",
+        title: "Maintenance",
+        demo: error_pages_03,
     },
     BundlePage {
         kind: "blocks",
@@ -1002,6 +1010,12 @@ fn error_pages_01() -> Element {
 fn error_pages_02() -> Element {
     rsx! {
         ErrorPages02 {}
+    }
+}
+
+fn error_pages_03() -> Element {
+    rsx! {
+        ErrorPages03 {}
     }
 }
 
