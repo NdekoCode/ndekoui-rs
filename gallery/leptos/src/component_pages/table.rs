@@ -426,6 +426,7 @@ use crate::components::input::input_43::Input43;
 use crate::components::input::input_44::Input44;
 use crate::components::input::input_45::Input45;
 use crate::components::input::input_46::Input46;
+use crate::components::input::input_47::Input47;
 use crate::components::input::input_52::Input52;
 use crate::components::input::input_53::Input53;
 use crate::components::input::input_54::Input54;
@@ -4174,6 +4175,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Spaced code input",
         width: PreviewWidth::Compact,
         demo: input_46,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-47",
+        title: "Phone number input",
+        width: PreviewWidth::Compact,
+        demo: input_47,
     },
     ComponentPage {
         category: "input",
@@ -8979,6 +8988,10 @@ fn input_45() -> AnyView {
 
 fn input_46() -> AnyView {
     view! { <Input46 /> }.into_any()
+}
+
+fn input_47() -> AnyView {
+    view! { <Input47 /> }.into_any()
 }
 
 fn input_52() -> AnyView {
