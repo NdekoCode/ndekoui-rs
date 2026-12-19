@@ -32,6 +32,8 @@ pub mod chart_13;
 pub mod chart_14;
 #[path = "../../../../../registry/dioxus/components/chart/chart_15.rs"]
 pub mod chart_15;
+#[path = "../../../../../registry/dioxus/components/chart/chart_16.rs"]
+pub mod chart_16;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
