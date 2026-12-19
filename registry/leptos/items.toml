@@ -3302,3 +3302,6 @@ crates = ["ndekoui-leptos"]
 
 [marketing-04]
 crates = ["ndekoui-leptos"]
+
+[marketing-06]
+crates = ["ndekoui-leptos"]

@@ -8,3 +8,5 @@ pub mod marketing_03;
 pub mod marketing_04;
 #[path = "../../../../../registry/leptos/templates/contact/marketing_05/mod.rs"]
 pub mod marketing_05;
+#[path = "../../../../../registry/leptos/templates/docs/marketing_06/mod.rs"]
+pub mod marketing_06;
