@@ -112,6 +112,7 @@ use crate::components::blocks::pricing_05::Pricing05;
 use crate::components::blocks::pricing_06::Pricing06;
 use crate::components::blocks::search_01::Search01;
 use crate::components::blocks::settings_01::Settings01;
+use crate::components::blocks::settings_02::Settings02;
 use crate::components::blocks::stats_02::Stats02;
 use crate::components::blocks::team_01::Team01;
 use crate::components::blocks::team_03::Team03;
@@ -874,6 +875,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "settings",
+        name: "settings-02",
+        title: "Notifications by channel",
+        demo: settings_02,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "stats",
         name: "stats-02",
         title: "Results section",
@@ -1387,6 +1395,10 @@ fn search_01() -> AnyView {
 
 fn settings_01() -> AnyView {
     view! { <Settings01 /> }.into_any()
+}
+
+fn settings_02() -> AnyView {
+    view! { <Settings02 /> }.into_any()
 }
 
 fn stats_02() -> AnyView {

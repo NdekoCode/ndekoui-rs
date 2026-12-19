@@ -214,6 +214,8 @@ pub mod pricing_06;
 pub mod search_01;
 #[path = "../../../../../registry/dioxus/blocks/settings/settings_01/mod.rs"]
 pub mod settings_01;
+#[path = "../../../../../registry/dioxus/blocks/settings/settings_02/mod.rs"]
+pub mod settings_02;
 #[path = "../../../../../registry/dioxus/blocks/stats/stats_02/mod.rs"]
 pub mod stats_02;
 #[path = "../../../../../registry/dioxus/blocks/team/team_01/mod.rs"]
