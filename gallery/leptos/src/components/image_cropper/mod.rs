@@ -16,6 +16,8 @@ pub mod image_cropper_05;
 pub mod image_cropper_06;
 #[path = "../../../../../registry/leptos/components/image_cropper/image_cropper_07.rs"]
 pub mod image_cropper_07;
+#[path = "../../../../../registry/leptos/components/image_cropper/image_cropper_08.rs"]
+pub mod image_cropper_08;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
