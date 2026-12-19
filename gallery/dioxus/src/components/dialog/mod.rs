@@ -32,6 +32,8 @@ pub mod dialog_13;
 pub mod dialog_14;
 #[path = "../../../../../registry/dioxus/components/dialog/dialog_15.rs"]
 pub mod dialog_15;
+#[path = "../../../../../registry/dioxus/components/dialog/dialog_16.rs"]
+pub mod dialog_16;
 #[path = "../../../../../registry/dioxus/components/dialog/dialog_18.rs"]
 pub mod dialog_18;
 #[path = "../../../../../registry/dioxus/components/dialog/dialog_19.rs"]
@@ -46,6 +48,8 @@ pub mod dialog_21;
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/dialog/parts"]
 pub mod parts {
+    #[path = "card_mark.rs"]
+    pub mod card_mark;
     #[path = "submit_content.rs"]
     pub mod submit_content;
 }
