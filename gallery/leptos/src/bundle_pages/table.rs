@@ -106,6 +106,7 @@ use crate::components::blocks::onboarding_03::Onboarding03;
 use crate::components::blocks::page_headers_01::PageHeaders01;
 use crate::components::blocks::pricing_01::Pricing01;
 use crate::components::blocks::pricing_02::Pricing02;
+use crate::components::blocks::pricing_03::Pricing03;
 use crate::components::blocks::stats_02::Stats02;
 use crate::components::blocks::team_01::Team01;
 use crate::components::blocks::team_03::Team03;
@@ -826,6 +827,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "pricing",
+        name: "pricing-03",
+        title: "Seats and usage calculator",
+        demo: pricing_03,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "stats",
         name: "stats-02",
         title: "Results section",
@@ -1315,6 +1323,10 @@ fn pricing_01() -> AnyView {
 
 fn pricing_02() -> AnyView {
     view! { <Pricing02 /> }.into_any()
+}
+
+fn pricing_03() -> AnyView {
+    view! { <Pricing03 /> }.into_any()
 }
 
 fn stats_02() -> AnyView {
