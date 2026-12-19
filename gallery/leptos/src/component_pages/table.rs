@@ -611,6 +611,7 @@ use crate::components::select::select_46::Select46;
 use crate::components::select::select_47::Select47;
 use crate::components::select::select_48::Select48;
 use crate::components::select::select_49::Select49;
+use crate::components::select::select_50::Select50;
 use crate::components::select::select_52::Select52;
 use crate::components::select::select_53::Select53;
 use crate::components::slider::slider_01::Slider01;
@@ -5627,6 +5628,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "select",
         category_name: "Select",
+        name: "select-50",
+        title: "Multiple listbox",
+        width: PreviewWidth::Compact,
+        demo: select_50,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
         name: "select-52",
         title: "Popup around the pointer",
         width: PreviewWidth::Compact,
@@ -9440,6 +9449,10 @@ fn select_48() -> AnyView {
 
 fn select_49() -> AnyView {
     view! { <Select49 /> }.into_any()
+}
+
+fn select_50() -> AnyView {
+    view! { <Select50 /> }.into_any()
 }
 
 fn select_52() -> AnyView {
