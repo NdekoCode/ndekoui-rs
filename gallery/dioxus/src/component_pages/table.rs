@@ -610,6 +610,7 @@ use crate::components::select::select_45::Select45;
 use crate::components::select::select_46::Select46;
 use crate::components::select::select_47::Select47;
 use crate::components::select::select_48::Select48;
+use crate::components::select::select_49::Select49;
 use crate::components::select::select_52::Select52;
 use crate::components::select::select_53::Select53;
 use crate::components::slider::slider_01::Slider01;
@@ -5614,6 +5615,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Native multiple select",
         width: PreviewWidth::Compact,
         demo: select_48,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-49",
+        title: "Listbox",
+        width: PreviewWidth::Compact,
+        demo: select_49,
     },
     ComponentPage {
         category: "select",
@@ -10632,6 +10641,12 @@ fn select_47() -> Element {
 fn select_48() -> Element {
     rsx! {
         Select48 {}
+    }
+}
+
+fn select_49() -> Element {
+    rsx! {
+        Select49 {}
     }
 }
 
