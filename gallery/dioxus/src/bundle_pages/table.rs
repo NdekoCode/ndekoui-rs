@@ -46,6 +46,7 @@ use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
 use crate::components::blocks::ctas_03::Ctas03;
 use crate::components::blocks::dashboards_01::Dashboards01;
+use crate::components::blocks::dashboards_02::Dashboards02;
 use crate::components::blocks::faqs_01::Faqs01;
 use crate::components::blocks::faqs_02::Faqs02;
 use crate::components::blocks::features_01::Features01;
@@ -363,6 +364,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "dashboards-01",
         title: "Overview with a figures band",
         demo: dashboards_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "dashboards",
+        name: "dashboards-02",
+        title: "Weekly report",
+        demo: dashboards_02,
     },
     BundlePage {
         kind: "blocks",
@@ -834,6 +842,12 @@ fn ctas_03() -> Element {
 fn dashboards_01() -> Element {
     rsx! {
         Dashboards01 {}
+    }
+}
+
+fn dashboards_02() -> Element {
+    rsx! {
+        Dashboards02 {}
     }
 }
 
