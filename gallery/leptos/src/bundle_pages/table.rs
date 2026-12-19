@@ -88,6 +88,7 @@ use crate::components::blocks::heroes_09::Heroes09;
 use crate::components::blocks::heroes_10::Heroes10;
 use crate::components::blocks::heroes_11::Heroes11;
 use crate::components::blocks::integrations_01::Integrations01;
+use crate::components::blocks::integrations_02::Integrations02;
 use crate::components::blocks::integrations_03::Integrations03;
 use crate::components::blocks::logo_clouds_01::LogoClouds01;
 use crate::components::blocks::logo_clouds_02::LogoClouds02;
@@ -687,6 +688,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     BundlePage {
         kind: "blocks",
         group: "integrations",
+        name: "integrations-02",
+        title: "Integrations marquee",
+        demo: integrations_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "integrations",
         name: "integrations-03",
         title: "Integration areas",
         demo: integrations_03,
@@ -1131,6 +1139,10 @@ fn heroes_11() -> AnyView {
 
 fn integrations_01() -> AnyView {
     view! { <Integrations01 /> }.into_any()
+}
+
+fn integrations_02() -> AnyView {
+    view! { <Integrations02 /> }.into_any()
 }
 
 fn integrations_03() -> AnyView {
