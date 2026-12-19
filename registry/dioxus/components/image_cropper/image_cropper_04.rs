@@ -1,0 +1,27 @@
+use dioxus::prelude::*;
+
+use super::parts::placeholder_image::use_placeholder_image;
+use crate::components::ui::cropper::{Cropper, CropperCropArea, CropperDescription, CropperImage};
+
+/// A cropper whose crop area is outlined in the brand colour.
+#[component]
+pub fn ImageCropper04() -> Element {
+    let image = use_placeholder_image();
+
+    rsx! {
+        div { class: "w-full",
+            if let Some(image) = image {
+                Cropper { class: "h-80", image,
+                    CropperDescription {}
+                    CropperImage {}
+                    CropperCropArea { class: "border-primary" }
+                }
+            } else {
+                div {
+                    aria_hidden: "true",
+                    class: "bg-foreground/[0.04] h-80 w-full rounded-xl",
+                }
+            }
+        }
+    }
+}
