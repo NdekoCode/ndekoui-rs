@@ -1,6 +1,7 @@
 // Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
+use leptos::attr::custom::custom_attribute;
 use leptos::context::Provider;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
@@ -87,7 +88,8 @@ pub fn Reasoning(
     // by side keep their own state.
     view! {
         <Provider value=reasoning>
-            <div data-slot="reasoning" class=move || class.get()>
+            // A plain attribute: `class=` writes an empty one without a class.
+            <div data-slot="reasoning" {..custom_attribute("class", move || class.get())}>
                 {children()}
             </div>
         </Provider>
