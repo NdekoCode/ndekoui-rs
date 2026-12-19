@@ -103,6 +103,7 @@ use crate::components::blocks::notifications_03::Notifications03;
 use crate::components::blocks::onboarding_01::Onboarding01;
 use crate::components::blocks::onboarding_02::Onboarding02;
 use crate::components::blocks::onboarding_03::Onboarding03;
+use crate::components::blocks::page_headers_01::PageHeaders01;
 use crate::components::blocks::pricing_01::Pricing01;
 use crate::components::blocks::stats_02::Stats02;
 use crate::components::blocks::team_01::Team01;
@@ -803,6 +804,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "page-headers",
+        name: "page-headers-01",
+        title: "Page header that condenses",
+        demo: page_headers_01,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "pricing",
         name: "pricing-01",
         title: "Two plans with a billing switch",
@@ -1480,6 +1488,12 @@ fn onboarding_02() -> Element {
 fn onboarding_03() -> Element {
     rsx! {
         Onboarding03 {}
+    }
+}
+
+fn page_headers_01() -> Element {
+    rsx! {
+        PageHeaders01 {}
     }
 }
 

@@ -196,6 +196,8 @@ pub mod onboarding_01;
 pub mod onboarding_02;
 #[path = "../../../../../registry/leptos/blocks/onboarding/onboarding_03/mod.rs"]
 pub mod onboarding_03;
+#[path = "../../../../../registry/leptos/blocks/page_headers/page_headers_01/mod.rs"]
+pub mod page_headers_01;
 #[path = "../../../../../registry/leptos/blocks/pricing/pricing_01/mod.rs"]
 pub mod pricing_01;
 #[path = "../../../../../registry/leptos/blocks/stats/stats_02/mod.rs"]

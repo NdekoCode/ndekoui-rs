@@ -3229,3 +3229,6 @@ crates = ["ndekoui-dioxus"]
 
 [onboarding-03]
 crates = ["ndekoui-dioxus"]
+
+[page-headers-01]
+crates = ["ndekoui-dioxus"]
