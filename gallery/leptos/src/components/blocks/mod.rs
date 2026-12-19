@@ -138,6 +138,8 @@ pub mod footers_04;
 pub mod footers_05;
 #[path = "../../../../../registry/leptos/blocks/headers/headers_01/mod.rs"]
 pub mod headers_01;
+#[path = "../../../../../registry/leptos/blocks/headers/headers_02/mod.rs"]
+pub mod headers_02;
 #[path = "../../../../../registry/leptos/blocks/heroes/heroes_01/mod.rs"]
 pub mod heroes_01;
 #[path = "../../../../../registry/leptos/blocks/heroes/heroes_04/mod.rs"]

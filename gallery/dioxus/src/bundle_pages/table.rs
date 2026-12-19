@@ -74,6 +74,7 @@ use crate::components::blocks::footers_03::Footers03;
 use crate::components::blocks::footers_04::Footers04;
 use crate::components::blocks::footers_05::Footers05;
 use crate::components::blocks::headers_01::Headers01;
+use crate::components::blocks::headers_02::Headers02;
 use crate::components::blocks::heroes_01::Heroes01;
 use crate::components::blocks::heroes_04::Heroes04;
 use crate::components::blocks::heroes_08::Heroes08;
@@ -576,6 +577,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "headers-01",
         title: "Navbar with a sliding menu panel",
         demo: headers_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "headers",
+        name: "headers-02",
+        title: "Minimal floating navbar",
+        demo: headers_02,
     },
     BundlePage {
         kind: "blocks",
@@ -1138,6 +1146,12 @@ fn footers_05() -> Element {
 fn headers_01() -> Element {
     rsx! {
         Headers01 {}
+    }
+}
+
+fn headers_02() -> Element {
+    rsx! {
+        Headers02 {}
     }
 }
 

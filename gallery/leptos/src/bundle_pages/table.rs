@@ -74,6 +74,7 @@ use crate::components::blocks::footers_03::Footers03;
 use crate::components::blocks::footers_04::Footers04;
 use crate::components::blocks::footers_05::Footers05;
 use crate::components::blocks::headers_01::Headers01;
+use crate::components::blocks::headers_02::Headers02;
 use crate::components::blocks::heroes_01::Heroes01;
 use crate::components::blocks::heroes_04::Heroes04;
 use crate::components::blocks::heroes_08::Heroes08;
@@ -579,6 +580,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "headers",
+        name: "headers-02",
+        title: "Minimal floating navbar",
+        demo: headers_02,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "heroes",
         name: "heroes-01",
         title: "Split hero",
@@ -1003,6 +1011,10 @@ fn footers_05() -> AnyView {
 
 fn headers_01() -> AnyView {
     view! { <Headers01 /> }.into_any()
+}
+
+fn headers_02() -> AnyView {
+    view! { <Headers02 /> }.into_any()
 }
 
 fn heroes_01() -> AnyView {
