@@ -1164,10 +1164,12 @@ impl DragScene<'_> {
             return placement_at_open_folder(is_at_top, inside);
         }
         let is_last = category == DropCategory::LastInGroup;
+        let mut left_of_last = None;
         if is_last {
-            if let Some(placement) = self.placement_left_of_last(pointer, item_id) {
-                return placement;
-            }
+            left_of_last = self.placement_left_of_last(pointer, item_id);
+        }
+        if let Some(placement) = left_of_last {
+            return placement;
         }
         if is_at_top {
             return Placement::ReorderAbove;
@@ -1322,10 +1324,9 @@ impl DragScene<'_> {
         let has_parent = self.rows.meta_of(&target.item_id).is_some();
         let above_index = place.drag_line_index.checked_sub(1);
         let targeted = above_index.and_then(|index| self.rows.at(index));
-        if let Some(targeted) = targeted {
-            if let Some(reparented) = self.reparent_step(targeted, place, is_up, has_parent, state) {
-                return Some(reparented);
-            }
+        let reparented = targeted.and_then(|row| self.reparent_step(row, place, is_up, has_parent, state));
+        if reparented.is_some() {
+            return reparented;
         }
         let next_index = next_line_row_of(place.drag_line_index, is_up)?;
         let row = self.rows.at(next_index)?;
