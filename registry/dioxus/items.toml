@@ -3094,3 +3094,6 @@ crates = ["ndekoui-dioxus"]
 
 [blog-01]
 crates = ["ndekoui-dioxus"]
+
+[blog-02]
+crates = ["ndekoui-dioxus"]
