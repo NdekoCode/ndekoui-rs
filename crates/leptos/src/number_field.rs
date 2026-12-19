@@ -462,6 +462,18 @@ pub fn NumberFieldInput(
         read_pasted(context, node, &event);
     };
 
+    // Leptos holds at most 26 attributes on one element, counting the ones
+    // a caller spreads on it, so the state attributes go in a group.
+    let state_attributes = (
+        custom_attribute("data-disabled", move || state.get().data_disabled()),
+        custom_attribute("data-touched", move || state.get().data_touched()),
+        custom_attribute("data-dirty", move || state.get().data_dirty()),
+        custom_attribute("data-valid", move || state.get().data_valid()),
+        custom_attribute("data-invalid", move || state.get().data_invalid()),
+        custom_attribute("data-filled", move || state.get().data_filled()),
+        custom_attribute("data-focused", move || state.get().data_focused()),
+    );
+
     view! {
         <input
             {..custom_attribute(AUTOCORRECT, OFF)}
@@ -476,13 +488,7 @@ pub fn NumberFieldInput(
             aria-labelledby=labelled_by
             aria-describedby=described_by
             disabled=move || is_disabled.get()
-            data-disabled=move || state.get().data_disabled()
-            data-touched=move || state.get().data_touched()
-            data-dirty=move || state.get().data_dirty()
-            data-valid=move || state.get().data_valid()
-            data-invalid=move || state.get().data_invalid()
-            data-filled=move || state.get().data_filled()
-            data-focused=move || state.get().data_focused()
+            {..state_attributes}
             class=move || class.get()
             value=starting_text
             prop:value=move || context.text.get()
