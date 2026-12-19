@@ -2899,3 +2899,6 @@ crates = ["ndekoui-dioxus"]
 
 [image-cropper-02]
 crates = []
+
+[image-cropper-03]
+crates = []
