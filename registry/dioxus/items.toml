@@ -3250,3 +3250,6 @@ crates = ["ndekoui-dioxus"]
 
 [search-01]
 crates = ["ndekoui-dioxus"]
+
+[settings-01]
+crates = ["ndekoui-dioxus"]
