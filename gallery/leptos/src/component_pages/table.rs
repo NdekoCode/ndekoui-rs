@@ -505,6 +505,7 @@ use crate::components::popover::popover_09::Popover09;
 use crate::components::prompt::prompt_03::Prompt03;
 use crate::components::prompt::prompt_04::Prompt04;
 use crate::components::prompt::prompt_05::Prompt05;
+use crate::components::prompt::prompt_06::Prompt06;
 use crate::components::prompt::prompt_07::Prompt07;
 use crate::components::prompt::prompt_08::Prompt08;
 use crate::components::prompt::prompt_12::Prompt12;
@@ -4769,6 +4770,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "prompt",
         category_name: "Prompt",
+        name: "prompt-06",
+        title: "Rewrite in place",
+        width: PreviewWidth::Wide,
+        demo: prompt_06,
+    },
+    ComponentPage {
+        category: "prompt",
+        category_name: "Prompt",
         name: "prompt-07",
         title: "Prompt templates",
         width: PreviewWidth::Full,
@@ -8926,6 +8935,10 @@ fn prompt_04() -> AnyView {
 
 fn prompt_05() -> AnyView {
     view! { <Prompt05 /> }.into_any()
+}
+
+fn prompt_06() -> AnyView {
+    view! { <Prompt06 /> }.into_any()
 }
 
 fn prompt_07() -> AnyView {

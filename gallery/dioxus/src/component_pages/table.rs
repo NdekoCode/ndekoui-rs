@@ -505,6 +505,7 @@ use crate::components::popover::popover_09::Popover09;
 use crate::components::prompt::prompt_03::Prompt03;
 use crate::components::prompt::prompt_04::Prompt04;
 use crate::components::prompt::prompt_05::Prompt05;
+use crate::components::prompt::prompt_06::Prompt06;
 use crate::components::prompt::prompt_07::Prompt07;
 use crate::components::prompt::prompt_08::Prompt08;
 use crate::components::prompt::prompt_12::Prompt12;
@@ -4765,6 +4766,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Ghost text",
         width: PreviewWidth::Wide,
         demo: prompt_05,
+    },
+    ComponentPage {
+        category: "prompt",
+        category_name: "Prompt",
+        name: "prompt-06",
+        title: "Rewrite in place",
+        width: PreviewWidth::Wide,
+        demo: prompt_06,
     },
     ComponentPage {
         category: "prompt",
@@ -9921,6 +9930,12 @@ fn prompt_04() -> Element {
 fn prompt_05() -> Element {
     rsx! {
         Prompt05 {}
+    }
+}
+
+fn prompt_06() -> Element {
+    rsx! {
+        Prompt06 {}
     }
 }
 
