@@ -75,6 +75,7 @@ use crate::components::blocks::footers_04::Footers04;
 use crate::components::blocks::footers_05::Footers05;
 use crate::components::blocks::headers_01::Headers01;
 use crate::components::blocks::headers_02::Headers02;
+use crate::components::blocks::help_center_01::HelpCenter01;
 use crate::components::blocks::heroes_01::Heroes01;
 use crate::components::blocks::heroes_04::Heroes04;
 use crate::components::blocks::heroes_08::Heroes08;
@@ -584,6 +585,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "headers-02",
         title: "Minimal floating navbar",
         demo: headers_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "help-center",
+        name: "help-center-01",
+        title: "Help center",
+        demo: help_center_01,
     },
     BundlePage {
         kind: "blocks",
@@ -1152,6 +1160,12 @@ fn headers_01() -> Element {
 fn headers_02() -> Element {
     rsx! {
         Headers02 {}
+    }
+}
+
+fn help_center_01() -> Element {
+    rsx! {
+        HelpCenter01 {}
     }
 }
 

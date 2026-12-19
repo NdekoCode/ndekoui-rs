@@ -75,6 +75,7 @@ use crate::components::blocks::footers_04::Footers04;
 use crate::components::blocks::footers_05::Footers05;
 use crate::components::blocks::headers_01::Headers01;
 use crate::components::blocks::headers_02::Headers02;
+use crate::components::blocks::help_center_01::HelpCenter01;
 use crate::components::blocks::heroes_01::Heroes01;
 use crate::components::blocks::heroes_04::Heroes04;
 use crate::components::blocks::heroes_08::Heroes08;
@@ -587,6 +588,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "help-center",
+        name: "help-center-01",
+        title: "Help center",
+        demo: help_center_01,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "heroes",
         name: "heroes-01",
         title: "Split hero",
@@ -1015,6 +1023,10 @@ fn headers_01() -> AnyView {
 
 fn headers_02() -> AnyView {
     view! { <Headers02 /> }.into_any()
+}
+
+fn help_center_01() -> AnyView {
+    view! { <HelpCenter01 /> }.into_any()
 }
 
 fn heroes_01() -> AnyView {
