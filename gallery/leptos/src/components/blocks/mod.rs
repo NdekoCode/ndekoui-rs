@@ -12,6 +12,8 @@ pub mod agent_chat_03;
 pub mod agent_chat_04;
 #[path = "../../../../../registry/leptos/blocks/agent_ops/agent_ops_01/mod.rs"]
 pub mod agent_ops_01;
+#[path = "../../../../../registry/leptos/blocks/agent_ops/agent_ops_02/mod.rs"]
+pub mod agent_ops_02;
 #[path = "../../../../../registry/leptos/blocks/ai_product/ai_product_05/mod.rs"]
 pub mod ai_product_05;
 #[path = "../../../../../registry/leptos/blocks/ctas/ctas_01/mod.rs"]

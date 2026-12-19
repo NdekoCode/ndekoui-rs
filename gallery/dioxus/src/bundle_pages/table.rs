@@ -11,6 +11,7 @@ use crate::components::blocks::agent_chat_02::AgentChat02;
 use crate::components::blocks::agent_chat_03::AgentChat03;
 use crate::components::blocks::agent_chat_04::AgentChat04;
 use crate::components::blocks::agent_ops_01::AgentOps01;
+use crate::components::blocks::agent_ops_02::AgentOps02;
 use crate::components::blocks::ai_product_05::AiProduct05;
 use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
@@ -86,6 +87,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "agent-ops-01",
         title: "Agents overview",
         demo: agent_ops_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "agent-ops",
+        name: "agent-ops-02",
+        title: "Evals before shipping",
+        demo: agent_ops_02,
     },
     BundlePage {
         kind: "blocks",
@@ -368,6 +376,12 @@ fn agent_chat_04() -> Element {
 fn agent_ops_01() -> Element {
     rsx! {
         AgentOps01 {}
+    }
+}
+
+fn agent_ops_02() -> Element {
+    rsx! {
+        AgentOps02 {}
     }
 }
 
