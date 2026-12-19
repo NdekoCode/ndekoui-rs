@@ -244,6 +244,8 @@ pub mod team_01;
 pub mod team_03;
 #[path = "../../../../../registry/dioxus/blocks/team/team_04/mod.rs"]
 pub mod team_04;
+#[path = "../../../../../registry/dioxus/blocks/team_sections/team_sections_01/mod.rs"]
+pub mod team_sections_01;
 #[path = "../../../../../registry/dioxus/blocks/team_sections/team_sections_02/mod.rs"]
 pub mod team_sections_02;
 #[path = "../../../../../registry/dioxus/blocks/team_sections/team_sections_03/mod.rs"]

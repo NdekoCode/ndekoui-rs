@@ -127,6 +127,7 @@ use crate::components::blocks::task_lists_02::TaskLists02;
 use crate::components::blocks::team_01::Team01;
 use crate::components::blocks::team_03::Team03;
 use crate::components::blocks::team_04::Team04;
+use crate::components::blocks::team_sections_01::TeamSections01;
 use crate::components::blocks::team_sections_02::TeamSections02;
 use crate::components::blocks::team_sections_03::TeamSections03;
 use crate::components::blocks::testimonials_01::Testimonials01;
@@ -991,6 +992,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     BundlePage {
         kind: "blocks",
         group: "team-sections",
+        name: "team-sections-01",
+        title: "Team grid",
+        demo: team_sections_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "team-sections",
         name: "team-sections-02",
         title: "Team list",
         demo: team_sections_02,
@@ -1776,6 +1784,12 @@ fn team_03() -> Element {
 fn team_04() -> Element {
     rsx! {
         Team04 {}
+    }
+}
+
+fn team_sections_01() -> Element {
+    rsx! {
+        TeamSections01 {}
     }
 }
 
