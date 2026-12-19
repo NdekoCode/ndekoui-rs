@@ -2,5 +2,7 @@
 //! registry, so the gallery shows the very code that `cargo ndekoui add` copies
 //! into a project. The translator's `pages.mjs` writes this file.
 
+#[path = "../../../../../registry/dioxus/templates/pricing/marketing_03/mod.rs"]
+pub mod marketing_03;
 #[path = "../../../../../registry/dioxus/templates/contact/marketing_05/mod.rs"]
 pub mod marketing_05;

@@ -2846,3 +2846,6 @@ crates = ["ndekoui-leptos"]
 
 [marketing-05]
 crates = ["ndekoui-leptos"]
+
+[marketing-03]
+crates = ["ndekoui-leptos"]
