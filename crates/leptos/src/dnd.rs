@@ -200,8 +200,8 @@ struct Previous {
 /// over. The callbacks hear each step, and the live region says it.
 #[component]
 pub fn DndContext(
-    /// React's `id`: the draggables are described by
-    /// `DndDescribedBy-{id}`.
+    /// React's `id`, which the hidden instructions take as theirs: it
+    /// describes the draggables, as dnd-kit's `useUniqueId` keeps it.
     #[prop(into)]
     id: String,
     sensors: Sensors,
@@ -277,7 +277,7 @@ pub fn DndContext(
             drop(held);
         });
     });
-    let described_by = described_by_of(&id);
+    let described_by = id;
     let instructions = instructions.unwrap_or(DEFAULT_INSTRUCTIONS);
     let live_region_id = live_region_id_of(number);
     let announcement = move || dnd.announcement.get();
@@ -419,7 +419,7 @@ impl Part {
     }
 
     fn described_by(self) -> String {
-        self.dnd.context_id.with_value(|id| described_by_of(id))
+        self.dnd.context_id.get_value()
     }
 }
 
