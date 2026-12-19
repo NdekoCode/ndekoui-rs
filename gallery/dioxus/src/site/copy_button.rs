@@ -40,7 +40,8 @@ pub fn CopyButton(
     /// The text the button copies.
     value: String,
     /// What the button is called for screen readers.
-    label: &'static str,
+    #[props(into)]
+    label: String,
 ) -> Element {
     let mut has_copied = use_signal(|| false);
     let mut resetting = use_hook(|| CopyValue::new(None::<Task>));

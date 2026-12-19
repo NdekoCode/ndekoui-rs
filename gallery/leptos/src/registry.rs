@@ -1,5 +1,14 @@
-//! The items of the Leptos registry, with the name and title its index gives
-//! each of them. `build.rs` writes the list from `dist/r/rs/leptos/index.json`.
+//! The items of the Leptos registry, with what its index says of each and the
+//! source of its Rust files. `build.rs` writes the list from
+//! `dist/r/rs/leptos/index.json`.
+
+/// One Rust file of an item.
+pub struct CodeFile {
+    /// Where a project gets it, such as `src/components/ui/button.rs`.
+    pub label: &'static str,
+    /// What it holds.
+    pub source: &'static str,
+}
 
 /// One item of the registry.
 pub struct RegistryItem {
@@ -7,6 +16,10 @@ pub struct RegistryItem {
     pub name: &'static str,
     /// The title the gallery shows, such as `Button`.
     pub title: &'static str,
+    /// The line that says what it is.
+    pub description: &'static str,
+    /// Its Rust files, in the order of the index.
+    pub files: &'static [CodeFile],
 }
 
 include!(concat!(env!("OUT_DIR"), "/registry_items.rs"));

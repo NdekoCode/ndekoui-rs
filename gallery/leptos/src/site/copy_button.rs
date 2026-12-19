@@ -49,7 +49,8 @@ pub fn CopyButton(
     /// The text the button copies.
     value: String,
     /// What the button is called for screen readers.
-    label: &'static str,
+    #[prop(into)]
+    label: String,
 ) -> impl IntoView {
     let has_copied = RwSignal::new(false);
     let reset_timer = StoredValue::new(None::<TimeoutHandle>);
