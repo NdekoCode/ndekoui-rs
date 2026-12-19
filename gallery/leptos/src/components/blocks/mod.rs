@@ -228,6 +228,8 @@ pub mod settings_07;
 pub mod stats_01;
 #[path = "../../../../../registry/leptos/blocks/stats/stats_02/mod.rs"]
 pub mod stats_02;
+#[path = "../../../../../registry/leptos/blocks/task_detail/task_detail_01/mod.rs"]
+pub mod task_detail_01;
 #[path = "../../../../../registry/leptos/blocks/team/team_01/mod.rs"]
 pub mod team_01;
 #[path = "../../../../../registry/leptos/blocks/team/team_03/mod.rs"]

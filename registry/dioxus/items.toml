@@ -3271,3 +3271,6 @@ crates = ["ndekoui-dioxus"]
 
 [stats-01]
 crates = ["ndekoui-dioxus"]
+
+[task-detail-01]
+crates = ["ndekoui-dioxus"]
