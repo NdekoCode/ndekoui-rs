@@ -38,6 +38,7 @@ use crate::components::blocks::team_sections_03::TeamSections03;
 use crate::components::blocks::testimonials_01::Testimonials01;
 use crate::components::blocks::testimonials_02::Testimonials02;
 use crate::components::blocks::testimonials_03::Testimonials03;
+use crate::components::blocks::testimonials_04::Testimonials04;
 use crate::components::blocks::testimonials_05::Testimonials05;
 
 /// Every ported block's and template's page, in the order of their
@@ -271,6 +272,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     BundlePage {
         kind: "blocks",
         group: "testimonials",
+        name: "testimonials-04",
+        title: "Quote stage",
+        demo: testimonials_04,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "testimonials",
         name: "testimonials-05",
         title: "Quotes with results",
         demo: testimonials_05,
@@ -466,6 +474,12 @@ fn testimonials_02() -> Element {
 fn testimonials_03() -> Element {
     rsx! {
         Testimonials03 {}
+    }
+}
+
+fn testimonials_04() -> Element {
+    rsx! {
+        Testimonials04 {}
     }
 }
 

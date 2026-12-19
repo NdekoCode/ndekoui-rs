@@ -66,5 +66,7 @@ pub mod testimonials_01;
 pub mod testimonials_02;
 #[path = "../../../../../registry/dioxus/blocks/testimonials/testimonials_03/mod.rs"]
 pub mod testimonials_03;
+#[path = "../../../../../registry/dioxus/blocks/testimonials/testimonials_04/mod.rs"]
+pub mod testimonials_04;
 #[path = "../../../../../registry/dioxus/blocks/testimonials/testimonials_05/mod.rs"]
 pub mod testimonials_05;

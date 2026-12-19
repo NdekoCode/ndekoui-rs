@@ -2840,3 +2840,6 @@ crates = ["ndekoui-leptos"]
 
 [testimonials-02]
 crates = ["ndekoui-leptos"]
+
+[testimonials-04]
+crates = ["ndekoui-leptos"]
