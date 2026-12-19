@@ -3037,3 +3037,6 @@ crates = ["ndekoui-dioxus"]
 
 [agent-ops-08]
 crates = ["ndekoui-dioxus"]
+
+[agent-review-01]
+crates = ["ndekoui-dioxus"]

@@ -17,6 +17,7 @@ use crate::components::blocks::agent_ops_04::AgentOps04;
 use crate::components::blocks::agent_ops_06::AgentOps06;
 use crate::components::blocks::agent_ops_07::AgentOps07;
 use crate::components::blocks::agent_ops_08::AgentOps08;
+use crate::components::blocks::agent_review_01::AgentReview01;
 use crate::components::blocks::ai_product_05::AiProduct05;
 use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
@@ -134,6 +135,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "agent-ops-08",
         title: "Agent board",
         demo: agent_ops_08,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "agent-review",
+        name: "agent-review-01",
+        title: "Task to merge",
+        demo: agent_review_01,
     },
     BundlePage {
         kind: "blocks",
@@ -431,6 +439,10 @@ fn agent_ops_07() -> AnyView {
 
 fn agent_ops_08() -> AnyView {
     view! { <AgentOps08 /> }.into_any()
+}
+
+fn agent_review_01() -> AnyView {
+    view! { <AgentReview01 /> }.into_any()
 }
 
 fn ai_product_05() -> AnyView {
