@@ -266,6 +266,7 @@ use crate::components::chart::chart_10::Chart10;
 use crate::components::chart::chart_11::Chart11;
 use crate::components::chart::chart_12::Chart12;
 use crate::components::chart::chart_13::Chart13;
+use crate::components::chart::chart_14::Chart14;
 use crate::components::chart::chart_15::Chart15;
 use crate::components::checkbox::checkbox_01::Checkbox01;
 use crate::components::checkbox::checkbox_02::Checkbox02;
@@ -2871,6 +2872,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Flow funnel",
         width: PreviewWidth::Wide,
         demo: chart_13,
+    },
+    ComponentPage {
+        category: "chart",
+        category_name: "Chart",
+        name: "chart-14",
+        title: "Bridge",
+        width: PreviewWidth::Wide,
+        demo: chart_14,
     },
     ComponentPage {
         category: "chart",
@@ -8649,6 +8658,12 @@ fn chart_12() -> Element {
 fn chart_13() -> Element {
     rsx! {
         Chart13 {}
+    }
+}
+
+fn chart_14() -> Element {
+    rsx! {
+        Chart14 {}
     }
 }
 

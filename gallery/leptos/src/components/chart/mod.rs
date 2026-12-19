@@ -28,6 +28,8 @@ pub mod chart_11;
 pub mod chart_12;
 #[path = "../../../../../registry/leptos/components/chart/chart_13.rs"]
 pub mod chart_13;
+#[path = "../../../../../registry/leptos/components/chart/chart_14.rs"]
+pub mod chart_14;
 #[path = "../../../../../registry/leptos/components/chart/chart_15.rs"]
 pub mod chart_15;
 
