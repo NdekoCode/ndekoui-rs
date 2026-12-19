@@ -559,6 +559,7 @@ use crate::components::run::run_08::Run08;
 use crate::components::run::run_09::Run09;
 use crate::components::run::run_10::Run10;
 use crate::components::run::run_11::Run11;
+use crate::components::run::run_12::Run12;
 use crate::components::run::run_13::Run13;
 use crate::components::run::run_14::Run14;
 use crate::components::select::select_01::Select01;
@@ -5206,6 +5207,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "run",
         category_name: "Run",
+        name: "run-12",
+        title: "Cost tracker",
+        width: PreviewWidth::Wide,
+        demo: run_12,
+    },
+    ComponentPage {
+        category: "run",
+        category_name: "Run",
         name: "run-13",
         title: "Sandbox preview",
         width: PreviewWidth::Wide,
@@ -9187,6 +9196,10 @@ fn run_10() -> AnyView {
 
 fn run_11() -> AnyView {
     view! { <Run11 /> }.into_any()
+}
+
+fn run_12() -> AnyView {
+    view! { <Run12 /> }.into_any()
 }
 
 fn run_13() -> AnyView {

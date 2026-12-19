@@ -559,6 +559,7 @@ use crate::components::run::run_08::Run08;
 use crate::components::run::run_09::Run09;
 use crate::components::run::run_10::Run10;
 use crate::components::run::run_11::Run11;
+use crate::components::run::run_12::Run12;
 use crate::components::run::run_13::Run13;
 use crate::components::run::run_14::Run14;
 use crate::components::select::select_01::Select01;
@@ -5202,6 +5203,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Error and retry",
         width: PreviewWidth::Wide,
         demo: run_11,
+    },
+    ComponentPage {
+        category: "run",
+        category_name: "Run",
+        name: "run-12",
+        title: "Cost tracker",
+        width: PreviewWidth::Wide,
+        demo: run_12,
     },
     ComponentPage {
         category: "run",
@@ -10290,6 +10299,12 @@ fn run_10() -> Element {
 fn run_11() -> Element {
     rsx! {
         Run11 {}
+    }
+}
+
+fn run_12() -> Element {
+    rsx! {
+        Run12 {}
     }
 }
 

@@ -24,6 +24,8 @@ pub mod run_09;
 pub mod run_10;
 #[path = "../../../../../registry/dioxus/components/run/run_11.rs"]
 pub mod run_11;
+#[path = "../../../../../registry/dioxus/components/run/run_12.rs"]
+pub mod run_12;
 #[path = "../../../../../registry/dioxus/components/run/run_13.rs"]
 pub mod run_13;
 #[path = "../../../../../registry/dioxus/components/run/run_14.rs"]
