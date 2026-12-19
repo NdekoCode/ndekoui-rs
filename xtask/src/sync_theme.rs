@@ -1,8 +1,9 @@
 //! `cargo xtask sync-theme` writes `registry/theme/` from ndekoui's theme, at
 //! the commit `parity.json` follows:
 //!
-//! - `ndeko.css` is ndekoui's `registry/ndeko/styles/ndeko.css`, byte for byte.
-//!   ndekoui builds its `theme` registry item from that same file.
+//! - `ndeko.css` is ndekoui's `registry/ndeko/styles/ndeko.css`, with Rust's
+//!   oranges in place of its indigo (`rust_colours.rs`). ndekoui builds its
+//!   `theme` registry item from that same file.
 //! - each colour preset of ndekoui's `registry.json` (`theme-indigo` and the
 //!   others) becomes `<name>.css`, with its light and dark variables in
 //!   ndekoui's order.
@@ -19,6 +20,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
 
+use crate::rust_colours::with_rust_oranges;
 use crate::upstream::Upstream;
 use crate::workspace::{self, is_unchanged};
 
@@ -120,9 +122,12 @@ pub fn stylesheet_name(item_name: &str) -> String {
 
 fn theme_files(upstream: &Upstream) -> Result<Files, String> {
     let mut files = Files::new();
-    let stylesheet = upstream.read(STYLESHEET)?;
+    let stylesheet_bytes = upstream.read(STYLESHEET)?;
+    let upstream_stylesheet = String::from_utf8(stylesheet_bytes)
+        .map_err(|error| format!("ndekoui's {STYLESHEET} is not text: {error}"))?;
+    let stylesheet = with_rust_oranges(&upstream_stylesheet)?;
     let base_name = stylesheet_name(BASE_THEME);
-    files.insert(base_name, stylesheet);
+    files.insert(base_name, stylesheet.into_bytes());
 
     let registry_bytes = upstream.read(REGISTRY)?;
     let registry: Value = serde_json::from_slice(&registry_bytes)
@@ -357,9 +362,7 @@ fn check(target: &Path, files: &Files, copies: &[StarterCopy]) -> Result<(), Str
         if is_unchanged(&path, content) {
             continue;
         }
-        problems.push(format!(
-            "{TARGET}/{name} is missing or differs from ndekoui"
-        ));
+        problems.push(format!("{TARGET}/{name} is missing or out of date"));
     }
 
     for name in stale_files(target, files)? {
@@ -371,14 +374,14 @@ fn check(target: &Path, files: &Files, copies: &[StarterCopy]) -> Result<(), Str
             continue;
         }
         let shown = &copy.shown;
-        problems.push(format!("{shown} is missing or differs from ndekoui"));
+        problems.push(format!("{shown} is missing or out of date"));
     }
 
     if problems.is_empty() {
         let count = files.len();
         let copy_count = copy_count_text(copies.len());
-        println!("{TARGET}: {count} files match ndekoui");
-        println!("starters: {copy_count} of {BASE_STYLESHEET} matching ndekoui");
+        println!("{TARGET}: {count} files up to date with ndekoui");
+        println!("starters: {copy_count} of {BASE_STYLESHEET} up to date");
         return Ok(());
     }
     let report = problems.join("\n");
