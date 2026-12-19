@@ -3260,3 +3260,6 @@ crates = ["ndekoui-leptos"]
 
 [settings-03]
 crates = ["ndekoui-leptos"]
+
+[settings-04]
+crates = ["ndekoui-leptos"]
