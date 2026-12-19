@@ -138,6 +138,7 @@ use crate::components::blocks::testimonials_04::Testimonials04;
 use crate::components::blocks::testimonials_05::Testimonials05;
 use crate::components::blocks::workflows_01::Workflows01;
 use crate::components::blocks::workflows_02::Workflows02;
+use crate::components::templates::application_03::Application03;
 use crate::components::templates::marketing_03::Marketing03;
 use crate::components::templates::marketing_04::Marketing04;
 use crate::components::templates::marketing_05::Marketing05;
@@ -1099,6 +1100,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         title: "Per-seat pricing page",
         demo: marketing_03,
     },
+    BundlePage {
+        kind: "templates",
+        group: "settings",
+        name: "application-03",
+        title: "Settings",
+        demo: application_03,
+    },
 ];
 
 fn agent_chat_01() -> AnyView {
@@ -1643,4 +1651,8 @@ fn marketing_06() -> AnyView {
 
 fn marketing_03() -> AnyView {
     view! { <Marketing03 /> }.into_any()
+}
+
+fn application_03() -> AnyView {
+    view! { <Application03 /> }.into_any()
 }
