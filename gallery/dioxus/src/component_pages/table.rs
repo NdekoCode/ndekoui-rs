@@ -381,6 +381,7 @@ use crate::components::image_cropper::image_cropper_07::ImageCropper07;
 use crate::components::image_cropper::image_cropper_08::ImageCropper08;
 use crate::components::image_cropper::image_cropper_09::ImageCropper09;
 use crate::components::image_cropper::image_cropper_10::ImageCropper10;
+use crate::components::image_cropper::image_cropper_11::ImageCropper11;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -3810,6 +3811,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Crop data output",
         width: PreviewWidth::Wide,
         demo: image_cropper_10,
+    },
+    ComponentPage {
+        category: "image-cropper",
+        category_name: "Image cropper",
+        name: "image-cropper-11",
+        title: "Crop preview",
+        width: PreviewWidth::Wide,
+        demo: image_cropper_11,
     },
     ComponentPage {
         category: "input",
@@ -9510,6 +9519,12 @@ fn image_cropper_09() -> Element {
 fn image_cropper_10() -> Element {
     rsx! {
         ImageCropper10 {}
+    }
+}
+
+fn image_cropper_11() -> Element {
+    rsx! {
+        ImageCropper11 {}
     }
 }
 

@@ -2923,3 +2923,6 @@ crates = []
 
 [image-cropper-10]
 crates = ["ndekoui-dioxus"]
+
+[image-cropper-11]
+crates = ["ndekoui-dioxus"]
