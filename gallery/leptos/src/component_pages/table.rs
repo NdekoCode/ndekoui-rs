@@ -540,6 +540,7 @@ use crate::components::popover::popover_08::Popover08;
 use crate::components::popover::popover_09::Popover09;
 use crate::components::popover::popover_10::Popover10;
 use crate::components::prompt::prompt_01::Prompt01;
+use crate::components::prompt::prompt_02::Prompt02;
 use crate::components::prompt::prompt_03::Prompt03;
 use crate::components::prompt::prompt_04::Prompt04;
 use crate::components::prompt::prompt_05::Prompt05;
@@ -5099,6 +5100,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "prompt",
         category_name: "Prompt",
+        name: "prompt-02",
+        title: "Composer with modes",
+        width: PreviewWidth::Wide,
+        demo: prompt_02,
+    },
+    ComponentPage {
+        category: "prompt",
+        category_name: "Prompt",
         name: "prompt-03",
         title: "Model picker",
         width: PreviewWidth::Wide,
@@ -9516,6 +9525,10 @@ fn popover_10() -> AnyView {
 
 fn prompt_01() -> AnyView {
     view! { <Prompt01 /> }.into_any()
+}
+
+fn prompt_02() -> AnyView {
+    view! { <Prompt02 /> }.into_any()
 }
 
 fn prompt_03() -> AnyView {

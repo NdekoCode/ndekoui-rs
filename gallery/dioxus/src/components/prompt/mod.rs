@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/dioxus/components/prompt/prompt_01.rs"]
 pub mod prompt_01;
+#[path = "../../../../../registry/dioxus/components/prompt/prompt_02.rs"]
+pub mod prompt_02;
 #[path = "../../../../../registry/dioxus/components/prompt/prompt_03.rs"]
 pub mod prompt_03;
 #[path = "../../../../../registry/dioxus/components/prompt/prompt_04.rs"]
