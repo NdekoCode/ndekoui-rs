@@ -42,6 +42,8 @@ pub mod ai_product_01;
 pub mod ai_product_02;
 #[path = "../../../../../registry/leptos/blocks/ai_product/ai_product_03/mod.rs"]
 pub mod ai_product_03;
+#[path = "../../../../../registry/leptos/blocks/ai_product/ai_product_04/mod.rs"]
+pub mod ai_product_04;
 #[path = "../../../../../registry/leptos/blocks/ai_product/ai_product_05/mod.rs"]
 pub mod ai_product_05;
 #[path = "../../../../../registry/leptos/blocks/ctas/ctas_01/mod.rs"]

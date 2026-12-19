@@ -3065,3 +3065,6 @@ crates = ["ndekoui-leptos"]
 
 [ai-product-03]
 crates = ["ndekoui-leptos"]
+
+[ai-product-04]
+crates = ["ndekoui-leptos"]
