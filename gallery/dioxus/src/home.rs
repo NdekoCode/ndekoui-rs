@@ -8,8 +8,12 @@
 //! their parts, and the links to the repository and to a hosted MCP server
 //! wait for both to exist.
 
+mod announcement_bar;
 mod closing_band;
+mod hero;
+mod hero_showcase;
 mod pause_offscreen;
+mod pieces;
 mod reveal;
 mod section_heading;
 mod statement;
@@ -19,7 +23,10 @@ use std::collections::BTreeSet;
 
 use dioxus::prelude::*;
 
+use self::announcement_bar::AnnouncementBar;
 use self::closing_band::ClosingBand;
+use self::hero::{HeroBackdrop, HomeHero};
+use self::hero_showcase::HeroShowcase;
 use self::pause_offscreen::PauseOffscreen;
 use self::reveal::use_reveal_watch;
 use self::statement::Statement;
@@ -68,7 +75,14 @@ pub fn HomePage() -> Element {
     let templates = count_label_of(bundle_count_of(TEMPLATE_KIND), "template", "templates");
     rsx! {
         document::Title { "{PAGE_TITLE}" }
+        HeroBackdrop {}
         div { class: PAGE_RHYTHM,
+            div { class: "flex flex-col",
+                AnnouncementBar {}
+                HomeHero { component_phrase: phrase.clone(),
+                    PauseOffscreen { HeroShowcase {} }
+                }
+            }
             Statement { component_phrase: phrase, blocks, templates }
             PauseOffscreen { ClosingBand {} }
         }
