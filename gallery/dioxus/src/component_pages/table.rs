@@ -774,6 +774,7 @@ use crate::components::teams::teams_08::Teams08;
 use crate::components::text_effect::text_effect_01::TextEffect01;
 use crate::components::text_effect::text_effect_02::TextEffect02;
 use crate::components::text_effect::text_effect_03::TextEffect03;
+use crate::components::text_effect::text_effect_04::TextEffect04;
 use crate::components::text_effect::text_effect_05::TextEffect05;
 use crate::components::text_effect::text_effect_06::TextEffect06;
 use crate::components::textarea::textarea_01::Textarea01;
@@ -6974,6 +6975,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "text-effect",
         category_name: "Text effect",
+        name: "text-effect-04",
+        title: "Glyph art",
+        width: PreviewWidth::Wide,
+        demo: text_effect_04,
+    },
+    ComponentPage {
+        category: "text-effect",
+        category_name: "Text effect",
         name: "text-effect-05",
         title: "Perspective swap",
         width: PreviewWidth::Wide,
@@ -12012,6 +12021,12 @@ fn text_effect_02() -> Element {
 fn text_effect_03() -> Element {
     rsx! {
         TextEffect03 {}
+    }
+}
+
+fn text_effect_04() -> Element {
+    rsx! {
+        TextEffect04 {}
     }
 }
 
