@@ -68,6 +68,7 @@ use crate::components::blocks::features_03::Features03;
 use crate::components::blocks::features_04::Features04;
 use crate::components::blocks::features_05::Features05;
 use crate::components::blocks::filters_01::Filters01;
+use crate::components::blocks::footers_01::Footers01;
 use crate::components::blocks::footers_02::Footers02;
 use crate::components::blocks::footers_03::Footers03;
 use crate::components::blocks::footers_04::Footers04;
@@ -537,6 +538,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     BundlePage {
         kind: "blocks",
         group: "footers",
+        name: "footers-01",
+        title: "Footer with categories and a newsletter",
+        demo: footers_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "footers",
         name: "footers-02",
         title: "Compact footer",
         demo: footers_02,
@@ -971,6 +979,10 @@ fn features_05() -> AnyView {
 
 fn filters_01() -> AnyView {
     view! { <Filters01 /> }.into_any()
+}
+
+fn footers_01() -> AnyView {
+    view! { <Footers01 /> }.into_any()
 }
 
 fn footers_02() -> AnyView {

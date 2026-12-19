@@ -3163,3 +3163,6 @@ crates = ["ndekoui-dioxus"]
 
 [filters-01]
 crates = ["ndekoui-dioxus"]
+
+[footers-01]
+crates = ["ndekoui-dioxus"]

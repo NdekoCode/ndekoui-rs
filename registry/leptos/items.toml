@@ -3164,3 +3164,6 @@ crates = ["ndekoui-leptos"]
 
 [filters-01]
 crates = ["ndekoui-leptos"]
+
+[footers-01]
+crates = ["ndekoui-leptos"]
