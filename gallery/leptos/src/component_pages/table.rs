@@ -428,6 +428,7 @@ use crate::components::input::input_45::Input45;
 use crate::components::input::input_46::Input46;
 use crate::components::input::input_47::Input47;
 use crate::components::input::input_48::Input48;
+use crate::components::input::input_49::Input49;
 use crate::components::input::input_52::Input52;
 use crate::components::input::input_53::Input53;
 use crate::components::input::input_54::Input54;
@@ -4192,6 +4193,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Card number input",
         width: PreviewWidth::Compact,
         demo: input_48,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-49",
+        title: "Expiry date input",
+        width: PreviewWidth::Compact,
+        demo: input_49,
     },
     ComponentPage {
         category: "input",
@@ -9005,6 +9014,10 @@ fn input_47() -> AnyView {
 
 fn input_48() -> AnyView {
     view! { <Input48 /> }.into_any()
+}
+
+fn input_49() -> AnyView {
+    view! { <Input49 /> }.into_any()
 }
 
 fn input_52() -> AnyView {
