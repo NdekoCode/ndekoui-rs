@@ -53,6 +53,7 @@ use crate::components::blocks::empty_states_01::EmptyStates01;
 use crate::components::blocks::empty_states_02::EmptyStates02;
 use crate::components::blocks::empty_states_03::EmptyStates03;
 use crate::components::blocks::empty_states_04::EmptyStates04;
+use crate::components::blocks::error_pages_01::ErrorPages01;
 use crate::components::blocks::faqs_01::Faqs01;
 use crate::components::blocks::faqs_02::Faqs02;
 use crate::components::blocks::features_01::Features01;
@@ -419,6 +420,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "empty-states-04",
         title: "Empty states with a scene",
         demo: empty_states_04,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "error-pages",
+        name: "error-pages-01",
+        title: "Page not found",
+        demo: error_pages_01,
     },
     BundlePage {
         kind: "blocks",
@@ -839,6 +847,10 @@ fn empty_states_03() -> AnyView {
 
 fn empty_states_04() -> AnyView {
     view! { <EmptyStates04 /> }.into_any()
+}
+
+fn error_pages_01() -> AnyView {
+    view! { <ErrorPages01 /> }.into_any()
 }
 
 fn faqs_01() -> AnyView {

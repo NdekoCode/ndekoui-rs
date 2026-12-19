@@ -3136,3 +3136,6 @@ crates = ["ndekoui-dioxus"]
 
 [empty-states-04]
 crates = ["ndekoui-dioxus"]
+
+[error-pages-01]
+crates = ["ndekoui-dioxus"]

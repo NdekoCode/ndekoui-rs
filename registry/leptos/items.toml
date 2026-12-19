@@ -3137,3 +3137,6 @@ crates = ["ndekoui-leptos"]
 
 [empty-states-04]
 crates = ["ndekoui-leptos"]
+
+[error-pages-01]
+crates = ["ndekoui-leptos"]
