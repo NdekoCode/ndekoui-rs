@@ -422,6 +422,7 @@ use crate::components::input::input_39::Input39;
 use crate::components::input::input_40::Input40;
 use crate::components::input::input_41::Input41;
 use crate::components::input::input_42::Input42;
+use crate::components::input::input_43::Input43;
 use crate::components::input::input_44::Input44;
 use crate::components::input::input_45::Input45;
 use crate::components::input::input_46::Input46;
@@ -4141,6 +4142,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Date range picker",
         width: PreviewWidth::Compact,
         demo: input_42,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-43",
+        title: "Date range with unavailable days",
+        width: PreviewWidth::Compact,
+        demo: input_43,
     },
     ComponentPage {
         category: "input",
@@ -9783,6 +9792,12 @@ fn input_41() -> Element {
 fn input_42() -> Element {
     rsx! {
         Input42 {}
+    }
+}
+
+fn input_43() -> Element {
+    rsx! {
+        Input43 {}
     }
 }
 
