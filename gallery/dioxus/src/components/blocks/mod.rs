@@ -18,6 +18,8 @@ pub mod agent_ops_02;
 pub mod agent_ops_03;
 #[path = "../../../../../registry/dioxus/blocks/agent_ops/agent_ops_04/mod.rs"]
 pub mod agent_ops_04;
+#[path = "../../../../../registry/dioxus/blocks/agent_ops/agent_ops_06/mod.rs"]
+pub mod agent_ops_06;
 #[path = "../../../../../registry/dioxus/blocks/ai_product/ai_product_05/mod.rs"]
 pub mod ai_product_05;
 #[path = "../../../../../registry/dioxus/blocks/ctas/ctas_01/mod.rs"]
