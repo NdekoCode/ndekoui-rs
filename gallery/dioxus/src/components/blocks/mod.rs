@@ -50,6 +50,8 @@ pub mod logo_clouds_02;
 pub mod pricing_01;
 #[path = "../../../../../registry/dioxus/blocks/stats/stats_02/mod.rs"]
 pub mod stats_02;
+#[path = "../../../../../registry/dioxus/blocks/team/team_01/mod.rs"]
+pub mod team_01;
 #[path = "../../../../../registry/dioxus/blocks/team_sections/team_sections_02/mod.rs"]
 pub mod team_sections_02;
 #[path = "../../../../../registry/dioxus/blocks/team_sections/team_sections_03/mod.rs"]
