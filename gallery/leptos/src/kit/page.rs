@@ -2,10 +2,9 @@
 //! the title and a line about them, then each group in its section.
 //!
 //! ndekoui's page also holds a switch between the light and the dark theme,
-//! built on the segmented tabs, and its line goes on to invite people to open
-//! the code of each primitive from its tile. The tabs and the code dialog are
-//! primitives still to port: until then the site's bar switches the theme,
-//! and the line stops before the invitation.
+//! built on the segmented tabs, and its line ends by inviting people to use
+//! it. Here the site's bar switches the theme, and the line stops before
+//! that.
 
 use leptos::prelude::*;
 
@@ -86,7 +85,7 @@ pub fn KitPage() -> impl IntoView {
                     <p class="text-primary-ink text-xs font-medium">{count}</p>
                     <h1 class="text-2xl font-semibold text-balance sm:text-3xl">"Primitives"</h1>
                     <p class="text-muted-foreground max-w-xl text-[13px] text-balance">
-                        "Base UI behaviour, drawn on one design language."
+                        "Base UI behaviour, drawn on one design language. Open the code of any of them to copy it or the command that installs it."
                     </p>
                 </div>
             </header>
