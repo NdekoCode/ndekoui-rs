@@ -406,8 +406,22 @@ function bundleFile(repo, flavour, bundle) {
   return path.join(repo, 'registry', flavour, bundle.kind, groupModule, folderModule, 'mod.rs');
 }
 
-/** The component of a bundle ported in both flavours, by the name of
- * ndekoui's default export, or null. */
+/** The component a bundle's folder names: `Chat01` for `chat-01`. */
+function folderComponentOf(name) {
+  const words = name.split('-');
+  const capitalized = words.map((word) => word.charAt(0).toUpperCase() + word.slice(1));
+  return capitalized.join('');
+}
+
+function definesComponent(file, component) {
+  const text = fs.readFileSync(file, 'utf8');
+  const definition = new RegExp(`^pub fn ${component}\\(`, 'm');
+  return definition.test(text);
+}
+
+/** The component of a bundle ported in both flavours, or null: the name of
+ * ndekoui's default export, or its folder's name when ndekoui's differs
+ * from it (`chat-01` exports `Conversation01`). */
 function portedBundle(upstream, repo, bundle) {
   const files = FLAVOURS.map((flavour) => bundleFile(repo, flavour, bundle));
   const exists = files.every((file) => fs.existsSync(file));
@@ -415,14 +429,10 @@ function portedBundle(upstream, repo, bundle) {
     return null;
   }
   const index = path.join(upstream, 'registry/ndeko', bundle.kind, bundle.group, bundle.name, 'index.tsx');
-  const component = defaultExportOf(index);
-  const definition = new RegExp(`^pub fn ${component}\\(`, 'm');
-  for (const file of files) {
-    const text = fs.readFileSync(file, 'utf8');
-    const defines = definition.test(text);
-    if (!defines) {
-      throw new Error(`${file} has no component ${component}`);
-    }
+  const names = [defaultExportOf(index), folderComponentOf(bundle.name)];
+  const component = names.find((name) => files.every((file) => definesComponent(file, name)));
+  if (component === undefined) {
+    throw new Error(`${files.join(', ')} have no component ${names.join(' or ')}`);
   }
   return component;
 }
