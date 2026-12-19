@@ -533,6 +533,7 @@ use crate::components::radio::radio_19::Radio19;
 use crate::components::radio::radio_20::Radio20;
 use crate::components::review::review_01::Review01;
 use crate::components::review::review_02::Review02;
+use crate::components::review::review_03::Review03;
 use crate::components::review::review_04::Review04;
 use crate::components::review::review_05::Review05;
 use crate::components::review::review_06::Review06;
@@ -4991,6 +4992,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Permission request",
         width: PreviewWidth::Wide,
         demo: review_02,
+    },
+    ComponentPage {
+        category: "review",
+        category_name: "Review",
+        name: "review-03",
+        title: "Autonomy dial",
+        width: PreviewWidth::Wide,
+        demo: review_03,
     },
     ComponentPage {
         category: "review",
@@ -10107,6 +10116,12 @@ fn review_01() -> Element {
 fn review_02() -> Element {
     rsx! {
         Review02 {}
+    }
+}
+
+fn review_03() -> Element {
+    rsx! {
+        Review03 {}
     }
 }
 
