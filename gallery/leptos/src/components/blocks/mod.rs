@@ -240,6 +240,8 @@ pub mod task_lists_01;
 pub mod task_lists_02;
 #[path = "../../../../../registry/leptos/blocks/team/team_01/mod.rs"]
 pub mod team_01;
+#[path = "../../../../../registry/leptos/blocks/team/team_02/mod.rs"]
+pub mod team_02;
 #[path = "../../../../../registry/leptos/blocks/team/team_03/mod.rs"]
 pub mod team_03;
 #[path = "../../../../../registry/leptos/blocks/team/team_04/mod.rs"]

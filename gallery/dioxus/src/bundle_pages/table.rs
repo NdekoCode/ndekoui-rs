@@ -125,6 +125,7 @@ use crate::components::blocks::task_detail_04::TaskDetail04;
 use crate::components::blocks::task_lists_01::TaskLists01;
 use crate::components::blocks::task_lists_02::TaskLists02;
 use crate::components::blocks::team_01::Team01;
+use crate::components::blocks::team_02::Team02;
 use crate::components::blocks::team_03::Team03;
 use crate::components::blocks::team_04::Team04;
 use crate::components::blocks::team_sections_01::TeamSections01;
@@ -978,6 +979,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     BundlePage {
         kind: "blocks",
         group: "team",
+        name: "team-02",
+        title: "Member table",
+        demo: team_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "team",
         name: "team-03",
         title: "Invite flow",
         demo: team_03,
@@ -1772,6 +1780,12 @@ fn task_lists_02() -> Element {
 fn team_01() -> Element {
     rsx! {
         Team01 {}
+    }
+}
+
+fn team_02() -> Element {
+    rsx! {
+        Team02 {}
     }
 }
 
