@@ -833,6 +833,7 @@ use crate::components::tree::tree_10::Tree10;
 use crate::components::tree::tree_11::Tree11;
 use crate::components::tree::tree_12::Tree12;
 use crate::components::tree::tree_13::Tree13;
+use crate::components::tree::tree_14::Tree14;
 use crate::components::voice::voice_01::Voice01;
 use crate::components::voice::voice_02::Voice02;
 use crate::components::voice::voice_03::Voice03;
@@ -7453,6 +7454,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: tree_13,
     },
     ComponentPage {
+        category: "tree",
+        category_name: "Tree",
+        name: "tree-14",
+        title: "Checkboxes on the left",
+        width: PreviewWidth::Compact,
+        demo: tree_14,
+    },
+    ComponentPage {
         category: "voice",
         category_name: "Voice",
         name: "voice-01",
@@ -12447,6 +12456,12 @@ fn tree_12() -> Element {
 fn tree_13() -> Element {
     rsx! {
         Tree13 {}
+    }
+}
+
+fn tree_14() -> Element {
+    rsx! {
+        Tree14 {}
     }
 }
 
