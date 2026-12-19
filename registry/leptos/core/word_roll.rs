@@ -482,7 +482,10 @@ pub fn WordRoll(
     };
     let spoken_text = move || {
         let accessible = accessible_text.get();
-        items.with(|items| spoken_text_of(accessible, items))
+        let spoken = items.with(|items| spoken_text_of(accessible, items));
+        // React draws nothing for an empty text, Leptos a space.
+        let has_text = !spoken.is_empty();
+        has_text.then_some(spoken)
     };
 
     view! {
