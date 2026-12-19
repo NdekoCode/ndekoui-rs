@@ -31,6 +31,7 @@ use crate::components::blocks::logo_clouds_02::LogoClouds02;
 use crate::components::blocks::pricing_01::Pricing01;
 use crate::components::blocks::stats_02::Stats02;
 use crate::components::blocks::team_01::Team01;
+use crate::components::blocks::team_03::Team03;
 use crate::components::blocks::team_sections_02::TeamSections02;
 use crate::components::blocks::team_sections_03::TeamSections03;
 use crate::components::blocks::testimonials_03::Testimonials03;
@@ -217,6 +218,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "team",
+        name: "team-03",
+        title: "Invite flow",
+        demo: team_03,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "team-sections",
         name: "team-sections-02",
         title: "Team list",
@@ -392,6 +400,12 @@ fn stats_02() -> Element {
 fn team_01() -> Element {
     rsx! {
         Team01 {}
+    }
+}
+
+fn team_03() -> Element {
+    rsx! {
+        Team03 {}
     }
 }
 
