@@ -52,8 +52,6 @@ const TRUE: &str = "true";
 const RTL: &str = "rtl";
 /// The months a picker shows when `number_of_months` is left out.
 const DEFAULT_NUMBER_OF_MONTHS: u32 = 1;
-/// The text of the week numbers' head: react-day-picker writes none.
-const WEEK_NUMBER_HEADER_TEXT: &str = "";
 /// The points of react-day-picker's left chevron.
 const LEFT_POINTS: &str = "16 18.112 9.81111111 12 16 5.87733333 14.0888889 4 6 12 14.0888889 20";
 /// The points of react-day-picker's right chevron.
@@ -1151,9 +1149,7 @@ fn weekdays_view(picker: Picker) -> impl IntoView {
                 aria-label=LABEL_WEEK_NUMBER_HEADER
                 class=move || settings.class_of(DayPickerPart::WeekNumberHeader)
                 scope="col"
-            >
-                {WEEK_NUMBER_HEADER_TEXT}
-            </th>
+            ></th>
         };
         Some(head)
     };
