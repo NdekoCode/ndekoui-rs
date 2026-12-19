@@ -612,6 +612,7 @@ use crate::components::select::select_47::Select47;
 use crate::components::select::select_48::Select48;
 use crate::components::select::select_49::Select49;
 use crate::components::select::select_50::Select50;
+use crate::components::select::select_51::Select51;
 use crate::components::select::select_52::Select52;
 use crate::components::select::select_53::Select53;
 use crate::components::slider::slider_01::Slider01;
@@ -5632,6 +5633,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Multiple listbox",
         width: PreviewWidth::Compact,
         demo: select_50,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-51",
+        title: "Listbox with groups",
+        width: PreviewWidth::Compact,
+        demo: select_51,
     },
     ComponentPage {
         category: "select",
@@ -10662,6 +10671,12 @@ fn select_49() -> Element {
 fn select_50() -> Element {
     rsx! {
         Select50 {}
+    }
+}
+
+fn select_51() -> Element {
+    rsx! {
+        Select51 {}
     }
 }
 
