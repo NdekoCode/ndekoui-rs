@@ -434,6 +434,7 @@ use crate::components::input::input_51::Input51;
 use crate::components::input::input_52::Input52;
 use crate::components::input::input_53::Input53;
 use crate::components::input::input_54::Input54;
+use crate::components::input::input_55::Input55;
 use crate::components::input::input_57::Input57;
 use crate::components::input::input_58::Input58;
 use crate::components::input::input_59::Input59;
@@ -4243,6 +4244,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Copy to clipboard",
         width: PreviewWidth::Compact,
         demo: input_54,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-55",
+        title: "Masked input",
+        width: PreviewWidth::Compact,
+        demo: input_55,
     },
     ComponentPage {
         category: "input",
@@ -9909,6 +9918,12 @@ fn input_53() -> Element {
 fn input_54() -> Element {
     rsx! {
         Input54 {}
+    }
+}
+
+fn input_55() -> Element {
+    rsx! {
+        Input55 {}
     }
 }
 
