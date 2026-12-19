@@ -80,6 +80,8 @@ pub mod ctas_01;
 pub mod ctas_02;
 #[path = "../../../../../registry/leptos/blocks/ctas/ctas_03/mod.rs"]
 pub mod ctas_03;
+#[path = "../../../../../registry/leptos/blocks/dashboards/dashboards_01/mod.rs"]
+pub mod dashboards_01;
 #[path = "../../../../../registry/leptos/blocks/faqs/faqs_01/mod.rs"]
 pub mod faqs_01;
 #[path = "../../../../../registry/leptos/blocks/faqs/faqs_02/mod.rs"]

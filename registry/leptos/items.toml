@@ -3113,3 +3113,6 @@ crates = ["ndekoui-leptos"]
 
 [ctas-03]
 crates = ["ndekoui-leptos"]
+
+[dashboards-01]
+crates = ["ndekoui-leptos"]
