@@ -3053,3 +3053,6 @@ crates = ["ndekoui-leptos"]
 
 [ai-data-01]
 crates = ["ndekoui-leptos"]
+
+[ai-data-03]
+crates = ["ndekoui-leptos"]
