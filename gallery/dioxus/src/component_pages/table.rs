@@ -555,6 +555,7 @@ use crate::components::run::run_04::Run04;
 use crate::components::run::run_05::Run05;
 use crate::components::run::run_06::Run06;
 use crate::components::run::run_07::Run07;
+use crate::components::run::run_08::Run08;
 use crate::components::run::run_09::Run09;
 use crate::components::run::run_10::Run10;
 use crate::components::run::run_11::Run11;
@@ -5169,6 +5170,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Context ring",
         width: PreviewWidth::Wide,
         demo: run_07,
+    },
+    ComponentPage {
+        category: "run",
+        category_name: "Run",
+        name: "run-08",
+        title: "Context treemap",
+        width: PreviewWidth::Wide,
+        demo: run_08,
     },
     ComponentPage {
         category: "run",
@@ -10257,6 +10266,12 @@ fn run_04() -> Element {
 fn run_07() -> Element {
     rsx! {
         Run07 {}
+    }
+}
+
+fn run_08() -> Element {
+    rsx! {
+        Run08 {}
     }
 }
 

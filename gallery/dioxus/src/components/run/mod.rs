@@ -16,6 +16,8 @@ pub mod run_05;
 pub mod run_06;
 #[path = "../../../../../registry/dioxus/components/run/run_07.rs"]
 pub mod run_07;
+#[path = "../../../../../registry/dioxus/components/run/run_08.rs"]
+pub mod run_08;
 #[path = "../../../../../registry/dioxus/components/run/run_09.rs"]
 pub mod run_09;
 #[path = "../../../../../registry/dioxus/components/run/run_10.rs"]
@@ -46,6 +48,8 @@ pub mod parts {
     pub mod scenario;
     #[path = "token_count.rs"]
     pub mod token_count;
+    #[path = "treemap.rs"]
+    pub mod treemap;
     #[path = "use_context_demo.rs"]
     pub mod use_context_demo;
     #[path = "use_open_state.rs"]

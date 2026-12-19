@@ -555,6 +555,7 @@ use crate::components::run::run_04::Run04;
 use crate::components::run::run_05::Run05;
 use crate::components::run::run_06::Run06;
 use crate::components::run::run_07::Run07;
+use crate::components::run::run_08::Run08;
 use crate::components::run::run_09::Run09;
 use crate::components::run::run_10::Run10;
 use crate::components::run::run_11::Run11;
@@ -5173,6 +5174,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "run",
         category_name: "Run",
+        name: "run-08",
+        title: "Context treemap",
+        width: PreviewWidth::Wide,
+        demo: run_08,
+    },
+    ComponentPage {
+        category: "run",
+        category_name: "Run",
         name: "run-09",
         title: "Usage by model",
         width: PreviewWidth::Wide,
@@ -9162,6 +9171,10 @@ fn run_04() -> AnyView {
 
 fn run_07() -> AnyView {
     view! { <Run07 /> }.into_any()
+}
+
+fn run_08() -> AnyView {
+    view! { <Run08 /> }.into_any()
 }
 
 fn run_09() -> AnyView {
