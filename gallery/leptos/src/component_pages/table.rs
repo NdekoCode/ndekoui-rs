@@ -826,6 +826,7 @@ use crate::components::tree::tree_02::Tree02;
 use crate::components::tree::tree_03::Tree03;
 use crate::components::tree::tree_04::Tree04;
 use crate::components::tree::tree_05::Tree05;
+use crate::components::tree::tree_06::Tree06;
 use crate::components::voice::voice_01::Voice01;
 use crate::components::voice::voice_02::Voice02;
 use crate::components::voice::voice_03::Voice03;
@@ -7390,6 +7391,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: tree_05,
     },
     ComponentPage {
+        category: "tree",
+        category_name: "Tree",
+        name: "tree-06",
+        title: "Renamable tree",
+        width: PreviewWidth::Compact,
+        demo: tree_06,
+    },
+    ComponentPage {
         category: "voice",
         category_name: "Voice",
         name: "voice-01",
@@ -10705,6 +10714,10 @@ fn tree_04() -> AnyView {
 
 fn tree_05() -> AnyView {
     view! { <Tree05 /> }.into_any()
+}
+
+fn tree_06() -> AnyView {
+    view! { <Tree06 /> }.into_any()
 }
 
 fn voice_01() -> AnyView {
