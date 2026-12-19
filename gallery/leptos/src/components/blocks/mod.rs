@@ -142,6 +142,8 @@ pub mod headers_01;
 pub mod headers_02;
 #[path = "../../../../../registry/leptos/blocks/help_center/help_center_01/mod.rs"]
 pub mod help_center_01;
+#[path = "../../../../../registry/leptos/blocks/help_center/help_center_02/mod.rs"]
+pub mod help_center_02;
 #[path = "../../../../../registry/leptos/blocks/heroes/heroes_01/mod.rs"]
 pub mod heroes_01;
 #[path = "../../../../../registry/leptos/blocks/heroes/heroes_04/mod.rs"]
