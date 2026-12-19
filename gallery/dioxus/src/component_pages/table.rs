@@ -375,6 +375,7 @@ use crate::components::image_cropper::image_cropper_01::ImageCropper01;
 use crate::components::image_cropper::image_cropper_02::ImageCropper02;
 use crate::components::image_cropper::image_cropper_03::ImageCropper03;
 use crate::components::image_cropper::image_cropper_04::ImageCropper04;
+use crate::components::image_cropper::image_cropper_05::ImageCropper05;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -3756,6 +3757,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Brand crop area",
         width: PreviewWidth::Wide,
         demo: image_cropper_04,
+    },
+    ComponentPage {
+        category: "image-cropper",
+        category_name: "Image cropper",
+        name: "image-cropper-05",
+        title: "Light mask cropper",
+        width: PreviewWidth::Wide,
+        demo: image_cropper_05,
     },
     ComponentPage {
         category: "input",
@@ -9420,6 +9429,12 @@ fn image_cropper_03() -> Element {
 fn image_cropper_04() -> Element {
     rsx! {
         ImageCropper04 {}
+    }
+}
+
+fn image_cropper_05() -> Element {
+    rsx! {
+        ImageCropper05 {}
     }
 }
 
