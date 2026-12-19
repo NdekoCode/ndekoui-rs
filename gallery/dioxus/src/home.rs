@@ -15,6 +15,7 @@ mod hero;
 mod hero_showcase;
 mod pause_offscreen;
 mod pieces;
+mod primitives_showcase;
 mod reveal;
 mod section_heading;
 mod statement;
@@ -24,6 +25,7 @@ mod turns;
 use std::collections::BTreeSet;
 
 use dioxus::prelude::*;
+use ndekoui_dioxus::icons::LayersIcon;
 
 use self::ai_kit::AiKitSection;
 use self::announcement_bar::AnnouncementBar;
@@ -31,11 +33,14 @@ use self::closing_band::ClosingBand;
 use self::hero::{HeroBackdrop, HomeHero};
 use self::hero_showcase::HeroShowcase;
 use self::pause_offscreen::PauseOffscreen;
-use self::reveal::use_reveal_watch;
+use self::primitives_showcase::PrimitivesShowcase;
+use self::reveal::{Reveal, use_reveal_watch};
+use self::section_heading::SectionHeading;
 use self::statement::Statement;
 use crate::bundle_pages::BUNDLE_PAGES;
 use crate::component_pages::COMPONENT_PAGES;
-use crate::kit::page::count_label_of;
+use crate::components::ui::button::{Button, ButtonVariant};
+use crate::kit::page::{count_label_of, shown_primitive_count};
 
 const PAGE_TITLE: &str = "ndekoui - Animated UI component library for Leptos and Dioxus";
 
@@ -78,6 +83,12 @@ pub fn HomePage() -> Element {
     let phrase = component_phrase();
     let blocks = count_label_of(bundle_count_of(BLOCK_KIND), "block", "blocks");
     let templates = count_label_of(bundle_count_of(TEMPLATE_KIND), "template", "templates");
+    let primitives = count_label_of(shown_primitive_count(), "primitive", "primitives");
+    let every_primitive = rsx! {
+        Button { variant: ButtonVariant::Outline, class: "rounded-full", href: "/kit",
+            "See every primitive"
+        }
+    };
     rsx! {
         document::Title { "{PAGE_TITLE}" }
         HeroBackdrop {}
@@ -90,6 +101,22 @@ pub fn HomePage() -> Element {
             }
             Statement { component_phrase: phrase, blocks, templates }
             PauseOffscreen { AiKitSection { class: SECTION_STACK } }
+            section { aria_labelledby: "primitives-title", class: SECTION_STACK,
+                SectionHeading {
+                    id: "primitives-title",
+                    icon: rsx! {
+                        LayersIcon { class: "size-4" }
+                    },
+                    eyebrow: primitives,
+                    lead: "Try the pieces",
+                    title: "before you install them",
+                    description: "Every component is built from these primitives, which follow Base UI's behaviour. Press, slide and open them here: the motion you feel is the motion you install.",
+                    action: every_primitive,
+                }
+                Reveal { is_large: true,
+                    PauseOffscreen { PrimitivesShowcase {} }
+                }
+            }
             PauseOffscreen { ClosingBand {} }
         }
     }
