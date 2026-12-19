@@ -78,6 +78,7 @@ use crate::components::blocks::headers_02::Headers02;
 use crate::components::blocks::help_center_01::HelpCenter01;
 use crate::components::blocks::help_center_02::HelpCenter02;
 use crate::components::blocks::heroes_01::Heroes01;
+use crate::components::blocks::heroes_02::Heroes02;
 use crate::components::blocks::heroes_04::Heroes04;
 use crate::components::blocks::heroes_08::Heroes08;
 use crate::components::blocks::heroes_09::Heroes09;
@@ -607,6 +608,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "heroes-01",
         title: "Split hero",
         demo: heroes_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "heroes",
+        name: "heroes-02",
+        title: "Centered hero with a live board",
+        demo: heroes_02,
     },
     BundlePage {
         kind: "blocks",
@@ -1186,6 +1194,12 @@ fn help_center_02() -> Element {
 fn heroes_01() -> Element {
     rsx! {
         Heroes01 {}
+    }
+}
+
+fn heroes_02() -> Element {
+    rsx! {
+        Heroes02 {}
     }
 }
 

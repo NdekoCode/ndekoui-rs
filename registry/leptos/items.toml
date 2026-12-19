@@ -3176,3 +3176,6 @@ crates = ["ndekoui-leptos"]
 
 [help-center-02]
 crates = ["ndekoui-leptos"]
+
+[heroes-02]
+crates = ["ndekoui-leptos"]
