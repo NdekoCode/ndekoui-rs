@@ -109,6 +109,7 @@ use crate::components::blocks::pricing_02::Pricing02;
 use crate::components::blocks::pricing_03::Pricing03;
 use crate::components::blocks::pricing_04::Pricing04;
 use crate::components::blocks::pricing_05::Pricing05;
+use crate::components::blocks::pricing_06::Pricing06;
 use crate::components::blocks::stats_02::Stats02;
 use crate::components::blocks::team_01::Team01;
 use crate::components::blocks::team_03::Team03;
@@ -850,6 +851,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "pricing",
+        name: "pricing-06",
+        title: "Plan comparison",
+        demo: pricing_06,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "stats",
         name: "stats-02",
         title: "Results section",
@@ -1351,6 +1359,10 @@ fn pricing_04() -> AnyView {
 
 fn pricing_05() -> AnyView {
     view! { <Pricing05 /> }.into_any()
+}
+
+fn pricing_06() -> AnyView {
+    view! { <Pricing06 /> }.into_any()
 }
 
 fn stats_02() -> AnyView {
