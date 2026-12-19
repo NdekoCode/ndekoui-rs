@@ -68,6 +68,8 @@ pub mod blog_01;
 pub mod blog_02;
 #[path = "../../../../../registry/dioxus/blocks/changelog/changelog_01/mod.rs"]
 pub mod changelog_01;
+#[path = "../../../../../registry/dioxus/blocks/changelog/changelog_02/mod.rs"]
+pub mod changelog_02;
 #[path = "../../../../../registry/dioxus/blocks/ctas/ctas_01/mod.rs"]
 pub mod ctas_01;
 #[path = "../../../../../registry/dioxus/blocks/ctas/ctas_02/mod.rs"]

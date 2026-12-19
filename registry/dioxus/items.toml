@@ -3100,3 +3100,6 @@ crates = ["ndekoui-dioxus"]
 
 [changelog-01]
 crates = ["ndekoui-dioxus"]
+
+[changelog-02]
+crates = ["ndekoui-dioxus"]

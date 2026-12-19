@@ -39,6 +39,7 @@ use crate::components::blocks::billing_01::Billing01;
 use crate::components::blocks::blog_01::Blog01;
 use crate::components::blocks::blog_02::Blog02;
 use crate::components::blocks::changelog_01::Changelog01;
+use crate::components::blocks::changelog_02::Changelog02;
 use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
 use crate::components::blocks::faqs_01::Faqs01;
@@ -309,6 +310,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "changelog-01",
         title: "Release list with Load more",
         demo: changelog_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "changelog",
+        name: "changelog-02",
+        title: "Changelog by month",
+        demo: changelog_02,
     },
     BundlePage {
         kind: "blocks",
@@ -687,6 +695,10 @@ fn blog_02() -> AnyView {
 
 fn changelog_01() -> AnyView {
     view! { <Changelog01 /> }.into_any()
+}
+
+fn changelog_02() -> AnyView {
+    view! { <Changelog02 /> }.into_any()
 }
 
 fn ctas_01() -> AnyView {
