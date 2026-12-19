@@ -11,6 +11,8 @@
 mod ai_kit;
 mod announcement_bar;
 mod closing_band;
+mod editor_grid;
+mod editor_marquee;
 mod hero;
 mod hero_showcase;
 mod pause_offscreen;
@@ -26,11 +28,13 @@ mod turns;
 use std::collections::BTreeSet;
 
 use dioxus::prelude::*;
-use ndekoui_dioxus::icons::{LayersIcon, PlayIcon};
+use ndekoui_dioxus::icons::{CpuIcon, LayersIcon, PlayIcon};
 
 use self::ai_kit::AiKitSection;
 use self::announcement_bar::AnnouncementBar;
 use self::closing_band::ClosingBand;
+use self::editor_grid::EditorGrid;
+use self::editor_marquee::EditorMarquee;
 use self::hero::{HeroBackdrop, HomeHero};
 use self::hero_showcase::HeroShowcase;
 use self::pause_offscreen::PauseOffscreen;
@@ -132,6 +136,24 @@ pub fn HomePage() -> Element {
                 }
                 Reveal { is_large: true,
                     PauseOffscreen { ProjectReplay {} }
+                }
+            }
+            section {
+                aria_labelledby: "editor-title",
+                class: "dark bg-background text-foreground flex flex-col gap-12 overflow-hidden rounded-3xl py-16 lg:gap-16 lg:py-24",
+                PauseOffscreen { EditorMarquee {} }
+                div { class: "flex flex-col gap-10 px-4 md:px-8 lg:gap-12",
+                    SectionHeading {
+                        id: "editor-title",
+                        icon: rsx! {
+                            CpuIcon { class: "size-4" }
+                        },
+                        eyebrow: "MCP server",
+                        lead: "Connect Claude, Codex and Cursor",
+                        title: "to ndekoui with MCP",
+                        description: "The ndekoui server lets your editor search the catalogue, read the full source and install what a screen needs, with the theme it follows.",
+                    }
+                    Reveal { is_large: true, EditorGrid {} }
                 }
             }
             PauseOffscreen { ClosingBand {} }
