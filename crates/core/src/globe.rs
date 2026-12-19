@@ -222,8 +222,11 @@ pub fn marker_floats(markers: &[((f64, f64), f64)]) -> Vec<f32> {
     floats
 }
 
+/// The two ends of an arc, each a latitude and a longitude.
+pub type ArcEnds = ((f64, f64), (f64, f64));
+
 /// The instance buffer of the arcs, each from one location to another.
-pub fn arc_floats(arcs: &[((f64, f64), (f64, f64))]) -> Vec<f32> {
+pub fn arc_floats(arcs: &[ArcEnds]) -> Vec<f32> {
     let length = arcs.len() * ARC_FLOATS;
     let mut floats = Vec::with_capacity(length);
     let height = ARC_HEIGHT + MARKER_ELEVATION;
