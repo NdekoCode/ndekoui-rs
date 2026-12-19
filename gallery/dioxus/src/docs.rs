@@ -4,18 +4,11 @@
 //! `app/docs/docs-paths.ts`. An example joins the list once the motion item
 //! it shows is ported.
 
-mod motion_number;
-mod word_roll;
+mod table;
 
 use dioxus::prelude::*;
 
-use self::motion_number::motion_number_change::MotionNumberChange;
-use self::motion_number::motion_number_counter::MotionNumberCounter;
-use self::motion_number::motion_number_price::MotionNumberPrice;
-use self::word_roll::word_roll_billing::WordRollBilling;
-use self::word_roll::word_roll_clock::WordRollClock;
-use self::word_roll::word_roll_seats::WordRollSeats;
-use self::word_roll::word_roll_status::WordRollStatus;
+use self::table::DOCS_EXAMPLES;
 
 /// Where the page of a docs example lives, as `docsFullPagePathOf` gives it.
 const DOCS_VIEW_PREFIX: &str = "/view/docs/";
@@ -41,108 +34,6 @@ pub struct DocsExample {
     pub anchor: &'static str,
     /// Draws the example.
     pub demo: fn() -> Element,
-}
-
-/// The examples whose motion item is ported, in ndekoui's order.
-const DOCS_EXAMPLES: &[DocsExample] = &[
-    DocsExample {
-        slug: "motion-number",
-        example: "motion-number-price",
-        title: "Price with a plan switch",
-        page_title: "Motion Number",
-        anchor: "price-with-a-plan-switch",
-        demo: motion_number_price,
-    },
-    DocsExample {
-        slug: "motion-number",
-        example: "motion-number-counter",
-        title: "Counter",
-        page_title: "Motion Number",
-        anchor: "counter",
-        demo: motion_number_counter,
-    },
-    DocsExample {
-        slug: "motion-number",
-        example: "motion-number-change",
-        title: "Signed percent change",
-        page_title: "Motion Number",
-        anchor: "signed-percent-change",
-        demo: motion_number_change,
-    },
-    DocsExample {
-        slug: "word-roll",
-        example: "word-roll-billing",
-        title: "Billing period switch",
-        page_title: "Word Roll",
-        anchor: "billing-period-switch",
-        demo: word_roll_billing,
-    },
-    DocsExample {
-        slug: "word-roll",
-        example: "word-roll-seats",
-        title: "Seat stepper",
-        page_title: "Word Roll",
-        anchor: "seat-stepper",
-        demo: word_roll_seats,
-    },
-    DocsExample {
-        slug: "word-roll",
-        example: "word-roll-clock",
-        title: "City clock",
-        page_title: "Word Roll",
-        anchor: "city-clock",
-        demo: word_roll_clock,
-    },
-    DocsExample {
-        slug: "word-roll",
-        example: "word-roll-status",
-        title: "Status label",
-        page_title: "Word Roll",
-        anchor: "status-label",
-        demo: word_roll_status,
-    },
-];
-
-fn motion_number_price() -> Element {
-    rsx! {
-        MotionNumberPrice {}
-    }
-}
-
-fn motion_number_counter() -> Element {
-    rsx! {
-        MotionNumberCounter {}
-    }
-}
-
-fn motion_number_change() -> Element {
-    rsx! {
-        MotionNumberChange {}
-    }
-}
-
-fn word_roll_billing() -> Element {
-    rsx! {
-        WordRollBilling {}
-    }
-}
-
-fn word_roll_seats() -> Element {
-    rsx! {
-        WordRollSeats {}
-    }
-}
-
-fn word_roll_clock() -> Element {
-    rsx! {
-        WordRollClock {}
-    }
-}
-
-fn word_roll_status() -> Element {
-    rsx! {
-        WordRollStatus {}
-    }
 }
 
 fn is_example(entry: &DocsExample, slug: &str, example: &str) -> bool {
