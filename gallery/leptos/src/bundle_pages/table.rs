@@ -139,6 +139,7 @@ use crate::components::blocks::testimonials_05::Testimonials05;
 use crate::components::blocks::workflows_01::Workflows01;
 use crate::components::blocks::workflows_02::Workflows02;
 use crate::components::templates::marketing_03::Marketing03;
+use crate::components::templates::marketing_04::Marketing04;
 use crate::components::templates::marketing_05::Marketing05;
 
 /// Every ported block's and template's page, in the order of their
@@ -1071,6 +1072,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "templates",
+        group: "changelog",
+        name: "marketing-04",
+        title: "Changelog page",
+        demo: marketing_04,
+    },
+    BundlePage {
+        kind: "templates",
         group: "contact",
         name: "marketing-05",
         title: "Contact page",
@@ -1611,6 +1619,10 @@ fn workflows_01() -> AnyView {
 
 fn workflows_02() -> AnyView {
     view! { <Workflows02 /> }.into_any()
+}
+
+fn marketing_04() -> AnyView {
+    view! { <Marketing04 /> }.into_any()
 }
 
 fn marketing_05() -> AnyView {
