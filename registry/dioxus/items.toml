@@ -3217,3 +3217,6 @@ crates = ["ndekoui-dioxus"]
 
 [notifications-02]
 crates = ["ndekoui-dioxus"]
+
+[notifications-03]
+crates = ["ndekoui-dioxus"]

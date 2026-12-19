@@ -3218,3 +3218,6 @@ crates = ["ndekoui-leptos"]
 
 [notifications-02]
 crates = ["ndekoui-leptos"]
+
+[notifications-03]
+crates = ["ndekoui-leptos"]

@@ -99,6 +99,7 @@ use crate::components::blocks::maps_01::Maps01;
 use crate::components::blocks::maps_02::Maps02;
 use crate::components::blocks::notifications_01::Notifications01;
 use crate::components::blocks::notifications_02::Notifications02;
+use crate::components::blocks::notifications_03::Notifications03;
 use crate::components::blocks::pricing_01::Pricing01;
 use crate::components::blocks::stats_02::Stats02;
 use crate::components::blocks::team_01::Team01;
@@ -771,6 +772,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "notifications",
+        name: "notifications-03",
+        title: "In-page notices",
+        demo: notifications_03,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "pricing",
         name: "pricing-01",
         title: "Two plans with a billing switch",
@@ -1424,6 +1432,12 @@ fn notifications_01() -> Element {
 fn notifications_02() -> Element {
     rsx! {
         Notifications02 {}
+    }
+}
+
+fn notifications_03() -> Element {
+    rsx! {
+        Notifications03 {}
     }
 }
 

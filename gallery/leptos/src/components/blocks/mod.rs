@@ -188,6 +188,8 @@ pub mod maps_02;
 pub mod notifications_01;
 #[path = "../../../../../registry/leptos/blocks/notifications/notifications_02/mod.rs"]
 pub mod notifications_02;
+#[path = "../../../../../registry/leptos/blocks/notifications/notifications_03/mod.rs"]
+pub mod notifications_03;
 #[path = "../../../../../registry/leptos/blocks/pricing/pricing_01/mod.rs"]
 pub mod pricing_01;
 #[path = "../../../../../registry/leptos/blocks/stats/stats_02/mod.rs"]
