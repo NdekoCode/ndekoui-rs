@@ -8,6 +8,7 @@
 //! their parts, and the links to the repository and to a hosted MCP server
 //! wait for both to exist.
 
+mod ai_kit;
 mod announcement_bar;
 mod closing_band;
 mod hero;
@@ -18,11 +19,13 @@ mod reveal;
 mod section_heading;
 mod statement;
 mod tile_field;
+mod turns;
 
 use std::collections::BTreeSet;
 
 use dioxus::prelude::*;
 
+use self::ai_kit::AiKitSection;
 use self::announcement_bar::AnnouncementBar;
 use self::closing_band::ClosingBand;
 use self::hero::{HeroBackdrop, HomeHero};
@@ -39,6 +42,8 @@ const PAGE_TITLE: &str = "ndekoui - Animated UI component library for Leptos and
 /// One rhythm for the whole page: the same space between sections, the same
 /// space under a heading.
 const PAGE_RHYTHM: &str = "relative flex flex-col gap-24 lg:gap-32";
+
+const SECTION_STACK: &str = "flex flex-col gap-10 lg:gap-12";
 
 const BLOCK_KIND: &str = "blocks";
 
@@ -84,6 +89,7 @@ pub fn HomePage() -> Element {
                 }
             }
             Statement { component_phrase: phrase, blocks, templates }
+            PauseOffscreen { AiKitSection { class: SECTION_STACK } }
             PauseOffscreen { ClosingBand {} }
         }
     }
