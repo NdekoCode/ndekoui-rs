@@ -60,6 +60,8 @@ pub mod auth_02;
 pub mod auth_04;
 #[path = "../../../../../registry/leptos/blocks/automations/automations_01/mod.rs"]
 pub mod automations_01;
+#[path = "../../../../../registry/leptos/blocks/billing/billing_01/mod.rs"]
+pub mod billing_01;
 #[path = "../../../../../registry/leptos/blocks/ctas/ctas_01/mod.rs"]
 pub mod ctas_01;
 #[path = "../../../../../registry/leptos/blocks/ctas/ctas_02/mod.rs"]

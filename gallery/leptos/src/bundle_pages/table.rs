@@ -35,6 +35,7 @@ use crate::components::blocks::app_shells_03::AppShells03;
 use crate::components::blocks::auth_02::Auth02;
 use crate::components::blocks::auth_04::Auth04;
 use crate::components::blocks::automations_01::Automations01;
+use crate::components::blocks::billing_01::Billing01;
 use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
 use crate::components::blocks::faqs_01::Faqs01;
@@ -277,6 +278,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "automations-01",
         title: "Rule builder",
         demo: automations_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "billing",
+        name: "billing-01",
+        title: "Usage with a spending cap",
+        demo: billing_01,
     },
     BundlePage {
         kind: "blocks",
@@ -639,6 +647,10 @@ fn auth_04() -> AnyView {
 
 fn automations_01() -> AnyView {
     view! { <Automations01 /> }.into_any()
+}
+
+fn billing_01() -> AnyView {
+    view! { <Billing01 /> }.into_any()
 }
 
 fn ctas_01() -> AnyView {

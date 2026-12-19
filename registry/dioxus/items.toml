@@ -3088,3 +3088,6 @@ crates = ["ndekoui-dioxus"]
 
 [automations-01]
 crates = ["ndekoui-dioxus"]
+
+[billing-01]
+crates = ["ndekoui-dioxus"]
