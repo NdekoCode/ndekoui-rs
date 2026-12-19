@@ -3268,3 +3268,6 @@ crates = ["ndekoui-dioxus"]
 
 [settings-07]
 crates = ["ndekoui-dioxus"]
+
+[stats-01]
+crates = ["ndekoui-dioxus"]

@@ -117,6 +117,7 @@ use crate::components::blocks::settings_03::Settings03;
 use crate::components::blocks::settings_04::Settings04;
 use crate::components::blocks::settings_05::Settings05;
 use crate::components::blocks::settings_07::Settings07;
+use crate::components::blocks::stats_01::Stats01;
 use crate::components::blocks::stats_02::Stats02;
 use crate::components::blocks::team_01::Team01;
 use crate::components::blocks::team_03::Team03;
@@ -915,6 +916,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     BundlePage {
         kind: "blocks",
         group: "stats",
+        name: "stats-01",
+        title: "Figures band",
+        demo: stats_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "stats",
         name: "stats-02",
         title: "Results section",
         demo: stats_02,
@@ -1668,6 +1676,12 @@ fn settings_05() -> Element {
 fn settings_07() -> Element {
     rsx! {
         Settings07 {}
+    }
+}
+
+fn stats_01() -> Element {
+    rsx! {
+        Stats01 {}
     }
 }
 
