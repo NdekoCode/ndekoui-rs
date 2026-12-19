@@ -430,6 +430,7 @@ use crate::components::input::input_47::Input47;
 use crate::components::input::input_48::Input48;
 use crate::components::input::input_49::Input49;
 use crate::components::input::input_50::Input50;
+use crate::components::input::input_51::Input51;
 use crate::components::input::input_52::Input52;
 use crate::components::input::input_53::Input53;
 use crate::components::input::input_54::Input54;
@@ -4210,6 +4211,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Security code input",
         width: PreviewWidth::Compact,
         demo: input_50,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-51",
+        title: "Card details",
+        width: PreviewWidth::Compact,
+        demo: input_51,
     },
     ComponentPage {
         category: "input",
@@ -9031,6 +9040,10 @@ fn input_49() -> AnyView {
 
 fn input_50() -> AnyView {
     view! { <Input50 /> }.into_any()
+}
+
+fn input_51() -> AnyView {
+    view! { <Input51 /> }.into_any()
 }
 
 fn input_52() -> AnyView {
