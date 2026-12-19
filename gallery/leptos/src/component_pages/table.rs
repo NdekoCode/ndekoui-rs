@@ -216,6 +216,7 @@ use crate::components::calendar_date_picker::calendar_date_picker_02::CalendarDa
 use crate::components::calendar_date_picker::calendar_date_picker_03::CalendarDatePicker03;
 use crate::components::calendar_date_picker::calendar_date_picker_04::CalendarDatePicker04;
 use crate::components::calendar_date_picker::calendar_date_picker_05::CalendarDatePicker05;
+use crate::components::calendar_date_picker::calendar_date_picker_06::CalendarDatePicker06;
 use crate::components::calendar_date_picker::calendar_date_picker_07::CalendarDatePicker07;
 use crate::components::calendar_date_picker::calendar_date_picker_08::CalendarDatePicker08;
 use crate::components::calendar_date_picker::calendar_date_picker_09::CalendarDatePicker09;
@@ -2465,6 +2466,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Day picker range",
         width: PreviewWidth::Wide,
         demo: calendar_date_picker_05,
+    },
+    ComponentPage {
+        category: "calendar-date-picker",
+        category_name: "Date picker",
+        name: "calendar-date-picker-06",
+        title: "Range with closed days",
+        width: PreviewWidth::Wide,
+        demo: calendar_date_picker_06,
     },
     ComponentPage {
         category: "calendar-date-picker",
@@ -7878,6 +7887,10 @@ fn calendar_date_picker_04() -> AnyView {
 
 fn calendar_date_picker_05() -> AnyView {
     view! { <CalendarDatePicker05 /> }.into_any()
+}
+
+fn calendar_date_picker_06() -> AnyView {
+    view! { <CalendarDatePicker06 /> }.into_any()
 }
 
 fn calendar_date_picker_07() -> AnyView {
