@@ -52,6 +52,8 @@ pub mod pricing_01;
 pub mod stats_02;
 #[path = "../../../../../registry/leptos/blocks/team_sections/team_sections_02/mod.rs"]
 pub mod team_sections_02;
+#[path = "../../../../../registry/leptos/blocks/team_sections/team_sections_03/mod.rs"]
+pub mod team_sections_03;
 #[path = "../../../../../registry/leptos/blocks/testimonials/testimonials_03/mod.rs"]
 pub mod testimonials_03;
 #[path = "../../../../../registry/leptos/blocks/testimonials/testimonials_05/mod.rs"]
