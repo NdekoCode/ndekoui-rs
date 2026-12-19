@@ -1,5 +1,7 @@
 //! The parts of ndekoui's site that frame the gallery's pages.
 
+#[path = "../../shared/catalogue.rs"]
+pub mod catalogue;
 pub mod copy_button;
 mod full_page_button;
 pub mod install_command;
@@ -11,6 +13,7 @@ mod offscreen_pause;
 pub mod preview_stage;
 mod reflect;
 pub mod site_header;
+mod site_search;
 pub mod site_shell;
 pub mod theme;
 pub mod theme_toggle;

@@ -8,7 +8,7 @@ mod table;
 
 use dioxus::prelude::*;
 
-use self::table::COMPONENT_PAGES;
+pub use self::table::COMPONENT_PAGES;
 use crate::item_presentation::ItemPresentation;
 use crate::kit::PreviewWidth;
 

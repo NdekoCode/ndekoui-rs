@@ -1,5 +1,5 @@
-//! The items of the Dioxus registry, with the name and title its index gives
-//! each of them. `build.rs` writes the list from `dist/r/rs/dioxus/index.json`.
+//! The items of the Dioxus registry, with the name, title and description
+//! its index gives each of them. `build.rs` writes the list from `dist/r/rs/dioxus/index.json`.
 
 /// One item of the registry.
 #[derive(PartialEq)]
@@ -8,6 +8,8 @@ pub struct RegistryItem {
     pub name: &'static str,
     /// The title the gallery shows, such as `Button`.
     pub title: &'static str,
+    /// What the item is, in a sentence.
+    pub description: &'static str,
 }
 
 include!(concat!(env!("OUT_DIR"), "/registry_items.rs"));

@@ -16,7 +16,7 @@ use crate::registry::registry_item_of;
 const PAGE_TITLE: &str = "Primitives - ndekoui";
 
 /// "1 primitive" or "3 primitives", as ndekoui's `countLabel` words a count.
-fn count_label_of(count: usize, singular: &str, plural: &str) -> String {
+pub fn count_label_of(count: usize, singular: &str, plural: &str) -> String {
     if count == 1 {
         return format!("1 {singular}");
     }

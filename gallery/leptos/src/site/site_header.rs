@@ -18,6 +18,7 @@ use ndekoui_leptos::use_prefers_reduced_motion;
 
 use super::logo::NdekoUiLogo;
 use super::navigation::{NAVIGATION, SectionLink, aria_current_of};
+use super::site_search::SiteSearch;
 use super::theme_toggle::ThemeToggle;
 use crate::components::lib::recipes::MENU_ITEM;
 use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
@@ -190,6 +191,7 @@ pub fn SiteHeader(
                 </a>
                 <SectionNavigation path />
                 <div class="ml-auto flex items-center gap-1 md:justify-self-end">
+                    <SiteSearch />
                     <SectionMenu path />
                     <ThemeToggle />
                 </div>

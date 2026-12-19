@@ -1,4 +1,4 @@
-//! Writes the name and title of each item of the Leptos registry, read from
+//! Writes the name, title and description of each item of the Leptos registry, read from
 //! the index that `cargo xtask build-registry` writes, so the gallery shows
 //! the registry's own words and never retypes them.
 
@@ -27,9 +27,10 @@ fn main() {
     for item in items {
         let name = text_of(item, "name");
         let title = text_of(item, "title");
+        let description = text_of(item, "description");
         writeln!(
             code,
-            "    RegistryItem {{ name: {name:?}, title: {title:?} }},"
+            "    RegistryItem {{ name: {name:?}, title: {title:?}, description: {description:?} }},"
         )
         .expect("writing to a String cannot fail");
     }
