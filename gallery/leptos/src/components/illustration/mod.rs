@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/leptos/components/illustration/illustration_01.rs"]
 pub mod illustration_01;
+#[path = "../../../../../registry/leptos/components/illustration/illustration_02.rs"]
+pub mod illustration_02;
 #[path = "../../../../../registry/leptos/components/illustration/illustration_03.rs"]
 pub mod illustration_03;
 #[path = "../../../../../registry/leptos/components/illustration/illustration_04.rs"]

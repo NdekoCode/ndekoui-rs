@@ -361,6 +361,7 @@ use crate::components::file_upload::file_upload_13::FileUpload13;
 use crate::components::file_upload::file_upload_14::FileUpload14;
 use crate::components::file_upload::file_upload_15::FileUpload15;
 use crate::components::illustration::illustration_01::Illustration01;
+use crate::components::illustration::illustration_02::Illustration02;
 use crate::components::illustration::illustration_03::Illustration03;
 use crate::components::illustration::illustration_04::Illustration04;
 use crate::components::illustration::illustration_05::Illustration05;
@@ -3636,6 +3637,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Model orbit",
         width: PreviewWidth::Wide,
         demo: illustration_01,
+    },
+    ComponentPage {
+        category: "illustration",
+        category_name: "Illustration",
+        name: "illustration-02",
+        title: "Model reel",
+        width: PreviewWidth::Wide,
+        demo: illustration_02,
     },
     ComponentPage {
         category: "illustration",
@@ -9264,6 +9273,12 @@ fn file_upload_15() -> Element {
 fn illustration_01() -> Element {
     rsx! {
         Illustration01 {}
+    }
+}
+
+fn illustration_02() -> Element {
+    rsx! {
+        Illustration02 {}
     }
 }
 
