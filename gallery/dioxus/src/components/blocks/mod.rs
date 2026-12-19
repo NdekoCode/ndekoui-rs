@@ -30,6 +30,8 @@ pub mod agent_review_01;
 pub mod agent_review_02;
 #[path = "../../../../../registry/dioxus/blocks/agent_review/agent_review_03/mod.rs"]
 pub mod agent_review_03;
+#[path = "../../../../../registry/dioxus/blocks/agent_review/agent_review_04/mod.rs"]
+pub mod agent_review_04;
 #[path = "../../../../../registry/dioxus/blocks/ai_product/ai_product_05/mod.rs"]
 pub mod ai_product_05;
 #[path = "../../../../../registry/dioxus/blocks/ctas/ctas_01/mod.rs"]

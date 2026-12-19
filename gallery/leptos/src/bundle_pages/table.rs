@@ -20,6 +20,7 @@ use crate::components::blocks::agent_ops_08::AgentOps08;
 use crate::components::blocks::agent_review_01::AgentReview01;
 use crate::components::blocks::agent_review_02::AgentReview02;
 use crate::components::blocks::agent_review_03::AgentReview03;
+use crate::components::blocks::agent_review_04::AgentReview04;
 use crate::components::blocks::ai_product_05::AiProduct05;
 use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
@@ -158,6 +159,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "agent-review-03",
         title: "Document extract",
         demo: agent_review_03,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "agent-review",
+        name: "agent-review-04",
+        title: "Computer use session",
+        demo: agent_review_04,
     },
     BundlePage {
         kind: "blocks",
@@ -467,6 +475,10 @@ fn agent_review_02() -> AnyView {
 
 fn agent_review_03() -> AnyView {
     view! { <AgentReview03 /> }.into_any()
+}
+
+fn agent_review_04() -> AnyView {
+    view! { <AgentReview04 /> }.into_any()
 }
 
 fn ai_product_05() -> AnyView {
