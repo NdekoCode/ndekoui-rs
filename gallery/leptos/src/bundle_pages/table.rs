@@ -43,6 +43,7 @@ use crate::components::blocks::changelog_01::Changelog01;
 use crate::components::blocks::changelog_02::Changelog02;
 use crate::components::blocks::changelog_03::Changelog03;
 use crate::components::blocks::chat_01::Chat01;
+use crate::components::blocks::chat_02::Chat02;
 use crate::components::blocks::contact_01::Contact01;
 use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
@@ -352,6 +353,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "chat-01",
         title: "Conversation about a page",
         demo: chat_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "chat",
+        name: "chat-02",
+        title: "Prompt composer",
+        demo: chat_02,
     },
     BundlePage {
         kind: "blocks",
@@ -823,6 +831,10 @@ fn changelog_03() -> AnyView {
 
 fn chat_01() -> AnyView {
     view! { <Chat01 /> }.into_any()
+}
+
+fn chat_02() -> AnyView {
+    view! { <Chat02 /> }.into_any()
 }
 
 fn contact_01() -> AnyView {
