@@ -30,6 +30,7 @@ use crate::components::blocks::ai_product_04::AiProduct04;
 use crate::components::blocks::ai_product_05::AiProduct05;
 use crate::components::blocks::ai_product_06::AiProduct06;
 use crate::components::blocks::ai_product_07::AiProduct07;
+use crate::components::blocks::app_shells_01::AppShells01;
 use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
 use crate::components::blocks::faqs_01::Faqs01;
@@ -237,6 +238,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "ai-product-07",
         title: "Direction picker",
         demo: ai_product_07,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "app-shells",
+        name: "app-shells-01",
+        title: "Sidebar and inset panel",
+        demo: app_shells_01,
     },
     BundlePage {
         kind: "blocks",
@@ -579,6 +587,10 @@ fn ai_product_06() -> AnyView {
 
 fn ai_product_07() -> AnyView {
     view! { <AiProduct07 /> }.into_any()
+}
+
+fn app_shells_01() -> AnyView {
+    view! { <AppShells01 /> }.into_any()
 }
 
 fn ctas_01() -> AnyView {

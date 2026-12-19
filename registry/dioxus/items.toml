@@ -3073,3 +3073,6 @@ crates = ["ndekoui-dioxus"]
 
 [ai-product-07]
 crates = ["ndekoui-dioxus"]
+
+[app-shells-01]
+crates = ["ndekoui-dioxus"]
