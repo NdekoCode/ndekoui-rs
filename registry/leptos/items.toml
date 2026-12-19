@@ -3092,3 +3092,6 @@ crates = ["ndekoui-leptos"]
 
 [billing-01]
 crates = ["ndekoui-leptos"]
+
+[blog-01]
+crates = ["ndekoui-leptos"]
