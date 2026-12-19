@@ -538,6 +538,7 @@ use crate::components::popover::popover_06::Popover06;
 use crate::components::popover::popover_07::Popover07;
 use crate::components::popover::popover_08::Popover08;
 use crate::components::popover::popover_09::Popover09;
+use crate::components::popover::popover_10::Popover10;
 use crate::components::prompt::prompt_03::Prompt03;
 use crate::components::prompt::prompt_04::Prompt04;
 use crate::components::prompt::prompt_05::Prompt05;
@@ -5079,6 +5080,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: popover_09,
     },
     ComponentPage {
+        category: "popover",
+        category_name: "Popover",
+        name: "popover-10",
+        title: "Emoji field",
+        width: PreviewWidth::Compact,
+        demo: popover_10,
+    },
+    ComponentPage {
         category: "prompt",
         category_name: "Prompt",
         name: "prompt-03",
@@ -9490,6 +9499,10 @@ fn popover_08() -> AnyView {
 
 fn popover_09() -> AnyView {
     view! { <Popover09 /> }.into_any()
+}
+
+fn popover_10() -> AnyView {
+    view! { <Popover10 /> }.into_any()
 }
 
 fn prompt_03() -> AnyView {

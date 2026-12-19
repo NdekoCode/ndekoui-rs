@@ -20,12 +20,18 @@ pub mod popover_07;
 pub mod popover_08;
 #[path = "../../../../../registry/leptos/components/popover/popover_09.rs"]
 pub mod popover_09;
+#[path = "../../../../../registry/leptos/components/popover/popover_10.rs"]
+pub mod popover_10;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/components/popover/parts"]
 pub mod parts {
+    #[path = "emoji_data.rs"]
+    pub mod emoji_data;
+    #[path = "emoji_field.rs"]
+    pub mod emoji_field;
     #[path = "notification_inbox.rs"]
     pub mod notification_inbox;
 }
