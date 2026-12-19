@@ -573,6 +573,7 @@ use crate::components::select::select_08::Select08;
 use crate::components::select::select_09::Select09;
 use crate::components::select::select_10::Select10;
 use crate::components::select::select_11::Select11;
+use crate::components::select::select_12::Select12;
 use crate::components::select::select_13::Select13;
 use crate::components::select::select_14::Select14;
 use crate::components::select::select_15::Select15;
@@ -5315,6 +5316,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Native select with groups",
         width: PreviewWidth::Compact,
         demo: select_11,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-12",
+        title: "Native time zone select",
+        width: PreviewWidth::Compact,
+        demo: select_12,
     },
     ComponentPage {
         category: "select",
@@ -10383,6 +10392,12 @@ fn select_10() -> Element {
 fn select_11() -> Element {
     rsx! {
         Select11 {}
+    }
+}
+
+fn select_12() -> Element {
+    rsx! {
+        Select12 {}
     }
 }
 
