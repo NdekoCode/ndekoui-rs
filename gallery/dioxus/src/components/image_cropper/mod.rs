@@ -1,0 +1,17 @@
+//! The components of the `image_cropper` category, read from the registry
+//! itself, so the gallery shows the very code that `cargo ndekoui add` copies
+//! into a project. The translator's `pages.mjs` writes this file.
+
+#[path = "../../../../../registry/dioxus/components/image_cropper/image_cropper_01.rs"]
+pub mod image_cropper_01;
+
+/// The parts the components of the category share. Some serve
+/// components not ported yet, which would read the rest.
+#[allow(dead_code)]
+#[path = "../../../../../registry/dioxus/components/image_cropper/parts"]
+pub mod parts {
+    #[path = "cropped_image.rs"]
+    pub mod cropped_image;
+    #[path = "zoom_spring.rs"]
+    pub mod zoom_spring;
+}

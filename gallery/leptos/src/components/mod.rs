@@ -27,6 +27,7 @@ pub mod event_calendar;
 pub mod file_upload;
 pub mod hooks;
 pub mod illustration;
+pub mod image_cropper;
 pub mod input;
 pub mod lib;
 pub mod loading;
