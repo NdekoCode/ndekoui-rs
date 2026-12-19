@@ -3227,3 +3227,6 @@ crates = ["ndekoui-leptos"]
 
 [onboarding-02]
 crates = ["ndekoui-leptos"]
+
+[onboarding-03]
+crates = ["ndekoui-leptos"]
