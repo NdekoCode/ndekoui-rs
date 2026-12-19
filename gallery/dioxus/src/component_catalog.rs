@@ -1,5 +1,6 @@
 //! The catalogue of components, as `app/components` lays it out in ndekoui:
-//! `/components/<category>` shows every component of a category, in the
+//! `/components` lists the categories in their families, and
+//! `/components/<category>` shows every component of one. Both sit in the
 //! site's frame.
 //!
 //! ndekoui changes page without loading it again, so it brings the new
@@ -10,13 +11,18 @@
 mod catalog;
 mod catalog_rail;
 mod category_page;
+mod category_thumbnail;
 mod component_tile;
+mod index_page;
 
 use dioxus::prelude::*;
 
 use self::catalog::category_named;
 use self::category_page::CategoryPage;
+use self::index_page::ComponentsIndexPage;
 use crate::site::site_shell::SiteShell;
+
+const COMPONENTS_PATH: &str = "/components";
 
 const CATEGORY_PREFIX: &str = "/components/";
 
@@ -31,6 +37,11 @@ fn aria_current_of(is_current: bool) -> Option<&'static str> {
 
 /// The page of the catalogue that `path` names, when there is one.
 pub fn component_catalog_page_at(path: &str) -> Option<Element> {
+    if path == COMPONENTS_PATH {
+        return Some(rsx! {
+            SiteShell { ComponentsIndexPage {} }
+        });
+    }
     let slug = path.strip_prefix(CATEGORY_PREFIX)?;
     let category = category_named(slug)?;
     Some(rsx! {
