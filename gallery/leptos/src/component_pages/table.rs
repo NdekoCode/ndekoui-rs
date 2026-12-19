@@ -420,6 +420,7 @@ use crate::components::input::input_37::Input37;
 use crate::components::input::input_38::Input38;
 use crate::components::input::input_39::Input39;
 use crate::components::input::input_40::Input40;
+use crate::components::input::input_41::Input41;
 use crate::components::input::input_44::Input44;
 use crate::components::input::input_45::Input45;
 use crate::components::input::input_46::Input46;
@@ -4123,6 +4124,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Date and time input",
         width: PreviewWidth::Compact,
         demo: input_40,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-41",
+        title: "Date picker",
+        width: PreviewWidth::Compact,
+        demo: input_41,
     },
     ComponentPage {
         category: "input",
@@ -8928,6 +8937,10 @@ fn input_39() -> AnyView {
 
 fn input_40() -> AnyView {
     view! { <Input40 /> }.into_any()
+}
+
+fn input_41() -> AnyView {
+    view! { <Input41 /> }.into_any()
 }
 
 fn input_44() -> AnyView {
