@@ -18,6 +18,8 @@ pub mod prompt_06;
 pub mod prompt_07;
 #[path = "../../../../../registry/leptos/components/prompt/prompt_08.rs"]
 pub mod prompt_08;
+#[path = "../../../../../registry/leptos/components/prompt/prompt_09.rs"]
+pub mod prompt_09;
 #[path = "../../../../../registry/leptos/components/prompt/prompt_11.rs"]
 pub mod prompt_11;
 #[path = "../../../../../registry/leptos/components/prompt/prompt_12.rs"]
