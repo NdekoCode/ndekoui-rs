@@ -2777,3 +2777,6 @@ crates = ["ndekoui-leptos"]
 
 [chart-12]
 crates = ["ndekoui-leptos"]
+
+[chart-15]
+crates = ["ndekoui-leptos"]

@@ -28,6 +28,8 @@ pub mod chart_11;
 pub mod chart_12;
 #[path = "../../../../../registry/dioxus/components/chart/chart_13.rs"]
 pub mod chart_13;
+#[path = "../../../../../registry/dioxus/components/chart/chart_15.rs"]
+pub mod chart_15;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
@@ -38,6 +40,8 @@ pub mod parts {
     pub mod axis;
     #[path = "chart_card.rs"]
     pub mod chart_card;
+    #[path = "chip_button.rs"]
+    pub mod chip_button;
     #[path = "corners.rs"]
     pub mod corners;
     #[path = "data_table.rs"]
@@ -54,6 +58,8 @@ pub mod parts {
     pub mod path;
     #[path = "plot.rs"]
     pub mod plot;
+    #[path = "question_form.rs"]
+    pub mod question_form;
     #[path = "random.rs"]
     pub mod random;
     #[path = "readout.rs"]
