@@ -1,13 +1,11 @@
 //! The header of a catalogue tile, as `app/_site/tile-header.tsx` draws it:
-//! the item's title, its name in mono under it, and at the end of that line
-//! the icon that opens the item on a page of its own.
-//!
-//! ndekoui's header ends with an outline Code button that opens the item's
-//! code and its install command in a dialog. The dialog is a primitive still
-//! to port, so for now the header ends with the line of the name.
+//! the item's title, its name in mono under it, at the end of that line the
+//! icon that opens the item on a page of its own, and at the end of the
+//! header the button that opens its code and its install command.
 
 use leptos::prelude::*;
 
+use crate::site::code_dialog::CodeDialog;
 use crate::site::full_page_button::FullPageButton;
 
 /// The heading level of a tile's title.
@@ -58,6 +56,7 @@ pub fn TileHeader(
                     {full_page_button}
                 </div>
             </div>
+            <CodeDialog title item_name=name />
         </header>
     }
 }
