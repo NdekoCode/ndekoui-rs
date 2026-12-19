@@ -32,6 +32,7 @@ use crate::components::blocks::pricing_01::Pricing01;
 use crate::components::blocks::stats_02::Stats02;
 use crate::components::blocks::team_01::Team01;
 use crate::components::blocks::team_03::Team03;
+use crate::components::blocks::team_04::Team04;
 use crate::components::blocks::team_sections_02::TeamSections02;
 use crate::components::blocks::team_sections_03::TeamSections03;
 use crate::components::blocks::testimonials_03::Testimonials03;
@@ -225,6 +226,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "team",
+        name: "team-04",
+        title: "Team overview",
+        demo: team_04,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "team-sections",
         name: "team-sections-02",
         title: "Team list",
@@ -406,6 +414,12 @@ fn team_01() -> Element {
 fn team_03() -> Element {
     rsx! {
         Team03 {}
+    }
+}
+
+fn team_04() -> Element {
+    rsx! {
+        Team04 {}
     }
 }
 
