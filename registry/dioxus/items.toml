@@ -3220,3 +3220,6 @@ crates = ["ndekoui-dioxus"]
 
 [notifications-03]
 crates = ["ndekoui-dioxus"]
+
+[onboarding-01]
+crates = ["ndekoui-dioxus"]

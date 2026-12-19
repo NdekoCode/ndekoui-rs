@@ -190,6 +190,8 @@ pub mod notifications_01;
 pub mod notifications_02;
 #[path = "../../../../../registry/dioxus/blocks/notifications/notifications_03/mod.rs"]
 pub mod notifications_03;
+#[path = "../../../../../registry/dioxus/blocks/onboarding/onboarding_01/mod.rs"]
+pub mod onboarding_01;
 #[path = "../../../../../registry/dioxus/blocks/pricing/pricing_01/mod.rs"]
 pub mod pricing_01;
 #[path = "../../../../../registry/dioxus/blocks/stats/stats_02/mod.rs"]
