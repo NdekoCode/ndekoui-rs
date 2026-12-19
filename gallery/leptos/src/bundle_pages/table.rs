@@ -30,6 +30,7 @@ use crate::components::blocks::logo_clouds_01::LogoClouds01;
 use crate::components::blocks::logo_clouds_02::LogoClouds02;
 use crate::components::blocks::pricing_01::Pricing01;
 use crate::components::blocks::stats_02::Stats02;
+use crate::components::blocks::team_sections_02::TeamSections02;
 use crate::components::blocks::testimonials_03::Testimonials03;
 use crate::components::blocks::testimonials_05::Testimonials05;
 
@@ -207,6 +208,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "team-sections",
+        name: "team-sections-02",
+        title: "Team list",
+        demo: team_sections_02,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "testimonials",
         name: "testimonials-03",
         title: "One large quote",
@@ -315,6 +323,10 @@ fn pricing_01() -> AnyView {
 
 fn stats_02() -> AnyView {
     view! { <Stats02 /> }.into_any()
+}
+
+fn team_sections_02() -> AnyView {
+    view! { <TeamSections02 /> }.into_any()
 }
 
 fn testimonials_03() -> AnyView {
