@@ -23,7 +23,7 @@ target?.scrollIntoView();
 "#;
 
 /// "1 primitive" or "3 primitives", as ndekoui's `countLabel` words a count.
-fn count_label_of(count: usize, singular: &str, plural: &str) -> String {
+pub fn count_label_of(count: usize, singular: &str, plural: &str) -> String {
     if count == 1 {
         return format!("1 {singular}");
     }
@@ -53,7 +53,7 @@ fn shown_groups() -> impl Iterator<Item = &'static KitGroup> {
 }
 
 /// How many primitives the page shows: those the registry has.
-fn shown_primitive_count() -> usize {
+pub fn shown_primitive_count() -> usize {
     let counts = KIT_GROUPS.iter().map(shown_count_of);
     counts.sum()
 }

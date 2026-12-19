@@ -9,7 +9,7 @@ mod table;
 
 use leptos::prelude::*;
 
-use self::table::BUNDLE_PAGES;
+pub use self::table::BUNDLE_PAGES;
 
 /// Where the pages of blocks and templates live, as `viewPathOf` gives them.
 const VIEW_PREFIX: &str = "/view/";
