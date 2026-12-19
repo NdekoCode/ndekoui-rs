@@ -9,9 +9,7 @@
 //! where Dioxus runs Rust outside the webview.
 //!
 //! Off screen, the stage holds the loops of its item
-//! (`site/offscreen_pause.rs`). ndekoui's stage also stops the live clocks of
-//! its item there, through the `ClockGate` of its live duration primitive,
-//! which comes with that primitive.
+//! (`site/offscreen_pause.rs`) and stops its live clocks.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -20,6 +18,8 @@ use dioxus::html::geometry::PixelsSize;
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::time::wait_ms;
+
+use crate::components::ui::live_duration::ClockGate;
 
 use super::offscreen_pause::{offscreen_attribute_of, use_offscreen_pause};
 
@@ -184,7 +184,7 @@ pub fn PreviewStage(
                 class: CONTENT,
                 margin_top,
                 onresize: recentre_while_settling,
-                {children}
+                ClockGate { is_active: offscreen_pause.is_in_view, {children} }
             }
         }
     }

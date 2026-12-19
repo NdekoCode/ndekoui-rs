@@ -5,9 +5,7 @@
 //! stage changes width, because the layout of the whole row changes with it.
 //!
 //! Off screen, the stage holds the loops of its item
-//! (`site/offscreen_pause.rs`). ndekoui's stage also stops the live clocks of
-//! its item there, through the `ClockGate` of its live duration primitive,
-//! which comes with that primitive.
+//! (`site/offscreen_pause.rs`) and stops its live clocks.
 
 use std::time::Duration;
 
@@ -17,6 +15,8 @@ use ndekoui_leptos::cn;
 use wasm_bindgen::JsCast;
 use wasm_bindgen::closure::Closure;
 use web_sys::{Element, HtmlElement, ResizeObserver};
+
+use crate::components::ui::live_duration::ClockGate;
 
 use super::offscreen_pause::{offscreen_attribute_of, use_offscreen_pause};
 
@@ -196,7 +196,7 @@ pub fn PreviewStage(
     view! {
         <div node_ref=stage_ref data-offscreen=offscreen class=stage_class>
             <div node_ref=content_ref style:margin-top=margin_top class=CONTENT>
-                {children()}
+                <ClockGate is_active=is_in_view>{children()}</ClockGate>
             </div>
         </div>
     }
