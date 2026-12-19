@@ -3140,3 +3140,6 @@ crates = ["ndekoui-leptos"]
 
 [error-pages-01]
 crates = ["ndekoui-leptos"]
+
+[calendars-01]
+crates = ["ndekoui-leptos"]

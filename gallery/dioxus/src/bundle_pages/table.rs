@@ -38,6 +38,7 @@ use crate::components::blocks::automations_01::Automations01;
 use crate::components::blocks::billing_01::Billing01;
 use crate::components::blocks::blog_01::Blog01;
 use crate::components::blocks::blog_02::Blog02;
+use crate::components::blocks::calendars_01::Calendars01;
 use crate::components::blocks::changelog_01::Changelog01;
 use crate::components::blocks::changelog_02::Changelog02;
 use crate::components::blocks::changelog_03::Changelog03;
@@ -315,6 +316,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "blog-02",
         title: "Blog post",
         demo: blog_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "calendars",
+        name: "calendars-01",
+        title: "Calendar app",
+        demo: calendars_01,
     },
     BundlePage {
         kind: "blocks",
@@ -850,6 +858,12 @@ fn blog_01() -> Element {
 fn blog_02() -> Element {
     rsx! {
         Blog02 {}
+    }
+}
+
+fn calendars_01() -> Element {
+    rsx! {
+        Calendars01 {}
     }
 }
 
