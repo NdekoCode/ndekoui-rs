@@ -13,6 +13,7 @@ mod announcement_bar;
 mod closing_band;
 mod editor_grid;
 mod editor_marquee;
+mod faq;
 mod hero;
 mod hero_showcase;
 mod pause_offscreen;
@@ -35,6 +36,7 @@ use self::announcement_bar::AnnouncementBar;
 use self::closing_band::ClosingBand;
 use self::editor_grid::EditorGrid;
 use self::editor_marquee::EditorMarquee;
+use self::faq::HomeFaq;
 use self::hero::{HeroBackdrop, HomeHero};
 use self::hero_showcase::HeroShowcase;
 use self::pause_offscreen::PauseOffscreen;
@@ -156,6 +158,7 @@ pub fn HomePage() -> Element {
                     Reveal { is_large: true, EditorGrid {} }
                 }
             }
+            HomeFaq {}
             PauseOffscreen { ClosingBand {} }
         }
     }

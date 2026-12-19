@@ -13,6 +13,7 @@ mod announcement_bar;
 mod closing_band;
 mod editor_grid;
 mod editor_marquee;
+mod faq;
 mod frames;
 mod hero;
 mod hero_showcase;
@@ -36,6 +37,7 @@ use self::announcement_bar::AnnouncementBar;
 use self::closing_band::ClosingBand;
 use self::editor_grid::EditorGrid;
 use self::editor_marquee::EditorMarquee;
+use self::faq::HomeFaq;
 use self::hero::{HeroBackdrop, HomeHero};
 use self::hero_showcase::HeroShowcase;
 use self::pause_offscreen::PauseOffscreen;
@@ -166,6 +168,7 @@ pub fn HomePage() -> impl IntoView {
                     </Reveal>
                 </div>
             </section>
+            <HomeFaq />
             <PauseOffscreen>
                 <ClosingBand />
             </PauseOffscreen>
