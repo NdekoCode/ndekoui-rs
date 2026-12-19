@@ -14,6 +14,8 @@ pub mod image_cropper_04;
 pub mod image_cropper_05;
 #[path = "../../../../../registry/dioxus/components/image_cropper/image_cropper_06.rs"]
 pub mod image_cropper_06;
+#[path = "../../../../../registry/dioxus/components/image_cropper/image_cropper_07.rs"]
+pub mod image_cropper_07;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
