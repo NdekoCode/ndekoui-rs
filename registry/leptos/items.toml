@@ -3077,3 +3077,6 @@ crates = ["ndekoui-leptos"]
 
 [app-shells-01]
 crates = ["ndekoui-leptos"]
+
+[app-shells-03]
+crates = ["ndekoui-leptos"]

@@ -31,6 +31,7 @@ use crate::components::blocks::ai_product_05::AiProduct05;
 use crate::components::blocks::ai_product_06::AiProduct06;
 use crate::components::blocks::ai_product_07::AiProduct07;
 use crate::components::blocks::app_shells_01::AppShells01;
+use crate::components::blocks::app_shells_03::AppShells03;
 use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
 use crate::components::blocks::faqs_01::Faqs01;
@@ -245,6 +246,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "app-shells-01",
         title: "Sidebar and inset panel",
         demo: app_shells_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "app-shells",
+        name: "app-shells-03",
+        title: "Settings mode",
+        demo: app_shells_03,
     },
     BundlePage {
         kind: "blocks",
@@ -640,6 +648,12 @@ fn ai_product_07() -> Element {
 fn app_shells_01() -> Element {
     rsx! {
         AppShells01 {}
+    }
+}
+
+fn app_shells_03() -> Element {
+    rsx! {
+        AppShells03 {}
     }
 }
 

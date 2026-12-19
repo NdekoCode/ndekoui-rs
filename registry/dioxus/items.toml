@@ -3076,3 +3076,6 @@ crates = ["ndekoui-dioxus"]
 
 [app-shells-01]
 crates = ["ndekoui-dioxus"]
+
+[app-shells-03]
+crates = ["ndekoui-dioxus"]
