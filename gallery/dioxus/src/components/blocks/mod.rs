@@ -22,6 +22,8 @@ pub mod agent_ops_04;
 pub mod agent_ops_06;
 #[path = "../../../../../registry/dioxus/blocks/agent_ops/agent_ops_07/mod.rs"]
 pub mod agent_ops_07;
+#[path = "../../../../../registry/dioxus/blocks/agent_ops/agent_ops_08/mod.rs"]
+pub mod agent_ops_08;
 #[path = "../../../../../registry/dioxus/blocks/ai_product/ai_product_05/mod.rs"]
 pub mod ai_product_05;
 #[path = "../../../../../registry/dioxus/blocks/ctas/ctas_01/mod.rs"]
