@@ -3149,3 +3149,6 @@ crates = ["ndekoui-leptos"]
 
 [chat-02]
 crates = ["ndekoui-leptos"]
+
+[error-pages-02]
+crates = ["ndekoui-leptos"]
