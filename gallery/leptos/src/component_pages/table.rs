@@ -250,6 +250,7 @@ use crate::components::card::card_08::Card08;
 use crate::components::card::card_09::Card09;
 use crate::components::card::card_10::Card10;
 use crate::components::card::card_11::Card11;
+use crate::components::card::card_12::Card12;
 use crate::components::card::card_13::Card13;
 use crate::components::card::card_14::Card14;
 use crate::components::chart::chart_01::Chart01;
@@ -2742,6 +2743,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Pass",
         width: PreviewWidth::Wide,
         demo: card_11,
+    },
+    ComponentPage {
+        category: "card",
+        category_name: "Card",
+        name: "card-12",
+        title: "Globe with routes",
+        width: PreviewWidth::Wide,
+        demo: card_12,
     },
     ComponentPage {
         category: "card",
@@ -8059,6 +8068,10 @@ fn card_10() -> AnyView {
 
 fn card_11() -> AnyView {
     view! { <Card11 /> }.into_any()
+}
+
+fn card_12() -> AnyView {
+    view! { <Card12 /> }.into_any()
 }
 
 fn card_13() -> AnyView {
