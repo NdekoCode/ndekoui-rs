@@ -508,6 +508,7 @@ use crate::components::prompt::prompt_05::Prompt05;
 use crate::components::prompt::prompt_06::Prompt06;
 use crate::components::prompt::prompt_07::Prompt07;
 use crate::components::prompt::prompt_08::Prompt08;
+use crate::components::prompt::prompt_11::Prompt11;
 use crate::components::prompt::prompt_12::Prompt12;
 use crate::components::prompt::prompt_13::Prompt13;
 use crate::components::radio::radio_01::Radio01;
@@ -4794,6 +4795,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "prompt",
         category_name: "Prompt",
+        name: "prompt-11",
+        title: "Prompt deck",
+        width: PreviewWidth::Wide,
+        demo: prompt_11,
+    },
+    ComponentPage {
+        category: "prompt",
+        category_name: "Prompt",
         name: "prompt-12",
         title: "Mention picker",
         width: PreviewWidth::Wide,
@@ -8947,6 +8956,10 @@ fn prompt_07() -> AnyView {
 
 fn prompt_08() -> AnyView {
     view! { <Prompt08 /> }.into_any()
+}
+
+fn prompt_11() -> AnyView {
+    view! { <Prompt11 /> }.into_any()
 }
 
 fn prompt_12() -> AnyView {

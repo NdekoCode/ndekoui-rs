@@ -508,6 +508,7 @@ use crate::components::prompt::prompt_05::Prompt05;
 use crate::components::prompt::prompt_06::Prompt06;
 use crate::components::prompt::prompt_07::Prompt07;
 use crate::components::prompt::prompt_08::Prompt08;
+use crate::components::prompt::prompt_11::Prompt11;
 use crate::components::prompt::prompt_12::Prompt12;
 use crate::components::prompt::prompt_13::Prompt13;
 use crate::components::radio::radio_01::Radio01;
@@ -4790,6 +4791,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Ask filter",
         width: PreviewWidth::Full,
         demo: prompt_08,
+    },
+    ComponentPage {
+        category: "prompt",
+        category_name: "Prompt",
+        name: "prompt-11",
+        title: "Prompt deck",
+        width: PreviewWidth::Wide,
+        demo: prompt_11,
     },
     ComponentPage {
         category: "prompt",
@@ -9948,6 +9957,12 @@ fn prompt_07() -> Element {
 fn prompt_08() -> Element {
     rsx! {
         Prompt08 {}
+    }
+}
+
+fn prompt_11() -> Element {
+    rsx! {
+        Prompt11 {}
     }
 }
 
