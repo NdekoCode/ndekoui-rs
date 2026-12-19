@@ -124,6 +124,8 @@ pub mod features_03;
 pub mod features_04;
 #[path = "../../../../../registry/leptos/blocks/features/features_05/mod.rs"]
 pub mod features_05;
+#[path = "../../../../../registry/leptos/blocks/filters/filters_01/mod.rs"]
+pub mod filters_01;
 #[path = "../../../../../registry/leptos/blocks/footers/footers_02/mod.rs"]
 pub mod footers_02;
 #[path = "../../../../../registry/leptos/blocks/footers/footers_03/mod.rs"]

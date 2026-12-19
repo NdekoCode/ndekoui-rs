@@ -67,6 +67,7 @@ use crate::components::blocks::features_02::Features02;
 use crate::components::blocks::features_03::Features03;
 use crate::components::blocks::features_04::Features04;
 use crate::components::blocks::features_05::Features05;
+use crate::components::blocks::filters_01::Filters01;
 use crate::components::blocks::footers_02::Footers02;
 use crate::components::blocks::footers_03::Footers03;
 use crate::components::blocks::footers_04::Footers04;
@@ -528,6 +529,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "filters",
+        name: "filters-01",
+        title: "Amount filter over a histogram",
+        demo: filters_01,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "footers",
         name: "footers-02",
         title: "Compact footer",
@@ -959,6 +967,10 @@ fn features_04() -> AnyView {
 
 fn features_05() -> AnyView {
     view! { <Features05 /> }.into_any()
+}
+
+fn filters_01() -> AnyView {
+    view! { <Filters01 /> }.into_any()
 }
 
 fn footers_02() -> AnyView {
