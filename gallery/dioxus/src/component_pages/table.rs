@@ -370,6 +370,7 @@ use crate::components::illustration::illustration_07::Illustration07;
 use crate::components::illustration::illustration_08::Illustration08;
 use crate::components::illustration::illustration_09::Illustration09;
 use crate::components::illustration::illustration_10::Illustration10;
+use crate::components::illustration::illustration_11::Illustration11;
 use crate::components::input::input_01::Input01;
 use crate::components::input::input_02::Input02;
 use crate::components::input::input_03::Input03;
@@ -3711,6 +3712,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Agent face",
         width: PreviewWidth::Wide,
         demo: illustration_10,
+    },
+    ComponentPage {
+        category: "illustration",
+        category_name: "Illustration",
+        name: "illustration-11",
+        title: "Region wheel",
+        width: PreviewWidth::Wide,
+        demo: illustration_11,
     },
     ComponentPage {
         category: "input",
@@ -9345,6 +9354,12 @@ fn illustration_09() -> Element {
 fn illustration_10() -> Element {
     rsx! {
         Illustration10 {}
+    }
+}
+
+fn illustration_11() -> Element {
+    rsx! {
+        Illustration11 {}
     }
 }
 

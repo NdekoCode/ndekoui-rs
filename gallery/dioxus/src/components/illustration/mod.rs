@@ -22,6 +22,8 @@ pub mod illustration_08;
 pub mod illustration_09;
 #[path = "../../../../../registry/dioxus/components/illustration/illustration_10.rs"]
 pub mod illustration_10;
+#[path = "../../../../../registry/dioxus/components/illustration/illustration_11.rs"]
+pub mod illustration_11;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
