@@ -604,6 +604,7 @@ use crate::components::select::select_39::Select39;
 use crate::components::select::select_40::Select40;
 use crate::components::select::select_41::Select41;
 use crate::components::select::select_42::Select42;
+use crate::components::select::select_43::Select43;
 use crate::components::select::select_44::Select44;
 use crate::components::select::select_45::Select45;
 use crate::components::select::select_46::Select46;
@@ -5569,6 +5570,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "select",
         category_name: "Select",
+        name: "select-43",
+        title: "Searchable time zone select",
+        width: PreviewWidth::Compact,
+        demo: select_43,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
         name: "select-44",
         title: "Searchable country select",
         width: PreviewWidth::Compact,
@@ -9394,6 +9403,10 @@ fn select_41() -> AnyView {
 
 fn select_42() -> AnyView {
     view! { <Select42 /> }.into_any()
+}
+
+fn select_43() -> AnyView {
+    view! { <Select43 /> }.into_any()
 }
 
 fn select_44() -> AnyView {

@@ -604,6 +604,7 @@ use crate::components::select::select_39::Select39;
 use crate::components::select::select_40::Select40;
 use crate::components::select::select_41::Select41;
 use crate::components::select::select_42::Select42;
+use crate::components::select::select_43::Select43;
 use crate::components::select::select_44::Select44;
 use crate::components::select::select_45::Select45;
 use crate::components::select::select_46::Select46;
@@ -5565,6 +5566,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Organization switcher",
         width: PreviewWidth::Compact,
         demo: select_42,
+    },
+    ComponentPage {
+        category: "select",
+        category_name: "Select",
+        name: "select-43",
+        title: "Searchable time zone select",
+        width: PreviewWidth::Compact,
+        demo: select_43,
     },
     ComponentPage {
         category: "select",
@@ -10587,6 +10596,12 @@ fn select_41() -> Element {
 fn select_42() -> Element {
     rsx! {
         Select42 {}
+    }
+}
+
+fn select_43() -> Element {
+    rsx! {
+        Select43 {}
     }
 }
 
