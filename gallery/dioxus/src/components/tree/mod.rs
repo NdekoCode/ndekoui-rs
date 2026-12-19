@@ -20,6 +20,8 @@ pub mod tree_08;
 pub mod tree_09;
 #[path = "../../../../../registry/dioxus/components/tree/tree_10.rs"]
 pub mod tree_10;
+#[path = "../../../../../registry/dioxus/components/tree/tree_11.rs"]
+pub mod tree_11;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
