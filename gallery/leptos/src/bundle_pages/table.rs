@@ -115,6 +115,7 @@ use crate::components::blocks::settings_01::Settings01;
 use crate::components::blocks::settings_02::Settings02;
 use crate::components::blocks::settings_03::Settings03;
 use crate::components::blocks::settings_04::Settings04;
+use crate::components::blocks::settings_05::Settings05;
 use crate::components::blocks::stats_02::Stats02;
 use crate::components::blocks::team_01::Team01;
 use crate::components::blocks::team_03::Team03;
@@ -898,6 +899,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "settings",
+        name: "settings-05",
+        title: "Security",
+        demo: settings_05,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "stats",
         name: "stats-02",
         title: "Results section",
@@ -1423,6 +1431,10 @@ fn settings_03() -> AnyView {
 
 fn settings_04() -> AnyView {
     view! { <Settings04 /> }.into_any()
+}
+
+fn settings_05() -> AnyView {
+    view! { <Settings05 /> }.into_any()
 }
 
 fn stats_02() -> AnyView {
