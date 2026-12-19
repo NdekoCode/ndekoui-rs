@@ -40,6 +40,7 @@ use crate::components::blocks::blog_01::Blog01;
 use crate::components::blocks::blog_02::Blog02;
 use crate::components::blocks::changelog_01::Changelog01;
 use crate::components::blocks::changelog_02::Changelog02;
+use crate::components::blocks::changelog_03::Changelog03;
 use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
 use crate::components::blocks::faqs_01::Faqs01;
@@ -317,6 +318,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "changelog-02",
         title: "Changelog by month",
         demo: changelog_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "changelog",
+        name: "changelog-03",
+        title: "What’s new popover",
+        demo: changelog_03,
     },
     BundlePage {
         kind: "blocks",
@@ -766,6 +774,12 @@ fn changelog_01() -> Element {
 fn changelog_02() -> Element {
     rsx! {
         Changelog02 {}
+    }
+}
+
+fn changelog_03() -> Element {
+    rsx! {
+        Changelog03 {}
     }
 }
 

@@ -70,6 +70,8 @@ pub mod blog_02;
 pub mod changelog_01;
 #[path = "../../../../../registry/leptos/blocks/changelog/changelog_02/mod.rs"]
 pub mod changelog_02;
+#[path = "../../../../../registry/leptos/blocks/changelog/changelog_03/mod.rs"]
+pub mod changelog_03;
 #[path = "../../../../../registry/leptos/blocks/ctas/ctas_01/mod.rs"]
 pub mod ctas_01;
 #[path = "../../../../../registry/leptos/blocks/ctas/ctas_02/mod.rs"]
