@@ -3202,3 +3202,6 @@ crates = ["ndekoui-dioxus"]
 
 [legal-01]
 crates = ["ndekoui-dioxus"]
+
+[legal-02]
+crates = ["ndekoui-dioxus"]
