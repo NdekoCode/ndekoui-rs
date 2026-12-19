@@ -3154,3 +3154,6 @@ crates = ["ndekoui-dioxus"]
 
 [error-pages-03]
 crates = ["ndekoui-dioxus"]
+
+[faqs-03]
+crates = ["ndekoui-dioxus"]

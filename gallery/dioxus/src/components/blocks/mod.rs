@@ -112,6 +112,8 @@ pub mod error_pages_03;
 pub mod faqs_01;
 #[path = "../../../../../registry/dioxus/blocks/faqs/faqs_02/mod.rs"]
 pub mod faqs_02;
+#[path = "../../../../../registry/dioxus/blocks/faqs/faqs_03/mod.rs"]
+pub mod faqs_03;
 #[path = "../../../../../registry/dioxus/blocks/features/features_01/mod.rs"]
 pub mod features_01;
 #[path = "../../../../../registry/dioxus/blocks/features/features_02/mod.rs"]
