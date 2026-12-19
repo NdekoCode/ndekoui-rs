@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/leptos/components/run/run_01.rs"]
 pub mod run_01;
+#[path = "../../../../../registry/leptos/components/run/run_02.rs"]
+pub mod run_02;
 #[path = "../../../../../registry/leptos/components/run/run_03.rs"]
 pub mod run_03;
 #[path = "../../../../../registry/leptos/components/run/run_04.rs"]

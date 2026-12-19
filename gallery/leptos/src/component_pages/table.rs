@@ -549,6 +549,7 @@ use crate::components::review::review_15::Review15;
 use crate::components::review::review_16::Review16;
 use crate::components::review::review_17::Review17;
 use crate::components::run::run_01::Run01;
+use crate::components::run::run_02::Run02;
 use crate::components::run::run_03::Run03;
 use crate::components::run::run_04::Run04;
 use crate::components::run::run_05::Run05;
@@ -5132,6 +5133,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "run",
         category_name: "Run",
+        name: "run-02",
+        title: "Trace waterfall",
+        width: PreviewWidth::Full,
+        demo: run_02,
+    },
+    ComponentPage {
+        category: "run",
+        category_name: "Run",
         name: "run-05",
         title: "Context window bar",
         width: PreviewWidth::Wide,
@@ -9133,6 +9142,10 @@ fn run_01() -> AnyView {
 
 fn run_03() -> AnyView {
     view! { <Run03 /> }.into_any()
+}
+
+fn run_02() -> AnyView {
+    view! { <Run02 /> }.into_any()
 }
 
 fn run_05() -> AnyView {

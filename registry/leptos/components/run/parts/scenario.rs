@@ -43,7 +43,7 @@ pub fn writer() -> RunAgent {
 }
 
 /// The members of an object, in the order they are written.
-fn members_of<const N: usize>(members: [(&str, JsonValue); N]) -> JsonObject {
+pub fn members_of<const N: usize>(members: [(&str, JsonValue); N]) -> JsonObject {
     let pairs = members
         .into_iter()
         .map(|(key, value)| (key.to_string(), value));

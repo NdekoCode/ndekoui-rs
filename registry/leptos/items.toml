@@ -2792,3 +2792,6 @@ crates = ["ndekoui-leptos"]
 
 [review-03]
 crates = ["ndekoui-leptos"]
+
+[run-02]
+crates = ["ndekoui-leptos"]
