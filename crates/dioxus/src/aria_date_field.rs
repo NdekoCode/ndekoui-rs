@@ -201,8 +201,8 @@ impl FieldContext {
     /// Whether the last segment the user edits is empty.
     pub(crate) fn ends_empty(&self) -> bool {
         let segments = self.state.peek().segments();
-        let editable = segments.iter().filter(|segment| segment.is_editable);
-        let last = editable.last();
+        let mut editable = segments.iter().filter(|segment| segment.is_editable);
+        let last = editable.next_back();
         last.is_some_and(|segment| segment.is_placeholder)
     }
 
@@ -663,7 +663,7 @@ pub fn DateInput(
     let described_by = context.described_by(value_description.as_deref());
     let box_described_by = described_by.clone().filter(|_| !in_picker);
     let labelled_by = context.label_id.peek().clone();
-    let box_labelled_by = Some(labelled_by).filter(|_| !in_picker);
+    let box_labelled_by = (!in_picker).then_some(labelled_by);
     let id = box_id(picker.as_ref(), group_id);
     let is_invalid = context.is_invalid();
     let is_mounted = (context.is_mounted)();
