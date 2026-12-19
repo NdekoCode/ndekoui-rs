@@ -1,0 +1,213 @@
+//! The component catalogue as data: its categories, read from the table of
+//! component pages, the families `app/components/_catalog/families.ts` puts
+//! them in, and the line `category-intros.ts` gives each. Both galleries read
+//! this file, each over its own table.
+
+use crate::component_pages::{COMPONENT_PAGES, ComponentPage};
+
+/// A category of the catalogue, with its components.
+#[derive(Clone, Copy)]
+pub struct Category {
+    /// Its name in addresses, such as `file-upload`.
+    pub slug: &'static str,
+    /// The name it shows, such as `File upload`.
+    pub name: &'static str,
+    /// Its components, in catalogue order.
+    pub pages: &'static [ComponentPage],
+}
+
+impl PartialEq for Category {
+    fn eq(&self, other: &Self) -> bool {
+        self.slug == other.slug
+    }
+}
+
+struct CatalogFamily {
+    name: &'static str,
+    description: &'static str,
+    slugs: &'static [&'static str],
+}
+
+/// A family with the categories the gallery has, at least one.
+#[derive(Clone, PartialEq)]
+pub struct PublishedFamily {
+    pub name: &'static str,
+    pub description: &'static str,
+    pub categories: Vec<Category>,
+}
+
+const FAMILIES: &[CatalogFamily] = &[
+    CatalogFamily {
+        name: "AI",
+        description: "Prompts, answers, agents at work and what they ask a person to decide.",
+        slugs: &["prompt", "answer", "agent", "run", "review", "voice"],
+    },
+    CatalogFamily {
+        name: "Actions",
+        description: "Buttons and the menus they open.",
+        slugs: &["button", "dropdown"],
+    },
+    CatalogFamily {
+        name: "Forms",
+        description: "Every way to type, pick, toggle and upload.",
+        slugs: &[
+            "input",
+            "textarea",
+            "select",
+            "checkbox",
+            "radio",
+            "switch",
+            "slider",
+            "calendar-date-picker",
+            "file-upload",
+            "image-cropper",
+        ],
+    },
+    CatalogFamily {
+        name: "Overlays",
+        description: "Layers that open above the page.",
+        slugs: &["dialog", "modal", "aside", "popover", "tooltip"],
+    },
+    CatalogFamily {
+        name: "Navigation",
+        description: "Moving between pages, sections and steps.",
+        slugs: &["navbar", "breadcrumb", "pagination", "tabs", "stepper"],
+    },
+    CatalogFamily {
+        name: "Data display",
+        description: "Lists, tables, trees, cards and the people in them.",
+        slugs: &[
+            "table",
+            "tree",
+            "timeline",
+            "card",
+            "accordion",
+            "avatar",
+            "badge",
+            "event-calendar",
+        ],
+    },
+    CatalogFamily {
+        name: "Charts",
+        description: "Charts that say what they show and answer a pointer.",
+        slugs: &["chart"],
+    },
+    CatalogFamily {
+        name: "Collaboration",
+        description: "The work around a task: its sub-tasks, comments, activity and team.",
+        slugs: &["subtask", "comment", "activity", "teams"],
+    },
+    CatalogFamily {
+        name: "Feedback",
+        description: "Messages about what just happened.",
+        slugs: &["alert", "banner", "notification", "loading"],
+    },
+    CatalogFamily {
+        name: "Motion and effects",
+        description: "Living scenes, quiet backgrounds and text that moves, for the site around the product.",
+        slugs: &["illustration", "background", "text-effect", "effect"],
+    },
+];
+
+const GENERIC_INTRO: &str = "Every variant is built on ndekoui primitives and its design language. Open the code of any of them to copy it or the command that installs it.";
+
+fn is_same_category(page: &ComponentPage, next: &ComponentPage) -> bool {
+    page.category == next.category
+}
+
+fn category_of(pages: &'static [ComponentPage]) -> Category {
+    let first = &pages[0];
+    Category {
+        slug: first.category,
+        name: first.category_name,
+        pages,
+    }
+}
+
+/// Every category, in catalogue order. The table keeps the components of a
+/// category together.
+pub fn categories() -> Vec<Category> {
+    let groups = COMPONENT_PAGES.chunk_by(is_same_category);
+    groups.map(category_of).collect()
+}
+
+/// The category called `slug`, when the gallery has it.
+pub fn category_named(slug: &str) -> Option<Category> {
+    let mut categories = categories().into_iter();
+    categories.find(|category| category.slug == slug)
+}
+
+/// The families with a category the gallery has, in catalogue order.
+pub fn published_families() -> Vec<PublishedFamily> {
+    let mut families = Vec::new();
+    for family in FAMILIES {
+        let slugs = family.slugs.iter();
+        let categories: Vec<Category> = slugs.filter_map(|slug| category_named(slug)).collect();
+        if categories.is_empty() {
+            continue;
+        }
+        families.push(PublishedFamily {
+            name: family.name,
+            description: family.description,
+            categories,
+        });
+    }
+    families
+}
+
+/// The id of a family's section, such as `data-display`.
+pub fn family_anchor_of(name: &str) -> String {
+    let lowered = name.to_lowercase();
+    lowered.replace(' ', "-")
+}
+
+/// How many components the catalogue has.
+pub fn component_count() -> usize {
+    COMPONENT_PAGES.len()
+}
+
+/// The line under a category's name.
+pub fn category_intro_of(slug: &str) -> &'static str {
+    match slug {
+        "prompt" => {
+            "Where people ask: composers that grow, a model and how hard it thinks, completions you take with Tab, rewrites shown as tracked changes, templates with their blanks and filters written in plain words."
+        }
+        "answer" => {
+            "Where the model answers: citations that light their sentence and source, thinking that folds once the answer starts, versions to switch between, models compared blind, and the artifact beside the chat."
+        }
+        "agent" => {
+            "Agents at work: the plan they follow and the person who approves it, lanes and graphs of who does what right now, hand-offs, trees of sub-agents, fleets, memory and the sources they search."
+        }
+        "run" => {
+            "One run in detail: each tool call with its live timer and result, waterfalls of where the time went, the terminal it types in, how full the context is and what it all costs."
+        }
+        "review" => {
+            "What an agent asks a person to decide: approvals, permissions with their scope, how much it may do alone, diffs reviewed hunk by hunk, branches, extracted fields and the screen it drives."
+        }
+        "voice" => {
+            "Voice agents: an orb that listens, thinks and speaks, a voice note whose transcript follows the voice, and dictation into any field."
+        }
+        "card" => {
+            "Cards that show what they hold: stacks and decks that turn, a ticket that adds up, figures that roll, a folder that fans out and a globe that draws its routes. Each one plays itself while it is on screen."
+        }
+        "chart" => {
+            "Charts that read themselves: a sentence that says what the chart shows, a hover that answers, a table behind every chart for screen readers, and data changes drawn as motion rather than a redraw."
+        }
+        "illustration" => {
+            "Living scenes for heroes, features and empty states. They play only while on screen and hold a still frame that still reads under reduced motion."
+        }
+        "background" => {
+            "Quiet fields to set behind a hero or a band, in one hue. They draw only while visible and stand still under reduced motion."
+        }
+        "text-effect" => {
+            "Text that types, slices, lights up or forms out of characters, for marketing pages. The words stay readable to screen readers whatever the effect does."
+        }
+        "effect" => {
+            "Cards that fan out or lean with the pointer, cursors with a name, a light that runs once around a pill."
+        }
+        "loading" => {
+            "Skeletons that share one light and hand over to the content without moving the layout."
+        }
+        _ => GENERIC_INTRO,
+    }
+}
