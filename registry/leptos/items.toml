@@ -3131,3 +3131,6 @@ crates = ["ndekoui-leptos"]
 
 [empty-states-02]
 crates = ["ndekoui-leptos"]
+
+[empty-states-03]
+crates = ["ndekoui-leptos"]

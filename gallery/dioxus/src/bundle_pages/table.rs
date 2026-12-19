@@ -51,6 +51,7 @@ use crate::components::blocks::dashboards_03::Dashboards03;
 use crate::components::blocks::dashboards_04::Dashboards04;
 use crate::components::blocks::empty_states_01::EmptyStates01;
 use crate::components::blocks::empty_states_02::EmptyStates02;
+use crate::components::blocks::empty_states_03::EmptyStates03;
 use crate::components::blocks::faqs_01::Faqs01;
 use crate::components::blocks::faqs_02::Faqs02;
 use crate::components::blocks::features_01::Features01;
@@ -403,6 +404,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "empty-states-02",
         title: "Search with no results",
         demo: empty_states_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "empty-states",
+        name: "empty-states-03",
+        title: "Block that failed to load",
+        demo: empty_states_03,
     },
     BundlePage {
         kind: "blocks",
@@ -904,6 +912,12 @@ fn empty_states_01() -> Element {
 fn empty_states_02() -> Element {
     rsx! {
         EmptyStates02 {}
+    }
+}
+
+fn empty_states_03() -> Element {
+    rsx! {
+        EmptyStates03 {}
     }
 }
 

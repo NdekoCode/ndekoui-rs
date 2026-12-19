@@ -3130,3 +3130,6 @@ crates = ["ndekoui-dioxus"]
 
 [empty-states-02]
 crates = ["ndekoui-dioxus"]
+
+[empty-states-03]
+crates = ["ndekoui-dioxus"]
