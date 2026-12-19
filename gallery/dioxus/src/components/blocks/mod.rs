@@ -216,6 +216,8 @@ pub mod search_01;
 pub mod settings_01;
 #[path = "../../../../../registry/dioxus/blocks/settings/settings_02/mod.rs"]
 pub mod settings_02;
+#[path = "../../../../../registry/dioxus/blocks/settings/settings_03/mod.rs"]
+pub mod settings_03;
 #[path = "../../../../../registry/dioxus/blocks/stats/stats_02/mod.rs"]
 pub mod stats_02;
 #[path = "../../../../../registry/dioxus/blocks/team/team_01/mod.rs"]

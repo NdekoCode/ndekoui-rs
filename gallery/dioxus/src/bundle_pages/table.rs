@@ -113,6 +113,7 @@ use crate::components::blocks::pricing_06::Pricing06;
 use crate::components::blocks::search_01::Search01;
 use crate::components::blocks::settings_01::Settings01;
 use crate::components::blocks::settings_02::Settings02;
+use crate::components::blocks::settings_03::Settings03;
 use crate::components::blocks::stats_02::Stats02;
 use crate::components::blocks::team_01::Team01;
 use crate::components::blocks::team_03::Team03;
@@ -882,6 +883,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "settings",
+        name: "settings-03",
+        title: "Workspace settings",
+        demo: settings_03,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "stats",
         name: "stats-02",
         title: "Results section",
@@ -1612,6 +1620,12 @@ fn settings_01() -> Element {
 fn settings_02() -> Element {
     rsx! {
         Settings02 {}
+    }
+}
+
+fn settings_03() -> Element {
+    rsx! {
+        Settings03 {}
     }
 }
 
