@@ -49,7 +49,7 @@ mod forms_demos;
 mod hover_card_demo;
 mod json_view_demo;
 mod kit_group;
-mod kit_item;
+pub mod kit_item;
 mod label_demo;
 mod layout_demos;
 mod layout_live;

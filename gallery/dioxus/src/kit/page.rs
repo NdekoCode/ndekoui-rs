@@ -23,7 +23,7 @@ target?.scrollIntoView();
 "#;
 
 /// "1 primitive" or "3 primitives", as ndekoui's `countLabel` words a count.
-fn count_label_of(count: usize, singular: &str, plural: &str) -> String {
+pub fn count_label_of(count: usize, singular: &str, plural: &str) -> String {
     if count == 1 {
         return format!("1 {singular}");
     }
@@ -78,10 +78,10 @@ async fn scroll_to_named_target(id: String) {
     let _ = scroll.await;
 }
 
-#[component]
-pub fn KitPage() -> Element {
-    // Dioxus's history holds the address wherever the gallery runs, and its
-    // effects run once the tiles are on the page.
+/// Makes that jump once the calling page is drawn. Dioxus's history holds
+/// the address wherever the gallery runs, and its effects run once the tiles
+/// are on the page.
+pub fn use_named_target() {
     let route = history().current_route();
     let named_target = fragment_of(&route);
     let named_target = named_target.map(String::from);
@@ -91,6 +91,11 @@ pub fn KitPage() -> Element {
         };
         spawn(scroll_to_named_target(id));
     });
+}
+
+#[component]
+pub fn KitPage() -> Element {
+    use_named_target();
     let shown_count = shown_primitive_count();
     let count = count_label_of(shown_count, "primitive", "primitives");
     rsx! {
