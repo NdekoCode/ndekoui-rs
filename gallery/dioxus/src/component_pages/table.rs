@@ -539,6 +539,7 @@ use crate::components::popover::popover_07::Popover07;
 use crate::components::popover::popover_08::Popover08;
 use crate::components::popover::popover_09::Popover09;
 use crate::components::popover::popover_10::Popover10;
+use crate::components::prompt::prompt_01::Prompt01;
 use crate::components::prompt::prompt_03::Prompt03;
 use crate::components::prompt::prompt_04::Prompt04;
 use crate::components::prompt::prompt_05::Prompt05;
@@ -5086,6 +5087,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Emoji field",
         width: PreviewWidth::Compact,
         demo: popover_10,
+    },
+    ComponentPage {
+        category: "prompt",
+        category_name: "Prompt",
+        name: "prompt-01",
+        title: "Prompt with a status tray",
+        width: PreviewWidth::Wide,
+        demo: prompt_01,
     },
     ComponentPage {
         category: "prompt",
@@ -10566,6 +10575,12 @@ fn popover_09() -> Element {
 fn popover_10() -> Element {
     rsx! {
         Popover10 {}
+    }
+}
+
+fn prompt_01() -> Element {
+    rsx! {
+        Prompt01 {}
     }
 }
 

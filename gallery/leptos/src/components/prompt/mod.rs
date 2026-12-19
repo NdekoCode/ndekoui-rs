@@ -2,6 +2,8 @@
 //! the gallery shows the very code that `cargo ndekoui add` copies into a
 //! project. The translator's `pages.mjs` writes this file.
 
+#[path = "../../../../../registry/leptos/components/prompt/prompt_01.rs"]
+pub mod prompt_01;
 #[path = "../../../../../registry/leptos/components/prompt/prompt_03.rs"]
 pub mod prompt_03;
 #[path = "../../../../../registry/leptos/components/prompt/prompt_04.rs"]
@@ -26,6 +28,8 @@ pub mod prompt_13;
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/components/prompt/parts"]
 pub mod parts {
+    #[path = "clock.rs"]
+    pub mod clock;
     #[path = "lab_tile.rs"]
     pub mod lab_tile;
     #[path = "labs.rs"]
