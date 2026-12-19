@@ -232,6 +232,8 @@ pub mod stats_02;
 pub mod task_detail_01;
 #[path = "../../../../../registry/dioxus/blocks/task_detail/task_detail_03/mod.rs"]
 pub mod task_detail_03;
+#[path = "../../../../../registry/dioxus/blocks/task_detail/task_detail_04/mod.rs"]
+pub mod task_detail_04;
 #[path = "../../../../../registry/dioxus/blocks/team/team_01/mod.rs"]
 pub mod team_01;
 #[path = "../../../../../registry/dioxus/blocks/team/team_03/mod.rs"]
