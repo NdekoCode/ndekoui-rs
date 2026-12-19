@@ -40,6 +40,7 @@ use crate::components::blocks::testimonials_02::Testimonials02;
 use crate::components::blocks::testimonials_03::Testimonials03;
 use crate::components::blocks::testimonials_04::Testimonials04;
 use crate::components::blocks::testimonials_05::Testimonials05;
+use crate::components::templates::marketing_05::Marketing05;
 
 /// Every ported block's and template's page, in the order of their
 /// indexes. Each field keeps a line of its own.
@@ -283,6 +284,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         title: "Quotes with results",
         demo: testimonials_05,
     },
+    BundlePage {
+        kind: "templates",
+        group: "contact",
+        name: "marketing-05",
+        title: "Contact page",
+        demo: marketing_05,
+    },
 ];
 
 fn ai_product_05() -> AnyView {
@@ -419,4 +427,8 @@ fn testimonials_04() -> AnyView {
 
 fn testimonials_05() -> AnyView {
     view! { <Testimonials05 /> }.into_any()
+}
+
+fn marketing_05() -> AnyView {
+    view! { <Marketing05 /> }.into_any()
 }

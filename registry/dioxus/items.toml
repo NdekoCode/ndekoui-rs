@@ -2842,3 +2842,6 @@ crates = ["ndekoui-dioxus"]
 
 [testimonials-04]
 crates = ["ndekoui-dioxus"]
+
+[marketing-05]
+crates = ["ndekoui-dioxus"]

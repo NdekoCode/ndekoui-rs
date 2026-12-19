@@ -47,6 +47,7 @@ pub mod switch;
 pub mod table;
 pub mod tabs;
 pub mod teams;
+pub mod templates;
 pub mod text_effect;
 pub mod textarea;
 pub mod timeline;
