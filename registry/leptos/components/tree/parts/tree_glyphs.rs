@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
-use ndekoui_leptos::icons::{FileIcon, FolderIcon, FolderOpenIcon, Icon, IconProps};
+use ndekoui_leptos::icons::{FolderIcon, FolderOpenIcon, Icon, IconProps};
 
 const LAYER: &str = "text-muted-foreground size-4 transition-[opacity,scale,filter] duration-150 ease-(--ease-out-strong) [grid-area:1/1]";
 
@@ -27,10 +27,16 @@ pub fn opening_glyph(closed: Icon, open: Icon) -> AnyView {
     .into_any()
 }
 
-/// A folder that opens with its row, or a file.
-pub fn entry_glyph(is_folder: bool) -> AnyView {
+/// A folder that opens with its row.
+pub fn folder_glyph() -> AnyView {
+    opening_glyph(FolderIcon, FolderOpenIcon)
+}
+
+/// A folder that opens with its row, or `leaf`, such as `FileIcon`.
+pub fn entry_glyph(is_folder: bool, leaf: Icon) -> AnyView {
     if is_folder {
-        return opening_glyph(FolderIcon, FolderOpenIcon);
+        return folder_glyph();
     }
-    view! { <FileIcon class=LEAF /> }.into_any()
+    let leaf_props = IconProps::builder().class(LEAF).build();
+    leaf(leaf_props)
 }

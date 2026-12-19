@@ -825,6 +825,7 @@ use crate::components::tree::tree_01::Tree01;
 use crate::components::tree::tree_02::Tree02;
 use crate::components::tree::tree_03::Tree03;
 use crate::components::tree::tree_04::Tree04;
+use crate::components::tree::tree_05::Tree05;
 use crate::components::voice::voice_01::Voice01;
 use crate::components::voice::voice_02::Voice02;
 use crate::components::voice::voice_03::Voice03;
@@ -7381,6 +7382,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: tree_04,
     },
     ComponentPage {
+        category: "tree",
+        category_name: "Tree",
+        name: "tree-05",
+        title: "Drag and drop tree",
+        width: PreviewWidth::Compact,
+        demo: tree_05,
+    },
+    ComponentPage {
         category: "voice",
         category_name: "Voice",
         name: "voice-01",
@@ -12327,6 +12336,12 @@ fn tree_03() -> Element {
 fn tree_04() -> Element {
     rsx! {
         Tree04 {}
+    }
+}
+
+fn tree_05() -> Element {
+    rsx! {
+        Tree05 {}
     }
 }
 

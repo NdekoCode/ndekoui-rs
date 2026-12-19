@@ -10,12 +10,16 @@ pub mod tree_02;
 pub mod tree_03;
 #[path = "../../../../../registry/dioxus/components/tree/tree_04.rs"]
 pub mod tree_04;
+#[path = "../../../../../registry/dioxus/components/tree/tree_05.rs"]
+pub mod tree_05;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/tree/parts"]
 pub mod parts {
+    #[path = "drag_status.rs"]
+    pub mod drag_status;
     #[path = "tree_data.rs"]
     pub mod tree_data;
     #[path = "tree_glyphs.rs"]

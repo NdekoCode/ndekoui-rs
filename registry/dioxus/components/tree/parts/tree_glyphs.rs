@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
-use ndekoui_dioxus::icons::{FileIcon, FolderIcon, FolderOpenIcon, Icon, IconProps};
+use ndekoui_dioxus::icons::{FolderIcon, FolderOpenIcon, Icon, IconProps};
 
 const LAYER: &str = "text-muted-foreground size-4 transition-[opacity,scale,filter] duration-150 ease-(--ease-out-strong) [grid-area:1/1]";
 
@@ -32,12 +32,19 @@ pub fn opening_glyph(closed: Icon, open: Icon) -> Element {
     }
 }
 
-/// A folder that opens with its row, or a file.
-pub fn entry_glyph(is_folder: bool) -> Element {
+/// A folder that opens with its row.
+pub fn folder_glyph() -> Element {
+    opening_glyph(FolderIcon, FolderOpenIcon)
+}
+
+/// A folder that opens with its row, or `leaf`, such as `FileIcon`.
+pub fn entry_glyph(is_folder: bool, leaf: Icon) -> Element {
     if is_folder {
-        return opening_glyph(FolderIcon, FolderOpenIcon);
+        return folder_glyph();
     }
-    rsx! {
-        FileIcon { class: LEAF }
-    }
+    let leaf_props = IconProps {
+        class: Some(LEAF.to_string()),
+        ..Default::default()
+    };
+    leaf(leaf_props)
 }

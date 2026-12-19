@@ -2974,3 +2974,6 @@ crates = ["ndekoui-dioxus"]
 
 [text-effect-04]
 crates = ["ndekoui-dioxus"]
+
+[tree-05]
+crates = ["ndekoui-dioxus"]
