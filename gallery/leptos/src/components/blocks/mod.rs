@@ -262,3 +262,5 @@ pub mod testimonials_03;
 pub mod testimonials_04;
 #[path = "../../../../../registry/leptos/blocks/testimonials/testimonials_05/mod.rs"]
 pub mod testimonials_05;
+#[path = "../../../../../registry/leptos/blocks/workflows/workflows_01/mod.rs"]
+pub mod workflows_01;

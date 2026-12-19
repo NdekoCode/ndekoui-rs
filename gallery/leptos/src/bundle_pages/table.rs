@@ -136,6 +136,7 @@ use crate::components::blocks::testimonials_02::Testimonials02;
 use crate::components::blocks::testimonials_03::Testimonials03;
 use crate::components::blocks::testimonials_04::Testimonials04;
 use crate::components::blocks::testimonials_05::Testimonials05;
+use crate::components::blocks::workflows_01::Workflows01;
 use crate::components::templates::marketing_03::Marketing03;
 use crate::components::templates::marketing_05::Marketing05;
 
@@ -1054,6 +1055,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         demo: testimonials_05,
     },
     BundlePage {
+        kind: "blocks",
+        group: "workflows",
+        name: "workflows-01",
+        title: "Workflow builder",
+        demo: workflows_01,
+    },
+    BundlePage {
         kind: "templates",
         group: "contact",
         name: "marketing-05",
@@ -1587,6 +1595,10 @@ fn testimonials_04() -> AnyView {
 
 fn testimonials_05() -> AnyView {
     view! { <Testimonials05 /> }.into_any()
+}
+
+fn workflows_01() -> AnyView {
+    view! { <Workflows01 /> }.into_any()
 }
 
 fn marketing_05() -> AnyView {
