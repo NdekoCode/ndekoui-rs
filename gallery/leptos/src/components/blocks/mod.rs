@@ -90,6 +90,8 @@ pub mod dashboards_03;
 pub mod dashboards_04;
 #[path = "../../../../../registry/leptos/blocks/empty_states/empty_states_01/mod.rs"]
 pub mod empty_states_01;
+#[path = "../../../../../registry/leptos/blocks/empty_states/empty_states_02/mod.rs"]
+pub mod empty_states_02;
 #[path = "../../../../../registry/leptos/blocks/faqs/faqs_01/mod.rs"]
 pub mod faqs_01;
 #[path = "../../../../../registry/leptos/blocks/faqs/faqs_02/mod.rs"]
