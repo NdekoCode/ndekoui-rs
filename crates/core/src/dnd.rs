@@ -1117,12 +1117,6 @@ pub fn parse_handle_mark(value: &str) -> Option<(u64, String)> {
     Some((context, id.to_string()))
 }
 
-/// The `aria-describedby` of a context's draggables, as
-/// `useUniqueId('DndDescribedBy', id)`.
-pub fn described_by_of(context_id: &str) -> String {
-    format!("DndDescribedBy-{context_id}")
-}
-
 /// The id of a context's live region, as `useUniqueId('DndLiveRegion')`.
 pub fn live_region_id_of(number: u64) -> String {
     format!("DndLiveRegion-{number}")
