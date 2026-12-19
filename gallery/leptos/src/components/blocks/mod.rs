@@ -66,6 +66,8 @@ pub mod billing_01;
 pub mod blog_01;
 #[path = "../../../../../registry/leptos/blocks/blog/blog_02/mod.rs"]
 pub mod blog_02;
+#[path = "../../../../../registry/leptos/blocks/changelog/changelog_01/mod.rs"]
+pub mod changelog_01;
 #[path = "../../../../../registry/leptos/blocks/ctas/ctas_01/mod.rs"]
 pub mod ctas_01;
 #[path = "../../../../../registry/leptos/blocks/ctas/ctas_02/mod.rs"]
