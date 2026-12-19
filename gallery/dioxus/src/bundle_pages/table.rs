@@ -28,6 +28,7 @@ use crate::components::blocks::ai_product_02::AiProduct02;
 use crate::components::blocks::ai_product_03::AiProduct03;
 use crate::components::blocks::ai_product_04::AiProduct04;
 use crate::components::blocks::ai_product_05::AiProduct05;
+use crate::components::blocks::ai_product_06::AiProduct06;
 use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
 use crate::components::blocks::faqs_01::Faqs01;
@@ -221,6 +222,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "ai-product-05",
         title: "Before and after in one bar",
         demo: ai_product_05,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "ai-product",
+        name: "ai-product-06",
+        title: "App shelf",
+        demo: ai_product_06,
     },
     BundlePage {
         kind: "blocks",
@@ -598,6 +606,12 @@ fn ai_product_04() -> Element {
 fn ai_product_05() -> Element {
     rsx! {
         AiProduct05 {}
+    }
+}
+
+fn ai_product_06() -> Element {
+    rsx! {
+        AiProduct06 {}
     }
 }
 
