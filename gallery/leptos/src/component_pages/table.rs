@@ -435,6 +435,7 @@ use crate::components::input::input_52::Input52;
 use crate::components::input::input_53::Input53;
 use crate::components::input::input_54::Input54;
 use crate::components::input::input_55::Input55;
+use crate::components::input::input_56::Input56;
 use crate::components::input::input_57::Input57;
 use crate::components::input::input_58::Input58;
 use crate::components::input::input_59::Input59;
@@ -4252,6 +4253,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Masked input",
         width: PreviewWidth::Compact,
         demo: input_55,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-56",
+        title: "Timestamp input",
+        width: PreviewWidth::Compact,
+        demo: input_56,
     },
     ComponentPage {
         category: "input",
@@ -9069,6 +9078,10 @@ fn input_54() -> AnyView {
 
 fn input_55() -> AnyView {
     view! { <Input55 /> }.into_any()
+}
+
+fn input_56() -> AnyView {
+    view! { <Input56 /> }.into_any()
 }
 
 fn input_57() -> AnyView {
