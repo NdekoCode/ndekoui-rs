@@ -831,6 +831,7 @@ use crate::components::tree::tree_08::Tree08;
 use crate::components::tree::tree_09::Tree09;
 use crate::components::tree::tree_10::Tree10;
 use crate::components::tree::tree_11::Tree11;
+use crate::components::tree::tree_12::Tree12;
 use crate::components::voice::voice_01::Voice01;
 use crate::components::voice::voice_02::Voice02;
 use crate::components::voice::voice_03::Voice03;
@@ -7435,6 +7436,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: tree_11,
     },
     ComponentPage {
+        category: "tree",
+        category_name: "Tree",
+        name: "tree-12",
+        title: "Navigation tree",
+        width: PreviewWidth::Compact,
+        demo: tree_12,
+    },
+    ComponentPage {
         category: "voice",
         category_name: "Voice",
         name: "voice-01",
@@ -10770,6 +10779,10 @@ fn tree_10() -> AnyView {
 
 fn tree_11() -> AnyView {
     view! { <Tree11 /> }.into_any()
+}
+
+fn tree_12() -> AnyView {
+    view! { <Tree12 /> }.into_any()
 }
 
 fn voice_01() -> AnyView {
