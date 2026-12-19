@@ -10,6 +10,7 @@ use crate::components::blocks::agent_chat_01::AgentChat01;
 use crate::components::blocks::agent_chat_02::AgentChat02;
 use crate::components::blocks::agent_chat_03::AgentChat03;
 use crate::components::blocks::agent_chat_04::AgentChat04;
+use crate::components::blocks::agent_ops_01::AgentOps01;
 use crate::components::blocks::ai_product_05::AiProduct05;
 use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
@@ -78,6 +79,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "agent-chat-04",
         title: "Voice mode",
         demo: agent_chat_04,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "agent-ops",
+        name: "agent-ops-01",
+        title: "Agents overview",
+        demo: agent_ops_01,
     },
     BundlePage {
         kind: "blocks",
@@ -354,6 +362,12 @@ fn agent_chat_03() -> Element {
 fn agent_chat_04() -> Element {
     rsx! {
         AgentChat04 {}
+    }
+}
+
+fn agent_ops_01() -> Element {
+    rsx! {
+        AgentOps01 {}
     }
 }
 
