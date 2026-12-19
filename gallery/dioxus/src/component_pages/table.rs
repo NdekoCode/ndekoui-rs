@@ -233,6 +233,7 @@ use crate::components::calendar_date_picker::calendar_date_picker_20::CalendarDa
 use crate::components::calendar_date_picker::calendar_date_picker_21::CalendarDatePicker21;
 use crate::components::calendar_date_picker::calendar_date_picker_22::CalendarDatePicker22;
 use crate::components::calendar_date_picker::calendar_date_picker_23::CalendarDatePicker23;
+use crate::components::calendar_date_picker::calendar_date_picker_24::CalendarDatePicker24;
 use crate::components::calendar_date_picker::calendar_date_picker_25::CalendarDatePicker25;
 use crate::components::calendar_date_picker::calendar_date_picker_26::CalendarDatePicker26;
 use crate::components::calendar_date_picker::calendar_date_picker_27::CalendarDatePicker27;
@@ -2605,6 +2606,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Three months",
         width: PreviewWidth::Full,
         demo: calendar_date_picker_23,
+    },
+    ComponentPage {
+        category: "calendar-date-picker",
+        category_name: "Date picker",
+        name: "calendar-date-picker-24",
+        title: "Pricing calendar",
+        width: PreviewWidth::Full,
+        demo: calendar_date_picker_24,
     },
     ComponentPage {
         category: "calendar-date-picker",
@@ -8433,6 +8442,12 @@ fn calendar_date_picker_22() -> Element {
 fn calendar_date_picker_23() -> Element {
     rsx! {
         CalendarDatePicker23 {}
+    }
+}
+
+fn calendar_date_picker_24() -> Element {
+    rsx! {
+        CalendarDatePicker24 {}
     }
 }
 
