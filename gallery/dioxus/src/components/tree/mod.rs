@@ -14,6 +14,8 @@ pub mod tree_04;
 pub mod tree_05;
 #[path = "../../../../../registry/dioxus/components/tree/tree_06.rs"]
 pub mod tree_06;
+#[path = "../../../../../registry/dioxus/components/tree/tree_07.rs"]
+pub mod tree_07;
 #[path = "../../../../../registry/dioxus/components/tree/tree_08.rs"]
 pub mod tree_08;
 #[path = "../../../../../registry/dioxus/components/tree/tree_09.rs"]
