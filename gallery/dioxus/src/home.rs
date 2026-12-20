@@ -1,6 +1,7 @@
 //! The home page, as `app/page.tsx` lays it out in ndekoui: the hero and its
-//! showcase, a statement, the AI kit, the primitives to try, a replay of an
-//! install, the editors, the questions and a closing band, then the site's footer.
+//! showcase, a statement, the AI kit, components playing through their
+//! states, the primitives to try, a replay of an install, the editors, the
+//! questions and a closing band, then the site's footer.
 //!
 //! The page draws its own header and footer instead of taking the site's
 //! frame, so its bands run across the window. The links to the repository
@@ -21,6 +22,7 @@ mod replay;
 mod reveal;
 mod section_heading;
 mod statement;
+mod states;
 mod tile_field;
 mod turns;
 
@@ -43,6 +45,7 @@ use self::replay::ProjectReplay;
 use self::reveal::{Reveal, use_reveal_watch};
 use self::section_heading::SectionHeading;
 use self::statement::Statement;
+use self::states::StatesSection;
 use crate::bundle_pages::BUNDLE_PAGES;
 use crate::component_pages::COMPONENT_PAGES;
 use crate::components::ui::button::{Button, ButtonVariant};
@@ -113,6 +116,7 @@ pub fn HomePage() -> Element {
                     Statement { component_phrase: phrase, blocks, templates }
                 }
                 PauseOffscreen { AiKitSection { class: SECTION_STACK } }
+                PauseOffscreen { StatesSection { class: SECTION_STACK } }
                 section { aria_labelledby: "primitives-title", class: SECTION_STACK,
                     SectionHeading {
                         id: "primitives-title",
