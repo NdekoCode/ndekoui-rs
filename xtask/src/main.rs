@@ -1,6 +1,7 @@
 //! Maintenance tasks of ndekoui-rs, run with `cargo xtask <task>`.
 
 mod build_registry;
+mod build_site;
 mod hugeicons;
 mod literal;
 mod npm;
@@ -19,7 +20,8 @@ Usage:
   cargo xtask sync-theme [--check] [--ndekoui <path>]
   cargo xtask sync-icons --hugeicons <tarball> [--check] [--ndekoui <path>]
   cargo xtask sync-merge --tailwind-merge <tarball> [--check] [--ndekoui <path>]
-  cargo xtask build-registry [--check] [--ndekoui <path>]";
+  cargo xtask build-registry [--check] [--ndekoui <path>]
+  cargo xtask build-site --leptos <built gallery> --dioxus <built gallery> --out <new folder>";
 
 fn main() -> ExitCode {
     let arguments: Vec<String> = env::args().skip(1).collect();
@@ -33,6 +35,7 @@ fn main() -> ExitCode {
         "sync-icons" => sync_icons::run(options),
         "sync-merge" => sync_merge::run(options),
         "build-registry" => build_registry::run(options),
+        "build-site" => build_site::run(options),
         _ => Err(format!("Unknown task: {task}\n{USAGE}")),
     };
 
