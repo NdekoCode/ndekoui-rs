@@ -83,6 +83,8 @@ pub mod morphing_dialog;
 pub mod morphing_popover;
 #[path = "../../../../../registry/dioxus/core/motion_number.rs"]
 pub mod motion_number;
+#[path = "../../../../../registry/dioxus/core/orbiting_circles.rs"]
+pub mod orbiting_circles;
 #[path = "../../../../../registry/dioxus/core/text_morph.rs"]
 pub mod text_morph;
 #[path = "../../../../../registry/dioxus/core/word_roll.rs"]
