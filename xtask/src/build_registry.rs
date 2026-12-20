@@ -16,6 +16,7 @@
 
 mod code_items;
 mod dx_tree;
+mod imported_needs;
 
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
@@ -224,6 +225,7 @@ pub fn run(options: &[String]) -> Result<(), String> {
         let code = code_items::items(&inputs, &mut ndekoui, flavour)?;
         items.extend(code);
         items.sort_by(by_place);
+        imported_needs::add(&mut items);
         check_needs(&items)?;
         flavours.push((flavour, items));
     }
