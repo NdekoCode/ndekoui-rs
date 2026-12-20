@@ -15,7 +15,7 @@ use crate::components::ui::input::Input;
 use crate::components::ui::kbd::Kbd;
 
 use super::data::SitePage;
-use super::r#match::{MarkedPart, marked_parts_of, words_of};
+use super::matching::{MarkedPart, marked_parts_of, words_of};
 
 const LIST_SHOWN: Target = Target {
     opacity: Some(1.0),

@@ -1,5 +1,5 @@
 pub mod data;
-pub mod r#match;
+pub mod matching;
 pub mod page_search;
 pub mod session;
 pub mod trail_map;
@@ -19,7 +19,7 @@ use crate::components::ui::live_region::LiveRegion;
 use crate::components::ui::replay_button::ReplayButton;
 
 use self::data::{POPULAR, PopularPage, SITE};
-use self::r#match::words_of;
+use self::matching::words_of;
 use self::page_search::PageSearch;
 use self::session::{
     LOOP_AFTER_MS, SearchAction, SearchState, initial, reducer, resting, script, suggestions_in,
