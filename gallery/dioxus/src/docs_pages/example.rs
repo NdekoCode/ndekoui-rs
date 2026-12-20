@@ -6,9 +6,8 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
-use super::code::CodePreview;
+use super::code::FileCode;
 use super::content::{Example, example_path_of};
-use super::source_of;
 use super::tabs::{Tabs, TabsContent, TabsList, TabsTrigger};
 use crate::docs::docs_example_at;
 use crate::site::full_page_button::FullPageButton;
@@ -51,9 +50,6 @@ pub fn ExamplePreview(slug: &'static str, example: &'static Example) -> Element 
     let Some(entry) = docs_example_at(&path) else {
         return rsx! {};
     };
-    let Some(source) = source_of(example.file) else {
-        return rsx! {};
-    };
     let draw = entry.demo;
     rsx! {
         div { class: "not-prose relative z-0 flex items-center justify-between pb-4",
@@ -79,7 +75,7 @@ pub fn ExamplePreview(slug: &'static str, example: &'static Example) -> Element 
                     }
                 }
                 TabsContent { value: CODE,
-                    CodePreview { code: source }
+                    FileCode { file: example.file }
                 }
             }
         }

@@ -21,17 +21,7 @@ pub use self::layout::DocsLayout;
 
 use self::content::ByFlavour;
 
-include!(concat!(env!("OUT_DIR"), "/docs_sources.rs"));
-
 /// The side of a page's data that is about Dioxus.
 fn of_this_gallery<T: Copy>(sides: &ByFlavour<T>) -> T {
     sides.dioxus
-}
-
-/// The Rust file `name`, such as `core/word_roll.rs`, when the gallery has
-/// it.
-fn source_of(name: &str) -> Option<&'static str> {
-    let mut sources = DOCS_SOURCES.iter();
-    let (_, source) = sources.find(|(file, _)| *file == name)?;
-    Some(source)
 }

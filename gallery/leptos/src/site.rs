@@ -4,9 +4,12 @@ pub mod bundle_tiles;
 #[path = "../../shared/catalogue.rs"]
 pub mod catalogue;
 pub mod code_dialog;
+#[path = "../../shared/code_files.rs"]
+pub mod code_files;
 pub mod code_preview;
 pub mod copy_button;
 pub mod copy_field;
+pub mod framework_code;
 pub mod framework_switch;
 #[path = "../../shared/frameworks.rs"]
 pub mod frameworks;

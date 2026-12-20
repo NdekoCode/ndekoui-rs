@@ -3,11 +3,11 @@
 
 use dioxus::prelude::*;
 
-use super::code::{CodeBlock, InstallationCli};
+use super::code::{CodeBlock, FileCode, InstallationCli};
 use super::content::{Block, Inline, is_link_ready, is_section_shown};
 use super::example::ExamplePreview;
+use super::of_this_gallery;
 use super::tabs::{Tabs, TabsContent, TabsList, TabsTrigger};
-use super::{of_this_gallery, source_of};
 
 /// The tab that holds the command.
 pub const CLI: &str = "cli";
@@ -115,12 +115,9 @@ fn table_view(
     }
 }
 
-fn source_view(file: &str) -> Element {
-    let Some(code) = source_of(file) else {
-        return rsx! {};
-    };
+fn source_view(file: &'static str) -> Element {
     rsx! {
-        CodeBlock { code }
+        FileCode { file }
     }
 }
 

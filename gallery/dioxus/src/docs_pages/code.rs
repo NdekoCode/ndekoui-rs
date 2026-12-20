@@ -7,7 +7,10 @@ use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::highlight::highlighted_html;
 
+use crate::site::code_files::{CodeFile, CodeSource};
 use crate::site::copy_button::CopyButton;
+use crate::site::framework_code::FrameworkCode;
+use crate::site::frameworks::INSTALL_NOTE;
 
 const RUST: &str = "rust";
 
@@ -17,8 +20,11 @@ const CODE_FRAME: &str = "inline-block overflow-x-auto p-4 text-[13px] leading-r
 const ADD_COMMAND: &str = "cargo ndekoui add";
 
 #[component]
-pub fn CodePreview(code: &'static str, #[props(default = RUST)] language: &'static str) -> Element {
-    let html = highlighted_html(code, language);
+pub fn CodePreview(
+    #[props(into)] code: String,
+    #[props(default = RUST)] language: &'static str,
+) -> Element {
+    let html = highlighted_html(&code, language);
     rsx! {
         div { class: "dark bg-card text-card-foreground hairline-ring ring-border relative rounded-xl",
             div { class: "absolute top-2 right-2 z-10",
@@ -51,6 +57,28 @@ pub fn CodeBlock(
     }
 }
 
+fn files_view(files: Vec<CodeFile>) -> Element {
+    rsx! {
+        for file in files {
+            CodePreview { key: "{file.label}", code: file.source }
+        }
+    }
+}
+
+/// A Rust file of the documentation, in Leptos or in Dioxus.
+#[component]
+pub fn FileCode(file: &'static str) -> Element {
+    rsx! {
+        div { class: "not-prose text-[13px]",
+            FrameworkCode {
+                source: CodeSource::Docs(file),
+                draw: files_view,
+                surface: "rounded-xl bg-[hsl(240_6%_8%)]",
+            }
+        }
+    }
+}
+
 /// The command that adds a component, on the card of
 /// `components/website/installation-cli.tsx`. ndekoui's card has a tab for
 /// each command that installs the item: here there is one command, so no
@@ -66,6 +94,7 @@ pub fn InstallationCli(item: &'static str) -> Element {
                 }
                 CopyButton { value: command, label: "Copy install command" }
             }
+            p { class: "text-muted-foreground px-1 pt-2 text-xs text-pretty", {INSTALL_NOTE} }
         }
     }
 }

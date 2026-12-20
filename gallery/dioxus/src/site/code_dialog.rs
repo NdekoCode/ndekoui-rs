@@ -3,8 +3,7 @@
 //! the command that adds it, then its Rust files, each with a button that
 //! copies it.
 //!
-//! The files come with the gallery's program, so the dialog has no code to
-//! wait for: ndekoui's skeleton and its error have no counterpart. Beside
+//! The files are shown in Leptos or in Dioxus (`framework_code.rs`). Beside
 //! its Code button, ndekoui offers to open the item in an app builder such
 //! as v0. Those install React items with the shadcn CLI, so the menu is left
 //! out.
@@ -12,17 +11,20 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::CodeIcon;
 
+use super::code_files::{CodeFile, CodeSource};
 use super::copy_button::CopyButton;
+use super::framework_code::FrameworkCode;
+use super::frameworks::INSTALL_NOTE;
 use super::install_command::install_command_of;
 use super::rust_tones::{Run, Tone, runs_of};
 use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
 use crate::components::ui::dialog::{
     Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger,
 };
-use crate::registry::{CodeFile, code_files_of, registry_item_of};
+use crate::registry::registry_item_of;
 
 const CODE_SURFACE: &str =
-    "relative rounded-xl bg-[hsl(240_6%_8%)] p-4 text-[13px] leading-relaxed ring-1 ring-white/10";
+    "relative rounded-xl bg-[hsl(240_6%_8%)] text-[13px] leading-relaxed ring-1 ring-white/10";
 
 fn tone_class_of(tone: Tone) -> &'static str {
     match tone {
@@ -32,17 +34,17 @@ fn tone_class_of(tone: Tone) -> &'static str {
     }
 }
 
-fn run_view(run: Run) -> Element {
+fn run_view(run: Run<'_>) -> Element {
     let tone_class = tone_class_of(run.tone);
     rsx! {
         span { class: tone_class, "{run.text}" }
     }
 }
 
-fn file_view(file: &'static CodeFile, has_several_files: bool) -> Element {
-    let label = file.label;
+fn file_view(file: CodeFile, has_several_files: bool) -> Element {
+    let CodeFile { label, source } = file;
     let copy_label = format!("Copy {label}");
-    let runs = runs_of(file.source);
+    let runs = runs_of(&source);
     let runs = runs.into_iter().map(run_view);
     rsx! {
         div { key: "{label}", class: "relative flex flex-col gap-2",
@@ -51,7 +53,7 @@ fn file_view(file: &'static CodeFile, has_several_files: bool) -> Element {
                     p { class: "font-mono text-[11px]", "{label}" }
                 }
                 div { class: "ms-auto",
-                    CopyButton { value: file.source, label: copy_label }
+                    CopyButton { value: source.clone(), label: copy_label }
                 }
             }
             div { class: "font-mono",
@@ -63,15 +65,13 @@ fn file_view(file: &'static CodeFile, has_several_files: bool) -> Element {
     }
 }
 
-#[component]
-fn CodeFiles(files: &'static [CodeFile]) -> Element {
+fn files_view(files: Vec<CodeFile>) -> Element {
     let has_several_files = files.len() > 1;
-    let files = files.iter().map(|file| file_view(file, has_several_files));
+    let files = files.into_iter();
+    let files = files.map(|file| file_view(file, has_several_files));
     rsx! {
-        div { class: CODE_SURFACE,
-            div { class: "max-h-[55dvh] overflow-auto",
-                div { class: "flex flex-col gap-6", {files} }
-            }
+        div { class: "max-h-[50dvh] overflow-auto p-4",
+            div { class: "flex flex-col gap-6", {files} }
         }
     }
 }
@@ -90,13 +90,20 @@ fn CodeDialogBody(title: &'static str, item_name: &'static str) -> Element {
                 DialogDescription { "{item.description}" }
             }
         }
-        div { class: "bg-foreground/[0.04] flex items-center gap-2 rounded-lg py-1 pr-1 pl-3",
-            code { class: "text-muted-foreground min-w-0 flex-1 truncate font-mono text-xs",
-                "{install_command}"
+        div { class: "flex flex-col gap-1.5",
+            div { class: "bg-foreground/[0.04] flex items-center gap-2 rounded-lg py-1 pr-1 pl-3",
+                code { class: "text-muted-foreground min-w-0 flex-1 truncate font-mono text-xs",
+                    "{install_command}"
+                }
+                CopyButton { value: copied_command, label: "Copy install command" }
             }
-            CopyButton { value: copied_command, label: "Copy install command" }
+            p { class: "text-muted-foreground text-xs text-pretty", {INSTALL_NOTE} }
         }
-        CodeFiles { files: code_files_of(item_name) }
+        FrameworkCode {
+            source: CodeSource::Item(item_name),
+            draw: files_view,
+            surface: CODE_SURFACE,
+        }
     }
 }
 

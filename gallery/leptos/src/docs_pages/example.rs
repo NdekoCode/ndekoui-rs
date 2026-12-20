@@ -6,9 +6,8 @@
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
-use super::code::CodePreview;
+use super::code::FileCode;
 use super::content::{Example, example_path_of};
-use super::source_of;
 use super::tabs::{Tabs, TabsContent, TabsList, TabsTrigger};
 use crate::docs::{DocsExample, docs_example_at};
 use crate::site::full_page_button::FullPageButton;
@@ -49,7 +48,6 @@ fn ExampleStage(example: &'static Example, entry: &'static DocsExample) -> impl 
 pub fn ExamplePreview(slug: &'static str, example: &'static Example) -> impl IntoView {
     let path = example_path_of(slug, example);
     let entry = docs_example_at(&path)?;
-    let source = source_of(example.file)?;
     Some(view! {
         <div class="not-prose relative z-0 flex items-center justify-between pb-4">
             <Tabs default_value=PREVIEW class="relative mr-auto w-full">
@@ -67,7 +65,7 @@ pub fn ExamplePreview(slug: &'static str, example: &'static Example) -> impl Int
                     <ExampleStage example entry />
                 </TabsContent>
                 <TabsContent value=CODE>
-                    <CodePreview code=source />
+                    <FileCode file=example.file />
                 </TabsContent>
             </Tabs>
         </div>

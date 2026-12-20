@@ -4,8 +4,8 @@
 
 use crate::docs::docs_example_at;
 
+use super::of_this_gallery;
 use super::pages::{NAVIGATION, PAGES};
-use super::{of_this_gallery, source_of};
 
 const DOCS_ROUTE: &str = "/docs";
 
@@ -47,7 +47,7 @@ pub struct Example {
     pub name: &'static str,
     /// Its name as a sentence, for the button that opens it alone.
     pub title: &'static str,
-    /// Its Rust file, as `source_of` finds it.
+    /// Its Rust file, as `CodeSource::Docs` names it.
     pub file: &'static str,
     /// The classes of its stage.
     pub class: &'static str,
@@ -152,12 +152,10 @@ pub fn example_path_of(slug: &str, example: &Example) -> String {
     format!("/view/docs/{slug}/{name}")
 }
 
-/// Whether the gallery has the example, with its file.
+/// Whether the gallery has the example.
 pub fn is_example_shown(slug: &str, example: &Example) -> bool {
     let path = example_path_of(slug, example);
-    let has_demo = docs_example_at(&path).is_some();
-    let has_source = source_of(example.file).is_some();
-    has_demo && has_source
+    docs_example_at(&path).is_some()
 }
 
 fn is_shown_example(slug: &str, block: &Block) -> bool {

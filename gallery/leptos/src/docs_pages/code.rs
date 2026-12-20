@@ -7,7 +7,10 @@ use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::highlight::highlighted_html;
 
+use crate::site::code_files::{CodeFile, CodeSource};
 use crate::site::copy_button::CopyButton;
+use crate::site::framework_code::FrameworkCode;
+use crate::site::frameworks::INSTALL_NOTE;
 
 const RUST: &str = "rust";
 
@@ -18,14 +21,14 @@ const ADD_COMMAND: &str = "cargo ndekoui add";
 
 #[component]
 pub fn CodePreview(
-    code: &'static str,
+    #[prop(into)] code: String,
     #[prop(default = RUST)] language: &'static str,
 ) -> impl IntoView {
-    let html = highlighted_html(code, language);
+    let html = highlighted_html(&code, language);
     view! {
         <div class="dark bg-card text-card-foreground hairline-ring ring-border relative rounded-xl">
             <div class="absolute top-2 right-2 z-10">
-                <CopyButton value=code.to_string() label="Copy code" />
+                <CopyButton value=code label="Copy code" />
             </div>
             <div class="max-h-[650px] overflow-auto rounded-xl">
                 <div class=CODE_FRAME>
@@ -54,6 +57,26 @@ pub fn CodeBlock(
     }
 }
 
+fn files_view(files: Vec<CodeFile>) -> AnyView {
+    let files = files.into_iter();
+    let files = files.map(|file| view! { <CodePreview code=file.source /> });
+    files.collect_view().into_any()
+}
+
+/// A Rust file of the documentation, in Leptos or in Dioxus.
+#[component]
+pub fn FileCode(file: &'static str) -> impl IntoView {
+    view! {
+        <div class="not-prose text-[13px]">
+            <FrameworkCode
+                source=CodeSource::Docs(file)
+                draw=files_view
+                surface="rounded-xl bg-[hsl(240_6%_8%)]"
+            />
+        </div>
+    }
+}
+
 /// The command that adds a component, on the card of
 /// `components/website/installation-cli.tsx`. ndekoui's card has a tab for
 /// each command that installs the item: here there is one command, so no
@@ -69,6 +92,7 @@ pub fn InstallationCli(item: &'static str) -> impl IntoView {
                 </code>
                 <CopyButton value=command label="Copy install command" />
             </div>
+            <p class="text-muted-foreground px-1 pt-2 text-xs text-pretty">{INSTALL_NOTE}</p>
         </div>
     }
 }

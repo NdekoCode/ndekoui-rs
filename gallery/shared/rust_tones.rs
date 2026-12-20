@@ -15,8 +15,8 @@ pub enum Tone {
 
 /// Neighbouring characters drawn in one tone.
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub struct Run {
-    pub text: &'static str,
+pub struct Run<'a> {
+    pub text: &'a str,
     pub tone: Tone,
 }
 
@@ -135,7 +135,7 @@ fn piece_of(text: &str) -> (usize, Tone) {
 
 /// The runs of a Rust file, in order. Neighbours of one tone are one run,
 /// and a space goes with the run before it.
-pub fn runs_of(source: &'static str) -> Vec<Run> {
+pub fn runs_of(source: &str) -> Vec<Run<'_>> {
     let mut runs = Vec::new();
     let mut run_start = 0;
     let mut run_tone = Tone::Quiet;
