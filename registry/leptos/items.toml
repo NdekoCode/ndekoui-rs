@@ -3347,3 +3347,6 @@ crates = ["ndekoui-leptos"]
 
 [ai-data-02]
 crates = ["ndekoui-leptos"]
+
+[app-shells-02]
+crates = ["ndekoui-leptos"]

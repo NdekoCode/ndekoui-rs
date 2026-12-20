@@ -35,6 +35,7 @@ use crate::components::blocks::ai_product_05::AiProduct05;
 use crate::components::blocks::ai_product_06::AiProduct06;
 use crate::components::blocks::ai_product_07::AiProduct07;
 use crate::components::blocks::app_shells_01::AppShells01;
+use crate::components::blocks::app_shells_02::AppShells02;
 use crate::components::blocks::app_shells_03::AppShells03;
 use crate::components::blocks::auth_02::Auth02;
 use crate::components::blocks::auth_04::Auth04;
@@ -354,6 +355,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "app-shells-01",
         title: "Sidebar and inset panel",
         demo: app_shells_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "app-shells",
+        name: "app-shells-02",
+        title: "Icon rail sidebar",
+        demo: app_shells_02,
     },
     BundlePage {
         kind: "blocks",
@@ -1255,6 +1263,10 @@ fn ai_product_07() -> AnyView {
 
 fn app_shells_01() -> AnyView {
     view! { <AppShells01 /> }.into_any()
+}
+
+fn app_shells_02() -> AnyView {
+    view! { <AppShells02 /> }.into_any()
 }
 
 fn app_shells_03() -> AnyView {
