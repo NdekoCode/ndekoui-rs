@@ -29,6 +29,8 @@ pub mod cursor;
 pub mod dialog;
 #[path = "../../../../../registry/leptos/core/directional_drawer.rs"]
 pub mod directional_drawer;
+#[path = "../../../../../registry/leptos/core/disclosure.rs"]
+pub mod disclosure;
 #[path = "../../../../../registry/leptos/core/dotted_map.rs"]
 pub mod dotted_map;
 #[path = "../../../../../registry/leptos/core/dotted_map_points.rs"]

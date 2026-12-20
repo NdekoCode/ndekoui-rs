@@ -99,6 +99,10 @@ mod directional_drawer_sides;
 mod directional_drawer_share;
 #[path = "directional_drawer/directional_drawer_filters.rs"]
 mod directional_drawer_filters;
+#[path = "disclosure/disclosure_basic.rs"]
+mod disclosure_basic;
+#[path = "disclosure/disclosure_card.rs"]
+mod disclosure_card;
 #[path = "infinite_slider/infinite_slider_basic.rs"]
 mod infinite_slider_basic;
 #[path = "infinite_slider/infinite_slider_hover_speed.rs"]
@@ -170,6 +174,8 @@ use self::dialog_custom_variants_transtion::DialogCustomVariantsTransition;
 use self::directional_drawer_filters::DirectionalDrawerFilters;
 use self::directional_drawer_share::DirectionalDrawerShare;
 use self::directional_drawer_sides::DirectionalDrawerSides;
+use self::disclosure_basic::DisclosureBasic;
+use self::disclosure_card::DisclosureCard;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
@@ -578,6 +584,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: directional_drawer_filters_demo,
     },
     DocsExample {
+        slug: "disclosure",
+        example: "disclosure-basic",
+        title: "Basic Disclosure",
+        page_title: "Disclosure",
+        anchor: "basic-disclosure",
+        demo: disclosure_basic_demo,
+    },
+    DocsExample {
+        slug: "disclosure",
+        example: "disclosure-card",
+        title: "Disclosure with custom animation",
+        page_title: "Disclosure",
+        anchor: "disclosure-with-custom-animation",
+        demo: disclosure_card_demo,
+    },
+    DocsExample {
         slug: "infinite-slider",
         example: "infinite-slider-basic",
         title: "Infinite Slider basic",
@@ -853,6 +875,14 @@ fn directional_drawer_share_demo() -> AnyView {
 
 fn directional_drawer_filters_demo() -> AnyView {
     view! { <DirectionalDrawerFilters /> }.into_any()
+}
+
+fn disclosure_basic_demo() -> AnyView {
+    view! { <DisclosureBasic /> }.into_any()
+}
+
+fn disclosure_card_demo() -> AnyView {
+    view! { <DisclosureCard /> }.into_any()
 }
 
 fn infinite_slider_basic_demo() -> AnyView {

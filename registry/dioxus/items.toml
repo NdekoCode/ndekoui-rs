@@ -78,6 +78,9 @@ crates = ["ndekoui-dioxus"]
 [motion-directional-drawer]
 crates = ["ndekoui-dioxus"]
 
+[motion-disclosure]
+crates = ["ndekoui-dioxus"]
+
 [motion-dotted-map]
 crates = ["ndekoui-dioxus"]
 
