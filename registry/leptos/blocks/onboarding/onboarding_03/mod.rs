@@ -11,7 +11,8 @@ use leptos::ev;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
-use web_sys::HtmlElement;
+use leptos::web_sys;
+use leptos::web_sys::HtmlElement;
 
 use crate::components::core::motion_number::MotionNumber;
 use crate::components::hooks::use_session::{SessionConfig, use_session};

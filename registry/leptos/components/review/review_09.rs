@@ -5,6 +5,7 @@ use leptos::html::{Div, Span};
 use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::Element;
 use ndekoui_leptos::icons::{CheckIcon, PencilIcon, TriangleAlertIcon};
 use ndekoui_leptos::json::JsonValue;
 use ndekoui_leptos::motion::{
@@ -12,7 +13,6 @@ use ndekoui_leptos::motion::{
     Transition, use_presence, use_presence_list, use_row_presence,
 };
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
-use web_sys::Element;
 
 use crate::components::core::motion_number::MotionNumber;
 use crate::components::core::word_roll::{WordRoll, WordRollWord};

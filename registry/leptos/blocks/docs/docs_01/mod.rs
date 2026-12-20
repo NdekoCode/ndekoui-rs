@@ -7,18 +7,18 @@ pub mod on_this_page;
 pub mod page_text;
 pub mod session;
 
-use js_sys::Array;
 use leptos::ev;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
+use leptos::web_sys::js_sys::Array;
+use leptos::web_sys::{Element, HtmlElement, ResizeObserver, ScrollBehavior, ScrollToOptions, Url};
 use ndekoui_leptos::aria_interactions::focus_without_scrolling;
 use ndekoui_leptos::clipboard::write_text;
 use ndekoui_leptos::icons::{ArrowLeftIcon, ArrowRightIcon, MenuIcon, TriangleAlertIcon};
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use web_sys::{Element, HtmlElement, ResizeObserver, ScrollBehavior, ScrollToOptions, Url};
 
 use crate::components::hooks::use_session::{SessionConfig, use_session};
 use crate::components::hooks::use_timeouts::use_timeouts;

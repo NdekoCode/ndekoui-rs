@@ -1,9 +1,9 @@
 use leptos::ev;
 use leptos::html::{Div, Textarea};
 use leptos::prelude::*;
+use leptos::web_sys::HtmlTextAreaElement;
 use ndekoui_leptos::motion::{EASE_IN_OUT, KeyframeLoop, LoopTiming, LoopValue, use_keyframe_loop};
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use web_sys::HtmlTextAreaElement;
 
 use super::parts::use_autosize::use_autosize;
 use crate::components::hooks::use_autoplay::{

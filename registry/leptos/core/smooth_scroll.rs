@@ -8,6 +8,7 @@ use leptos::leptos_dom::helpers::{
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
+use leptos::web_sys::js_sys;
 use leptos::web_sys::{
     AddEventListenerOptions, Element, EventTarget, ScrollBehavior, ScrollToOptions, WheelEvent,
 };

@@ -1,8 +1,9 @@
-use js_sys::{Function, JSON, Reflect};
 use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::js_sys::{Function, JSON, Reflect};
+use leptos::web_sys::{Element, HtmlElement};
 use ndekoui_leptos::effect::start_timeout;
 use ndekoui_leptos::icons::{
     ArrowDownIcon, ArrowUpIcon, EllipsisIcon, GripVerticalIcon, ListChecksIcon, PencilIcon,
@@ -16,7 +17,6 @@ use ndekoui_leptos::motion::{
 use ndekoui_leptos::position::Align;
 use ndekoui_leptos::visibility::use_document_visible;
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
-use web_sys::{Element, HtmlElement};
 
 use super::parts::use_autosize::{is_send_key, use_autosize};
 use crate::components::core::motion_number::MotionNumber;

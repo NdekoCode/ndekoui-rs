@@ -1,10 +1,10 @@
 use leptos::html::Span;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::{Element, FocusEvent, PointerEvent};
 use ndekoui_leptos::cn;
 use ndekoui_leptos::motion::{PlayTiming, PlayedKeyframes, listen};
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::{Element, FocusEvent, PointerEvent};
 
 /// What sends the light across the border.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

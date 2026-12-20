@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
-use web_sys::{Element, FocusEvent, KeyboardEvent, PointerEvent};
+use leptos::web_sys::{Element, FocusEvent, KeyboardEvent, PointerEvent};
 
 /// What a control is being offered: nothing, a hand on it, or a press.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

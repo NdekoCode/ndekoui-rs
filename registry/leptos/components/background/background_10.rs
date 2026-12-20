@@ -3,8 +3,8 @@ use std::f64::consts::{FRAC_1_SQRT_2, FRAC_PI_4};
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::Element;
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
-use web_sys::Element;
 
 use super::parts::demo_band::DemoBand;
 use super::parts::hue::DEFAULT_HUE;

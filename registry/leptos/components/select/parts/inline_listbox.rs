@@ -3,8 +3,8 @@
 
 use leptos::html::Div;
 use leptos::prelude::*;
+use leptos::web_sys::{HtmlDivElement, Node};
 use ndekoui_leptos::cn;
-use web_sys::{HtmlDivElement, Node};
 
 use crate::components::lib::recipes::MENU_ITEM;
 use crate::components::ui::selected_mark::SelectedMark;

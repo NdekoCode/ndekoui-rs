@@ -7,7 +7,7 @@ use leptos::prelude::*;
 use leptos::tachys::html::node_ref::node_ref;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
-use web_sys::{HtmlElement, ResizeObserver};
+use leptos::web_sys::{HtmlElement, ResizeObserver};
 
 use super::parts::demo_band::DemoBand;
 use super::parts::frame_loop::{AT_REST, NEXT_FRAME, clock_now};

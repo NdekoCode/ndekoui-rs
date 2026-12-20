@@ -1,12 +1,12 @@
 //! The strokes a thinking mark lands on when the work is done.
 
-use js_sys::Object;
 use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::Element;
+use leptos::web_sys::js_sys::Object;
 use ndekoui_leptos::motion::{CubicBezier, PresenceMotion, Target, Transition, use_presence};
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::Element;
 
 use crate::components::lib::motion_presets::EASE_OUT_STRONG;
 

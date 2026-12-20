@@ -3,7 +3,7 @@
 use leptos::ev::{KeyboardEvent, PointerEvent};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
-use web_sys::Element;
+use leptos::web_sys::Element;
 
 use super::format::js_round;
 use super::scale::{clamp, lerp, positions_to};

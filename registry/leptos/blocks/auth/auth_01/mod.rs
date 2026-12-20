@@ -5,9 +5,9 @@ use leptos::ev;
 use leptos::html::{Form, Input as InputElement};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::HtmlElement;
 use ndekoui_leptos::effect::start_timeout;
 use ndekoui_leptos::icons::{MailIcon, ShieldCheckIcon};
-use web_sys::HtmlElement;
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::field::{Field, FieldLabel};

@@ -3,14 +3,15 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use js_sys::{Function, Object, Reflect};
 use leptos::html::Span;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::closure::Closure;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys;
+use leptos::web_sys::js_sys::{Function, Object, Reflect};
+use leptos::web_sys::{Element, ResizeObserver};
 use ndekoui_leptos::cn;
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::{Element, ResizeObserver};
 
 use super::loops::{method_of, play_keyframes, set_value};
 

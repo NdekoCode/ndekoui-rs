@@ -1,11 +1,11 @@
 use leptos::ev::{KeyboardEvent, PointerEvent};
 use leptos::html::{Button, Div};
 use leptos::prelude::*;
+use leptos::web_sys::Element;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::ChevronsUpDownIcon;
 use ndekoui_leptos::motion::{CubicBezier, PresenceMotion, Target, Transition, use_presence};
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::Element;
 
 use super::parts::inline_listbox::{
     InlineListbox, LISTBOX_PADDING_PX, ListOption, OPTION_HEIGHT_PX, index_of_option,

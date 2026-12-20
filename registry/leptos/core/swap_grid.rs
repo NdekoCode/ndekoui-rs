@@ -1,12 +1,12 @@
-use js_sys::{Array, Function, Reflect};
 use leptos::children::ViewFn;
 use leptos::ev;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::js_sys::{Array, Function, Reflect};
+use leptos::web_sys::{Element, HtmlElement};
 use ndekoui_leptos::motion::{BothNodes, LayoutSlide, Transition, use_layout_slide};
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use web_sys::{Element, HtmlElement};
 
 /// A tile of the grid.
 #[derive(Clone)]

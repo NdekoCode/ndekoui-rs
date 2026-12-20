@@ -4,6 +4,7 @@ use std::collections::{HashMap, HashSet};
 use leptos::ev;
 use leptos::html::{Button as ButtonElement, Div};
 use leptos::prelude::*;
+use leptos::web_sys;
 use ndekoui_leptos::effect::start_timeout;
 use ndekoui_leptos::icons::{SearchIcon, XIcon, ZoomOutIcon};
 use ndekoui_leptos::json::{JsonObject, JsonValue};

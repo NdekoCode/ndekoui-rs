@@ -1,8 +1,8 @@
 use leptos::html::{Div, Span};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::{Element, HtmlElement, PointerEvent};
 use ndekoui_leptos::cn;
-use web_sys::{Element, HtmlElement, PointerEvent};
 
 use super::parts::animate::{animate, cancel_all, elements_in};
 use super::parts::use_hover::use_hover;

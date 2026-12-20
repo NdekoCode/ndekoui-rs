@@ -7,8 +7,8 @@ use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::svg::Path;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::{DomRect, Element};
 use ndekoui_leptos::icons::FileTextIcon;
-use web_sys::{DomRect, Element};
 
 use crate::components::hooks::use_session::{SessionConfig, use_session};
 use crate::components::hooks::use_timeouts::use_timeouts;

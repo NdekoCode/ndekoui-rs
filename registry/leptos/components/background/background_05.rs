@@ -1,11 +1,11 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use js_sys::{Array, Function, Reflect, Uint8ClampedArray};
 use leptos::html::Section;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
-use web_sys::HtmlCanvasElement;
+use leptos::web_sys::HtmlCanvasElement;
+use leptos::web_sys::js_sys::{Array, Function, Reflect, Uint8ClampedArray};
 
 use super::parts::demo_band::{BandAlign, DemoBand};
 use super::parts::frame_loop::{AT_REST, NEXT_FRAME, clock_now};

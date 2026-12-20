@@ -2,12 +2,12 @@
 //! `animate={{ x: [0, -4, 4, -2, 0] }}` over 240ms. Under reduced motion it
 //! stays still. Its look at rest is motion's: `transform:none`.
 
-use js_sys::{Array, Function, Object, Reflect};
 use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::Element;
+use leptos::web_sys::js_sys::{Array, Function, Object, Reflect};
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::Element;
 
 /// The inline style of a shaking element at rest.
 pub const SHAKE_REST: &str = "transform:none";

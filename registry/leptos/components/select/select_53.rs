@@ -1,11 +1,11 @@
 use leptos::ev::{KeyboardEvent, PointerEvent};
 use leptos::html::{Div, Span};
 use leptos::prelude::*;
+use leptos::web_sys::Element;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::motion::{CubicBezier, PresenceMotion, Target, Transition, use_presence};
 use ndekoui_leptos::number_format::NumberFormatOptions;
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::Element;
 
 use super::parts::inline_listbox::{InlineListbox, ListOption, label_of_value};
 use super::parts::use_inline_listbox::{InlineListboxControl, use_inline_listbox};

@@ -1,8 +1,8 @@
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsValue;
+use leptos::web_sys::Element;
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
-use web_sys::Element;
 
 use super::parts::demo_band::DemoBand;
 use super::parts::hue::{DEFAULT_HUE, use_hue_cycle};

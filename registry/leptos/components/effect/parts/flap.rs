@@ -1,11 +1,11 @@
-use js_sys::{Array, Object, Reflect};
 use leptos::html::Span;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsValue;
 use leptos::wasm_bindgen::closure::Closure;
+use leptos::web_sys::Element;
+use leptos::web_sys::js_sys::{Array, Object, Reflect};
 use ndekoui_leptos::cn;
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::Element;
 
 use super::page::{animate, cancel, set_value};
 

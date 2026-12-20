@@ -1,11 +1,11 @@
 use leptos::ev::{KeyboardEvent, PointerEvent};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::Element;
 use ndekoui_leptos::motion::CubicBezier;
 use ndekoui_leptos::number_format::{Currency, Notation, NumberFormatOptions, NumberStyle};
 use ndekoui_leptos::time::now_ms;
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
-use web_sys::Element;
 
 use super::parts::axis::{AxisLabel, CategoryAxis, GridLines, LabelAlign, TickFormat, ValueAxis};
 use super::parts::chart_card::ChartCard;

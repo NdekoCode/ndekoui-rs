@@ -2,12 +2,12 @@ use leptos::ev;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::{HtmlElement, Node};
 use ndekoui_leptos::icons::{ArrowRightIcon, SearchIcon};
 use ndekoui_leptos::motion::{
     PresenceMotion, Target, Transition, TravelGroup, use_presence, use_travel, use_travel_group,
 };
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use web_sys::{HtmlElement, Node};
 
 use crate::components::lib::demonstration::pressed_quiet_of;
 use crate::components::lib::motion_presets::{EASE_OUT_STRONG, spring_of};

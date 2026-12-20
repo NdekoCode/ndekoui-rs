@@ -3,11 +3,12 @@ use std::collections::HashMap;
 use std::f64::consts::TAU;
 use std::rc::{Rc, Weak};
 
-use js_sys::{Array, Function, Reflect};
 use leptos::html::{Canvas, Div};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::closure::Closure;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::js_sys;
+use leptos::web_sys::js_sys::{Array, Function, Reflect};
 use leptos::web_sys::{Element, HtmlCanvasElement, PointerEvent, ResizeObserver};
 use ndekoui_leptos::motion::{
     PresenceMode, PresenceMotion, PresenceRow, use_presence_list, use_row_presence,

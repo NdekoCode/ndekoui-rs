@@ -1,6 +1,7 @@
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsValue;
+use leptos::web_sys::js_sys;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::time::now_ms;
 

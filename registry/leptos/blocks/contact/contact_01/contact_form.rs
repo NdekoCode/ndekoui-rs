@@ -1,6 +1,7 @@
 use leptos::ev;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::{Element, HtmlElement};
 use ndekoui_leptos::effect::start_timeout;
 use ndekoui_leptos::icons::{LoaderCircleIcon, SendIcon};
 use ndekoui_leptos::motion::{
@@ -9,7 +10,6 @@ use ndekoui_leptos::motion::{
 };
 use ndekoui_leptos::number_format::{NumberFormat, NumberFormatOptions, NumberLocale};
 use ndekoui_leptos::{use_id, use_prefers_reduced_motion};
-use web_sys::{Element, HtmlElement};
 
 use crate::components::ui::animated_size::AnimatedSize;
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};

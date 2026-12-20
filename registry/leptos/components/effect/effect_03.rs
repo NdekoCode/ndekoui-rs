@@ -5,11 +5,13 @@ use leptos::html::{Div, Span};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
+use leptos::web_sys::{
+    Element, EventTarget, HtmlElement, MediaQueryList, PointerEvent, ResizeObserver,
+};
 use ndekoui_leptos::cn;
 use ndekoui_leptos::effect::{Timer, start_timeout};
 use ndekoui_leptos::icons::FileTextIcon;
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::{Element, EventTarget, HtmlElement, MediaQueryList, PointerEvent, ResizeObserver};
 
 use crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep, use_autoplay};
 use crate::components::lib::agent_run::{SeriesSlot, series_color_of};

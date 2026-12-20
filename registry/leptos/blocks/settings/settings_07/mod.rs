@@ -6,10 +6,10 @@ pub mod session;
 pub mod settings_frame;
 pub mod usage_meters;
 
-use js_sys::Array;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::js_sys::Array;
 use leptos::web_sys::{Blob, BlobPropertyBag, HtmlElement, Url};
 
 use crate::components::hooks::use_session::{SessionConfig, use_session};

@@ -6,11 +6,18 @@
 use std::cell::RefCell;
 use std::rc::{Rc, Weak};
 
-use js_sys::{Array, Float32Array, Function, Object, Reflect, Uint8Array, Uint8ClampedArray};
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::closure::Closure;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::js_sys::{
+    Array, Float32Array, Function, Object, Reflect, Uint8Array, Uint8ClampedArray,
+};
+use leptos::web_sys::{
+    CssStyleDeclaration, FocusEvent, HtmlCanvasElement, HtmlElement, HtmlImageElement,
+    IntersectionObserver, IntersectionObserverEntry, KeyboardEvent, MutationObserver,
+    MutationObserverInit, PointerEvent, ResizeObserver,
+};
 use ndekoui_leptos::globe::{
     ARC_FRAGMENT, ARC_STRIDE, ARC_VERTEX, ARC_VERTICES, DEFAULT_COLORS, DIFFUSE, DOT_MAP,
     FRAME_CAP_MS, GlobeColors, GlobeMotion, MAP_BASE_BRIGHTNESS, MAP_BRIGHTNESS, MAP_SAMPLES,
@@ -19,11 +26,6 @@ use ndekoui_leptos::globe::{
     marker_floats, nudge_of, radians_of,
 };
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use web_sys::{
-    CssStyleDeclaration, FocusEvent, HtmlCanvasElement, HtmlElement, HtmlImageElement,
-    IntersectionObserver, IntersectionObserverEntry, KeyboardEvent, MutationObserver,
-    MutationObserverInit, PointerEvent, ResizeObserver,
-};
 
 /// Latitude, then longitude, in degrees.
 pub type GlobeLocation = (f64, f64);

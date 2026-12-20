@@ -5,9 +5,9 @@
 
 use leptos::ev::KeyboardEvent;
 use leptos::prelude::*;
+use leptos::web_sys::Element;
 use ndekoui_leptos::dismiss::{DismissOptions, use_dismiss};
 use ndekoui_leptos::use_id;
-use web_sys::Element;
 
 use super::inline_listbox::{ListOption, next_highlight_of, option_id_of};
 

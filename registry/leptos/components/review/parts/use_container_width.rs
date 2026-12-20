@@ -2,12 +2,12 @@
 //! `useContainerWidth`. A piece in a narrow column of a wide window
 //! switches layout by the room it has, which the viewport cannot tell.
 
-use js_sys::Array;
 use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
-use web_sys::{Element, ResizeObserver, ResizeObserverEntry};
+use leptos::web_sys::js_sys::Array;
+use leptos::web_sys::{Element, ResizeObserver, ResizeObserverEntry};
 
 /// Reads the width again each time the element changes size. Dropping it
 /// stops watching.

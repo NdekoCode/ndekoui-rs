@@ -3,10 +3,10 @@ use leptos::html::{Div, Input as InputElement};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
+use leptos::web_sys::MediaQueryList;
 use ndekoui_leptos::icons::{CheckIcon, ChevronsUpDownIcon, MinusIcon, SearchIcon, XIcon};
 use ndekoui_leptos::motion::{Transition, TravelGroup, use_presence, use_travel, use_travel_group};
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use web_sys::MediaQueryList;
 
 use super::parts::lab_tile::LabTile;
 use super::parts::labs::{

@@ -1,7 +1,7 @@
 use leptos::html::Div;
 use leptos::prelude::*;
+use leptos::web_sys::HtmlElement;
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
-use web_sys::HtmlElement;
 
 use super::parts::aim::{Aim, AimOptions, use_aim, use_hue_on};
 use super::parts::demo_band::DemoBand;

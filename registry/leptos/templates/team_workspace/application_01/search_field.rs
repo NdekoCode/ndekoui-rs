@@ -2,9 +2,9 @@ use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::{EventTarget, HtmlElement};
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::{SearchIcon, XIcon};
-use web_sys::{EventTarget, HtmlElement};
 
 use crate::components::ui::input::Input;
 use crate::components::ui::kbd::Kbd;

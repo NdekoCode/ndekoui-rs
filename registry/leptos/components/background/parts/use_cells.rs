@@ -5,7 +5,7 @@ use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
-use web_sys::{HtmlElement, ResizeObserver};
+use leptos::web_sys::{HtmlElement, ResizeObserver};
 
 /// How many cells it takes to cover a box.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]

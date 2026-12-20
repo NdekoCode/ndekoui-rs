@@ -1,12 +1,12 @@
 use leptos::html::Video;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
+use leptos::web_sys::js_sys::futures::JsFuture;
 use ndekoui_leptos::motion::{
     CubicBezier, PresenceMode, PresenceMotion, PresenceRow, Target, Transition, use_presence_list,
     use_row_presence,
 };
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use wasm_bindgen_futures::JsFuture;
 
 /// The colour of the phone's metal.
 #[allow(dead_code, reason = "an app uses only some of the finishes")]

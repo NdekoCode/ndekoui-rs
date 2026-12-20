@@ -2,16 +2,16 @@ use std::cell::Cell;
 use std::f64::consts::PI;
 use std::rc::Rc;
 
-use js_sys::{Array, Object};
 use leptos::ev;
 use leptos::html::{A, Div, Span};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::js_sys::{Array, Object};
+use leptos::web_sys::{DomRect, Element, FocusEvent, HtmlElement, PointerEvent};
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::ArrowRightIcon;
 use ndekoui_leptos::use_prefers_reduced_motion;
 use ndekoui_leptos::visibility::use_in_view;
-use web_sys::{DomRect, Element, FocusEvent, HtmlElement, PointerEvent};
 
 use crate::components::hooks::use_agent_run::use_document_visible;
 use crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep, use_autoplay};

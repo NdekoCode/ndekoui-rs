@@ -1,7 +1,7 @@
-use js_sys::{Function, JSON, Object, Reflect};
 use leptos::prelude::window;
 use leptos::wasm_bindgen::{JsCast, JsValue};
 use leptos::web_sys::Element;
+use leptos::web_sys::js_sys::{Function, JSON, Object, Reflect};
 
 use super::ring_geometry::{LAP_MS, RingSpec, keyframes_json_of, lap_delay_of, lap_keyframes_of};
 use super::ring_pace::{BASE_PACE, rate_of};

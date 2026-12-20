@@ -2,10 +2,10 @@ use leptos::html::{Div, Span};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
+use leptos::web_sys::{Element, HtmlElement, ResizeObserver};
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::{CheckIcon, LockIcon, MousePointerIcon};
 use ndekoui_leptos::number_format::NumberLocale;
-use web_sys::{Element, HtmlElement, ResizeObserver};
 
 use crate::components::core::motion_number::MotionNumber;
 use crate::components::lib::agent_run::series_color_of;

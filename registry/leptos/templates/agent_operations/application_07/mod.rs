@@ -16,8 +16,8 @@ use leptos::ev;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::{HtmlDivElement, HtmlElement, ScrollBehavior, ScrollToOptions};
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::{HtmlDivElement, HtmlElement, ScrollBehavior, ScrollToOptions};
 
 use crate::components::hooks::use_session::use_session;
 use crate::components::lib::agent_run::{

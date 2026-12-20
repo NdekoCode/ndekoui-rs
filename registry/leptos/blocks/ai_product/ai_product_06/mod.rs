@@ -3,9 +3,9 @@ pub mod data;
 
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::{Element, HtmlElement, Node};
 use ndekoui_leptos::icons::PlugIcon;
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::{Element, HtmlElement, Node};
 
 use crate::components::core::motion_number::MotionNumber;
 use crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep, use_autoplay};

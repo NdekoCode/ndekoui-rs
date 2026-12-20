@@ -6,10 +6,10 @@ use std::sync::LazyLock;
 use leptos::ev::{KeyboardEvent, PointerEvent};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::Element;
 use ndekoui_leptos::number_format::NumberFormatOptions;
 use ndekoui_leptos::time::now_ms;
 use ndekoui_leptos::{cn, js_cos, js_sin};
-use web_sys::Element;
 
 use super::parts::axis::{
     AxisLabel, CategoryAxis, GridLines, TickFormat, ValueAxis, label_step_of, spaced_labels_of,

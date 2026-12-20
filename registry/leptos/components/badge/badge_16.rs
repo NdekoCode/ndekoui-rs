@@ -1,8 +1,8 @@
-use js_sys::{Function, JSON, Object, Reflect};
 use leptos::html::{Div, Span};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
-use web_sys::Element;
+use leptos::web_sys::Element;
+use leptos::web_sys::js_sys::{Function, JSON, Object, Reflect};
 
 use crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep, use_autoplay};
 use crate::components::hooks::use_kept_height::use_kept_height;

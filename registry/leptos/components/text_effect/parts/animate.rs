@@ -1,6 +1,6 @@
-use js_sys::{Function, JSON, Object, Reflect};
 use leptos::wasm_bindgen::{JsCast, JsValue};
-use web_sys::Element;
+use leptos::web_sys::Element;
+use leptos::web_sys::js_sys::{Function, JSON, Object, Reflect};
 
 /// The method `name` of `object`, when it has one.
 pub fn method_of(object: &JsValue, name: &str) -> Option<Function> {

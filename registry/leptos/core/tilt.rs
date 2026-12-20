@@ -1,8 +1,8 @@
 use leptos::html::Div;
 use leptos::prelude::*;
+use leptos::web_sys::MouseEvent;
 use ndekoui_leptos::motion::{SpringOptions, use_spring_follow};
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::MouseEvent;
 
 /// How far the pointer goes from the centre, as a share of the side.
 const HALF: f64 = 0.5;

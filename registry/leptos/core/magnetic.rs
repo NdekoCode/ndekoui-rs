@@ -1,8 +1,8 @@
 use leptos::html::Div;
 use leptos::prelude::*;
+use leptos::web_sys::{HtmlElement, MouseEvent};
 use ndekoui_leptos::motion::{SpringOptions, listen, use_spring_follow};
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::{HtmlElement, MouseEvent};
 
 const PULL_SPRING: SpringOptions = SpringOptions::physical(26.7, 4.1, 0.2);
 

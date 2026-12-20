@@ -1,8 +1,9 @@
-use js_sys::{Function, JSON, Reflect};
 use leptos::ev;
 use leptos::html::{Div, Input};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::js_sys::{Function, JSON, Reflect};
+use leptos::web_sys::{Element, HtmlElement};
 use ndekoui_leptos::file_drop::take_picked_files;
 use ndekoui_leptos::icons::{
     ArrowUpIcon, BookOpenIcon, CircleCheckIcon, CircleXIcon, FileTextIcon, GlobeIcon, HandIcon,
@@ -15,7 +16,6 @@ use ndekoui_leptos::motion::{
 use ndekoui_leptos::position::Side;
 use ndekoui_leptos::time::now_ms;
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
-use web_sys::{Element, HtmlElement};
 
 use super::parts::clock::ClockSince;
 use super::parts::use_autosize::{is_send_key, textarea_of, use_autosize};

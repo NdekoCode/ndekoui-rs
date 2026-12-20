@@ -4,6 +4,7 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
+use leptos::web_sys::{Element, HtmlElement, ResizeObserver};
 use ndekoui_leptos::icons::{ArrowUpIcon, CheckIcon, RotateCcwIcon, XIcon};
 use ndekoui_leptos::motion::{
     BothNodes, EASE_IN_OUT, KeyframeLoop, LoopTiming, LoopValue, PresenceMode, PresenceMotion,
@@ -12,7 +13,6 @@ use ndekoui_leptos::motion::{
 };
 use ndekoui_leptos::time::wait_ms;
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use web_sys::{Element, HtmlElement, ResizeObserver};
 
 use super::parts::use_autosize::use_autosize;
 use crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep, use_autoplay};

@@ -1,15 +1,15 @@
-use js_sys::Array;
 use leptos::ev::MouseEvent;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
+use leptos::web_sys::js_sys::Array;
+use leptos::web_sys::{Element, HtmlElement, ResizeObserver};
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::{
     ArchiveIcon, ArchiveRestoreIcon, CheckIcon, EllipsisIcon, EyeIcon, PencilIcon, Share2Icon,
 };
 use ndekoui_leptos::position::Align;
-use web_sys::{Element, HtmlElement, ResizeObserver};
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant, button_variants};
 use crate::components::ui::chat_motion::Swap;

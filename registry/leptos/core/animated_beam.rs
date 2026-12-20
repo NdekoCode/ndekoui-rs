@@ -1,9 +1,9 @@
 use leptos::html::Div;
 use leptos::prelude::*;
+use leptos::web_sys::{DomRect, Element};
 use ndekoui_leptos::motion::observe_size;
 use ndekoui_leptos::visibility::use_in_view;
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use web_sys::{DomRect, Element};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Point {

@@ -7,7 +7,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 
 use leptos::wasm_bindgen::JsCast;
-use web_sys::{HtmlCanvasElement, HtmlElement};
+use leptos::web_sys::{HtmlCanvasElement, HtmlElement};
 
 use super::frame_loop::FrameLoop;
 use super::pointer::{PointerHandlers, PointerWatch};

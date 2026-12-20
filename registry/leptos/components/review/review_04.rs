@@ -4,6 +4,7 @@ use leptos::ev;
 use leptos::html::{Div, Section};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::{EventTarget, Node};
 use ndekoui_leptos::icons::{CheckIcon, FileTextIcon, RotateCcwIcon, XIcon};
 use ndekoui_leptos::json::JsonValue;
 use ndekoui_leptos::motion::{
@@ -11,7 +12,6 @@ use ndekoui_leptos::motion::{
     Target, Transition, use_layout_slide, use_presence, use_presence_list, use_row_presence,
 };
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
-use web_sys::{EventTarget, Node};
 
 use crate::components::core::motion_number::MotionNumber;
 use crate::components::core::word_roll::{WordRoll, WordRollWord};

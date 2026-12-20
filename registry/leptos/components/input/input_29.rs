@@ -1,8 +1,8 @@
-use js_sys::{Function, JSON, Reflect};
 use leptos::html;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
 use leptos::web_sys::Element;
+use leptos::web_sys::js_sys::{Function, JSON, Reflect};
 use ndekoui_leptos::icons::{ChevronDownIcon, ChevronUpIcon};
 use ndekoui_leptos::number_field::{
     NumberField, NumberFieldChangeReason, NumberFieldDecrement, NumberFieldGroup,

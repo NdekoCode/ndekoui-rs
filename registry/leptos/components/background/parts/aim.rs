@@ -3,8 +3,8 @@ use std::rc::Rc;
 
 use leptos::html::Div;
 use leptos::prelude::*;
+use leptos::web_sys::{HtmlDivElement, HtmlElement};
 use ndekoui_leptos::effect::{Timer, start_timeout};
-use web_sys::{HtmlDivElement, HtmlElement};
 
 use super::loops::land_transitions;
 use super::pointer::{PointerHandlers, PointerWatch};

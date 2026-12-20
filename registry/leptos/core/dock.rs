@@ -4,12 +4,12 @@ use leptos::context::Provider;
 use leptos::ev;
 use leptos::html::{A, Div};
 use leptos::prelude::*;
+use leptos::web_sys::DomRect;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::motion::{
     EASE_IN_OUT, PresenceMotion, SpringOptions, Target, Transition, use_presence, use_spring_value,
 };
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::DomRect;
 
 const DOCK_HEIGHT: f64 = 128.0;
 const DEFAULT_MAGNIFICATION: f64 = 80.0;

@@ -1,12 +1,12 @@
-use js_sys::{Function, Object, Promise, Reflect};
 use leptos::ev;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::js_sys::futures::JsFuture;
+use leptos::web_sys::js_sys::{Function, Object, Promise, Reflect};
 use ndekoui_leptos::clipboard::write_text;
 use ndekoui_leptos::icons::{CheckIcon, CopyIcon, MailIcon, ShareIcon};
-use wasm_bindgen_futures::JsFuture;
 
 use crate::components::core::motion_number::MotionNumber;
 use crate::components::hooks::use_kept_height::use_kept_height;

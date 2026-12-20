@@ -8,6 +8,7 @@ use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::HtmlElement;
 use ndekoui_leptos::effect::start_timeout;
 use ndekoui_leptos::icons::{ArrowRightIcon, FilterIcon, ZapIcon};
 use ndekoui_leptos::motion::{
@@ -15,7 +16,6 @@ use ndekoui_leptos::motion::{
     use_swap,
 };
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::HtmlElement;
 
 use crate::components::ui::button::{Button, ButtonVariant};
 use crate::components::ui::switch::Switch;

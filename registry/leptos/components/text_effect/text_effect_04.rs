@@ -4,11 +4,12 @@ use std::f64::consts::{FRAC_1_SQRT_2, TAU};
 use std::rc::Rc;
 use std::time::Duration;
 
-use js_sys::{Array, Function, Object, Reflect, Uint8ClampedArray};
 use leptos::html::{Canvas, Div, Span};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::closure::Closure;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::js_sys;
+use leptos::web_sys::js_sys::{Array, Function, Object, Reflect, Uint8ClampedArray};
 use leptos::web_sys::{
     HtmlCanvasElement, HtmlElement, MutationObserver, MutationObserverInit, PointerEvent,
     ResizeObserver,

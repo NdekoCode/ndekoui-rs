@@ -1,10 +1,10 @@
 #![allow(dead_code, reason = "each scene uses only some of the helpers")]
 
-use js_sys::{Function, JSON, Object, Reflect};
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
-use web_sys::Element;
+use leptos::web_sys::Element;
+use leptos::web_sys::js_sys::{Function, JSON, Object, Reflect};
 
 const PLAY: &str = "play";
 const PAUSE: &str = "pause";

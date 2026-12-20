@@ -1,8 +1,8 @@
-use js_sys::{Array, Function, Object, Reflect};
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
 use leptos::web_sys::HtmlDivElement;
+use leptos::web_sys::js_sys::{Array, Function, Object, Reflect};
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::LoaderIcon;
 use ndekoui_leptos::motion::{CubicBezier, PresenceMotion, Target, Transition, use_presence};

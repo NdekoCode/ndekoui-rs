@@ -4,9 +4,10 @@
 
 #![allow(dead_code, reason = "each mark uses only some of the keyframe fields")]
 
-use js_sys::{Array, Function, JSON, Object, Reflect};
 use leptos::wasm_bindgen::{JsCast, JsValue};
-use web_sys::Element;
+use leptos::web_sys;
+use leptos::web_sys::Element;
+use leptos::web_sys::js_sys::{Array, Function, JSON, Object, Reflect};
 
 const LAND_MS: f64 = 220.0;
 
