@@ -12,6 +12,7 @@ mod bundle_pages;
 mod component_pages;
 mod components;
 mod docs;
+mod docs_pages;
 mod item_presentation;
 mod kit;
 mod registry;
@@ -26,6 +27,7 @@ use crate::component_pages::{ComponentViewPage, component_page_at};
 use crate::components::ui::sonner::Toaster;
 use crate::components::ui::tooltip::TooltipProvider;
 use crate::docs::{DocsExample, docs_anchor_path_of, docs_example_at, motion_item_name_of};
+use crate::docs_pages::{DocsLayout, docs_page_at};
 use crate::item_presentation::ItemPresentation;
 use crate::kit::page::KitPage;
 use crate::kit::{KIT_VIEW_PREFIX, KitUnit, PreviewWidth, kit_anchor_path_of, kit_unit_of};
@@ -73,8 +75,8 @@ fn is_catalogue_path(path: &str) -> bool {
 
 /// The page `path` asks for: the catalogue in the site's frame, as
 /// `app/kit/layout.tsx` frames it, a primitive's own page, the page of a docs
-/// example, a component's own page, a block's or a template's, or the page
-/// that says it does not exist.
+/// example, a page of the documentation, a component's own page, a block's or
+/// a template's, or the page that says it does not exist.
 fn page_at(path: &str) -> AnyView {
     if is_catalogue_path(path) {
         return view! {
@@ -89,6 +91,9 @@ fn page_at(path: &str) -> AnyView {
     }
     if let Some((item, entry)) = docs_item_at(path) {
         return view! { <DocsViewPage item entry /> }.into_any();
+    }
+    if let Some(page) = docs_page_at(path) {
+        return view! { <DocsLayout page /> }.into_any();
     }
     if let Some(page) = component_page_at(path) {
         return view! { <ComponentViewPage page /> }.into_any();
