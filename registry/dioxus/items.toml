@@ -138,6 +138,9 @@ crates = ["ndekoui-dioxus"]
 [motion-magnetic]
 crates = ["ndekoui-dioxus"]
 
+[motion-magnified-doc]
+crates = ["ndekoui-dioxus"]
+
 [motion-number]
 crates = ["ndekoui-dioxus"]
 

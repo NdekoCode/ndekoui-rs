@@ -71,6 +71,8 @@ pub mod linear_modal;
 pub mod magic_card;
 #[path = "../../../../../registry/dioxus/core/magnetic.rs"]
 pub mod magnetic;
+#[path = "../../../../../registry/dioxus/core/magnified_doc.rs"]
+pub mod magnified_doc;
 #[path = "../../../../../registry/dioxus/core/motion_number.rs"]
 pub mod motion_number;
 #[path = "../../../../../registry/dioxus/core/text_morph.rs"]

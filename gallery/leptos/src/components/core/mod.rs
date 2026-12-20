@@ -71,6 +71,8 @@ pub mod linear_modal;
 pub mod magic_card;
 #[path = "../../../../../registry/leptos/core/magnetic.rs"]
 pub mod magnetic;
+#[path = "../../../../../registry/leptos/core/magnified_doc.rs"]
+pub mod magnified_doc;
 #[path = "../../../../../registry/leptos/core/motion_number.rs"]
 pub mod motion_number;
 #[path = "../../../../../registry/leptos/core/text_morph.rs"]

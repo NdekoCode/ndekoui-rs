@@ -205,6 +205,10 @@ mod magic_card_neutral;
 mod magnetic_basic;
 #[path = "magnetic/magnetic_nested.rs"]
 mod magnetic_nested;
+#[path = "magnified_doc/magnified_doc_workspace.rs"]
+mod magnified_doc_workspace;
+#[path = "magnified_doc/magnified_doc_wallpapers.rs"]
+mod magnified_doc_wallpapers;
 #[path = "motion_number/motion_number_price.rs"]
 mod motion_number_price;
 #[path = "motion_number/motion_number_counter.rs"]
@@ -327,6 +331,8 @@ use self::magic_card_neutral::MagicCardNeutral;
 use self::magic_card_usage::MagicCardUsage;
 use self::magnetic_basic::MagneticBasic;
 use self::magnetic_nested::MagneticNested;
+use self::magnified_doc_wallpapers::MagnifiedDocWallpapers;
+use self::magnified_doc_workspace::MagnifiedDocWorkspace;
 use self::motion_number_change::MotionNumberChange;
 use self::motion_number_counter::MotionNumberCounter;
 use self::motion_number_price::MotionNumberPrice;
@@ -1158,6 +1164,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: magnetic_nested_demo,
     },
     DocsExample {
+        slug: "magnified-doc",
+        example: "magnified-doc-workspace",
+        title: "Workspace",
+        page_title: "Magnified Doc",
+        anchor: "workspace",
+        demo: magnified_doc_workspace_demo,
+    },
+    DocsExample {
+        slug: "magnified-doc",
+        example: "magnified-doc-wallpapers",
+        title: "Wallpapers",
+        page_title: "Magnified Doc",
+        anchor: "wallpapers",
+        demo: magnified_doc_wallpapers_demo,
+    },
+    DocsExample {
         slug: "motion-number",
         example: "motion-number-price",
         title: "Price with a plan switch",
@@ -1637,6 +1659,14 @@ fn magnetic_basic_demo() -> AnyView {
 
 fn magnetic_nested_demo() -> AnyView {
     view! { <MagneticNested /> }.into_any()
+}
+
+fn magnified_doc_workspace_demo() -> AnyView {
+    view! { <MagnifiedDocWorkspace /> }.into_any()
+}
+
+fn magnified_doc_wallpapers_demo() -> AnyView {
+    view! { <MagnifiedDocWallpapers /> }.into_any()
 }
 
 fn motion_number_price_demo() -> AnyView {
