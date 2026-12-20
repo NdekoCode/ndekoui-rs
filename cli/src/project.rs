@@ -52,6 +52,9 @@ pub fn chosen_flavour(options: &ProjectOptions) -> Result<Flavour, String> {
     Ok(project.flavour)
 }
 
+/// The nearest `Cargo.toml` that depends on a framework, or else the nearest
+/// one. A Tauri app's `src-tauri` depends on none: its interface is the
+/// project above it.
 fn manifest_path(options: &ProjectOptions, start: Option<&Path>) -> Result<PathBuf, String> {
     if let Some(path) = &options.manifest_path {
         return Ok(path.clone());
@@ -60,11 +63,21 @@ fn manifest_path(options: &ProjectOptions, start: Option<&Path>) -> Result<PathB
         Some(folder) => (folder.to_path_buf(), folder.display().to_string()),
         None => (current_folder()?, String::from("this folder")),
     };
+    let mut nearest = None;
     for folder in first.ancestors() {
         let candidate = folder.join(MANIFEST);
-        if candidate.is_file() {
+        if !candidate.is_file() {
+            continue;
+        }
+        let is_settled = options.flavour.is_some();
+        let has_framework = !frameworks(&candidate)?.is_empty();
+        if is_settled || has_framework {
             return Ok(candidate);
         }
+        nearest.get_or_insert(candidate);
+    }
+    if let Some(manifest) = nearest {
+        return Ok(manifest);
     }
     Err(format!(
         "No {MANIFEST} in {shown} or above it. Run the command inside a Leptos or Dioxus project, or pass --manifest-path."
