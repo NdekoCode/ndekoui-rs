@@ -409,6 +409,8 @@ mod timeline_animation_releases;
 mod timeline_animation_changelog;
 #[path = "toolbar_dynamic/toolbar_dynamic.rs"]
 mod toolbar_dynamic;
+#[path = "toolbar_expandable/toolbar_expandable.rs"]
+mod toolbar_expandable;
 #[path = "word_roll/word_roll_billing.rs"]
 mod word_roll_billing;
 #[path = "word_roll/word_roll_seats.rs"]
@@ -624,6 +626,7 @@ use self::tilt_spotlight::TiltSpotlight;
 use self::timeline_animation_changelog::TimelineAnimationChangelog;
 use self::timeline_animation_releases::TimelineAnimationReleases;
 use self::toolbar_dynamic::ToolbarDynamic;
+use self::toolbar_expandable::ToolbarExpandable;
 use self::word_roll_billing::WordRollBilling;
 use self::word_roll_clock::WordRollClock;
 use self::word_roll_seats::WordRollSeats;
@@ -2265,6 +2268,14 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: toolbar_dynamic_demo,
     },
     DocsExample {
+        slug: "toolbar-expandable",
+        example: "toolbar-expandable",
+        title: "Toolbar Dynamic",
+        page_title: "Toolbar Dynamic",
+        anchor: "toolbar-dynamic",
+        demo: toolbar_expandable_demo,
+    },
+    DocsExample {
         slug: "word-roll",
         example: "word-roll-billing",
         title: "Billing period switch",
@@ -3519,6 +3530,12 @@ fn timeline_animation_changelog_demo() -> Element {
 fn toolbar_dynamic_demo() -> Element {
     rsx! {
         ToolbarDynamic {}
+    }
+}
+
+fn toolbar_expandable_demo() -> Element {
+    rsx! {
+        ToolbarExpandable {}
     }
 }
 

@@ -249,6 +249,9 @@ crates = ["ndekoui-leptos"]
 [motion-toolbar-dynamic]
 crates = ["ndekoui-leptos"]
 
+[motion-toolbar-expandable]
+crates = ["ndekoui-leptos"]
+
 [motion-word-roll]
 crates = ["ndekoui-leptos"]
 

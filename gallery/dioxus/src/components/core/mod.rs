@@ -145,6 +145,8 @@ pub mod tilt;
 pub mod timeline_animation;
 #[path = "../../../../../registry/dioxus/core/toolbar_dynamic.rs"]
 pub mod toolbar_dynamic;
+#[path = "../../../../../registry/dioxus/core/toolbar_expandable.rs"]
+pub mod toolbar_expandable;
 #[path = "../../../../../registry/dioxus/core/word_roll.rs"]
 pub mod word_roll;
 #[path = "../../../../../registry/dioxus/core/word_rotate.rs"]
