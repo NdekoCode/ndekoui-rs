@@ -49,7 +49,7 @@ impl Theme {
 
 /// Where the circle of a theme change starts, in pixels from the top left
 /// of the window.
-#[derive(Clone, Copy, Serialize)]
+#[derive(Clone, Copy, Serialize, Deserialize)]
 pub struct TransitionOrigin {
     pub x: f64,
     pub y: f64,
