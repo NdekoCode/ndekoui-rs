@@ -9,6 +9,8 @@ pub mod android;
 pub mod animated_background;
 #[path = "../../../../../registry/leptos/core/animated_beam.rs"]
 pub mod animated_beam;
+#[path = "../../../../../registry/leptos/core/animated_group.rs"]
+pub mod animated_group;
 #[path = "../../../../../registry/leptos/core/confetti.rs"]
 pub mod confetti;
 #[path = "../../../../../registry/leptos/core/dotted_map.rs"]

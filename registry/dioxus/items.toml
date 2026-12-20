@@ -48,6 +48,9 @@ crates = ["ndekoui-dioxus"]
 [motion-animated-beam]
 crates = ["ndekoui-dioxus"]
 
+[motion-animated-group]
+crates = ["ndekoui-dioxus"]
+
 [motion-confetti]
 crates = []
 

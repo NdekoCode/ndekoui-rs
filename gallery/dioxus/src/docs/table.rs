@@ -29,6 +29,12 @@ mod animated_beam_pipeline;
 mod animated_beam_sync;
 #[path = "animated_beam/animated_beam_lanes.rs"]
 mod animated_beam_lanes;
+#[path = "animated_group/animated_group_preset.rs"]
+mod animated_group_preset;
+#[path = "animated_group/animated_group_custom_variants.rs"]
+mod animated_group_custom_variants;
+#[path = "animated_group/animated_group_custom_variants_2.rs"]
+mod animated_group_custom_variants_2;
 #[path = "motion_number/motion_number_price.rs"]
 mod motion_number_price;
 #[path = "motion_number/motion_number_counter.rs"]
@@ -57,6 +63,9 @@ use self::animated_beam_lanes::AnimatedBeamLanes;
 use self::animated_beam_pipeline::AnimatedBeamPipeline;
 use self::animated_beam_sync::AnimatedBeamSync;
 use self::animated_card_background_hover::AnimatedCardBackgroundHover;
+use self::animated_group_custom_variants::AnimatedGroupCustomVariants;
+use self::animated_group_custom_variants_2::AnimatedGroupCustomVariants2;
+use self::animated_group_preset::AnimatedGroupPreset;
 use self::animated_tabs::AnimatedTabs;
 use self::animated_tabs_hover::AnimatedTabsHover;
 use self::motion_number_change::MotionNumberChange;
@@ -182,6 +191,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         page_title: "Animated Beam",
         anchor: "request-and-response",
         demo: animated_beam_lanes_demo,
+    },
+    DocsExample {
+        slug: "animated-group",
+        example: "animated-group-preset",
+        title: "Animated Group with preset",
+        page_title: "Animated Group",
+        anchor: "animated-group-with-preset",
+        demo: animated_group_preset_demo,
+    },
+    DocsExample {
+        slug: "animated-group",
+        example: "animated-group-custom-variants",
+        title: "Animated Group with custom variants",
+        page_title: "Animated Group",
+        anchor: "animated-group-with-custom-variants",
+        demo: animated_group_custom_variants_demo,
+    },
+    DocsExample {
+        slug: "animated-group",
+        example: "animated-group-custom-variants-2",
+        title: "AnimatedGroup with custom variants",
+        page_title: "Animated Group",
+        anchor: "animatedgroup-with-custom-variants",
+        demo: animated_group_custom_variants_2_demo,
     },
     DocsExample {
         slug: "motion-number",
@@ -322,6 +355,24 @@ fn animated_beam_sync_demo() -> Element {
 fn animated_beam_lanes_demo() -> Element {
     rsx! {
         AnimatedBeamLanes {}
+    }
+}
+
+fn animated_group_preset_demo() -> Element {
+    rsx! {
+        AnimatedGroupPreset {}
+    }
+}
+
+fn animated_group_custom_variants_demo() -> Element {
+    rsx! {
+        AnimatedGroupCustomVariants {}
+    }
+}
+
+fn animated_group_custom_variants_2_demo() -> Element {
+    rsx! {
+        AnimatedGroupCustomVariants2 {}
     }
 }
 

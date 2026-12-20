@@ -9,6 +9,8 @@ pub mod android;
 pub mod animated_background;
 #[path = "../../../../../registry/dioxus/core/animated_beam.rs"]
 pub mod animated_beam;
+#[path = "../../../../../registry/dioxus/core/animated_group.rs"]
+pub mod animated_group;
 #[path = "../../../../../registry/dioxus/core/confetti.rs"]
 pub mod confetti;
 #[path = "../../../../../registry/dioxus/core/dotted_map.rs"]
