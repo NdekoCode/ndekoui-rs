@@ -27,6 +27,9 @@ const FILES_IN_CRATES: [&str; 3] = [
     "hooks/useClickOutside.tsx",
     "hooks/usePreventScroll.tsx",
 ];
+/// `match.ts` in ndekoui, whose name no Rust module can take.
+const MATCH_STEM: &str = "match";
+const MATCH_MODULE: &str = "matching";
 /// The crates a project does not depend on by itself. An item reaches them
 /// through its framework or its flavour's crate, as in `leptos::web_sys`:
 /// a path that starts with one does not compile in a project.
@@ -875,6 +878,10 @@ fn module_name(stem: &str) -> Option<String> {
     let is_usable = starts_with_letter && rest_is_clean;
     if !is_usable {
         return None;
+    }
+    let is_match_file = stem == MATCH_STEM;
+    if is_match_file {
+        return Some(MATCH_MODULE.to_string());
     }
     let module = stem.replace('-', "_");
     Some(module)

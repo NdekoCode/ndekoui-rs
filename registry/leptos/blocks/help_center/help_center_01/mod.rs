@@ -1,6 +1,6 @@
 pub mod data;
 pub mod help_search;
-pub mod r#match;
+pub mod matching;
 pub mod session;
 
 use leptos::html::Div;
@@ -26,7 +26,7 @@ use crate::components::ui::wash::Wash;
 
 use self::data::{ARTICLES, Article, CATEGORIES, CONTACT, Category, CategoryId, POPULAR_IDS, SITE};
 use self::help_search::{HelpSearch, category_title_of};
-use self::r#match::{count_in, matches_of, total_in, words_of};
+use self::matching::{count_in, matches_of, total_in, words_of};
 use self::session::{
     HelpAction, HelpState, LOOP_AFTER_MS, initial, reducer, resting, script, suggestions_in,
 };
