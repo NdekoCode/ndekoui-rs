@@ -107,10 +107,16 @@ pub fn DropdownMenu(
 pub fn DropdownMenuTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] tabindex: MaybeProp<i32>,
     children: ChildrenFn,
 ) -> impl IntoView {
     view! {
-        <MenuTrigger class=class disabled=disabled attr:data-slot="dropdown-menu-trigger">
+        <MenuTrigger
+            class=class
+            disabled=disabled
+            tabindex=tabindex
+            attr:data-slot="dropdown-menu-trigger"
+        >
             {children()}
         </MenuTrigger>
     }
