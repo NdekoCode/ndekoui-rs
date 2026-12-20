@@ -127,6 +127,8 @@ pub mod terminal;
 pub mod text_3d_flip;
 #[path = "../../../../../registry/dioxus/core/text_effect.rs"]
 pub mod text_effect;
+#[path = "../../../../../registry/dioxus/core/text_loop.rs"]
+pub mod text_loop;
 #[path = "../../../../../registry/dioxus/core/text_morph.rs"]
 pub mod text_morph;
 #[path = "../../../../../registry/dioxus/core/word_roll.rs"]

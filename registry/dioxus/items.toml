@@ -222,6 +222,9 @@ crates = ["ndekoui-dioxus"]
 [motion-text-effect]
 crates = ["ndekoui-dioxus"]
 
+[motion-text-loop]
+crates = ["ndekoui-dioxus"]
+
 [motion-text-morph]
 crates = ["ndekoui-dioxus"]
 

@@ -365,6 +365,12 @@ mod text_effect_line;
 mod text_effect_exit;
 #[path = "text_effect/text_effect_speed.rs"]
 mod text_effect_speed;
+#[path = "text_loop/text_loop_basic.rs"]
+mod text_loop_basic;
+#[path = "text_loop/text_loop_custom_variants_transition.rs"]
+mod text_loop_custom_variants_transition;
+#[path = "text_loop/text_loop_on_index.rs"]
+mod text_loop_on_index;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -562,6 +568,9 @@ use self::text_effect_per_word::TextEffectPerWord;
 use self::text_effect_preset::TextEffectWithPreset;
 use self::text_effect_speed::TextEffectSpeed;
 use self::text_effect_variants::TextEffectWithCustomVariants;
+use self::text_loop_basic::TextLoopBasic;
+use self::text_loop_custom_variants_transition::TextLoopCustomVariantsTransition;
+use self::text_loop_on_index::TextLoopOnIndexChange;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
 use self::word_roll_billing::WordRollBilling;
@@ -2029,6 +2038,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: text_effect_speed_demo,
     },
     DocsExample {
+        slug: "text-loop",
+        example: "text-loop-basic",
+        title: "Text Loop Basic",
+        page_title: "Text Loop",
+        anchor: "text-loop-basic",
+        demo: text_loop_basic_demo,
+    },
+    DocsExample {
+        slug: "text-loop",
+        example: "text-loop-custom-variants-transition",
+        title: "Text Loop with custom variants and transition",
+        page_title: "Text Loop",
+        anchor: "text-loop-with-custom-variants-and-transition",
+        demo: text_loop_custom_variants_transition_demo,
+    },
+    DocsExample {
+        slug: "text-loop",
+        example: "text-loop-on-index",
+        title: "Text Loop with onIndexChange",
+        page_title: "Text Loop",
+        anchor: "text-loop-with-onindexchange",
+        demo: text_loop_on_index_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -2804,6 +2837,18 @@ fn text_effect_exit_demo() -> AnyView {
 
 fn text_effect_speed_demo() -> AnyView {
     view! { <TextEffectSpeed /> }.into_any()
+}
+
+fn text_loop_basic_demo() -> AnyView {
+    view! { <TextLoopBasic /> }.into_any()
+}
+
+fn text_loop_custom_variants_transition_demo() -> AnyView {
+    view! { <TextLoopCustomVariantsTransition /> }.into_any()
+}
+
+fn text_loop_on_index_demo() -> AnyView {
+    view! { <TextLoopOnIndexChange /> }.into_any()
 }
 
 fn text_morph_button_demo() -> AnyView {
