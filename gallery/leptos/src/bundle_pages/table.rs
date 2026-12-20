@@ -45,6 +45,7 @@ use crate::components::blocks::automations_01::Automations01;
 use crate::components::blocks::billing_01::Billing01;
 use crate::components::blocks::blog_01::Blog01;
 use crate::components::blocks::blog_02::Blog02;
+use crate::components::blocks::boards_01::Boards01;
 use crate::components::blocks::calendars_01::Calendars01;
 use crate::components::blocks::changelog_01::Changelog01;
 use crate::components::blocks::changelog_02::Changelog02;
@@ -427,6 +428,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "blog-02",
         title: "Blog post",
         demo: blog_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "boards",
+        name: "boards-01",
+        title: "Kanban board",
+        demo: boards_01,
     },
     BundlePage {
         kind: "blocks",
@@ -1319,6 +1327,10 @@ fn blog_01() -> AnyView {
 
 fn blog_02() -> AnyView {
     view! { <Blog02 /> }.into_any()
+}
+
+fn boards_01() -> AnyView {
+    view! { <Boards01 /> }.into_any()
 }
 
 fn calendars_01() -> AnyView {

@@ -80,6 +80,8 @@ pub mod billing_01;
 pub mod blog_01;
 #[path = "../../../../../registry/dioxus/blocks/blog/blog_02/mod.rs"]
 pub mod blog_02;
+#[path = "../../../../../registry/dioxus/blocks/boards/boards_01/mod.rs"]
+pub mod boards_01;
 #[path = "../../../../../registry/dioxus/blocks/calendars/calendars_01/mod.rs"]
 pub mod calendars_01;
 #[path = "../../../../../registry/dioxus/blocks/changelog/changelog_01/mod.rs"]
