@@ -6,12 +6,13 @@ use std::cell::RefCell;
 use std::f64::consts::{PI, TAU};
 
 use leptos::ev;
-use leptos::prelude::{
-    WindowListenerHandle, document, request_animation_frame, window, window_event_listener,
-};
+use leptos::ev::MouseEvent;
+use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
 use leptos::web_sys::js_sys::{Array, Function, Math, Reflect};
 use leptos::web_sys::{Element, HtmlCanvasElement};
+
+use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
 /// The shape of one piece.
 #[derive(Clone, Copy, Debug)]
@@ -644,4 +645,55 @@ pub fn confetti(options: ConfettiOptions) {
         particles.push(particle);
     }
     add_to_stage(particles);
+}
+
+/// The options of a burst that starts from the element clicked, unless they
+/// name another one.
+fn options_from(event: &MouseEvent, options: ConfettiOptions) -> ConfettiOptions {
+    let clicked = event.current_target();
+    let element = clicked.and_then(|target| target.dyn_into::<Element>().ok());
+    let origin = options.origin.or(element);
+    ConfettiOptions { origin, ..options }
+}
+
+/// A button that throws a burst of confetti from its centre each time it is
+/// clicked, after its own `on_click`. Its other attributes reach the button
+/// through `attr:`.
+#[component]
+pub fn ConfettiButton(
+    /// How the burst is thrown. Its `origin` is the button when left out.
+    #[prop(optional)]
+    options: ConfettiOptions,
+    /// How the button is drawn.
+    #[prop(into, optional)]
+    variant: Signal<ButtonVariant>,
+    /// How large the button is.
+    #[prop(into, optional)]
+    size: Signal<ButtonSize>,
+    /// Classes for the button.
+    #[prop(into, optional)]
+    class: MaybeProp<String>,
+    /// Whether the button ignores the user.
+    #[prop(into, optional)]
+    disabled: Signal<bool>,
+    /// Runs before the burst is thrown.
+    #[prop(into, optional)]
+    on_click: Option<Callback<MouseEvent>>,
+    /// What the button shows.
+    children: Children,
+) -> impl IntoView {
+    let options = StoredValue::new_local(options);
+    let celebrate = move |event: MouseEvent| {
+        let burst = options_from(&event, options.get_value());
+        if let Some(on_click) = on_click {
+            on_click.run(event);
+        }
+        confetti(burst);
+    };
+
+    view! {
+        <Button variant=variant size=size class=class disabled=disabled on_click=celebrate>
+            {children()}
+        </Button>
+    }
 }

@@ -73,6 +73,10 @@ mod carousel_auto_scroll;
 mod code_tree_viewer_project;
 #[path = "code_tree_viewer/code_tree_viewer_config.rs"]
 mod code_tree_viewer_config;
+#[path = "confetti/confetti_button_example.rs"]
+mod confetti_button_example;
+#[path = "confetti/confetti_checklist.rs"]
+mod confetti_checklist;
 #[path = "infinite_slider/infinite_slider_basic.rs"]
 mod infinite_slider_basic;
 #[path = "infinite_slider/infinite_slider_hover_speed.rs"]
@@ -131,6 +135,8 @@ use self::carousel_thumbnails::CarouselThumbnailsExample;
 use self::carousel_vertical::CarouselVertical;
 use self::code_tree_viewer_config::CodeTreeViewerConfig;
 use self::code_tree_viewer_project::CodeTreeViewerProject;
+use self::confetti_button_example::ConfettiButtonExample;
+use self::confetti_checklist::ConfettiChecklist;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
@@ -435,6 +441,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: code_tree_viewer_config_demo,
     },
     DocsExample {
+        slug: "confetti",
+        example: "confetti-button-example",
+        title: "Button",
+        page_title: "Confetti",
+        anchor: "button",
+        demo: confetti_button_example_demo,
+    },
+    DocsExample {
+        slug: "confetti",
+        example: "confetti-checklist",
+        title: "From a function",
+        page_title: "Confetti",
+        anchor: "from-a-function",
+        demo: confetti_checklist_demo,
+    },
+    DocsExample {
         slug: "infinite-slider",
         example: "infinite-slider-basic",
         title: "Infinite Slider basic",
@@ -658,6 +680,14 @@ fn code_tree_viewer_project_demo() -> AnyView {
 
 fn code_tree_viewer_config_demo() -> AnyView {
     view! { <CodeTreeViewerConfig /> }.into_any()
+}
+
+fn confetti_button_example_demo() -> AnyView {
+    view! { <ConfettiButtonExample /> }.into_any()
+}
+
+fn confetti_checklist_demo() -> AnyView {
+    view! { <ConfettiChecklist /> }.into_any()
 }
 
 fn infinite_slider_basic_demo() -> AnyView {

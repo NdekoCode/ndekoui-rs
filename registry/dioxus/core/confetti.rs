@@ -2,10 +2,14 @@
 //! colours and with no package. The pieces fly in page JavaScript, as
 //! Dioxus desktop and mobile run Rust outside the webview.
 
+use std::sync::atomic::{AtomicU64, Ordering};
+
 use dioxus::prelude::*;
 
+use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
+
 /// The shape of one piece.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ConfettiShape {
     Square,
     Circle,
@@ -14,7 +18,7 @@ pub enum ConfettiShape {
 
 /// How a burst is thrown. `ConfettiOptions::default()` holds ndekoui's
 /// defaults: take the fields you change and `..ConfettiOptions::default()`.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct ConfettiOptions {
     pub particle_count: u32,
     /// The selector of the element whose centre the burst starts from.
@@ -440,4 +444,66 @@ pub fn confetti(options: ConfettiOptions) {
     let settings = settings_of(options);
     let script = document::eval(CONFETTI_JS);
     let _ = script.send(settings);
+}
+
+/// The number of the next button that throws confetti.
+static NEXT_BUTTON: AtomicU64 = AtomicU64::new(0);
+
+fn next_button_number() -> u64 {
+    NEXT_BUTTON.fetch_add(1, Ordering::Relaxed)
+}
+
+/// A button that throws a burst of confetti from its centre each time it is
+/// clicked, after its own `onclick`.
+#[component]
+pub fn ConfettiButton(
+    /// How the burst is thrown. Its `origin` is the button when left out.
+    #[props(default)]
+    options: ConfettiOptions,
+    /// How the button is drawn.
+    #[props(default)]
+    variant: ButtonVariant,
+    /// How large the button is.
+    #[props(default)]
+    size: ButtonSize,
+    /// Classes for the button.
+    #[props(into)]
+    class: Option<String>,
+    /// Whether the button ignores the user.
+    #[props(default)]
+    disabled: bool,
+    /// Runs before the burst is thrown.
+    onclick: Option<EventHandler<MouseEvent>>,
+    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
+    /// What the button shows.
+    children: Element,
+) -> Element {
+    let number = use_hook(next_button_number);
+    let mut is_mounted = use_signal(|| false);
+    // The mark comes once the button has mounted, so the server render
+    // matches React's.
+    let mark = is_mounted().then(|| number.to_string());
+    let celebrate = move |event: MouseEvent| {
+        if let Some(onclick) = onclick {
+            onclick.call(event);
+        }
+        let own_selector = format!("[data-ndekoui-confetti=\"{number}\"]");
+        let options = options.clone();
+        let origin = options.origin.or(Some(own_selector));
+        confetti(ConfettiOptions { origin, ..options });
+    };
+
+    rsx! {
+        Button {
+            variant,
+            size,
+            class,
+            disabled,
+            onclick: celebrate,
+            onmounted: move |_| is_mounted.set(true),
+            "data-ndekoui-confetti": mark,
+            attributes,
+            {children}
+        }
+    }
 }
