@@ -20,6 +20,13 @@ use super::{
 };
 
 const MANIFEST: &str = "items.toml";
+/// The files of ndekoui's items whose code ships in the crates, so no item
+/// installs them: the tags a motion item can take, and two hooks.
+const FILES_IN_CRATES: [&str; 3] = [
+    "components/core/motion-elements.ts",
+    "hooks/useClickOutside.tsx",
+    "hooks/usePreventScroll.tsx",
+];
 const CRATES_KEY: &str = "crates";
 const FILES_KEY: &str = "files";
 /// The places of the kinds of files the items have so far. The other kinds
@@ -413,7 +420,8 @@ fn upstream_entry<'a>(
     ))
 }
 
-/// The item's files: ndekoui's, at their places in this repository, then
+/// The item's files: ndekoui's that no crate holds, at their places in this
+/// repository, then
 /// the parts of a component's category that they reach and ndekoui does
 /// not list, or none when its listing says `files = []`.
 fn files(
@@ -432,6 +440,11 @@ fn files(
         .and_then(Value::as_array)
         .ok_or_else(|| format!("`{name}` has no files in ndekoui's registry.json"))?;
     for upstream_file in upstream_files {
+        let upstream_path = upstream_file.get("path").and_then(Value::as_str);
+        let is_in_crates = upstream_path.is_some_and(|path| FILES_IN_CRATES.contains(&path));
+        if is_in_crates {
+            continue;
+        }
         let file = mirrored_file(workspace, flavour, name, upstream_file)?;
         files.push(file);
     }
