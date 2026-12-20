@@ -13,7 +13,8 @@ Nothing is published yet. The public address serves no registry, and the crates 
 - `cargo ndekoui init` sets a Leptos or Dioxus project up, `add` copies an item with everything it needs, and `list` shows the items.
 - `cargo ndekoui mcp` lets AI editors search the items, read one and get the command that installs it. `cargo ndekoui mcp init` sets Claude Code, Cursor, VS Code or Codex up to start it.
 - The Dioxus items are also laid out for `dx components add`, in `dist/dx`.
-- Two galleries draw ndekoui's whole site, one with Leptos and one with Dioxus: the home page, the lists, the full pages, the themes and the documentation.
+- One site shows everything in both frameworks: the home page, the lists, the full pages, the themes and the documentation. A switch in its bar draws every page with Leptos or with Dioxus, and each code window shows both. `cargo xtask build-site` puts it together.
+- The commands are the same for both frameworks. `cargo ndekoui` reads the project's `Cargo.toml` and takes the version that fits.
 - Four starters are in `starters`: Leptos in the browser, on a server and in a Tauri app, and Dioxus.
 
 `parity.json` tracks each item against its React original, check by check.
