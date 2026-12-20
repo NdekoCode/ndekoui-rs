@@ -127,6 +127,10 @@ mod motion_number_price;
 mod motion_number_counter;
 #[path = "motion_number/motion_number_change.rs"]
 mod motion_number_change;
+#[path = "text_morph/text_morph_button.rs"]
+mod text_morph_button;
+#[path = "text_morph/text_morph_input.rs"]
+mod text_morph_input;
 #[path = "word_roll/word_roll_billing.rs"]
 mod word_roll_billing;
 #[path = "word_roll/word_roll_seats.rs"]
@@ -201,6 +205,8 @@ use self::motion_number_change::MotionNumberChange;
 use self::motion_number_counter::MotionNumberCounter;
 use self::motion_number_price::MotionNumberPrice;
 use self::segmented_control::SegmentedControl;
+use self::text_morph_button::TextMorphButton;
+use self::text_morph_input::TextMorphInput;
 use self::word_roll_billing::WordRollBilling;
 use self::word_roll_clock::WordRollClock;
 use self::word_roll_seats::WordRollSeats;
@@ -714,6 +720,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: motion_number_change_demo,
     },
     DocsExample {
+        slug: "text-morph",
+        example: "text-morph-button",
+        title: "Text Morph Button",
+        page_title: "Text Morph",
+        anchor: "text-morph-button",
+        demo: text_morph_button_demo,
+    },
+    DocsExample {
+        slug: "text-morph",
+        example: "text-morph-input",
+        title: "Text Morph Input",
+        page_title: "Text Morph",
+        anchor: "text-morph-input",
+        demo: text_morph_input_demo,
+    },
+    DocsExample {
         slug: "word-roll",
         example: "word-roll-billing",
         title: "Billing period switch",
@@ -1122,6 +1144,18 @@ fn motion_number_counter_demo() -> Element {
 fn motion_number_change_demo() -> Element {
     rsx! {
         MotionNumberChange {}
+    }
+}
+
+fn text_morph_button_demo() -> Element {
+    rsx! {
+        TextMorphButton {}
+    }
+}
+
+fn text_morph_input_demo() -> Element {
+    rsx! {
+        TextMorphInput {}
     }
 }
 

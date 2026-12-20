@@ -43,6 +43,8 @@ pub mod globe;
 pub mod infinite_slider;
 #[path = "../../../../../registry/dioxus/core/motion_number.rs"]
 pub mod motion_number;
+#[path = "../../../../../registry/dioxus/core/text_morph.rs"]
+pub mod text_morph;
 #[path = "../../../../../registry/dioxus/core/word_roll.rs"]
 pub mod word_roll;
 #[path = "../../../../../registry/dioxus/core/word_rotate.rs"]
