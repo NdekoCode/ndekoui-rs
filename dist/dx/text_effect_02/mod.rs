@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
-use serde::Serialize;
+use ndekoui_dioxus::serde::Serialize;
 
 use self::parts::animate::{Scene, use_scene};
 use self::parts::use_hover::use_hover;

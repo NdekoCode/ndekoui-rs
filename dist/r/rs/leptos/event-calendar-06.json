@@ -126,8 +126,8 @@
       "path": "registry/leptos/components/event_calendar/parts/index.rs",
       "type": "registry:component",
       "target": "src/components/event_calendar/parts/index.rs",
-      "sha256": "9d9c7e507843adb53947cd8cd730ac1d209cf59e69c4694d03efffd198d48f97",
-      "content": "//! The parts of the event calendar that the items take. React's index\n//! re-exports every part; a Rust binary rejects a re-export nothing uses, so\n//! this one holds only what the items read.\n\npub use super::day_events_panel::DayEventsPanel;\npub use super::event_calendar::EventCalendar;\npub use super::event_dialog::EventDialog;\npub use super::mini_month::MiniMonth;\n\npub use super::utils::*;\n\npub use super::use_event_editor::*;\npub use super::use_event_list::*;\n\npub use super::types::{CalendarEvent, CalendarView};\n"
+      "sha256": "91761d462fcdd97a9ef3deee593b9165e0af9c8aa0bb4dc1095febb4290c00b3",
+      "content": "//! The parts of the event calendar that the items take. React's index\n//! re-exports every part; a Rust binary rejects a re-export nothing uses, so\n//! this one holds only what the items read.\n\n#![allow(unused_imports, reason = \"an app uses only some of the items\")]\n\npub use super::day_events_panel::DayEventsPanel;\npub use super::event_calendar::EventCalendar;\npub use super::event_dialog::EventDialog;\npub use super::mini_month::MiniMonth;\n\npub use super::utils::*;\n\npub use super::use_event_editor::*;\npub use super::use_event_list::*;\n\npub use super::types::{CalendarEvent, CalendarView};\n"
     },
     {
       "path": "registry/leptos/components/event_calendar/parts/mini_month.rs",

@@ -20161,7 +20161,7 @@
           "path": "registry/dioxus/components/effect/parts/page.rs",
           "type": "registry:component",
           "target": "src/components/effect/parts/page.rs",
-          "sha256": "cbf44ad37876d3ee057436c968a4feb86779ef81c49ea6937942f83be57d4f29"
+          "sha256": "149158fdda4655ac18b1d4a9f7dda8b24ae45c651b517a6849cb321b8ba5bda9"
         }
       ],
       "categories": [
@@ -20223,7 +20223,7 @@
           "path": "registry/dioxus/components/effect/parts/page.rs",
           "type": "registry:component",
           "target": "src/components/effect/parts/page.rs",
-          "sha256": "cbf44ad37876d3ee057436c968a4feb86779ef81c49ea6937942f83be57d4f29"
+          "sha256": "149158fdda4655ac18b1d4a9f7dda8b24ae45c651b517a6849cb321b8ba5bda9"
         }
       ],
       "categories": [
@@ -20274,7 +20274,7 @@
           "path": "registry/dioxus/components/effect/parts/page.rs",
           "type": "registry:component",
           "target": "src/components/effect/parts/page.rs",
-          "sha256": "cbf44ad37876d3ee057436c968a4feb86779ef81c49ea6937942f83be57d4f29"
+          "sha256": "149158fdda4655ac18b1d4a9f7dda8b24ae45c651b517a6849cb321b8ba5bda9"
         }
       ],
       "categories": [
@@ -20334,7 +20334,7 @@
           "path": "registry/dioxus/components/effect/parts/page.rs",
           "type": "registry:component",
           "target": "src/components/effect/parts/page.rs",
-          "sha256": "cbf44ad37876d3ee057436c968a4feb86779ef81c49ea6937942f83be57d4f29"
+          "sha256": "149158fdda4655ac18b1d4a9f7dda8b24ae45c651b517a6849cb321b8ba5bda9"
         }
       ],
       "categories": [
@@ -20456,7 +20456,7 @@
           "path": "registry/dioxus/components/event_calendar/parts/index.rs",
           "type": "registry:component",
           "target": "src/components/event_calendar/parts/index.rs",
-          "sha256": "9d9c7e507843adb53947cd8cd730ac1d209cf59e69c4694d03efffd198d48f97"
+          "sha256": "91761d462fcdd97a9ef3deee593b9165e0af9c8aa0bb4dc1095febb4290c00b3"
         },
         {
           "path": "registry/dioxus/components/event_calendar/parts/mini_month.rs",
@@ -20674,7 +20674,7 @@
           "path": "registry/dioxus/components/event_calendar/parts/index.rs",
           "type": "registry:component",
           "target": "src/components/event_calendar/parts/index.rs",
-          "sha256": "9d9c7e507843adb53947cd8cd730ac1d209cf59e69c4694d03efffd198d48f97"
+          "sha256": "91761d462fcdd97a9ef3deee593b9165e0af9c8aa0bb4dc1095febb4290c00b3"
         },
         {
           "path": "registry/dioxus/components/event_calendar/parts/mini_month.rs",
@@ -20892,7 +20892,7 @@
           "path": "registry/dioxus/components/event_calendar/parts/index.rs",
           "type": "registry:component",
           "target": "src/components/event_calendar/parts/index.rs",
-          "sha256": "9d9c7e507843adb53947cd8cd730ac1d209cf59e69c4694d03efffd198d48f97"
+          "sha256": "91761d462fcdd97a9ef3deee593b9165e0af9c8aa0bb4dc1095febb4290c00b3"
         },
         {
           "path": "registry/dioxus/components/event_calendar/parts/mini_month.rs",
@@ -21110,7 +21110,7 @@
           "path": "registry/dioxus/components/event_calendar/parts/index.rs",
           "type": "registry:component",
           "target": "src/components/event_calendar/parts/index.rs",
-          "sha256": "9d9c7e507843adb53947cd8cd730ac1d209cf59e69c4694d03efffd198d48f97"
+          "sha256": "91761d462fcdd97a9ef3deee593b9165e0af9c8aa0bb4dc1095febb4290c00b3"
         },
         {
           "path": "registry/dioxus/components/event_calendar/parts/mini_month.rs",
@@ -21328,7 +21328,7 @@
           "path": "registry/dioxus/components/event_calendar/parts/index.rs",
           "type": "registry:component",
           "target": "src/components/event_calendar/parts/index.rs",
-          "sha256": "9d9c7e507843adb53947cd8cd730ac1d209cf59e69c4694d03efffd198d48f97"
+          "sha256": "91761d462fcdd97a9ef3deee593b9165e0af9c8aa0bb4dc1095febb4290c00b3"
         },
         {
           "path": "registry/dioxus/components/event_calendar/parts/mini_month.rs",
@@ -21546,7 +21546,7 @@
           "path": "registry/dioxus/components/event_calendar/parts/index.rs",
           "type": "registry:component",
           "target": "src/components/event_calendar/parts/index.rs",
-          "sha256": "9d9c7e507843adb53947cd8cd730ac1d209cf59e69c4694d03efffd198d48f97"
+          "sha256": "91761d462fcdd97a9ef3deee593b9165e0af9c8aa0bb4dc1095febb4290c00b3"
         },
         {
           "path": "registry/dioxus/components/event_calendar/parts/mini_month.rs",
@@ -21764,7 +21764,7 @@
           "path": "registry/dioxus/components/event_calendar/parts/index.rs",
           "type": "registry:component",
           "target": "src/components/event_calendar/parts/index.rs",
-          "sha256": "9d9c7e507843adb53947cd8cd730ac1d209cf59e69c4694d03efffd198d48f97"
+          "sha256": "91761d462fcdd97a9ef3deee593b9165e0af9c8aa0bb4dc1095febb4290c00b3"
         },
         {
           "path": "registry/dioxus/components/event_calendar/parts/mini_month.rs",
@@ -38956,7 +38956,7 @@
           "path": "registry/dioxus/components/text_effect/parts/animate.rs",
           "type": "registry:component",
           "target": "src/components/text_effect/parts/animate.rs",
-          "sha256": "4610ed0ea015f7cd080a6b377260db5fdba382ac1b9b9fff62c3aa7040d872fa"
+          "sha256": "6cf60ed05795014170f57957ba42456f2d1315cae224513e3eb28207368a4d16"
         }
       ],
       "categories": [
@@ -38988,7 +38988,7 @@
           "path": "registry/dioxus/components/text_effect/text_effect_02.rs",
           "type": "registry:component",
           "target": "src/components/text_effect/text_effect_02.rs",
-          "sha256": "336eae2f80f6b0ad3f6fadd908812dc1698f464c78d338a608f4f637fc255a34"
+          "sha256": "16db276df6737498941187d001e6c5c6218ef100bd2f87a7f69cf258e84311e8"
         },
         {
           "path": "registry/dioxus/components/text_effect/parts/use_hover.rs",
@@ -39006,7 +39006,7 @@
           "path": "registry/dioxus/components/text_effect/parts/animate.rs",
           "type": "registry:component",
           "target": "src/components/text_effect/parts/animate.rs",
-          "sha256": "4610ed0ea015f7cd080a6b377260db5fdba382ac1b9b9fff62c3aa7040d872fa"
+          "sha256": "6cf60ed05795014170f57957ba42456f2d1315cae224513e3eb28207368a4d16"
         }
       ],
       "categories": [
@@ -39148,7 +39148,7 @@
           "path": "registry/dioxus/components/text_effect/parts/animate.rs",
           "type": "registry:component",
           "target": "src/components/text_effect/parts/animate.rs",
-          "sha256": "4610ed0ea015f7cd080a6b377260db5fdba382ac1b9b9fff62c3aa7040d872fa"
+          "sha256": "6cf60ed05795014170f57957ba42456f2d1315cae224513e3eb28207368a4d16"
         }
       ],
       "categories": [
@@ -39199,7 +39199,7 @@
           "path": "registry/dioxus/components/text_effect/parts/animate.rs",
           "type": "registry:component",
           "target": "src/components/text_effect/parts/animate.rs",
-          "sha256": "4610ed0ea015f7cd080a6b377260db5fdba382ac1b9b9fff62c3aa7040d872fa"
+          "sha256": "6cf60ed05795014170f57957ba42456f2d1315cae224513e3eb28207368a4d16"
         }
       ],
       "categories": [
@@ -44966,7 +44966,7 @@
           "path": "registry/dioxus/components/event_calendar/parts/index.rs",
           "type": "registry:component",
           "target": "src/components/event_calendar/parts/index.rs",
-          "sha256": "9d9c7e507843adb53947cd8cd730ac1d209cf59e69c4694d03efffd198d48f97"
+          "sha256": "91761d462fcdd97a9ef3deee593b9165e0af9c8aa0bb4dc1095febb4290c00b3"
         },
         {
           "path": "registry/dioxus/components/event_calendar/parts/mini_month.rs",
