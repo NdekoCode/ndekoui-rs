@@ -177,6 +177,9 @@ crates = ["ndekoui-dioxus"]
 [motion-scroll-progress]
 crates = ["ndekoui-dioxus"]
 
+[motion-scroll-text]
+crates = ["ndekoui-dioxus"]
+
 [motion-text-morph]
 crates = ["ndekoui-dioxus"]
 

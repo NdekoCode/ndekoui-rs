@@ -97,6 +97,8 @@ pub mod safari;
 pub mod scroll_animation;
 #[path = "../../../../../registry/dioxus/core/scroll_progress.rs"]
 pub mod scroll_progress;
+#[path = "../../../../../registry/dioxus/core/scroll_text.rs"]
+pub mod scroll_text;
 #[path = "../../../../../registry/dioxus/core/text_morph.rs"]
 pub mod text_morph;
 #[path = "../../../../../registry/dioxus/core/word_roll.rs"]

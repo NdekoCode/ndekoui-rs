@@ -279,6 +279,12 @@ mod scroll_progress_basic_1;
 mod scroll_progress_basic_2;
 #[path = "scroll_progress/scroll_progress_basic_3.rs"]
 mod scroll_progress_basic_3;
+#[path = "scroll_text/scroll_text_word.rs"]
+mod scroll_text_word;
+#[path = "scroll_text/scroll_text_character.rs"]
+mod scroll_text_character;
+#[path = "scroll_text/scroll_text_highlight.rs"]
+mod scroll_text_highlight;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -432,6 +438,9 @@ use self::scroll_animation_presets::ScrollAnimationPresets;
 use self::scroll_progress_basic_1::ScrollProgressBasic1;
 use self::scroll_progress_basic_2::ScrollProgressBasic2;
 use self::scroll_progress_basic_3::ScrollProgressBasic3;
+use self::scroll_text_character::ScrollTextCharacter;
+use self::scroll_text_highlight::ScrollTextHighlight;
+use self::scroll_text_word::ScrollTextWord;
 use self::segmented_control::SegmentedControl;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
@@ -1556,6 +1565,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: scroll_progress_basic_3_demo,
     },
     DocsExample {
+        slug: "scroll-text",
+        example: "scroll-text-word",
+        title: "By word",
+        page_title: "Scroll Text",
+        anchor: "by-word",
+        demo: scroll_text_word_demo,
+    },
+    DocsExample {
+        slug: "scroll-text",
+        example: "scroll-text-character",
+        title: "By character",
+        page_title: "Scroll Text",
+        anchor: "by-character",
+        demo: scroll_text_character_demo,
+    },
+    DocsExample {
+        slug: "scroll-text",
+        example: "scroll-text-highlight",
+        title: "Highlight",
+        page_title: "Scroll Text",
+        anchor: "highlight",
+        demo: scroll_text_highlight_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -2159,6 +2192,18 @@ fn scroll_progress_basic_2_demo() -> AnyView {
 
 fn scroll_progress_basic_3_demo() -> AnyView {
     view! { <ScrollProgressBasic3 /> }.into_any()
+}
+
+fn scroll_text_word_demo() -> AnyView {
+    view! { <ScrollTextWord /> }.into_any()
+}
+
+fn scroll_text_character_demo() -> AnyView {
+    view! { <ScrollTextCharacter /> }.into_any()
+}
+
+fn scroll_text_highlight_demo() -> AnyView {
+    view! { <ScrollTextHighlight /> }.into_any()
 }
 
 fn text_morph_button_demo() -> AnyView {
