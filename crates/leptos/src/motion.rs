@@ -11,6 +11,7 @@
 //! it.
 
 mod drag;
+mod follow;
 mod keyframe_loop;
 mod pop;
 mod presence;
@@ -29,6 +30,7 @@ use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
 
 pub use drag::{Drag, DragArea, DragAreaNode, DragLimits, DragNode, DragOptions, use_drag};
+pub use follow::{SpringValue, use_spring_value as use_spring_follow};
 pub use keyframe_loop::{
     EASE_IN_OUT, KeyframeLoop, KeyframeLoopNode, LoopTiming, LoopValue, use_keyframe_loop,
 };

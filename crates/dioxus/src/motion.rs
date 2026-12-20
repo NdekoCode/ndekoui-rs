@@ -11,6 +11,7 @@
 //! `usePrefersReducedMotion` gives it.
 
 mod drag;
+mod follow;
 mod keyframe_loop;
 mod pop;
 mod presence;
@@ -26,6 +27,7 @@ use dioxus::core::spawn_forever;
 use dioxus::prelude::*;
 
 pub use drag::{Drag, DragArea, DragLimits, DragOptions, use_drag, use_drag_area};
+pub use follow::{SpringValue, use_spring_value as use_spring_follow};
 pub use keyframe_loop::{
     EASE_IN_OUT, KeyframeLoop, KeyframeLoopMark, LoopTiming, LoopValue, use_keyframe_loop,
 };

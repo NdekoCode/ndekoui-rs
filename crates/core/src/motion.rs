@@ -9,6 +9,7 @@
 //! The flavour crates re-export it next to their motion parts.
 
 mod drag;
+mod follow;
 mod keyframe_loop;
 mod motion_number;
 mod pop;
@@ -27,6 +28,7 @@ pub use drag::{
     DragBounds, DragDirection, DragElastic, DragRelease, Inertia, InertiaOptions, PanHistory,
     PanInfo, PanSample, RELEASE_FRAME, Release, along, constrain, is_drag, release_path,
 };
+pub use follow::SpringFollow;
 pub use keyframe_loop::{EASE_IN_OUT, KeyframeLoop, LoopTiming, LoopTrack, LoopValue};
 pub use motion_number::{
     CELL_COUNT, DigitWheel, NumberSlot, NumberSlotContent, NumberTrend, NumberTrendState,
