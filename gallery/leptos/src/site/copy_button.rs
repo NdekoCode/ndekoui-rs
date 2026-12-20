@@ -47,16 +47,17 @@ fn clear_timer(reset_timer: StoredValue<Option<TimeoutHandle>>) {
 #[component]
 pub fn CopyButton(
     /// The text the button copies.
-    value: String,
+    #[prop(into)]
+    value: Signal<String>,
     /// What the button is called for screen readers.
-    label: &'static str,
+    #[prop(into)]
+    label: Signal<String>,
 ) -> impl IntoView {
     let has_copied = RwSignal::new(false);
     let reset_timer = StoredValue::new(None::<TimeoutHandle>);
     on_cleanup(move || clear_timer(reset_timer));
-    let value = StoredValue::new(value);
     let copy = move |_| {
-        let text = value.get_value();
+        let text = value.get_untracked();
         spawn_local(async move {
             let has_written = write_text(&text).await;
             if !has_written {
