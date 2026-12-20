@@ -207,9 +207,9 @@ pub fn SettleItem(
 
     let classes = move || class.get();
 
+    // A plain attribute: `class=` writes an empty one without a class.
     view! {
-        // A plain attribute: `class=` writes an empty one without a class.
-        <div node_ref=node {..custom_attribute("class", classes)} style=style>
+        <div {..custom_attribute("class", classes)} node_ref=node style=style>
             {children()}
         </div>
     }
