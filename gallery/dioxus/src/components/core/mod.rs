@@ -73,6 +73,8 @@ pub mod magic_card;
 pub mod magnetic;
 #[path = "../../../../../registry/dioxus/core/magnified_doc.rs"]
 pub mod magnified_doc;
+#[path = "../../../../../registry/dioxus/core/marquee.rs"]
+pub mod marquee;
 #[path = "../../../../../registry/dioxus/core/motion_number.rs"]
 pub mod motion_number;
 #[path = "../../../../../registry/dioxus/core/text_morph.rs"]

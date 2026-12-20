@@ -209,6 +209,12 @@ mod magnetic_nested;
 mod magnified_doc_workspace;
 #[path = "magnified_doc/magnified_doc_wallpapers.rs"]
 mod magnified_doc_wallpapers;
+#[path = "marquee/marquee_wordmarks.rs"]
+mod marquee_wordmarks;
+#[path = "marquee/marquee_rows.rs"]
+mod marquee_rows;
+#[path = "marquee/marquee_vertical.rs"]
+mod marquee_vertical;
 #[path = "motion_number/motion_number_price.rs"]
 mod motion_number_price;
 #[path = "motion_number/motion_number_counter.rs"]
@@ -333,6 +339,9 @@ use self::magnetic_basic::MagneticBasic;
 use self::magnetic_nested::MagneticNested;
 use self::magnified_doc_wallpapers::MagnifiedDocWallpapers;
 use self::magnified_doc_workspace::MagnifiedDocWorkspace;
+use self::marquee_rows::MarqueeRows;
+use self::marquee_vertical::MarqueeVertical;
+use self::marquee_wordmarks::MarqueeWordmarks;
 use self::motion_number_change::MotionNumberChange;
 use self::motion_number_counter::MotionNumberCounter;
 use self::motion_number_price::MotionNumberPrice;
@@ -1180,6 +1189,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: magnified_doc_wallpapers_demo,
     },
     DocsExample {
+        slug: "marquee",
+        example: "marquee-wordmarks",
+        title: "Wordmarks",
+        page_title: "Marquee",
+        anchor: "wordmarks",
+        demo: marquee_wordmarks_demo,
+    },
+    DocsExample {
+        slug: "marquee",
+        example: "marquee-rows",
+        title: "Two rows in opposite directions",
+        page_title: "Marquee",
+        anchor: "two-rows-in-opposite-directions",
+        demo: marquee_rows_demo,
+    },
+    DocsExample {
+        slug: "marquee",
+        example: "marquee-vertical",
+        title: "Vertical",
+        page_title: "Marquee",
+        anchor: "vertical",
+        demo: marquee_vertical_demo,
+    },
+    DocsExample {
         slug: "motion-number",
         example: "motion-number-price",
         title: "Price with a plan switch",
@@ -1874,6 +1907,24 @@ fn magnified_doc_workspace_demo() -> Element {
 fn magnified_doc_wallpapers_demo() -> Element {
     rsx! {
         MagnifiedDocWallpapers {}
+    }
+}
+
+fn marquee_wordmarks_demo() -> Element {
+    rsx! {
+        MarqueeWordmarks {}
+    }
+}
+
+fn marquee_rows_demo() -> Element {
+    rsx! {
+        MarqueeRows {}
+    }
+}
+
+fn marquee_vertical_demo() -> Element {
+    rsx! {
+        MarqueeVertical {}
     }
 }
 

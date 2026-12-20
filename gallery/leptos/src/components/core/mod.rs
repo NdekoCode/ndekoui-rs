@@ -73,6 +73,8 @@ pub mod magic_card;
 pub mod magnetic;
 #[path = "../../../../../registry/leptos/core/magnified_doc.rs"]
 pub mod magnified_doc;
+#[path = "../../../../../registry/leptos/core/marquee.rs"]
+pub mod marquee;
 #[path = "../../../../../registry/leptos/core/motion_number.rs"]
 pub mod motion_number;
 #[path = "../../../../../registry/leptos/core/text_morph.rs"]
