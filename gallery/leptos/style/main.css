@@ -6,8 +6,24 @@
 
 /* The words and classes both galleries share. */
 @source "../../shared";
+/* The pages of the documentation, which both galleries include. */
+@source "../../docs";
+
+/* The `prose` styles of the documentation. */
+@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
+
+/* The number before each step of a docs page. */
+@utility step {
+  counter-increment: step;
+
+  &:before {
+    @apply border-border bg-card absolute inline-flex h-9 w-9 items-center justify-center rounded-full border text-center -indent-px font-mono text-base font-medium;
+    @apply mt-[-4px] ml-[-50px];
+    content: counter(step);
+  }
+}
 
 /* The fonts and base styles of ndekoui's site. */
 @theme {

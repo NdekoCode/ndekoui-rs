@@ -8,6 +8,7 @@ use super::search_kinds::SearchKind;
 use crate::bundle_pages::BUNDLE_PAGES;
 use crate::component_pages::COMPONENT_PAGES;
 use crate::docs::motion_item_name_of;
+use crate::docs_pages::{docs_path_of, shown_groups, shown_items_of};
 use crate::kit::KIT_GROUPS;
 use crate::registry::registry_item_of;
 use crate::site::catalogue::{BLOCKS, TEMPLATES, bundle_group_name_of};
@@ -38,7 +39,7 @@ const GUIDE_PAGES: [GuidePage; 2] = [
     GuidePage {
         name: "introduction",
         title: "Introduction",
-        description: "Reusable animated components built with Motion and Tailwind CSS",
+        description: "Reusable animated components built with Tailwind CSS",
         href: "/docs",
     },
     GuidePage {
@@ -46,26 +47,6 @@ const GUIDE_PAGES: [GuidePage; 2] = [
         title: "Installation",
         description: "How to install ndekoui in your project",
         href: "/docs/installation",
-    },
-];
-
-/// The docs page of a motion item.
-struct MotionPage {
-    /// Its group in the docs navigation.
-    group: &'static str,
-    slug: &'static str,
-}
-
-/// The docs pages whose motion item is ported, in the order of ndekoui's
-/// `app/docs/navigation.ts`.
-const MOTION_PAGES: [MotionPage; 2] = [
-    MotionPage {
-        group: "Text Effects",
-        slug: "word-roll",
-    },
-    MotionPage {
-        group: "Number Effects",
-        slug: "motion-number",
     },
 ];
 
@@ -145,20 +126,25 @@ fn add_motion(entries: &mut Vec<SearchEntry>) {
             group_href: None,
         });
     }
-    for page in MOTION_PAGES {
-        let item_name = motion_item_name_of(page.slug);
-        let Some(item) = registry_item_of(&item_name) else {
-            continue;
-        };
-        entries.push(SearchEntry {
-            kind: SearchKind::Motion,
-            name: item_name,
-            title: item.title,
-            group: page.group.to_string(),
-            description: caption_of(item.description),
-            href: format!("/docs/{}", page.slug),
-            group_href: None,
-        });
+    // The guides stand first in the docs navigation, listed above.
+    let groups = shown_groups();
+    let motion_groups = groups
+        .into_iter()
+        .filter(|group| group.name != GUIDES_GROUP);
+    for group in motion_groups {
+        for page in shown_items_of(group) {
+            let item_name = motion_item_name_of(page.slug);
+            let description = description_of(&item_name);
+            entries.push(SearchEntry {
+                kind: SearchKind::Motion,
+                name: item_name,
+                title: page.name,
+                group: group.name.to_string(),
+                description,
+                href: docs_path_of(page.slug),
+                group_href: None,
+            });
+        }
     }
 }
 

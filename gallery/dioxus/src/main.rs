@@ -19,6 +19,7 @@ mod component_catalog;
 mod component_pages;
 mod components;
 mod docs;
+mod docs_pages;
 mod home;
 mod item_presentation;
 mod kit;
@@ -41,6 +42,7 @@ use crate::component_pages::{component_page_at, component_view_page};
 use crate::components::ui::sonner::Toaster;
 use crate::components::ui::tooltip::TooltipProvider;
 use crate::docs::{DocsExample, docs_anchor_path_of, docs_example_at, motion_item_name_of};
+use crate::docs_pages::{DocsLayout, docs_page_at};
 use crate::home::HomePage;
 use crate::item_presentation::ItemPresentation;
 use crate::kit::page::KitPage;
@@ -95,7 +97,7 @@ fn docs_item_at(path: &str) -> Option<(&'static RegistryItem, &'static DocsExamp
 
 /// The page `path` asks for: the home page, the catalogue in the site's
 /// frame, as `app/kit/layout.tsx` frames it, a primitive's own page, the page
-/// of a docs example, a page of the component catalogue, a component's own
+/// of a docs example, a page of the documentation, a page of the component catalogue, a component's own
 /// page, a listing of blocks or templates, a block's or a template's pages, or
 /// the page that says it does not exist.
 fn page_at(path: &str) -> Element {
@@ -117,6 +119,11 @@ fn page_at(path: &str) -> Element {
     }
     if let Some(page) = component_catalog_page_at(path) {
         return page;
+    }
+    if let Some(page) = docs_page_at(path) {
+        return rsx! {
+            DocsLayout { page }
+        };
     }
     if let Some(page) = component_page_at(path) {
         return component_view_page(page);

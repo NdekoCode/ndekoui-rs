@@ -11,6 +11,7 @@ use leptos::prelude::*;
 use super::kit_group::KitGroupSection;
 use super::{KIT_GROUPS, KitGroup, KitUnit};
 use crate::registry::registry_item_of;
+use crate::site::scroll::scroll_to_named_target;
 
 const PAGE_TITLE: &str = "Primitives - ndekoui";
 
@@ -48,22 +49,6 @@ fn shown_groups() -> impl Iterator<Item = &'static KitGroup> {
 pub fn shown_primitive_count() -> usize {
     let counts = KIT_GROUPS.iter().map(shown_count_of);
     counts.sum()
-}
-
-/// Brings the element that the address names, as in `/kit#button`, into
-/// view. The browser makes that jump itself when the page loads, before the
-/// gallery draws its items, so a page makes it once they exist, as the site
-/// gets it from the browser.
-pub fn scroll_to_named_target() {
-    let location = window().location();
-    let hash = location.hash().unwrap_or_default();
-    let Some(id) = hash.strip_prefix('#') else {
-        return;
-    };
-    let Some(target) = document().get_element_by_id(id) else {
-        return;
-    };
-    target.scroll_into_view();
 }
 
 fn section_of(group: &'static KitGroup) -> impl IntoView {

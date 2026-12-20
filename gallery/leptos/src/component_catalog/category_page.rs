@@ -11,7 +11,8 @@ use super::component_tile::ComponentTile;
 use super::{aria_current_of, category_path_of};
 use crate::component_pages::ComponentPage;
 use crate::components::ui::button::{Button, ButtonVariant};
-use crate::kit::page::{count_label_of, scroll_to_named_target};
+use crate::kit::page::count_label_of;
+use crate::site::scroll::scroll_to_named_target;
 
 /// Where someone asks for a component that is missing.
 const SUGGEST_URL: &str = "https://github.com/ndekocode/ndekoui/issues/new";

@@ -9,7 +9,8 @@ use super::catalog::{
 };
 use super::category_path_of;
 use super::category_thumbnail::CategoryThumbnail;
-use crate::kit::page::{count_label_of, scroll_to_named_target};
+use crate::kit::page::count_label_of;
+use crate::site::scroll::scroll_to_named_target;
 
 const PAGE_TITLE: &str = "Leptos components for Tailwind CSS - ndekoui";
 

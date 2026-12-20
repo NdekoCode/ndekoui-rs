@@ -1,7 +1,7 @@
 //! Code highlighting as ndekoui's chat-code-block draws it with Shiki and
 //! the GitHub light and dark themes: the same tokens, colours and markup,
 //! with both themes written as CSS variables on every token. It reads
-//! TypeScript, JavaScript and their JSX forms, JSON and shell scripts;
+//! TypeScript, JavaScript and their JSX forms, Rust, JSON and shell scripts;
 //! any other language shows as plain text, as Shiki shows `text`.
 
 use std::fmt::Write as _;
@@ -79,6 +79,7 @@ pub struct ThemedToken {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Grammar {
     Script { allows_jsx: bool },
+    Rust,
     Json,
     Shell,
     Text,
@@ -91,6 +92,7 @@ fn grammar_of(language: &str) -> Grammar {
             Grammar::Script { allows_jsx: false }
         }
         "tsx" | "jsx" => Grammar::Script { allows_jsx: true },
+        "rust" | "rs" => Grammar::Rust,
         "json" | "jsonc" | "json5" => Grammar::Json,
         "bash" | "sh" | "shell" | "shellscript" | "zsh" => Grammar::Shell,
         _ => Grammar::Text,
@@ -115,6 +117,7 @@ pub fn tokens_of(code: &str, language: &str) -> Vec<Vec<ThemedToken>> {
     }
     let pieces = match grammar {
         Grammar::Script { allows_jsx } => script::pieces_of(code, allows_jsx),
+        Grammar::Rust => rust::pieces_of(code),
         Grammar::Json => json_pieces_of(code),
         Grammar::Shell => shell::pieces_of(code),
         Grammar::Text => Vec::new(),
@@ -455,4 +458,5 @@ mod shell {
     }
 }
 
+mod rust;
 mod script;

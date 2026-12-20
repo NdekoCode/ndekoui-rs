@@ -11,15 +11,9 @@ use dioxus::prelude::*;
 use super::kit_group::KitGroupSection;
 use super::{KIT_GROUPS, KitGroup, KitUnit};
 use crate::registry::registry_item_of;
+use crate::site::scroll::use_scroll_to_named_target;
 
 const PAGE_TITLE: &str = "Primitives - ndekoui";
-
-/// Brings the element whose id it receives into view, when the page has it.
-const SCROLL_TO_TARGET: &str = r#"
-const id = await dioxus.recv();
-const target = document.getElementById(id);
-target?.scrollIntoView();
-"#;
 
 /// "1 primitive" or "3 primitives", as ndekoui's `countLabel` words a count.
 pub fn count_label_of(count: usize, singular: &str, plural: &str) -> String {
@@ -57,44 +51,9 @@ pub fn shown_primitive_count() -> usize {
     counts.sum()
 }
 
-/// The fragment of `route`, such as `button` in `/kit#button`, when it names
-/// something.
-fn fragment_of(route: &str) -> Option<&str> {
-    let (_, fragment) = route.split_once('#')?;
-    if fragment.is_empty() {
-        return None;
-    }
-    Some(fragment)
-}
-
-/// Brings the tile or the section that the address names, as in
-/// `/kit#button`, into view. The browser makes that jump itself when the
-/// page loads, before the gallery draws its tiles, so the page makes it once
-/// they exist, as the site gets it from the browser.
-async fn scroll_to_named_target(id: String) {
-    let scroll = document::eval(SCROLL_TO_TARGET);
-    let _ = scroll.send(id);
-    let _ = scroll.await;
-}
-
-/// Makes that jump once the calling page is drawn. Dioxus's history holds
-/// the address wherever the gallery runs, and its effects run once the tiles
-/// are on the page.
-pub fn use_named_target() {
-    let route = history().current_route();
-    let named_target = fragment_of(&route);
-    let named_target = named_target.map(String::from);
-    use_effect(move || {
-        let Some(id) = named_target.clone() else {
-            return;
-        };
-        spawn(scroll_to_named_target(id));
-    });
-}
-
 #[component]
 pub fn KitPage() -> Element {
-    use_named_target();
+    use_scroll_to_named_target();
     let shown_count = shown_primitive_count();
     let count = count_label_of(shown_count, "primitive", "primitives");
     rsx! {

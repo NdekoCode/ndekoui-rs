@@ -10,7 +10,8 @@ use super::catalog_rail::CatalogRail;
 use super::component_tile::ComponentTile;
 use super::{aria_current_of, category_path_of};
 use crate::components::ui::button::{Button, ButtonVariant};
-use crate::kit::page::{count_label_of, use_named_target};
+use crate::kit::page::count_label_of;
+use crate::site::scroll::use_scroll_to_named_target;
 
 /// Where someone asks for a component that is missing.
 const SUGGEST_URL: &str = "https://github.com/ndekocode/ndekoui/issues/new";
@@ -48,7 +49,7 @@ fn SuggestComponent(category_name: &'static str) -> Element {
 
 #[component]
 pub fn CategoryPage(category: Category) -> Element {
-    use_named_target();
+    use_scroll_to_named_target();
     let Category { slug, name, pages } = category;
     let count = count_label_of(pages.len(), "component", "components");
     let intro = category_intro_of(slug);

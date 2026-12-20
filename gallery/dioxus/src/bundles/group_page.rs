@@ -9,7 +9,8 @@ use super::bundle_frame::BundleFrame;
 use crate::bundle_pages::{
     BundleGroup, BundlePage, details_of, entries_of, present_path_of, view_path_of,
 };
-use crate::kit::page::{count_label_of, use_named_target};
+use crate::kit::page::count_label_of;
+use crate::site::scroll::use_scroll_to_named_target;
 
 /// The height of a frame whose item sets none.
 const DEFAULT_HEIGHT: u32 = 560;
@@ -35,7 +36,7 @@ fn card_of(entry: &'static BundlePage) -> Element {
 
 #[component]
 pub fn BundleGroupPage(kind: BundleKind, group: &'static BundleGroup) -> Element {
-    use_named_target();
+    use_scroll_to_named_target();
     let copy = kind.copy();
     let page_title = format!(
         "{} {} for Rust and Tailwind CSS - ndekoui",

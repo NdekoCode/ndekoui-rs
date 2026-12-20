@@ -9,7 +9,8 @@ use super::catalog::{
 };
 use super::category_path_of;
 use super::category_thumbnail::CategoryThumbnail;
-use crate::kit::page::{count_label_of, use_named_target};
+use crate::kit::page::count_label_of;
+use crate::site::scroll::use_scroll_to_named_target;
 
 const PAGE_TITLE: &str = "Dioxus components for Tailwind CSS - ndekoui";
 
@@ -61,7 +62,7 @@ fn FamilySection(family: PublishedFamily) -> Element {
 
 #[component]
 pub fn ComponentsIndexPage() -> Element {
-    use_named_target();
+    use_scroll_to_named_target();
     let phrase = component_phrase();
     rsx! {
         document::Title { "{PAGE_TITLE}" }
