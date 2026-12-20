@@ -4,11 +4,13 @@
 //! docs page whose motion item is ported, at `/view/docs/<slug>/<example>`,
 //! each component the translator ported, at
 //! `/view/components/<category>/<name>`, and each block and template it
-//! ported, alone, at `/view/<kind>/<group>/<name>`.
+//! ported, alone, at `/view/<kind>/<group>/<name>`. The blocks and the templates are
+//! listed at `/blocks` and `/templates`, and each of their groups under it.
 //! With the `worst-case` feature, the motion items also show worst-case data
 //! at `/view/worst-case/<item>`.
 
 mod bundle_pages;
+mod bundles;
 mod component_pages;
 mod components;
 mod docs;
@@ -24,6 +26,8 @@ use dioxus::prelude::*;
 use web_sys as _;
 
 use crate::bundle_pages::{bundle_page_at, bundle_view_page};
+use crate::bundles::index_page::BundleIndexPage;
+use crate::bundles::bundle_kind_at;
 use crate::component_pages::{component_page_at, component_view_page};
 use crate::components::ui::sonner::Toaster;
 use crate::components::ui::tooltip::TooltipProvider;
@@ -83,8 +87,8 @@ fn is_catalogue_path(path: &str) -> bool {
 
 /// The page `path` asks for: the catalogue in the site's frame, as
 /// `app/kit/layout.tsx` frames it, a primitive's own page, the page of a docs
-/// example, a component's own page, a block's or a template's, or the page
-/// that says it does not exist.
+/// example, a component's own page, a listing of blocks or templates, a block's
+/// or a template's pages, or the page that says it does not exist.
 fn page_at(path: &str) -> Element {
     if is_catalogue_path(path) {
         return rsx! {
@@ -99,6 +103,13 @@ fn page_at(path: &str) -> Element {
     }
     if let Some(page) = component_page_at(path) {
         return component_view_page(page);
+    }
+    if let Some(kind) = bundle_kind_at(path) {
+        return rsx! {
+            SiteShell {
+                BundleIndexPage { kind }
+            }
+        };
     }
     if let Some(page) = bundle_page_at(path) {
         return bundle_view_page(page);
