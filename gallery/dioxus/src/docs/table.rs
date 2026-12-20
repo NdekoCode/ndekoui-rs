@@ -7,6 +7,12 @@ mod accordion_basic;
 mod accordion_icons;
 #[path = "accordion/accordion_variant.rs"]
 mod accordion_variant;
+#[path = "android/android_agenda.rs"]
+mod android_agenda;
+#[path = "android/android_dark.rs"]
+mod android_dark;
+#[path = "android/android_screens.rs"]
+mod android_screens;
 #[path = "motion_number/motion_number_price.rs"]
 mod motion_number_price;
 #[path = "motion_number/motion_number_counter.rs"]
@@ -27,6 +33,9 @@ use dioxus::prelude::*;
 use self::accordion_basic::AccordionBasic;
 use self::accordion_icons::AccordionIcons;
 use self::accordion_variant::AccordionVariant;
+use self::android_agenda::AndroidAgenda;
+use self::android_dark::AndroidDark;
+use self::android_screens::AndroidScreens;
 use self::motion_number_change::MotionNumberChange;
 use self::motion_number_counter::MotionNumberCounter;
 use self::motion_number_price::MotionNumberPrice;
@@ -61,6 +70,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         page_title: "Accordion",
         anchor: "accordion-custom-variants",
         demo: accordion_variant_demo,
+    },
+    DocsExample {
+        slug: "android",
+        example: "android-agenda",
+        title: "Live UI",
+        page_title: "Android",
+        anchor: "live-ui",
+        demo: android_agenda_demo,
+    },
+    DocsExample {
+        slug: "android",
+        example: "android-dark",
+        title: "Dark screen",
+        page_title: "Android",
+        anchor: "dark-screen",
+        demo: android_dark_demo,
+    },
+    DocsExample {
+        slug: "android",
+        example: "android-screens",
+        title: "Changing screens",
+        page_title: "Android",
+        anchor: "changing-screens",
+        demo: android_screens_demo,
     },
     DocsExample {
         slug: "motion-number",
@@ -135,6 +168,24 @@ fn accordion_icons_demo() -> Element {
 fn accordion_variant_demo() -> Element {
     rsx! {
         AccordionVariant {}
+    }
+}
+
+fn android_agenda_demo() -> Element {
+    rsx! {
+        AndroidAgenda {}
+    }
+}
+
+fn android_dark_demo() -> Element {
+    rsx! {
+        AndroidDark {}
+    }
+}
+
+fn android_screens_demo() -> Element {
+    rsx! {
+        AndroidScreens {}
     }
 }
 

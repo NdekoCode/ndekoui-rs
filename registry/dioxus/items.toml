@@ -39,6 +39,9 @@ crates = ["ndekoui-dioxus"]
 [motion-accordion]
 crates = ["ndekoui-dioxus"]
 
+[motion-android]
+crates = ["ndekoui-dioxus"]
+
 [motion-confetti]
 crates = []
 

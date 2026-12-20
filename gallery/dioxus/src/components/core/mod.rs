@@ -3,6 +3,8 @@
 
 #[path = "../../../../../registry/dioxus/core/accordion.rs"]
 pub mod accordion;
+#[path = "../../../../../registry/dioxus/core/android.rs"]
+pub mod android;
 #[path = "../../../../../registry/dioxus/core/confetti.rs"]
 pub mod confetti;
 #[path = "../../../../../registry/dioxus/core/dotted_map.rs"]

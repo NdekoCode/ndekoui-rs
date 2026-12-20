@@ -3,6 +3,8 @@
 
 #[path = "../../../../../registry/leptos/core/accordion.rs"]
 pub mod accordion;
+#[path = "../../../../../registry/leptos/core/android.rs"]
+pub mod android;
 #[path = "../../../../../registry/leptos/core/confetti.rs"]
 pub mod confetti;
 #[path = "../../../../../registry/leptos/core/dotted_map.rs"]
