@@ -253,6 +253,12 @@ mod progressive_blur_hover;
 mod progressive_blur_slider;
 #[path = "progressive_blur/progressive_blur_scroll.rs"]
 mod progressive_blur_scroll;
+#[path = "reorder_list/reorder_list_priorities.rs"]
+mod reorder_list_priorities;
+#[path = "reorder_list/reorder_list_queue.rs"]
+mod reorder_list_queue;
+#[path = "reorder_list/reorder_list_sidebar.rs"]
+mod reorder_list_sidebar;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -393,6 +399,9 @@ use self::progressive_blur_basic::ProgressiveBlurBasic;
 use self::progressive_blur_hover::ProgressiveBlurHover;
 use self::progressive_blur_scroll::ProgressiveBlurScroll;
 use self::progressive_blur_slider::ProgressiveBlurSlider;
+use self::reorder_list_priorities::ReorderListPriorities;
+use self::reorder_list_queue::ReorderListQueue;
+use self::reorder_list_sidebar::ReorderListSidebar;
 use self::segmented_control::SegmentedControl;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
@@ -1413,6 +1422,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: progressive_blur_scroll_demo,
     },
     DocsExample {
+        slug: "reorder-list",
+        example: "reorder-list-priorities",
+        title: "Priorities",
+        page_title: "Reorder List",
+        anchor: "priorities",
+        demo: reorder_list_priorities_demo,
+    },
+    DocsExample {
+        slug: "reorder-list",
+        example: "reorder-list-queue",
+        title: "Play queue",
+        page_title: "Reorder List",
+        anchor: "play-queue",
+        demo: reorder_list_queue_demo,
+    },
+    DocsExample {
+        slug: "reorder-list",
+        example: "reorder-list-sidebar",
+        title: "Sidebar order",
+        page_title: "Reorder List",
+        anchor: "sidebar-order",
+        demo: reorder_list_sidebar_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -1964,6 +1997,18 @@ fn progressive_blur_slider_demo() -> AnyView {
 
 fn progressive_blur_scroll_demo() -> AnyView {
     view! { <ProgressiveBlurScroll /> }.into_any()
+}
+
+fn reorder_list_priorities_demo() -> AnyView {
+    view! { <ReorderListPriorities /> }.into_any()
+}
+
+fn reorder_list_queue_demo() -> AnyView {
+    view! { <ReorderListQueue /> }.into_any()
+}
+
+fn reorder_list_sidebar_demo() -> AnyView {
+    view! { <ReorderListSidebar /> }.into_any()
 }
 
 fn text_morph_button_demo() -> AnyView {
