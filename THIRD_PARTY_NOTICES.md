@@ -61,7 +61,16 @@ SOFTWARE.
 
 ## fdlibm
 
-The sine and cosine of `crates/core/src/js.rs` keep the notice of Sun Microsystems at their place in the file.
+The sine and cosine of `crates/core/src/js.rs` port V8's `src/base/ieee754.cc`, itself from fdlibm:
+
+```text
+Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+
+Developed at SunSoft, a Sun Microsystems, Inc. business.
+Permission to use, copy, modify, and distribute this
+software is freely granted, provided that this notice
+is preserved.
+```
 
 ## Trademarks
 

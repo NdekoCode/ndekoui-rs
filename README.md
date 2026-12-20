@@ -28,4 +28,4 @@ How the project is built, and why, is in [docs/ARCHITECTURE.md](docs/ARCHITECTUR
 
 ## Licence
 
-MIT, like ndekoui. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+MIT, like ndekoui: see [LICENSE](LICENSE). It draws on other open-source projects, which [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) names.
