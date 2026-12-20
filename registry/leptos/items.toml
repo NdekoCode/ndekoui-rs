@@ -237,6 +237,9 @@ crates = ["ndekoui-leptos"]
 [motion-text-shimmer]
 crates = ["ndekoui-leptos"]
 
+[motion-text-shimmer-wave]
+crates = ["ndekoui-leptos"]
+
 [motion-word-roll]
 crates = ["ndekoui-leptos"]
 
