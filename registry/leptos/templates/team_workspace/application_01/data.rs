@@ -268,7 +268,6 @@ pub enum Presence {
     Tracking,
     Online,
     Away,
-    Offline,
 }
 
 /// What a member may do in the team.
