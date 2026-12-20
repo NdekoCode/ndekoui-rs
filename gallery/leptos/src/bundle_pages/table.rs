@@ -163,6 +163,7 @@ use crate::components::templates::application_07::Application07;
 use crate::components::templates::application_08::Application08;
 use crate::components::templates::application_09::Application09;
 use crate::components::templates::application_10::Application10;
+use crate::components::templates::application_11::Application11;
 use crate::components::templates::application_12::Application12;
 use crate::components::templates::application_13::Application13;
 use crate::components::templates::application_15::Application15;
@@ -1311,6 +1312,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "templates",
+        group: "inbox",
+        name: "application-11",
+        title: "Support inbox",
+        demo: application_11,
+    },
+    BundlePage {
+        kind: "templates",
         group: "pricing",
         name: "marketing-03",
         title: "Per-seat pricing page",
@@ -1971,6 +1979,10 @@ fn application_02() -> AnyView {
 
 fn marketing_06() -> AnyView {
     view! { <Marketing06 /> }.into_any()
+}
+
+fn application_11() -> AnyView {
+    view! { <Application11 /> }.into_any()
 }
 
 fn marketing_03() -> AnyView {

@@ -20,6 +20,8 @@ pub mod application_08;
 pub mod application_09;
 #[path = "../../../../../registry/leptos/templates/agent_workspaces/application_10/mod.rs"]
 pub mod application_10;
+#[path = "../../../../../registry/leptos/templates/inbox/application_11/mod.rs"]
+pub mod application_11;
 #[path = "../../../../../registry/leptos/templates/agent_workspaces/application_12/mod.rs"]
 pub mod application_12;
 #[path = "../../../../../registry/leptos/templates/agent_workspaces/application_13/mod.rs"]
