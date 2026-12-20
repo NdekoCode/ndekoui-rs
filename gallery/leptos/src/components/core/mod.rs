@@ -123,6 +123,8 @@ pub mod sticky_scroll;
 pub mod swap_grid;
 #[path = "../../../../../registry/leptos/core/terminal.rs"]
 pub mod terminal;
+#[path = "../../../../../registry/leptos/core/text_3d_flip.rs"]
+pub mod text_3d_flip;
 #[path = "../../../../../registry/leptos/core/text_morph.rs"]
 pub mod text_morph;
 #[path = "../../../../../registry/leptos/core/word_roll.rs"]

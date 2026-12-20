@@ -343,6 +343,12 @@ mod swap_grid_moodboard;
 mod terminal_install;
 #[path = "terminal/terminal_deploy.rs"]
 mod terminal_deploy;
+#[path = "text_3d_flip/text_3d_flip_nav.rs"]
+mod text_3d_flip_nav;
+#[path = "text_3d_flip/text_3d_flip_button.rs"]
+mod text_3d_flip_button;
+#[path = "text_3d_flip/text_3d_flip_checklist.rs"]
+mod text_3d_flip_checklist;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -529,6 +535,9 @@ use self::swap_grid_moodboard::SwapGridMoodboard;
 use self::swap_grid_shortcuts::SwapGridShortcuts;
 use self::terminal_deploy::TerminalDeploy;
 use self::terminal_install::TerminalInstall;
+use self::text_3d_flip_button::Text3DFlipButton;
+use self::text_3d_flip_checklist::Text3DFlipChecklist;
+use self::text_3d_flip_nav::Text3DFlipNav;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
 use self::word_roll_billing::WordRollBilling;
@@ -1908,6 +1917,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: terminal_deploy_demo,
     },
     DocsExample {
+        slug: "text-3d-flip",
+        example: "text-3d-flip-nav",
+        title: "Navigation links",
+        page_title: "Text 3D Flip",
+        anchor: "navigation-links",
+        demo: text_3d_flip_nav_demo,
+    },
+    DocsExample {
+        slug: "text-3d-flip",
+        example: "text-3d-flip-button",
+        title: "Buttons",
+        page_title: "Text 3D Flip",
+        anchor: "buttons",
+        demo: text_3d_flip_button_demo,
+    },
+    DocsExample {
+        slug: "text-3d-flip",
+        example: "text-3d-flip-checklist",
+        title: "Driven by state",
+        page_title: "Text 3D Flip",
+        anchor: "driven-by-state",
+        demo: text_3d_flip_checklist_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -2980,6 +3013,24 @@ fn terminal_install_demo() -> Element {
 fn terminal_deploy_demo() -> Element {
     rsx! {
         TerminalDeploy {}
+    }
+}
+
+fn text_3d_flip_nav_demo() -> Element {
+    rsx! {
+        Text3DFlipNav {}
+    }
+}
+
+fn text_3d_flip_button_demo() -> Element {
+    rsx! {
+        Text3DFlipButton {}
+    }
+}
+
+fn text_3d_flip_checklist_demo() -> Element {
+    rsx! {
+        Text3DFlipChecklist {}
     }
 }
 
