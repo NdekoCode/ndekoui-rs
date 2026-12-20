@@ -25,7 +25,7 @@ use crate::home::section_heading::SectionHeading;
 use crate::site::copy_field::CopyField;
 use ndekoui_leptos::{Orientation, use_prefers_reduced_motion};
 
-const PAGE_TITLE: &str = "MCP server for Leptos components - ndekoui";
+const PAGE_TITLE: &str = "MCP server for Leptos and Dioxus components - ndekoui";
 
 /// The buttons that pick a client and bring its steps into view.
 #[component]

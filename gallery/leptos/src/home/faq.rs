@@ -30,12 +30,12 @@ const GROUPS: [QuestionGroup; 2] = [
             Question {
                 id: "free",
                 question: "Is ndekoui free?",
-                answer: "Yes. Every primitive, component, block and template is MIT licensed, for personal and commercial projects.",
+                answer: "Yes. Every primitive, component, block and template is free and open source, for personal and commercial projects.",
             },
             Question {
                 id: "origin",
                 question: "Where do the components come from?",
-                answer: "They are the Rust port of ndekoui's React components, on the same data and design language. Some pieces started from open-source code such as Motion Primitives and prompt-kit, whose licences are kept with the code.",
+                answer: "They are the Rust port of ndekoui's React components, on the same data and design language.",
             },
         ],
     },
@@ -49,9 +49,14 @@ const GROUPS: [QuestionGroup; 2] = [
                 answer: "Run cargo ndekoui init in your project, then cargo ndekoui add with the name of the component. The theme and the pieces it uses come with it.",
             },
             Question {
+                id: "frameworks",
+                question: "Does it work with both Leptos and Dioxus?",
+                answer: "Yes. Every item exists in both, and the command is the same: it reads your project's Cargo.toml and adds the version that fits. On this site, the switch beside the name draws every page in the framework you choose, and each code window shows both.",
+            },
+            Question {
                 id: "stack",
                 question: "Which libraries does it build on?",
-                answer: "Leptos or Dioxus, with our own headless parts that follow Base UI for behaviour and accessibility, our own motion module for animation, Tailwind CSS 4 for styling and Hugeicons for icons.",
+                answer: "Leptos or Dioxus, with our own headless parts for behaviour and accessibility, our own motion module for animation, Tailwind CSS 4 for styling and Hugeicons for icons.",
             },
             Question {
                 id: "colours",

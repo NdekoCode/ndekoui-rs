@@ -10,6 +10,8 @@ use super::section_heading::DISPLAY_TITLE;
 use super::tile_field::TileField;
 use crate::components::lib::brand_logos::{BrandLogo, BrandSlug};
 use crate::components::ui::button::{Button, ButtonSize};
+use crate::site::framework_switch::FrameworkMark;
+use crate::site::frameworks::Framework;
 
 /// One grain wash of the primary colour poured from the top centre of the
 /// hero.
@@ -81,7 +83,13 @@ pub fn HeroBackdrop() -> Element {
 fn BuiltWith() -> Element {
     rsx! {
         p { class: "flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-base font-medium",
-            span { class: "flex items-center gap-2", "Built for Leptos and Dioxus" }
+            span { class: "flex items-center gap-2",
+                "Built for"
+                FrameworkMark { framework: Framework::Leptos }
+                "Leptos and"
+                FrameworkMark { framework: Framework::Dioxus }
+                "Dioxus"
+            }
             span { class: "flex items-center gap-2",
                 "Installed with"
                 TerminalIcon { class: "size-4" }
@@ -141,7 +149,7 @@ pub fn HomeHero(component_phrase: String, children: Element) -> Element {
                 Settle { step: 2, BuiltWith {} }
                 Settle { step: 3,
                     p { class: "text-muted-foreground max-w-2xl text-base text-pretty sm:text-lg",
-                        "Primitives, components, blocks and templates on one design language. Copy them with one command, or let your editor fetch them through MCP."
+                        "Primitives, components, blocks and templates on one design language. One command adds the version your project needs, or let your editor fetch them through MCP."
                     }
                 }
             }

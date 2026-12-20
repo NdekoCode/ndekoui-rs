@@ -25,7 +25,7 @@ use crate::home::reveal::use_reveal_watch;
 use crate::home::section_heading::SectionHeading;
 use crate::site::copy_field::CopyField;
 
-const PAGE_TITLE: &str = "MCP server for Dioxus components - ndekoui";
+const PAGE_TITLE: &str = "MCP server for Leptos and Dioxus components - ndekoui";
 
 /// The buttons that pick a client and bring its steps into view.
 #[component]

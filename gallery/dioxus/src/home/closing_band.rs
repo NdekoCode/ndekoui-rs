@@ -30,7 +30,7 @@ pub fn ClosingBand() -> Element {
                         icon: rsx! {
                             StarIcon { class: "size-4" }
                         },
-                        text: "Free and MIT licensed",
+                        text: "Free, for Leptos and Dioxus",
                     }
                 }
                 Reveal { delay: STAGGER_MS,

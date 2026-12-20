@@ -24,7 +24,7 @@ use self::workbench::ThemesWorkbench;
 use crate::kit::page::count_label_of;
 use crate::site::scroll::use_scroll_to_named_target;
 
-const PAGE_TITLE: &str = "Themes for Dioxus and Tailwind CSS - ndekoui";
+const PAGE_TITLE: &str = "Themes for Leptos, Dioxus and Tailwind CSS - ndekoui";
 
 /// The code surface scrolls inside a fixed height, so a long stylesheet
 /// never pushes the page far down.

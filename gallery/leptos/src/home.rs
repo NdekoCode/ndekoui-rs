@@ -134,7 +134,7 @@ pub fn HomePage() -> impl IntoView {
                         eyebrow=primitives
                         lead="Try the pieces"
                         title="before you install them"
-                        description="Every component is built from these primitives, which follow Base UI's behaviour. Press, slide and open them here: the motion you feel is the motion you install."
+                        description="Every component is built from these primitives. Press, slide and open them here: the motion you feel is the motion you install."
                         action=every_primitive
                     />
                     <Reveal is_large=true>

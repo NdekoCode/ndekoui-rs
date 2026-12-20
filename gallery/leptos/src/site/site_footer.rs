@@ -133,7 +133,7 @@ pub fn SiteFooter() -> impl IntoView {
                             "ndekoui"
                         </a>
                         <p class="text-muted-foreground text-[13px] text-pretty">
-                            "Open-source Leptos components that animate every change of state, installed with cargo ndekoui."
+                            "Open-source components for Leptos and Dioxus that animate every change of state, installed with cargo ndekoui."
                         </p>
                     </div>
                 </div>
@@ -141,7 +141,7 @@ pub fn SiteFooter() -> impl IntoView {
                     {columns.collect_view()}
                 </div>
                 <div class="text-muted-foreground flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[13px]">
-                    <p>"© " {year} " ndekoui, open source under the MIT licence"</p>
+                    <p>"© " {year} " ndekoui, free and open source"</p>
                     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
                         <p>
                             "Built by "

@@ -118,7 +118,7 @@ pub fn SiteFooter() -> Element {
                             "ndekoui"
                         }
                         p { class: "text-muted-foreground text-[13px] text-pretty",
-                            "Open-source Dioxus components that animate every change of state, installed with cargo ndekoui."
+                            "Open-source components for Leptos and Dioxus that animate every change of state, installed with cargo ndekoui."
                         }
                     }
                 }
@@ -137,7 +137,7 @@ pub fn SiteFooter() -> Element {
                     }
                 }
                 div { class: "text-muted-foreground flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[13px]",
-                    p { "© {year} ndekoui, open source under the MIT licence" }
+                    p { "© {year} ndekoui, free and open source" }
                     div { class: "flex flex-wrap items-center gap-x-4 gap-y-2",
                         p {
                             "Built by "
