@@ -1,12 +1,17 @@
-//! The server as an MCP client sees it: its name, its instructions and its
-//! tools, with the titles and descriptions of ndekoui's hosted server where
+//! The server as an MCP client sees it: its name, its instructions, its
+//! tools and its prompts, with the titles and descriptions of ndekoui's hosted server where
 //! they apply to Rust.
 
 use std::sync::Arc;
 
 use rmcp::handler::server::wrapper::Parameters;
-use rmcp::model::{CallToolResult, ContentBlock, Implementation, ServerCapabilities, ServerConfig};
-use rmcp::{ErrorData, ServerHandler, tool, tool_handler, tool_router};
+use rmcp::model::{
+    CallToolResult, ContentBlock, Implementation, PromptMessage, ServerCapabilities, ServerConfig,
+};
+use rmcp::{
+    ErrorData, ServerHandler, prompt, prompt_handler, prompt_router, tool, tool_handler,
+    tool_router,
+};
 use tokio::task;
 
 use super::Sources;
@@ -15,6 +20,7 @@ use super::guidelines::{self, GuidelinesArguments};
 use super::install::{self, InstallArguments};
 use super::item::{self, ItemArguments};
 use super::list::{self, ListArguments};
+use super::prompts::{self, BuildPageArguments, RebuildScreenArguments};
 use super::search::{self, SearchArguments};
 use super::theme::{self, ThemeArguments};
 
@@ -179,12 +185,39 @@ impl Server {
     }
 }
 
+#[prompt_router]
+impl Server {
+    #[prompt(
+        title = "Build a page with ndekoui",
+        description = "Plans and builds a page from ndekoui blocks and components, following the design guidelines."
+    )]
+    async fn build_page(
+        &self,
+        Parameters(arguments): Parameters<BuildPageArguments>,
+    ) -> Result<Vec<PromptMessage>, ErrorData> {
+        prompts::build_page(&arguments).map_err(refused_request)
+    }
+
+    #[prompt(
+        title = "Rebuild a screen with ndekoui",
+        description = "Replaces the hand-made parts of an existing screen with the matching ndekoui pieces, keeping its data and behaviour."
+    )]
+    async fn rebuild_screen(
+        &self,
+        Parameters(arguments): Parameters<RebuildScreenArguments>,
+    ) -> Result<Vec<PromptMessage>, ErrorData> {
+        prompts::rebuild_screen(&arguments).map_err(refused_request)
+    }
+}
+
 #[tool_handler]
+#[prompt_handler]
 impl ServerHandler for Server {
     fn get_info(&self) -> ServerConfig {
         let builder = ServerCapabilities::builder();
         let with_tools = builder.enable_tools();
-        let capabilities = with_tools.build();
+        let with_prompts = with_tools.enable_prompts();
+        let capabilities = with_prompts.build();
         let version = env!("CARGO_PKG_VERSION");
         let identity = Implementation::new(NAME, version);
         let titled = identity.with_title(TITLE);
@@ -207,6 +240,10 @@ where
         .map_err(|error| ErrorData::internal_error(error.to_string(), None))?;
     let answer = outcome.unwrap_or_else(refusal);
     Ok(answer)
+}
+
+fn refused_request(message: String) -> ErrorData {
+    ErrorData::invalid_params(message, None)
 }
 
 fn refusal(message: String) -> CallToolResult {
