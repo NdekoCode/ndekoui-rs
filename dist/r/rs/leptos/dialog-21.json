@@ -1,0 +1,35 @@
+{
+  "name": "dialog-21",
+  "type": "registry:component",
+  "title": "Command palette",
+  "description": "Commands opened from a search field or with Cmd K.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/command.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/kbd.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/dialog/dialog_21.rs",
+      "type": "registry:component",
+      "target": "src/components/dialog/dialog_21.rs",
+      "sha256": "eac6561c9773b3ecee348e078c81ae3d247a0b50a304fefaff9a0c7fc12bade3",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::{\n    ArrowUpRightIcon, CircleFadingPlusIcon, FileInputIcon, FolderPlusIcon, Icon, IconProps,\n    SearchIcon,\n};\n\nuse crate::components::lib::recipes::CONTROL_RECIPE;\nuse crate::components::ui::command::{\n    CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,\n    CommandSeparator, CommandShortcut,\n};\nuse crate::components::ui::kbd::Kbd;\n\n/// A control's default size, as the recipes' `CONTROL_SIZES.default`.\nconst CONTROL_SIZE: &str = \"h-8 px-2.5\";\n\nconst SEARCH_TRIGGER_LOOK: &str =\n    \"text-muted-foreground inline-flex w-64 cursor-pointer items-center gap-2 text-start\";\n\n/// A command of the quick start group.\nstruct QuickAction {\n    label: &'static str,\n    shortcut: &'static str,\n    icon: Icon,\n}\n\nconst QUICK_ACTIONS: [QuickAction; 3] = [\n    QuickAction {\n        label: \"New folder\",\n        shortcut: \"⌘N\",\n        icon: FolderPlusIcon,\n    },\n    QuickAction {\n        label: \"Import document\",\n        shortcut: \"⌘I\",\n        icon: FileInputIcon,\n    },\n    QuickAction {\n        label: \"Add block\",\n        shortcut: \"⌘B\",\n        icon: CircleFadingPlusIcon,\n    },\n];\n\nconst DESTINATIONS: [&str; 3] = [\"Go to dashboard\", \"Go to apps\", \"Go to connections\"];\n\n/// Whether the key is ⌘K or Ctrl+K.\nfn is_palette_shortcut(event: &ev::KeyboardEvent) -> bool {\n    let key = event.key();\n    let lower_key = key.to_lowercase();\n    let is_k_key = lower_key == \"k\";\n    let has_modifier = event.meta_key() || event.ctrl_key();\n    is_k_key && has_modifier\n}\n\nfn quick_action_of(\n    action: &'static QuickAction,\n    on_select: Callback<String>,\n) -> impl IntoView + use<> {\n    let glyph = (action.icon)(IconProps::builder().build());\n    view! {\n        <CommandItem on_select=on_select>\n            {glyph}\n            <span>{action.label}</span>\n            <CommandShortcut>{action.shortcut}</CommandShortcut>\n        </CommandItem>\n    }\n}\n\nfn destination_of(destination: &'static str, on_select: Callback<String>) -> impl IntoView + use<> {\n    view! {\n        <CommandItem on_select=on_select>\n            <ArrowUpRightIcon />\n            <span>{destination}</span>\n        </CommandItem>\n    }\n}\n\n/// A search field that opens a command palette, also with ⌘K or Ctrl+K\n/// from anywhere on the page.\n#[component]\npub fn Dialog21() -> impl IntoView {\n    let is_open = RwSignal::new(false);\n    // Effects never run on the server, which has no window to listen on.\n    Effect::new(move |_| {\n        let shortcut = window_event_listener(ev::keydown, move |event| {\n            if !is_palette_shortcut(&event) {\n                return;\n            }\n            event.prevent_default();\n            is_open.update(|current| *current = !*current);\n        });\n        on_cleanup(move || shortcut.remove());\n    });\n    let search_trigger = cn(&[CONTROL_RECIPE, CONTROL_SIZE, SEARCH_TRIGGER_LOOK]);\n    let open_palette = move |_| is_open.set(true);\n    let close_palette = Callback::new(move |_: String| is_open.set(false));\n    let quick_actions = move || {\n        let rows = QUICK_ACTIONS\n            .iter()\n            .map(|action| quick_action_of(action, close_palette));\n        rows.collect_view()\n    };\n    let destinations = move || {\n        let rows = DESTINATIONS\n            .into_iter()\n            .map(|destination| destination_of(destination, close_palette));\n        rows.collect_view()\n    };\n    let change_open = move |next: bool| is_open.set(next);\n    view! {\n        <button type=\"button\" class=search_trigger on:click=open_palette>\n            <SearchIcon class=\"text-muted-foreground/80 size-4 shrink-0\" />\n            <span class=\"grow\">\"Search\"</span>\n            <Kbd>\"⌘K\"</Kbd>\n        </button>\n        <CommandDialog open=is_open on_open_change=change_open>\n            <CommandInput placeholder=\"Type a command or search\" />\n            <CommandList>\n                <CommandEmpty>\"No command matches this search.\"</CommandEmpty>\n                <CommandGroup heading=\"Quick start\">{quick_actions}</CommandGroup>\n                <CommandSeparator />\n                <CommandGroup heading=\"Navigation\">{destinations}</CommandGroup>\n            </CommandList>\n        </CommandDialog>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dialog"
+  ]
+}

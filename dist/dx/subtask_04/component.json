@@ -1,0 +1,32 @@
+{
+  "name": "subtask_04",
+  "description": "Each sub-task with a status menu and an assignee menu, over a bar with one segment per sub-task in its status colour",
+  "componentDependencies": [
+    {
+      "name": "avatar",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "dropdown_menu",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "cargoDependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "default_features": true,
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

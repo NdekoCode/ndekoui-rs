@@ -1,0 +1,57 @@
+{
+  "name": "file_upload_15",
+  "description": "A drawn folder whose flap tips open while files are dragged over it; dropped files fall in as sheets and a list under it shows each upload with its progress.",
+  "componentDependencies": [
+    {
+      "name": "button",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "demonstration",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "live_region",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "motion_presets",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "progress",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "use_autoplay",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "use_kept_height",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "cargoDependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "default_features": true,
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

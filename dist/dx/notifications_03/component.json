@@ -1,0 +1,42 @@
+{
+  "name": "notifications_03",
+  "description": "Notices in the flow of a page, each with a status orb, one line, an action that resolves it in place and a quiet link to the source it is about.",
+  "componentDependencies": [
+    {
+      "name": "animated_size",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "badge",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "button",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "status_orb",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "cargoDependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "default_features": true,
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "name": "dashboards_02",
+  "description": "Hours by day as rounded bars that move to the new week, days ahead as empty slots, and the projects ranked by share with rows that travel to their new place.",
+  "componentDependencies": [
+    {
+      "name": "avatar",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "button",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "motion_number",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "select",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "skeleton",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "tabs",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "cargoDependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "default_features": true,
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

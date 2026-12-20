@@ -1,0 +1,31 @@
+{
+  "name": "motion-transition-panel",
+  "type": "registry:component",
+  "title": "Transition panel",
+  "description": "A panel component with smooth transitions between different states.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/core/transition_panel.rs",
+      "type": "registry:component",
+      "target": "src/components/core/transition_panel.rs",
+      "sha256": "263509cf2ebb149bcb9f9ad603f73348b6c83d857625a7cbf20b07d5bf8b2c4d",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::motion::{\n    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,\n    without_moves,\n};\nuse ndekoui_leptos::{cn, use_prefers_reduced_motion};\n\n/// How the panels move when their caller gives no transition.\nconst DEFAULT_TRANSITION: Transition =\n    Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));\n\n/// The looks of a panel as it comes, rests and goes.\n#[derive(Clone, Copy, Debug, PartialEq)]\npub struct TransitionPanelVariants {\n    pub enter: Target,\n    pub center: Target,\n    pub exit: Target,\n}\n\n/// No look: the next panel takes the place of the last one at once.\nimpl Default for TransitionPanelVariants {\n    fn default() -> Self {\n        Self {\n            enter: Target::NONE,\n            center: Target::NONE,\n            exit: Target::NONE,\n        }\n    }\n}\n\nfn panel_motion(\n    variants: TransitionPanelVariants,\n    transition: Transition,\n    should_reduce_motion: bool,\n) -> PresenceMotion {\n    let motion = PresenceMotion {\n        initial: variants.enter,\n        animate: variants.center,\n        exit: variants.exit,\n        transition,\n        delay: 0.0,\n        exit_transition: transition,\n        exit_delay: 0.0,\n    };\n    if should_reduce_motion {\n        return without_moves(motion);\n    }\n    motion\n}\n\nfn key_of_index(index: &usize) -> usize {\n    *index\n}\n\n/// Shows one panel at a time: the next one enters while the last one\n/// leaves, taken out of the flow.\n#[component]\npub fn TransitionPanel(\n    /// The place of the panel to show.\n    #[prop(into)]\n    active_index: Signal<usize>,\n    /// Draws the panel at a place.\n    #[prop(into)]\n    panel: Callback<usize, AnyView>,\n    #[prop(into, optional)] class: MaybeProp<String>,\n    /// How the panels enter and leave.\n    #[prop(into, default = Signal::stored(DEFAULT_TRANSITION))]\n    transition: Signal<Transition>,\n    /// The looks of a panel as it comes, rests and goes. They may follow a\n    /// signal, such as the direction of the change.\n    #[prop(into, optional)]\n    variants: Signal<TransitionPanelVariants>,\n) -> impl IntoView {\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let motion = Signal::derive(move || {\n        let reduces_motion = should_reduce_motion.get();\n        panel_motion(variants.get(), transition.get(), reduces_motion)\n    });\n    let swap = use_swap(active_index, key_of_index);\n    let root_class = move || {\n        let caller_class = class.get().unwrap_or_default();\n        cn(&[\"relative\", &caller_class])\n    };\n\n    view! {\n        <div class=root_class>\n            <For each=move || swap.rows() key=|row| row.key let:row>\n                <MovingPanel presence=row.presence motion=motion>\n                    {panel.run(row.item)}\n                </MovingPanel>\n            </For>\n        </div>\n    }\n}\n\n/// One panel, entering and leaving.\n#[component]\nfn MovingPanel(\n    presence: PresenceRow,\n    motion: Signal<PresenceMotion>,\n    children: Children,\n) -> impl IntoView {\n    let presence = use_row_presence(presence, motion);\n\n    view! {\n        <div style=move || presence.style() node_ref=presence.node()>\n            {children()}\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

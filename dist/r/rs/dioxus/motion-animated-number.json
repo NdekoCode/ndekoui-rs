@@ -1,0 +1,31 @@
+{
+  "name": "motion-animated-number",
+  "type": "registry:component",
+  "title": "Animated number",
+  "description": "A component that animates number changes with smooth transitions.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/core/animated_number.rs",
+      "type": "registry:component",
+      "target": "src/components/core/animated_number.rs",
+      "sha256": "8b69dccb22cc4bbd51139defcff4350b7bed00d9c7675bec580857d5710f6bb1",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::motion::{SpringOptions, use_spring_value};\nuse ndekoui_dioxus::number_format::{NumberFormat, NumberFormatOptions, NumberLocale};\nuse ndekoui_dioxus::{cn, use_prefers_reduced_motion};\n\nfn formatter() -> NumberFormat {\n    let options = NumberFormatOptions::default();\n    let formatter = NumberFormat::new(NumberLocale::default(), &options);\n    formatter.unwrap_or_else(|error| panic!(\"the default number format is invalid: {error}\"))\n}\n\n/// `Math.round`: a half goes up.\nfn rounded(value: f64) -> f64 {\n    let lifted = value + 0.5;\n    lifted.floor()\n}\n\n/// A number that counts to each new value on a spring, in whole numbers.\n/// Under reduced motion it shows the new value at once.\n#[component]\npub fn AnimatedNumber(\n    /// The number to show.\n    value: f64,\n    #[props(into)] class: Option<String>,\n    /// The spring the number counts on: its duration, in seconds, and its\n    /// bounce, or its physics.\n    #[props(default)]\n    spring_options: SpringOptions,\n) -> Element {\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let reduce = should_reduce_motion();\n    let current = use_spring_value(value, spring_options, reduce);\n    let whole = rounded(current());\n    let display = formatter().format(whole);\n    let caller_class = class.unwrap_or_default();\n    let root_class = cn(&[\"tabular-nums\", &caller_class]);\n\n    rsx! {\n        span { class: root_class, \"{display}\" }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

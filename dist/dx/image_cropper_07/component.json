@@ -1,0 +1,19 @@
+{
+  "name": "image_cropper_07",
+  "description": "A circular crop area for avatars.",
+  "componentDependencies": [
+    {
+      "name": "cropper",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

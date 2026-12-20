@@ -1,0 +1,32 @@
+{
+  "name": "input-40",
+  "type": "registry:component",
+  "title": "Date and time input",
+  "description": "A date with hours and minutes on a 24 hour clock.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/datefield-rac.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/input/input_40.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_40.rs",
+      "sha256": "793fb2bba6879b4b5cf2717fab33418357691aa7bd28fb79252918a9026cb8a9",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::aria_date_field::{Granularity, HourCycle, Label};\n\nuse crate::components::ui::datefield_rac::{DateField, DateInput};\nuse crate::components::ui::label::LABEL_RECIPE;\n\n/// A day and a time to the minute, on a 24-hour clock.\n#[component]\npub fn Input40() -> impl IntoView {\n    view! {\n        <DateField\n            class=\"flex w-full max-w-xs flex-col gap-1.5\"\n            granularity=Granularity::Minute\n            hour_cycle=HourCycle::TwentyFour\n        >\n            <Label class=LABEL_RECIPE>\"Publish at\"</Label>\n            <DateInput />\n        </DateField>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

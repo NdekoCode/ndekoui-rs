@@ -2,7 +2,8 @@
 
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
-pub use ndekoui_dioxus::popover::{Align, OpenChangeReason, Side};
+pub use ndekoui_dioxus::focus_trap::InitialFocusTarget;
+pub use ndekoui_dioxus::popover::{Align, InteractionType, OpenChangeReason, Side};
 use ndekoui_dioxus::popover::{
     PopoverClose as PopoverClosePrimitive, PopoverDescription as PopoverDescriptionPrimitive,
     PopoverPopup, PopoverPortal, PopoverPositioner, PopoverRoot,
@@ -29,10 +30,19 @@ pub fn Popover(
     open: Option<bool>,
     #[props(default)] default_open: bool,
     on_open_change: Option<Callback<(bool, OpenChangeReason)>>,
+    /// Runs once the popover has finished opening or closing, with whether
+    /// it is open.
+    on_open_change_complete: Option<Callback<bool>>,
     children: Element,
 ) -> Element {
     rsx! {
-        PopoverRoot { open, default_open, on_open_change, {children} }
+        PopoverRoot {
+            open,
+            default_open,
+            on_open_change,
+            on_open_change_complete,
+            {children}
+        }
     }
 }
 
@@ -41,6 +51,9 @@ pub fn Popover(
 pub fn PopoverTrigger(
     #[props(into)] class: Option<String>,
     #[props(default)] disabled: bool,
+    /// The button's id, else a generated one.
+    #[props(into)]
+    id: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -48,6 +61,7 @@ pub fn PopoverTrigger(
         PopoverTriggerPrimitive {
             class,
             disabled,
+            id,
             "data-slot": "popover-trigger",
             attributes,
             {children}
@@ -65,6 +79,9 @@ pub fn PopoverContent(
     #[props(default = Align::Center)] align: Align,
     #[props(default)] align_offset: f64,
     #[props(default)] glide: bool,
+    /// Chooses where the focus goes as the panel opens, from what opened
+    /// it; else the popover's default.
+    initial_focus: Option<Callback<Option<InteractionType>, InitialFocusTarget>>,
     children: Element,
 ) -> Element {
     let caller_classes = class.unwrap_or_default();
@@ -82,7 +99,12 @@ pub fn PopoverContent(
                 align,
                 align_offset,
                 class: positioner_class,
-                PopoverPopup { class: popup_classes, "data-slot": "popover-content", {children} }
+                PopoverPopup {
+                    class: popup_classes,
+                    initial_focus,
+                    "data-slot": "popover-content",
+                    {children}
+                }
             }
         }
     }

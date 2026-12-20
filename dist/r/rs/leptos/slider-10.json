@@ -1,0 +1,26 @@
+{
+  "name": "slider-10",
+  "type": "registry:component",
+  "title": "Slider with value bubble",
+  "description": "End labels and a bubble that shows the value while dragging.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/slider.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/slider/slider_10.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_10.rs",
+      "sha256": "187479d63cc96159ebb2129f8eb1494b29c7c4cc3219daa147a59f572a6da4c5",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::{Slider, SliderThumbValue};\n\nconst BUBBLE_LOOK: &str = concat!(\n    \"mb-2.5 rounded-lg bg-transparent px-2 py-1 text-popover-foreground \",\n    \"[--bubble-top:var(--popover)] [--bubble-bottom:color-mix(in_oklab,var(--popover),var(--primary)_9%)] \",\n    \"bg-linear-to-b from-(--bubble-top) to-(--bubble-bottom) hairline-ring ring-border shadow-md shadow-black/6\",\n);\n\nconst INITIAL_STRENGTH: f64 = 50.0;\n\nfn first_value_of(values: &[f64]) -> f64 {\n    let first = values.first();\n    first.copied().unwrap_or_default()\n}\n\n/// A stepped slider whose thumb carries its value in a bubble.\n#[component]\npub fn Slider10() -> impl IntoView {\n    let strength = RwSignal::new(INITIAL_STRENGTH);\n    let slider_value = Signal::derive(move || vec![strength.get()]);\n    let thumb_labels = vec![\"Noise reduction\".to_string()];\n    let change_strength = move |values: Vec<f64>| {\n        let next_strength = first_value_of(&values);\n        strength.set(next_strength);\n    };\n    let render_strength = move |_index: usize| {\n        let text = move || strength.get().to_string();\n        view! { <SliderThumbValue class=BUBBLE_LOOK>{text}</SliderThumbValue> }.into_any()\n    };\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-3\">\n            <Label>\"Noise reduction\"</Label>\n            <div class=\"flex flex-col gap-2\">\n                <span\n                    class=\"text-muted-foreground flex w-full items-center justify-between gap-2 text-xs font-medium\"\n                    aria-hidden=\"true\"\n                >\n                    <span>\"Low\"</span>\n                    <span>\"High\"</span>\n                </span>\n                <Slider\n                    value=slider_value\n                    on_value_change=change_strength\n                    step=10.0\n                    thumb_labels=thumb_labels\n                    thumb_content=render_strength\n                />\n            </div>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "select-25",
+  "type": "registry:component",
+  "title": "Select with groups",
+  "description": "Options gathered under frontend and backend headings.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/select/select_25.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_25.rs",
+      "sha256": "3ae476f6f65e9a87b917ee053f34de216ca8fb477dab1b628c6012552100c214",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::select::{\n    ItemLabel, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger,\n    SelectValue,\n};\n\nstruct Technology {\n    value: &'static str,\n    label: &'static str,\n}\n\nstruct Group {\n    label: &'static str,\n    items: &'static [Technology],\n}\n\nconst GROUPS: &[Group] = &[\n    Group {\n        label: \"Frontend\",\n        items: &[\n            Technology {\n                value: \"react\",\n                label: \"React\",\n            },\n            Technology {\n                value: \"vue\",\n                label: \"Vue\",\n            },\n            Technology {\n                value: \"angular\",\n                label: \"Angular\",\n            },\n        ],\n    },\n    Group {\n        label: \"Backend\",\n        items: &[\n            Technology {\n                value: \"nodejs\",\n                label: \"Node.js\",\n            },\n            Technology {\n                value: \"python\",\n                label: \"Python\",\n            },\n            Technology {\n                value: \"java\",\n                label: \"Java\",\n            },\n        ],\n    },\n];\n\n/// The label the trigger shows for one row's value.\nfn technology_item_label(row: &Technology) -> ItemLabel {\n    ItemLabel::new(row.value, row.label)\n}\n\n/// The labels the trigger shows for the values of every group.\nfn groups_item_labels() -> Vec<ItemLabel> {\n    let rows = GROUPS.iter().flat_map(|group| group.items.iter());\n    rows.map(technology_item_label).collect()\n}\n\n/// A select whose options sit under a label per group.\n#[component]\npub fn Select25() -> Element {\n    let items = groups_item_labels();\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Technology\" }\n            Select { items, default_value: \"react\",\n                SelectTrigger {\n                    SelectValue { placeholder: \"Pick a technology\" }\n                }\n                SelectContent {\n                    for group in GROUPS.iter() {\n                        SelectGroup { key: \"{group.label}\",\n                            SelectLabel { \"{group.label}\" }\n                            for technology in group.items.iter() {\n                                SelectItem {\n                                    key: \"{technology.value}\",\n                                    value: \"{technology.value}\",\n                                    \"{technology.label}\"\n                                }\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

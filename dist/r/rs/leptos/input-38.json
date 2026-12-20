@@ -1,0 +1,33 @@
+{
+  "name": "input-38",
+  "type": "registry:component",
+  "title": "Time input with start icon",
+  "description": "A clock before the time segments.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/datefield-rac.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/input/input_38.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_38.rs",
+      "sha256": "90b7981e491d1b46911dad2aef335ce2a461babbb2c2e22a54d771c584c75118",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::aria_date_field::Label;\nuse ndekoui_leptos::icons::ClockIcon;\n\nuse crate::components::ui::datefield_rac::{DateInput, TimeField};\nuse crate::components::ui::label::LABEL_RECIPE;\n\n/// A time field with a clock before its segments.\n#[component]\npub fn Input38() -> impl IntoView {\n    view! {\n        <TimeField class=\"flex w-full max-w-xs flex-col gap-1.5\">\n            <Label class=LABEL_RECIPE>\"Meeting time\"</Label>\n            <div class=\"relative\">\n                <span class=\"text-muted-foreground pointer-events-none absolute inset-y-0 start-0 z-10 flex w-8 items-center justify-center\">\n                    <ClockIcon class=\"size-4\" />\n                </span>\n                <DateInput class=\"ps-8\" />\n            </div>\n        </TimeField>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

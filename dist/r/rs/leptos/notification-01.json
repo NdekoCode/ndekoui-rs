@@ -1,0 +1,41 @@
+{
+  "name": "notification-01",
+  "type": "registry:component",
+  "title": "Warning notice",
+  "description": "A one-line notice with a warning orb.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/notification/notification_01.rs",
+      "type": "registry:component",
+      "target": "src/components/notification/notification_01.rs",
+      "sha256": "8cd24b59dbcb88f81e03275dc508e437f355a8d406c9354a0d5fc33eda520a28",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::XIcon;\nuse ndekoui_leptos::motion::use_presence;\nuse ndekoui_leptos::use_prefers_reduced_motion;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\nuse super::parts::collapse::surface_collapse_of;\n\n/// A one-line notice with a warning orb.\n#[component]\npub fn Notification01() -> impl IntoView {\n    let is_visible = RwSignal::new(true);\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let leave_variants = move || surface_collapse_of(should_reduce_motion.get());\n    let presence = use_presence(\n        Signal::derive(move || is_visible.get()),\n        Signal::derive(leave_variants),\n    );\n    let dismiss = move |_| is_visible.set(false);\n    view! {\n        <Show when=move || presence.is_mounted()>\n            <div\n                role=\"alert\"\n                class=\"surface-raised flex w-full max-w-100 items-center gap-3 overflow-hidden rounded-2xl py-2.5 ps-3.5 pe-2\"\n                style=move || presence.style()\n                node_ref=presence.node()\n            >\n                <StatusOrb tone=StatusOrbTone::Warning size=StatusOrbSize::Sm />\n                <p class=\"grow text-[13px] leading-5\">\"Some required fields are still empty.\"</p>\n                <Button\n                    variant=ButtonVariant::Ghost\n                    size=ButtonSize::IconSm\n                    attr:aria-label=\"Dismiss notification\"\n                    class=\"text-muted-foreground\"\n                    on_click=dismiss\n                >\n                    <XIcon />\n                </Button>\n            </div>\n        </Show>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/notification/parts/collapse.rs",
+      "type": "registry:component",
+      "target": "src/components/notification/parts/collapse.rs",
+      "sha256": "8f970147ea24543bcadefc09b7452eeaa24fc5243fc2393d1891ed4d16ea9935",
+      "content": "use ndekoui_leptos::motion::{CubicBezier, Length, PresenceMotion, Target, Transition};\n\nconst EASE_OUT_STRONG: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);\n\nconst SIZE_SPRING: Transition = Transition::spring(0.32, 0.0);\n\nconst ARRIVE: Transition = SIZE_SPRING;\n\nconst ARRIVE_OPACITY: Transition = Transition::tween(0.2, EASE_OUT_STRONG);\n\nconst LEAVE: Transition = SIZE_SPRING;\n\nconst LEAVE_OPACITY: Transition = Transition::tween(0.12, EASE_OUT_STRONG);\n\nconst ARRIVE_FADE: Transition = Transition::tween(0.2, EASE_OUT_STRONG);\n\nconst LEAVE_FADE: Transition = Transition::tween(0.12, EASE_OUT_STRONG);\n\nconst ROW_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        height: Some(Length::Auto),\n        opacity: Some(1.0),\n        opacity_transition: Some(ARRIVE_OPACITY),\n        ..Target::NONE\n    },\n    exit: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        opacity_transition: Some(LEAVE_OPACITY),\n        ..Target::NONE\n    },\n    transition: ARRIVE,\n    delay: 0.0,\n    exit_transition: LEAVE,\n    exit_delay: 0.0,\n};\n\nconst SURFACE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        padding_top: Some(0.0),\n        padding_bottom: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        height: Some(Length::Auto),\n        opacity: Some(1.0),\n        opacity_transition: Some(ARRIVE_OPACITY),\n        ..Target::NONE\n    },\n    exit: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        padding_top: Some(0.0),\n        padding_bottom: Some(0.0),\n        opacity_transition: Some(LEAVE_OPACITY),\n        ..Target::NONE\n    },\n    transition: ARRIVE,\n    delay: 0.0,\n    exit_transition: LEAVE,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: ARRIVE_FADE,\n    delay: 0.0,\n    exit_transition: LEAVE_FADE,\n    exit_delay: 0.0,\n};\n\npub fn row_collapse_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    ROW_VARIANTS\n}\n\npub fn surface_collapse_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    SURFACE_VARIANTS\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "notification"
+  ]
+}

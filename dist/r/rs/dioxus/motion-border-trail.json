@@ -1,0 +1,31 @@
+{
+  "name": "motion-border-trail",
+  "type": "registry:component",
+  "title": "Border trail",
+  "description": "An effect that creates animated border trails around elements on interaction.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/core/border_trail.rs",
+      "type": "registry:component",
+      "target": "src/components/core/border_trail.rs",
+      "sha256": "0646e22da5bd45a3f94212ab1111c3adfa7f13bde35e2fdd75d99bbc25e76a52",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::motion::{CubicBezier, use_page_script};\nuse ndekoui_dioxus::use_prefers_reduced_motion;\n\nconst MS_PER_SECOND: f64 = 1000.0;\n\nconst FRAME_CLASS: &str = \"pointer-events-none absolute inset-0 rounded-[inherit] border border-transparent [mask-image:linear-gradient(transparent,transparent),linear-gradient(black,black)] [mask-composite:intersect] [mask-clip:padding-box,border-box]\";\n\nconst TRAIL_CLASS: &str = \"bg-muted-foreground absolute aspect-square\";\n\n/// Plays the laps from the top left corner, and says when the last one is\n/// over: at once under reduced motion, where the trail stays at its start.\nconst TRAVEL: &str = r#\"\nconst reducesMotion = __REDUCED__;\nif (reducesMotion) {\n  dioxus.send(true);\n} else {\n  const lap = [{ offsetDistance: '0%' }, { offsetDistance: '100%' }];\n  const animation = element.animate(lap, {\n    duration: __DURATION__,\n    easing: '__EASE__',\n    iterations: __LAPS__,\n    fill: 'both',\n  });\n  animation.onfinish = () => dioxus.send(true);\n  onClose(() => {\n    animation.onfinish = null;\n    animation.cancel();\n  });\n}\n\"#;\n\n/// How the trail goes round.\n#[derive(Clone, Copy, Debug, PartialEq)]\npub struct BorderTrailTransition {\n    /// One lap, in seconds.\n    pub duration: f64,\n    /// The easing of each lap.\n    pub ease: CubicBezier,\n    /// How many laps follow the first one: `None` never stops.\n    pub repeat: Option<u32>,\n}\n\n/// Five seconds a lap at an even pace, without end.\nconst DEFAULT_TRANSITION: BorderTrailTransition = BorderTrailTransition {\n    duration: 5.0,\n    ease: CubicBezier::new(0.0, 0.0, 1.0, 1.0),\n    repeat: None,\n};\n\n/// The number of laps, as the script reads it.\nfn laps_of(repeat: Option<u32>) -> String {\n    let Some(repeat) = repeat else {\n        return \"Infinity\".to_string();\n    };\n    let laps = f64::from(repeat) + 1.0;\n    laps.to_string()\n}\n\nfn script_of(transition: &BorderTrailTransition, reduces_motion: bool) -> String {\n    let duration = transition.duration * MS_PER_SECOND;\n    let source = TRAVEL.replace(\"__REDUCED__\", &reduces_motion.to_string());\n    let source = source.replace(\"__DURATION__\", &duration.to_string());\n    let source = source.replace(\"__EASE__\", &transition.ease.css());\n    source.replace(\"__LAPS__\", &laps_of(transition.repeat))\n}\n\nfn trail_style_of(size: f64, style: Option<String>) -> String {\n    let path = format!(\"width:{size}px;offset-path:rect(0 auto auto 0 round {size}px)\");\n    let Some(style) = style else {\n        return path;\n    };\n    format!(\"{path};{style}\")\n}\n\n/// A light that travels along the border of the box around it, which must\n/// be positioned. Under reduced motion it stays at its start.\n#[component]\npub fn BorderTrail(\n    /// Classes for the light, such as its colour.\n    #[props(into)]\n    class: Option<String>,\n    /// The side of the light, in pixels.\n    #[props(default = 60.0)]\n    size: f64,\n    /// How the light goes round: its lap, easing and number of laps.\n    #[props(default = DEFAULT_TRANSITION)]\n    transition: BorderTrailTransition,\n    /// Called once the last lap is over.\n    on_animation_complete: Option<EventHandler<()>>,\n    /// More inline styles for the light.\n    #[props(into)]\n    style: Option<String>,\n) -> Element {\n    let prefers_reduced_motion = use_prefers_reduced_motion();\n    let source = script_of(&transition, prefers_reduced_motion());\n    let page = use_page_script(&source, move |_: bool| {\n        if let Some(on_animation_complete) = on_animation_complete {\n            on_animation_complete.call(());\n        }\n    });\n    let caller_class = class.unwrap_or_default();\n    let trail_class = cn(&[TRAIL_CLASS, &caller_class]);\n    let trail_style = trail_style_of(size, style);\n\n    rsx! {\n        div { class: FRAME_CLASS,\n            div {\n                class: trail_class,\n                style: trail_style,\n                \"data-ndekoui-script\": page.mark(),\n                onmounted: move |event| page.on_mounted(event),\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

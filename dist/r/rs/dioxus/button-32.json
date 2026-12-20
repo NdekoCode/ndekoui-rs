@@ -1,0 +1,32 @@
+{
+  "name": "button-32",
+  "type": "registry:component",
+  "title": "Alignment toggle group",
+  "description": "Four joined primary toggles where one alignment stays selected.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/toggle-group.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_32.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_32.rs",
+      "sha256": "22a660e84f271880ecd39a89457fbac53adc36b6860828b01f11ff6b1c9a6a17",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{AlignCenterIcon, AlignJustifyIcon, AlignLeftIcon, AlignRightIcon};\n\nuse crate::components::ui::toggle_group::{ToggleGroup, ToggleGroupItem};\n\nconst ITEM: &str = concat!(\n    \"rounded-none first:rounded-s-md last:rounded-e-md focus-visible:z-10 \",\n    \"bg-primary/80 text-primary-foreground hover:bg-primary hover:text-primary-foreground \",\n    \"data-pressed:bg-primary data-pressed:text-primary-foreground\",\n);\n\n/// Four joined primary toggles where one alignment stays selected.\n#[component]\npub fn Button32() -> Element {\n    let mut alignment = use_signal(|| vec![\"center\".to_string()]);\n    let value = alignment();\n    let select_alignment = move |next_alignment: Vec<String>| {\n        let has_selection = !next_alignment.is_empty();\n        if has_selection {\n            alignment.set(next_alignment);\n        }\n    };\n    rsx! {\n        ToggleGroup {\n            value,\n            on_value_change: select_alignment,\n            aria_label: \"Text alignment\",\n            class: \"hairline-divide-x divide-background gap-0\",\n            ToggleGroupItem { value: \"left\", aria_label: \"Align left\", class: ITEM, AlignLeftIcon {\n            } }\n            ToggleGroupItem { value: \"center\", aria_label: \"Align center\", class: ITEM, AlignCenterIcon {\n            } }\n            ToggleGroupItem { value: \"right\", aria_label: \"Align right\", class: ITEM, AlignRightIcon {\n            } }\n            ToggleGroupItem { value: \"justify\", aria_label: \"Align justify\", class: ITEM, AlignJustifyIcon {\n            } }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

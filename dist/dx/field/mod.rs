@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
-pub use ndekoui_dioxus::field::{ErrorMatch, ValidationMode};
+pub use ndekoui_dioxus::field::{DescriptionElement, ErrorMatch, ValidationMode};
 use ndekoui_dioxus::field::{
     Field as FieldPrimitive, FieldDescription as FieldDescriptionPrimitive,
     FieldError as FieldErrorPrimitive, FieldLabel as FieldLabelPrimitive,
@@ -73,11 +73,14 @@ pub fn FieldLabel(
 }
 
 /// A hint under the field's control, in small muted text, which describes
-/// the control. Its other attributes reach the `<p>` through `attributes`.
+/// the control: a `<p>`, or a `<div>` with `DescriptionElement::Div` for a
+/// hint made of blocks such as a list. Its other attributes reach the
+/// element through `attributes`.
 #[component]
 pub fn FieldDescription(
     #[props(into)] class: Option<String>,
     #[props(into)] id: Option<String>,
+    #[props(default)] element: DescriptionElement,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -88,6 +91,7 @@ pub fn FieldDescription(
         FieldDescriptionPrimitive {
             class: classes,
             id,
+            element,
             attributes,
             "data-slot": "field-description",
             {children}

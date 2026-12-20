@@ -1,0 +1,42 @@
+{
+  "name": "notification-17",
+  "type": "registry:component",
+  "title": "Invitation notice",
+  "description": "Who invited you to what, with Accept or Decline.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/notification/notification_17.rs",
+      "type": "registry:component",
+      "target": "src/components/notification/notification_17.rs",
+      "sha256": "a3dc54aa784dcf88721b5b3273dc8ae75783ac24a5d11236b14b89b1282cc53e",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::XIcon;\nuse ndekoui_dioxus::motion::use_presence;\nuse ndekoui_dioxus::use_prefers_reduced_motion;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nuse super::parts::collapse::surface_collapse_of;\n\nconst LINK: &str = concat!(\n    \"text-foreground rounded-sm font-medium underline-offset-4 hover:underline \",\n    \"focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25\",\n);\n\n/// Who invited you to what, with Accept or Decline.\n#[component]\npub fn Notification17() -> Element {\n    let mut is_visible = use_signal(|| true);\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let leave_variants = surface_collapse_of(should_reduce_motion());\n    let presence = use_presence(is_visible(), leave_variants);\n    let dismiss = move |_| is_visible.set(false);\n    rsx! {\n        if presence.is_mounted() {\n            div {\n                role: \"status\",\n                class: \"surface-raised flex w-full max-w-100 items-start gap-3 overflow-hidden rounded-2xl p-4\",\n                style: presence.style(),\n                \"data-ndekoui-presence\": presence.mark(),\n                onmounted: move |event| presence.on_mounted(event),\n                Avatar { class: \"size-9\", seed: \"Amara Okafor\" }\n                div { class: \"flex grow flex-col gap-3\",\n                    div { class: \"flex flex-col gap-1 text-[13px] leading-5\",\n                        p { class: \"text-muted-foreground\",\n                            a { href: \"#\", class: LINK, \"Amara Okafor\" }\n                            {\" \"}\n                            \"invited you to\"\n                            {\" \"}\n                            a { href: \"#\", class: LINK, \"Atlas Redesign\" }\n                            \".\"\n                        }\n                        p { class: \"text-muted-foreground text-xs\", \"2 min ago\" }\n                    }\n                    div { class: \"flex gap-2\",\n                        Button { size: ButtonSize::Sm, onclick: dismiss, \"Accept\" }\n                        Button {\n                            size: ButtonSize::Sm,\n                            variant: ButtonVariant::Outline,\n                            onclick: dismiss,\n                            \"Decline\"\n                        }\n                    }\n                }\n                Button {\n                    variant: ButtonVariant::Ghost,\n                    size: ButtonSize::IconSm,\n                    aria_label: \"Dismiss notification\",\n                    class: \"text-muted-foreground -me-1.5 -mt-1.5\",\n                    onclick: dismiss,\n                    XIcon {\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/notification/parts/collapse.rs",
+      "type": "registry:component",
+      "target": "src/components/notification/parts/collapse.rs",
+      "sha256": "47a636233989dbdc923aebe850d516950a87e7645fd7d5025902546b0ee77077",
+      "content": "use ndekoui_dioxus::motion::{CubicBezier, Length, PresenceMotion, Target, Transition};\n\nconst EASE_OUT_STRONG: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);\n\nconst SIZE_SPRING: Transition = Transition::spring(0.32, 0.0);\n\nconst ARRIVE: Transition = SIZE_SPRING;\n\nconst ARRIVE_OPACITY: Transition = Transition::tween(0.2, EASE_OUT_STRONG);\n\nconst LEAVE: Transition = SIZE_SPRING;\n\nconst LEAVE_OPACITY: Transition = Transition::tween(0.12, EASE_OUT_STRONG);\n\nconst ARRIVE_FADE: Transition = Transition::tween(0.2, EASE_OUT_STRONG);\n\nconst LEAVE_FADE: Transition = Transition::tween(0.12, EASE_OUT_STRONG);\n\nconst ROW_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        height: Some(Length::Auto),\n        opacity: Some(1.0),\n        opacity_transition: Some(ARRIVE_OPACITY),\n        ..Target::NONE\n    },\n    exit: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        opacity_transition: Some(LEAVE_OPACITY),\n        ..Target::NONE\n    },\n    transition: ARRIVE,\n    delay: 0.0,\n    exit_transition: LEAVE,\n    exit_delay: 0.0,\n};\n\nconst SURFACE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        padding_top: Some(0.0),\n        padding_bottom: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        height: Some(Length::Auto),\n        opacity: Some(1.0),\n        opacity_transition: Some(ARRIVE_OPACITY),\n        ..Target::NONE\n    },\n    exit: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        padding_top: Some(0.0),\n        padding_bottom: Some(0.0),\n        opacity_transition: Some(LEAVE_OPACITY),\n        ..Target::NONE\n    },\n    transition: ARRIVE,\n    delay: 0.0,\n    exit_transition: LEAVE,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: ARRIVE_FADE,\n    delay: 0.0,\n    exit_transition: LEAVE_FADE,\n    exit_delay: 0.0,\n};\n\npub fn row_collapse_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    ROW_VARIANTS\n}\n\npub fn surface_collapse_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    SURFACE_VARIANTS\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "notification"
+  ]
+}

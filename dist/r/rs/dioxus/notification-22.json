@@ -1,0 +1,33 @@
+{
+  "name": "notification-22",
+  "type": "registry:component",
+  "title": "Custom toast",
+  "description": "A sent message in a custom toast with View and Undo.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/notification/notification_22.rs",
+      "type": "registry:component",
+      "target": "src/components/notification/notification_22.rs",
+      "sha256": "8fa586e50eb784cc8bea098d0536f1be82a8025b3393ebe866e58bb923d5b842",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::XIcon;\nuse ndekoui_dioxus::toast::{self, ToastId, ToastOptions};\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\nconst TEXT_ACTION: &str = \"h-auto px-0 text-[13px] leading-5\";\n\n/// The toast's content: the sent message with View and Undo.\n#[component]\nfn MessageSentToast(toast_id: ToastId) -> Element {\n    let undo_id = toast_id.clone();\n    let undo = move |_| {\n        toast::dismiss(undo_id.clone());\n    };\n    let close = move |_| {\n        toast::dismiss(toast_id.clone());\n    };\n    rsx! {\n        div { class: \"flex w-full items-center gap-3 font-normal\",\n            StatusOrb { tone: StatusOrbTone::Success, size: StatusOrbSize::Sm }\n            div { class: \"flex grow items-center justify-between gap-4\",\n                p { class: \"text-foreground text-[13px] leading-5\", \"Message sent\" }\n                div { class: \"flex items-center gap-1.5 whitespace-nowrap\",\n                    Button {\n                        variant: ButtonVariant::Link,\n                        size: ButtonSize::Sm,\n                        class: TEXT_ACTION,\n                        \"View\"\n                    }\n                    span { aria_hidden: \"true\", class: \"text-muted-foreground\", \"·\" }\n                    Button {\n                        variant: ButtonVariant::Link,\n                        size: ButtonSize::Sm,\n                        class: TEXT_ACTION,\n                        onclick: undo,\n                        \"Undo\"\n                    }\n                }\n            }\n            Button {\n                variant: ButtonVariant::Ghost,\n                size: ButtonSize::IconSm,\n                aria_label: \"Dismiss notification\",\n                class: \"text-muted-foreground -my-1 -me-1.5\",\n                onclick: close,\n                XIcon {}\n            }\n        }\n    }\n}\n\nfn render_message_sent(toast_id: ToastId) -> Element {\n    rsx! {\n        MessageSentToast { toast_id }\n    }\n}\n\nfn show_message_sent() {\n    toast::custom(render_message_sent, ToastOptions::new());\n}\n\n/// A sent message in a custom toast with View and Undo.\n#[component]\npub fn Notification22() -> Element {\n    rsx! {\n        Button {\n            variant: ButtonVariant::Outline,\n            onclick: move |_| show_message_sent(),\n            \"Show custom toast\"\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "notification"
+  ]
+}

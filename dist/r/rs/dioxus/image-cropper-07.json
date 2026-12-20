@@ -1,0 +1,32 @@
+{
+  "name": "image-cropper-07",
+  "type": "registry:component",
+  "title": "Round crop area",
+  "description": "A circular crop area for avatars.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/cropper.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/image_cropper/image_cropper_07.rs",
+      "type": "registry:component",
+      "target": "src/components/image_cropper/image_cropper_07.rs",
+      "sha256": "bdf217824355a40992f4defc0ecefc61ab59024ebe29f6a81ec628791f0f4024",
+      "content": "use dioxus::prelude::*;\n\nuse super::parts::placeholder_image::use_placeholder_image;\nuse crate::components::ui::cropper::{Cropper, CropperCropArea, CropperDescription, CropperImage};\n\n/// A cropper with a round crop area, for avatars.\n#[component]\npub fn ImageCropper07() -> Element {\n    let image = use_placeholder_image();\n\n    rsx! {\n        div { class: \"w-full\",\n            if let Some(image) = image {\n                Cropper { class: \"h-80\", image,\n                    CropperDescription {}\n                    CropperImage {}\n                    CropperCropArea { class: \"rounded-full\" }\n                }\n            } else {\n                div {\n                    aria_hidden: \"true\",\n                    class: \"bg-foreground/[0.04] h-80 w-full rounded-xl\",\n                }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/image_cropper/parts/placeholder_image.rs",
+      "type": "registry:component",
+      "target": "src/components/image_cropper/parts/placeholder_image.rs",
+      "sha256": "73f95a8e0ee57eaa8f77d4127b33567d31346502faccd0510871e283165c7a62",
+      "content": "use dioxus::document::{Eval, EvalError};\nuse dioxus::prelude::*;\n\n/// Draws the placeholder in the page's card, brand and info colours and\n/// sends it as a PNG data URL (null without a canvas), then again each time\n/// the theme's classes change, until it receives anything.\nconst DRAW_PLACEHOLDER: &str = r#\"\nconst root = document.documentElement;\nconst width = 1200;\nconst height = 800;\nconst washAlpha = 0.35;\nconst fullTurn = Math.PI * 2;\nconst brandCircle = { x: 840, y: 280, radius: 150, alpha: 0.45 };\nconst infoCircle = { x: 360, y: 640, radius: 260, alpha: 0.3 };\nlet drawnKey = null;\nconst tokenOf = (styles, name) => styles.getPropertyValue(name).trim();\nconst fillCircle = (context, circle, color) => {\n  context.globalAlpha = circle.alpha;\n  context.fillStyle = color;\n  context.beginPath();\n  context.arc(circle.x, circle.y, circle.radius, 0, fullTurn);\n  context.fill();\n};\nconst draw = () => {\n  const styles = getComputedStyle(root);\n  const base = tokenOf(styles, \"--card\");\n  const brand = tokenOf(styles, \"--primary\");\n  const info = tokenOf(styles, \"--info\");\n  const canvas = document.createElement(\"canvas\");\n  canvas.width = width;\n  canvas.height = height;\n  const context = canvas.getContext(\"2d\");\n  if (!context) {\n    return null;\n  }\n  context.fillStyle = base;\n  context.fillRect(0, 0, width, height);\n  const wash = context.createLinearGradient(0, 0, width, height);\n  wash.addColorStop(0, brand);\n  wash.addColorStop(1, info);\n  context.globalAlpha = washAlpha;\n  context.fillStyle = wash;\n  context.fillRect(0, 0, width, height);\n  fillCircle(context, brandCircle, brand);\n  fillCircle(context, infoCircle, info);\n  return canvas.toDataURL(\"image/png\");\n};\nconst follow = () => {\n  const key = root.className;\n  if (key === drawnKey) {\n    return;\n  }\n  drawnKey = key;\n  dioxus.send(draw());\n};\nfollow();\nconst observer = new MutationObserver(follow);\nobserver.observe(root, { attributes: true, attributeFilter: [\"class\", \"style\", \"data-theme\"] });\nawait dioxus.recv();\nobserver.disconnect();\n\"#;\n\n/// Takes each placeholder the page draws for as long as the cropper lives.\nasync fn follow_placeholder(mut image: Signal<Option<String>>, mut page: Eval) {\n    loop {\n        let received = page.recv::<Option<String>>().await;\n        match received {\n            Ok(url) => image.set(url),\n            Err(EvalError::Finished | EvalError::Unsupported) => return,\n            Err(_) => continue,\n        }\n    }\n}\n\n/// The placeholder image the croppers show, drawn in the page's theme: none\n/// on the server and until the page has loaded, then a PNG data URL, drawn\n/// again when the theme changes.\npub fn use_placeholder_image() -> Option<String> {\n    let image = use_signal(|| None::<String>);\n    let mut page = use_hook(|| CopyValue::new(None::<Eval>));\n    // Effects run once the page has the render, and never on the server.\n    use_effect(move || {\n        let follow = document::eval(DRAW_PLACEHOLDER);\n        page.set(Some(follow));\n        spawn(follow_placeholder(image, follow));\n    });\n    use_drop(move || {\n        let follow = page.try_peek().map(|follow| *follow);\n        if let Ok(Some(follow)) = follow {\n            let _ = follow.send(false);\n        }\n    });\n    image()\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "image-cropper"
+  ]
+}

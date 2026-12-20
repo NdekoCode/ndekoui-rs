@@ -1,0 +1,31 @@
+{
+  "name": "motion-scroll-text-marquee",
+  "type": "registry:component",
+  "title": "Scroll text marquee",
+  "description": "A large line of text that loops sideways and speeds up with the scroll.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/core/scroll_text_marquee.rs",
+      "type": "registry:component",
+      "target": "src/components/core/scroll_text_marquee.rs",
+      "sha256": "10d0464f2d60d7a5396da4e0d75eba372029c36dc46f3ec137b4d5a9d1b02eb3",
+      "content": "use leptos::html::Div;\nuse leptos::prelude::*;\nuse ndekoui_leptos::motion::{\n    ElementNode, InViewOptions, ScrollBoost, use_frame_loop, use_in_view_within, use_measured_size,\n    use_scroll, wrap,\n};\nuse ndekoui_leptos::{cn, use_prefers_reduced_motion};\n\n/// The way the text runs at rest.\n#[allow(dead_code, reason = \"an app runs its text one way or the other\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum ScrollTextMarqueeDirection {\n    #[default]\n    Left,\n    Right,\n}\n\nconst MS_PER_SECOND: f64 = 1000.0;\n\nconst ROOT_CLASS: &str =\n    \"flex overflow-hidden text-5xl leading-tight font-semibold whitespace-nowrap sm:text-7xl\";\n\nconst COPY_CLASS: &str = \"shrink-0 pr-[0.4em]\";\n\nfn sign_of(direction: ScrollTextMarqueeDirection) -> f64 {\n    match direction {\n        ScrollTextMarqueeDirection::Left => -1.0,\n        ScrollTextMarqueeDirection::Right => 1.0,\n    }\n}\n\n/// The way the text runs under `boost`. A bidirectional one turns with the\n/// scroll and keeps its way when the scroll stops.\nfn next_sign_of(boost: f64, base_sign: f64, current: f64, bidirectional: bool) -> f64 {\n    if !bidirectional {\n        return base_sign;\n    }\n    if boost < 0.0 {\n        return -base_sign;\n    }\n    if boost > 0.0 {\n        return base_sign;\n    }\n    current\n}\n\nfn translate_of(offset: f64, copy_width: f64) -> String {\n    if copy_width == 0.0 {\n        return \"translateX(0px)\".to_string();\n    }\n    let wrapped_offset = wrap(-copy_width, 0.0, offset);\n    format!(\"translateX({wrapped_offset}px)\")\n}\n\n/// A line of large text that runs without end, faster while the page\n/// scrolls. It rests out of view, and stays still under reduced motion.\n#[component]\npub fn ScrollTextMarquee(\n    children: ChildrenFn,\n    /// How fast the text runs at rest, in pixels per second.\n    #[prop(default = 60.0)]\n    speed: f64,\n    #[prop(optional)] direction: ScrollTextMarqueeDirection,\n    /// Turns the text around while the page scrolls up.\n    #[prop(optional)]\n    bidirectional: bool,\n    /// How many copies of the text follow each other.\n    #[prop(default = 4)]\n    repeat: usize,\n    /// The scrolling area to follow, instead of the page.\n    #[prop(optional)]\n    container_ref: Option<NodeRef<Div>>,\n    #[prop(into, optional)] class: MaybeProp<String>,\n) -> impl IntoView {\n    let root = ElementNode::new();\n    let copy = use_measured_size();\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let is_in_view = use_in_view_within(root, InViewOptions::default());\n    let scroll_top = use_scroll(container_ref).y();\n    let base_sign = sign_of(direction);\n    let sign = StoredValue::new(base_sign);\n    let boost = StoredValue::new(ScrollBoost::default());\n    let offset = RwSignal::new(0.0_f64);\n    let is_moving = Signal::derive(move || is_in_view.get() && !should_reduce_motion.get());\n    use_frame_loop(is_moving, move |now, delta| {\n        let top = scroll_top.get_untracked();\n        let advanced = boost.try_update_value(|boost| boost.advance(top, now));\n        let current_boost = advanced.unwrap_or_default();\n        let next_sign = next_sign_of(current_boost, base_sign, sign.get_value(), bidirectional);\n        sign.set_value(next_sign);\n        let seconds = delta / MS_PER_SECOND;\n        let distance_at_rest = speed * seconds;\n        let multiplier = 1.0 + current_boost.abs();\n        let distance = distance_at_rest * multiplier;\n        offset.update(|offset| *offset += next_sign * distance);\n    });\n    let track_style = move || {\n        let copy_width = copy.size().map(|size| size.width);\n        let transform = translate_of(offset.get(), copy_width.unwrap_or_default());\n        format!(\"transform:{transform}\")\n    };\n    let root_class = move || {\n        let caller_class = class.get().unwrap_or_default();\n        cn(&[ROOT_CLASS, &caller_class])\n    };\n\n    view! {\n        <div node_ref=root class=root_class>\n            <div class=\"flex w-max\" style=track_style>\n                <span node_ref=copy.node() class=COPY_CLASS>\n                    {children()}\n                </span>\n                {(1..repeat)\n                    .map(|_| {\n                        view! {\n                            <span aria-hidden=\"true\" class=COPY_CLASS>\n                                {children()}\n                            </span>\n                        }\n                    })\n                    .collect_view()}\n            </div>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

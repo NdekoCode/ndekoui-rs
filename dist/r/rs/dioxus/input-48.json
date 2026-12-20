@@ -1,0 +1,33 @@
+{
+  "name": "input-48",
+  "type": "registry:component",
+  "title": "Card number input",
+  "description": "A card number that formats itself as you type.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/input/input_48.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_48.rs",
+      "sha256": "e97aba0a7027bd3aefe23ff170f449e4eca3239fefe3cf265e8709e1588f372e",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::CreditCardIcon;\nuse ndekoui_dioxus::payment_inputs::use_payment_inputs;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nconst CARD_ICON: &str = \"text-muted-foreground pointer-events-none absolute inset-y-0 start-0 flex w-8 items-center justify-center peer-disabled:opacity-50\";\n\n/// A card number that formats itself as you type.\n#[component]\npub fn Input48() -> Element {\n    let id = use_id();\n    let number_id = format!(\"{id}-number\");\n    let payment = use_payment_inputs();\n    let attributes = payment.card_number_attributes(&number_id);\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Card number\" }\n            div { class: \"relative\",\n                Input {\n                    id: \"{number_id}\",\n                    class: \"peer ps-8 tabular-nums [direction:inherit]\",\n                    value: payment.card_number(),\n                    oninput: move |event| payment.change_card_number(event),\n                    attributes,\n                }\n                span { class: CARD_ICON,\n                    CreditCardIcon { class: \"size-4\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "name": "heroes-08",
+  "type": "registry:block",
+  "title": "Hero on a grid",
+  "description": "A centred hero on a square grid where app tiles fade into its cells and out again, never two neighbours at once, around a headline that keeps the page colour.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/brand-logos.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/brand-tile.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-autoplay.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/blocks/heroes/heroes_08/mod.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/heroes_08/mod.rs",
+      "sha256": "292659d180b14ad5c334c0bbe6f0ce68d1bf8a18d3532daabd5fefd604e746ee",
+      "content": "pub mod data;\npub mod grid_layer;\n\nuse leptos::prelude::*;\nuse ndekoui_leptos::icons::ArrowRightIcon;\n\nuse crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep, use_autoplay};\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nuse self::data::{HERO, ORDER};\nuse self::grid_layer::GridLayer;\n\nconst SWAP_EVERY_MS: i32 = 1400;\n\n/// A centred hero on a square grid where app tiles fade into its cells and out\n/// again, never two neighbours at once, around a headline that keeps the page\n/// colour.\n#[component]\npub fn Heroes08() -> impl IntoView {\n    let step = RwSignal::new(0);\n    let advance = move || step.update(|current| *current = (*current + 1) % ORDER.len() as i32);\n    let start_over = move || step.set(0);\n    let autoplay = use_autoplay::<leptos::html::Div>(\n        ORDER\n            .iter()\n            .map(|_| AutoplayStep::new(f64::from(SWAP_EVERY_MS), advance))\n            .collect::<Vec<_>>(),\n        AutoplayOptions::new()\n            .loop_after(f64::from(0))\n            .on_reset(start_over),\n    );\n    let step_2 = Signal::derive(move || step.get());\n    view! {\n        <section class=\"@container\">\n            <div node_ref=autoplay.node_ref class=\"relative isolate min-h-[36rem] overflow-hidden\">\n                <GridLayer step=step_2 />\n                <div\n                    class=\"relative mx-auto flex max-w-3xl flex-col items-center px-4 py-24 @2xl:py-32\"\n                >\n                    <div\n                        class=\"bg-background flex flex-col items-center gap-6 rounded-2xl text-center shadow-[0_0_2.5rem_2rem_var(--background)]\"\n                    >\n                        <p class=\"text-primary-ink text-sm font-medium\">{HERO.eyebrow}</p>\n                        <h1 class=\"text-4xl font-semibold text-balance @2xl:text-5xl\">\n                            {HERO.title}\n                        </h1>\n                        <p class=\"text-muted-foreground max-w-xl text-base text-pretty\">\n                            {HERO.description}\n                        </p>\n                        <div class=\"flex flex-wrap justify-center gap-2 pt-1\">\n                            <Button size=ButtonSize::Lg href=\"#\">\n                                {HERO.primary_action}\n                                <ArrowRightIcon />\n                            </Button>\n                            <Button size=ButtonSize::Lg variant=ButtonVariant::Outline href=\"#\">\n                                {HERO.secondary_action}\n                            </Button>\n                        </div>\n                    </div>\n                </div>\n            </div>\n        </section>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/blocks/heroes/heroes_08/grid_layer.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/heroes_08/grid_layer.rs",
+      "sha256": "760fde9af5623947d81686048aeb421f2fefc7cd45e74c791613ffe9963c8852",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\n\nuse crate::components::ui::brand_tile::{BrandTile, BrandTileSize};\n\nuse super::data::{CELLS, GridCell, LIT_COUNT, ORDER};\n\nconst GRID_STYLE: &str = \"background-image:linear-gradient(to right, var(--border) var(--hairline), transparent var(--hairline)), linear-gradient(to bottom, var(--border) var(--hairline), transparent var(--hairline));background-size:var(--cell) var(--cell)\";\n\nconst BOARD_STYLE: &str = \"width:calc(var(--cell) * 21)\";\n\nconst LINES_FADE: &str =\n    \"[mask-image:radial-gradient(ellipse_70%_80%_at_50%_45%,black_40%,transparent_100%)]\";\n\nfn cell_style_of(cell: &'static GridCell) -> String {\n    let style = format!(\"--column:{};--row:{}\", cell.column, cell.row);\n    style\n}\n\nfn is_lit_at(step: i32, cell_index: i32) -> bool {\n    let rank = ORDER\n        .iter()\n        .position(|&candidate| candidate as i32 == cell_index)\n        .map_or(-1, |index| index as i32);\n    let count = ORDER.len();\n    let shifted = rank - step + count as i32;\n    let distance = shifted % count as i32;\n    distance < LIT_COUNT\n}\n\nfn lit_of(is_lit: bool) -> Option<&'static str> {\n    if is_lit {\n        return Some(\"\");\n    }\n    None\n}\n\nfn cell_of((index, cell): (i32, &'static GridCell), step: Signal<i32>) -> impl IntoView + use<> {\n    let is_lit = move || is_lit_at(step.get(), index);\n    let style = cell_style_of(cell);\n    let brand = cell.brand;\n    view! {\n        <span\n            style=style\n            data-lit=move || lit_of(is_lit())\n            class=\"absolute top-[calc(var(--cell)*var(--row))] left-[calc(var(--cell)*var(--column))] flex size-(--cell) scale-90 items-center justify-center opacity-0 transition-[opacity,scale] duration-300 ease-(--ease-out-strong) data-lit:scale-100 data-lit:opacity-100 data-lit:duration-500 motion-reduce:transition-none\"\n        >\n            <BrandTile brand=brand size=BrandTileSize::Xxl />\n        </span>\n    }\n}\n\n#[component]\npub fn GridLayer(step: Signal<i32>) -> impl IntoView {\n    let cells = (0..).zip(CELLS.iter()).map(|entry| cell_of(entry, step));\n    let cells = cells.collect_view();\n    let class = cn(&[\"absolute inset-0\", LINES_FADE]);\n    view! {\n        <div\n            aria-hidden=\"true\"\n            class=\"pointer-events-none absolute inset-0 overflow-hidden [--cell:4.5rem]\"\n        >\n            <div style=BOARD_STYLE class=\"absolute inset-y-0 left-1/2 -translate-x-1/2\">\n                <div style=GRID_STYLE class=class />\n                {cells}\n            </div>\n        </div>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/blocks/heroes/heroes_08/data.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/heroes_08/data.rs",
+      "sha256": "b606ff6d15cce918baf67e0db1191377b509f5dec053f26b7e3daf612ad93f9b",
+      "content": "use crate::components::lib::brand_logos::BrandSlug;\n\npub struct GridCell {\n    #[allow(dead_code, reason = \"React reads it, this flavour does not\")]\n    pub name: &'static str,\n    pub brand: BrandSlug,\n    pub column: i32,\n    pub row: i32,\n}\n\npub struct Hero {\n    pub eyebrow: &'static str,\n    pub title: &'static str,\n    pub description: &'static str,\n    pub primary_action: &'static str,\n    pub secondary_action: &'static str,\n}\n\npub const HERO: Hero = Hero {\n    eyebrow: \"Integrations\",\n    title: \"Bring every app your team uses into one workspace\",\n    description: \"Connect calendars, trackers, files and payments once. Each app keeps its own rules, and a single feed shows what changed across all of them.\",\n    primary_action: \"Connect your first app\",\n    secondary_action: \"Browse the integrations\",\n};\n\n#[allow(\n    dead_code,\n    reason = \"React reads it, this item writes its value out instead\"\n)]\npub const COLUMNS: i32 = 21;\n\npub const CELLS: &[GridCell] = &[\n    GridCell {\n        name: \"Google Calendar\",\n        brand: BrandSlug::GoogleCalendar,\n        column: 2,\n        row: 1,\n    },\n    GridCell {\n        name: \"Gmail\",\n        brand: BrandSlug::Gmail,\n        column: 4,\n        row: 2,\n    },\n    GridCell {\n        name: \"Notion\",\n        brand: BrandSlug::Notion,\n        column: 3,\n        row: 4,\n    },\n    GridCell {\n        name: \"Google Drive\",\n        brand: BrandSlug::GoogleDrive,\n        column: 5,\n        row: 5,\n    },\n    GridCell {\n        name: \"Zoom\",\n        brand: BrandSlug::Zoom,\n        column: 2,\n        row: 6,\n    },\n    GridCell {\n        name: \"GitHub\",\n        brand: BrandSlug::GitHub,\n        column: 18,\n        row: 1,\n    },\n    GridCell {\n        name: \"Linear\",\n        brand: BrandSlug::Linear,\n        column: 16,\n        row: 2,\n    },\n    GridCell {\n        name: \"Figma\",\n        brand: BrandSlug::Figma,\n        column: 17,\n        row: 4,\n    },\n    GridCell {\n        name: \"Stripe\",\n        brand: BrandSlug::Stripe,\n        column: 15,\n        row: 5,\n    },\n    GridCell {\n        name: \"Jira\",\n        brand: BrandSlug::Jira,\n        column: 18,\n        row: 6,\n    },\n    GridCell {\n        name: \"Sentry\",\n        brand: BrandSlug::Sentry,\n        column: 8,\n        row: 0,\n    },\n    GridCell {\n        name: \"HubSpot\",\n        brand: BrandSlug::HubSpot,\n        column: 12,\n        row: 0,\n    },\n    GridCell {\n        name: \"Shopify\",\n        brand: BrandSlug::Shopify,\n        column: 9,\n        row: 7,\n    },\n    GridCell {\n        name: \"Zapier\",\n        brand: BrandSlug::Zapier,\n        column: 11,\n        row: 7,\n    },\n];\n\npub const ORDER: &[usize] = &[0, 5, 10, 13, 3, 8, 11, 12, 2, 7, 1, 6, 4, 9];\n\npub const LIT_COUNT: i32 = 4;\n"
+    }
+  ],
+  "categories": [
+    "blocks",
+    "heroes"
+  ]
+}

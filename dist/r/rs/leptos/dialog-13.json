@@ -1,0 +1,36 @@
+{
+  "name": "dialog-13",
+  "type": "registry:component",
+  "title": "Sign-up dialog",
+  "description": "Name, email and password, with Google as the other way in.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/dialog.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/dialog/dialog_13.rs",
+      "type": "registry:component",
+      "target": "src/components/dialog/dialog_13.rs",
+      "sha256": "e7fef9520fa4dfb39a255c42c99e250e7a5398a9538cc4a6233236f9dcf08fd2",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::GoogleBrandIcon;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dialog::{\n    Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger,\n};\nuse crate::components::ui::input::Input;\nuse crate::components::ui::label::Label;\n\nconst BRAND_STYLE: &str = \"--gem:var(--primary)\";\n\nconst LINK: &str = concat!(\n    \"text-primary-ink rounded-sm font-medium underline-offset-4 hover:underline \",\n    \"focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25\",\n);\n\nconst OR_DIVIDER: &str = \"text-muted-foreground flex items-center gap-3 text-xs before:h-(--hairline) before:flex-1 before:bg-border after:h-(--hairline) after:flex-1 after:bg-border\";\n\n#[component]\nfn AcmeMark() -> impl IntoView {\n    view! {\n        <span\n            aria-hidden=\"true\"\n            style=BRAND_STYLE\n            class=\"gem-plate flex size-10 shrink-0 items-center justify-center rounded-xl\"\n        >\n            <svg\n                viewBox=\"0 0 24 24\"\n                fill=\"none\"\n                stroke=\"currentColor\"\n                stroke-width=\"2.25\"\n                stroke-linecap=\"round\"\n                stroke-linejoin=\"round\"\n                class=\"size-5\"\n            >\n                <path d=\"M12 4.5 20 19H4l8-14.5Z\" />\n                <path d=\"M8.75 14h6.5\" />\n            </svg>\n        </span>\n    }\n}\n\n/// Name, email and password, with Google as the other way in.\n#[component]\npub fn Dialog13() -> impl IntoView {\n    let id = use_id();\n    let name_id = format!(\"{id}-name\");\n    let email_id = format!(\"{id}-email\");\n    let password_id = format!(\"{id}-password\");\n    let class = cn(&[&button_variants(\n        ButtonVariant::Outline,\n        ButtonSize::Default,\n    )]);\n    view! {\n        <Dialog>\n            <DialogTrigger class=class>\"Sign up\"</DialogTrigger>\n            <DialogContent class=\"max-w-md\">\n                <div class=\"flex flex-col items-center gap-4\">\n                    <AcmeMark />\n                    <DialogHeader class=\"px-8 text-center\">\n                        <DialogTitle>\"Create your Acme account\"</DialogTitle>\n                        <DialogDescription>\n                            \"We only need a few details to get you started.\"\n                        </DialogDescription>\n                    </DialogHeader>\n                </div>\n                <form class=\"flex flex-col gap-5\">\n                    <div class=\"flex flex-col gap-4\">\n                        <div class=\"grid gap-2\">\n                            <Label attr:r#for=name_id.clone()>\"Full name\"</Label>\n                            <Input\n                                id=name_id.clone()\n                                attr:autocomplete=\"name\"\n                                attr:placeholder=\"Amara Okafor\"\n                                attr:required=true\n                            />\n                        </div>\n                        <div class=\"grid gap-2\">\n                            <Label attr:r#for=email_id.clone()>\"Email\"</Label>\n                            <Input\n                                id=email_id.clone()\n                                attr:r#type=\"email\"\n                                attr:autocomplete=\"email\"\n                                attr:placeholder=\"amara@example.com\"\n                                attr:required=true\n                            />\n                        </div>\n                        <div class=\"grid gap-2\">\n                            <Label attr:r#for=password_id.clone()>\"Password\"</Label>\n                            <Input\n                                id=password_id.clone()\n                                attr:r#type=\"password\"\n                                attr:autocomplete=\"new-password\"\n                                attr:placeholder=\"At least 8 characters\"\n                                attr:required=true\n                            />\n                        </div>\n                    </div>\n                    <Button r#type=\"button\" size=ButtonSize::Lg class=\"w-full\">\n                        \"Create account\"\n                    </Button>\n                </form>\n                <div class=OR_DIVIDER>\"or\"</div>\n                <Button variant=ButtonVariant::Outline size=ButtonSize::Lg>\n                    <GoogleBrandIcon />\n                    \"Continue with Google\"\n                </Button>\n                <p class=\"text-muted-foreground text-center text-xs\">\n                    \"By signing up you agree to our\"\n                    {\" \"}\n                    <a href=\"#\" class=LINK>\"Terms\"</a>\n                    \".\"\n                </p>\n            </DialogContent>\n        </Dialog>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dialog"
+  ]
+}

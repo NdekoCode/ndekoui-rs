@@ -1,0 +1,31 @@
+{
+  "name": "motion-timeline-animation",
+  "type": "registry:component",
+  "title": "Timeline animation",
+  "description": "A vertical timeline whose line fills as the page scrolls, with entries that settle in once as they arrive.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/core/timeline_animation.rs",
+      "type": "registry:component",
+      "target": "src/components/core/timeline_animation.rs",
+      "sha256": "eb1f6d4c0b1e1b8870d20eb2ad55cde45f4525a888a84493c9674aa7874104c6",
+      "content": "use leptos::context::Provider;\nuse leptos::html::Div;\nuse leptos::prelude::*;\nuse ndekoui_leptos::motion::{\n    CubicBezier, ElementNode, InViewOptions, Reveal, Target, Transition, scale_transform,\n    use_in_view_within, use_reveal, use_scroll_progress,\n};\nuse ndekoui_leptos::{cn, use_prefers_reduced_motion};\n\nconst EASE_OUT_STRONG: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);\n\nconst SETTLE: Transition = Transition::tween(0.3, EASE_OUT_STRONG);\n\n/// How far below its place an entry starts, in pixels.\nconst SETTLE_DISTANCE: f64 = 8.0;\n\nconst SETTLE_MARGIN: &str = \"0px 0px -10% 0px\";\n\nconst SETTLING: Target = Target {\n    opacity: Some(0.0),\n    y: Some(SETTLE_DISTANCE),\n    ..Target::NONE\n};\n\nconst SETTLED: Target = Target {\n    opacity: Some(1.0),\n    y: Some(0.0),\n    ..Target::NONE\n};\n\n/// The scrolling area the entries follow.\n#[derive(Clone, Copy)]\nstruct TimelineAnimationContext {\n    container_ref: Option<NodeRef<Div>>,\n}\n\nfn settle_of(should_reduce_motion: bool) -> Reveal {\n    if should_reduce_motion {\n        return Reveal {\n            hidden: SETTLED,\n            visible: SETTLED,\n            transition: Some(Transition::Instant),\n            delay: 0.0,\n            skips_movement: true,\n        };\n    }\n    Reveal {\n        hidden: SETTLING,\n        visible: SETTLED,\n        transition: Some(SETTLE),\n        delay: 0.0,\n        skips_movement: false,\n    }\n}\n\n/// The dot lights up as soon as the line leaves it.\nfn reached_opacity_of(progress: f64) -> u8 {\n    if progress > 0.0 {\n        return 1;\n    }\n    0\n}\n\n/// A list of entries on a line that fills as it is scrolled through.\n#[component]\npub fn TimelineAnimation(\n    children: Children,\n    #[prop(into, optional)] class: MaybeProp<String>,\n    /// The scrolling area to follow, instead of the page.\n    #[prop(optional)]\n    container_ref: Option<NodeRef<Div>>,\n) -> impl IntoView {\n    let context = TimelineAnimationContext { container_ref };\n    let root_class = move || {\n        let caller_class = class.get().unwrap_or_default();\n        cn(&[\"flex flex-col\", &caller_class])\n    };\n\n    view! {\n        <ol class=root_class>\n            <Provider value=context>{children()}</Provider>\n        </ol>\n    }\n}\n\n/// One entry: its dot, the line down to the next one, and its content,\n/// which settles into place the first time it is in view. Under reduced\n/// motion the line is full and the content is in place.\n#[component]\npub fn TimelineAnimationItem(\n    children: Children,\n    #[prop(into, optional)] class: MaybeProp<String>,\n) -> impl IntoView {\n    let item = ElementNode::new();\n    let segment = ElementNode::new();\n    let context = use_context::<TimelineAnimationContext>();\n    let container_ref = context.and_then(|context| context.container_ref);\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let options = InViewOptions {\n        root: container_ref,\n        margin: Some(SETTLE_MARGIN),\n        once: true,\n        ..InViewOptions::default()\n    };\n    let is_in_view = use_in_view_within(item, options);\n    let is_settled = Signal::derive(move || is_in_view.get() || should_reduce_motion.get());\n    let settle = Signal::derive(move || settle_of(should_reduce_motion.get()));\n    let settle_style = use_reveal(settle, is_settled);\n    // The segment runs from this dot to the next one, so its progress fills\n    // the line exactly where the middle of the scrolling area is.\n    let progress = use_scroll_progress(segment, container_ref, [\"start center\", \"end center\"]);\n    let line_fill = move || {\n        if should_reduce_motion.get() {\n            return 1.0;\n        }\n        progress.get()\n    };\n    let line_style = move || {\n        let transform = scale_transform(\"scaleY\", line_fill());\n        format!(\"transform:{transform}\")\n    };\n    let dot_style = move || {\n        let opacity = reached_opacity_of(line_fill());\n        format!(\"opacity:{opacity}\")\n    };\n    let root_class = move || {\n        let caller_class = class.get().unwrap_or_default();\n        cn(&[\"group/item relative ps-8 pb-10 last:pb-0\", &caller_class])\n    };\n\n    view! {\n        <li node_ref=item class=root_class>\n            <span\n                node_ref=segment\n                aria-hidden=\"true\"\n                class=\"bg-border absolute start-[7.5px] top-2.5 -bottom-2.5 w-px group-last/item:invisible\"\n            >\n                <span style=line_style class=\"bg-primary absolute inset-0 origin-top\"></span>\n            </span>\n            <span\n                aria-hidden=\"true\"\n                class=\"bg-muted absolute start-0 top-0.5 grid size-4 place-items-center rounded-full\"\n            >\n                <span class=\"bg-foreground/15 col-start-1 row-start-1 size-1.5 rounded-full\"></span>\n                <span\n                    style=dot_style\n                    class=\"bg-primary col-start-1 row-start-1 size-1.5 rounded-full transition-opacity duration-200\"\n                ></span>\n            </span>\n            <div style=settle_style>{children()}</div>\n        </li>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

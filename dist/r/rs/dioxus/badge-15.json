@@ -1,0 +1,45 @@
+{
+  "name": "badge-15",
+  "type": "registry:component",
+  "title": "Price pill",
+  "description": "A pill whose price rolls figure by figure to a new amount while its width follows the figures, with the billing period under it where only the word that changed rolls.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/motion-number.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/motion-word-roll.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/segments.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-autoplay.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-kept-height.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/badge/badge_15.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_15.rs",
+      "sha256": "aafeb8aa3ec67a7a8bb95a90ea5d746adfef11948479d403560f4838926a9543",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::number_format::{\n    Currency, NumberFormat, NumberFormatOptions, NumberLocale, NumberStyle,\n};\n\nuse super::parts::use_hover::use_hover;\nuse crate::components::core::motion_number::MotionNumber;\nuse crate::components::core::word_roll::WordRoll;\nuse crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep, use_autoplay};\nuse crate::components::hooks::use_kept_height::use_kept_height;\nuse crate::components::ui::animated_size::{AnimatedSize, AnimatedSizeAs, SizeAxis};\nuse crate::components::ui::live_region::LiveRegion;\nuse crate::components::ui::segments::{Segment, Segments};\n\n/// A billing period the pill can show.\n#[derive(Clone, Copy, PartialEq)]\nenum Period {\n    Monthly,\n    Yearly,\n}\n\n/// A year costs ten months, so a digit comes and goes with the change and\n/// the pill has a width to follow.\nfn amount_of(period: Period) -> f64 {\n    match period {\n        Period::Monthly => 24.0,\n        Period::Yearly => 240.0,\n    }\n}\n\nfn caption_of(period: Period) -> &'static str {\n    match period {\n        Period::Monthly => \"Billed monthly\",\n        Period::Yearly => \"Billed yearly\",\n    }\n}\n\nfn period_of(value: &str) -> Period {\n    if value == \"yearly\" {\n        return Period::Yearly;\n    }\n    Period::Monthly\n}\n\nfn value_of(period: Period) -> &'static str {\n    match period {\n        Period::Monthly => \"monthly\",\n        Period::Yearly => \"yearly\",\n    }\n}\n\nfn periods() -> Vec<Segment> {\n    vec![\n        Segment::new(\"monthly\", \"Monthly\"),\n        Segment::new(\"yearly\", \"Yearly\"),\n    ]\n}\n\n/// Whole dollars, as `{ style: 'currency', currency: 'USD',\n/// maximumFractionDigits: 0 }` writes them.\nconst WHOLE_DOLLARS: NumberFormatOptions = NumberFormatOptions {\n    style: NumberStyle::Currency(Currency::Usd),\n    maximum_fraction_digits: Some(0),\n    ..NumberFormatOptions::new()\n};\n\n/// Long enough in each period for the figures to land and be read before\n/// they roll again.\nconst MONTHLY_HOLD_MS: f64 = 1800.0;\n\nconst YEARLY_HOLD_MS: f64 = 3000.0;\n\nconst RESTART_HOLD_MS: f64 = 1500.0;\n\nconst PILL: &str = \"bg-primary/10 text-primary-ink inline-flex h-11 items-center rounded-full px-5 text-2xl font-semibold\";\n\nfn spoken_amount_of(amount: f64) -> String {\n    let format = NumberFormat::new(NumberLocale::EnUs, &WHOLE_DOLLARS);\n    let Ok(format) = format else {\n        return amount.to_string();\n    };\n    format.format(amount)\n}\n\nfn announcement_of(period: Period) -> String {\n    let amount = spoken_amount_of(amount_of(period));\n    let caption = caption_of(period).to_lowercase();\n    format!(\"{amount}, {caption}\")\n}\n\n/// A pill with a price in it and the period under it: the figures roll to\n/// a new amount while the pill eases to their width, and only the words\n/// that change in the caption roll.\n#[component]\nfn PricePill(amount: f64, caption: String) -> Element {\n    rsx! {\n        div { class: \"flex flex-col items-center gap-2\",\n            span { class: PILL,\n                AnimatedSize {\n                    r#as: AnimatedSizeAs::Span,\n                    axis: SizeAxis::Width,\n                    content_class: \"flex items-baseline\",\n                    MotionNumber {\n                        value: amount,\n                        format: WHOLE_DOLLARS,\n                        class: \"leading-8\",\n                    }\n                }\n            }\n            p { class: \"text-muted-foreground flex text-xs\",\n                WordRoll { text: caption, value: amount }\n            }\n        }\n    }\n}\n\n/// A price pill that rolls between the monthly and the yearly price, on\n/// its own until a pointer rests on it, or from the period switch.\n#[component]\npub fn Badge15() -> Element {\n    let mut period = use_signal(|| Period::Monthly);\n    let mut announcement = use_signal(String::new);\n    let hover = use_hover();\n    let autoplay = use_autoplay(\n        vec![\n            AutoplayStep::new(MONTHLY_HOLD_MS, move || period.set(Period::Yearly)),\n            AutoplayStep::new(YEARLY_HOLD_MS, move || period.set(Period::Monthly)),\n        ],\n        AutoplayOptions::new()\n            .loop_after(RESTART_HOLD_MS)\n            .on_reset(move || period.set(Period::Monthly))\n            .enabled(!hover.is_hovered()),\n    );\n    let kept = use_kept_height();\n    let choose = move |value: String| {\n        let next = period_of(&value);\n        period.set(next);\n        announcement.set(announcement_of(next));\n    };\n    let shown = period();\n    rsx! {\n        div {\n            class: \"flex w-full max-w-[22rem] flex-col items-center gap-5\",\n            \"data-ndekoui-autoplay\": autoplay.mark(),\n            \"data-ndekoui-kept-height\": kept.mark(),\n            onmounted: move |event| {\n                autoplay.on_mounted(event.clone());\n                kept.on_mounted(event);\n            },\n            onpointerenter: move |event| hover.starts(event),\n            onpointerleave: move |_| hover.ends(),\n            PricePill { amount: amount_of(shown), caption: caption_of(shown) }\n            div { class: \"flex flex-col items-center gap-2\",\n                Segments {\n                    value: value_of(shown),\n                    segments: periods(),\n                    on_value_change: choose,\n                    label: \"Billing period\",\n                }\n                p { class: \"text-muted-foreground text-xs\", \"Illustrative prices\" }\n            }\n            LiveRegion { message: announcement() }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/badge/parts/use_hover.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/parts/use_hover.rs",
+      "sha256": "7dbdc62afe6f90afe2706104f38ac6ef26306b0b6e920072dd2a4c5343b59890",
+      "content": "use dioxus::prelude::*;\n\nconst TOUCH: &str = \"touch\";\n\n/// Whether a mouse or a pen rests on an element. A finger does not hover,\n/// so a touch never counts. Hand `starts` to the element's\n/// `onpointerenter` and `ends` to its `onpointerleave`.\n#[derive(Clone, Copy, PartialEq)]\npub struct Hover {\n    is_hovered: Signal<bool>,\n}\n\nimpl Hover {\n    pub fn is_hovered(&self) -> bool {\n        let is_hovered = self.is_hovered;\n        is_hovered()\n    }\n\n    pub fn starts(&self, event: PointerEvent) {\n        let is_touch = event.pointer_type() == TOUCH;\n        if !is_touch {\n            let mut is_hovered = self.is_hovered;\n            is_hovered.set(true);\n        }\n    }\n\n    pub fn ends(&self) {\n        let mut is_hovered = self.is_hovered;\n        is_hovered.set(false);\n    }\n}\n\n/// `useHover`: nothing rests on the element at first.\npub fn use_hover() -> Hover {\n    let is_hovered = use_signal(|| false);\n    Hover { is_hovered }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

@@ -1,0 +1,135 @@
+use dioxus::prelude::*;
+use ndekoui_dioxus::cn;
+use ndekoui_dioxus::icons::BookIcon;
+use ndekoui_dioxus::number_format::{Currency, NumberFormatOptions, NumberStyle};
+
+use crate::components::motion_number::MotionNumber;
+use crate::components::agent_run::{AgentStatus, SeriesSlot, series_color_of};
+use crate::components::brand_tile::{BrandTile, BrandTileSize};
+use crate::components::mesh_tile::{MeshTile, MeshTileSize};
+
+use super::data::ToolMeta;
+
+/// Every status, in the order the words are listed.
+const STATUS_ORDER: [AgentStatus; 5] = [
+    AgentStatus::Idle,
+    AgentStatus::Running,
+    AgentStatus::Waiting,
+    AgentStatus::Failed,
+    AgentStatus::Done,
+];
+
+const DOT: &str = "size-1.5 shrink-0 rounded-full transition-colors duration-200";
+
+const KEYCAP: &str = "keycap-3d text-muted-foreground inline-flex size-7 shrink-0 items-center justify-center rounded-md";
+
+const SMALL_COST: NumberFormatOptions = NumberFormatOptions {
+    style: NumberStyle::Currency(Currency::Usd),
+    minimum_fraction_digits: Some(3),
+    maximum_fraction_digits: Some(3),
+    ..NumberFormatOptions::new()
+};
+
+const LARGE_COST: NumberFormatOptions = NumberFormatOptions {
+    style: NumberStyle::Currency(Currency::Usd),
+    minimum_fraction_digits: Some(2),
+    maximum_fraction_digits: Some(2),
+    ..NumberFormatOptions::new()
+};
+
+pub fn agent_status_word_of(status: AgentStatus) -> &'static str {
+    match status {
+        AgentStatus::Idle => "Idle",
+        AgentStatus::Running => "Running",
+        AgentStatus::Waiting => "Waiting on you",
+        AgentStatus::Failed => "Failed",
+        AgentStatus::Done => "Done",
+    }
+}
+
+pub fn agent_status_words() -> Vec<String> {
+    let words = STATUS_ORDER.iter();
+    let words = words.map(|status| agent_status_word_of(*status).to_string());
+    words.collect()
+}
+
+fn dot_tone_of(status: AgentStatus) -> &'static str {
+    match status {
+        AgentStatus::Idle => "bg-muted-foreground/45",
+        AgentStatus::Running => "bg-info",
+        AgentStatus::Waiting => "bg-warning",
+        AgentStatus::Failed => "bg-destructive",
+        AgentStatus::Done => "bg-success",
+    }
+}
+
+fn pulse_of(is_live: bool) -> &'static str {
+    if is_live {
+        return "animate-pulse";
+    }
+    ""
+}
+
+/// Matches `format_cost`: three decimals under a dollar, two above.
+fn cost_format_of(usd: f64) -> NumberFormatOptions {
+    if usd < 1.0 {
+        return SMALL_COST;
+    }
+    LARGE_COST
+}
+
+/// A dot only breathes while its agent really runs, and the page lets a
+/// few of them do it at a time.
+#[component]
+pub fn StatusDot(status: AgentStatus, #[props(default)] is_pulsing: bool) -> Element {
+    let is_running = status == AgentStatus::Running;
+    let is_live = is_running && is_pulsing;
+    let class = cn(&[DOT, dot_tone_of(status), pulse_of(is_live)]);
+    rsx! {
+        span { "aria-hidden": "true", class }
+    }
+}
+
+#[component]
+pub fn AgentTile(
+    name: String,
+    series: SeriesSlot,
+    #[props(default = MeshTileSize::Lg)] size: MeshTileSize,
+    #[props(into)] class: Option<String>,
+) -> Element {
+    let color = series_color_of(series);
+    rsx! {
+        MeshTile {
+            seed: name,
+            color,
+            size,
+            class,
+        }
+    }
+}
+
+/// A known tool wears its real mark. The ledger has none, so it wears a
+/// key cap with a book.
+#[component]
+pub fn ToolTile(tool: &'static ToolMeta) -> Element {
+    if let Some(brand) = tool.brand {
+        return rsx! {
+            BrandTile { brand, size: BrandTileSize::Lg, title: tool.name }
+        };
+    }
+    rsx! {
+        span { title: tool.name, class: KEYCAP,
+            BookIcon { class: "size-3.5" }
+            span { class: "sr-only", "{tool.name}" }
+        }
+    }
+}
+
+#[component]
+pub fn CostFigure(usd: f64, #[props(default)] class: &'static str) -> Element {
+    let format = cost_format_of(usd);
+    let figure_class = cn(&["tabular-nums", class]);
+    rsx! {
+        MotionNumber { value: usd, format, class: figure_class }
+    }
+}

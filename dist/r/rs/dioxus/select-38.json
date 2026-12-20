@@ -1,0 +1,27 @@
+{
+  "name": "select-38",
+  "type": "registry:component",
+  "title": "Select with avatars",
+  "description": "Team members with their avatar, in the list and in the trigger.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/select/select_38.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_38.rs",
+      "sha256": "5d152e858b6c8ba7389ba4f126cd1ff4654a865baf959238894ea436e537b8e4",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::select::{\n    Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue,\n};\n\nstruct Member {\n    value: &'static str,\n    name: &'static str,\n}\n\nimpl PartialEq for Member {\n    fn eq(&self, other: &Self) -> bool {\n        std::ptr::eq(self, other)\n    }\n}\n\nconst MEMBERS: &[Member] = &[\n    Member {\n        value: \"jenny\",\n        name: \"Jenny Hamilton\",\n    },\n    Member {\n        value: \"paul\",\n        name: \"Paul Smith\",\n    },\n    Member {\n        value: \"luna\",\n        name: \"Luna Wyen\",\n    },\n];\n\n/// The label the trigger shows for a value of `MEMBERS`, or the value\n/// itself when no row holds it.\nfn draw_member_label(value: String) -> Element {\n    let found = MEMBERS.iter().find(|member| member.value == value);\n    let Some(member) = found else {\n        return rsx! { \"{value}\" };\n    };\n    rsx! {\n        MemberName { member }\n    }\n}\n\n#[component]\nfn MemberName(member: &'static Member) -> Element {\n    rsx! {\n        span { class: \"flex min-w-0 items-center gap-2\",\n            Avatar { aria_hidden: \"true\", class: \"size-5\", seed: \"{member.name}\" }\n            span { class: \"truncate\", \"{member.name}\" }\n        }\n    }\n}\n\n/// Team members with their avatar, in the list and in the trigger.\n#[component]\npub fn Select38() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Assignee\" }\n            Select { label_view: draw_member_label, default_value: \"jenny\",\n                SelectTrigger { class: \"ps-1.5\",\n                    SelectValue { placeholder: \"Pick a team member\" }\n                }\n                SelectContent {\n                    SelectGroup {\n                        SelectLabel { \"Team members\" }\n                        for member in MEMBERS.iter() {\n                            SelectItem {\n                                key: \"{member.value}\",\n                                value: \"{member.value}\",\n                                label: \"{member.name}\",\n                                MemberName { member }\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

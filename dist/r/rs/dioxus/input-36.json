@@ -1,0 +1,32 @@
+{
+  "name": "input-36",
+  "type": "registry:component",
+  "title": "Date input",
+  "description": "A date typed segment by segment.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/datefield-rac.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/input/input_36.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_36.rs",
+      "sha256": "1103b179c71d9dcf0abf274691eadc0477607b52af8d406d3b84289476afbf00",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::aria_date_field::Label;\n\nuse crate::components::ui::datefield_rac::{DateField, DateInput};\nuse crate::components::ui::label::LABEL_RECIPE;\n\n/// A day typed segment by segment: month, day and year.\n#[component]\npub fn Input36() -> Element {\n    rsx! {\n        DateField { class: \"flex w-full max-w-xs flex-col gap-1.5\",\n            Label { class: LABEL_RECIPE, \"Start date\" }\n            DateInput {}\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

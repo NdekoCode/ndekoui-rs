@@ -1,0 +1,41 @@
+{
+  "name": "input-34",
+  "type": "registry:component",
+  "title": "Input with character limit",
+  "description": "A counter at the end of the field that slides as you type.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-character-limit.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/input/input_34.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_34.rs",
+      "sha256": "8fad4b2c3dec35ca413bbe6bb246f49893398be544aa37ab859d1860d9bcb009",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::character_limit::js_length;\nuse ndekoui_dioxus::use_id;\n\nuse super::parts::sliding_count::{SlidingCount, direction_of};\nuse crate::components::hooks::use_character_limit::{CharacterLimitOptions, use_character_limit};\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nconst MAX_LENGTH: usize = 50;\n\nconst COUNTER: &str = \"text-muted-foreground pointer-events-none absolute inset-y-0 end-0 flex items-center pe-2.5 text-xs tabular-nums peer-disabled:opacity-50\";\n\n/// A headline field whose character count rolls up or down inside it.\n#[component]\npub fn Input34() -> Element {\n    let counter_id = use_id();\n    let mut direction = use_signal(|| 1.0);\n    let limit = use_character_limit(CharacterLimitOptions {\n        max_length: MAX_LENGTH,\n        ..Default::default()\n    });\n    let character_count = (limit.character_count)();\n    let change_headline = move |event: FormEvent| {\n        let next_length = js_length(&event.value());\n        let previous = *limit.character_count.peek();\n        direction.set(direction_of(previous, next_length));\n        limit.handle_change(&event);\n    };\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Headline\" }\n            div { class: \"relative\",\n                Input {\n                    class: \"peer pe-14\",\n                    placeholder: \"Say what your team ships\",\n                    value: \"{limit.value}\",\n                    maxlength: MAX_LENGTH,\n                    aria_describedby: \"{counter_id}\",\n                    oninput: change_headline,\n                }\n                span { class: COUNTER, aria_hidden: \"true\",\n                    span { class: \"relative flex\",\n                        SlidingCount {\n                            count: character_count,\n                            direction: direction(),\n                            class: \"flex\",\n                        }\n                    }\n                    \"/{MAX_LENGTH}\"\n                }\n                span { id: \"{counter_id}\", class: \"sr-only\", role: \"status\",\n                    \"{character_count} of {MAX_LENGTH} characters used\"\n                }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/input/parts/sliding_count.rs",
+      "type": "registry:component",
+      "target": "src/components/input/parts/sliding_count.rs",
+      "sha256": "8b91d14b9790398adede5a2fd71305e67fe8d4649ce0137006abf2da6b81b4c2",
+      "content": "//! A count that slides up or down as it changes, the way the counters\n//! beside a field move.\n\nuse dioxus::prelude::*;\nuse ndekoui_dioxus::motion::{\n    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,\n};\nuse ndekoui_dioxus::use_prefers_reduced_motion;\n\nconst DIGIT_SHIFT_PX: f64 = 8.0;\n\nconst DIGIT_TRANSITION: Transition = Transition::tween(0.18, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: DIGIT_TRANSITION,\n    delay: 0.0,\n    exit_transition: DIGIT_TRANSITION,\n    exit_delay: 0.0,\n};\n\n/// The way a count moves from `previous` to `next`: down or up.\npub fn direction_of(previous: usize, next: usize) -> f64 {\n    if next < previous {\n        return -1.0;\n    }\n    1.0\n}\n\n/// The new count comes in from the side it moved towards, and the old one\n/// leaves on the other, as motion's `custom` looks.\nfn digit_variants_of(direction: f64) -> PresenceMotion {\n    let offset = direction * DIGIT_SHIFT_PX;\n    let enter = Target {\n        opacity: Some(0.0),\n        y: Some(offset),\n        ..Target::NONE\n    };\n    let visible = Target {\n        opacity: Some(1.0),\n        y: Some(0.0),\n        ..Target::NONE\n    };\n    let exit = Target {\n        opacity: Some(0.0),\n        y: Some(-offset),\n        ..Target::NONE\n    };\n    PresenceMotion {\n        initial: enter,\n        animate: visible,\n        exit,\n        transition: DIGIT_TRANSITION,\n        delay: 0.0,\n        exit_transition: DIGIT_TRANSITION,\n        exit_delay: 0.0,\n    }\n}\n\nfn variants_of(should_reduce_motion: bool, direction: f64) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    digit_variants_of(direction)\n}\n\n/// The slides of a count, each a `<span>` with `class`. The count of the\n/// first render rests in place.\n#[component]\npub fn SlidingCount(count: usize, direction: f64, class: &'static str) -> Element {\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let motion = variants_of(should_reduce_motion(), direction);\n    let swap = use_swap(&count, |count: &usize| *count);\n    let rows = swap.rows();\n    rsx! {\n        for row in rows {\n            CountSlide {\n                key: \"{row.key}\",\n                count: row.item,\n                presence: row.presence,\n                motion,\n                class,\n            }\n        }\n    }\n}\n\n/// One count, entering and leaving its place.\n#[component]\nfn CountSlide(\n    count: usize,\n    presence: PresenceRow,\n    motion: PresenceMotion,\n    class: &'static str,\n) -> Element {\n    let presence = use_row_presence(presence, motion);\n    rsx! {\n        span {\n            class,\n            style: presence.style(),\n            \"data-ndekoui-pop\": presence.pop_id(),\n            \"data-ndekoui-presence\": presence.mark(),\n            onmounted: move |event| presence.on_mounted(event),\n            \"{count}\"\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

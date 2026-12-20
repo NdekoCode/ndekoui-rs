@@ -1,0 +1,34 @@
+{
+  "name": "slider-17",
+  "type": "registry:component",
+  "title": "Rating slider",
+  "description": "Five steps between two faces, with the rating in words.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/slider.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/slider/slider_17.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_17.rs",
+      "sha256": "d90bdaf99bdf43ef390cacb4d68901626c2be4a0c8622507116fb3afc046bc76",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::motion::{\n    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,\n};\nuse ndekoui_leptos::use_prefers_reduced_motion;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\nconst RATINGS: [&str; 5] = [\"Awful\", \"Poor\", \"Okay\", \"Good\", \"Amazing\"];\nconst INITIAL_RATING: f64 = 3.0;\nconst MAX_RATING: f64 = RATINGS.len() as f64;\n\nconst SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst LABEL_HIDDEN: Target = Target {\n    opacity: Some(0.0),\n    scale: Some(0.6),\n    blur: Some(2.0),\n    ..Target::NONE\n};\n\nconst LABEL_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: LABEL_HIDDEN,\n    animate: Target {\n        opacity: Some(1.0),\n        scale: Some(1.0),\n        blur: Some(0.0),\n        ..Target::NONE\n    },\n    exit: LABEL_HIDDEN,\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_HIDDEN: Target = Target {\n    opacity: Some(0.0),\n    ..Target::NONE\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: FADE_HIDDEN,\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: FADE_HIDDEN,\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FACE: &str = \"size-6 shrink-0\";\n\nfn label_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    LABEL_VARIANTS\n}\n\nfn first_value_of(values: &[f64]) -> f64 {\n    let first = values.first();\n    first.copied().unwrap_or_default()\n}\n\n/// The name of a rating from 1 to 5.\nfn rating_label_of(rating: f64) -> &'static str {\n    let position = rating - 1.0;\n    let index = position as usize;\n    let label = RATINGS.get(index);\n    label.copied().unwrap_or_default()\n}\n\n#[component]\nfn AwfulFace(class: &'static str) -> impl IntoView {\n    let class = cn(&[FACE, class]);\n    view! {\n        <svg\n            viewBox=\"0 0 24 24\"\n            fill=\"none\"\n            stroke=\"currentColor\"\n            stroke-width=\"1.75\"\n            stroke-linecap=\"round\"\n            stroke-linejoin=\"round\"\n            aria-hidden=\"true\"\n            class=class\n        >\n            <circle cx=\"12\" cy=\"12\" r=\"9.25\"></circle>\n            <path d=\"M7.75 8.5 10 9.5M16.25 8.5 14 9.5\"></path>\n            <path d=\"M9 11.5h.01M15 11.5h.01\" stroke-width=\"2.25\"></path>\n            <path d=\"M8.75 16.75c.8-1 1.9-1.5 3.25-1.5s2.45.5 3.25 1.5\"></path>\n        </svg>\n    }\n}\n\n#[component]\nfn AmazingFace(class: &'static str) -> impl IntoView {\n    let class = cn(&[FACE, class]);\n    view! {\n        <svg\n            viewBox=\"0 0 24 24\"\n            fill=\"none\"\n            stroke=\"currentColor\"\n            stroke-width=\"1.75\"\n            stroke-linecap=\"round\"\n            stroke-linejoin=\"round\"\n            aria-hidden=\"true\"\n            class=class\n        >\n            <circle cx=\"12\" cy=\"12\" r=\"9.25\"></circle>\n            <path d=\"M8 10.25c.5-.9 1.75-.9 2.25 0M13.75 10.25c.5-.9 1.75-.9 2.25 0\"></path>\n            <path d=\"M8.25 13.5h7.5c-.4 2-1.9 3.25-3.75 3.25s-3.35-1.25-3.75-3.25Z\"></path>\n        </svg>\n    }\n}\n\n/// A rating whose name swaps above the track, between a sad and a happy\n/// face.\n#[component]\npub fn Slider17() -> impl IntoView {\n    let rating = RwSignal::new(INITIAL_RATING);\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let label_motion = Signal::derive(move || label_variants_of(should_reduce_motion.get()));\n    let rating_label = Signal::derive(move || rating_label_of(rating.get()));\n    let labels = use_swap(rating_label, |label: &&'static str| *label);\n    let slider_value = Signal::derive(move || vec![rating.get()]);\n    let thumb_labels = vec![\"Rate your experience\".to_string()];\n    let change_rating = move |values: Vec<f64>| {\n        let next_rating = first_value_of(&values);\n        rating.set(next_rating);\n    };\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-3\">\n            <div class=\"flex items-center justify-between gap-2\">\n                <Label>\"Rate your experience\"</Label>\n                <span class=\"relative flex text-[13px] font-medium\">\n                    <For each=move || labels.rows() key=|row| row.key let:row>\n                        <LabelRow label=row.item presence=row.presence motion=label_motion />\n                    </For>\n                </span>\n            </div>\n            <div class=\"flex items-center gap-2\">\n                <AwfulFace class=\"text-muted-foreground\" />\n                <Slider\n                    value=slider_value\n                    on_value_change=change_rating\n                    min=1.0\n                    max=MAX_RATING\n                    thumb_labels=thumb_labels\n                />\n                <AmazingFace class=\"text-muted-foreground\" />\n            </div>\n        </div>\n    }\n}\n\n/// One rating's name, entering and leaving its place.\n#[component]\nfn LabelRow(\n    label: &'static str,\n    presence: PresenceRow,\n    motion: Signal<PresenceMotion>,\n) -> impl IntoView {\n    let presence = use_row_presence(presence, motion);\n    view! {\n        <span class=\"flex\" style=move || presence.style() node_ref=presence.node()>\n            {label}\n        </span>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

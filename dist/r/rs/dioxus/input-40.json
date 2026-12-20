@@ -1,0 +1,32 @@
+{
+  "name": "input-40",
+  "type": "registry:component",
+  "title": "Date and time input",
+  "description": "A date with hours and minutes on a 24 hour clock.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/datefield-rac.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/input/input_40.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_40.rs",
+      "sha256": "f4480c96ab790e4e514cbebb8b3364d5e9ba72aa4195587b8277b30bdc7ba17a",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::aria_date_field::{Granularity, HourCycle, Label};\n\nuse crate::components::ui::datefield_rac::{DateField, DateInput};\nuse crate::components::ui::label::LABEL_RECIPE;\n\n/// A day and a time to the minute, on a 24-hour clock.\n#[component]\npub fn Input40() -> Element {\n    rsx! {\n        DateField {\n            class: \"flex w-full max-w-xs flex-col gap-1.5\",\n            granularity: Granularity::Minute,\n            hour_cycle: HourCycle::TwentyFour,\n            Label { class: LABEL_RECIPE, \"Publish at\" }\n            DateInput {}\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

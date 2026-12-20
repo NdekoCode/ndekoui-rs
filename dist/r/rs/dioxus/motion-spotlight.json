@@ -1,0 +1,31 @@
+{
+  "name": "motion-spotlight",
+  "type": "registry:component",
+  "title": "Spotlight",
+  "description": "A component that creates a spotlight effect following cursor movement.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/core/spotlight.rs",
+      "type": "registry:component",
+      "target": "src/components/core/spotlight.rs",
+      "sha256": "81aea7a6058d6535a5e423bf94173babc5af66ff324a82c89c012e6832e0c1ac",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::motion::{SpringOptions, use_page_script, use_spring_follow};\nuse ndekoui_dioxus::use_prefers_reduced_motion;\n\n/// Without a bounce, the light settles under the pointer without passing it.\nconst FOLLOW_SPRING: SpringOptions = SpringOptions {\n    bounce: Some(0.0),\n    ..SpringOptions::NONE\n};\n\nconst LIGHT_CLASS: &str = \"pointer-events-none absolute rounded-full bg-[radial-gradient(circle_at_center,var(--tw-gradient-stops),transparent_80%)] blur-xl transition-opacity duration-200\";\n\nconst LIGHT_COLORS: &str = \"from-foreground/20 via-foreground/10 to-foreground/5\";\n\n/// Prepares the element around the light, then says when the pointer comes\n/// over it and leaves it, and where it is.\nconst FOLLOW: &str = r#\"\nconst parent = element.parentElement;\nif (!parent) {\n  return;\n}\nparent.style.position = 'relative';\nparent.style.overflow = 'hidden';\nfunction follow(event) {\n  const rect = parent.getBoundingClientRect();\n  const x = event.clientX - rect.left;\n  const y = event.clientY - rect.top;\n  dioxus.send([null, [x, y]]);\n}\nlisten(parent, 'mousemove', follow);\nlisten(parent, 'mouseenter', () => dioxus.send([true, null]));\nlisten(parent, 'mouseleave', () => dioxus.send([false, null]));\n\"#;\n\n/// Whether the pointer has come or left, or where it now is.\ntype Report = (Option<bool>, Option<(f64, f64)>);\n\nfn visibility_of(is_hovered: bool) -> &'static str {\n    if is_hovered {\n        return \"opacity-100\";\n    }\n    \"opacity-0\"\n}\n\n/// A light that follows the pointer over the element around it, which it\n/// makes positioned and clips. Under reduced motion it stays right under\n/// the pointer, without the spring.\n#[component]\npub fn Spotlight(\n    #[props(into)] class: Option<String>,\n    /// The side of the light, in pixels.\n    #[props(default = 200.0)]\n    size: f64,\n    /// The spring the light follows the pointer on.\n    #[props(default = FOLLOW_SPRING)]\n    spring_options: SpringOptions,\n) -> Element {\n    let mut is_hovered = use_signal(|| false);\n    let prefers_reduced_motion = use_prefers_reduced_motion();\n    let x = use_spring_follow(0.0, spring_options);\n    let y = use_spring_follow(0.0, spring_options);\n    let page = use_page_script(FOLLOW, move |(hover, place): Report| {\n        if let Some(hover) = hover {\n            is_hovered.set(hover);\n        }\n        let Some((pointer_x, pointer_y)) = place else {\n            return;\n        };\n        if *prefers_reduced_motion.peek() {\n            x.jump(pointer_x);\n            y.jump(pointer_y);\n            return;\n        }\n        x.aim(pointer_x);\n        y.aim(pointer_y);\n    });\n    let half = size / 2.0;\n    let left = x.get() - half;\n    let top = y.get() - half;\n    let visibility = visibility_of(is_hovered());\n    let caller_class = class.unwrap_or_default();\n    let light_class = cn(&[LIGHT_CLASS, LIGHT_COLORS, visibility, &caller_class]);\n\n    rsx! {\n        div {\n            class: light_class,\n            style: \"width:{size}px;height:{size}px;left:{left}px;top:{top}px\",\n            \"data-ndekoui-script\": page.mark(),\n            onmounted: move |event| page.on_mounted(event),\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

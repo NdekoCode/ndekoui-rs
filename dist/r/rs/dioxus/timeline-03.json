@@ -1,0 +1,45 @@
+{
+  "name": "timeline-03",
+  "type": "registry:component",
+  "title": "Timeline with dates",
+  "description": "A date above each title and description, and each step says whether it is done, in progress or to come.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/timeline.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/timeline/timeline_03.rs",
+      "type": "registry:component",
+      "target": "src/components/timeline/timeline_03.rs",
+      "sha256": "e9bfb3059d7f0386b6ac3b98ef5d2f10882e030cd88fcf0a48f299119b92d072",
+      "content": "use dioxus::prelude::*;\n\nuse super::parts::dates::day_label_of;\nuse super::parts::step_state::{StepStateNote, current_step_of, step_state_of};\nuse crate::components::ui::timeline::{\n    Timeline, TimelineContent, TimelineDate, TimelineHeader, TimelineIndicator, TimelineItem,\n    TimelineSeparator, TimelineTitle,\n};\n\nstruct ClaimStep {\n    day: &'static str,\n    title: &'static str,\n    detail: &'static str,\n}\n\nconst CLAIM: [ClaimStep; 4] = [\n    ClaimStep {\n        day: \"2026-10-28\",\n        title: \"Claim opened\",\n        detail: \"Pinecrest reported two crushed cartons on delivery CF-48213 and sent six photos.\",\n    },\n    ClaimStep {\n        day: \"2026-10-30\",\n        title: \"Carrier statement\",\n        detail: \"The driver and the depot scan both show the pallet leaving Leeds intact.\",\n    },\n    ClaimStep {\n        day: \"2026-11-04\",\n        title: \"Damage assessed\",\n        detail: \"An assessor valued the loss at 412.60 EUR, inside the cover of the shipment.\",\n    },\n    ClaimStep {\n        day: \"2026-11-13\",\n        title: \"Payout\",\n        detail: \"The amount is paid to the account on file once Pinecrest signs the settlement.\",\n    },\n];\n\nconst DONE_COUNT: u32 = 3;\n\nfn claim_step_of(claim_step: &'static ClaimStep, step: u32) -> Element {\n    let state = step_state_of(step, DONE_COUNT);\n    let current = current_step_of(state);\n    let day_label = day_label_of(claim_step.day);\n    rsx! {\n        TimelineItem {\n            key: \"{claim_step.day}\",\n            step,\n            role: \"listitem\",\n            aria_current: current,\n            TimelineHeader {\n                TimelineIndicator {}\n                TimelineSeparator {}\n                TimelineDate { \"datetime\": claim_step.day, \"{day_label}\" }\n                TimelineTitle {\n                    \"{claim_step.title}\"\n                    StepStateNote { state }\n                }\n            }\n            TimelineContent { \"{claim_step.detail}\" }\n        }\n    }\n}\n\n/// A claim's steps with their dates, three done and the payout to come.\n#[component]\npub fn Timeline03() -> Element {\n    rsx! {\n        Timeline {\n            default_value: DONE_COUNT,\n            role: \"list\",\n            aria_label: \"Calder Freight claim CF-48213\",\n            for (claim_step, step) in CLAIM.iter().zip(1u32..) {\n                {claim_step_of(claim_step, step)}\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/timeline/parts/dates.rs",
+      "type": "registry:component",
+      "target": "src/components/timeline/parts/dates.rs",
+      "sha256": "94388b343e6ae90bae2a30f9c73c6ebe7100a6dfa5f8d799b77754b7a898c6c5",
+      "content": "//! The dates of the timelines, written as date-fns writes them. Every time\n//! is read against one fixed moment and written without a time zone, so\n//! the server and the browser print the same labels.\n\nuse ndekoui_dioxus::date::CalendarDate;\n\nconst NOW: &str = \"2026-11-12T15:00:00\";\n\nconst MINUTES_PER_HOUR: i64 = 60;\n\nconst MINUTES_PER_DAY: i64 = 1440;\n\n/// Month names, January first.\nconst MONTH_NAMES: [&str; 12] = [\n    \"January\",\n    \"February\",\n    \"March\",\n    \"April\",\n    \"May\",\n    \"June\",\n    \"July\",\n    \"August\",\n    \"September\",\n    \"October\",\n    \"November\",\n    \"December\",\n];\n\n/// The day an ISO text starts with, `2026-11-12`.\nfn day_of(iso: &str) -> Option<CalendarDate> {\n    let day_text = iso.get(..10)?;\n    CalendarDate::parse_iso(day_text)\n}\n\nfn month_name_of(day: CalendarDate) -> &'static str {\n    let index = day.month() - 1;\n    MONTH_NAMES[index as usize]\n}\n\n/// The clock of an ISO time, `14:20` for `2026-11-12T14:20:00`.\nfn clock_of(iso: &str) -> &str {\n    let clock = iso.get(11..16);\n    clock.unwrap_or_default()\n}\n\n/// The minutes from midnight to the clock of an ISO time.\nfn minute_of_day(iso: &str) -> i64 {\n    let hours_text = iso.get(11..13).unwrap_or_default();\n    let minutes_text = iso.get(14..16).unwrap_or_default();\n    let hours: i64 = hours_text.parse().unwrap_or_default();\n    let minutes: i64 = minutes_text.parse().unwrap_or_default();\n    hours * MINUTES_PER_HOUR + minutes\n}\n\n/// A day as `MMM d, yyyy` writes it: `Oct 6, 2026`.\npub fn day_label_of(iso_day: &str) -> String {\n    let Some(day) = day_of(iso_day) else {\n        return iso_day.to_string();\n    };\n    let month_name = month_name_of(day);\n    let short_month = &month_name[..3];\n    let day_number = day.day();\n    let year = day.year();\n    format!(\"{short_month} {day_number}, {year}\")\n}\n\n/// A time as `MMMM d, yyyy 'at' HH:mm` writes it:\n/// `November 12, 2026 at 14:20`.\npub fn stamp_label_of(iso_time: &str) -> String {\n    let Some(day) = day_of(iso_time) else {\n        return iso_time.to_string();\n    };\n    let month_name = month_name_of(day);\n    let day_number = day.day();\n    let year = day.year();\n    let clock = clock_of(iso_time);\n    format!(\"{month_name} {day_number}, {year} at {clock}\")\n}\n\n/// The whole minutes from `earlier` to `later`.\nfn minutes_between(earlier: &str, later: &str) -> i64 {\n    let Some(earlier_day) = day_of(earlier) else {\n        return 0;\n    };\n    let Some(later_day) = day_of(later) else {\n        return 0;\n    };\n    let days = later_day.days_since(earlier_day);\n    let day_minutes = days * MINUTES_PER_DAY;\n    let later_minute = minute_of_day(later);\n    let earlier_minute = minute_of_day(earlier);\n    let clock_minutes = later_minute - earlier_minute;\n    day_minutes + clock_minutes\n}\n\nfn ago_of(count: i64, unit: &str) -> String {\n    if count == 1 {\n        return format!(\"1 {unit} ago\");\n    }\n    format!(\"{count} {unit}s ago\")\n}\n\n/// How long before the fixed moment a time is: `5 minutes ago`.\npub fn ago_label_of(iso_time: &str) -> String {\n    let minutes = minutes_between(iso_time, NOW);\n    if minutes < 1 {\n        return \"Just now\".to_string();\n    }\n    if minutes < MINUTES_PER_HOUR {\n        return ago_of(minutes, \"minute\");\n    }\n    if minutes < MINUTES_PER_DAY {\n        let hours = minutes / MINUTES_PER_HOUR;\n        return ago_of(hours, \"hour\");\n    }\n    let days = minutes / MINUTES_PER_DAY;\n    ago_of(days, \"day\")\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/timeline/parts/step_state.rs",
+      "type": "registry:component",
+      "target": "src/components/timeline/parts/step_state.rs",
+      "sha256": "6f78031616f77c383b029007b962df22210705a98afca0acb2d221c1bc5a9dc8",
+      "content": "use dioxus::prelude::*;\n\n/// Where a step stands against the steps done.\n#[derive(Clone, Copy, PartialEq)]\npub enum StepState {\n    Done,\n    Current,\n    Ahead,\n}\n\nfn state_word_of(state: StepState) -> &'static str {\n    match state {\n        StepState::Done => \"done\",\n        StepState::Current => \"in progress\",\n        StepState::Ahead => \"to come\",\n    }\n}\n\n/// Where `step` stands once `done_count` steps are done.\npub fn step_state_of(step: u32, done_count: u32) -> StepState {\n    if step <= done_count {\n        return StepState::Done;\n    }\n    if step == done_count + 1 {\n        return StepState::Current;\n    }\n    StepState::Ahead\n}\n\n/// `step` for the current step's `aria-current`, nothing for the others.\npub fn current_step_of(state: StepState) -> Option<&'static str> {\n    if state == StepState::Current {\n        return Some(\"step\");\n    }\n    None\n}\n\n/// The colour of the marker says where a step stands: this says it in\n/// words for a screen reader.\n#[component]\npub fn StepStateNote(state: StepState) -> Element {\n    let word = state_word_of(state);\n    rsx! {\n        span { class: \"sr-only\", \", {word}\" }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "timeline"
+  ]
+}

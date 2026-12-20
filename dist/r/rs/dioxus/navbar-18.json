@@ -1,0 +1,59 @@
+{
+  "name": "navbar-18",
+  "type": "registry:component",
+  "title": "Editor navbar",
+  "description": "A team switcher, a segmented view toggle, and export and upgrade actions.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/company-mark.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/navbar/navbar_18.rs",
+      "type": "registry:component",
+      "target": "src/components/navbar/navbar_18.rs",
+      "sha256": "5afea3c6cc8951ec5eb9c2828c5a2b96a269a6a8bb5df560af0a73c4e78a9423",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{SparklesIcon, UploadIcon};\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\nuse super::parts::app_toggle::AppToggle;\nuse super::parts::team_switcher::TeamSwitcher;\n\nconst TEAMS: [&str; 3] = [\"Acme Inc.\", \"Lumen Labs\", \"Junon\"];\n\n/// A team switcher, a sitemap and wireframe toggle, export and upgrade.\n#[component]\npub fn Navbar18() -> Element {\n    rsx! {\n        header { class: \"hairline-b border-border px-4 md:px-6\",\n            div { class: \"flex h-16 items-center justify-between gap-4\",\n                div { class: \"flex flex-1 items-center gap-2\",\n                    TeamSwitcher { teams: &TEAMS, default_team: TEAMS[0] }\n                }\n                div { class: \"max-sm:hidden\", AppToggle {} }\n                div { class: \"flex flex-1 items-center justify-end gap-2\",\n                    Button {\n                        variant: ButtonVariant::Ghost,\n                        class: \"max-sm:aspect-square max-sm:px-0\",\n                        UploadIcon { class: \"opacity-60\" }\n                        span { class: \"max-sm:sr-only\", \"Export\" }\n                    }\n                    Button { class: \"max-sm:aspect-square max-sm:px-0\",\n                        SparklesIcon { class: \"opacity-60\" }\n                        span { class: \"max-sm:sr-only\", \"Upgrade\" }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/navbar/parts/app_toggle.rs",
+      "type": "registry:component",
+      "target": "src/components/navbar/parts/app_toggle.rs",
+      "sha256": "ec23acfd121880cf8d8bf573a58a7de921996e7d0f824d6500a7b0a85dd02d2f",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::tabs::{Tabs, TabsList, TabsListVariant, TabsTab};\n\n/// A segmented switch between the sitemap and the wireframe views.\n#[component]\npub fn AppToggle() -> Element {\n    rsx! {\n        Tabs { default_value: \"wireframe\",\n            TabsList { variant: TabsListVariant::Segmented, aria_label: \"View\",\n                TabsTab { value: \"sitemap\", \"Sitemap\" }\n                TabsTab { value: \"wireframe\", \"Wireframe\" }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/navbar/parts/morphing_label.rs",
+      "type": "registry:component",
+      "target": "src/components/navbar/parts/morphing_label.rs",
+      "sha256": "57a05e2afa104055f6b782ed3e5b0b7ef037afff328417f728c2b206d1b120ca",
+      "content": "//! A label that swaps with a blur as its value changes, its width\n//! following the new label.\n\nuse dioxus::prelude::*;\nuse ndekoui_dioxus::motion::{\n    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,\n};\nuse ndekoui_dioxus::{cn, use_prefers_reduced_motion};\n\nuse crate::components::ui::animated_size::{AnimatedSize, AnimatedSizeAs, SizeAxis};\n\nconst LABEL: &str = \"flex whitespace-nowrap\";\n\nconst SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst EXIT_TRANSITION: Transition = Transition::tween(0.1, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst LABEL_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        blur: Some(0.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: EXIT_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: EXIT_TRANSITION,\n    exit_delay: 0.0,\n};\n\nfn label_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    LABEL_VARIANTS\n}\n\n/// Draws `children` for `value`; a new value swaps the label with a blur\n/// while the width follows it.\n#[component]\npub fn MorphingLabel(\n    value: String,\n    #[props(into)] class: Option<String>,\n    children: Element,\n) -> Element {\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let label_variants = label_variants_of(should_reduce_motion());\n    let swap = use_swap(&value, |value: &String| value.clone());\n    let swap_rows = swap.rows();\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[LABEL, &caller_classes]);\n    rsx! {\n        AnimatedSize {\n            axis: SizeAxis::Width,\n            r#as: AnimatedSizeAs::Span,\n            content_class: \"relative flex\",\n            for row in swap_rows {\n                MorphingRow {\n                    key: \"{row.key}\",\n                    presence: row.presence,\n                    motion: label_variants,\n                    class: classes.clone(),\n                    {children.clone()}\n                }\n            }\n        }\n    }\n}\n\n/// One value of the label, entering and leaving its place.\n#[component]\nfn MorphingRow(\n    presence: PresenceRow,\n    motion: PresenceMotion,\n    class: String,\n    children: Element,\n) -> Element {\n    let presence = use_row_presence(presence, motion);\n    rsx! {\n        span {\n            class,\n            style: presence.style(),\n            \"data-ndekoui-pop\": presence.pop_id(),\n            \"data-ndekoui-presence\": presence.mark(),\n            onmounted: move |event| presence.on_mounted(event),\n            {children}\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/navbar/parts/team_switcher.rs",
+      "type": "registry:component",
+      "target": "src/components/navbar/parts/team_switcher.rs",
+      "sha256": "1074b8c394e45f0864051c1086342724ea23160e09ed89cad400c96c7d8c3397",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::ChevronsUpDownIcon;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::company_mark::CompanyMark;\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem,\n    DropdownMenuTrigger,\n};\n\nuse super::morphing_label::MorphingLabel;\n\nconst TEAM_MARK: &str = \"size-6 rounded-md\";\n\n/// A ghost button with the current team's mark and name, opening the teams\n/// to switch to.\n#[component]\npub fn TeamSwitcher(teams: &'static [&'static str], default_team: &'static str) -> Element {\n    let mut selected_team = use_signal(|| default_team.to_string());\n    let current_team = selected_team();\n    let button_classes = button_variants(ButtonVariant::Ghost, ButtonSize::Default);\n    let trigger_class = cn(&[&button_classes, \"gap-2 px-1.5\"]);\n    rsx! {\n        DropdownMenu {\n            DropdownMenuTrigger { class: trigger_class,\n                CompanyMark { seed: current_team.clone(), class: TEAM_MARK }\n                MorphingLabel { value: current_team.clone(), \"{current_team}\" }\n                ChevronsUpDownIcon { class: \"text-muted-foreground size-3.5\" }\n            }\n            DropdownMenuContent {\n                DropdownMenuRadioGroup {\n                    value: current_team.clone(),\n                    on_value_change: move |team: String| selected_team.set(team),\n                    for team in teams.iter().copied() {\n                        DropdownMenuRadioItem {\n                            key: \"{team}\",\n                            value: team,\n                            close_on_click: true,\n                            CompanyMark { seed: team, class: TEAM_MARK }\n                            \"{team}\"\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "navbar"
+  ]
+}

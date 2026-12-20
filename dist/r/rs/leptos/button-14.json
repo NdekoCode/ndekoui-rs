@@ -1,0 +1,33 @@
+{
+  "name": "button-14",
+  "type": "registry:component",
+  "title": "Loading button",
+  "description": "Clicking fades the label out behind a spinner for a second, then brings it back.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/button/button_14.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_14.rs",
+      "sha256": "20a7be1a9c297bb9171644798c1c69b2d040679a1d0f921cf791d2465f8f641d",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::effect::start_timeout;\nuse ndekoui_leptos::icons::LoaderIcon;\nuse ndekoui_leptos::motion::{CubicBezier, PresenceMotion, Target, Transition, use_presence};\nuse ndekoui_leptos::use_prefers_reduced_motion;\n\nuse crate::components::ui::button::Button;\n\nconst SAVE_DURATION_MS: u64 = 1000;\n\nconst SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst SPINNER: &str = \"absolute inset-0 flex items-center justify-center\";\n\nconst LABEL_SHOWN: &str = \"opacity:1;filter:blur(0px)\";\n\nconst LABEL_HIDDEN: &str = \"opacity:0;filter:blur(2px)\";\n\nconst FADE_SHOWN: &str = \"opacity:1\";\n\nconst FADE_HIDDEN: &str = \"opacity:0\";\n\nconst SPINNER_HIDDEN: Target = Target {\n    opacity: Some(0.0),\n    scale: Some(0.6),\n    blur: Some(2.0),\n    ..Target::NONE\n};\n\nconst SPINNER_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: SPINNER_HIDDEN,\n    animate: Target {\n        opacity: Some(1.0),\n        scale: Some(1.0),\n        blur: Some(0.0),\n        ..Target::NONE\n    },\n    exit: SPINNER_HIDDEN,\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nfn spinner_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    SPINNER_VARIANTS\n}\n\nfn fade_look_of(is_saving: bool) -> &'static str {\n    if is_saving {\n        return FADE_HIDDEN;\n    }\n    FADE_SHOWN\n}\n\nfn label_look_of(is_saving: bool, should_reduce_motion: bool) -> &'static str {\n    if should_reduce_motion {\n        return fade_look_of(is_saving);\n    }\n    if is_saving {\n        return LABEL_HIDDEN;\n    }\n    LABEL_SHOWN\n}\n\n/// The label's look, then, once the page is live, the transition that\n/// moves it there, as motion animates a changed `animate`.\nfn label_style_of(is_saving: bool, should_reduce_motion: bool, is_live: bool) -> String {\n    let look = label_look_of(is_saving, should_reduce_motion);\n    if !is_live {\n        return look.to_string();\n    }\n    let timing = SWAP_TRANSITION.css_timing();\n    let opacity = timing.transition(\"opacity\");\n    let filter = timing.transition(\"filter\");\n    format!(\"{look};transition:{opacity}, {filter}\")\n}\n\n/// A save button whose label blurs away behind a spinner while it saves.\n#[component]\npub fn Button14() -> impl IntoView {\n    let is_saving = RwSignal::new(false);\n    let is_live = RwSignal::new(false);\n    // Effects run after mount, and never on the server.\n    Effect::new(move |_| is_live.set(true));\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let spinner_variants = Signal::derive(move || spinner_variants_of(should_reduce_motion.get()));\n    let spinner = use_presence(is_saving, spinner_variants);\n    Effect::new(move |_| {\n        if !is_saving.get() {\n            return;\n        }\n        let timeout = start_timeout(move || is_saving.set(false), SAVE_DURATION_MS);\n        on_cleanup(move || timeout.clear());\n    });\n    let label_style =\n        move || label_style_of(is_saving.get(), should_reduce_motion.get(), is_live.get());\n    let start_saving = move |_event: ev::MouseEvent| is_saving.set(true);\n    view! {\n        <Button\n            on_click=start_saving\n            disabled=is_saving\n            focusable_when_disabled=true\n            class=\"data-disabled:opacity-100\"\n        >\n            <span style=label_style>\"Save changes\"</span>\n            <Show when=move || spinner.is_mounted()>\n                <span class=SPINNER style=move || spinner.style() node_ref=spinner.node()>\n                    <LoaderIcon class=\"animate-spin\" />\n                </span>\n            </Show>\n        </Button>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

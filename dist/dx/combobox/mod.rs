@@ -83,11 +83,13 @@ pub fn ComboboxInputGroup(
 }
 
 /// The text field that filters the list. Its other attributes reach the
-/// `<input>`.
+/// `<input>`. `onkeydown` runs first on a key and, by returning `true`,
+/// keeps the field's own handling from running.
 #[component]
 pub fn ComboboxInput(
     #[props(into)] class: Option<String>,
     #[props(default)] disabled: bool,
+    onkeydown: Option<Callback<KeyboardEvent, bool>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let caller_classes = class.unwrap_or_default();
@@ -96,6 +98,7 @@ pub fn ComboboxInput(
         ComboboxInputPrimitive {
             class: classes,
             disabled,
+            onkeydown,
             attributes,
             "data-slot": "combobox-input",
         }

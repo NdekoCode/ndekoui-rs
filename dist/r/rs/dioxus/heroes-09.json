@@ -1,0 +1,60 @@
+{
+  "name": "heroes-09",
+  "type": "registry:block",
+  "title": "Hero with a word pill",
+  "description": "A centred hero whose headline ends in a pill that rolls to the next agent word while its colour sweeps in from the left, with the row of agent tiles above lighting the one the word belongs to.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/agent-run.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/demonstration.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/mesh-tile.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/motion-word-roll.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/toggle-group.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-autoplay.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/blocks/heroes/heroes_09/mod.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/heroes_09/mod.rs",
+      "sha256": "81b9959c3956ffe064258e07bdfb4f20fa07e14eab252fc0106dc87d54649992",
+      "content": "pub mod agent_row;\npub mod data;\npub mod word_pill;\n\nuse dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ArrowRightIcon;\n\nuse crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep, use_autoplay};\nuse crate::components::lib::demonstration::{PRESS_LEAD_MS, use_press};\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nuse self::agent_row::AgentRow;\nuse self::data::{AgentId, Change, HERO, INITIAL_CHANGE};\nuse self::word_pill::WordPill;\n\nconst DEMO_ORDER: [AgentId; 5] = [\n    AgentId::Researcher,\n    AgentId::Writer,\n    AgentId::Reviewer,\n    AgentId::Coder,\n    AgentId::Planner,\n];\n\nconst PICK_EVERY_MS: i32 = 2600;\n\nfn changed_to(current: Change, agent: AgentId) -> Change {\n    if current.to == agent {\n        return current;\n    }\n    Change {\n        id: current.id + 1,\n        from: current.to,\n        to: agent,\n    }\n}\n\n/// A centred hero whose headline ends in a pill that rolls to the next agent\n/// word while its colour sweeps in from the left, with the row of agent tiles\n/// above lighting the one the word belongs to.\n#[component]\npub fn Heroes09() -> Element {\n    let mut change: Signal<Change> = use_signal(|| INITIAL_CHANGE);\n    let (pressed, press) = use_press::<AgentId>();\n    let mut pick =\n        move |agent: AgentId| change.with_mut(|current| *current = changed_to(*current, agent));\n    let start_over = move || change.set(INITIAL_CHANGE);\n    let autoplay = use_autoplay(\n        DEMO_ORDER\n            .iter()\n            .flat_map(|&agent| {\n                [\n                    AutoplayStep::new(f64::from(PICK_EVERY_MS), move || press.call(agent)),\n                    AutoplayStep::new(PRESS_LEAD_MS as f64, move || pick(agent)),\n                ]\n            })\n            .collect::<Vec<_>>(),\n        AutoplayOptions::new()\n            .loop_after(f64::from(0))\n            .on_reset(start_over),\n    );\n    let lit = change().to;\n    let pressed_2 = pressed();\n    let change_2 = change();\n    rsx! {\n        section { class: \"@container\",\n            div {\n                \"data-ndekoui-autoplay\": autoplay.mark(),\n                onmounted: move |event| autoplay.on_mounted(event),\n                class: \"mx-auto flex max-w-4xl flex-col items-center gap-8 px-4 py-16 text-center @2xl:gap-10 @2xl:px-6 @2xl:py-24\",\n                AgentRow { lit, pressed: pressed_2, on_pick: pick }\n                h1 { class: \"text-4xl leading-[1.15] font-semibold text-balance @2xl:text-5xl @4xl:text-6xl\",\n                    \"{HERO.title_start}\"\n                    {\" \"}\n                    span { class: \"mt-1 block\",\n                        WordPill { change: change_2 }\n                    }\n                }\n                p { class: \"text-muted-foreground max-w-xl text-base text-pretty\",\n                    \"{HERO.description}\"\n                }\n                div { class: \"flex flex-wrap justify-center gap-2\",\n                    Button { size: ButtonSize::Lg, href: \"#\",\n                        \"{HERO.primary_action}\"\n                        ArrowRightIcon {\n                        }\n                    }\n                    Button {\n                        size: ButtonSize::Lg,\n                        variant: ButtonVariant::Outline,\n                        href: \"#\",\n                        \"{HERO.secondary_action}\"\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/blocks/heroes/heroes_09/agent_row.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/heroes_09/agent_row.rs",
+      "sha256": "ae445d30e9518a34218f6412c07e61776968081b7fbd92c1d6db498d6c661e5f",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nuse crate::components::lib::agent_run::series_color_of;\nuse crate::components::lib::demonstration::pressed_quiet_of;\nuse crate::components::ui::mesh_tile::{MeshTile, MeshTileSize};\nuse crate::components::ui::toggle_group::{ToggleGroup, ToggleGroupItem};\n\nuse super::data::{AGENTS, AgentId, HERO};\n\nconst LIT_CARD: &str = \"bg-card hairline-ring ring-border shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:bg-foreground/[0.06]\";\n\nconst AGENT_ITEM: &str = \"bg-foreground/[0.04] h-9 rounded-full ps-1 pe-3\";\n\nfn is_agent_id(value: AgentId) -> bool {\n    AGENTS.iter().any(|agent| agent.id == value)\n}\n\nfn agent_id_text(agent_id: AgentId) -> &'static str {\n    match agent_id {\n        AgentId::Planner => \"planner\",\n        AgentId::Researcher => \"researcher\",\n        AgentId::Writer => \"writer\",\n        AgentId::Reviewer => \"reviewer\",\n        AgentId::Coder => \"coder\",\n    }\n}\n\nfn agent_id_from_text(text: &str) -> Option<AgentId> {\n    match text {\n        \"planner\" => Some(AgentId::Planner),\n        \"researcher\" => Some(AgentId::Researcher),\n        \"writer\" => Some(AgentId::Writer),\n        \"reviewer\" => Some(AgentId::Reviewer),\n        \"coder\" => Some(AgentId::Coder),\n        _ => None,\n    }\n}\n\n#[component]\npub fn AgentRow(lit: AgentId, pressed: Option<AgentId>, on_pick: EventHandler<AgentId>) -> Element {\n    let lit_values = vec![agent_id_text(lit).to_string()];\n    let change = move |values: Vec<String>| {\n        let next = values.first().cloned().unwrap_or_default();\n        if let Some(next) = agent_id_from_text(&next)\n            && is_agent_id(next)\n        {\n            on_pick.call(next);\n        }\n    };\n    rsx! {\n        ToggleGroup {\n            aria_label: HERO.agents_label,\n            value: lit_values,\n            on_value_change: change,\n            travel: true,\n            indicator_class: LIT_CARD,\n            class: \"flex w-full flex-wrap justify-center gap-1.5\",\n            for agent in AGENTS.iter() {\n                ToggleGroupItem {\n                    key: \"{agent_id_text(agent.id)}\",\n                    value: agent_id_text(agent.id),\n                    class: cn(&[AGENT_ITEM, pressed_quiet_of(pressed == Some(agent.id))]),\n                    MeshTile {\n                        seed: \"{agent.role}\",\n                        color: series_color_of(agent.series),\n                        size: MeshTileSize::Lg,\n                    }\n                    \"{agent.role}\"\n                }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/blocks/heroes/heroes_09/word_pill.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/heroes_09/word_pill.rs",
+      "sha256": "52364b0f8c5c11898250e5417fd1f79d46a900217ce1f377e5904d933c8c6278",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nuse crate::components::core::word_roll::WordRoll;\nuse crate::components::lib::agent_run::series_color_of;\n\nuse super::data::{AGENTS, Agent, AgentId, Change};\n\nfn agent_of(id: AgentId) -> &'static Agent {\n    let found = AGENTS.iter().find(|agent| agent.id == id);\n    found.unwrap_or(&AGENTS[0])\n}\n\nfn chip_style_of(id: AgentId) -> String {\n    let agent = agent_of(id);\n    let style = format!(\"--chip:{}\", series_color_of(agent.series));\n    style\n}\n\nfn wipe_class_of(has_changed: bool) -> Option<&'static str> {\n    if has_changed {\n        return Some(\"starting:scale-x-0\");\n    }\n    None\n}\n\nconst LAYER: &str = \"chip-3d absolute inset-0 -z-10 rounded-[inherit]\";\n\nconst WIPE_LAYER: &str = \"origin-left transition-transform duration-500 ease-(--ease-out-strong) motion-reduce:transition-none\";\n\n#[component]\npub fn WordPill(change: Change) -> Element {\n    let agent = agent_of(change.to);\n    let has_changed = change.id > 0;\n    let style = chip_style_of(change.from);\n    let style_2 = chip_style_of(change.to);\n    let class = cn(&[\n        LAYER,\n        WIPE_LAYER,\n        wipe_class_of(has_changed).unwrap_or_default(),\n    ]);\n    rsx! {\n        span { class: \"relative isolate inline-flex overflow-hidden rounded-2xl px-3 py-0.5 @2xl:px-4\",\n            span {\n                key: \"from-{change.id}\",\n                aria_hidden: \"true\",\n                style,\n                class: LAYER,\n            }\n            span {\n                key: \"to-{change.id}\",\n                aria_hidden: \"true\",\n                style: style_2,\n                class,\n            }\n            WordRoll { text: \"{agent.role}\" }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/blocks/heroes/heroes_09/data.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/heroes_09/data.rs",
+      "sha256": "b000643304a65ff1aa934a5cfe9c6adba90367d58536e0593bd705315bf6703d",
+      "content": "use crate::components::lib::agent_run::SeriesSlot;\n\n#[derive(Clone, Copy, PartialEq, Eq)]\npub enum AgentId {\n    Planner,\n    Researcher,\n    Writer,\n    Reviewer,\n    Coder,\n}\n\npub struct Agent {\n    pub id: AgentId,\n    pub role: &'static str,\n    pub series: SeriesSlot,\n}\n\n#[derive(Clone, Copy, PartialEq)]\npub struct Change {\n    pub id: i32,\n    pub from: AgentId,\n    pub to: AgentId,\n}\n\npub struct Hero {\n    pub title_start: &'static str,\n    pub description: &'static str,\n    pub primary_action: &'static str,\n    pub secondary_action: &'static str,\n    pub agents_label: &'static str,\n}\n\npub const HERO: Hero = Hero {\n    title_start: \"Hand the next task to your\",\n    description: \"Each agent owns one kind of work and shows its steps as it goes. You read what it made before anything leaves your workspace.\",\n    primary_action: \"Meet the agents\",\n    secondary_action: \"See a run step by step\",\n    agents_label: \"Agents\",\n};\n\npub const AGENTS: &[Agent] = &[\n    Agent {\n        id: AgentId::Planner,\n        role: \"Planner\",\n        series: SeriesSlot::One,\n    },\n    Agent {\n        id: AgentId::Researcher,\n        role: \"Researcher\",\n        series: SeriesSlot::Two,\n    },\n    Agent {\n        id: AgentId::Writer,\n        role: \"Writer\",\n        series: SeriesSlot::Three,\n    },\n    Agent {\n        id: AgentId::Reviewer,\n        role: \"Reviewer\",\n        series: SeriesSlot::Four,\n    },\n    Agent {\n        id: AgentId::Coder,\n        role: \"Coder\",\n        series: SeriesSlot::Five,\n    },\n];\n\npub const FIRST_AGENT: AgentId = AgentId::Planner;\n\npub const INITIAL_CHANGE: Change = Change {\n    id: 0,\n    from: FIRST_AGENT,\n    to: FIRST_AGENT,\n};\n"
+    }
+  ],
+  "categories": [
+    "blocks",
+    "heroes"
+  ]
+}

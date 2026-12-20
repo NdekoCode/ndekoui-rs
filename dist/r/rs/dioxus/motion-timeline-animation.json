@@ -1,0 +1,31 @@
+{
+  "name": "motion-timeline-animation",
+  "type": "registry:component",
+  "title": "Timeline animation",
+  "description": "A vertical timeline whose line fills as the page scrolls, with entries that settle in once as they arrive.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/core/timeline_animation.rs",
+      "type": "registry:component",
+      "target": "src/components/core/timeline_animation.rs",
+      "sha256": "63d2db328d3eff4cbb4ae207403cab790b2f3a438af0f0f3b7a8d93adb84da01",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::motion::{\n    CubicBezier, InViewOptions, Reveal, ScrollContainer, Target, Transition, scroll_script,\n    use_in_view_within, use_page_script, use_reveal,\n};\nuse ndekoui_dioxus::{cn, use_prefers_reduced_motion};\n\nconst EASE_OUT_STRONG: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);\n\nconst SETTLE: Transition = Transition::tween(0.3, EASE_OUT_STRONG);\n\n/// How far below its place an entry starts, in pixels.\nconst SETTLE_DISTANCE: f64 = 8.0;\n\nconst SETTLE_MARGIN: &str = \"0px 0px -10% 0px\";\n\nconst SETTLING: Target = Target {\n    opacity: Some(0.0),\n    y: Some(SETTLE_DISTANCE),\n    ..Target::NONE\n};\n\nconst SETTLED: Target = Target {\n    opacity: Some(1.0),\n    y: Some(0.0),\n    ..Target::NONE\n};\n\n/// The scrolling area the entries follow.\n#[derive(Clone, Copy)]\nstruct TimelineAnimationContext {\n    container_ref: Option<ScrollContainer>,\n}\n\nfn settle_of(should_reduce_motion: bool) -> Reveal {\n    if should_reduce_motion {\n        return Reveal {\n            hidden: SETTLED,\n            visible: SETTLED,\n            transition: Some(Transition::Instant),\n            delay: 0.0,\n            skips_movement: true,\n        };\n    }\n    Reveal {\n        hidden: SETTLING,\n        visible: SETTLED,\n        transition: Some(SETTLE),\n        delay: 0.0,\n        skips_movement: false,\n    }\n}\n\n/// Fills the line of one entry as the middle of the scrolling area goes\n/// down it, and lights its dot as soon as the line leaves it. The segment\n/// runs from this dot to the next one.\nconst FILL: &str = r#\"\nconst reducesMotion = __REDUCED__;\nconst line = element.firstElementChild;\nconst dot = element.nextElementSibling.lastElementChild;\nfunction reachedOpacityOf(progress) {\n  if (progress > 0) {\n    return 1;\n  }\n  return 0;\n}\nfunction draw(progress) {\n  line.style.transform = scaleTransform('scaleY', progress);\n  dot.style.opacity = reachedOpacityOf(progress);\n}\nif (reducesMotion) {\n  draw(1);\n} else {\n  followScroll(container, () => draw(progressThrough(element, ['start center', 'end center'])));\n}\n\"#;\n\n/// A list of entries on a line that fills as it is scrolled through.\n#[component]\npub fn TimelineAnimation(\n    #[props(into)] class: Option<String>,\n    /// The scrolling area to follow, instead of the page.\n    container_ref: Option<ScrollContainer>,\n    children: Element,\n) -> Element {\n    use_context_provider(|| TimelineAnimationContext { container_ref });\n    let caller_class = class.unwrap_or_default();\n    let root_class = cn(&[\"flex flex-col\", &caller_class]);\n\n    rsx! {\n        ol { class: root_class, {children} }\n    }\n}\n\n/// One entry: its dot, the line down to the next one, and its content,\n/// which settles into place the first time it is in view. Under reduced\n/// motion the line is full and the content is in place.\n#[component]\npub fn TimelineAnimationItem(#[props(into)] class: Option<String>, children: Element) -> Element {\n    let context = try_use_context::<TimelineAnimationContext>();\n    let container_ref = context.and_then(|context| context.container_ref);\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let reduces_motion = should_reduce_motion();\n    let view = use_in_view_within(InViewOptions {\n        root: container_ref,\n        margin: Some(SETTLE_MARGIN),\n        once: true,\n        ..InViewOptions::default()\n    });\n    let is_settled = view.is_in_view() || reduces_motion;\n    let settle = settle_of(reduces_motion);\n    let settle_style = use_reveal(&settle, is_settled);\n    let body = FILL.replace(\"__REDUCED__\", &reduces_motion.to_string());\n    let source = scroll_script(container_ref, &body);\n    let segment = use_page_script(&source, |_: ()| {});\n    let caller_class = class.unwrap_or_default();\n    let root_class = cn(&[\"group/item relative ps-8 pb-10 last:pb-0\", &caller_class]);\n\n    rsx! {\n        li {\n            \"data-ndekoui-script\": view.mark(),\n            onmounted: move |event| view.on_mounted(event),\n            class: root_class,\n            span {\n                \"data-ndekoui-script\": segment.mark(),\n                onmounted: move |event| segment.on_mounted(event),\n                \"aria-hidden\": \"true\",\n                class: \"bg-border absolute start-[7.5px] top-2.5 -bottom-2.5 w-px group-last/item:invisible\",\n                span {\n                    style: \"transform:scaleY(0)\",\n                    class: \"bg-primary absolute inset-0 origin-top\",\n                }\n            }\n            span {\n                \"aria-hidden\": \"true\",\n                class: \"bg-muted absolute start-0 top-0.5 grid size-4 place-items-center rounded-full\",\n                span { class: \"bg-foreground/15 col-start-1 row-start-1 size-1.5 rounded-full\" }\n                span {\n                    style: \"opacity:0\",\n                    class: \"bg-primary col-start-1 row-start-1 size-1.5 rounded-full transition-opacity duration-200\",\n                }\n            }\n            div { style: settle_style, {children} }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

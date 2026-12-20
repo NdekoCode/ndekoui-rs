@@ -1,0 +1,31 @@
+{
+  "name": "radio-17",
+  "type": "registry:component",
+  "title": "Mood picker",
+  "description": "Five round faces, from angry to laughing.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/radio-group.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/radio/radio_17.rs",
+      "type": "registry:component",
+      "target": "src/components/radio/radio_17.rs",
+      "sha256": "97d512ee1c798e5a0e58d51b4f4bcf2393ccced0e027291115946eb0758c53eb",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};\n\n#[derive(Clone, Copy, PartialEq, Eq)]\nenum Mood {\n    Angry,\n    Sad,\n    Neutral,\n    Happy,\n    Laughing,\n}\n\nstruct MoodItem {\n    value: Mood,\n    label: &'static str,\n}\n\nconst MOODS: &[MoodItem] = &[\n    MoodItem {\n        value: Mood::Angry,\n        label: \"Angry\",\n    },\n    MoodItem {\n        value: Mood::Sad,\n        label: \"Sad\",\n    },\n    MoodItem {\n        value: Mood::Neutral,\n        label: \"Neutral\",\n    },\n    MoodItem {\n        value: Mood::Happy,\n        label: \"Happy\",\n    },\n    MoodItem {\n        value: Mood::Laughing,\n        label: \"Laughing\",\n    },\n];\n\nconst MOOD_OPTION: &str = concat!(\n    \"relative flex size-9 cursor-pointer items-center justify-center rounded-full bg-card text-muted-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04)] hairline-ring ring-border transition-[box-shadow,color] duration-150 \",\n    \"has-data-checked:text-primary-ink has-data-checked:shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_16px_-8px_color-mix(in_oklab,var(--primary)_35%,transparent)] has-data-checked:ring-primary/45 \",\n    \"has-focus-visible:ring-[3px] has-focus-visible:ring-ring/25\",\n);\n\nfn mood_text(mood: Mood) -> &'static str {\n    match mood {\n        Mood::Angry => \"angry\",\n        Mood::Sad => \"sad\",\n        Mood::Neutral => \"neutral\",\n        Mood::Happy => \"happy\",\n        Mood::Laughing => \"laughing\",\n    }\n}\n\n/// The two round eyes most faces share.\nfn round_eyes() -> impl IntoView {\n    view! {\n        <circle cx=\"9\" cy=\"10\" r=\"1\" fill=\"currentColor\" stroke=\"none\" />\n        <circle cx=\"15\" cy=\"10\" r=\"1\" fill=\"currentColor\" stroke=\"none\" />\n    }\n}\n\n/// The eyes and the mouth of the face for `mood`.\nfn face_features(mood: Mood) -> AnyView {\n    match mood {\n        Mood::Angry => view! {\n            <path d=\"M7.75 7.75 10.25 9M16.25 7.75 13.75 9\" />\n            {round_eyes()}\n            <path d=\"M8.75 16.5c1.75-1.6 4.75-1.6 6.5 0\" />\n        }\n        .into_any(),\n        Mood::Sad => view! {\n            {round_eyes()}\n            <path d=\"M8.75 16.25c1.75-1.75 4.75-1.75 6.5 0\" />\n        }\n        .into_any(),\n        Mood::Neutral => view! {\n            {round_eyes()}\n            <path d=\"M9 15.25h6\" />\n        }\n        .into_any(),\n        Mood::Happy => view! {\n            {round_eyes()}\n            <path d=\"M8.5 14.25c1.75 2 5.25 2 7 0\" />\n        }\n        .into_any(),\n        Mood::Laughing => view! {\n            <path d=\"M7.75 10.25c.6-.8 1.9-.8 2.5 0M13.75 10.25c.6-.8 1.9-.8 2.5 0\" />\n            <path d=\"M8 13.5h8a4 4 0 0 1-8 0Z\" />\n        }\n        .into_any(),\n    }\n}\n\nfn mood_of(mood: &'static MoodItem) -> impl IntoView + use<> {\n    let value = mood_text(mood.value);\n    let mood_2 = mood.value;\n    view! {\n        <label class=MOOD_OPTION>\n            <RadioGroupItem value=value class=\"sr-only\" />\n            <MoodFace mood=mood_2 />\n            <span class=\"sr-only\">{mood.label}</span>\n        </label>\n    }\n}\n\n#[component]\nfn MoodFace(mood: Mood) -> impl IntoView {\n    view! {\n        <svg\n            width=20\n            height=20\n            viewBox=\"0 0 24 24\"\n            fill=\"none\"\n            stroke=\"currentColor\"\n            stroke-width=\"1.75\"\n            stroke-linecap=\"round\"\n            stroke-linejoin=\"round\"\n            aria-hidden=\"true\"\n        >\n            <circle cx=\"12\" cy=\"12\" r=\"9.25\" />\n            {face_features(mood)}\n        </svg>\n    }\n}\n\n/// Five round faces, from angry to laughing.\n#[component]\npub fn Radio17() -> impl IntoView {\n    let caption_id = use_id();\n    let moods = move || {\n        let moods = MOODS.iter().map(mood_of);\n        moods.collect_view()\n    };\n    view! {\n        <div class=\"flex flex-col gap-3\">\n            <span\n                id=caption_id.clone()\n                class=\"text-foreground text-[13px] leading-none font-medium\"\n            >\n                \"How did it go?\"\n            </span>\n            <RadioGroup\n                default_value=\"neutral\"\n                attr:aria-labelledby=caption_id.clone()\n                class=\"flex gap-1.5\"\n            >\n                {moods}\n            </RadioGroup>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "radio"
+  ]
+}

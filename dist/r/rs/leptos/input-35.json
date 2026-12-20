@@ -1,0 +1,41 @@
+{
+  "name": "input-35",
+  "type": "registry:component",
+  "title": "Input with characters left",
+  "description": "A hint under the field that counts what remains.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-character-limit.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/input/input_35.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_35.rs",
+      "sha256": "60bf40b42337d30422863cd88add89d94431f4f5ebbe70c6c7809779271ff6ef",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::character_limit::js_length;\n\nuse super::parts::sliding_count::{SlidingCount, direction_of};\nuse crate::components::hooks::use_character_limit::{CharacterLimitOptions, use_character_limit};\nuse crate::components::ui::field::{Field, FieldDescription, FieldLabel};\nuse crate::components::ui::input::Input;\n\nconst MAX_LENGTH: usize = 8;\n\nfn character_word_of(count: usize) -> &'static str {\n    if count == 1 {\n        return \"character\";\n    }\n    \"characters\"\n}\n\n/// A short code field that counts down the characters left below it.\n#[component]\npub fn Input35() -> impl IntoView {\n    let direction = RwSignal::new(-1.0);\n    let limit = use_character_limit(CharacterLimitOptions {\n        max_length: MAX_LENGTH,\n        ..Default::default()\n    });\n    let character_count = limit.character_count;\n    let characters_left = Signal::derive(move || MAX_LENGTH.saturating_sub(character_count.get()));\n    let character_word = move || character_word_of(characters_left.get());\n    let change_code = move |event: ev::Event| {\n        let next_value = event_target_value(&event);\n        let next_length = js_length(&next_value);\n        let next_left = MAX_LENGTH.saturating_sub(next_length);\n        let previous = characters_left.get_untracked();\n        direction.set(direction_of(previous, next_left));\n        limit.handle_change(&event);\n    };\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Promo code\"</FieldLabel>\n            <Input\n                attr:placeholder=\"SPRING24\"\n                value=limit.value\n                attr:maxlength=MAX_LENGTH\n                on:input=change_code\n            />\n            <FieldDescription>\n                <span class=\"flex items-center gap-1\" aria-hidden=\"true\">\n                    <span class=\"relative flex tabular-nums\">\n                        <SlidingCount count=characters_left direction=direction class=\"flex\" />\n                    </span>\n                    {character_word}\n                    \" left\"\n                </span>\n                <span class=\"sr-only\" role=\"status\">\n                    {move || characters_left.get()}\n                    \" \"\n                    {character_word}\n                    \" left\"\n                </span>\n            </FieldDescription>\n        </Field>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/input/parts/sliding_count.rs",
+      "type": "registry:component",
+      "target": "src/components/input/parts/sliding_count.rs",
+      "sha256": "0afad160aca3946d99a80b37bc00b2743f99de78cb27e9032d8ef0e49897dc7b",
+      "content": "//! A count that slides up or down as it changes, the way the counters\n//! beside a field move.\n\nuse leptos::prelude::*;\nuse ndekoui_leptos::motion::{\n    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,\n};\nuse ndekoui_leptos::use_prefers_reduced_motion;\n\nconst DIGIT_SHIFT_PX: f64 = 8.0;\n\nconst DIGIT_TRANSITION: Transition = Transition::tween(0.18, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: DIGIT_TRANSITION,\n    delay: 0.0,\n    exit_transition: DIGIT_TRANSITION,\n    exit_delay: 0.0,\n};\n\n/// The way a count moves from `previous` to `next`: down or up.\npub fn direction_of(previous: usize, next: usize) -> f64 {\n    if next < previous {\n        return -1.0;\n    }\n    1.0\n}\n\n/// The new count comes in from the side it moved towards, and the old one\n/// leaves on the other, as motion's `custom` looks.\nfn digit_variants_of(direction: f64) -> PresenceMotion {\n    let offset = direction * DIGIT_SHIFT_PX;\n    let enter = Target {\n        opacity: Some(0.0),\n        y: Some(offset),\n        ..Target::NONE\n    };\n    let visible = Target {\n        opacity: Some(1.0),\n        y: Some(0.0),\n        ..Target::NONE\n    };\n    let exit = Target {\n        opacity: Some(0.0),\n        y: Some(-offset),\n        ..Target::NONE\n    };\n    PresenceMotion {\n        initial: enter,\n        animate: visible,\n        exit,\n        transition: DIGIT_TRANSITION,\n        delay: 0.0,\n        exit_transition: DIGIT_TRANSITION,\n        exit_delay: 0.0,\n    }\n}\n\nfn variants_of(should_reduce_motion: bool, direction: f64) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    digit_variants_of(direction)\n}\n\n/// The slides of a count, each a `<span>` with `class`. The count of the\n/// first render rests in place.\n#[component]\npub fn SlidingCount(\n    #[prop(into)] count: Signal<usize>,\n    #[prop(into)] direction: Signal<f64>,\n    class: &'static str,\n) -> impl IntoView {\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let motion = Signal::derive(move || variants_of(should_reduce_motion.get(), direction.get()));\n    let swap = use_swap(count, |count: &usize| *count);\n    view! {\n        <For each=move || swap.rows() key=|row| row.key let:row>\n            <CountSlide count=row.item presence=row.presence motion=motion class=class />\n        </For>\n    }\n}\n\n/// One count, entering and leaving its place.\n#[component]\nfn CountSlide(\n    count: usize,\n    presence: PresenceRow,\n    motion: Signal<PresenceMotion>,\n    class: &'static str,\n) -> impl IntoView {\n    let presence = use_row_presence(presence, motion);\n    view! {\n        <span class=class style=move || presence.style() node_ref=presence.node()>\n            {count}\n        </span>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

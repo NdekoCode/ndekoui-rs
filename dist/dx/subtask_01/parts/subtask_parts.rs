@@ -1,0 +1,328 @@
+use dioxus::prelude::*;
+use ndekoui_dioxus::cn;
+use ndekoui_dioxus::icons::CheckIcon;
+use ndekoui_dioxus::progress::number_text;
+
+use crate::components::avatar::Avatar;
+
+use super::motion_parts::Swap;
+use super::people::Person;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum StatusId {
+    Backlog,
+    Todo,
+    InProgress,
+    InReview,
+    Done,
+}
+
+impl StatusId {
+    /// The status as the React demo names it, for keys and menu values.
+    pub fn value(self) -> &'static str {
+        match self {
+            Self::Backlog => "backlog",
+            Self::Todo => "todo",
+            Self::InProgress => "in_progress",
+            Self::InReview => "in_review",
+            Self::Done => "done",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Status {
+    pub id: StatusId,
+    pub name: &'static str,
+    pub color: &'static str,
+}
+
+pub const STATUSES: [Status; 5] = [
+    Status {
+        id: StatusId::Backlog,
+        name: "Backlog",
+        color: "var(--muted-foreground)",
+    },
+    Status {
+        id: StatusId::Todo,
+        name: "Todo",
+        color: "var(--muted-foreground)",
+    },
+    Status {
+        id: StatusId::InProgress,
+        name: "In progress",
+        color: "var(--warning)",
+    },
+    Status {
+        id: StatusId::InReview,
+        name: "In review",
+        color: "var(--primary)",
+    },
+    Status {
+        id: StatusId::Done,
+        name: "Done",
+        color: "var(--success)",
+    },
+];
+
+pub fn status_of(id: StatusId) -> Status {
+    let mut candidates = STATUSES.iter();
+    let found = candidates.find(|status| status.id == id);
+    found.copied().unwrap_or(STATUSES[0])
+}
+
+/// The status a menu value names, if it names one.
+pub fn status_id_of(value: &str) -> Option<StatusId> {
+    let mut candidates = STATUSES.iter();
+    let found = candidates.find(|status| status.id.value() == value);
+    found.map(|status| status.id)
+}
+
+const PIE_RADIUS: f64 = 2.0;
+
+const PIE_CIRCUMFERENCE: f64 = 2.0 * std::f64::consts::PI * PIE_RADIUS;
+
+fn pie_dasharray_of(share: f64) -> String {
+    let filled = share * PIE_CIRCUMFERENCE;
+    let filled_text = number_text(filled);
+    let circumference_text = number_text(PIE_CIRCUMFERENCE);
+    format!("{filled_text} {circumference_text}")
+}
+
+fn glyph_style_of(status: StatusId) -> String {
+    let color = status_of(status).color;
+    format!("color:{color}")
+}
+
+const RING_RADIUS: f64 = 6.5;
+
+const RING_LENGTH: f64 = 2.0 * std::f64::consts::PI * RING_RADIUS;
+
+fn share_of(done: usize, total: usize) -> f64 {
+    if total == 0 {
+        return 0.0;
+    }
+    done as f64 / total as f64
+}
+
+fn is_complete_of(done: usize, total: usize) -> bool {
+    let has_subtasks = total > 0;
+    has_subtasks && done == total
+}
+
+fn ring_key_of(is_complete: bool) -> String {
+    if is_complete {
+        return "complete".to_string();
+    }
+    "ring".to_string()
+}
+
+fn dash_offset_of(done: usize, total: usize) -> String {
+    let share = share_of(done, total);
+    let offset = RING_LENGTH * (1.0 - share);
+    number_text(offset)
+}
+
+const RING_ARC: &str =
+    "stroke-primary transition-[stroke-dashoffset] duration-300 ease-(--ease-out-strong)";
+
+const COMPLETE_MARK: &str =
+    "bg-success/15 text-success-foreground flex size-4 items-center justify-center rounded-full";
+
+const STRIKE_TITLE: &str = "relative min-w-0 truncate text-[13px] transition-colors duration-200";
+
+const STRIKE_LINE: &str = "bg-foreground/35 pointer-events-none absolute inset-x-0 top-1/2 h-px origin-left scale-x-0 transition-transform duration-200 ease-(--ease-out-strong)";
+
+const SEGMENT: &str = "bg-foreground/10 relative h-1.5 min-w-1 flex-1 overflow-hidden rounded-full";
+
+const SEGMENT_FILL: &str = "bg-success absolute inset-0 origin-left scale-x-0 rounded-full transition-transform duration-200 ease-(--ease-out-strong)";
+
+fn title_class_of(is_done: bool, class: &str) -> String {
+    if is_done {
+        return cn(&[STRIKE_TITLE, "text-muted-foreground", class]);
+    }
+    cn(&[STRIKE_TITLE, class])
+}
+
+fn line_class_of(is_done: bool) -> String {
+    if is_done {
+        return cn(&[STRIKE_LINE, "scale-x-100"]);
+    }
+    cn(&[STRIKE_LINE])
+}
+
+fn fill_class_of(is_done: bool) -> String {
+    if is_done {
+        return cn(&[SEGMENT_FILL, "scale-x-100"]);
+    }
+    cn(&[SEGMENT_FILL])
+}
+
+#[component]
+fn StartedShape(share: f64) -> Element {
+    rsx! {
+        circle {
+            "cx": "7",
+            "cy": "7",
+            "r": "6",
+            "stroke": "currentColor",
+            "stroke-width": "1.5",
+        }
+        circle {
+            "cx": "7",
+            "cy": "7",
+            "r": "2",
+            "stroke": "currentColor",
+            "stroke-width": "4",
+            "stroke-dasharray": pie_dasharray_of(share),
+            "transform": "rotate(-90 7 7)",
+        }
+    }
+}
+
+fn status_shape_of(status: StatusId) -> Element {
+    match status {
+        StatusId::Backlog => rsx! {
+            circle {
+                "cx": "7",
+                "cy": "7",
+                "r": "6",
+                "stroke": "currentColor",
+                "stroke-width": "1.5",
+                "stroke-dasharray": "1.6 1.9",
+            }
+        },
+        StatusId::Todo => rsx! {
+            circle {
+                "cx": "7",
+                "cy": "7",
+                "r": "6",
+                "stroke": "currentColor",
+                "stroke-width": "1.5",
+            }
+        },
+        StatusId::InProgress => rsx! {
+            StartedShape { share: 0.5 }
+        },
+        StatusId::InReview => rsx! {
+            StartedShape { share: 0.75 }
+        },
+        StatusId::Done => rsx! {
+            circle {
+                "cx": "7",
+                "cy": "7",
+                "r": "7",
+                "fill": "currentColor",
+            }
+            path {
+                "d": "M4.4 7.2 6.2 9l3.4-3.8",
+                "stroke": "var(--card)",
+                "stroke-width": "1.6",
+                "stroke-linecap": "round",
+                "stroke-linejoin": "round",
+            }
+        },
+    }
+}
+
+#[component]
+pub fn StatusGlyph(status: StatusId) -> Element {
+    rsx! {
+        svg {
+            "viewBox": "0 0 14 14",
+            "fill": "none",
+            "aria-hidden": "true",
+            style: glyph_style_of(status),
+            class: "size-3.5 shrink-0",
+            {status_shape_of(status)}
+        }
+    }
+}
+
+#[component]
+pub fn PersonAvatar(person: Person, #[props(default)] class: &'static str) -> Element {
+    let classes = cn(&["size-5 text-[9px]", class]);
+    rsx! {
+        Avatar { class: classes, seed: person.name }
+    }
+}
+
+/// The arc of the share done.
+#[component]
+fn RingArc(done: usize, total: usize) -> Element {
+    rsx! {
+        svg {
+            "viewBox": "0 0 16 16",
+            "aria-hidden": "true",
+            class: "size-4 -rotate-90",
+            circle {
+                "cx": "8",
+                "cy": "8",
+                "r": number_text(RING_RADIUS),
+                "fill": "none",
+                "stroke-width": "2",
+                class: "stroke-foreground/10",
+            }
+            circle {
+                "cx": "8",
+                "cy": "8",
+                "r": number_text(RING_RADIUS),
+                "fill": "none",
+                "stroke-width": "2",
+                "stroke-linecap": "round",
+                "stroke-dasharray": number_text(RING_LENGTH),
+                "stroke-dashoffset": dash_offset_of(done, total),
+                class: RING_ARC,
+            }
+        }
+    }
+}
+
+/// The share of sub-tasks done; the arc travels on each check and becomes a
+/// check mark once all are done.
+#[component]
+pub fn ProgressRing(done: usize, total: usize) -> Element {
+    let is_complete = is_complete_of(done, total);
+    rsx! {
+        Swap { swap_key: ring_key_of(is_complete),
+            if is_complete {
+                span { class: COMPLETE_MARK,
+                    CheckIcon { stroke_width: 3.0, class: "size-2.5" }
+                }
+            } else {
+                RingArc { done, total }
+            }
+        }
+    }
+}
+
+/// A title that gets struck through from left to right when its sub-task is
+/// done.
+#[component]
+pub fn StrikeTitle(
+    #[props(into)] title: String,
+    is_done: bool,
+    #[props(default)] class: &'static str,
+) -> Element {
+    rsx! {
+        span { class: title_class_of(is_done, class),
+            "{title}"
+            span { "aria-hidden": "true", class: line_class_of(is_done) }
+        }
+    }
+}
+
+/// One segment per sub-task, filled from the left when it is done.
+#[component]
+pub fn SegmentMeter(states: Vec<bool>, #[props(default)] class: &'static str) -> Element {
+    let classes = cn(&["flex gap-0.5", class]);
+    rsx! {
+        span { "aria-hidden": "true", class: classes,
+            for (index, is_done) in states.into_iter().enumerate() {
+                span { key: "{index}", class: SEGMENT,
+                    span { class: fill_class_of(is_done) }
+                }
+            }
+        }
+    }
+}

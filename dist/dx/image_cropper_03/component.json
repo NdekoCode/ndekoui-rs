@@ -1,0 +1,19 @@
+{
+  "name": "image_cropper_03",
+  "description": "A crop area locked to a 16:9 ratio.",
+  "componentDependencies": [
+    {
+      "name": "cropper",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "name": "slider-17",
+  "type": "registry:component",
+  "title": "Rating slider",
+  "description": "Five steps between two faces, with the rating in words.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/slider/slider_17.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_17.rs",
+      "sha256": "712c3dd74aae3d08b7ba91e41d12603850a45758976f7034be5b349825ddae35",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::motion::{\n    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,\n};\nuse ndekoui_dioxus::use_prefers_reduced_motion;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\nconst RATINGS: [&str; 5] = [\"Awful\", \"Poor\", \"Okay\", \"Good\", \"Amazing\"];\nconst INITIAL_RATING: f64 = 3.0;\nconst MAX_RATING: f64 = RATINGS.len() as f64;\n\nconst SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst LABEL_HIDDEN: Target = Target {\n    opacity: Some(0.0),\n    scale: Some(0.6),\n    blur: Some(2.0),\n    ..Target::NONE\n};\n\nconst LABEL_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: LABEL_HIDDEN,\n    animate: Target {\n        opacity: Some(1.0),\n        scale: Some(1.0),\n        blur: Some(0.0),\n        ..Target::NONE\n    },\n    exit: LABEL_HIDDEN,\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_HIDDEN: Target = Target {\n    opacity: Some(0.0),\n    ..Target::NONE\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: FADE_HIDDEN,\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: FADE_HIDDEN,\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FACE: &str = \"size-6 shrink-0\";\n\nfn label_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    LABEL_VARIANTS\n}\n\nfn first_value_of(values: &[f64]) -> f64 {\n    let first = values.first();\n    first.copied().unwrap_or_default()\n}\n\n/// The name of a rating from 1 to 5.\nfn rating_label_of(rating: f64) -> &'static str {\n    let position = rating - 1.0;\n    let index = position as usize;\n    let label = RATINGS.get(index);\n    label.copied().unwrap_or_default()\n}\n\n#[component]\nfn AwfulFace(class: &'static str) -> Element {\n    let class = cn(&[FACE, class]);\n    rsx! {\n        svg {\n            \"viewBox\": \"0 0 24 24\",\n            \"fill\": \"none\",\n            \"stroke\": \"currentColor\",\n            \"stroke-width\": \"1.75\",\n            \"stroke-linecap\": \"round\",\n            \"stroke-linejoin\": \"round\",\n            \"aria-hidden\": \"true\",\n            class,\n            circle { \"cx\": \"12\", \"cy\": \"12\", \"r\": \"9.25\" }\n            path { \"d\": \"M7.75 8.5 10 9.5M16.25 8.5 14 9.5\" }\n            path { \"d\": \"M9 11.5h.01M15 11.5h.01\", \"stroke-width\": \"2.25\" }\n            path { \"d\": \"M8.75 16.75c.8-1 1.9-1.5 3.25-1.5s2.45.5 3.25 1.5\" }\n        }\n    }\n}\n\n#[component]\nfn AmazingFace(class: &'static str) -> Element {\n    let class = cn(&[FACE, class]);\n    rsx! {\n        svg {\n            \"viewBox\": \"0 0 24 24\",\n            \"fill\": \"none\",\n            \"stroke\": \"currentColor\",\n            \"stroke-width\": \"1.75\",\n            \"stroke-linecap\": \"round\",\n            \"stroke-linejoin\": \"round\",\n            \"aria-hidden\": \"true\",\n            class,\n            circle { \"cx\": \"12\", \"cy\": \"12\", \"r\": \"9.25\" }\n            path { \"d\": \"M8 10.25c.5-.9 1.75-.9 2.25 0M13.75 10.25c.5-.9 1.75-.9 2.25 0\" }\n            path { \"d\": \"M8.25 13.5h7.5c-.4 2-1.9 3.25-3.75 3.25s-3.35-1.25-3.75-3.25Z\" }\n        }\n    }\n}\n\n/// A rating whose name swaps above the track, between a sad and a happy\n/// face.\n#[component]\npub fn Slider17() -> Element {\n    let mut rating = use_signal(|| INITIAL_RATING);\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let label_motion = label_variants_of(should_reduce_motion());\n    let current = rating();\n    let rating_label = rating_label_of(current);\n    let labels = use_swap(&rating_label, |label: &&'static str| *label);\n    let label_rows = labels.rows();\n    let slider_value = vec![current];\n    let thumb_labels = vec![\"Rate your experience\".to_string()];\n    let change_rating = move |values: Vec<f64>| {\n        let next_rating = first_value_of(&values);\n        rating.set(next_rating);\n    };\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-3\",\n            div { class: \"flex items-center justify-between gap-2\",\n                Label { \"Rate your experience\" }\n                span { class: \"relative flex text-[13px] font-medium\",\n                    for row in label_rows {\n                        LabelRow {\n                            key: \"{row.key}\",\n                            label: row.item,\n                            presence: row.presence,\n                            motion: label_motion,\n                        }\n                    }\n                }\n            }\n            div { class: \"flex items-center gap-2\",\n                AwfulFace { class: \"text-muted-foreground\" }\n                Slider {\n                    value: slider_value,\n                    on_value_change: change_rating,\n                    min: 1.0,\n                    max: MAX_RATING,\n                    thumb_labels,\n                }\n                AmazingFace { class: \"text-muted-foreground\" }\n            }\n        }\n    }\n}\n\n/// One rating's name, entering and leaving its place.\n#[component]\nfn LabelRow(label: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {\n    let presence = use_row_presence(presence, motion);\n    rsx! {\n        span {\n            class: \"flex\",\n            style: presence.style(),\n            \"data-ndekoui-pop\": presence.pop_id(),\n            \"data-ndekoui-presence\": presence.mark(),\n            onmounted: move |event| presence.on_mounted(event),\n            \"{label}\"\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

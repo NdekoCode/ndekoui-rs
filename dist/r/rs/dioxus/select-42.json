@@ -1,0 +1,37 @@
+{
+  "name": "select-42",
+  "type": "registry:component",
+  "title": "Organization switcher",
+  "description": "A searchable list of organizations with an action to add one.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/command.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/popover.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/selected-mark.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/select/select_42.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_42.rs",
+      "sha256": "99de8862b4f9f22bb973910f381a3c6988e8e9c22d2ea83f103fb3b59cb026fc",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{ChevronsUpDownIcon, PlusIcon};\nuse ndekoui_dioxus::{cn, use_id};\n\nuse crate::components::lib::recipes::{CONTROL_RECIPE, ControlSize};\nuse crate::components::ui::command::{\n    Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator,\n};\nuse crate::components::ui::label::Label;\nuse crate::components::ui::popover::{\n    Align, OpenChangeReason, Popover, PopoverContent, PopoverTrigger,\n};\nuse crate::components::ui::selected_mark::SelectedMark;\n\n/// An organization the field can pick.\n#[derive(Clone, Copy, PartialEq)]\nstruct Organization {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst ORGANIZATIONS: [Organization; 2] = [\n    Organization {\n        value: \"lumen\",\n        label: \"Lumen Labs\",\n    },\n    Organization {\n        value: \"kivu\",\n        label: \"Kivu Studio\",\n    },\n];\n\nconst TRIGGER: &str = \"flex cursor-pointer items-center justify-between gap-2 text-left\";\nconst TRIGGER_OPEN: &str = \"data-popup-open:border-foreground/30\";\n\nfn label_of(value: &str) -> &'static str {\n    let found = ORGANIZATIONS\n        .iter()\n        .find(|organization| organization.value == value);\n    let Some(organization) = found else {\n        return \"Pick an organization\";\n    };\n    organization.label\n}\n\n/// An organization picker: a searchable list in a popover, with a\n/// \"New organization\" command that stays whatever the search.\n#[component]\npub fn Select42() -> Element {\n    let id = use_id();\n    let mut is_open = use_signal(|| false);\n    let mut value = use_signal(|| \"lumen\");\n    let trigger_class = cn(&[\n        CONTROL_RECIPE,\n        ControlSize::Default.class(),\n        TRIGGER,\n        TRIGGER_OPEN,\n    ]);\n    let current = value();\n    let current_label = label_of(current);\n    let change_open = move |(next, _reason): (bool, OpenChangeReason)| {\n        is_open.set(next);\n    };\n    let start_new_organization = move |_: String| {\n        is_open.set(false);\n    };\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-1.5\",\n            Label { r#for: \"{id}\", \"Organization\" }\n            Popover { open: is_open(), on_open_change: change_open,\n                PopoverTrigger { id: id.clone(), class: trigger_class,\n                    span { class: \"flex-1 truncate\", \"{current_label}\" }\n                    ChevronsUpDownIcon { class: \"text-muted-foreground size-3.5 shrink-0\" }\n                }\n                PopoverContent { align: Align::Start, class: \"w-(--anchor-width) p-0\",\n                    Command {\n                        CommandInput { placeholder: \"Find an organization\" }\n                        CommandList {\n                            CommandEmpty { \"No organization matches your search.\" }\n                            CommandGroup {\n                                for organization in ORGANIZATIONS {\n                                    CommandItem {\n                                        key: \"{organization.value}\",\n                                        value: organization.label,\n                                        on_select: move |_: String| {\n                                            value.set(organization.value);\n                                            is_open.set(false);\n                                        },\n                                        span { class: \"truncate\", \"{organization.label}\" }\n                                        if organization.value == current {\n                                            SelectedMark {\n                                                label: \"Selected\",\n                                                class: \"ms-auto\",\n                                            }\n                                        }\n                                    }\n                                }\n                            }\n                            CommandSeparator { always_render: true }\n                            CommandGroup { force_mount: true,\n                                CommandItem {\n                                    force_mount: true,\n                                    value: \"new-organization\",\n                                    on_select: start_new_organization,\n                                    PlusIcon {}\n                                    \"New organization\"\n                                }\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

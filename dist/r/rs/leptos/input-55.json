@@ -1,0 +1,32 @@
+{
+  "name": "input-55",
+  "type": "registry:component",
+  "title": "Masked input",
+  "description": "A license plate field that follows a fixed pattern.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/input/input_55.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_55.rs",
+      "sha256": "6f8c5eeba6030ad4fabcb2eb84cc84025cb57ac53883cd8bdc1f847283796614",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::input_mask::use_mask_input;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nconst PLATE_MASK: &str = \"AA99 AAA\";\n\n/// React's `{ placeholder: '', showMaskOnHover: false }`: an empty slot\n/// shows nothing, and the mask never shows on hover.\nconst PLATE_PLACEHOLDER: &str = \"\";\n\n/// A license plate field under a mask: two letters, two digits, a space and\n/// three letters, the letters written in capitals.\n#[component]\npub fn Input55() -> impl IntoView {\n    let plate_ref = use_mask_input(PLATE_MASK, PLATE_PLACEHOLDER);\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"License plate\"</FieldLabel>\n            <Input node_ref=plate_ref attr:placeholder=\"AB12 CDE\" />\n        </Field>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

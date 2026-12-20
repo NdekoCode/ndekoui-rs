@@ -1,0 +1,41 @@
+{
+  "name": "notification-13",
+  "type": "registry:component",
+  "title": "Success notice with action",
+  "description": "A finished export with its download.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/notification/notification_13.rs",
+      "type": "registry:component",
+      "target": "src/components/notification/notification_13.rs",
+      "sha256": "7d648668f81e131f6eb40a6641ba9a80fec9d0d6bc2fedf0839c53a656371ac3",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::XIcon;\nuse ndekoui_leptos::motion::use_presence;\nuse ndekoui_leptos::use_prefers_reduced_motion;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};\n\nuse super::parts::collapse::surface_collapse_of;\n\n/// A finished export with its download.\n#[component]\npub fn Notification13() -> impl IntoView {\n    let is_visible = RwSignal::new(true);\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let leave_variants = move || surface_collapse_of(should_reduce_motion.get());\n    let presence = use_presence(\n        Signal::derive(move || is_visible.get()),\n        Signal::derive(leave_variants),\n    );\n    let dismiss = move |_| is_visible.set(false);\n    view! {\n        <Show when=move || presence.is_mounted()>\n            <div\n                role=\"status\"\n                class=\"surface-raised flex w-full max-w-100 items-start gap-3 overflow-hidden rounded-2xl p-4\"\n                style=move || presence.style()\n                node_ref=presence.node()\n            >\n                <StatusOrb tone=StatusOrbTone::Success />\n                <div class=\"flex grow flex-col gap-3 pt-1.5\">\n                    <div class=\"flex flex-col gap-1 text-[13px] leading-5\">\n                        <p class=\"font-medium\">\"Your export is ready\"</p>\n                        <p class=\"text-muted-foreground\">\n                            \"The Q1 report can be downloaded for the next 7 days.\"\n                        </p>\n                    </div>\n                    <div class=\"flex gap-2\">\n                        <Button size=ButtonSize::Sm>\"Download\"</Button>\n                    </div>\n                </div>\n                <Button\n                    variant=ButtonVariant::Ghost\n                    size=ButtonSize::IconSm\n                    attr:aria-label=\"Dismiss notification\"\n                    class=\"text-muted-foreground -me-1.5 -mt-1.5\"\n                    on_click=dismiss\n                >\n                    <XIcon />\n                </Button>\n            </div>\n        </Show>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/notification/parts/collapse.rs",
+      "type": "registry:component",
+      "target": "src/components/notification/parts/collapse.rs",
+      "sha256": "8f970147ea24543bcadefc09b7452eeaa24fc5243fc2393d1891ed4d16ea9935",
+      "content": "use ndekoui_leptos::motion::{CubicBezier, Length, PresenceMotion, Target, Transition};\n\nconst EASE_OUT_STRONG: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);\n\nconst SIZE_SPRING: Transition = Transition::spring(0.32, 0.0);\n\nconst ARRIVE: Transition = SIZE_SPRING;\n\nconst ARRIVE_OPACITY: Transition = Transition::tween(0.2, EASE_OUT_STRONG);\n\nconst LEAVE: Transition = SIZE_SPRING;\n\nconst LEAVE_OPACITY: Transition = Transition::tween(0.12, EASE_OUT_STRONG);\n\nconst ARRIVE_FADE: Transition = Transition::tween(0.2, EASE_OUT_STRONG);\n\nconst LEAVE_FADE: Transition = Transition::tween(0.12, EASE_OUT_STRONG);\n\nconst ROW_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        height: Some(Length::Auto),\n        opacity: Some(1.0),\n        opacity_transition: Some(ARRIVE_OPACITY),\n        ..Target::NONE\n    },\n    exit: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        opacity_transition: Some(LEAVE_OPACITY),\n        ..Target::NONE\n    },\n    transition: ARRIVE,\n    delay: 0.0,\n    exit_transition: LEAVE,\n    exit_delay: 0.0,\n};\n\nconst SURFACE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        padding_top: Some(0.0),\n        padding_bottom: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        height: Some(Length::Auto),\n        opacity: Some(1.0),\n        opacity_transition: Some(ARRIVE_OPACITY),\n        ..Target::NONE\n    },\n    exit: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        padding_top: Some(0.0),\n        padding_bottom: Some(0.0),\n        opacity_transition: Some(LEAVE_OPACITY),\n        ..Target::NONE\n    },\n    transition: ARRIVE,\n    delay: 0.0,\n    exit_transition: LEAVE,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: ARRIVE_FADE,\n    delay: 0.0,\n    exit_transition: LEAVE_FADE,\n    exit_delay: 0.0,\n};\n\npub fn row_collapse_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    ROW_VARIANTS\n}\n\npub fn surface_collapse_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    SURFACE_VARIANTS\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "notification"
+  ]
+}

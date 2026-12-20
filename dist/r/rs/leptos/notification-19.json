@@ -1,0 +1,31 @@
+{
+  "name": "notification-19",
+  "type": "registry:component",
+  "title": "Error toast with retry",
+  "description": "A failed send whose retry turns the toast into loading, then success.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/notification/notification_19.rs",
+      "type": "registry:component",
+      "target": "src/components/notification/notification_19.rs",
+      "sha256": "3041b8c2186c2ef2db31081ff31b419fba67abc25951b6f64165cca5f7f97054",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::time::wait_ms;\nuse ndekoui_leptos::toast::{self, PromiseToasts, ToastAction, ToastOptions};\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\nconst RETRY_DURATION_MS: u64 = 1200;\n\nasync fn wait_for_retry() -> Result<(), ()> {\n    wait_ms(RETRY_DURATION_MS).await;\n    Ok(())\n}\n\nfn retry_invite() {\n    let toasts = PromiseToasts::new()\n        .loading(\"Sending the invite again\")\n        .success(\"Invite sent to amara@example.com\")\n        .error(\"The invite could not be sent\");\n    toast::promise(wait_for_retry(), toasts);\n}\n\nfn show_failure() {\n    let try_again = ToastAction::new(\"Try again\", |_| retry_invite());\n    let options = ToastOptions::new()\n        .description(\"The server did not answer. Check your connection, then try again.\")\n        .action(try_again);\n    toast::error(\"We could not send the invite\", options);\n}\n\n/// A failed send whose retry turns the toast into loading, then success.\n#[component]\npub fn Notification19() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Outline on_click=move |_| show_failure()>\n            \"Show error toast\"\n        </Button>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "notification"
+  ]
+}

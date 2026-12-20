@@ -1,0 +1,35 @@
+{
+  "name": "popover-08",
+  "type": "registry:component",
+  "title": "Feedback popover",
+  "description": "A short form that confirms when the message is sent.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/popover.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/popover/popover_08.rs",
+      "type": "registry:component",
+      "target": "src/components/popover/popover_08.rs",
+      "sha256": "86185300b6423b41464dbabf0da3b3623c83426339b1872d1817b9f0feb856f3",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::CircleCheckIcon;\nuse ndekoui_dioxus::motion::{CubicBezier, PresenceMotion, Target, Transition, use_presence};\nuse ndekoui_dioxus::use_prefers_reduced_motion;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::popover::{Popover, PopoverContent, PopoverTitle, PopoverTrigger};\nuse crate::components::ui::textarea::Textarea;\n\nconst SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst NOTICE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        blur: Some(0.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nfn notice_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    NOTICE_VARIANTS\n}\n\n/// A short form that confirms when the message is sent.\n#[component]\npub fn Popover08() -> Element {\n    let mut message = use_signal(|| \"\".to_string());\n    let mut is_sent = use_signal(|| false);\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let notice_variants = notice_variants_of(should_reduce_motion());\n    let trimmed_message = message().trim().to_string();\n    let has_message = trimmed_message.encode_utf16().count() > 0;\n    let presence = use_presence(is_sent(), notice_variants);\n    let class = cn(&[&button_variants(\n        ButtonVariant::Outline,\n        ButtonSize::Default,\n    )]);\n    let disabled = !has_message;\n    let update_message = move |value: String| {\n        message.set(value.clone());\n        is_sent.set(false);\n    };\n    let send_feedback = move |event: FormEvent| {\n        event.prevent_default();\n        if !has_message {\n            return;\n        }\n        message.set(\"\".to_string());\n        is_sent.set(true);\n    };\n    let reset_after_closing = move |is_open: bool| {\n        if is_open {\n            return;\n        }\n        message.set(\"\".to_string());\n        is_sent.set(false);\n    };\n    rsx! {\n        Popover { on_open_change_complete: reset_after_closing,\n            PopoverTrigger { class, \"Feedback\" }\n            PopoverContent { class: \"flex flex-col gap-3\",\n                PopoverTitle { \"Send us feedback\" }\n                form { onsubmit: send_feedback, class: \"flex flex-col gap-3\",\n                    Textarea {\n                        value: \"{message()}\",\n                        on_value_change: update_message,\n                        placeholder: \"What would make this page better?\",\n                        aria_label: \"Feedback\",\n                    }\n                    div { class: \"flex items-center justify-between gap-3\",\n                        div { role: \"status\", class: \"flex\",\n                            if presence.is_mounted() {\n                                span {\n                                    class: \"text-muted-foreground flex items-center gap-1.5 text-xs\",\n                                    style: presence.style(),\n                                    \"data-ndekoui-presence\": presence.mark(),\n                                    onmounted: move |event| presence.on_mounted(event),\n                                    CircleCheckIcon { class: \"text-success-foreground size-3.5\" }\n                                    \"Sent. Thank you.\"\n                                }\n                            }\n                        }\n                        Button {\n                            r#type: \"submit\",\n                            size: ButtonSize::Sm,\n                            disabled,\n                            focusable_when_disabled: true,\n                            class: \"ml-auto\",\n                            \"Send feedback\"\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "popover"
+  ]
+}

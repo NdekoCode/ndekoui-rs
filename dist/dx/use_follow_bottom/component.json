@@ -1,0 +1,7 @@
+{
+  "name": "use_follow_bottom",
+  "description": "The use-follow-bottom hook used by ndekoui components.",
+  "exclude": [
+    "component.json"
+  ]
+}

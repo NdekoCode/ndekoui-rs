@@ -1,0 +1,31 @@
+{
+  "name": "motion-scroll-progress",
+  "type": "registry:component",
+  "title": "Scroll progress",
+  "description": "A component that visualizes scroll progress with animated indicators.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/core/scroll_progress.rs",
+      "type": "registry:component",
+      "target": "src/components/core/scroll_progress.rs",
+      "sha256": "abdf398420cda833bab868f6113e3a3414227266b7a4f4352fcf6c4fa9a24bcd",
+      "content": "use leptos::html::Div;\nuse leptos::prelude::*;\nuse ndekoui_leptos::motion::{SpringOptions, scale_transform, use_scroll, use_spring};\nuse ndekoui_leptos::{cn, use_prefers_reduced_motion};\n\nconst DEFAULT_STIFFNESS: f64 = 200.0;\n\nconst DEFAULT_DAMPING: f64 = 50.0;\n\nconst DEFAULT_REST_DELTA: f64 = 0.001;\n\nconst ROOT_CLASS: &str = \"inset-x-0 top-0 h-1 origin-left\";\n\n/// The caller's spring over the default one, field by field.\nfn spring_of(options: SpringOptions) -> SpringOptions {\n    SpringOptions {\n        stiffness: options.stiffness.or(Some(DEFAULT_STIFFNESS)),\n        damping: options.damping.or(Some(DEFAULT_DAMPING)),\n        rest_delta: options.rest_delta.or(Some(DEFAULT_REST_DELTA)),\n        ..options\n    }\n}\n\n/// A bar that fills as the page, or a scrolling area, is read. A spring\n/// smooths it; under reduced motion it follows the scroll as it is.\n#[component]\npub fn ScrollProgress(\n    #[prop(into, optional)] class: MaybeProp<String>,\n    /// The spring of the bar. What it leaves out keeps the default: a\n    /// stiffness of 200 and a damping of 50.\n    #[prop(default = SpringOptions::NONE)]\n    spring_options: SpringOptions,\n    /// The area to follow, instead of the page.\n    #[prop(optional)]\n    container_ref: Option<NodeRef<Div>>,\n) -> impl IntoView {\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let progress = use_scroll(container_ref).y_progress();\n    let smooth_progress = use_spring(progress, spring_of(spring_options));\n    let scale = move || {\n        if should_reduce_motion.get() {\n            return progress.get();\n        }\n        smooth_progress.get()\n    };\n    let style = move || {\n        let transform = scale_transform(\"scaleX\", scale());\n        format!(\"transform:{transform}\")\n    };\n    let root_class = move || {\n        let caller_class = class.get().unwrap_or_default();\n        cn(&[ROOT_CLASS, &caller_class])\n    };\n\n    view! { <div class=root_class style=style></div> }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

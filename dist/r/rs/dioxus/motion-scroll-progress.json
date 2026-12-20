@@ -1,0 +1,31 @@
+{
+  "name": "motion-scroll-progress",
+  "type": "registry:component",
+  "title": "Scroll progress",
+  "description": "A component that visualizes scroll progress with animated indicators.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/core/scroll_progress.rs",
+      "type": "registry:component",
+      "target": "src/components/core/scroll_progress.rs",
+      "sha256": "73230ca7454d381e5b4fc5af36b5497fea5a2f355705a9f0d31f1ee12139c5c4",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::motion::{\n    ScrollContainer, SpringOptions, scroll_script, spring_literal, use_page_script,\n};\nuse ndekoui_dioxus::{cn, use_prefers_reduced_motion};\n\nconst DEFAULT_STIFFNESS: f64 = 200.0;\n\nconst DEFAULT_DAMPING: f64 = 50.0;\n\nconst DEFAULT_REST_DELTA: f64 = 0.001;\n\nconst ROOT_CLASS: &str = \"inset-x-0 top-0 h-1 origin-left\";\n\n/// Fills the bar with the scroll, on its spring or as it is.\nconst FILL: &str = r#\"\nconst reducesMotion = __REDUCED__;\nconst follower = springFollower(__SPRING__, 0);\nfunction draw(progress) {\n  element.style.transform = scaleTransform('scaleX', progress);\n}\nconst spring = frameLoop((now) => {\n  draw(follower.tick(now));\n  return follower.isMoving();\n});\nfollowScroll(container, () => {\n  const progress = yProgressOf(container);\n  if (reducesMotion) {\n    draw(progress);\n    return;\n  }\n  follower.aim(progress, performance.now());\n  if (follower.isMoving()) {\n    spring.start();\n  }\n});\n\"#;\n\n/// The caller's spring over the default one, field by field.\nfn spring_of(options: SpringOptions) -> SpringOptions {\n    SpringOptions {\n        stiffness: options.stiffness.or(Some(DEFAULT_STIFFNESS)),\n        damping: options.damping.or(Some(DEFAULT_DAMPING)),\n        rest_delta: options.rest_delta.or(Some(DEFAULT_REST_DELTA)),\n        ..options\n    }\n}\n\n/// A bar that fills as the page, or a scrolling area, is read. A spring\n/// smooths it; under reduced motion it follows the scroll as it is.\n#[component]\npub fn ScrollProgress(\n    #[props(into)] class: Option<String>,\n    /// The spring of the bar. What it leaves out keeps the default: a\n    /// stiffness of 200 and a damping of 50.\n    #[props(default = SpringOptions::NONE)]\n    spring_options: SpringOptions,\n    /// The area to follow, instead of the page.\n    container_ref: Option<ScrollContainer>,\n) -> Element {\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let reduced = should_reduce_motion().to_string();\n    let spring = spring_literal(&spring_of(spring_options));\n    let body = FILL.replace(\"__REDUCED__\", &reduced);\n    let body = body.replace(\"__SPRING__\", &spring);\n    let source = scroll_script(container_ref, &body);\n    let page = use_page_script(&source, |_: ()| {});\n    let caller_class = class.unwrap_or_default();\n    let root_class = cn(&[ROOT_CLASS, &caller_class]);\n\n    rsx! {\n        div {\n            \"data-ndekoui-script\": page.mark(),\n            onmounted: move |event| page.on_mounted(event),\n            class: root_class,\n            style: \"transform:scaleX(0)\",\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

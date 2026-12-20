@@ -1,0 +1,172 @@
+use ndekoui_dioxus::motion::{CubicBezier, Length, PresenceMotion, Target, Transition};
+
+/// How a swapped content crossfades.
+pub const SWAP_TRANSITION: Transition =
+    Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));
+
+/// motion's transition for a `layout` change when the element names none.
+pub const LAYOUT_SLIDE: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
+
+const TRAVEL_SPRING: Transition = Transition::spring(0.3, 0.0);
+
+const ENTER: Transition = Transition::tween(0.2, CubicBezier::new(0.23, 1.0, 0.32, 1.0));
+
+const LEAVE: Transition = Transition::tween(0.14, CubicBezier::new(0.23, 1.0, 0.32, 1.0));
+
+const ICON_HIDDEN: Target = Target {
+    opacity: Some(0.0),
+    scale: Some(0.6),
+    blur: Some(2.0),
+    ..Target::NONE
+};
+
+const ICON_SWAP: PresenceMotion = PresenceMotion {
+    initial: ICON_HIDDEN,
+    animate: Target {
+        opacity: Some(1.0),
+        scale: Some(1.0),
+        blur: Some(0.0),
+        ..Target::NONE
+    },
+    exit: ICON_HIDDEN,
+    transition: SWAP_TRANSITION,
+    delay: 0.0,
+    exit_transition: SWAP_TRANSITION,
+    exit_delay: 0.0,
+};
+
+const LABEL_HIDDEN: Target = Target {
+    opacity: Some(0.0),
+    blur: Some(2.0),
+    ..Target::NONE
+};
+
+const LABEL_SWAP: PresenceMotion = PresenceMotion {
+    initial: LABEL_HIDDEN,
+    animate: Target {
+        opacity: Some(1.0),
+        blur: Some(0.0),
+        ..Target::NONE
+    },
+    exit: LABEL_HIDDEN,
+    transition: SWAP_TRANSITION,
+    delay: 0.0,
+    exit_transition: SWAP_TRANSITION,
+    exit_delay: 0.0,
+};
+
+const FADE_HIDDEN: Target = Target {
+    opacity: Some(0.0),
+    ..Target::NONE
+};
+
+const FADE: PresenceMotion = PresenceMotion {
+    initial: FADE_HIDDEN,
+    animate: Target {
+        opacity: Some(1.0),
+        ..Target::NONE
+    },
+    exit: FADE_HIDDEN,
+    transition: SWAP_TRANSITION,
+    delay: 0.0,
+    exit_transition: SWAP_TRANSITION,
+    exit_delay: 0.0,
+};
+
+const HEIGHT_HIDDEN: Target = Target {
+    height: Some(Length::Px(0.0)),
+    opacity: Some(0.0),
+    css: &[("overflow", "hidden")],
+    ..Target::NONE
+};
+
+const HEIGHT_PRESENCE: PresenceMotion = PresenceMotion {
+    initial: HEIGHT_HIDDEN,
+    animate: Target {
+        height: Some(Length::Auto),
+        opacity: Some(1.0),
+        rest_css: &[("overflow", "visible")],
+        ..Target::NONE
+    },
+    exit: HEIGHT_HIDDEN,
+    transition: ENTER,
+    delay: 0.0,
+    exit_transition: LEAVE,
+    exit_delay: 0.0,
+};
+
+const FADE_PRESENCE: PresenceMotion = PresenceMotion {
+    initial: FADE_HIDDEN,
+    animate: Target {
+        opacity: Some(1.0),
+        ..Target::NONE
+    },
+    exit: FADE_HIDDEN,
+    transition: ENTER,
+    delay: 0.0,
+    exit_transition: LEAVE,
+    exit_delay: 0.0,
+};
+
+const CHIP_HIDDEN: Target = Target {
+    opacity: Some(0.0),
+    scale: Some(0.9),
+    ..Target::NONE
+};
+
+const CHIP_PRESENCE: PresenceMotion = PresenceMotion {
+    initial: CHIP_HIDDEN,
+    animate: Target {
+        opacity: Some(1.0),
+        scale: Some(1.0),
+        ..Target::NONE
+    },
+    exit: CHIP_HIDDEN,
+    transition: ENTER,
+    delay: 0.0,
+    exit_transition: LEAVE,
+    exit_delay: 0.0,
+};
+
+/// What a swap changes: an icon shrinks out of focus, a label only blurs.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SwapKind {
+    #[default]
+    Icon,
+    Label,
+}
+
+/// How a swapped content leaves and arrives.
+pub fn swap_variants_of(should_reduce_motion: bool, kind: SwapKind) -> PresenceMotion {
+    if should_reduce_motion {
+        return FADE;
+    }
+    if kind == SwapKind::Label {
+        return LABEL_SWAP;
+    }
+    ICON_SWAP
+}
+
+/// A row added to or removed from a list: its height opens or collapses,
+/// so the rows after it slide.
+pub fn row_variants_of(should_reduce_motion: bool) -> PresenceMotion {
+    if should_reduce_motion {
+        return FADE_PRESENCE;
+    }
+    HEIGHT_PRESENCE
+}
+
+pub fn chip_variants_of(should_reduce_motion: bool) -> PresenceMotion {
+    if should_reduce_motion {
+        return FADE_PRESENCE;
+    }
+    CHIP_PRESENCE
+}
+
+/// How an element with `layout` or `layoutId` travels to its new place.
+pub fn travel_of(should_reduce_motion: bool) -> Transition {
+    if should_reduce_motion {
+        return Transition::Instant;
+    }
+    TRAVEL_SPRING
+}

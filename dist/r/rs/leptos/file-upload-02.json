@@ -1,0 +1,34 @@
+{
+  "name": "file-upload-02",
+  "type": "registry:component",
+  "title": "Avatar upload button",
+  "description": "A round button that shows the chosen avatar, with a remove badge.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-file-upload.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/file_upload/file_upload_02.rs",
+      "type": "registry:component",
+      "target": "src/components/file_upload/file_upload_02.rs",
+      "sha256": "41f20a9333c62fb0df61dae7e0e5420c95f09c155c4f77623fbda59b5b95be22",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::{CircleUserRoundIcon, XIcon};\n\nuse crate::components::hooks::use_file_upload::{\n    FileUploadOptions, FileWithPreview, use_file_upload,\n};\nuse crate::components::ui::avatar::{Avatar, AvatarFallback, AvatarImage};\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nconst ACCEPTED_TYPES: &str = \"image/*\";\n\nfn avatar_action_of(has_image: bool) -> &'static str {\n    if has_image {\n        return \"Change image\";\n    }\n    \"Upload image\"\n}\n\nfn preview_of(files: &[FileWithPreview]) -> Option<String> {\n    let image = files.first()?;\n    image.preview.clone()\n}\n\nfn name_of(files: &[FileWithPreview]) -> Option<String> {\n    let image = files.first()?;\n    let name = image.file.name();\n    Some(name)\n}\n\nfn id_of(files: &[FileWithPreview]) -> Option<String> {\n    let image = files.first()?;\n    let id = image.id.clone();\n    Some(id)\n}\n\n/// A round button that shows the chosen avatar, with a remove badge.\n#[component]\npub fn FileUpload02() -> impl IntoView {\n    let options = FileUploadOptions {\n        accept: ACCEPTED_TYPES.to_owned(),\n        ..FileUploadOptions::default()\n    };\n    let (upload, actions) = use_file_upload(options);\n    let files = upload.files;\n    let preview_url = move || files.with(|files| preview_of(files));\n    let file_name = move || files.with(|files| name_of(files));\n    let has_image = move || files.with(|files| !files.is_empty());\n    let remove_image = move |_| {\n        let id = files.with_untracked(|files| id_of(files));\n        let Some(id) = id else {\n            return;\n        };\n        actions.remove_file(&id);\n    };\n    let open_file_dialog = move |_| actions.open_file_dialog();\n    view! {\n        <div class=\"flex flex-col items-center gap-2\">\n            <div class=\"relative inline-flex\">\n                <Button\n                    variant=ButtonVariant::Outline\n                    class=\"size-16 overflow-hidden p-0\"\n                    on_click=open_file_dialog\n                    attr:aria-label=move || avatar_action_of(has_image())\n                >\n                    <Avatar class=\"size-full bg-transparent ring-0\">\n                        {move || {\n                            preview_url()\n                                .map(|url| {\n                                    view! {\n                                        <AvatarImage src=url attr:alt=\"Preview of uploaded image\" />\n                                    }\n                                })\n                        }}\n                        <AvatarFallback class=\"bg-transparent\">\n                            <CircleUserRoundIcon class=\"opacity-60\" />\n                        </AvatarFallback>\n                    </Avatar>\n                </Button>\n                <Show when=has_image>\n                    <Button\n                        size=ButtonSize::Icon\n                        on_click=remove_image\n                        attr:aria-label=\"Remove image\"\n                        class=\"border-background absolute -end-1 -top-1 size-6 border-2 ring-0\"\n                    >\n                        <XIcon class=\"size-3.5\" />\n                    </Button>\n                </Show>\n                <input\n                    type=\"file\"\n                    accept=actions.accept()\n                    multiple=actions.multiple()\n                    node_ref=actions.input_ref()\n                    on:change=move |event| actions.handle_file_change(&event)\n                    class=\"sr-only\"\n                    aria-label=\"Upload image file\"\n                    tabindex=\"-1\"\n                />\n            </div>\n            {move || {\n                file_name()\n                    .map(|name| {\n                        view! { <p class=\"text-muted-foreground text-xs\">{name}</p> }\n                    })\n            }}\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "file-upload"
+  ]
+}

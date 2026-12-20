@@ -1,0 +1,31 @@
+{
+  "name": "motion-shine-border",
+  "type": "registry:component",
+  "title": "Shine border",
+  "description": "A slanted glint that sweeps across the border of a card, on a slow loop or once on hover and keyboard focus.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/core/shine_border.rs",
+      "type": "registry:component",
+      "target": "src/components/core/shine_border.rs",
+      "sha256": "eedc4689d659810f31bea108f47d371f4abe877f7b3afced3fa6241eae486205",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::motion::use_page_script;\nuse ndekoui_dioxus::use_prefers_reduced_motion;\n\n/// What sends the light across the border.\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum ShineTrigger {\n    /// Again and again, with a rest in between.\n    #[default]\n    Loop,\n    /// The mouse coming over the element around it, or its keyboard focus.\n    Hover,\n}\n\nconst MS_PER_SECOND: f64 = 1000.0;\n\nconst FRAME_CLASS: &str =\n    \"text-primary pointer-events-none absolute overflow-hidden rounded-[inherit]\";\n\nconst BAND_CLASS: &str = \"absolute inset-y-0 left-0 w-2/5 bg-[linear-gradient(110deg,transparent_25%,currentColor_50%,transparent_75%)]\";\n\n/// Sends the light across the border: in a loop, a sweep then a rest off\n/// the border, or once each time the mouse or the keyboard reaches the\n/// element around it.\nconst SHINE: &str = r#\"\nconst isStill = __REDUCED__;\nconst isLooping = __LOOPS__;\nconst sweepMs = __SWEEP__;\nconst restMs = __REST__;\nconst easing = 'cubic-bezier(0.77, 0, 0.175, 1)';\nconst before = 'translateX(-100%)';\nconst after = 'translateX(250%)';\nconst band = element.firstElementChild;\nconst owner = element.parentElement;\nlet sweeping = null;\nfunction loop() {\n  const cycleMs = sweepMs + restMs;\n  const keyframes = [\n    { transform: before, offset: 0, easing },\n    { transform: after, offset: sweepMs / cycleMs },\n    { transform: after, offset: 1 },\n  ];\n  sweeping = band.animate(keyframes, { duration: cycleMs, iterations: Infinity });\n}\nfunction sweep() {\n  if (sweeping?.playState === 'running') {\n    return;\n  }\n  const keyframes = [{ transform: before }, { transform: after }];\n  sweeping = band.animate(keyframes, { duration: sweepMs, easing });\n}\nfunction sweepForMouse(event) {\n  if (event.pointerType === 'mouse') {\n    sweep();\n  }\n}\nfunction sweepForKeyboard(event) {\n  if (event.target.matches(':focus-visible')) {\n    sweep();\n  }\n}\nif (!isStill && isLooping) {\n  loop();\n}\nif (!isStill && !isLooping && owner) {\n  listen(owner, 'pointerenter', sweepForMouse);\n  listen(owner, 'focusin', sweepForKeyboard);\n}\nonClose(() => sweeping?.cancel());\n\"#;\n\nfn frame_style_of(width: f64) -> String {\n    format!(\n        \"inset:calc(var(--hairline, 1px) * -1);padding:{width}px;mask:linear-gradient(black, black) content-box exclude, linear-gradient(black, black);-webkit-mask:linear-gradient(black, black) content-box xor, linear-gradient(black, black)\"\n    )\n}\n\nfn script_of(trigger: ShineTrigger, sweep_ms: f64, rest_ms: f64, reduces_motion: bool) -> String {\n    let is_looping = trigger == ShineTrigger::Loop;\n    let source = SHINE.replace(\"__REDUCED__\", &reduces_motion.to_string());\n    let source = source.replace(\"__LOOPS__\", &is_looping.to_string());\n    let source = source.replace(\"__SWEEP__\", &sweep_ms.to_string());\n    source.replace(\"__REST__\", &rest_ms.to_string())\n}\n\n/// A light that sweeps across the border of the element around it, which\n/// must be positioned: again and again, or when the mouse or the keyboard\n/// reaches it. Under reduced motion it stays off.\n#[component]\npub fn ShineBorder(\n    /// What sends the light across.\n    #[props(default)]\n    trigger: ShineTrigger,\n    /// One sweep, in seconds.\n    #[props(default = 1.4)]\n    duration: f64,\n    /// The rest between two sweeps of a loop, in seconds.\n    #[props(default = 4.0)]\n    interval: f64,\n    /// The border's width, in pixels.\n    #[props(default = 1.0)]\n    width: f64,\n    /// Classes for the light: `text-*` sets its colour.\n    #[props(into)]\n    class: Option<String>,\n) -> Element {\n    let prefers_reduced_motion = use_prefers_reduced_motion();\n    let sweep_ms = duration * MS_PER_SECOND;\n    let rest_ms = interval * MS_PER_SECOND;\n    let source = script_of(trigger, sweep_ms, rest_ms, prefers_reduced_motion());\n    let page = use_page_script(&source, |_: bool| {});\n    let caller_class = class.unwrap_or_default();\n    let frame_class = cn(&[FRAME_CLASS, &caller_class]);\n\n    rsx! {\n        span {\n            \"aria-hidden\": \"true\",\n            style: frame_style_of(width),\n            class: frame_class,\n            \"data-ndekoui-script\": page.mark(),\n            onmounted: move |event| page.on_mounted(event),\n            span { style: \"transform:translateX(-100%)\", class: BAND_CLASS }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

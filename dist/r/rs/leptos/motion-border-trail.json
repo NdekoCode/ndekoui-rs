@@ -1,0 +1,31 @@
+{
+  "name": "motion-border-trail",
+  "type": "registry:component",
+  "title": "Border trail",
+  "description": "An effect that creates animated border trails around elements on interaction.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/core/border_trail.rs",
+      "type": "registry:component",
+      "target": "src/components/core/border_trail.rs",
+      "sha256": "8a8446c243d5ece6fe9b139da3fd6679f35e204695d3e2625e72f544bb7c5173",
+      "content": "use leptos::html::Div;\nuse leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::motion::{CubicBezier, PlayTiming, PlayedKeyframes};\nuse ndekoui_leptos::use_prefers_reduced_motion;\n\nconst MS_PER_SECOND: f64 = 1000.0;\n\nconst FRAME_CLASS: &str = \"pointer-events-none absolute inset-0 rounded-[inherit] border border-transparent [mask-image:linear-gradient(transparent,transparent),linear-gradient(black,black)] [mask-composite:intersect] [mask-clip:padding-box,border-box]\";\n\nconst TRAIL_CLASS: &str = \"bg-muted-foreground absolute aspect-square\";\n\n/// One lap of the border, from its top left corner.\nconst LAP: &str = r#\"[{\"offsetDistance\":\"0%\"},{\"offsetDistance\":\"100%\"}]\"#;\n\n/// How the trail goes round.\n#[derive(Clone, Copy, Debug, PartialEq)]\npub struct BorderTrailTransition {\n    /// One lap, in seconds.\n    pub duration: f64,\n    /// The easing of each lap.\n    pub ease: CubicBezier,\n    /// How many laps follow the first one: `None` never stops.\n    pub repeat: Option<u32>,\n}\n\n/// Five seconds a lap at an even pace, without end.\nconst DEFAULT_TRANSITION: BorderTrailTransition = BorderTrailTransition {\n    duration: 5.0,\n    ease: CubicBezier::new(0.0, 0.0, 1.0, 1.0),\n    repeat: None,\n};\n\nfn laps_of(repeat: Option<u32>) -> f64 {\n    let Some(repeat) = repeat else {\n        return f64::INFINITY;\n    };\n    f64::from(repeat) + 1.0\n}\n\nfn timing_of(transition: &BorderTrailTransition) -> PlayTiming {\n    PlayTiming {\n        duration_ms: transition.duration * MS_PER_SECOND,\n        rounds: laps_of(transition.repeat),\n        easing: transition.ease.css(),\n        alternates: false,\n        holds: true,\n    }\n}\n\nfn trail_style_of(size: f64, style: Option<String>) -> String {\n    let path = format!(\"width:{size}px;offset-path:rect(0 auto auto 0 round {size}px)\");\n    let Some(style) = style else {\n        return path;\n    };\n    format!(\"{path};{style}\")\n}\n\n/// A light that travels along the border of the box around it, which must\n/// be positioned. Under reduced motion it stays at its start.\n#[component]\npub fn BorderTrail(\n    /// Classes for the light, such as its colour.\n    #[prop(into, optional)]\n    class: MaybeProp<String>,\n    /// The side of the light, in pixels.\n    #[prop(default = 60.0)]\n    size: f64,\n    /// How the light goes round: its lap, easing and number of laps.\n    #[prop(default = DEFAULT_TRANSITION)]\n    transition: BorderTrailTransition,\n    /// Called once the last lap is over.\n    #[prop(into, optional)]\n    on_animation_complete: Option<Callback<()>>,\n    /// More inline styles for the light.\n    #[prop(into, optional)]\n    style: MaybeProp<String>,\n) -> impl IntoView {\n    let trail = NodeRef::<Div>::new();\n    let prefers_reduced_motion = use_prefers_reduced_motion();\n    let complete = move || {\n        if let Some(on_animation_complete) = on_animation_complete {\n            on_animation_complete.run(());\n        }\n    };\n    // Effects run after mount, and never on the server.\n    Effect::new(move |_| {\n        let Some(element) = trail.get() else {\n            return;\n        };\n        if prefers_reduced_motion.get() {\n            complete();\n            return;\n        }\n        let timing = timing_of(&transition);\n        let Some(mut played) = PlayedKeyframes::start(&element, LAP, &timing) else {\n            return;\n        };\n        played.on_finish(complete);\n        // Owned by this run of the effect, which cancels it when it ends.\n        StoredValue::new_local(played);\n    });\n    let trail_class = move || {\n        let caller_class = class.get().unwrap_or_default();\n        cn(&[TRAIL_CLASS, &caller_class])\n    };\n    let trail_style = move || trail_style_of(size, style.get());\n\n    view! {\n        <div class=FRAME_CLASS>\n            <div node_ref=trail class=trail_class style=trail_style></div>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

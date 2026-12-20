@@ -1,0 +1,32 @@
+{
+  "name": "input-56",
+  "type": "registry:component",
+  "title": "Timestamp input",
+  "description": "Hours, minutes and seconds typed into a mask.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/input/input_56.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_56.rs",
+      "sha256": "1e4d56312e89646044c89f334bb7c470c1a757cec5ad3bf6733d14198a1a0d2d",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::input_mask::use_mask_input;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nconst TIMESTAMP_MASK: &str = \"99:99:99\";\n\n/// React's `{ placeholder: '-', showMaskOnHover: false }`: an empty slot\n/// shows `-` while the field has the focus, and the mask never shows on\n/// hover.\nconst TIMESTAMP_PLACEHOLDER: &str = \"-\";\n\n/// A timestamp field under a mask: three pairs of digits split by colons,\n/// in tabular figures.\n#[component]\npub fn Input56() -> Element {\n    let timestamp = use_mask_input(TIMESTAMP_MASK, TIMESTAMP_PLACEHOLDER);\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Timestamp\" }\n            Input {\n                class: \"tabular-nums\",\n                placeholder: \"00:00:00\",\n                \"data-ndekoui-mask\": timestamp.mark(),\n                onmounted: move |event: MountedEvent| timestamp.on_mounted(event),\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

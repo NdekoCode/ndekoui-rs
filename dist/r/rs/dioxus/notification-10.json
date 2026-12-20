@@ -1,0 +1,41 @@
+{
+  "name": "notification-10",
+  "type": "registry:component",
+  "title": "Notice with text actions",
+  "description": "A sent message with View and Undo as links.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/notification/notification_10.rs",
+      "type": "registry:component",
+      "target": "src/components/notification/notification_10.rs",
+      "sha256": "d90277d8d335ba98f03ade5706f7cfba7fb86cb2084981d9e54a53f7bbd7eb4a",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::XIcon;\nuse ndekoui_dioxus::motion::use_presence;\nuse ndekoui_dioxus::use_prefers_reduced_motion;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\nuse super::parts::collapse::surface_collapse_of;\n\nconst TEXT_ACTION: &str = \"h-auto px-0 text-[13px] leading-5\";\n\n/// A sent message with View and Undo as links.\n#[component]\npub fn Notification10() -> Element {\n    let mut is_visible = use_signal(|| true);\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let leave_variants = surface_collapse_of(should_reduce_motion());\n    let presence = use_presence(is_visible(), leave_variants);\n    let dismiss = move |_| is_visible.set(false);\n    rsx! {\n        if presence.is_mounted() {\n            div {\n                role: \"status\",\n                class: \"surface-raised flex w-full max-w-100 items-center gap-3 overflow-hidden rounded-2xl py-2.5 ps-3.5 pe-2\",\n                style: presence.style(),\n                \"data-ndekoui-presence\": presence.mark(),\n                onmounted: move |event| presence.on_mounted(event),\n                StatusOrb { tone: StatusOrbTone::Success, size: StatusOrbSize::Sm }\n                div { class: \"flex grow items-center justify-between gap-4\",\n                    p { class: \"text-[13px] leading-5\", \"Message sent\" }\n                    div { class: \"flex items-center gap-1.5 whitespace-nowrap\",\n                        Button {\n                            variant: ButtonVariant::Link,\n                            size: ButtonSize::Sm,\n                            class: TEXT_ACTION,\n                            \"View\"\n                        }\n                        span {\n                            aria_hidden: \"true\",\n                            class: \"text-muted-foreground\",\n                            \"·\"\n                        }\n                        Button {\n                            variant: ButtonVariant::Link,\n                            size: ButtonSize::Sm,\n                            class: TEXT_ACTION,\n                            onclick: dismiss,\n                            \"Undo\"\n                        }\n                    }\n                }\n                Button {\n                    variant: ButtonVariant::Ghost,\n                    size: ButtonSize::IconSm,\n                    aria_label: \"Dismiss notification\",\n                    class: \"text-muted-foreground\",\n                    onclick: dismiss,\n                    XIcon {\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/notification/parts/collapse.rs",
+      "type": "registry:component",
+      "target": "src/components/notification/parts/collapse.rs",
+      "sha256": "47a636233989dbdc923aebe850d516950a87e7645fd7d5025902546b0ee77077",
+      "content": "use ndekoui_dioxus::motion::{CubicBezier, Length, PresenceMotion, Target, Transition};\n\nconst EASE_OUT_STRONG: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);\n\nconst SIZE_SPRING: Transition = Transition::spring(0.32, 0.0);\n\nconst ARRIVE: Transition = SIZE_SPRING;\n\nconst ARRIVE_OPACITY: Transition = Transition::tween(0.2, EASE_OUT_STRONG);\n\nconst LEAVE: Transition = SIZE_SPRING;\n\nconst LEAVE_OPACITY: Transition = Transition::tween(0.12, EASE_OUT_STRONG);\n\nconst ARRIVE_FADE: Transition = Transition::tween(0.2, EASE_OUT_STRONG);\n\nconst LEAVE_FADE: Transition = Transition::tween(0.12, EASE_OUT_STRONG);\n\nconst ROW_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        height: Some(Length::Auto),\n        opacity: Some(1.0),\n        opacity_transition: Some(ARRIVE_OPACITY),\n        ..Target::NONE\n    },\n    exit: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        opacity_transition: Some(LEAVE_OPACITY),\n        ..Target::NONE\n    },\n    transition: ARRIVE,\n    delay: 0.0,\n    exit_transition: LEAVE,\n    exit_delay: 0.0,\n};\n\nconst SURFACE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        padding_top: Some(0.0),\n        padding_bottom: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        height: Some(Length::Auto),\n        opacity: Some(1.0),\n        opacity_transition: Some(ARRIVE_OPACITY),\n        ..Target::NONE\n    },\n    exit: Target {\n        height: Some(Length::Px(0.0)),\n        opacity: Some(0.0),\n        padding_top: Some(0.0),\n        padding_bottom: Some(0.0),\n        opacity_transition: Some(LEAVE_OPACITY),\n        ..Target::NONE\n    },\n    transition: ARRIVE,\n    delay: 0.0,\n    exit_transition: LEAVE,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: ARRIVE_FADE,\n    delay: 0.0,\n    exit_transition: LEAVE_FADE,\n    exit_delay: 0.0,\n};\n\npub fn row_collapse_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    ROW_VARIANTS\n}\n\npub fn surface_collapse_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    SURFACE_VARIANTS\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "notification"
+  ]
+}

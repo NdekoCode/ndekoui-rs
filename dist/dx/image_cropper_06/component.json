@@ -1,0 +1,19 @@
+{
+  "name": "image_cropper_06",
+  "description": "A square cropper whose crop area fills it with no padding.",
+  "componentDependencies": [
+    {
+      "name": "cropper",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "notification-19",
+  "type": "registry:component",
+  "title": "Error toast with retry",
+  "description": "A failed send whose retry turns the toast into loading, then success.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/notification/notification_19.rs",
+      "type": "registry:component",
+      "target": "src/components/notification/notification_19.rs",
+      "sha256": "8fa322b78489aaa634333ed63bd6d929856d2a913f28499ed34d07f26103a4c5",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::time::wait_ms;\nuse ndekoui_dioxus::toast::{self, PromiseToasts, ToastAction, ToastOptions};\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\nconst RETRY_DURATION_MS: u64 = 1200;\n\nasync fn wait_for_retry() -> Result<(), ()> {\n    wait_ms(RETRY_DURATION_MS).await;\n    Ok(())\n}\n\nfn retry_invite() {\n    let toasts = PromiseToasts::new()\n        .loading(\"Sending the invite again\")\n        .success(\"Invite sent to amara@example.com\")\n        .error(\"The invite could not be sent\");\n    toast::promise(wait_for_retry(), toasts);\n}\n\nfn show_failure() {\n    let try_again = ToastAction::new(\"Try again\", |_| retry_invite());\n    let options = ToastOptions::new()\n        .description(\"The server did not answer. Check your connection, then try again.\")\n        .action(try_again);\n    toast::error(\"We could not send the invite\", options);\n}\n\n/// A failed send whose retry turns the toast into loading, then success.\n#[component]\npub fn Notification19() -> Element {\n    rsx! {\n        Button { variant: ButtonVariant::Outline, onclick: move |_| show_failure(), \"Show error toast\" }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "notification"
+  ]
+}

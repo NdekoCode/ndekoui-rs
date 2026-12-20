@@ -1,0 +1,26 @@
+{
+  "name": "slider-14",
+  "type": "registry:component",
+  "title": "Slider with three thumbs",
+  "description": "Gradient stops with a percentage bubble on each thumb.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/slider/slider_14.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_14.rs",
+      "sha256": "71ae537b736e2c2a818caab32bb0e8412bf829601144ff8ac611011c9f42ca91",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::{Slider, SliderThumbValue};\n\nconst BUBBLE_LOOK: &str = concat!(\n    \"mb-2.5 rounded-lg bg-transparent px-2 py-1 text-popover-foreground \",\n    \"[--bubble-top:var(--popover)] [--bubble-bottom:color-mix(in_oklab,var(--popover),var(--primary)_9%)] \",\n    \"bg-linear-to-b from-(--bubble-top) to-(--bubble-bottom) hairline-ring ring-border shadow-md shadow-black/6\",\n);\n\nconst STOP_LABELS: [&str; 3] = [\"First stop\", \"Middle stop\", \"Last stop\"];\n\nconst INITIAL_STOPS: [f64; 3] = [25.0, 50.0, 100.0];\n\n/// The stop at `index` as the bubble writes it, `25%`.\nfn stop_text_of(stops: &[f64], index: usize) -> String {\n    let stop = stops.get(index);\n    let value = stop.copied().unwrap_or_default();\n    format!(\"{value}%\")\n}\n\n/// Three thumbs on one track, each carrying its value in a bubble.\n#[component]\npub fn Slider14() -> Element {\n    let mut stops = use_signal(|| INITIAL_STOPS.to_vec());\n    let slider_value = stops();\n    let thumb_labels: Vec<String> = STOP_LABELS.iter().map(|label| label.to_string()).collect();\n    let change_stops = move |values: Vec<f64>| stops.set(values);\n    let render_stop = move |index: usize| {\n        let text = stop_text_of(&stops.read(), index);\n        rsx! {\n            SliderThumbValue { class: BUBBLE_LOOK, \"{text}\" }\n        }\n    };\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-3 px-3\",\n            Label { \"Gradient stops\" }\n            Slider {\n                value: slider_value,\n                on_value_change: change_stops,\n                thumb_labels,\n                thumb_content: render_stop,\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

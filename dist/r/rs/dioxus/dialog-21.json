@@ -1,0 +1,35 @@
+{
+  "name": "dialog-21",
+  "type": "registry:component",
+  "title": "Command palette",
+  "description": "Commands opened from a search field or with Cmd K.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/command.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/kbd.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/dialog/dialog_21.rs",
+      "type": "registry:component",
+      "target": "src/components/dialog/dialog_21.rs",
+      "sha256": "2c0ff7ff6f4a44ad5876e831d62b91b7a82fa88129fed3a2c0cf57d6041ba012",
+      "content": "use dioxus::document::Eval;\nuse dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::{\n    ArrowUpRightIcon, CircleFadingPlusIcon, FileInputIcon, FolderPlusIcon, Icon, IconProps,\n    SearchIcon,\n};\n\nuse crate::components::lib::recipes::CONTROL_RECIPE;\nuse crate::components::ui::command::{\n    CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,\n    CommandSeparator, CommandShortcut,\n};\nuse crate::components::ui::kbd::Kbd;\n\n/// A control's default size, as the recipes' `CONTROL_SIZES.default`.\nconst CONTROL_SIZE: &str = \"h-8 px-2.5\";\n\nconst SEARCH_TRIGGER_LOOK: &str =\n    \"text-muted-foreground inline-flex w-64 cursor-pointer items-center gap-2 text-start\";\n\n/// Sends a message for each ⌘K or Ctrl+K pressed anywhere on the page,\n/// after keeping the browser's own shortcut from running, until it hears\n/// back. A script listens, since Dioxus desktop and mobile run Rust outside\n/// the webview.\nconst FOLLOW_SHORTCUT: &str = r#\"\nconst togglePalette = (event) => {\n  const isKKey = event.key.toLowerCase() === \"k\";\n  const hasModifier = event.metaKey || event.ctrlKey;\n  if (!isKKey || !hasModifier) {\n    return;\n  }\n  event.preventDefault();\n  dioxus.send(true);\n};\ndocument.addEventListener(\"keydown\", togglePalette);\nawait dioxus.recv();\ndocument.removeEventListener(\"keydown\", togglePalette);\n\"#;\n\n/// A command of the quick start group.\nstruct QuickAction {\n    label: &'static str,\n    shortcut: &'static str,\n    icon: Icon,\n}\n\nconst QUICK_ACTIONS: [QuickAction; 3] = [\n    QuickAction {\n        label: \"New folder\",\n        shortcut: \"⌘N\",\n        icon: FolderPlusIcon,\n    },\n    QuickAction {\n        label: \"Import document\",\n        shortcut: \"⌘I\",\n        icon: FileInputIcon,\n    },\n    QuickAction {\n        label: \"Add block\",\n        shortcut: \"⌘B\",\n        icon: CircleFadingPlusIcon,\n    },\n];\n\nconst DESTINATIONS: [&str; 3] = [\"Go to dashboard\", \"Go to apps\", \"Go to connections\"];\n\n/// Starts listening for the shortcut on the page.\nfn follow_shortcut(mut script: CopyValue<Option<Eval>>, is_open: Signal<bool>) {\n    let running = document::eval(FOLLOW_SHORTCUT);\n    script.set(Some(running));\n    spawn(toggle_on_shortcut(running, is_open));\n}\n\n/// Opens or closes the palette at each shortcut the script sends.\nasync fn toggle_on_shortcut(mut script: Eval, mut is_open: Signal<bool>) {\n    loop {\n        let received = script.recv::<bool>().await;\n        if received.is_err() {\n            return;\n        }\n        is_open.toggle();\n    }\n}\n\n/// Tells the script to stop listening.\nfn stop_shortcut(script: CopyValue<Option<Eval>>) {\n    let Ok(running) = script.try_peek() else {\n        return;\n    };\n    let Some(running) = *running else {\n        return;\n    };\n    let _ = running.send(true);\n}\n\n/// A search field that opens a command palette, also with ⌘K or Ctrl+K\n/// from anywhere on the page.\n#[component]\npub fn Dialog21() -> Element {\n    let mut is_open = use_signal(|| false);\n    let script = use_hook(|| CopyValue::new(None::<Eval>));\n    // Effects run after mount, and never on the server.\n    use_effect(move || follow_shortcut(script, is_open));\n    use_drop(move || stop_shortcut(script));\n    let search_trigger = cn(&[CONTROL_RECIPE, CONTROL_SIZE, SEARCH_TRIGGER_LOOK]);\n    rsx! {\n        button {\n            r#type: \"button\",\n            class: search_trigger,\n            onclick: move |_| is_open.set(true),\n            SearchIcon { class: \"text-muted-foreground/80 size-4 shrink-0\" }\n            span { class: \"grow\", \"Search\" }\n            Kbd { \"⌘K\" }\n        }\n        CommandDialog { open: is_open(), on_open_change: move |next| is_open.set(next),\n            CommandInput { placeholder: \"Type a command or search\" }\n            CommandList {\n                CommandEmpty { \"No command matches this search.\" }\n                CommandGroup { heading: \"Quick start\",\n                    for action in QUICK_ACTIONS {\n                        CommandItem {\n                            key: \"{action.label}\",\n                            on_select: move |_| is_open.set(false),\n                            {(action.icon)(IconProps::default())}\n                            span { \"{action.label}\" }\n                            CommandShortcut { \"{action.shortcut}\" }\n                        }\n                    }\n                }\n                CommandSeparator {}\n                CommandGroup { heading: \"Navigation\",\n                    for destination in DESTINATIONS {\n                        CommandItem {\n                            key: \"{destination}\",\n                            on_select: move |_| is_open.set(false),\n                            ArrowUpRightIcon {}\n                            span { \"{destination}\" }\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dialog"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "image_cropper_09",
+  "description": "Zoom starts at 2x and goes up to 10x.",
+  "componentDependencies": [
+    {
+      "name": "cropper",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

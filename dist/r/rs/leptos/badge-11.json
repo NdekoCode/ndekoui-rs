@@ -1,0 +1,35 @@
+{
+  "name": "badge-11",
+  "type": "registry:component",
+  "title": "Selectable badge",
+  "description": "A badge that toggles like a checkbox and shows a check when on.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/badge/badge_11.rs",
+      "type": "registry:component",
+      "target": "src/components/badge/badge_11.rs",
+      "sha256": "3ed051e02b6f430e7a50ae3fd165849d6438532af831b23a3942bc6770483fd5",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::checkbox::{Checkbox, CheckboxIndicator};\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::CheckIcon;\n\nuse crate::components::lib::recipes::FOCUS_RING;\nuse crate::components::ui::animated_size::{AnimatedSize, AnimatedSizeAs, SizeAxis};\nuse crate::components::ui::badge::{BadgeVariant, badge_variants};\n\nconst MARK: &str = concat!(\n    \"flex transition-[scale,opacity] duration-150 ease-(--ease-out-strong) \",\n    \"data-starting-style:scale-60 data-starting-style:opacity-0 \",\n    \"data-ending-style:scale-60 data-ending-style:opacity-0 data-ending-style:duration-100\",\n);\n\nconst UNCHECKED: &str = \"data-unchecked:bg-foreground/[0.06] data-unchecked:text-muted-foreground cursor-pointer transition-colors select-none\";\n\n/// A filter badge that toggles: its check pops in and the badge widens to\n/// make room.\n#[component]\npub fn Badge11() -> impl IntoView {\n    let badge_class = badge_variants(BadgeVariant::Default);\n    let class = cn(&[&badge_class, UNCHECKED, FOCUS_RING]);\n    view! {\n        <Checkbox default_checked=true class=class>\n            <AnimatedSize\n                axis=SizeAxis::Width\n                r#as=AnimatedSizeAs::Span\n                content_class=\"flex items-center gap-1\"\n            >\n                <CheckboxIndicator class=MARK>\n                    <CheckIcon stroke_width=2.5 />\n                </CheckboxIndicator>\n                \"Remote\"\n            </AnimatedSize>\n        </Checkbox>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "badge"
+  ]
+}

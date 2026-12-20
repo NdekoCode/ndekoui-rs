@@ -1,0 +1,31 @@
+{
+  "name": "motion-spotlight",
+  "type": "registry:component",
+  "title": "Spotlight",
+  "description": "A component that creates a spotlight effect following cursor movement.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/core/spotlight.rs",
+      "type": "registry:component",
+      "target": "src/components/core/spotlight.rs",
+      "sha256": "b9db8112708663e9844b66d4211575f99e5532143dcba57cb8cea606ae3926ef",
+      "content": "use leptos::html::Div;\nuse leptos::prelude::*;\nuse leptos::wasm_bindgen::JsCast;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::motion::{SpringOptions, listen, use_spring_follow};\nuse ndekoui_leptos::use_prefers_reduced_motion;\nuse web_sys::{HtmlElement, MouseEvent};\n\n/// Without a bounce, the light settles under the pointer without passing it.\nconst FOLLOW_SPRING: SpringOptions = SpringOptions {\n    bounce: Some(0.0),\n    ..SpringOptions::NONE\n};\n\nconst LIGHT_CLASS: &str = \"pointer-events-none absolute rounded-full bg-[radial-gradient(circle_at_center,var(--tw-gradient-stops),transparent_80%)] blur-xl transition-opacity duration-200\";\n\nconst LIGHT_COLORS: &str = \"from-foreground/20 via-foreground/10 to-foreground/5\";\n\nfn visibility_of(is_hovered: bool) -> &'static str {\n    if is_hovered {\n        return \"opacity-100\";\n    }\n    \"opacity-0\"\n}\n\n/// A light that follows the pointer over the element around it, which it\n/// makes positioned and clips. Under reduced motion it stays right under\n/// the pointer, without the spring.\n#[component]\npub fn Spotlight(\n    #[prop(into, optional)] class: MaybeProp<String>,\n    /// The side of the light, in pixels.\n    #[prop(default = 200.0)]\n    size: f64,\n    /// The spring the light follows the pointer on.\n    #[prop(default = FOLLOW_SPRING)]\n    spring_options: SpringOptions,\n) -> impl IntoView {\n    let light = NodeRef::<Div>::new();\n    let is_hovered = RwSignal::new(false);\n    let prefers_reduced_motion = use_prefers_reduced_motion();\n    let x = use_spring_follow(0.0, spring_options);\n    let y = use_spring_follow(0.0, spring_options);\n    let half = size / 2.0;\n    // Effects run after mount, and never on the server.\n    Effect::new(move |_| {\n        let Some(light) = light.get() else {\n            return;\n        };\n        let Some(parent) = light.parent_element() else {\n            return;\n        };\n        let parent: HtmlElement = parent.unchecked_into();\n        let parent_style = HtmlElement::style(&parent);\n        let _ = parent_style.set_property(\"position\", \"relative\");\n        let _ = parent_style.set_property(\"overflow\", \"hidden\");\n        let followed = parent.clone();\n        let follow = move |event: MouseEvent| {\n            let rect = followed.get_bounding_client_rect();\n            let pointer_x = f64::from(event.client_x()) - rect.left();\n            let pointer_y = f64::from(event.client_y()) - rect.top();\n            if prefers_reduced_motion.get_untracked() {\n                x.jump(pointer_x);\n                y.jump(pointer_y);\n                return;\n            }\n            x.aim(pointer_x);\n            y.aim(pointer_y);\n        };\n        listen(&parent, \"mousemove\", follow);\n        listen(&parent, \"mouseenter\", move |_: MouseEvent| {\n            is_hovered.set(true)\n        });\n        listen(&parent, \"mouseleave\", move |_: MouseEvent| {\n            is_hovered.set(false)\n        });\n    });\n    let light_class = move || {\n        let visibility = visibility_of(is_hovered.get());\n        let caller_class = class.get().unwrap_or_default();\n        cn(&[LIGHT_CLASS, LIGHT_COLORS, visibility, &caller_class])\n    };\n    let light_style = move || {\n        let left = x.get() - half;\n        let top = y.get() - half;\n        format!(\"width:{size}px;height:{size}px;left:{left}px;top:{top}px\")\n    };\n\n    view! { <div node_ref=light class=light_class style=light_style></div> }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

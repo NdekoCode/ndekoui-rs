@@ -1,0 +1,32 @@
+{
+  "name": "input-49",
+  "type": "registry:component",
+  "title": "Expiry date input",
+  "description": "A card expiry date that formats itself as you type.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/input/input_49.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_49.rs",
+      "sha256": "205b85bac4e5768f2e8185c2826727d2c13ba7c45ce7839a68d4812d0fcfd206",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::payment_inputs::use_payment_inputs;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A card expiry date that writes itself as `MM / YY`.\n#[component]\npub fn Input49() -> Element {\n    let id = use_id();\n    let expiry_id = format!(\"{id}-expiry\");\n    let payment = use_payment_inputs();\n    let attributes = payment.expiry_date_attributes(&expiry_id);\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Expiry date\" }\n            Input {\n                id: \"{expiry_id}\",\n                class: \"tabular-nums [direction:inherit]\",\n                value: payment.expiry_date(),\n                oninput: move |event| payment.change_expiry_date(event),\n                onkeydown: move |event| payment.leave_expiry_date(event),\n                attributes,\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

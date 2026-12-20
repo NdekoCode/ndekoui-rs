@@ -1,0 +1,37 @@
+{
+  "name": "dialog-14",
+  "type": "registry:component",
+  "title": "Sign-in dialog",
+  "description": "Email and password with remember me and a reset link.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/dialog.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/dialog/dialog_14.rs",
+      "type": "registry:component",
+      "target": "src/components/dialog/dialog_14.rs",
+      "sha256": "1080b94590e6947668909b5131591efa89141aa4ed155b096c3cd6500eb5abfc",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::GoogleBrandIcon;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::dialog::{\n    Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger,\n};\nuse crate::components::ui::input::Input;\nuse crate::components::ui::label::Label;\n\nconst BRAND_STYLE: &str = \"--gem:var(--primary)\";\n\nconst LINK: &str = concat!(\n    \"text-primary-ink rounded-sm text-[13px] font-medium underline-offset-4 hover:underline \",\n    \"focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25\",\n);\n\nconst OR_DIVIDER: &str = \"text-muted-foreground flex items-center gap-3 text-xs before:h-(--hairline) before:flex-1 before:bg-border after:h-(--hairline) after:flex-1 after:bg-border\";\n\n#[component]\nfn AcmeMark() -> Element {\n    rsx! {\n        span {\n            aria_hidden: \"true\",\n            style: BRAND_STYLE,\n            class: \"gem-plate flex size-10 shrink-0 items-center justify-center rounded-xl\",\n            svg {\n                \"viewBox\": \"0 0 24 24\",\n                \"fill\": \"none\",\n                \"stroke\": \"currentColor\",\n                \"stroke-width\": \"2.25\",\n                \"stroke-linecap\": \"round\",\n                \"stroke-linejoin\": \"round\",\n                class: \"size-5\",\n                path { \"d\": \"M12 4.5 20 19H4l8-14.5Z\" }\n                path { \"d\": \"M8.75 14h6.5\" }\n            }\n        }\n    }\n}\n\n/// Email and password with remember me and a reset link.\n#[component]\npub fn Dialog14() -> Element {\n    let id = use_id();\n    let email_id = format!(\"{id}-email\");\n    let password_id = format!(\"{id}-password\");\n    let remember_id = format!(\"{id}-remember\");\n    let class = cn(&[&button_variants(\n        ButtonVariant::Outline,\n        ButtonSize::Default,\n    )]);\n    rsx! {\n        Dialog {\n            DialogTrigger { class, \"Sign in\" }\n            DialogContent { class: \"max-w-md\",\n                div { class: \"flex flex-col items-center gap-4\",\n                    AcmeMark {\n                    }\n                    DialogHeader { class: \"px-8 text-center\",\n                        DialogTitle { \"Welcome back\" }\n                        DialogDescription { \"Sign in with the email and password of your Acme account.\" }\n                    }\n                }\n                form { class: \"flex flex-col gap-5\",\n                    div { class: \"flex flex-col gap-4\",\n                        div { class: \"grid gap-2\",\n                            Label { r#for: \"{email_id}\", \"Email\" }\n                            Input {\n                                id: \"{email_id}\",\n                                r#type: \"email\",\n                                autocomplete: \"email\",\n                                placeholder: \"amara@example.com\",\n                                required: true,\n                            }\n                        }\n                        div { class: \"grid gap-2\",\n                            Label { r#for: \"{password_id}\", \"Password\" }\n                            Input {\n                                id: \"{password_id}\",\n                                r#type: \"password\",\n                                autocomplete: \"current-password\",\n                                placeholder: \"Your password\",\n                                required: true,\n                            }\n                        }\n                    }\n                    div { class: \"flex items-center justify-between gap-2\",\n                        div { class: \"flex items-center gap-2\",\n                            Checkbox { id: \"{remember_id}\" }\n                            Label {\n                                r#for: \"{remember_id}\",\n                                class: \"text-muted-foreground font-normal\",\n                                \"Remember me\"\n                            }\n                        }\n                        a { href: \"#\", class: LINK, \"Forgot password?\" }\n                    }\n                    Button {\n                        r#type: \"button\",\n                        size: ButtonSize::Lg,\n                        class: \"w-full\",\n                        \"Sign in\"\n                    }\n                }\n                div { class: OR_DIVIDER, \"or\" }\n                Button { variant: ButtonVariant::Outline, size: ButtonSize::Lg,\n                    GoogleBrandIcon {\n                    }\n                    \"Sign in with Google\"\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dialog"
+  ]
+}

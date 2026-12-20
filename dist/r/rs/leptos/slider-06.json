@@ -1,0 +1,32 @@
+{
+  "name": "slider-06",
+  "type": "registry:component",
+  "title": "Slider with reference labels",
+  "description": "A storage limit with its minimum, middle and maximum below.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/slider.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/slider/slider_06.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_06.rs",
+      "sha256": "ed7c94bd9ddaa73399c9761d19f803a398cd2e25bad521ab3bd2d0f2ba12840f",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::number_format::{MeasureUnit, NumberFormatOptions, NumberStyle};\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\nconst GIGABYTES: NumberFormatOptions = NumberFormatOptions {\n    style: NumberStyle::Unit(MeasureUnit::Gigabyte),\n    ..NumberFormatOptions::new()\n};\n\n/// A storage limit with its minimum, middle and maximum below.\n#[component]\npub fn Slider06() -> impl IntoView {\n    let default_value = vec![15.0];\n    let thumb_labels = vec![\"Storage limit\".to_string()];\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-3\">\n            <Label>\"Storage limit\"</Label>\n            <div class=\"flex flex-col gap-2\">\n                <Slider\n                    default_value=default_value\n                    min=5.0\n                    max=35.0\n                    format=GIGABYTES\n                    thumb_labels=thumb_labels\n                />\n                <span\n                    class=\"text-muted-foreground flex w-full items-center justify-between gap-1 text-xs font-medium tabular-nums\"\n                    aria-hidden=\"true\"\n                >\n                    <span>\"5 GB\"</span>\n                    <span>\"20 GB\"</span>\n                    <span>\"35 GB\"</span>\n                </span>\n            </div>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

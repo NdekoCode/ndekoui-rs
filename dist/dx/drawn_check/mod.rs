@@ -218,14 +218,19 @@ pub fn DrawnCheck(
     #[props(default)] entrance: DrawnCheckEntrance,
     #[props(default)] pace: DrawnCheckPace,
     #[props(into)] class: Option<String>,
+    /// Present on the first render of an `AnimatePresence initial={false}`:
+    /// the mark is simply there, with no entrance.
+    #[props(default)]
+    starts_at_rest: bool,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     // The preference the page knows as the mark mounts: false while the
     // page is first drawn, as motion picks the first look on the first
     // render.
     let fades = use_hook(|| *should_reduce_motion.peek());
+    let starts_drawn = fades || starts_at_rest;
     let mut is_seen = use_signal(|| false);
-    let chip = use_entrance(true, false, POP_MS);
+    let chip = use_entrance(true, starts_at_rest, POP_MS);
     let caller_classes = class.unwrap_or_default();
     let classes = cn(&[CHIP, tone_class_of(tone), &caller_classes]);
     let shown_label = label.filter(|text| !text.is_empty());
@@ -249,13 +254,13 @@ pub fn DrawnCheck(
                         is_seen.set(true);
                     }
                 },
-                Stroke { pace, is_cued: is_seen(), starts_drawn: fades }
+                Stroke { pace, is_cued: is_seen(), starts_drawn }
                 {read_label}
             }
         },
         DrawnCheckEntrance::Draw => rsx! {
             span { "aria-hidden": hidden_text, class: classes,
-                Stroke { pace, is_cued: true, starts_drawn: fades }
+                Stroke { pace, is_cued: true, starts_drawn }
                 {read_label}
             }
         },
@@ -267,7 +272,7 @@ pub fn DrawnCheck(
                     class: classes,
                     style,
                     onmounted: move |event| chip.mounted(event),
-                    Stroke { pace, is_cued: true, starts_drawn: fades }
+                    Stroke { pace, is_cued: true, starts_drawn }
                     {read_label}
                 }
             }

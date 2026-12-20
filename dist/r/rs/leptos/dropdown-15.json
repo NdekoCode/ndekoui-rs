@@ -1,0 +1,34 @@
+{
+  "name": "dropdown-15",
+  "type": "registry:component",
+  "title": "Theme menu",
+  "description": "Picks a theme and swaps the icon of its trigger.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/dropdown/dropdown_15.rs",
+      "type": "registry:component",
+      "target": "src/components/dropdown/dropdown_15.rs",
+      "sha256": "ca39620d455aa6444cabb0b0baee07c1cb5db10b28e626a84818764213dddd34",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::{Icon, IconProps, MonitorIcon, MoonIcon, SunIcon};\nuse ndekoui_leptos::motion::{\n    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,\n};\nuse ndekoui_leptos::use_prefers_reduced_motion;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem,\n    DropdownMenuTrigger,\n};\n\n#[derive(Clone, Copy, PartialEq, Eq, Hash)]\nenum Theme {\n    Light,\n    Dark,\n    System,\n}\n\nstruct ThemeOption {\n    value: Theme,\n    label: &'static str,\n    icon: Icon,\n}\n\nconst THEME_OPTIONS: &[ThemeOption] = &[\n    ThemeOption {\n        value: Theme::Light,\n        label: \"Light\",\n        icon: SunIcon,\n    },\n    ThemeOption {\n        value: Theme::Dark,\n        label: \"Dark\",\n        icon: MoonIcon,\n    },\n    ThemeOption {\n        value: Theme::System,\n        label: \"System\",\n        icon: MonitorIcon,\n    },\n];\n\nconst SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));\n\nconst ICON_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        scale: Some(0.6),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        scale: Some(1.0),\n        blur: Some(0.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        scale: Some(0.6),\n        blur: Some(2.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nconst FADE_VARIANTS: PresenceMotion = PresenceMotion {\n    initial: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    animate: Target {\n        opacity: Some(1.0),\n        ..Target::NONE\n    },\n    exit: Target {\n        opacity: Some(0.0),\n        ..Target::NONE\n    },\n    transition: SWAP_TRANSITION,\n    delay: 0.0,\n    exit_transition: SWAP_TRANSITION,\n    exit_delay: 0.0,\n};\n\nfn icon_variants_of(should_reduce_motion: bool) -> PresenceMotion {\n    if should_reduce_motion {\n        return FADE_VARIANTS;\n    }\n    ICON_VARIANTS\n}\n\nfn theme_option_of(theme: Theme) -> &'static ThemeOption {\n    let option = THEME_OPTIONS\n        .iter()\n        .find(|candidate| candidate.value == theme);\n    if let Some(option) = option {\n        return option;\n    }\n    &THEME_OPTIONS[0]\n}\n\nfn theme_text(theme: Theme) -> &'static str {\n    match theme {\n        Theme::Light => \"light\",\n        Theme::Dark => \"dark\",\n        Theme::System => \"system\",\n    }\n}\n\nfn theme_from_text(text: &str) -> Option<Theme> {\n    match text {\n        \"light\" => Some(Theme::Light),\n        \"dark\" => Some(Theme::Dark),\n        \"system\" => Some(Theme::System),\n        _ => None,\n    }\n}\n\nfn option_of(option: &'static ThemeOption) -> impl IntoView + use<> {\n    let value = theme_text(option.value);\n    let glyph = (option.icon)(IconProps::builder().build());\n    let text = option.label;\n    view! {\n        <DropdownMenuRadioItem value=value close_on_click=true>\n            {glyph}\n            {text}\n        </DropdownMenuRadioItem>\n    }\n}\n\n/// Picks a theme and swaps the icon of its trigger.\n#[component]\npub fn Dropdown15() -> impl IntoView {\n    let theme: RwSignal<Theme> = RwSignal::new(Theme::System);\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let icon_variants = move || icon_variants_of(should_reduce_motion.get());\n    let selected_option = move || theme_option_of(theme.get());\n    let swap = use_swap(Signal::derive(move || theme.get()), |&theme: &Theme| {\n        let selected_option = theme_option_of(theme);\n        selected_option.value\n    });\n    let swap_motion = Signal::derive(icon_variants);\n    let theme_options = move || {\n        let theme_options = THEME_OPTIONS.iter().map(option_of);\n        theme_options.collect_view()\n    };\n    let class = cn(&[&button_variants(ButtonVariant::Outline, ButtonSize::Icon)]);\n    let value = Signal::derive(move || theme_text(theme.get()).to_string());\n    let select_theme = move |next_theme: Theme| theme.set(next_theme);\n    view! {\n        <DropdownMenu>\n            <DropdownMenuTrigger\n                class=class\n                attr:aria-label=move || format!(\"Change theme, currently {}\", selected_option().label)\n            >\n                <For each=move || swap.rows() key=|row| row.key let:row>\n                    <SwapRow theme=row.item presence=row.presence motion=swap_motion />\n                </For>\n            </DropdownMenuTrigger>\n            <DropdownMenuContent class=\"min-w-36\">\n                <DropdownMenuRadioGroup\n                    value=value\n                    on_value_change=move |value: String| if let Some(next_theme) = theme_from_text(&value) { select_theme(next_theme) }\n                >\n                    {theme_options}\n                </DropdownMenuRadioGroup>\n            </DropdownMenuContent>\n        </DropdownMenu>\n    }\n}\n\n/// One value of the swap, entering and leaving its place.\n#[component]\nfn SwapRow(theme: Theme, presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl IntoView {\n    let presence = use_row_presence(presence, motion);\n    let selected_option = theme_option_of(theme);\n    let glyph = (selected_option.icon)(IconProps::builder().build());\n    view! {\n        <span class=\"flex\" style=move || presence.style() node_ref=presence.node()>{glyph}</span>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dropdown"
+  ]
+}

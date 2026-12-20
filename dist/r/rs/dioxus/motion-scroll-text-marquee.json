@@ -1,0 +1,31 @@
+{
+  "name": "motion-scroll-text-marquee",
+  "type": "registry:component",
+  "title": "Scroll text marquee",
+  "description": "A large line of text that loops sideways and speeds up with the scroll.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/core/scroll_text_marquee.rs",
+      "type": "registry:component",
+      "target": "src/components/core/scroll_text_marquee.rs",
+      "sha256": "ad7c0a697a20d73e25905e02eb636bcf360540d9e58f89dadb1b86aab0fb72f9",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::motion::{ScrollContainer, scroll_script, use_page_script};\nuse ndekoui_dioxus::{cn, use_prefers_reduced_motion};\n\n/// The way the text runs at rest.\n#[allow(dead_code, reason = \"an app runs its text one way or the other\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum ScrollTextMarqueeDirection {\n    #[default]\n    Left,\n    Right,\n}\n\nconst ROOT_CLASS: &str =\n    \"flex overflow-hidden text-5xl leading-tight font-semibold whitespace-nowrap sm:text-7xl\";\n\nconst COPY_CLASS: &str = \"shrink-0 pr-[0.4em]\";\n\n/// Runs the track while it is in view, by one copy at most. A\n/// bidirectional one turns with the scroll and keeps its way when the\n/// scroll stops.\nconst RUN: &str = r#\"\nconst reducesMotion = __REDUCED__;\nconst speed = __SPEED__;\nconst baseSign = __SIGN__;\nconst bidirectional = __BIDIRECTIONAL__;\nconst track = element.firstElementChild;\nconst copy = track.firstElementChild;\nlet sign = baseSign;\nlet offset = 0;\nlet copyWidth = 0;\nlet boostAt = scrollBoost();\nfunction draw() {\n  let shown = 0;\n  if (copyWidth > 0) {\n    shown = wrap(-copyWidth, 0, offset);\n  }\n  track.style.transform = `translateX(${shown}px)`;\n}\nfunction signFor(boost) {\n  if (!bidirectional) {\n    return baseSign;\n  }\n  if (boost < 0) {\n    return -baseSign;\n  }\n  if (boost > 0) {\n    return baseSign;\n  }\n  return sign;\n}\nconst loop = frameLoop((now, delta) => {\n  const boost = boostAt(now);\n  sign = signFor(boost);\n  const distanceAtRest = (speed * delta) / 1000;\n  offset += sign * distanceAtRest * (1 + Math.abs(boost));\n  draw();\n  return true;\n});\nif (copy) {\n  const observer = new ResizeObserver(() => {\n    copyWidth = copy.getBoundingClientRect().width;\n    draw();\n  });\n  observer.observe(copy);\n  onClose(() => observer.disconnect());\n}\nif (!reducesMotion) {\n  watchView(element, {}, (isInView) => {\n    loop.stop();\n    if (isInView) {\n      boostAt = scrollBoost();\n      loop.start();\n    }\n  });\n}\n\"#;\n\nfn sign_of(direction: ScrollTextMarqueeDirection) -> &'static str {\n    match direction {\n        ScrollTextMarqueeDirection::Left => \"-1\",\n        ScrollTextMarqueeDirection::Right => \"1\",\n    }\n}\n\n/// A line of large text that runs without end, faster while the page\n/// scrolls. It rests out of view, and stays still under reduced motion.\n#[component]\npub fn ScrollTextMarquee(\n    /// How fast the text runs at rest, in pixels per second.\n    #[props(default = 60.0)]\n    speed: f64,\n    #[props(default)] direction: ScrollTextMarqueeDirection,\n    /// Turns the text around while the page scrolls up.\n    #[props(default)]\n    bidirectional: bool,\n    /// How many copies of the text follow each other.\n    #[props(default = 4)]\n    repeat: usize,\n    /// The scrolling area to follow, instead of the page.\n    container_ref: Option<ScrollContainer>,\n    #[props(into)] class: Option<String>,\n    children: Element,\n) -> Element {\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let reduced = should_reduce_motion().to_string();\n    let body = RUN.replace(\"__REDUCED__\", &reduced);\n    let body = body.replace(\"__SPEED__\", &speed.to_string());\n    let body = body.replace(\"__SIGN__\", sign_of(direction));\n    let body = body.replace(\"__BIDIRECTIONAL__\", &bidirectional.to_string());\n    let source = scroll_script(container_ref, &body);\n    let page = use_page_script(&source, |_: ()| {});\n    let caller_class = class.unwrap_or_default();\n    let root_class = cn(&[ROOT_CLASS, &caller_class]);\n\n    rsx! {\n        div {\n            \"data-ndekoui-script\": page.mark(),\n            onmounted: move |event| page.on_mounted(event),\n            class: root_class,\n            div { class: \"flex w-max\", style: \"transform:translateX(0px)\",\n                for index in 0..repeat {\n                    span {\n                        key: \"{index}\",\n                        \"aria-hidden\": (index > 0).then_some(\"true\"),\n                        class: COPY_CLASS,\n                        {children.clone()}\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

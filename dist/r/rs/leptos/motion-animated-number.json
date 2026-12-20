@@ -1,0 +1,31 @@
+{
+  "name": "motion-animated-number",
+  "type": "registry:component",
+  "title": "Animated number",
+  "description": "A component that animates number changes with smooth transitions.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/core/animated_number.rs",
+      "type": "registry:component",
+      "target": "src/components/core/animated_number.rs",
+      "sha256": "0017bdf704fd70568370f5d2c1d4436699ebf0f8f87303fb85497421a2d80709",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::motion::{SpringOptions, use_spring_value};\nuse ndekoui_leptos::number_format::{NumberFormat, NumberFormatOptions, NumberLocale};\nuse ndekoui_leptos::{cn, use_prefers_reduced_motion};\n\nfn formatter() -> NumberFormat {\n    let options = NumberFormatOptions::default();\n    let formatter = NumberFormat::new(NumberLocale::default(), &options);\n    formatter.unwrap_or_else(|error| panic!(\"the default number format is invalid: {error}\"))\n}\n\n/// `Math.round`: a half goes up.\nfn rounded(value: f64) -> f64 {\n    let lifted = value + 0.5;\n    lifted.floor()\n}\n\n/// A number that counts to each new value on a spring, in whole numbers.\n/// Under reduced motion it shows the new value at once.\n#[component]\npub fn AnimatedNumber(\n    /// The number to show.\n    #[prop(into)]\n    value: Signal<f64>,\n    #[prop(into, optional)] class: MaybeProp<String>,\n    /// The spring the number counts on: its duration, in seconds, and its\n    /// bounce, or its physics.\n    #[prop(optional)]\n    spring_options: SpringOptions,\n) -> impl IntoView {\n    let should_reduce_motion = use_prefers_reduced_motion();\n    let current = use_spring_value(value, spring_options, should_reduce_motion);\n    let whole = Memo::new(move |_| rounded(current.get()));\n    let formatter = StoredValue::new(formatter());\n    let display = move || formatter.with_value(|formatter| formatter.format(whole.get()));\n    let root_class = move || {\n        let caller_class = class.get().unwrap_or_default();\n        cn(&[\"tabular-nums\", &caller_class])\n    };\n\n    view! { <span class=root_class>{display}</span> }\n}\n"
+    }
+  ],
+  "categories": [
+    "motion"
+  ]
+}

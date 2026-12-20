@@ -1,0 +1,32 @@
+{
+  "name": "input-37",
+  "type": "registry:component",
+  "title": "Time input",
+  "description": "A time typed segment by segment.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/datefield-rac.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/input/input_37.rs",
+      "type": "registry:component",
+      "target": "src/components/input/input_37.rs",
+      "sha256": "96d843566210b1441a401ea48a73657cda6106340dde9e6904463317d5e4f481",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::aria_date_field::Label;\n\nuse crate::components::ui::datefield_rac::{DateInput, TimeField};\nuse crate::components::ui::label::LABEL_RECIPE;\n\n/// A time of day typed segment by segment: hour, minute and period.\n#[component]\npub fn Input37() -> Element {\n    rsx! {\n        TimeField { class: \"flex w-full max-w-xs flex-col gap-1.5\",\n            Label { class: LABEL_RECIPE, \"Meeting time\" }\n            DateInput {}\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "input"
+  ]
+}

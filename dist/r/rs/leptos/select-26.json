@@ -1,0 +1,26 @@
+{
+  "name": "select-26",
+  "type": "registry:component",
+  "title": "Select with separator",
+  "description": "A hairline divides the groups of options.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/select/select_26.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_26.rs",
+      "sha256": "4ac16d8bed2871d539843686afa36006b6353eeb6b3e9a31c08df51392c8395b",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::select::{\n    ItemLabel, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator,\n    SelectTrigger, SelectValue,\n};\n\nstruct Technology {\n    value: &'static str,\n    label: &'static str,\n}\n\nstruct Group {\n    label: &'static str,\n    items: &'static [Technology],\n}\n\nconst GROUPS: &[Group] = &[\n    Group {\n        label: \"Frontend\",\n        items: &[\n            Technology {\n                value: \"react\",\n                label: \"React\",\n            },\n            Technology {\n                value: \"vue\",\n                label: \"Vue\",\n            },\n            Technology {\n                value: \"angular\",\n                label: \"Angular\",\n            },\n        ],\n    },\n    Group {\n        label: \"Backend\",\n        items: &[\n            Technology {\n                value: \"nodejs\",\n                label: \"Node.js\",\n            },\n            Technology {\n                value: \"python\",\n                label: \"Python\",\n            },\n            Technology {\n                value: \"java\",\n                label: \"Java\",\n            },\n        ],\n    },\n];\n\n/// The label the trigger shows for one row's value.\nfn technology_item_label(row: &Technology) -> ItemLabel {\n    ItemLabel::new(row.value, row.label)\n}\n\n/// The labels the trigger shows for the values of every group.\nfn groups_item_labels() -> Vec<ItemLabel> {\n    let rows = GROUPS.iter().flat_map(|group| group.items.iter());\n    rows.map(technology_item_label).collect()\n}\n\nfn technology_of(technology: &'static Technology) -> impl IntoView + use<> {\n    let value = technology.value;\n    let text = technology.label;\n    view! { <SelectItem value=value>{text}</SelectItem> }\n}\n\nfn group_of(index: usize, group: &'static Group) -> impl IntoView + use<> {\n    let is_after_first = index > 0;\n    let separator = is_after_first.then(|| view! { <SelectSeparator /> });\n    let items = move || {\n        let items = group.items.iter().map(technology_of);\n        items.collect_view()\n    };\n    let text = group.label;\n    view! {\n        {separator}\n        <SelectGroup>\n            <SelectLabel>{text}</SelectLabel>\n            {items}\n        </SelectGroup>\n    }\n}\n\n/// A select whose groups of options are split by a line.\n#[component]\npub fn Select26() -> impl IntoView {\n    let groups = move || {\n        let groups = GROUPS.iter().enumerate();\n        let groups = groups.map(|(index, group)| group_of(index, group));\n        groups.collect_view()\n    };\n    let items = groups_item_labels();\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Technology\"</FieldLabel>\n            <Select items=items default_value=\"react\">\n                <SelectTrigger>\n                    <SelectValue placeholder=\"Pick a technology\" />\n                </SelectTrigger>\n                <SelectContent>{groups}</SelectContent>\n            </Select>\n        </Field>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

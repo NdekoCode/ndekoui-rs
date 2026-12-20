@@ -1,0 +1,48 @@
+{
+  "name": "integrations-03",
+  "type": "registry:block",
+  "title": "Integration areas",
+  "description": "One card per area of tools with a short line, a tool count, a link and a cluster of round marks that float gently.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/brand-logos.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/blocks/integrations/integrations_03/mod.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/integrations_03/mod.rs",
+      "sha256": "076b36b9c9cd528c1c534dfa2828da53902b8077e4c6641cc481f49d3cda594e",
+      "content": "pub mod constellation;\npub mod data;\n\nuse leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::ChevronRightIcon;\n\nuse crate::components::lib::brand_logos::BrandSlug;\nuse crate::components::ui::button::{Button, ButtonVariant};\n\nuse self::constellation::Constellation;\nuse self::data::{AREAS, SECTION, ToolArea};\n\nconst CARD_SURFACE: &str = \"bg-card hairline-ring ring-border rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:bg-foreground/[0.03]\";\n\nfn all_brands() -> Vec<BrandSlug> {\n    AREAS\n        .iter()\n        .flat_map(|area| area.brands.iter().copied())\n        .collect::<Vec<BrandSlug>>()\n}\n\nfn tool_count_of(count: i32) -> String {\n    if count == 1 {\n        return \"1 tool\".to_string();\n    }\n    format!(\"{count} tools\")\n}\n\nfn area_count_of(count: i32) -> String {\n    if count == 1 {\n        return \"1 area\".to_string();\n    }\n    format!(\"{count} areas\")\n}\n\nfn lead() -> String {\n    format!(\n        \"{} in {}. {}\",\n        tool_count_of(all_brands().len() as i32),\n        area_count_of(AREAS.len() as i32),\n        SECTION.description\n    )\n}\n\nfn area_of(area: &'static ToolArea) -> impl IntoView + use<> {\n    let class = cn(&[CARD_SURFACE, \"flex flex-col gap-1.5 p-1.5 sm:flex-row\"]);\n    let text = tool_count_of(area.brands.len() as i32);\n    let text_2 = area.link_label;\n    let label = format!(\"{} tools\", area.title);\n    let brands = area.brands;\n    view! {\n        <li class=class>\n            <div class=\"flex flex-1 flex-col items-start p-3.5 sm:p-4\">\n                <div class=\"flex w-full items-baseline justify-between gap-3\">\n                    <h3 class=\"text-base font-semibold text-balance\">{area.title}</h3>\n                    <span class=\"text-muted-foreground shrink-0 text-xs tabular-nums\">{text}</span>\n                </div>\n                <p class=\"text-muted-foreground mt-2 text-sm leading-relaxed text-pretty\">\n                    {area.description}\n                </p>\n                <div class=\"mt-auto pt-4\">\n                    <Button variant=ButtonVariant::Link class=\"h-auto px-0\" href=\"#\">\n                        {text_2}\n                        <ChevronRightIcon class=\"size-3.5\" />\n                    </Button>\n                </div>\n            </div>\n            <div\n                class=\"bg-foreground/[0.025] flex shrink-0 items-center justify-center rounded-[calc(var(--radius-xl)-0.375rem)] sm:w-60\"\n            >\n                <Constellation label=label brands=brands />\n            </div>\n        </li>\n    }\n}\n\n/// One card per area of tools with a short line, a tool count, a link and a\n/// cluster of round marks that float gently.\n#[component]\npub fn Integrations03() -> impl IntoView {\n    let areas = AREAS.iter().map(area_of);\n    let areas = areas.collect_view();\n    let text = lead();\n    view! {\n        <section class=\"px-4 py-16 sm:px-6 sm:py-24 lg:px-8\">\n            <div class=\"mx-auto flex max-w-6xl flex-col gap-10\">\n                <div class=\"flex max-w-2xl flex-col gap-3\">\n                    <h2 class=\"text-2xl font-semibold text-balance sm:text-3xl\">{SECTION.title}</h2>\n                    <p class=\"text-muted-foreground text-base text-pretty\">{text}</p>\n                </div>\n                <ul class=\"grid gap-4 lg:grid-cols-2\">{areas}</ul>\n            </div>\n        </section>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/blocks/integrations/integrations_03/constellation.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/integrations_03/constellation.rs",
+      "sha256": "c8cf453c770fac52fc0785aa715bb16fdfb37b782375f4aa1537f0f279b9277b",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::progress::number_text;\n\nuse crate::components::lib::brand_logos::{BrandLogo, BrandSlug};\n\nstruct Slot {\n    left: &'static str,\n    top: &'static str,\n}\n\nconst SLOTS: &[Slot] = &[\n    Slot {\n        left: \"50%\",\n        top: \"50%\",\n    },\n    Slot {\n        left: \"34%\",\n        top: \"15%\",\n    },\n    Slot {\n        left: \"66%\",\n        top: \"15%\",\n    },\n    Slot {\n        left: \"20%\",\n        top: \"50%\",\n    },\n    Slot {\n        left: \"80%\",\n        top: \"50%\",\n    },\n    Slot {\n        left: \"34%\",\n        top: \"85%\",\n    },\n    Slot {\n        left: \"66%\",\n        top: \"85%\",\n    },\n];\n\nconst FLOAT_STEP_SECONDS: f64 = 0.85;\n\nfn float_style_of(index: i32) -> String {\n    let seconds = f64::from(index) * FLOAT_STEP_SECONDS;\n    format!(\"animation-delay:-{}s\", number_text(seconds))\n}\n\nfn brand_of((index, brand): (i32, BrandSlug)) -> impl IntoView + use<> {\n    let slot = &SLOTS[usize::try_from(index).unwrap_or_default()];\n    let title = brand.brand().title;\n    let style = format!(\"left:{};top:{}\", slot.left, slot.top);\n    let style_2 = float_style_of(index);\n    view! {\n        <li style=style class=\"absolute -translate-x-1/2 -translate-y-1/2\">\n            <span\n                style=style_2\n                class=\"keycap-3d animate-float flex size-9 items-center justify-center rounded-full motion-reduce:animate-none\"\n            >\n                <BrandLogo brand=brand title=title />\n            </span>\n        </li>\n    }\n}\n\n#[component]\npub fn Constellation(label: String, brands: &'static [BrandSlug]) -> impl IntoView {\n    let shown = &brands[..SLOTS.len().min(brands.len())];\n    let shown_2 = (0..).zip(shown.iter().copied()).map(brand_of);\n    let shown_2 = shown_2.collect_view();\n    view! { <ul aria-label=label.clone() class=\"relative h-40 w-52\">{shown_2}</ul> }\n}\n"
+    },
+    {
+      "path": "registry/leptos/blocks/integrations/integrations_03/data.rs",
+      "type": "registry:component",
+      "target": "src/components/blocks/integrations_03/data.rs",
+      "sha256": "309df73bb30056a389879b6f9c7ce0179182e87b8bb2b780cb628fea6fd9c273",
+      "content": "use crate::components::lib::brand_logos::BrandSlug;\n\npub struct ToolArea {\n    #[allow(dead_code, reason = \"React reads it, this flavour does not\")]\n    pub id: &'static str,\n    pub title: &'static str,\n    pub description: &'static str,\n    pub link_label: &'static str,\n    pub brands: &'static [BrandSlug],\n}\n\npub struct Section {\n    pub title: &'static str,\n    pub description: &'static str,\n}\n\npub const SECTION: Section = Section {\n    title: \"Integrations by what they help with\",\n    description: \"Each tool adds what it knows to the task it is about, and disconnects from the same page in Fernhollow.\",\n};\n\npub const AREAS: &[ToolArea] = &[\n    ToolArea {\n        id: \"communication\",\n        title: \"Communication\",\n        description: \"Calls, chats and mail that point back to the task they are about.\",\n        link_label: \"See communication tools\",\n        brands: &[\n            BrandSlug::Gmail,\n            BrandSlug::Element,\n            BrandSlug::Zoom,\n            BrandSlug::GoogleMeet,\n            BrandSlug::Telegram,\n            BrandSlug::Loom,\n            BrandSlug::Mattermost,\n        ],\n    },\n    ToolArea {\n        id: \"files\",\n        title: \"Files and docs\",\n        description: \"Attach files and pages without copying them, and keep their titles current.\",\n        link_label: \"See file and doc tools\",\n        brands: &[\n            BrandSlug::Notion,\n            BrandSlug::GoogleDrive,\n            BrandSlug::Dropbox,\n            BrandSlug::Figma,\n            BrandSlug::GoogleDocs,\n            BrandSlug::Confluence,\n            BrandSlug::Box,\n        ],\n    },\n    ToolArea {\n        id: \"finance\",\n        title: \"Finance\",\n        description: \"Approved hours and expenses go to invoices, payroll and your books.\",\n        link_label: \"See finance tools\",\n        brands: &[\n            BrandSlug::Stripe,\n            BrandSlug::QuickBooks,\n            BrandSlug::Xero,\n            BrandSlug::PayPal,\n            BrandSlug::Gusto,\n            BrandSlug::Square,\n            BrandSlug::Revolut,\n        ],\n    },\n    ToolArea {\n        id: \"developer\",\n        title: \"Developer\",\n        description: \"Pull requests, issues, errors and deploys update the tasks they mention.\",\n        link_label: \"See developer tools\",\n        brands: &[\n            BrandSlug::GitHub,\n            BrandSlug::Linear,\n            BrandSlug::GitLab,\n            BrandSlug::Jira,\n            BrandSlug::Sentry,\n            BrandSlug::Bitbucket,\n            BrandSlug::Zapier,\n        ],\n    },\n];\n"
+    }
+  ],
+  "categories": [
+    "blocks",
+    "integrations"
+  ]
+}

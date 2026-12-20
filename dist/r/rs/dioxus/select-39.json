@@ -1,0 +1,27 @@
+{
+  "name": "select-39",
+  "type": "registry:component",
+  "title": "Select with initials",
+  "description": "Members without a photo get a coloured plate with their initial.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/select/select_39.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_39.rs",
+      "sha256": "0da192ddf2f27088707da8ed5c50dd86c92571a2dc50e3a48b9e35016793ee5e",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::select::{\n    Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue,\n};\n\nstruct Member {\n    value: &'static str,\n    name: &'static str,\n}\n\nimpl PartialEq for Member {\n    fn eq(&self, other: &Self) -> bool {\n        std::ptr::eq(self, other)\n    }\n}\n\nconst MEMBERS: &[Member] = &[\n    Member {\n        value: \"frank\",\n        name: \"Frank Morris\",\n    },\n    Member {\n        value: \"xavier\",\n        name: \"Xavier Guerra\",\n    },\n    Member {\n        value: \"anne\",\n        name: \"Anne Kelley\",\n    },\n];\n\n/// The label the trigger shows for a value of `MEMBERS`, or the value\n/// itself when no row holds it.\nfn draw_member_label(value: String) -> Element {\n    let found = MEMBERS.iter().find(|member| member.value == value);\n    let Some(member) = found else {\n        return rsx! { \"{value}\" };\n    };\n    rsx! {\n        MemberName { member }\n    }\n}\n\n#[component]\nfn MemberName(member: &'static Member) -> Element {\n    rsx! {\n        span { class: \"flex min-w-0 items-center gap-2\",\n            Avatar { seed: \"{member.name}\", class: \"size-5\" }\n            span { class: \"truncate\", \"{member.name}\" }\n        }\n    }\n}\n\n/// Members without a photo get a coloured plate with their initial.\n#[component]\npub fn Select39() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Assignee\" }\n            Select { label_view: draw_member_label, default_value: \"frank\",\n                SelectTrigger { class: \"ps-1.5\",\n                    SelectValue { placeholder: \"Pick a team member\" }\n                }\n                SelectContent {\n                    SelectGroup {\n                        SelectLabel { \"Team members\" }\n                        for member in MEMBERS.iter() {\n                            SelectItem {\n                                key: \"{member.value}\",\n                                value: \"{member.value}\",\n                                label: \"{member.name}\",\n                                MemberName { member }\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

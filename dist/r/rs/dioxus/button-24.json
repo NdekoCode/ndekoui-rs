@@ -1,0 +1,33 @@
+{
+  "name": "button-24",
+  "type": "registry:component",
+  "title": "Bookmark toggle",
+  "description": "A toggle that tints when bookmarked, with a tooltip that follows the state.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/toggle.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/tooltip.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/button/button_24.rs",
+      "type": "registry:component",
+      "target": "src/components/button/button_24.rs",
+      "sha256": "62b22ae9775fb13f4b2635d1381ba5dec15c2d4cba2e4befd045ff7d9185fc76",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::BookmarkIcon;\n\nuse crate::components::ui::toggle::{ToggleSize, ToggleVariant, toggle_variants};\nuse crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipTrigger};\n\nconst BOOKMARK_TOGGLE: &str = \"hover:bg-primary/10 hover:text-primary-ink data-pressed:bg-primary/10 data-pressed:text-primary-ink size-8 px-0\";\n\nfn bookmark_hint_of(is_bookmarked: bool) -> &'static str {\n    if is_bookmarked {\n        return \"Remove bookmark\";\n    }\n    \"Bookmark this\"\n}\n\n/// `\"\"` while pressed, else no attribute, as a toggle marks itself.\nfn pressed_mark_of(is_pressed: bool) -> Option<&'static str> {\n    is_pressed.then_some(\"\")\n}\n\n/// A bookmark toggle whose tooltip says what a press does next. The\n/// tooltip's trigger is drawn as the toggle.\n#[component]\npub fn Button24() -> Element {\n    let mut is_bookmarked = use_signal(|| false);\n    let toggle_classes = toggle_variants(ToggleVariant::Default, ToggleSize::Default);\n    let class = cn(&[&toggle_classes, BOOKMARK_TOGGLE]);\n    let pressed_mark = pressed_mark_of(is_bookmarked());\n    let hint = bookmark_hint_of(is_bookmarked());\n    rsx! {\n        Tooltip {\n            TooltipTrigger {\n                class,\n                onclick: move |_| is_bookmarked.toggle(),\n                aria_label: \"Bookmark this\",\n                aria_pressed: \"{is_bookmarked}\",\n                \"data-pressed\": pressed_mark,\n                BookmarkIcon {}\n            }\n            TooltipContent { \"{hint}\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "button"
+  ]
+}

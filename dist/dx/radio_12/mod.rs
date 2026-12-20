@@ -53,11 +53,7 @@ pub fn Radio12() -> Element {
                             div { key: "{method.value}", class: METHOD_TILE,
                                 RadioGroupItem { value: "{method.value}", id: "{item_id}", class: "sr-only" }
                                 {
-                                    (method
-                                        .icon)(IconProps {
-                                        class: Some("text-muted-foreground size-5".to_string()),
-                                        ..Default::default()
-                                    })
+                                    (method.icon)(IconProps::builder().class("text-muted-foreground size-5").build())
                                 }
                                 Label {
                                     r#for: "{item_id}",

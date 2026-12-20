@@ -1,0 +1,34 @@
+{
+  "name": "select-50",
+  "type": "registry:component",
+  "title": "Multiple listbox",
+  "description": "An always open list where several options are picked.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/selected-mark.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/select/select_50.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_50.rs",
+      "sha256": "a9b8d0f8a1b82c211fd21cd3e11acb73c1a89168f481ba4faa596fe12af03bb4",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::aria_list_box::{ListBox, ListBoxItem, SelectionMode};\nuse ndekoui_leptos::{cn, use_id};\n\nuse crate::components::lib::recipes::{CONTROL_RECIPE, MENU_ITEM};\nuse crate::components::ui::label::Label;\nuse crate::components::ui::selected_mark::SelectedMark;\n\nstruct Framework {\n    id: &'static str,\n    label: &'static str,\n}\n\nstatic FRAMEWORKS: [Framework; 4] = [\n    Framework {\n        id: \"react\",\n        label: \"React\",\n    },\n    Framework {\n        id: \"vue\",\n        label: \"Vue\",\n    },\n    Framework {\n        id: \"angular\",\n        label: \"Angular\",\n    },\n    Framework {\n        id: \"svelte\",\n        label: \"Svelte\",\n    },\n];\n\nconst LIST_BOX_LOOK: &str =\n    \"flex max-h-72 min-h-20 flex-col gap-0.5 overflow-y-auto p-1 outline-none\";\n\nconst LIST_BOX_FOCUS: &str = \"has-[[data-focus-visible]]:border-foreground/30 has-[[data-focus-visible]]:ring-ring/25 has-[[data-focus-visible]]:ring-[3px]\";\n\nconst OPTION_LOOK: &str =\n    \"cursor-pointer pr-8 data-focused:bg-foreground/5 data-hovered:bg-foreground/5\";\n\nconst MARK: &str =\n    \"absolute right-1.5 transition-[scale,opacity] duration-150 ease-(--ease-out-strong)\";\n\nfn mark_state_of(is_selected: bool) -> &'static str {\n    if is_selected {\n        return \"scale-100 opacity-100\";\n    }\n    \"scale-75 opacity-0 duration-100\"\n}\n\nfn mark_class_of(is_selected: Signal<bool>) -> Signal<String> {\n    Signal::derive(move || {\n        let state = mark_state_of(is_selected.get());\n        cn(&[MARK, state])\n    })\n}\n\n/// A list box that keeps any number of frameworks selected.\n#[component]\npub fn Select50() -> impl IntoView {\n    let label_id = use_id();\n    let list_box = cn(&[CONTROL_RECIPE, LIST_BOX_LOOK, LIST_BOX_FOCUS]);\n    let option = StoredValue::new(cn(&[MENU_ITEM, OPTION_LOOK]));\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:id=label_id.clone()>\"Frameworks\"</Label>\n            <ListBox\n                aria_labelledby=label_id\n                selection_mode=SelectionMode::Multiple\n                default_selected_keys=vec![\"react\", \"vue\"]\n                class=list_box\n            >\n                {FRAMEWORKS\n                    .iter()\n                    .map(|framework| {\n                        view! {\n                            <ListBoxItem\n                                id=framework.id\n                                text_value=framework.label\n                                class=option.get_value()\n                                let:is_selected\n                            >\n                                {framework.label}\n                                <SelectedMark class=mark_class_of(is_selected) />\n                            </ListBoxItem>\n                        }\n                    })\n                    .collect_view()}\n            </ListBox>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

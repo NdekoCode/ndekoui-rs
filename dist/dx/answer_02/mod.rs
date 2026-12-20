@@ -1,0 +1,565 @@
+use std::collections::HashSet;
+
+use dioxus::prelude::*;
+use ndekoui_dioxus::icons::{FileTextIcon, MailIcon, MessageSquareTextIcon};
+use ndekoui_dioxus::{cn, use_id};
+
+use crate::components::motion_number::MotionNumber;
+use crate::components::hatch::hatch_of;
+use crate::components::words::{count_of, leading_space_of, noun_of};
+use crate::components::animated_size::AnimatedSize;
+use crate::components::live_region::LiveRegion;
+
+use self::parts::lab_tile::LabTile;
+use self::parts::labs::LabId;
+use self::parts::passage_words::{PassagePiece, bare_word_of, space_runs_of};
+
+const CARD: &str = "bg-card hairline-ring ring-border flex w-full max-w-[44rem] flex-col gap-4 rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
+
+const QUESTION_BUBBLE: &str = "bg-foreground/[0.05] dark:bg-foreground/[0.07] max-w-[85%] rounded-xl px-3.5 py-2 text-sm leading-relaxed text-balance";
+
+const SEGMENT: &str =
+    "h-1.5 flex-1 rounded-full transition-[opacity,scale] duration-200 ease-(--ease-out-strong)";
+
+const MARK: &str = "keycap-3d focus-visible:ring-ring/25 relative ms-1 inline-flex h-4 min-w-4 cursor-pointer items-center justify-center rounded-[4px] px-1 align-[0.12em] text-[10px] leading-none font-medium tabular-nums transition-colors duration-150 outline-none focus-visible:ring-[3px]";
+
+const MARK_OVERLAY: &str = "bg-primary/15 pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-150";
+
+const SOURCE_CARD: &str = "rounded-xl p-3 transition-[background-color,box-shadow,translate] duration-200 ease-(--ease-out-strong)";
+
+const SENTENCE_TINT: &str = "rounded-[4px] box-decoration-clone px-0.5 transition-colors duration-200 ease-(--ease-out-strong)";
+
+const SHARED_WORD: &str = "bg-primary/15 text-foreground rounded-[3px] px-px";
+
+const QUESTION: &str = "What changed in the Brightmoor contract for Q3?";
+
+const STOP_WORDS: [&str; 28] = [
+    "a", "also", "an", "and", "are", "as", "at", "be", "by", "each", "for", "from", "in", "is",
+    "it", "its", "of", "on", "or", "that", "the", "this", "to", "up", "was", "will", "with",
+    "your",
+];
+
+const MIN_WORD_LENGTH: usize = 2;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SourceKind {
+    Pdf,
+    Email,
+    Notes,
+}
+
+/// A source the answer rests on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct GroundingSource {
+    id: &'static str,
+    kind: SourceKind,
+    title: &'static str,
+    /// Where in the source, in a few words: "PDF, clause 4".
+    meta: &'static str,
+}
+
+/// The passage of a source a sentence rests on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Citation {
+    source_id: &'static str,
+    passage: &'static str,
+}
+
+/// A sentence of the answer. Without a citation, it is a claim nothing
+/// backs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct GroundedSentence {
+    id: &'static str,
+    text: &'static str,
+    citation: Option<Citation>,
+}
+
+/// A passage shown under its source, beside the sentence it backs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct ShownPassage {
+    passage: &'static str,
+    sentence: &'static str,
+}
+
+const SOURCES: [GroundingSource; 3] = [
+    GroundingSource {
+        id: "contract",
+        kind: SourceKind::Pdf,
+        title: "Q3 supply contract",
+        meta: "PDF, clause 4",
+    },
+    GroundingSource {
+        id: "email",
+        kind: SourceKind::Email,
+        title: "Email from Dana Reyes",
+        meta: "Email, 14 Oct",
+    },
+    GroundingSource {
+        id: "notes",
+        kind: SourceKind::Notes,
+        title: "Account review call",
+        meta: "Call notes, 20 Oct",
+    },
+];
+
+const SENTENCES: [GroundedSentence; 5] = [
+    GroundedSentence {
+        id: "fee",
+        text: "The Q3 contract moves bulk orders to a flat pallet fee of 18.40 EUR.",
+        citation: Some(Citation {
+            source_id: "contract",
+            passage: "4.2 From 1 October, bulk orders of 40 pallets or more are billed a flat pallet fee of 18.40 EUR.",
+        }),
+    },
+    GroundedSentence {
+        id: "tiers",
+        text: "Orders under 40 pallets keep the tiered rate from Annex B.",
+        citation: Some(Citation {
+            source_id: "contract",
+            passage: "4.3 Orders under 40 pallets keep the tiered rate set out in Annex B.",
+        }),
+    },
+    GroundedSentence {
+        id: "terms",
+        text: "Payment terms move from 30 to 45 days, starting with the October invoices.",
+        citation: Some(Citation {
+            source_id: "email",
+            passage: "We can move your payment terms from 30 to 45 days, starting with the October invoices.",
+        }),
+    },
+    GroundedSentence {
+        id: "returns",
+        text: "Brightmoor also covers returns damaged in transit, up to 2% of each order.",
+        citation: Some(Citation {
+            source_id: "notes",
+            passage: "Dana confirmed Brightmoor will cover returns damaged in transit, up to 2% of each order value.",
+        }),
+    },
+    GroundedSentence {
+        id: "cheapest",
+        text: "That makes Brightmoor the cheapest supplier in the region.",
+        citation: None,
+    },
+];
+
+fn kind_icon_of(kind: SourceKind) -> Element {
+    match kind {
+        SourceKind::Pdf => rsx! {
+            FileTextIcon { class: "size-3.5" }
+        },
+        SourceKind::Email => rsx! {
+            MailIcon { class: "size-3.5" }
+        },
+        SourceKind::Notes => rsx! {
+            MessageSquareTextIcon { class: "size-3.5" }
+        },
+    }
+}
+
+fn is_key_word(normal: &str) -> bool {
+    let is_stop_word = STOP_WORDS.contains(&normal);
+    let length = normal.chars().count();
+    let is_too_short = length < MIN_WORD_LENGTH;
+    let is_noise = is_stop_word || is_too_short;
+    !is_noise
+}
+
+fn key_words_of(text: &str) -> HashSet<String> {
+    let mut keys = HashSet::new();
+    for word in text.split_whitespace() {
+        let normal = bare_word_of(word);
+        if is_key_word(&normal) {
+            keys.insert(normal);
+        }
+    }
+    keys
+}
+
+/// `passage` cut into its words and spaces, each word marked when the
+/// sentence uses it too.
+fn shared_pieces_of(passage: &str, sentence: &str) -> Vec<PassagePiece> {
+    let keys = key_words_of(sentence);
+    let mut pieces = Vec::new();
+    for text in space_runs_of(passage) {
+        let normal = bare_word_of(&text);
+        let is_match = keys.contains(&normal);
+        pieces.push(PassagePiece { text, is_match });
+    }
+    pieces
+}
+
+fn shared_count_of(pieces: &[PassagePiece]) -> usize {
+    pieces.iter().filter(|piece| piece.is_match).count()
+}
+
+fn is_backed(sentence: &GroundedSentence) -> bool {
+    sentence.citation.is_some()
+}
+
+fn backed_count_of() -> usize {
+    SENTENCES
+        .iter()
+        .filter(|sentence| is_backed(sentence))
+        .count()
+}
+
+fn source_number_of(source_id: &str) -> usize {
+    let index = SOURCES.iter().position(|source| source.id == source_id);
+    let Some(index) = index else {
+        return 0;
+    };
+    index + 1
+}
+
+fn source_of(source_id: &str) -> Option<GroundingSource> {
+    SOURCES.into_iter().find(|source| source.id == source_id)
+}
+
+fn backing_words_of(total: usize) -> String {
+    let noun = noun_of(total, "sentence", None);
+    format!(" of {total} {noun} backed by a source")
+}
+
+fn tint_of(is_lit: bool) -> &'static str {
+    if is_lit {
+        return "bg-primary/12";
+    }
+    "bg-transparent"
+}
+
+fn mark_tone_of(is_lit: bool) -> &'static str {
+    if is_lit {
+        return "text-primary-ink";
+    }
+    "text-muted-foreground"
+}
+
+fn overlay_of(is_lit: bool) -> &'static str {
+    if is_lit {
+        return "opacity-100";
+    }
+    "opacity-0"
+}
+
+fn segment_tone_of(is_lit: bool, has_active: bool) -> &'static str {
+    if is_lit {
+        return "opacity-100 scale-y-150";
+    }
+    if has_active {
+        return "opacity-45";
+    }
+    "opacity-100"
+}
+
+fn segment_style_of(sentence: &GroundedSentence) -> Option<String> {
+    if is_backed(sentence) {
+        return None;
+    }
+    let hatch = hatch_of("var(--muted-foreground)", 55.0);
+    Some(format!("background-image:{hatch}"))
+}
+
+fn segment_fill_of(sentence: &GroundedSentence) -> &'static str {
+    if is_backed(sentence) {
+        return "bg-primary";
+    }
+    "bg-foreground/[0.06]"
+}
+
+fn segment_class_of(sentence: &GroundedSentence, active_id: Option<&'static str>) -> String {
+    let is_lit = active_id == Some(sentence.id);
+    let has_active = active_id.is_some();
+    let fill = segment_fill_of(sentence);
+    let tone = segment_tone_of(is_lit, has_active);
+    cn(&[SEGMENT, fill, tone])
+}
+
+fn tint_class_of(active_id: Option<&'static str>, sentence_id: &'static str) -> String {
+    let is_lit = active_id == Some(sentence_id);
+    cn(&[SENTENCE_TINT, tint_of(is_lit)])
+}
+
+fn source_surface_of(is_raised: bool) -> &'static str {
+    if is_raised {
+        return "surface-raised -translate-y-0.5";
+    }
+    "bg-foreground/[0.03] dark:bg-foreground/[0.05] translate-y-0"
+}
+
+fn sentence_of(id: Option<&'static str>) -> Option<GroundedSentence> {
+    let id = id?;
+    SENTENCES.into_iter().find(|sentence| sentence.id == id)
+}
+
+fn shown_passage_of(
+    source: &GroundingSource,
+    sentence: Option<GroundedSentence>,
+) -> Option<ShownPassage> {
+    let sentence = sentence?;
+    let citation = sentence.citation?;
+    if citation.source_id != source.id {
+        return None;
+    }
+    Some(ShownPassage {
+        passage: citation.passage,
+        sentence: sentence.text,
+    })
+}
+
+fn announcement_of(sentence: Option<GroundedSentence>) -> String {
+    let Some(sentence) = sentence else {
+        return String::new();
+    };
+    let Some(citation) = sentence.citation else {
+        return String::new();
+    };
+    let Some(source) = source_of(citation.source_id) else {
+        return String::new();
+    };
+    format!("{}: {}", source.title, citation.passage)
+}
+
+fn card_id_of(base_id: &str, source_id: &str) -> String {
+    format!("{base_id}-source-{source_id}")
+}
+
+fn unpinned_of(current: Option<&'static str>, sentence_id: &'static str) -> Option<&'static str> {
+    if current == Some(sentence_id) {
+        return None;
+    }
+    current
+}
+
+fn toggled_pin_of(
+    current: Option<&'static str>,
+    sentence_id: &'static str,
+) -> Option<&'static str> {
+    if current == Some(sentence_id) {
+        return None;
+    }
+    Some(sentence_id)
+}
+
+/// How many sentences a source backs, and a segment for each sentence.
+#[component]
+fn BackingLine(active_id: Option<&'static str>) -> Element {
+    let backed_count = backed_count_of() as f64;
+    let words = backing_words_of(SENTENCES.len());
+    rsx! {
+        div { class: "flex flex-col gap-2",
+            p { class: "text-muted-foreground text-xs",
+                MotionNumber { value: backed_count, class: "text-foreground" }
+                "{words}"
+            }
+            span { aria_hidden: "true", class: "flex h-2 items-center gap-1",
+                for sentence in SENTENCES {
+                    span {
+                        key: "{sentence.id}",
+                        style: segment_style_of(&sentence),
+                        class: segment_class_of(&sentence, active_id),
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The number after a sentence: it shows the passage of its source while
+/// pointed at or focused, and keeps it open once clicked.
+#[component]
+fn GroundingMark(
+    number: usize,
+    source: GroundingSource,
+    is_lit: bool,
+    card_id: String,
+    on_enter: EventHandler<()>,
+    on_leave: EventHandler<()>,
+    on_toggle: EventHandler<()>,
+) -> Element {
+    let label = format!("Source {number}: {}", source.title);
+    let classes = cn(&[MARK, mark_tone_of(is_lit)]);
+    let overlay_classes = cn(&[MARK_OVERLAY, overlay_of(is_lit)]);
+    rsx! {
+        button {
+            r#type: "button",
+            aria_label: label,
+            aria_expanded: "{is_lit}",
+            aria_controls: card_id,
+            onpointerenter: move |_| on_enter.call(()),
+            onpointerleave: move |_| on_leave.call(()),
+            onfocus: move |_| on_enter.call(()),
+            onblur: move |_| on_leave.call(()),
+            onclick: move |_| on_toggle.call(()),
+            class: classes,
+            span { aria_hidden: "true", class: overlay_classes }
+            span { class: "relative", "{number}" }
+        }
+    }
+}
+
+/// The passage a sentence rests on, with the words they share marked.
+#[component]
+fn Passage(shown: ShownPassage) -> Element {
+    let pieces = shared_pieces_of(shown.passage, shown.sentence);
+    let shared_count = shared_count_of(&pieces);
+    let word_count = count_of(shared_count, "word", None);
+    let shared_line = format!("{word_count} shared with the sentence");
+    rsx! {
+        div { class: "flex flex-col gap-1.5 transition-opacity duration-200 starting:opacity-0",
+            blockquote { class: "border-foreground/10 text-foreground/85 border-s-2 ps-3 text-[13px] leading-relaxed",
+                for (index, piece) in pieces.into_iter().enumerate() {
+                    if piece.is_match {
+                        mark { key: "{index}", class: SHARED_WORD, "{piece.text}" }
+                    } else {
+                        span { key: "{index}", "{piece.text}" }
+                    }
+                }
+            }
+            p { class: "text-muted-foreground text-xs", "{shared_line}" }
+        }
+    }
+}
+
+/// A source, raised with its passage while a sentence it backs is active.
+#[component]
+fn SourceCard(
+    source: GroundingSource,
+    number: usize,
+    card_id: String,
+    active_sentence: Option<GroundedSentence>,
+) -> Element {
+    let shown = shown_passage_of(&source, active_sentence);
+    let is_raised = shown.is_some();
+    let classes = cn(&[SOURCE_CARD, source_surface_of(is_raised)]);
+    rsx! {
+        li { id: card_id, class: classes,
+            AnimatedSize {
+                div { class: "flex flex-col gap-2",
+                    div { class: "flex items-center gap-2",
+                        span { class: "keycap-3d text-muted-foreground inline-flex size-6 shrink-0 items-center justify-center rounded-md",
+                            {kind_icon_of(source.kind)}
+                        }
+                        span { class: "flex min-w-0 flex-1 flex-col",
+                            span { class: "truncate text-[13px] font-medium", "{source.title}" }
+                            span { class: "text-muted-foreground truncate text-xs", "{source.meta}" }
+                        }
+                        span { class: "keycap-3d text-muted-foreground inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-[4px] px-1 text-[10px] tabular-nums",
+                            "{number}"
+                        }
+                    }
+                    if let Some(shown) = shown {
+                        Passage { shown }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// An answer whose sentences each point at the passage that backs them:
+/// a mark shows the passage under its source, a click keeps it open, and
+/// Escape lets it go.
+#[component]
+fn GroundedAnswer(#[props(into)] class: String) -> Element {
+    let mut hovered_id = use_signal(|| None::<&'static str>);
+    let mut pinned_id = use_signal(|| None::<&'static str>);
+    let base_id = use_id();
+    let hovered = hovered_id();
+    let pinned = pinned_id();
+    let active_id = hovered.or(pinned);
+    let active_sentence = sentence_of(active_id);
+    let announcement = announcement_of(active_sentence);
+    let unpin_on_escape = move |event: KeyboardEvent| {
+        let is_escape = event.key() == Key::Escape;
+        let has_pin = pinned_id.peek().is_some();
+        if is_escape && has_pin {
+            event.prevent_default();
+            pinned_id.set(None);
+        }
+    };
+    let classes = cn(&["@container", &class]);
+    rsx! {
+        div { onkeydown: unpin_on_escape, class: classes,
+            div { class: "grid grid-cols-1 gap-4 @xl:grid-cols-[minmax(0,1fr)_15rem]",
+                div { class: "flex min-w-0 flex-col gap-3",
+                    BackingLine { active_id }
+                    p { class: "text-sm leading-7",
+                        for (index, sentence) in SENTENCES.into_iter().enumerate() {
+                            if let Some(citation) = sentence.citation {
+                                span { key: "{sentence.id}",
+                                    {leading_space_of(index)}
+                                    span { class: tint_class_of(active_id, sentence.id),
+                                        "{sentence.text}"
+                                    }
+                                    if let Some(source) = source_of(citation.source_id) {
+                                        GroundingMark {
+                                            number: source_number_of(citation.source_id),
+                                            source,
+                                            is_lit: active_id == Some(sentence.id),
+                                            card_id: card_id_of(&base_id, source.id),
+                                            on_enter: move |()| hovered_id.set(Some(sentence.id)),
+                                            on_leave: move |()| {
+                                                let current = *hovered_id.peek();
+                                                hovered_id.set(unpinned_of(current, sentence.id));
+                                            },
+                                            on_toggle: move |()| {
+                                                let current = *pinned_id.peek();
+                                                pinned_id.set(toggled_pin_of(current, sentence.id));
+                                            },
+                                        }
+                                    }
+                                }
+                            } else {
+                                span { key: "{sentence.id}",
+                                    {leading_space_of(index)}
+                                    span { class: "decoration-muted-foreground/70 underline decoration-dotted decoration-1 underline-offset-4",
+                                        "{sentence.text}"
+                                    }
+                                    span { class: "sr-only", " (no source backs this)" }
+                                }
+                            }
+                        }
+                    }
+                    p { class: "text-muted-foreground text-xs",
+                        "Point at or focus a mark to see its passage. A click keeps it open, Escape lets it go."
+                    }
+                }
+                ul {
+                    aria_label: "Sources",
+                    class: "flex flex-col gap-2 self-start",
+                    for (index, source) in SOURCES.into_iter().enumerate() {
+                        SourceCard {
+                            key: "{source.id}",
+                            source,
+                            number: index + 1,
+                            card_id: card_id_of(&base_id, source.id),
+                            active_sentence,
+                        }
+                    }
+                }
+            }
+            LiveRegion { message: announcement }
+        }
+    }
+}
+
+/// An answer grounded in its sources: each sentence carries the number of
+/// the source that backs it, the passage shows on demand with the shared
+/// words marked, and a line counts the sentences nothing backs.
+#[component]
+pub fn Answer02() -> Element {
+    rsx! {
+        div { class: CARD,
+            div { class: "flex justify-end",
+                p { class: QUESTION_BUBBLE, "{QUESTION}" }
+            }
+            div { class: "flex items-start gap-2.5",
+                LabTile { lab: LabId::Anthropic, class: "mt-0.5" }
+                GroundedAnswer { class: "min-w-0 flex-1" }
+            }
+        }
+    }
+}
+
+/// The parts this component shares with others of its category.
+pub mod parts;

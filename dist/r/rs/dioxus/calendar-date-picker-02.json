@@ -1,0 +1,46 @@
+{
+  "name": "calendar-date-picker-02",
+  "type": "registry:component",
+  "title": "Range calendar",
+  "description": "A react-aria range of four days, tinted between its two ends.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/calendar-rac.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/calendar_date_picker/calendar_date_picker_02.rs",
+      "type": "registry:component",
+      "target": "src/components/calendar_date_picker/calendar_date_picker_02.rs",
+      "sha256": "22668e5abc8e21c04a8103f643c5dbe3af0a59cda2f4e998b79f6f131efcff71",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::aria_calendar::{CalendarDate, CalendarRange};\nuse ndekoui_dioxus::cn;\n\nuse super::parts::clock::clock_today;\nuse super::parts::settling_days::SETTLING_DAYS;\nuse crate::components::ui::calendar_rac::RangeCalendar;\n\nconst CARD: &str =\n    \"bg-card hairline-ring ring-border rounded-xl p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\nfn three_days_from(today: CalendarDate) -> CalendarRange {\n    let end = today.add_days(3);\n    CalendarRange::between(today, end)\n}\n\n/// A React Aria month to choose a range, from today to three days on at\n/// first.\n#[component]\npub fn CalendarDatePicker02() -> Element {\n    let today = use_hook(clock_today);\n    let mut range = use_signal(|| Some(three_days_from(today)));\n    let class = cn(&[CARD, SETTLING_DAYS]);\n\n    rsx! {\n        RangeCalendar {\n            class,\n            value: Some(range.into()),\n            on_change: move |next| range.set(Some(next)),\n            today,\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/calendar_date_picker/parts/settling_days.rs",
+      "type": "registry:component",
+      "target": "src/components/calendar_date_picker/parts/settling_days.rs",
+      "sha256": "de55d3fdc397d7e56802e097355413ced773609d4d2da33103cd93ca16f8a003",
+      "content": "//! The press that lets a picked day settle in, for the React Aria\n//! calendars.\n\n/// The React Aria calendar cells take no classes from outside, so the\n/// press that lets a picked day settle in is applied from the calendar's\n/// root.\npub const SETTLING_DAYS: &str = \"[&_td>div]:transition-[color,background-color,border-radius,box-shadow,scale] [&_td>div]:ease-(--ease-out-strong) [&_td>[data-pressed]]:scale-90\";\n"
+    },
+    {
+      "path": "registry/dioxus/components/calendar_date_picker/parts/clock.rs",
+      "type": "registry:component",
+      "target": "src/components/calendar_date_picker/parts/clock.rs",
+      "sha256": "9e2ea2b577d6efa3aaefc41b8e5b3bbd3672a1d46dbaa951f3e94cafc07f7dad",
+      "content": "//! Today from the clock, so the server draws the calendars around the day\n//! as React's server render does.\n\nuse ndekoui_dioxus::date::CalendarDate;\nuse ndekoui_dioxus::time::now_ms;\n\nconst MS_PER_DAY: f64 = 86_400_000.0;\n\n/// Today, as the clock's day in UTC: the same on the server and in the\n/// page, so the hydration agrees with the server's render.\npub fn clock_today() -> CalendarDate {\n    let now = now_ms();\n    let days = now / MS_PER_DAY;\n    let whole_days = days.floor() as i64;\n    CalendarDate::from_days_since_epoch(whole_days)\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "calendar-date-picker"
+  ]
+}

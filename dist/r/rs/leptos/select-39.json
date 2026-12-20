@@ -1,0 +1,27 @@
+{
+  "name": "select-39",
+  "type": "registry:component",
+  "title": "Select with initials",
+  "description": "Members without a photo get a coloured plate with their initial.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/select.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/select/select_39.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_39.rs",
+      "sha256": "148c8198f68b6781aa8ea8bcc72ad91e6fa62432e051f5946816aa6dbb500335",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::select::{\n    Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue,\n};\n\nstruct Member {\n    value: &'static str,\n    name: &'static str,\n}\n\nconst MEMBERS: &[Member] = &[\n    Member {\n        value: \"frank\",\n        name: \"Frank Morris\",\n    },\n    Member {\n        value: \"xavier\",\n        name: \"Xavier Guerra\",\n    },\n    Member {\n        value: \"anne\",\n        name: \"Anne Kelley\",\n    },\n];\n\n/// The label the trigger shows for a value of `MEMBERS`, or the value\n/// itself when no row holds it.\nfn draw_member_label(value: String) -> AnyView {\n    let found = MEMBERS.iter().find(|member| member.value == value);\n    let Some(member) = found else {\n        return value.into_any();\n    };\n    view! { <MemberName member=member /> }.into_any()\n}\n\nfn member_of(member: &'static Member) -> impl IntoView + use<> {\n    let value = member.value;\n    let label = member.name;\n    view! {\n        <SelectItem value=value label=label>\n            <MemberName member=member />\n        </SelectItem>\n    }\n}\n\n#[component]\nfn MemberName(member: &'static Member) -> impl IntoView {\n    let seed = member.name;\n    view! {\n        <span class=\"flex min-w-0 items-center gap-2\">\n            <Avatar seed=seed class=\"size-5\" />\n            <span class=\"truncate\">{member.name}</span>\n        </span>\n    }\n}\n\n/// Members without a photo get a coloured plate with their initial.\n#[component]\npub fn Select39() -> impl IntoView {\n    let members = move || {\n        let members = MEMBERS.iter().map(member_of);\n        members.collect_view()\n    };\n    let label_view = Callback::new(draw_member_label);\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Assignee\"</FieldLabel>\n            <Select label_view=label_view default_value=\"frank\">\n                <SelectTrigger class=\"ps-1.5\">\n                    <SelectValue placeholder=\"Pick a team member\" />\n                </SelectTrigger>\n                <SelectContent>\n                    <SelectGroup>\n                        <SelectLabel>\"Team members\"</SelectLabel>\n                        {members}\n                    </SelectGroup>\n                </SelectContent>\n            </Select>\n        </Field>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "name": "popover-01",
+  "type": "registry:component",
+  "title": "Filter popover",
+  "description": "Checkboxes to pick widgets, with clear and apply.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/popover.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/popover/popover_01.rs",
+      "type": "registry:component",
+      "target": "src/components/popover/popover_01.rs",
+      "sha256": "d68f38390f6fbff5f2cec10d8414c3538a1280812e48cba1034913994d93a584",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::ListFilterIcon;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\nuse crate::components::ui::popover::{\n    Popover, PopoverClose, PopoverContent, PopoverTitle, PopoverTrigger,\n};\n\nstruct Widget {\n    value: &'static str,\n    label: &'static str,\n}\n\nconst WIDGETS: [Widget; 4] = [\n    Widget {\n        value: \"real-time\",\n        label: \"Real time\",\n    },\n    Widget {\n        value: \"top-channels\",\n        label: \"Top channels\",\n    },\n    Widget {\n        value: \"last-orders\",\n        label: \"Last orders\",\n    },\n    Widget {\n        value: \"total-spent\",\n        label: \"Total spent\",\n    },\n];\n\n/// Checkboxes to pick widgets, with clear and apply.\n#[component]\npub fn Popover01() -> Element {\n    let mut shown_widgets: Signal<Vec<String>> = use_signal(Vec::new);\n    let has_selection = !shown_widgets().is_empty();\n    let class = cn(&[&button_variants(ButtonVariant::Outline, ButtonSize::Icon)]);\n    let disabled = !has_selection;\n    let class_2 = cn(&[&button_variants(ButtonVariant::Default, ButtonSize::Sm)]);\n    let mut toggle_widget = move |value: &str, is_checked: bool| {\n        shown_widgets.with_mut(|current| {\n            let others = (*current)\n                .iter()\n                .filter(|widget| **widget != value)\n                .cloned()\n                .collect::<Vec<String>>();\n            if is_checked {\n                *current = [others, vec![value.to_string()]].concat();\n                return;\n            }\n            *current = others;\n        });\n    };\n    let clear_widgets = move |_| shown_widgets.set(Vec::new());\n    rsx! {\n        Popover {\n            PopoverTrigger { class, aria_label: \"Filter widgets\", ListFilterIcon {\n            } }\n            PopoverContent { class: \"flex w-44 flex-col gap-3 p-3\",\n                PopoverTitle { class: \"text-muted-foreground text-xs\", \"Filters\" }\n                div { class: \"flex flex-col gap-3\",\n                    {\n                        WIDGETS\n                            .iter()\n                            .map(|widget| {\n                                let is_checked = shown_widgets()\n                                    .iter()\n                                    .any(|entry| entry == widget.value);\n                                rsx! {\n                                    Label { key: \"{widget.value}\", class: \"font-normal\",\n                                        Checkbox {\n                                            checked: is_checked,\n                                            on_checked_change: move |checked: bool| toggle_widget(widget.value, checked),\n                                        }\n                                        \"{widget.label}\"\n                                    }\n                                }\n                            })\n                    }\n                }\n                div { class: \"flex justify-between gap-2 pt-1\",\n                    Button {\n                        variant: ButtonVariant::Outline,\n                        size: ButtonSize::Sm,\n                        onclick: clear_widgets,\n                        disabled,\n                        focusable_when_disabled: true,\n                        \"Clear\"\n                    }\n                    PopoverClose { class: class_2, \"Apply\" }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "popover"
+  ]
+}

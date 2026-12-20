@@ -1,0 +1,34 @@
+{
+  "name": "select-51",
+  "type": "registry:component",
+  "title": "Listbox with groups",
+  "description": "An always open list of options under headings and hairlines.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/selected-mark.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/select/select_51.rs",
+      "type": "registry:component",
+      "target": "src/components/select/select_51.rs",
+      "sha256": "19562084f1d95a46f4555fae42f742a5526c72ecb5383b89f5346cc2f97c6ab7",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::aria_list_box::{\n    Header, ListBox, ListBoxItem, ListBoxSection, SelectionMode, Separator,\n};\nuse ndekoui_leptos::{cn, use_id};\n\nuse crate::components::lib::recipes::{CONTROL_RECIPE, MENU_ITEM, MENU_LABEL, MENU_SEPARATOR};\nuse crate::components::ui::label::Label;\nuse crate::components::ui::selected_mark::SelectedMark;\n\nstruct Filling {\n    id: &'static str,\n    label: &'static str,\n}\n\nstruct Section {\n    name: &'static str,\n    items: &'static [Filling],\n}\n\nstatic SECTIONS: [Section; 3] = [\n    Section {\n        name: \"Veggies\",\n        items: &[\n            Filling {\n                id: \"lettuce\",\n                label: \"Lettuce\",\n            },\n            Filling {\n                id: \"tomato\",\n                label: \"Tomato\",\n            },\n            Filling {\n                id: \"onion\",\n                label: \"Onion\",\n            },\n        ],\n    },\n    Section {\n        name: \"Protein\",\n        items: &[\n            Filling {\n                id: \"ham\",\n                label: \"Ham\",\n            },\n            Filling {\n                id: \"tuna\",\n                label: \"Tuna\",\n            },\n            Filling {\n                id: \"tofu\",\n                label: \"Tofu\",\n            },\n        ],\n    },\n    Section {\n        name: \"Condiments\",\n        items: &[\n            Filling {\n                id: \"mayonnaise\",\n                label: \"Mayonnaise\",\n            },\n            Filling {\n                id: \"mustard\",\n                label: \"Mustard\",\n            },\n            Filling {\n                id: \"ranch\",\n                label: \"Ranch\",\n            },\n        ],\n    },\n];\n\nconst LIST_BOX_LOOK: &str = \"flex max-h-72 min-h-20 flex-col overflow-y-auto p-1 outline-none\";\n\nconst LIST_BOX_FOCUS: &str = \"has-[[data-focus-visible]]:border-foreground/30 has-[[data-focus-visible]]:ring-ring/25 has-[[data-focus-visible]]:ring-[3px]\";\n\nconst OPTION_LOOK: &str =\n    \"cursor-pointer pr-8 data-focused:bg-foreground/5 data-hovered:bg-foreground/5\";\n\nconst MARK: &str =\n    \"absolute right-1.5 transition-[scale,opacity] duration-150 ease-(--ease-out-strong)\";\n\nfn mark_state_of(is_selected: bool) -> &'static str {\n    if is_selected {\n        return \"scale-100 opacity-100\";\n    }\n    \"scale-75 opacity-0 duration-100\"\n}\n\nfn mark_class_of(is_selected: Signal<bool>) -> Signal<String> {\n    Signal::derive(move || {\n        let state = mark_state_of(is_selected.get());\n        cn(&[MARK, state])\n    })\n}\n\n/// A list box of sandwich fillings in three sections, any number selected.\n#[component]\npub fn Select51() -> impl IntoView {\n    let label_id = use_id();\n    let list_box = cn(&[CONTROL_RECIPE, LIST_BOX_LOOK, LIST_BOX_FOCUS]);\n    let option = StoredValue::new(cn(&[MENU_ITEM, OPTION_LOOK]));\n    let filling = move |item: &'static Filling| {\n        view! {\n            <ListBoxItem id=item.id text_value=item.label class=option.get_value() let:is_selected>\n                {item.label}\n                <SelectedMark class=mark_class_of(is_selected) />\n            </ListBoxItem>\n        }\n    };\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:id=label_id.clone()>\"Sandwich fillings\"</Label>\n            <ListBox\n                aria_labelledby=label_id\n                selection_mode=SelectionMode::Multiple\n                default_selected_keys=vec![\"lettuce\", \"tuna\"]\n                class=list_box\n            >\n                {SECTIONS\n                    .iter()\n                    .enumerate()\n                    .map(|(index, section)| {\n                        let has_separator = index > 0;\n                        view! {\n                            {has_separator.then(|| view! { <Separator class=MENU_SEPARATOR /> })}\n                            <ListBoxSection class=\"flex flex-col gap-0.5\">\n                                <Header class=MENU_LABEL>{section.name}</Header>\n                                {section\n                                    .items\n                                    .iter()\n                                    .map(filling)\n                                    .collect_view()}\n                            </ListBoxSection>\n                        }\n                    })\n                    .collect_view()}\n            </ListBox>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "select"
+  ]
+}

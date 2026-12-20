@@ -1,0 +1,43 @@
+{
+  "name": "dialog-16",
+  "type": "registry:component",
+  "title": "Card details dialog",
+  "description": "Card number, expiry and CVC that format as you type.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/dialog.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/dialog/dialog_16.rs",
+      "type": "registry:component",
+      "target": "src/components/dialog/dialog_16.rs",
+      "sha256": "0406d6a70a3c5656fd4dd62b2530d5ac6ef6610143ab3183e49a5714d824cd7d",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::WalletIcon;\nuse ndekoui_dioxus::payment_inputs::use_payment_inputs;\nuse ndekoui_dioxus::use_id;\n\nuse super::parts::card_mark::CardMark;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::dialog::{\n    Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger,\n};\nuse crate::components::ui::input::Input;\nuse crate::components::ui::label::Label;\n\nconst ICON_TILE: &str =\n    \"keycap-3d text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-lg\";\n\n/// Card number, expiry and CVC that format as you type.\n#[component]\npub fn Dialog16() -> Element {\n    let id = use_id();\n    let name_id = format!(\"{id}-name\");\n    let number_id = format!(\"{id}-number\");\n    let expiry_id = format!(\"{id}-expiry\");\n    let cvc_id = format!(\"{id}-cvc\");\n    let default_id = format!(\"{id}-default\");\n    let payment = use_payment_inputs();\n    let card_number_attributes = payment.card_number_attributes(&number_id);\n    let expiry_date_attributes = payment.expiry_date_attributes(&expiry_id);\n    let cvc_attributes = payment.cvc_attributes(&cvc_id);\n    let class = cn(&[&button_variants(\n        ButtonVariant::Outline,\n        ButtonSize::Default,\n    )]);\n    rsx! {\n        Dialog {\n            DialogTrigger { class, \"Update card\" }\n            DialogContent { class: \"max-w-md\",\n                div { class: \"flex flex-col gap-4\",\n                    span { \"aria-hidden\": \"true\", class: ICON_TILE,\n                        WalletIcon { class: \"size-5\" }\n                    }\n                    DialogHeader {\n                        DialogTitle { \"Update your card\" }\n                        DialogDescription { \"The new card replaces the Visa ending in 4242 for the next invoices.\" }\n                    }\n                }\n                form { class: \"flex flex-col gap-5\",\n                    div { class: \"flex flex-col gap-4\",\n                        div { class: \"grid gap-2\",\n                            Label { r#for: \"{name_id}\", \"Name on card\" }\n                            Input {\n                                id: \"{name_id}\",\n                                autocomplete: \"cc-name\",\n                                placeholder: \"Amara Okafor\",\n                                required: true,\n                            }\n                        }\n                        div { class: \"grid gap-2\",\n                            Label { r#for: \"{number_id}\", \"Card number\" }\n                            div { class: \"relative\",\n                                Input {\n                                    id: \"{number_id}\",\n                                    class: \"peer pe-9 [direction:inherit]\",\n                                    value: payment.card_number(),\n                                    oninput: move |event| payment.change_card_number(event),\n                                    onmounted: move |_| payment.mount_card_number(),\n                                    attributes: card_number_attributes,\n                                }\n                                CardMark { card_type: payment.card_type() }\n                            }\n                        }\n                        div { class: \"flex gap-4\",\n                            div { class: \"grid flex-1 gap-2\",\n                                Label { r#for: \"{expiry_id}\", \"Expiry date\" }\n                                Input {\n                                    id: \"{expiry_id}\",\n                                    class: \"[direction:inherit]\",\n                                    value: payment.expiry_date(),\n                                    oninput: move |event| payment.change_expiry_date(event),\n                                    onkeydown: move |event| payment.leave_expiry_date(event),\n                                    onmounted: move |_| payment.mount_expiry_date(),\n                                    attributes: expiry_date_attributes,\n                                }\n                            }\n                            div { class: \"grid flex-1 gap-2\",\n                                Label { r#for: \"{cvc_id}\", \"CVC\" }\n                                Input {\n                                    id: \"{cvc_id}\",\n                                    class: \"[direction:inherit]\",\n                                    value: payment.cvc(),\n                                    oninput: move |event| payment.change_cvc(event),\n                                    onkeydown: move |event| payment.leave_cvc(event),\n                                    onmounted: move |_| payment.mount_cvc(),\n                                    attributes: cvc_attributes,\n                                }\n                            }\n                        }\n                    }\n                    div { class: \"flex items-center gap-2\",\n                        Checkbox { id: \"{default_id}\" }\n                        Label {\n                            r#for: \"{default_id}\",\n                            class: \"text-muted-foreground font-normal\",\n                            \"Use it as the default payment method\"\n                        }\n                    }\n                    Button {\n                        r#type: \"button\",\n                        size: ButtonSize::Lg,\n                        class: \"w-full\",\n                        \"Update card\"\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/dialog/parts/card_mark.rs",
+      "type": "registry:component",
+      "target": "src/components/dialog/parts/card_mark.rs",
+      "sha256": "4763555b715212c7a1e5550f747c1d138311acf9dc57c7528834d7ad0008bed0",
+      "content": "//! The mark at the end of a card number field: the card's image once its\n//! type is known, as react-payment-inputs' `getCardImageProps` draws it,\n//! else a card icon.\n\nuse dioxus::prelude::*;\nuse ndekoui_dioxus::icons::CreditCardIcon;\nuse ndekoui_dioxus::payment_card::{\n    CARD_IMAGE_HEIGHT, CARD_IMAGE_IMAGES, CARD_IMAGE_VIEW_BOX, CardType,\n};\n\nconst CARD_MARK: &str = \"text-muted-foreground/80 pointer-events-none absolute inset-y-0 end-0 flex items-center pe-2.5 peer-disabled:opacity-50\";\n\n/// The card's image at the end of the number field, else a card icon.\n#[component]\npub fn CardMark(card_type: Option<CardType>) -> Element {\n    rsx! {\n        span { class: CARD_MARK,\n            if let Some(card) = card_type {\n                svg {\n                    class: \"overflow-hidden rounded-sm\",\n                    \"aria-label\": card.display_name(),\n                    \"width\": \"20\",\n                    \"height\": CARD_IMAGE_HEIGHT,\n                    \"viewBox\": CARD_IMAGE_VIEW_BOX,\n                    \"images\": CARD_IMAGE_IMAGES,\n                    dangerous_inner_html: card.image(),\n                }\n            }\n            if card_type.is_none() {\n                CreditCardIcon { class: \"size-4\" }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "dialog"
+  ]
+}

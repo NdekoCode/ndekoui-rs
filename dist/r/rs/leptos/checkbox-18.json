@@ -1,0 +1,33 @@
+{
+  "name": "checkbox-18",
+  "type": "registry:component",
+  "title": "Checkbox tree",
+  "description": "Nested checkboxes where a parent shows when only some children are on.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/checkbox.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/checkbox-tree.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/checkbox/checkbox_18.rs",
+      "type": "registry:component",
+      "target": "src/components/checkbox/checkbox_18.rs",
+      "sha256": "9c9205e8b8a5d0608aaa2a27721ebbea4d81229a215c81a7517f981959eb9b55",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::checkbox_tree::{\n    CheckboxTree, CheckboxTreeNode, CheckboxTreeRenderProps,\n};\nuse crate::components::ui::label::Label;\n\nfn projects() -> CheckboxTreeNode {\n    let mobile = vec![\n        CheckboxTreeNode::leaf(\"ios\", \"iOS release\"),\n        CheckboxTreeNode::leaf(\"android\", \"Android release\").checked(),\n    ];\n    let children = vec![\n        CheckboxTreeNode::leaf(\"website\", \"Website redesign\").checked(),\n        CheckboxTreeNode::parent(\"mobile\", \"Mobile app\", mobile),\n        CheckboxTreeNode::leaf(\"brand\", \"Brand refresh\"),\n    ];\n    CheckboxTreeNode::parent(\"all\", \"All projects\", children)\n}\n\n/// Nested project boxes: a parent ticks or clears its whole branch and\n/// shows a mixed mark when only some of it is ticked.\n#[component]\npub fn Checkbox18() -> impl IntoView {\n    let id = use_id();\n    let render_node = Callback::new(move |props: CheckboxTreeRenderProps| {\n        let node_id = format!(\"{id}-{}\", props.node.id);\n        let children = props\n            .children\n            .map(|children| view! { <div class=\"ms-6 space-y-3\">{children}</div> });\n        view! {\n            <div class=\"flex items-center gap-2\">\n                <Checkbox\n                    id=node_id.clone()\n                    checked=props.checked\n                    indeterminate=props.indeterminate\n                    on_checked_change=props.on_checked_change\n                />\n                <Label attr:r#for=node_id>{props.node.label}</Label>\n            </div>\n            {children}\n        }\n        .into_any()\n    });\n    view! {\n        <div class=\"space-y-3\">\n            <CheckboxTree tree=projects() render_node=render_node />\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "checkbox"
+  ]
+}

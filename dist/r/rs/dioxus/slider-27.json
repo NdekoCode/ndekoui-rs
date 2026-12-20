@@ -1,0 +1,30 @@
+{
+  "name": "slider-27",
+  "type": "registry:component",
+  "title": "Equalizer",
+  "description": "Five upright bands that show their gain while dragging.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/slider/slider_27.rs",
+      "type": "registry:component",
+      "target": "src/components/slider/slider_27.rs",
+      "sha256": "e00fbc1d5e07ab6f0f32cee58966a2256cee2c0a282f4c4dd051ef439517cc7e",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::Orientation;\nuse ndekoui_dioxus::slider::{\n    Slider as SliderPrimitive, SliderControl, SliderIndicator, SliderThumb, SliderTrack,\n};\n\nstruct Band {\n    frequency: &'static str,\n    name: &'static str,\n    initial_gain: f64,\n}\n\nconst BANDS: [Band; 5] = [\n    Band {\n        frequency: \"60\",\n        name: \"60 Hz\",\n        initial_gain: 2.0,\n    },\n    Band {\n        frequency: \"250\",\n        name: \"250 Hz\",\n        initial_gain: 1.0,\n    },\n    Band {\n        frequency: \"1k\",\n        name: \"1 kHz\",\n        initial_gain: -1.0,\n    },\n    Band {\n        frequency: \"4k\",\n        name: \"4 kHz\",\n        initial_gain: -3.0,\n    },\n    Band {\n        frequency: \"16k\",\n        name: \"16 kHz\",\n        initial_gain: 2.0,\n    },\n];\n\nconst MIN_GAIN: f64 = -5.0;\n\nconst MAX_GAIN: f64 = 5.0;\n\nconst CONTROL: &str = \"relative flex h-full touch-none flex-col items-center px-2 select-none data-disabled:opacity-50\";\n\nconst TRACK: &str = \"bg-foreground/10 relative h-full w-1 grow rounded-full\";\n\nconst THUMB: &str = concat!(\n    \"group/thumb block h-6 w-4 shrink-0 rounded-[5px] bg-white shadow-[0_1px_3px_rgb(0_0_0/0.18)] hairline-ring ring-foreground/15 outline-none \",\n    \"transition-[scale,box-shadow] duration-150 ease-(--ease-out-strong) has-focus-visible:ring-[3px] has-focus-visible:ring-ring/30 data-dragging:scale-110\",\n);\n\nconst VALUE_BUBBLE: &str = concat!(\n    \"pointer-events-none absolute start-full top-1/2 ms-2.5 -translate-y-1/2 origin-left whitespace-nowrap \",\n    \"rounded-lg px-2 py-1 text-xs font-medium tabular-nums text-popover-foreground \",\n    \"[--bubble-top:var(--popover)] [--bubble-bottom:color-mix(in_oklab,var(--popover),var(--primary)_9%)] \",\n    \"bg-linear-to-b from-(--bubble-top) to-(--bubble-bottom) hairline-ring ring-border shadow-md shadow-black/6 \",\n    \"scale-95 opacity-0 transition-[opacity,scale] duration-150 ease-(--ease-out-strong) \",\n    \"group-data-dragging/thumb:scale-100 group-data-dragging/thumb:opacity-100 \",\n    \"group-has-focus-visible/thumb:scale-100 group-has-focus-visible/thumb:opacity-100\",\n);\n\nconst BAND: &str =\n    \"relative flex flex-col items-center gap-2 has-focus-visible:z-10 has-data-dragging:z-10\";\n\nfn gain_label_of(gain: f64) -> String {\n    if gain > 0.0 {\n        return format!(\"+{gain} dB\");\n    }\n    format!(\"{gain} dB\")\n}\n\n/// What a thumb announces: its gain with a sign and a unit.\nfn gain_text_of((_formatted_value, gain, _index): (String, f64, usize)) -> String {\n    gain_label_of(gain)\n}\n\nfn first_gain_of(values: &[f64]) -> f64 {\n    let first = values.first();\n    first.copied().unwrap_or_default()\n}\n\nimpl PartialEq for Band {\n    fn eq(&self, other: &Self) -> bool {\n        std::ptr::eq(self, other)\n    }\n}\n\n/// One band of the equalizer: a vertical slider whose thumb shows its gain\n/// while it is dragged or focused, over the band's frequency.\n#[component]\nfn EqualizerBand(band: &'static Band) -> Element {\n    let mut gain = use_signal(|| band.initial_gain);\n    let current = gain();\n    let slider_value = vec![current];\n    let change_gain = move |values: Vec<f64>| {\n        let next_gain = first_gain_of(&values);\n        gain.set(next_gain);\n    };\n    let gain_label = gain_label_of(current);\n    rsx! {\n        div { class: BAND,\n            SliderPrimitive {\n                value: slider_value,\n                on_value_change: change_gain,\n                min: MIN_GAIN,\n                max: MAX_GAIN,\n                orientation: Orientation::Vertical,\n                class: \"min-h-0 flex-1\",\n                SliderControl { class: CONTROL,\n                    SliderTrack { class: TRACK,\n                        SliderIndicator { class: \"bg-primary rounded-full\" }\n                        SliderThumb {\n                            aria_label: band.name,\n                            value_text: gain_text_of,\n                            class: THUMB,\n                            span { class: VALUE_BUBBLE, aria_hidden: \"true\", \"{gain_label}\" }\n                        }\n                    }\n                }\n            }\n            span {\n                class: \"text-muted-foreground text-xs tabular-nums\",\n                aria_hidden: \"true\",\n                \"{band.frequency}\"\n            }\n        }\n    }\n}\n\n/// A five band equalizer of vertical sliders.\n#[component]\npub fn Slider27() -> Element {\n    rsx! {\n        fieldset { class: \"flex w-full max-w-xs flex-col px-2\",\n            legend { class: \"mb-4 text-[13px] font-medium\", \"Equalizer\" }\n            div { class: \"flex h-48 justify-center gap-8\",\n                for band in BANDS.iter() {\n                    EqualizerBand { key: \"{band.frequency}\", band }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "slider"
+  ]
+}

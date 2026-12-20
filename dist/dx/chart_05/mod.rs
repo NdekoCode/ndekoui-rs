@@ -1,0 +1,511 @@
+use dioxus::prelude::*;
+use ndekoui_dioxus::cn;
+
+use self::parts::axis::position_labels_of;
+use self::parts::chart_card::ChartCard;
+use self::parts::data_table::{DataRow, DataTable};
+use self::parts::demo::{WalkOptions, walk_steps, while_demonstrating};
+use self::parts::format::{
+    COUNT_FORMAT, day_labels_of, format_compact, format_count, js_number, js_round,
+};
+use self::parts::morph_path::{LINE_STROKE, MorphPath};
+use self::parts::path::{Point, VIEW_WIDTH, band_path_of, line_path_of, y_of};
+use self::parts::plot::{PathLayer, PlotFrame};
+use self::parts::readout::{Readout, ReadoutDot, ReadoutRow, ReadoutTitle};
+use self::parts::scale::{Scale, column_center_of, extent_of, nice_scale_of};
+use self::parts::today_mark::TodayMark;
+use self::parts::use_chart_demo::use_chart_demo;
+use self::parts::use_plot_width::use_plot_width;
+use self::parts::use_reading::{reading_aloud, use_reading};
+use self::parts::use_svg_id::use_svg_id;
+use crate::components::motion_number::MotionNumber;
+use crate::components::use_autoplay::{AutoplayOptions, AutoplayStep};
+use crate::components::demonstration::hold;
+use crate::components::live_region::LiveRegion;
+use crate::components::segments::{Segment, Segments};
+
+/// A week that happened.
+#[derive(Clone, Debug, PartialEq)]
+struct OutlookActual {
+    label: String,
+    value: f64,
+}
+
+/// A week that might happen: its most likely value and one standard deviation of the forecast,
+/// which grows with the distance from today.
+#[derive(Clone, Debug, PartialEq)]
+struct OutlookForecast {
+    label: String,
+    median: f64,
+    spread: f64,
+}
+
+const PLOT_HEIGHT: f64 = 176.0;
+
+const MAX_LINES: f64 = 4.0;
+
+const FALLBACK_WIDTH: f64 = 360.0;
+
+/// The band is three bands of the same faint tint, one inside the other, so its heart looks solid and its edges thin.
+const BAND_LAYERS: [f64; 3] = [0.34, 0.67, 1.0];
+
+const LAYER_OPACITY: f64 = 0.11;
+
+/// The tint keeps this much of itself at the far end of the forecast.
+const FAR_OPACITY: f64 = 0.35;
+
+const BAND_TINT: &str = "stop-color:var(--primary)";
+
+const FIGURE: &str = "text-foreground font-medium";
+
+const TITLE: &str = "Signups a week";
+
+const VALUE_NOUN: &str = "signups a week";
+
+const POSITION_NOUN: &str = "week";
+
+const WEEK_COUNT: usize = 20;
+
+const PAST_SIGNUPS: [f64; 12] = [
+    820.0, 860.0, 845.0, 910.0, 940.0, 925.0, 990.0, 1040.0, 1010.0, 1080.0, 1130.0, 1160.0,
+];
+
+/// The median and the spread of each week to come.
+const NEXT_SIGNUPS: [(f64, f64); 8] = [
+    (1195.0, 28.0),
+    (1230.0, 42.0),
+    (1262.0, 54.0),
+    (1295.0, 65.0),
+    (1328.0, 74.0),
+    (1360.0, 83.0),
+    (1390.0, 91.0),
+    (1420.0, 98.0),
+];
+
+/// From the last weeks that happened into the weeks that might.
+const WALK: [usize; 8] = [9, 10, 11, 12, 13, 14, 15, 16];
+
+const GUIDE_WALK: WalkOptions = WalkOptions {
+    start_after: 1100,
+    step_ms: 300,
+};
+
+/// How many standard deviations each side of the median hold that share of the outcomes.
+fn deviations_of(confidence: u32) -> f64 {
+    match confidence {
+        50 => 0.674,
+        95 => 1.96,
+        _ => 1.282,
+    }
+}
+
+/// The axis is fitted to the widest band, so it stays still when the confidence changes.
+const WIDEST: f64 = 1.96;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Range {
+    low: f64,
+    high: f64,
+}
+
+fn range_of(point: &OutlookForecast, deviations: f64) -> Range {
+    let reach = point.spread * deviations;
+    let low = point.median - reach;
+    let high = point.median + reach;
+    Range { low, high }
+}
+
+fn scale_of(actuals: &[OutlookActual], forecast: &[OutlookForecast]) -> Scale {
+    let mut values: Vec<f64> = actuals.iter().map(|point| point.value).collect();
+    for point in forecast {
+        let widest = range_of(point, WIDEST);
+        values.push(widest.low);
+        values.push(widest.high);
+    }
+    let extent = extent_of(&values);
+    nice_scale_of(extent, MAX_LINES)
+}
+
+/// Every position, the actuals then the forecast, and the scale they are drawn on.
+struct Plot<'a> {
+    count: usize,
+    scale: &'a Scale,
+}
+
+fn point_of(index: usize, value: f64, plot: &Plot) -> Point {
+    let share = column_center_of(index, plot.count);
+    let x = share * VIEW_WIDTH;
+    let y = y_of(value, plot.scale.domain(), PLOT_HEIGHT);
+    Point { x, y }
+}
+
+fn actual_points_of(actuals: &[OutlookActual], plot: &Plot) -> Vec<Point> {
+    actuals
+        .iter()
+        .enumerate()
+        .map(|(index, point)| point_of(index, point.value, plot))
+        .collect()
+}
+
+/// A line through the forecast, from today outwards, `reach` standard deviations away from the
+/// median. It leaves from the last actual value, where nothing is uncertain yet.
+fn edge_of(today: Point, forecast: &[OutlookForecast], reach: f64, plot: &Plot) -> Vec<Point> {
+    let first_index = plot.count - forecast.len();
+    let mut edge = vec![today];
+    for (index, point) in forecast.iter().enumerate() {
+        let offset = point.spread * reach;
+        let value = point.median + offset;
+        let drawn = point_of(first_index + index, value, plot);
+        edge.push(drawn);
+    }
+    edge
+}
+
+fn band_of(today: Point, forecast: &[OutlookForecast], reach: f64, plot: &Plot) -> String {
+    let upper = edge_of(today, forecast, reach, plot);
+    let lower = edge_of(today, forecast, -reach, plot);
+    band_path_of(&upper, &lower)
+}
+
+/// The value drawn at a position: what happened, or what is most likely, with its range.
+#[derive(Clone, Debug, PartialEq)]
+struct Reading {
+    label: String,
+    value: f64,
+    /// `None` for a position that already happened.
+    range: Option<Range>,
+}
+
+fn reading_at(
+    index: usize,
+    actuals: &[OutlookActual],
+    forecast: &[OutlookForecast],
+    deviations: f64,
+) -> Reading {
+    if let Some(actual) = actuals.get(index) {
+        return Reading {
+            label: actual.label.clone(),
+            value: actual.value,
+            range: None,
+        };
+    }
+    let forecast_index = index.checked_sub(actuals.len());
+    let point = forecast_index.and_then(|forecast_index| forecast.get(forecast_index));
+    let Some(point) = point else {
+        return Reading {
+            label: String::new(),
+            value: 0.0,
+            range: None,
+        };
+    };
+    let range = range_of(point, deviations);
+    Reading {
+        label: point.label.clone(),
+        value: point.median,
+        range: Some(range),
+    }
+}
+
+fn spoken_of(reading: &Reading, confidence: u32) -> String {
+    let value = format_count(reading.value);
+    let label = &reading.label;
+    let Some(range) = reading.range else {
+        return format!("{label}: {value} {VALUE_NOUN}");
+    };
+    let low = format_count(range.low);
+    let high = format_count(range.high);
+    format!(
+        "{label}: most likely {value} {VALUE_NOUN}, {low} to {high} at {confidence}% confidence"
+    )
+}
+
+fn cells_of(reading: &Reading) -> Vec<String> {
+    let value = format_count(reading.value);
+    let Some(range) = reading.range else {
+        return vec![value, String::new(), String::new()];
+    };
+    vec![value, format_count(range.low), format_count(range.high)]
+}
+
+fn horizon_end_of(reading: &Reading, pick: fn(&Range) -> f64) -> f64 {
+    let end = reading.range.as_ref().map_or(reading.value, pick);
+    js_round(end)
+}
+
+fn low_of(range: &Range) -> f64 {
+    range.low
+}
+
+fn high_of(range: &Range) -> f64 {
+    range.high
+}
+
+fn weeks_of() -> (Vec<OutlookActual>, Vec<OutlookForecast>) {
+    let weeks = day_labels_of("2026-03-02", WEEK_COUNT, 7);
+    let actuals = PAST_SIGNUPS
+        .iter()
+        .enumerate()
+        .map(|(index, value)| OutlookActual {
+            label: weeks[index].clone(),
+            value: *value,
+        })
+        .collect();
+    let forecast = NEXT_SIGNUPS
+        .iter()
+        .enumerate()
+        .map(|(index, (median, spread))| OutlookForecast {
+            label: weeks[PAST_SIGNUPS.len() + index].clone(),
+            median: *median,
+            spread: *spread,
+        })
+        .collect();
+    (actuals, forecast)
+}
+
+fn confidence_of(id: &str) -> u32 {
+    match id {
+        "50" => 50,
+        "95" => 95,
+        _ => 80,
+    }
+}
+
+/// What happened up to today, and what might happen after it as a band that widens with the
+/// distance. The band holds the share of likely outcomes the confidence names.
+#[component]
+fn OutlookChart(confidence: u32, guide_index: Option<usize>, actions: Element) -> Element {
+    let weeks = use_hook(weeks_of);
+    let (actuals, forecast) = &weeks;
+    let plot_width = use_plot_width(FALLBACK_WIDTH);
+    let fade_id = use_svg_id("outlook-fade");
+    let count = actuals.len() + forecast.len();
+    let today_index = actuals.len().saturating_sub(1);
+    let last_index = count.saturating_sub(1);
+    let deviations = deviations_of(confidence);
+    let scale = scale_of(actuals, forecast);
+    let plot = Plot {
+        count: count.max(1),
+        scale: &scale,
+    };
+    let actual_points = actual_points_of(actuals, &plot);
+    let fallback_today = Point {
+        x: 0.0,
+        y: PLOT_HEIGHT,
+    };
+    let today = actual_points.last().copied().unwrap_or(fallback_today);
+    let median = edge_of(today, forecast, 0.0, &plot);
+    let today_share = today.x / VIEW_WIDTH;
+    let reading = use_reading(count, last_index, guide_index, None);
+    let shown_index = reading.shown_index();
+    let shown = reading_at(shown_index, actuals, forecast, deviations);
+    let domain = scale.domain();
+    let shown_top = y_of(shown.value, domain, PLOT_HEIGHT);
+    let bubble_value = shown.range.map_or(shown.value, |range| range.high);
+    let bubble_top = y_of(bubble_value, domain, PLOT_HEIGHT);
+    let has_values = count > 0;
+    let is_readout_shown = reading.is_active() && has_values;
+    let horizon = reading_at(last_index, actuals, forecast, deviations);
+    let horizon_low = horizon_end_of(&horizon, low_of);
+    let horizon_high = horizon_end_of(&horizon, high_of);
+    let labels: Vec<String> = actuals
+        .iter()
+        .map(|point| point.label.clone())
+        .chain(forecast.iter().map(|point| point.label.clone()))
+        .collect();
+    let actual_count = actuals.len();
+    let forecast_count = forecast.len();
+    let summary = format!(
+        "{VALUE_NOUN}: {actual_count} positions of history and {forecast_count} of forecast, one per {POSITION_NOUN}, with the range that holds {confidence}% of likely outcomes."
+    );
+    let rows: Vec<DataRow> = labels
+        .iter()
+        .enumerate()
+        .map(|(index, label)| {
+            let row = reading_at(index, actuals, forecast, deviations);
+            DataRow {
+                id: format!("{index}-{label}"),
+                label: label.clone(),
+                cells: cells_of(&row),
+            }
+        })
+        .collect();
+    let columns = vec![
+        POSITION_NOUN.to_string(),
+        VALUE_NOUN.to_string(),
+        "Likely low".to_string(),
+        "Likely high".to_string(),
+    ];
+    let spoken_reading = spoken_of(&shown, confidence);
+    let spoken = reading_aloud(reading.is_reading_by_keys(), spoken_reading);
+    let axis_labels = position_labels_of(&labels, plot_width.width(), Some(today_index));
+    let ratio = column_center_of(shown_index, count.max(1));
+    let shown_value = format_count(shown.value);
+    let band_style = format!("fill:url(#{fade_id});fill-opacity:{LAYER_OPACITY}");
+    let band_layers: Vec<String> = BAND_LAYERS
+        .iter()
+        .map(|layer| band_of(today, forecast, deviations * layer, &plot))
+        .collect();
+    let median_d = line_path_of(&median);
+    let actual_d = line_path_of(&actual_points);
+    let median_class = cn(&[LINE_STROKE, "stroke-primary/70 [stroke-dasharray:5_5]"]);
+    let actual_class = cn(&[LINE_STROKE, "stroke-primary"]);
+    let today_x = js_number(today.x);
+    let view_width = js_number(VIEW_WIDTH);
+    let far_opacity = js_number(FAR_OPACITY);
+    let tick_format = use_callback(format_compact);
+    let confidence_value = f64::from(confidence);
+    let caption = format!("{TITLE}, with the range at {confidence}% confidence");
+    let shown_label = shown.label.clone();
+    let horizon_label = horizon.label.clone();
+    rsx! {
+        ChartCard {
+            title: TITLE,
+            note: "Illustrative",
+            summary,
+            actions,
+            class: "w-full",
+            p { class: "text-muted-foreground text-sm leading-6 text-pretty",
+                "Likely "
+                MotionNumber { value: horizon_low, format: COUNT_FORMAT, class: FIGURE }
+                " to "
+                MotionNumber {
+                    value: horizon_high,
+                    format: COUNT_FORMAT,
+                    class: FIGURE,
+                }
+                " {VALUE_NOUN} by "
+                span { class: FIGURE, "{horizon_label}" }
+                ", at "
+                MotionNumber { value: confidence_value, suffix: "%", class: FIGURE }
+                " confidence"
+            }
+            PlotFrame {
+                label: "{TITLE}. Use the arrow keys to read each {POSITION_NOUN}.",
+                scale: scale.clone(),
+                height: PLOT_HEIGHT,
+                format_tick: tick_format,
+                axis_labels,
+                plot_width,
+                reading,
+                PathLayer { height: PLOT_HEIGHT,
+                    defs {
+                        linearGradient {
+                            id: "{fade_id}",
+                            "gradientUnits": "userSpaceOnUse",
+                            "x1": "{today_x}",
+                            "x2": "{view_width}",
+                            "y1": "0",
+                            "y2": "0",
+                            stop { "offset": "0", style: BAND_TINT }
+                            stop {
+                                "offset": "1",
+                                "stop-opacity": "{far_opacity}",
+                                style: BAND_TINT,
+                            }
+                        }
+                    }
+                    for d in band_layers {
+                        MorphPath { d, style: band_style.clone() }
+                    }
+                    MorphPath { d: median_d, class: median_class }
+                    MorphPath { d: actual_d, class: actual_class }
+                }
+                TodayMark { ratio: today_share, top: today.y }
+                Readout {
+                    ratio,
+                    top: bubble_top,
+                    is_visible: is_readout_shown,
+                    is_gliding: reading.is_gliding(),
+                    marks: rsx! {
+                        ReadoutDot { top: shown_top, color: "var(--primary)" }
+                    },
+                    ReadoutTitle { "{shown_label}" }
+                    if let Some(range) = shown.range {
+                        ReadoutRow {
+                            value: shown_value.clone(),
+                            name: "most likely",
+                            color: "var(--primary)",
+                        }
+                        span { class: "text-muted-foreground",
+                            "Likely between "
+                            span { class: "text-foreground font-medium tabular-nums",
+                                {format_count(range.low)}
+                            }
+                            " and "
+                            span { class: "text-foreground font-medium tabular-nums",
+                                {format_count(range.high)}
+                            }
+                        }
+                    } else {
+                        ReadoutRow {
+                            value: shown_value.clone(),
+                            name: VALUE_NOUN,
+                            color: "var(--primary)",
+                        }
+                    }
+                }
+            }
+            LiveRegion { message: spoken }
+            DataTable { caption, columns, rows }
+        }
+    }
+}
+
+/// Signups a week, with a forecast band that widens past today. The confidence switch narrows or
+/// widens the band, and the sentence above rolls to the range at the horizon.
+#[component]
+pub fn Chart05() -> Element {
+    let mut confidence_id = use_signal(|| String::from("80"));
+    let mut guide = use_signal(|| None::<usize>);
+    let set_guide = move |position: usize| guide.set(Some(position));
+    let mut steps = walk_steps(&WALK, set_guide, GUIDE_WALK);
+    steps.push(AutoplayStep::new(1300.0, move || {
+        confidence_id.set(String::from("95"));
+    }));
+    steps.push(AutoplayStep::new(1900.0, move || {
+        confidence_id.set(String::from("50"));
+    }));
+    steps.push(AutoplayStep::new(1900.0, move || {
+        confidence_id.set(String::from("80"));
+    }));
+    steps.push(AutoplayStep::new(1500.0, move || guide.set(None)));
+    steps.push(AutoplayStep::new(800.0, hold));
+    let options = AutoplayOptions::new().loop_after(1800.0).on_reset(move || {
+        confidence_id.set(String::from("80"));
+        guide.set(None);
+    });
+    let (demo, kept) = use_chart_demo(steps, options);
+    let guide_index = while_demonstrating(demo.is_autoplaying(), guide());
+    let confidence = confidence_of(&confidence_id.read());
+    let segments = vec![
+        Segment::new("50", "50%"),
+        Segment::new("80", "80%"),
+        Segment::new("95", "95%"),
+    ];
+    rsx! {
+        div {
+            class: "flex min-h-[22.5rem] w-full max-w-[34rem]",
+            "data-ndekoui-autoplay": demo.mark(),
+            "data-ndekoui-kept-height": kept.mark(),
+            onmounted: move |event| {
+                demo.on_mounted(event.clone());
+                kept.on_mounted(event);
+            },
+            OutlookChart {
+                confidence,
+                guide_index,
+                actions: rsx! {
+                    Segments {
+                        value: confidence_id(),
+                        segments,
+                        on_value_change: move |id: String| confidence_id.set(id),
+                        label: "Confidence of the range",
+                    }
+                },
+            }
+        }
+    }
+}
+
+/// The parts this component shares with others of its category.
+pub mod parts;

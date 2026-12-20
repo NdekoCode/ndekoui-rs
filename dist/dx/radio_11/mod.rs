@@ -61,13 +61,7 @@ pub fn Radio11() -> Element {
                                         id: "{item_id}",
                                         class: "order-1 after:absolute after:inset-0",
                                     }
-                                    {
-                                        (tool
-                                            .icon)(IconProps {
-                                            class: Some("text-muted-foreground size-4".to_string()),
-                                            ..Default::default()
-                                        })
-                                    }
+                                    {(tool.icon)(IconProps::builder().class("text-muted-foreground size-4").build())}
                                 }
                                 Label { r#for: "{item_id}", "{tool.label}" }
                             }
