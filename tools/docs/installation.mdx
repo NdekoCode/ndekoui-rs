@@ -1,0 +1,49 @@
+# Installation
+
+ndekoui is a registry of Rust source files. `cargo ndekoui` copies an item into your project, with the pieces it uses, and the files become your own code. It works with Leptos and Dioxus, and with Tailwind CSS 4.
+
+Nothing is ready to install yet. The command reads the public registry, which serves nothing until the site publishes it, and the crates the items use come through git once the repository is published. Until then, `--registry` takes a folder on disk: `dist/r/rs` in a copy of the ndekoui-rs repository.
+
+<Steps>
+
+<Step>Set the project up</Step>
+
+Once per project. It lays the theme beside your Tailwind input and adds the import: tokens for light and dark, the hairline utilities, the 3D materials and the reduced-motion switch.
+
+<CodeBlock code={`cargo ndekoui init`} lang='bash' className='h-[52px]' />
+
+The command reads your `Cargo.toml` to tell Leptos from Dioxus, and finds the Tailwind input that your build tool names. If it cannot, `--flavour` and `--tailwind-input` say so.
+
+<Step>Add a component</Step>
+
+<InstallationCli value='word-roll' />
+
+The command above adds the Word Roll component to `src/components/core`, with the items it uses. It also writes the `mod` lines that declare the files, and the crates they need in `Cargo.toml`. The icons come from those crates, so there is no icon package to install by hand.
+
+A file you have edited stays as it is, and the command says so. Add `--overwrite` to replace it, or `--dry-run` to see what would be written first.
+
+You can also copy the code by hand from the component's page.
+
+<Step>See what there is</Step>
+
+It lists the items of your framework, with their titles.
+
+<CodeBlock code={`cargo ndekoui list`} lang='bash' className='h-[52px]' />
+
+</Steps>
+
+## Reduced motion
+
+The theme drops movement when the system asks for reduced motion, and every ndekoui component reads the same setting before it moves. A spinner keeps turning, as people expect a loader to.
+
+## In an AI editor
+
+`cargo ndekoui mcp` serves the registry over MCP. An editor searches the items, reads one and gets the command that installs it. It never changes your project itself.
+
+<CodeBlock
+  code={`cargo ndekoui mcp init --client claude`}
+  lang='bash'
+  className='h-[52px]'
+/>
+
+This writes the setting that starts the server, beside the project's other servers. `--client` also takes `cursor`, `vscode` and `codex`.
