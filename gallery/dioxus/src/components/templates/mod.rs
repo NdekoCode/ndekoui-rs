@@ -16,6 +16,8 @@ pub mod application_06;
 pub mod application_07;
 #[path = "../../../../../registry/dioxus/templates/chat/application_08/mod.rs"]
 pub mod application_08;
+#[path = "../../../../../registry/dioxus/templates/dashboards/application_09/mod.rs"]
+pub mod application_09;
 #[path = "../../../../../registry/dioxus/templates/agent_workspaces/application_10/mod.rs"]
 pub mod application_10;
 #[path = "../../../../../registry/dioxus/templates/agent_workspaces/application_12/mod.rs"]
