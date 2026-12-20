@@ -107,6 +107,10 @@ mod disclosure_card;
 mod apple_style_dock;
 #[path = "dock/dock_links.rs"]
 mod dock_links;
+#[path = "dotted_map/dotted_map_offices.rs"]
+mod dotted_map_offices;
+#[path = "dotted_map/dotted_map_card.rs"]
+mod dotted_map_card;
 #[path = "infinite_slider/infinite_slider_basic.rs"]
 mod infinite_slider_basic;
 #[path = "infinite_slider/infinite_slider_hover_speed.rs"]
@@ -182,6 +186,8 @@ use self::directional_drawer_sides::DirectionalDrawerSides;
 use self::disclosure_basic::DisclosureBasic;
 use self::disclosure_card::DisclosureCard;
 use self::dock_links::DockLinks;
+use self::dotted_map_card::DottedMapCard;
+use self::dotted_map_offices::DottedMapOffices;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
@@ -622,6 +628,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: dock_links_demo,
     },
     DocsExample {
+        slug: "dotted-map",
+        example: "dotted-map-offices",
+        title: "Offices with labels",
+        page_title: "Dotted Map",
+        anchor: "offices-with-labels",
+        demo: dotted_map_offices_demo,
+    },
+    DocsExample {
+        slug: "dotted-map",
+        example: "dotted-map-card",
+        title: "Inside a card",
+        page_title: "Dotted Map",
+        anchor: "inside-a-card",
+        demo: dotted_map_card_demo,
+    },
+    DocsExample {
         slug: "infinite-slider",
         example: "infinite-slider-basic",
         title: "Infinite Slider basic",
@@ -913,6 +935,14 @@ fn apple_style_dock_demo() -> AnyView {
 
 fn dock_links_demo() -> AnyView {
     view! { <DockLinks /> }.into_any()
+}
+
+fn dotted_map_offices_demo() -> AnyView {
+    view! { <DottedMapOffices /> }.into_any()
+}
+
+fn dotted_map_card_demo() -> AnyView {
+    view! { <DottedMapCard /> }.into_any()
 }
 
 fn infinite_slider_basic_demo() -> AnyView {
