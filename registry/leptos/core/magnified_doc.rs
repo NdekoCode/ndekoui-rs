@@ -12,8 +12,8 @@ use ndekoui_leptos::tabs::{TabsList as TabsListPrimitive, TabsTab as TabsTabPrim
 use ndekoui_leptos::time::now_ms;
 use ndekoui_leptos::{Orientation, cn, use_prefers_reduced_motion};
 
-use super::image_tabs::{ImageTabs, TabLink, use_tab_link};
-pub use super::image_tabs::{
+use crate::components::core::image_tabs::{ImageTabs, TabLink, use_tab_link};
+pub use crate::components::core::image_tabs::{
     ImageTabsFrame as MagnifiedDocStage, ImageTabsImage as MagnifiedDocImage,
     ImageTabsPanel as MagnifiedDocPanel,
 };
