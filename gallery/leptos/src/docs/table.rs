@@ -399,6 +399,10 @@ mod text_shimmer_color;
 mod text_shimmer_wave_basic;
 #[path = "text_shimmer_wave/text_shimmer_wave_color.rs"]
 mod text_shimmer_wave_color;
+#[path = "tilt/tilt_card_1.rs"]
+mod tilt_card_1;
+#[path = "tilt/tilt_spotlight.rs"]
+mod tilt_spotlight;
 #[path = "word_roll/word_roll_billing.rs"]
 mod word_roll_billing;
 #[path = "word_roll/word_roll_seats.rs"]
@@ -609,6 +613,8 @@ use self::text_shimmer_basic::TextShimmerBasic;
 use self::text_shimmer_color::TextShimmerColor;
 use self::text_shimmer_wave_basic::TextShimmerWaveBasic;
 use self::text_shimmer_wave_color::TextShimmerWaveColor;
+use self::tilt_card_1::TiltCard1;
+use self::tilt_spotlight::TiltSpotlight;
 use self::word_roll_billing::WordRollBilling;
 use self::word_roll_clock::WordRollClock;
 use self::word_roll_seats::WordRollSeats;
@@ -2210,6 +2216,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: text_shimmer_wave_color_demo,
     },
     DocsExample {
+        slug: "tilt",
+        example: "tilt-card-1",
+        title: "Basic Tilt Card",
+        page_title: "Tilt",
+        anchor: "basic-tilt-card",
+        demo: tilt_card_1_demo,
+    },
+    DocsExample {
+        slug: "tilt",
+        example: "tilt-spotlight",
+        title: "Tilt with Spotlight",
+        page_title: "Tilt",
+        anchor: "tilt-with-spotlight",
+        demo: tilt_spotlight_demo,
+    },
+    DocsExample {
         slug: "word-roll",
         example: "word-roll-billing",
         title: "Billing period switch",
@@ -3037,6 +3059,14 @@ fn text_shimmer_wave_basic_demo() -> AnyView {
 
 fn text_shimmer_wave_color_demo() -> AnyView {
     view! { <TextShimmerWaveColor /> }.into_any()
+}
+
+fn tilt_card_1_demo() -> AnyView {
+    view! { <TiltCard1 /> }.into_any()
+}
+
+fn tilt_spotlight_demo() -> AnyView {
+    view! { <TiltSpotlight /> }.into_any()
 }
 
 fn word_roll_billing_demo() -> AnyView {

@@ -139,6 +139,8 @@ pub mod text_scramble;
 pub mod text_shimmer;
 #[path = "../../../../../registry/leptos/core/text_shimmer_wave.rs"]
 pub mod text_shimmer_wave;
+#[path = "../../../../../registry/leptos/core/tilt.rs"]
+pub mod tilt;
 #[path = "../../../../../registry/leptos/core/word_roll.rs"]
 pub mod word_roll;
 #[path = "../../../../../registry/leptos/core/word_rotate.rs"]

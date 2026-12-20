@@ -240,6 +240,9 @@ crates = ["ndekoui-leptos"]
 [motion-text-shimmer-wave]
 crates = ["ndekoui-leptos"]
 
+[motion-tilt]
+crates = ["ndekoui-leptos"]
+
 [motion-word-roll]
 crates = ["ndekoui-leptos"]
 
