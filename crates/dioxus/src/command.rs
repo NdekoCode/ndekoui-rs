@@ -33,8 +33,8 @@ const SCRIPT: &str = include_str!("command.js");
 const LABEL_SLOT: &str = "__LABEL__";
 /// The style of the root's hidden label, as cmdk's `srOnlyStyles`.
 const LABEL_STYLE: &str = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0";
-/// The prefix of the ids cmdk takes from Radix's `useId`.
-const ID_PREFIX: &str = "radix-";
+/// The prefix of the ids of a command menu's parts.
+const ID_PREFIX: &str = "command-";
 const TRUE: &str = "true";
 const FALSE: &str = "false";
 /// The key code a browser reports while an input method composes.

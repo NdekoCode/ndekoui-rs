@@ -42,8 +42,8 @@ const ROOT_ATTRIBUTE: &str = "cmdk-root";
 const LABEL_STYLE: &str = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0";
 const AUTOCORRECT: &str = "autocorrect";
 const OFF: &str = "off";
-/// The prefix of the ids cmdk takes from Radix's `useId`.
-const ID_PREFIX: &str = "radix-";
+/// The prefix of the ids of a command menu's parts.
+const ID_PREFIX: &str = "command-";
 const TRUE: &str = "true";
 const FALSE: &str = "false";
 const LIST_HEIGHT: &str = "--cmdk-list-height";
