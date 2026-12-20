@@ -204,6 +204,9 @@ crates = ["ndekoui-dioxus"]
 [motion-spotlight-cards]
 crates = ["ndekoui-dioxus"]
 
+[motion-stacking-cards]
+crates = ["ndekoui-dioxus"]
+
 [motion-text-morph]
 crates = ["ndekoui-dioxus"]
 

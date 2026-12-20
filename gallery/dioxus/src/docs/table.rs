@@ -325,6 +325,10 @@ mod spotlight_border;
 mod spotlight_cards_templates;
 #[path = "spotlight_cards/spotlight_cards_settings.rs"]
 mod spotlight_cards_settings;
+#[path = "stacking_cards/stacking_cards_projects.rs"]
+mod stacking_cards_projects;
+#[path = "stacking_cards/stacking_cards_principles.rs"]
+mod stacking_cards_principles;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -502,6 +506,8 @@ use self::spotlight_border::SpotlightBorder;
 use self::spotlight_cards_settings::SpotlightCardsSettings;
 use self::spotlight_cards_templates::SpotlightCardsTemplates;
 use self::spotlight_custom_color::SpotlightCustomColor;
+use self::stacking_cards_principles::StackingCardsPrinciples;
+use self::stacking_cards_projects::StackingCardsProjects;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
 use self::word_roll_billing::WordRollBilling;
@@ -1809,6 +1815,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: spotlight_cards_settings_demo,
     },
     DocsExample {
+        slug: "stacking-cards",
+        example: "stacking-cards-projects",
+        title: "Project cards with scenes",
+        page_title: "Stacking Cards",
+        anchor: "project-cards-with-scenes",
+        demo: stacking_cards_projects_demo,
+    },
+    DocsExample {
+        slug: "stacking-cards",
+        example: "stacking-cards-principles",
+        title: "Principles",
+        page_title: "Stacking Cards",
+        anchor: "principles",
+        demo: stacking_cards_principles_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -2827,6 +2849,18 @@ fn spotlight_cards_templates_demo() -> Element {
 fn spotlight_cards_settings_demo() -> Element {
     rsx! {
         SpotlightCardsSettings {}
+    }
+}
+
+fn stacking_cards_projects_demo() -> Element {
+    rsx! {
+        StackingCardsProjects {}
+    }
+}
+
+fn stacking_cards_principles_demo() -> Element {
+    rsx! {
+        StackingCardsPrinciples {}
     }
 }
 

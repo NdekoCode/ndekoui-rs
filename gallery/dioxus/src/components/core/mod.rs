@@ -115,6 +115,8 @@ pub mod spinning_text;
 pub mod spotlight;
 #[path = "../../../../../registry/dioxus/core/spotlight_cards.rs"]
 pub mod spotlight_cards;
+#[path = "../../../../../registry/dioxus/core/stacking_cards.rs"]
+pub mod stacking_cards;
 #[path = "../../../../../registry/dioxus/core/text_morph.rs"]
 pub mod text_morph;
 #[path = "../../../../../registry/dioxus/core/word_roll.rs"]

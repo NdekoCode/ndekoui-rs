@@ -115,6 +115,8 @@ pub mod spinning_text;
 pub mod spotlight;
 #[path = "../../../../../registry/leptos/core/spotlight_cards.rs"]
 pub mod spotlight_cards;
+#[path = "../../../../../registry/leptos/core/stacking_cards.rs"]
+pub mod stacking_cards;
 #[path = "../../../../../registry/leptos/core/text_morph.rs"]
 pub mod text_morph;
 #[path = "../../../../../registry/leptos/core/word_roll.rs"]
