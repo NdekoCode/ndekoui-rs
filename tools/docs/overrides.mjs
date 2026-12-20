@@ -33,6 +33,7 @@ export const OVERRIDES = [
     find: "All components are built with [Motion](https://motion.dev/) to ensure a solid foundation and showcase the library's capabilities.",
     replace: 'The components play their motion with the browser, and their springs follow the curves that [Motion](https://motion.dev/) draws for the React edition of ndekoui.',
   },
+  { page: '', find: '### Built around Motion', replace: '### Built around motion' },
 
   // Component pages
   { page: 'animated-background', find: "feedback is important.',", replace: 'feedback is important.' },

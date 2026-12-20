@@ -582,8 +582,8 @@ pub static PAGES: &[DocsPage] = &[
             Block::Heading {
                 level: 3,
                 id: "built-around-motion",
-                label: "Built around Motion",
-                children: &[Inline::Text("Built around Motion")],
+                label: "Built around motion",
+                children: &[Inline::Text("Built around motion")],
             },
             Block::Paragraph(&[
                 Inline::Text(
