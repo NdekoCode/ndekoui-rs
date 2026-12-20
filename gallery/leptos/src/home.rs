@@ -5,7 +5,7 @@
 //!
 //! The page draws its own header and footer instead of taking the site's
 //! frame, so its bands run across the window. The links to the repository
-//! and to a hosted MCP server wait for both to exist.
+//! wait for it to be published.
 
 mod ai_kit;
 mod announcement_bar;
@@ -20,8 +20,8 @@ mod pause_offscreen;
 mod pieces;
 mod primitives_showcase;
 mod replay;
-mod reveal;
-mod section_heading;
+pub mod reveal;
+pub mod section_heading;
 mod statement;
 mod states;
 mod tile_field;
