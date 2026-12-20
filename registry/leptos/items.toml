@@ -45,6 +45,9 @@ crates = ["ndekoui-leptos"]
 [motion-animated-background]
 crates = ["ndekoui-leptos"]
 
+[motion-animated-beam]
+crates = ["ndekoui-leptos"]
+
 [motion-confetti]
 crates = []
 

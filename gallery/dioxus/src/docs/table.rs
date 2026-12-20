@@ -21,6 +21,14 @@ mod animated_tabs_hover;
 mod animated_card_background_hover;
 #[path = "animated_background/segmented_control.rs"]
 mod segmented_control;
+#[path = "animated_beam/animated_beam_hub.rs"]
+mod animated_beam_hub;
+#[path = "animated_beam/animated_beam_pipeline.rs"]
+mod animated_beam_pipeline;
+#[path = "animated_beam/animated_beam_sync.rs"]
+mod animated_beam_sync;
+#[path = "animated_beam/animated_beam_lanes.rs"]
+mod animated_beam_lanes;
 #[path = "motion_number/motion_number_price.rs"]
 mod motion_number_price;
 #[path = "motion_number/motion_number_counter.rs"]
@@ -44,6 +52,10 @@ use self::accordion_variant::AccordionVariant;
 use self::android_agenda::AndroidAgenda;
 use self::android_dark::AndroidDark;
 use self::android_screens::AndroidScreens;
+use self::animated_beam_hub::AnimatedBeamHub;
+use self::animated_beam_lanes::AnimatedBeamLanes;
+use self::animated_beam_pipeline::AnimatedBeamPipeline;
+use self::animated_beam_sync::AnimatedBeamSync;
 use self::animated_card_background_hover::AnimatedCardBackgroundHover;
 use self::animated_tabs::AnimatedTabs;
 use self::animated_tabs_hover::AnimatedTabsHover;
@@ -138,6 +150,38 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         page_title: "Animated Background",
         anchor: "segmented-control",
         demo: segmented_control_demo,
+    },
+    DocsExample {
+        slug: "animated-beam",
+        example: "animated-beam-hub",
+        title: "Hub",
+        page_title: "Animated Beam",
+        anchor: "hub",
+        demo: animated_beam_hub_demo,
+    },
+    DocsExample {
+        slug: "animated-beam",
+        example: "animated-beam-pipeline",
+        title: "Pipeline",
+        page_title: "Animated Beam",
+        anchor: "pipeline",
+        demo: animated_beam_pipeline_demo,
+    },
+    DocsExample {
+        slug: "animated-beam",
+        example: "animated-beam-sync",
+        title: "Two-way sync",
+        page_title: "Animated Beam",
+        anchor: "two-way-sync",
+        demo: animated_beam_sync_demo,
+    },
+    DocsExample {
+        slug: "animated-beam",
+        example: "animated-beam-lanes",
+        title: "Request and response",
+        page_title: "Animated Beam",
+        anchor: "request-and-response",
+        demo: animated_beam_lanes_demo,
     },
     DocsExample {
         slug: "motion-number",
@@ -254,6 +298,30 @@ fn animated_card_background_hover_demo() -> Element {
 fn segmented_control_demo() -> Element {
     rsx! {
         SegmentedControl {}
+    }
+}
+
+fn animated_beam_hub_demo() -> Element {
+    rsx! {
+        AnimatedBeamHub {}
+    }
+}
+
+fn animated_beam_pipeline_demo() -> Element {
+    rsx! {
+        AnimatedBeamPipeline {}
+    }
+}
+
+fn animated_beam_sync_demo() -> Element {
+    rsx! {
+        AnimatedBeamSync {}
+    }
+}
+
+fn animated_beam_lanes_demo() -> Element {
+    rsx! {
+        AnimatedBeamLanes {}
     }
 }
 
