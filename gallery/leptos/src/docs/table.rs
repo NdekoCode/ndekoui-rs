@@ -155,6 +155,10 @@ mod image_comparison_hover;
 mod image_comparison_spring;
 #[path = "image_comparison/image_comparison_custom_slider.rs"]
 mod image_comparison_custom_slider;
+#[path = "image_reveal/image_reveal_portfolio.rs"]
+mod image_reveal_portfolio;
+#[path = "image_reveal/image_reveal_compact.rs"]
+mod image_reveal_compact;
 #[path = "infinite_slider/infinite_slider_basic.rs"]
 mod infinite_slider_basic;
 #[path = "infinite_slider/infinite_slider_hover_speed.rs"]
@@ -258,6 +262,8 @@ use self::image_comparison_basic::ImageComparisonBasic;
 use self::image_comparison_custom_slider::ImageComparisonCustomSlider;
 use self::image_comparison_hover::ImageComparisonHover;
 use self::image_comparison_spring::ImageComparisonSpring;
+use self::image_reveal_compact::ImageRevealCompact;
+use self::image_reveal_portfolio::ImageRevealPortfolio;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
@@ -892,6 +898,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: image_comparison_custom_slider_demo,
     },
     DocsExample {
+        slug: "image-reveal",
+        example: "image-reveal-portfolio",
+        title: "Portfolio",
+        page_title: "Image Reveal",
+        anchor: "portfolio",
+        demo: image_reveal_portfolio_demo,
+    },
+    DocsExample {
+        slug: "image-reveal",
+        example: "image-reveal-compact",
+        title: "Compact list",
+        page_title: "Image Reveal",
+        anchor: "compact-list",
+        demo: image_reveal_compact_demo,
+    },
+    DocsExample {
         slug: "infinite-slider",
         example: "infinite-slider-basic",
         title: "Infinite Slider basic",
@@ -1295,6 +1317,14 @@ fn image_comparison_spring_demo() -> AnyView {
 
 fn image_comparison_custom_slider_demo() -> AnyView {
     view! { <ImageComparisonCustomSlider /> }.into_any()
+}
+
+fn image_reveal_portfolio_demo() -> AnyView {
+    view! { <ImageRevealPortfolio /> }.into_any()
+}
+
+fn image_reveal_compact_demo() -> AnyView {
+    view! { <ImageRevealCompact /> }.into_any()
 }
 
 fn infinite_slider_basic_demo() -> AnyView {
