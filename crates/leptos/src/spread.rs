@@ -1,10 +1,3 @@
-//! A view that the attributes spread onto its component do not reach.
-//!
-//! Leptos gives a component's `attr:` and `on:` to every element at the top
-//! of its view. A part that draws a hidden `<input>` beside its own element,
-//! as Base UI's checkbox does, wraps the input in [`SpreadProof`], so the
-//! caller's attributes reach only the part's element, as in React.
-
 use std::future::Future;
 
 use leptos::tachys::html::attribute::Attribute;
@@ -15,11 +8,8 @@ use leptos::tachys::ssr::StreamBuilder;
 use leptos::tachys::view::add_attr::AddAnyAttr;
 use leptos::tachys::view::{Mountable, Position, PositionState, Render, RenderHtml};
 
-/// Draws its view as it is, and ignores the attributes spread onto it.
 pub(crate) struct SpreadProof<V>(pub(crate) V);
 
-/// The state of a [`SpreadProof`] view, which lists no element, so a view
-/// that spreads attributes onto the elements it holds skips it.
 pub(crate) struct SpreadProofState<S>(S);
 
 impl<S: Mountable> Mountable for SpreadProofState<S> {

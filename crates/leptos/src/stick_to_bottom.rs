@@ -1,21 +1,3 @@
-//! A list that keeps its newest content in view, for Leptos, as
-//! use-stick-to-bottom 1.1.6 holds ndekoui's chat container to its bottom.
-//! `ndekoui-core` decides: this part reads the element that scrolls, its
-//! scroll and wheel events and its content's height, hands them over, and
-//! plays each scroll to the bottom one animation frame at a time.
-//!
-//! ```ignore
-//! let stick = use_stick_to_bottom(behaviours);
-//! view! {
-//!     <div node_ref=stick.scroll_node() style="height: 100%; width: 100%;">
-//!         <div node_ref=stick.content_node()>{children()}</div>
-//!     </div>
-//! }
-//! ```
-//!
-//! Ported from `use-stick-to-bottom` 1.1.6. THIRD_PARTY_NOTICES.md holds the
-//! full notice.
-
 use std::cell::Cell;
 use std::time::Duration;
 
@@ -46,21 +28,13 @@ const MOUSE_DOWN: &str = "mousedown";
 const MOUSE_UP: &str = "mouseup";
 const CLICK: &str = "click";
 
-/// How long after a scroll event the list settles it, as
-/// use-stick-to-bottom's `setTimeout(…, 1)`, so a resize that came with the
-/// scroll has its say first.
 const SETTLE_DELAY: Duration = Duration::from_millis(1);
 
 thread_local! {
-    /// Whether a mouse button is down on the page.
     static IS_MOUSE_DOWN: Cell<bool> = const { Cell::new(false) };
-    /// Whether the page follows the mouse button yet.
     static IS_FOLLOWING_MOUSE: Cell<bool> = const { Cell::new(false) };
 }
 
-/// A list that sticks to its bottom: hand `scroll_node()` to the element
-/// that scrolls and `content_node()` to the content inside it, then read
-/// `is_at_bottom()`.
 #[derive(Clone, Copy)]
 pub struct StickToBottom {
     state: StoredValue<StickState>,
@@ -72,7 +46,6 @@ pub struct StickToBottom {
     escaped: RwSignal<bool>,
 }
 
-/// What the element that scrolls hands its `node_ref`.
 #[derive(Clone, Copy)]
 pub struct ScrollNode {
     element: RwSignal<Option<HtmlElement>, LocalStorage>,
@@ -86,7 +59,6 @@ impl<E: ElementType> NodeRefContainer<E> for ScrollNode {
     }
 }
 
-/// What the content hands its `node_ref`.
 #[derive(Clone, Copy)]
 pub struct ContentNode {
     element: RwSignal<Option<Element>, LocalStorage>,
@@ -99,7 +71,6 @@ impl<E: ElementType> NodeRefContainer<E> for ContentNode {
     }
 }
 
-/// What the list shows, as use-stick-to-bottom's React state.
 #[derive(Clone, Copy, PartialEq)]
 struct StickView {
     at_bottom: bool,
@@ -117,9 +88,6 @@ impl StickView {
     }
 }
 
-/// The element that scrolls, as the page reads and moves it. It reads
-/// nothing until the content is in the page too, as use-stick-to-bottom
-/// reads zeros without both elements.
 struct PageScroll<'a> {
     scroll: Option<&'a HtmlElement>,
     has_content: bool,
@@ -152,44 +120,34 @@ impl ScrollElement for PageScroll<'_> {
 }
 
 impl StickToBottom {
-    /// What the element that scrolls takes as its `node_ref`.
     pub fn scroll_node(&self) -> ScrollNode {
         ScrollNode {
             element: self.scroll,
         }
     }
 
-    /// What the content inside it takes as its `node_ref`.
     pub fn content_node(&self) -> ContentNode {
         ContentNode {
             element: self.content,
         }
     }
 
-    /// Whether the list shows its bottom: it holds to it, or it is near it,
-    /// as use-stick-to-bottom's `isAtBottom`. It follows as it changes.
     pub fn is_at_bottom(&self) -> bool {
         self.at_bottom.get()
     }
 
-    /// Whether the list was near its bottom at its last scroll or resize.
     pub fn is_near_bottom(&self) -> bool {
         self.near_bottom.get()
     }
 
-    /// Whether the reader scrolled away from the bottom.
     pub fn escaped_from_lock(&self) -> bool {
         self.escaped.get()
     }
 
-    /// Springs down to the bottom and holds to it again, as
-    /// `scrollToBottom()`.
     pub fn scroll_to_bottom(&self) {
         self.scroll_to_bottom_with(ScrollBehaviour::SMOOTH);
     }
 
-    /// Scrolls down to the bottom with `behaviour` and holds to it again,
-    /// as `scrollToBottom(animation)`.
     pub fn scroll_to_bottom_with(&self, behaviour: ScrollBehaviour) {
         let now = js_sys::Date::now();
         let started = self.act(|state, element| state.scroll_to_bottom(behaviour, now, element));
@@ -199,13 +157,10 @@ impl StickToBottom {
         self.play(run);
     }
 
-    /// Lets go of the bottom, as `stopScroll`.
     pub fn stop_scroll(&self) {
         self.act(|state, _| state.stop_scroll());
     }
 
-    /// Runs `action` on the state with the element that scrolls, then
-    /// shows what changed. It does nothing once the list is gone.
     fn act<R>(self, action: impl FnOnce(&mut StickState, &mut PageScroll<'_>) -> R) -> Option<R> {
         let scroll = self.scroll.try_get_untracked().flatten();
         let content = self.content.try_get_untracked().flatten();
@@ -230,7 +185,6 @@ impl StickToBottom {
         set_if_changed(self.escaped, view.escaped);
     }
 
-    /// Plays a scroll to the bottom from the next animation frame on.
     fn play(self, run: ScrollRun) {
         request_animation_frame(move || self.play_frame(run));
     }
@@ -316,8 +270,6 @@ impl StickToBottom {
         if let Some(run) = resize.run {
             self.play(run);
         }
-        // Forgets the resize once its scroll events are settled: a frame
-        // for the scroll event, then a millisecond for its settling.
         let difference = resize.difference;
         request_animation_frame(move || {
             set_timeout(move || self.forget(difference), SETTLE_DELAY);
@@ -328,7 +280,6 @@ impl StickToBottom {
         self.act(|state, _| state.forget_resize(difference));
     }
 
-    /// Whether the reader is selecting text in the list with the mouse.
     fn is_selecting(self) -> bool {
         let scroll = self.scroll.try_get_untracked().flatten();
         let Some(scroll) = scroll else {
@@ -342,10 +293,6 @@ impl StickToBottom {
     }
 }
 
-/// Keeps the element that carries `scroll_node()` at its bottom while its
-/// content grows, as use-stick-to-bottom's `useStickToBottom`, until the
-/// reader scrolls away. `behaviours` says how the list follows its content,
-/// and can change, as with reduced motion.
 pub fn use_stick_to_bottom(behaviours: impl Into<Signal<StickBehaviours>>) -> StickToBottom {
     let behaviours = behaviours.into();
     let state = StickState::new(true);
@@ -359,7 +306,6 @@ pub fn use_stick_to_bottom(behaviours: impl Into<Signal<StickBehaviours>>) -> St
         near_bottom: RwSignal::new(view.near_bottom),
         escaped: RwSignal::new(view.escaped),
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(scroll) = stick.scroll.get() else {
             return;
@@ -367,8 +313,6 @@ pub fn use_stick_to_bottom(behaviours: impl Into<Signal<StickBehaviours>>) -> St
         follow_mouse_button();
         let_scroll(&scroll);
         let listeners = ScrollListeners::start(&scroll, stick);
-        // Owned by this run of the effect, so the listeners are dropped,
-        // which removes them, when the effect runs again or goes away.
         StoredValue::new_local(listeners);
     });
     Effect::new(move |_| {
@@ -390,7 +334,6 @@ fn set_if_changed(signal: RwSignal<bool>, value: bool) {
     signal.try_set(value);
 }
 
-/// The element's `scrollTop`, with its fraction of a pixel.
 fn scroll_top_of(element: &HtmlElement) -> f64 {
     let key = JsValue::from_str(SCROLL_TOP);
     let value = Reflect::get(element, &key).ok();
@@ -404,7 +347,6 @@ fn set_scroll_top(element: &HtmlElement, scroll_top: f64) {
     let _ = Reflect::set(element, &key, &value);
 }
 
-/// The computed value of a CSS property of the element.
 fn computed_property(element: &Element, name: &str) -> String {
     let style = window().get_computed_style(element);
     let Ok(Some(style)) = style else {
@@ -414,7 +356,6 @@ fn computed_property(element: &Element, name: &str) -> String {
     value.unwrap_or_default()
 }
 
-/// The element's CSS `scroll-behavior`, when it is not `auto`.
 fn smooth_behaviour_of(element: &HtmlElement) -> Option<String> {
     let behaviour = computed_property(element, SCROLL_BEHAVIOR);
     let is_auto = behaviour == AUTO;
@@ -424,8 +365,6 @@ fn smooth_behaviour_of(element: &HtmlElement) -> Option<String> {
     Some(behaviour)
 }
 
-/// Sets the element's `scrollTop` at once, even when its CSS asks for a
-/// smooth scroll, and reads where it went.
 fn jump(element: &HtmlElement, scroll_top: f64) -> f64 {
     let smooth = smooth_behaviour_of(element);
     let style = element.style();
@@ -440,8 +379,6 @@ fn jump(element: &HtmlElement, scroll_top: f64) -> f64 {
     reached
 }
 
-/// Lets the element scroll when its CSS leaves its overflow visible, as
-/// use-stick-to-bottom does once it mounts.
 fn let_scroll(element: &HtmlElement) {
     let overflow = computed_property(element, OVERFLOW);
     let is_visible = overflow == VISIBLE;
@@ -452,13 +389,11 @@ fn let_scroll(element: &HtmlElement) {
     let _ = style.set_property(OVERFLOW, AUTO);
 }
 
-/// Whether the event comes from the element.
 fn is_target(target: Option<&EventTarget>, element: &HtmlElement) -> bool {
     let element_target: &EventTarget = element.as_ref();
     target == Some(element_target)
 }
 
-/// Whether the element's overflow scrolls.
 fn is_scrolling(element: &Element) -> bool {
     let overflow = computed_property(element, OVERFLOW);
     let is_scroll = overflow == SCROLL;
@@ -466,8 +401,6 @@ fn is_scrolling(element: &Element) -> bool {
     is_scroll || is_auto
 }
 
-/// The element that a wheel turn over `target` scrolls: the first one from
-/// it up whose overflow scrolls.
 fn scrolling_ancestor(target: Element) -> Option<Element> {
     let mut element = target;
     loop {
@@ -479,7 +412,6 @@ fn scrolling_ancestor(target: Element) -> Option<Element> {
     }
 }
 
-/// Whether the page's selection holds the list or sits inside it.
 fn selection_touches(scroll: &HtmlElement) -> bool {
     let selection = window().get_selection();
     let Ok(Some(selection)) = selection else {
@@ -501,16 +433,12 @@ fn selection_touches(scroll: &HtmlElement) -> bool {
     holds_list || is_inside_list
 }
 
-/// The time of the page in milliseconds, as `performance.now()`.
 fn performance_now() -> f64 {
     let performance = window().performance();
     let now = performance.map(|performance| performance.now());
     now.unwrap_or(0.0)
 }
 
-/// Follows the mouse button on the page for as long as it lives, as
-/// use-stick-to-bottom does from its import, to tell a text selection from
-/// a scroll.
 fn follow_mouse_button() {
     let is_following = IS_FOLLOWING_MOUSE.with(Cell::get);
     if is_following {
@@ -532,8 +460,6 @@ fn note_mouse_button(document: &web_sys::Document, kind: &str, is_down: bool) {
     listener.forget();
 }
 
-/// The scroll and wheel listeners of the element that scrolls, removed
-/// when they are dropped.
 struct ScrollListeners {
     element: HtmlElement,
     on_scroll: Closure<dyn FnMut(Event)>,
@@ -579,7 +505,6 @@ impl Drop for ScrollListeners {
     }
 }
 
-/// A resize observer on the content, which stops when it is dropped.
 struct ContentWatch {
     observer: ResizeObserver,
     _on_resize: Closure<dyn FnMut(js_sys::Array)>,
@@ -610,8 +535,6 @@ impl Drop for ContentWatch {
     }
 }
 
-/// The height of the content box the first entry reports, as
-/// use-stick-to-bottom reads `contentRect`.
 fn content_height_of(entries: &js_sys::Array) -> Option<f64> {
     let first_entry = entries.get(0);
     let entry = first_entry.dyn_into::<ResizeObserverEntry>().ok()?;

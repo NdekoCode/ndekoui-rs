@@ -1,11 +1,3 @@
-//! The headless input: Base UI's `Input`, for Leptos.
-//!
-//! ```ignore
-//! use ndekoui_leptos::input::Input as InputPrimitive;
-//!
-//! view! { <InputPrimitive attr:r#type="email" attr:placeholder="you@example.com" /> }
-//! ```
-
 use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
@@ -15,16 +7,11 @@ use crate::labelable::{Labelable, use_labelable_id};
 
 const ENTER: &str = "Enter";
 
-/// The value the markup starts with: the caller's, else the default.
 fn starting_value_of(value: MaybeProp<String>, default_value: MaybeProp<String>) -> Option<String> {
     let held = value.get_untracked();
     held.or_else(|| default_value.get_untracked())
 }
 
-/// Puts the caret after the starting value once the input is mounted.
-/// React sets the value as a property on a field still empty, which leaves
-/// the caret at the end; the attribute alone leaves it at the start, so a
-/// field focused later would show the start of a long value.
 fn put_caret_at_end(node: NodeRef<html::Input>) {
     let Some(input) = node.get() else {
         return;
@@ -34,12 +21,9 @@ fn put_caret_at_end(node: NodeRef<html::Input>) {
     let Ok(end) = u32::try_from(units) else {
         return;
     };
-    // An input without a caret, such as `type="number"`, refuses it and
-    // keeps what it has.
     let _ = input.set_selection_range(end, end);
 }
 
-/// Shows the caller's value once it changes, when the caller holds it.
 fn follow_value(node: NodeRef<html::Input>, value: MaybeProp<String>) {
     let Some(current) = value.get() else {
         return;
@@ -54,9 +38,6 @@ fn follow_value(node: NodeRef<html::Input>, value: MaybeProp<String>) {
     input.set_value(&current);
 }
 
-/// Puts the caller's value back when it did not take what the user typed,
-/// as React does with a field it holds: a refused key leaves no trace.
-/// Runs before the next frame, once every handler of the event has run.
 fn restore_refused_value(node: NodeRef<html::Input>, value: MaybeProp<String>) {
     request_animation_frame(move || {
         let Some(held) = value.get_untracked() else {
@@ -73,45 +54,16 @@ fn restore_refused_value(node: NodeRef<html::Input>, value: MaybeProp<String>) {
     });
 }
 
-/// Base UI's `Input`: an `<input>` with an id, which a label can point at,
-/// and `data-disabled` while it is disabled.
-///
-/// Inside a `Field`, it is the field's control: its label and messages name
-/// and describe it, it shows the field's state attributes, and the field
-/// validates it on Enter, and on blur or change as the field's mode says.
-///
-/// `value` makes the input show the caller's value, and `default_value`
-/// gives the value it starts with. Other attributes and events reach the
-/// element through `attr:` and `on:`, save `aria-describedby`, which comes
-/// before the field's own ids.
 #[component]
 pub fn Input(
-    /// `id`, in place of the one the part makes.
-    #[prop(into, optional)]
-    id: MaybeProp<String>,
-    /// Whether the input ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// The value the input starts with, when the caller does not hold it.
-    #[prop(into, optional)]
-    default_value: MaybeProp<String>,
-    /// The value the input shows, held by the caller.
-    #[prop(into, optional)]
-    value: MaybeProp<String>,
-    /// Runs with the new value each time the user changes it.
-    #[prop(into, optional)]
-    on_value_change: Option<Callback<String>>,
-    /// The ids of the elements that describe the input, before those of
-    /// its field's descriptions and errors.
-    #[prop(into, optional)]
-    aria_describedby: MaybeProp<String>,
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The element's reference, for a caller that reaches the `<input>`,
-    /// say to focus it.
-    #[prop(optional)]
-    node_ref: Option<NodeRef<html::Input>>,
+    #[prop(into, optional)] id: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] default_value: MaybeProp<String>,
+    #[prop(into, optional)] value: MaybeProp<String>,
+    #[prop(into, optional)] on_value_change: Option<Callback<String>>,
+    #[prop(into, optional)] aria_describedby: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] node_ref: Option<NodeRef<html::Input>>,
 ) -> impl IntoView {
     let field = FieldContext::around();
     let labelable = Labelable::around();
@@ -219,11 +171,7 @@ pub fn Input(
     }
 }
 
-/// Ties the input to its field: the field keeps it, with the value it
-/// starts with, to validate it, knows whether it holds a value, and follows
-/// the value a caller holds.
 fn join_field(field: FieldContext, node: NodeRef<html::Input>, value: MaybeProp<String>) {
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(input) = node.get() else {
             return;
@@ -254,7 +202,6 @@ fn join_field(field: FieldContext, node: NodeRef<html::Input>, value: MaybeProp<
     on_cleanup(move || field.forget_control());
 }
 
-/// Validates the value the input shows.
 fn commit_shown_value(field: FieldContext, node: NodeRef<html::Input>) {
     let Some(input) = node.get_untracked() else {
         return;

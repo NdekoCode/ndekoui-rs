@@ -1,30 +1,3 @@
-//! React Aria's `DatePicker` and `DateRangePicker`, for Leptos: a field
-//! whose group holds the segments, and a button that opens a calendar in a
-//! popover. The calendar inside reads its value from the picker.
-//!
-//! ```ignore
-//! view! {
-//!     <DatePicker class="flex flex-col gap-1.5">
-//!         <Label>"Due date"</Label>
-//!         <Group class="relative flex">
-//!             <DateInput />
-//!             <Button>"Open"</Button>
-//!         </Group>
-//!         <Popover offset=6.0>
-//!             <Dialog>
-//!                 <Calendar />
-//!             </Dialog>
-//!         </Popover>
-//!     </DatePicker>
-//! }
-//! ```
-//!
-//! Ported from react-aria-components 1.22.1 (`DatePicker`,
-//! `DateRangePicker`, `Group`, `Popover`, `Dialog`, `FieldError`) and
-//! react-aria 3.53.1 (`useDatePicker`, `useDateRangePicker`,
-//! `useDatePickerGroup`), Apache License 2.0, Copyright 2020 Adobe.
-//! THIRD_PARTY_NOTICES.md holds the notice.
-
 use leptos::context::Provider;
 use leptos::ev;
 use leptos::html;
@@ -69,38 +42,28 @@ const POPOVER_CLASS: &str = "react-aria-Popover";
 const DIALOG_CLASS: &str = "react-aria-Dialog";
 const FIELD_ERROR_CLASS: &str = "react-aria-FieldError";
 
-/// The `data-trigger` of a single day's popover.
 const DATE_PICKER_TRIGGER: &str = "DatePicker";
 
-/// The `data-trigger` of a range's popover.
 const DATE_RANGE_PICKER_TRIGGER: &str = "DateRangePicker";
 
-/// Pixels between the group and the popover, React Aria's default.
 const DEFAULT_OFFSET: f64 = 8.0;
 
-/// The layer under a modal popover that takes the presses outside it.
 const UNDERLAY_STYLE: &str = "position: fixed; inset: 0px;";
 
-/// The hidden buttons that let a screen reader close the popover.
 const DISMISS_STYLE: &str = "border: 0px; clip: rect(0px, 0px, 0px, 0px); clip-path: inset(50%); height: 1px; margin: -1px; overflow: hidden; padding: 0px; position: absolute; width: 1px; white-space: nowrap;";
 
-/// The label of those buttons.
 const DISMISS_LABEL: &str = "Dismiss";
 
-/// The calendar's day that takes the focus as the popover opens.
 const FOCUSED_DAY_SELECTOR: &str = "[role=grid] [tabindex='0']";
 
-/// `Some("true")` when `is_set`, for a `data-*` attribute.
 fn flag(is_set: bool) -> Option<&'static str> {
     is_set.then_some(TRUE)
 }
 
-/// The class given, else React Aria's own.
 fn class_or(class: Option<String>, fallback: &str) -> String {
     class.unwrap_or_else(|| fallback.to_string())
 }
 
-/// The day a field's value holds.
 fn day_of(value: Option<FieldValue>) -> Option<CalendarDate> {
     match value {
         Some(FieldValue::Date(day)) => Some(day),
@@ -109,14 +72,10 @@ fn day_of(value: Option<FieldValue>) -> Option<CalendarDate> {
     }
 }
 
-/// A field's value for a day.
 fn value_of(day: Option<CalendarDate>) -> Option<FieldValue> {
     day.map(FieldValue::Date)
 }
 
-/// The picker's `aria-describedby`: the value's description, the slots of
-/// its description and error until it is mounted, then the error while it
-/// shows.
 fn picker_described_by(
     value_description: Option<String>,
     slot_ids: &str,
@@ -131,7 +90,6 @@ fn picker_described_by(
     described_by(&[value_description.as_deref(), slots, error])
 }
 
-/// What a picker holds: a day, or the two ends of a range.
 #[derive(Clone, Copy)]
 struct PickerValues {
     day: RwSignal<Option<CalendarDate>>,
@@ -148,7 +106,6 @@ impl PickerValues {
         }
     }
 
-    /// The range between both ends, once both are set.
     fn range(&self) -> Option<CalendarRange> {
         let start = self.start.get()?;
         let end = self.end.get()?;
@@ -157,8 +114,6 @@ impl PickerValues {
     }
 }
 
-/// What a date picker shares with its parts, and with the calendar in its
-/// popover, which reads its value and its choice from here.
 #[derive(Clone, Copy)]
 pub struct DatePickerState {
     is_open: RwSignal<bool>,
@@ -190,7 +145,6 @@ impl DatePickerState {
         let error_id = use_aria_id();
         let slot_ids = format!("{description_slot} {error_id}");
         let is_mounted = RwSignal::new(false);
-        // Effects run after mount, and never on the server.
         Effect::new(move |_| is_mounted.set(true));
         Self {
             is_open: RwSignal::new(false),
@@ -212,31 +166,25 @@ impl DatePickerState {
         }
     }
 
-    /// The day a calendar in the popover shows.
     pub fn day_value(&self) -> Signal<Option<CalendarDate>> {
         self.values.day.into()
     }
 
-    /// Takes the day chosen in the calendar, then closes the popover.
     pub fn day_change(&self) -> Callback<CalendarDate> {
         let state = *self;
         Callback::new(move |day: CalendarDate| state.choose_day(day))
     }
 
-    /// The range a range calendar in the popover shows.
     pub fn range_value(&self) -> Signal<Option<CalendarRange>> {
         let values = self.values;
         Signal::derive(move || values.range())
     }
 
-    /// Takes the range chosen in the calendar, shows whether it is valid,
-    /// then closes the popover.
     pub fn range_change(&self) -> Callback<CalendarRange> {
         let state = *self;
         Callback::new(move |range: CalendarRange| state.choose_range(range))
     }
 
-    /// Whether the picker shows its value as invalid.
     pub fn invalid(&self) -> Signal<bool> {
         let errors = self.errors;
         Signal::derive(move || errors.with(|errors| !errors.is_empty()))
@@ -266,7 +214,6 @@ impl DatePickerState {
         self.errors.with(|errors| !errors.is_empty())
     }
 
-    /// The picker's `aria-describedby`.
     fn described_by(&self) -> Option<String> {
         let value_description = self.value_description.get();
         let is_mounted = self.is_mounted.get();
@@ -282,14 +229,11 @@ impl DatePickerState {
         )
     }
 
-    /// Shows the errors of the value as it stands (`commitValidation`).
     fn commit_validation(&self) {
         let errors = self.current_errors();
         self.errors.set(errors);
     }
 
-    /// Why the range is invalid: the caller's own reason first, else React
-    /// Aria's.
     fn current_errors(&self) -> Vec<String> {
         let start = self.values.start.get_untracked();
         let end = self.values.end.get_untracked();
@@ -305,7 +249,6 @@ impl DatePickerState {
         range_errors(start, end, start_unavailable, end_unavailable)
     }
 
-    /// The caller's `validate` on a range in order.
     fn custom_error(&self, start: CalendarDate, end: CalendarDate) -> Option<String> {
         let validate = self.validate.get_value()?;
         let is_reversed = end < start;
@@ -321,14 +264,12 @@ impl DatePickerState {
         rule.is_some_and(|rule| rule.run(day))
     }
 
-    /// The button, once it is in the page.
     fn button_element(&self) -> Option<Element> {
         let button = self.button.get()?;
         let element: Element = button.into();
         Some(element)
     }
 
-    /// Whether `element` is the button or inside it.
     fn is_button(&self, element: &Element) -> bool {
         let button = self.button.get_untracked();
         let Some(button) = button else {
@@ -338,7 +279,6 @@ impl DatePickerState {
         button.contains(Some(node))
     }
 
-    /// What a field of this picker reads from it.
     fn field(&self, input_id: Option<String>, field_label: Option<&'static str>) -> PickerField {
         let state = *self;
         PickerField {
@@ -350,14 +290,9 @@ impl DatePickerState {
     }
 }
 
-/// A field for a day with a button that opens a calendar in a popover
-/// (`DatePicker`): its `Label`, `Group`, `Button` and `Popover` go inside.
 #[component]
 pub fn DatePicker(
-    /// Classes for the picker.
-    #[prop(optional, into)]
-    class: Option<String>,
-    /// The label, the group and the popover.
+    #[prop(optional, into)] class: Option<String>,
     children: Children,
 ) -> impl IntoView {
     let values = PickerValues::new();
@@ -394,22 +329,11 @@ pub fn DatePicker(
     }
 }
 
-/// A field for a range of days, a start and an end, with a button that
-/// opens a range calendar in a popover (`DateRangePicker`). Its inputs take
-/// the `start` and `end` slots.
 #[component]
 pub fn DateRangePicker(
-    /// Classes for the picker.
-    #[prop(optional, into)]
-    class: Option<String>,
-    /// Whether a day cannot be chosen: the calendar shows it so, and a
-    /// range that ends on it is invalid.
-    #[prop(optional, into)]
-    is_date_unavailable: Option<Callback<CalendarDate, bool>>,
-    /// The error of a range, checked before React Aria's own.
-    #[prop(optional, into)]
-    validate: Option<Callback<CalendarRange, Option<String>>>,
-    /// The label, the group, the error and the popover.
+    #[prop(optional, into)] class: Option<String>,
+    #[prop(optional, into)] is_date_unavailable: Option<Callback<CalendarDate, bool>>,
+    #[prop(optional, into)] validate: Option<Callback<CalendarRange, Option<String>>>,
     children: Children,
 ) -> impl IntoView {
     let values = PickerValues::new();
@@ -474,7 +398,6 @@ pub fn DateRangePicker(
     }
 }
 
-/// What a range's value says to screen readers, empty without both ends.
 fn range_text(values: PickerValues) -> String {
     let start = values.start.get();
     let end = values.end.get();
@@ -484,7 +407,6 @@ fn range_text(values: PickerValues) -> String {
     range_description(start, end)
 }
 
-/// Whether the focus left `group` for an element outside it.
 fn leaves(group: NodeRef<html::Div>, event: &ev::FocusEvent) -> bool {
     let related = event
         .related_target()
@@ -497,16 +419,8 @@ fn leaves(group: NodeRef<html::Div>, event: &ev::FocusEvent) -> bool {
     !stays
 }
 
-/// The picker's group (`Group`): it names the field, and a press on it
-/// focuses the segment before the press.
 #[component]
-pub fn Group(
-    /// Classes for the group.
-    #[prop(optional, into)]
-    class: Option<String>,
-    /// The inputs, and the button when it sits inside.
-    children: Children,
-) -> impl IntoView {
+pub fn Group(#[prop(optional, into)] class: Option<String>, children: Children) -> impl IntoView {
     let picker = expect_context::<DatePickerState>();
     let class = class_or(class, GROUP_CLASS);
     let ring = use_focus_ring();
@@ -608,15 +522,8 @@ pub fn Group(
     ))
 }
 
-/// The button that opens and closes the calendar (`Button` in a picker).
 #[component]
-pub fn Button(
-    /// Classes for the button.
-    #[prop(optional, into)]
-    class: Option<String>,
-    /// The button's content.
-    children: Children,
-) -> impl IntoView {
+pub fn Button(#[prop(optional, into)] class: Option<String>, children: Children) -> impl IntoView {
     let picker = expect_context::<DatePickerState>();
     let class = class_or(class, BUTTON_CLASS);
     let id = picker.button_id.get_value();
@@ -674,7 +581,6 @@ pub fn Button(
     ))
 }
 
-/// The popover's node: its placement and its transition both follow it.
 #[derive(Clone, Copy)]
 struct PopoverNode {
     position: PositionNode,
@@ -688,8 +594,6 @@ impl<E: ElementType> NodeRefContainer<E> for PopoverNode {
     }
 }
 
-/// The popover's style: its place, the point it grows from, and the room
-/// it has down.
 fn popover_style(anchored: AnchorPosition) -> String {
     let mut style = anchored.positioner_style();
     style.push_str(" max-height: var(--available-height);");
@@ -702,7 +606,6 @@ fn popover_style(anchored: AnchorPosition) -> String {
     style
 }
 
-/// The calendar's focused day, which takes the focus as the popover opens.
 fn focused_day(popup: Option<Element>) -> InitialFocusTarget {
     let Some(popup) = popup else {
         return InitialFocusTarget::FirstTabbable;
@@ -714,18 +617,10 @@ fn focused_day(popup: Option<Element>) -> InitialFocusTarget {
     InitialFocusTarget::Element(day)
 }
 
-/// The popover below the picker's group (`Popover` in a picker): a modal
-/// layer that Escape and a press outside close, drawn in a portal while it
-/// shows.
 #[component]
 pub fn Popover(
-    /// Classes for the popover.
-    #[prop(optional, into)]
-    class: Option<String>,
-    /// Pixels between the group and the popover.
-    #[prop(default = DEFAULT_OFFSET)]
-    offset: f64,
-    /// The dialog.
+    #[prop(optional, into)] class: Option<String>,
+    #[prop(default = DEFAULT_OFFSET)] offset: f64,
     children: ChildrenFn,
 ) -> impl IntoView {
     let picker = expect_context::<DatePickerState>();
@@ -740,7 +635,6 @@ pub fn Popover(
         ..PositionerOptions::default()
     };
     let anchored = use_anchor_position(Signal::stored(options));
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let group = picker.group.get();
         let anchor = group.map(Element::from);
@@ -814,16 +708,8 @@ pub fn Popover(
     }
 }
 
-/// The dialog in the popover (`Dialog` in a picker), named by the button
-/// and the label.
 #[component]
-pub fn Dialog(
-    /// Classes for the dialog.
-    #[prop(optional, into)]
-    class: Option<String>,
-    /// The calendar.
-    children: Children,
-) -> impl IntoView {
+pub fn Dialog(#[prop(optional, into)] class: Option<String>, children: Children) -> impl IntoView {
     let picker = expect_context::<DatePickerState>();
     let class = class_or(class, DIALOG_CLASS);
     let button_id = picker.button_id.get_value();
@@ -843,14 +729,8 @@ pub fn Dialog(
     }
 }
 
-/// The picker's errors, joined by a space, while its value is invalid
-/// (`FieldError`).
 #[component]
-pub fn FieldError(
-    /// Classes for the error.
-    #[prop(optional, into)]
-    class: Option<String>,
-) -> impl IntoView {
+pub fn FieldError(#[prop(optional, into)] class: Option<String>) -> impl IntoView {
     let picker = expect_context::<DatePickerState>();
     let class = class_or(class, FIELD_ERROR_CLASS);
     let class = StoredValue::new(class);

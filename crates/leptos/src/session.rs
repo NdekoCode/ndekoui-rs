@@ -1,15 +1,3 @@
-//! A scripted session played into a reducer while a block is on screen, for
-//! Leptos, as ndekoui's `useSession`. The agent's part always plays; the
-//! person's part is demonstrated until the first press or key inside the
-//! block, then waits for the person. Under reduced motion nothing plays and
-//! the block shows its resting state.
-//!
-//! ```ignore
-//! let config = SessionConfig::new(reduce, INITIAL, resting(), script(), 4000.0);
-//! let Session { node_ref, state, act, pressed, .. } = use_session::<Div, _, _>(config);
-//! view! { <div node_ref=node_ref>...</div> }
-//! ```
-
 use std::time::Duration;
 
 use leptos::prelude::*;
@@ -23,28 +11,15 @@ use crate::motion::use_prefers_reduced_motion;
 use crate::time::now_ms;
 use crate::visibility::use_document_visible;
 
-/// What `use_session` gives the block.
 pub struct Session<E: ElementType, S: Send + Sync + 'static, A: 'static> {
-    /// The block's element: the session plays while it is on screen, and a
-    /// person takes the demonstration over inside it.
     pub node_ref: NodeRef<E>,
-    /// Whether enough of the block is on screen.
     pub is_in_view: Signal<bool>,
-    /// Whether the demonstration still runs.
     pub is_autoplaying: Signal<bool>,
-    /// The session's state.
     pub state: Signal<S>,
-    /// Hands an action of the person's to the reducer, at the same step.
     pub act: Callback<A>,
-    /// The control the demonstration presses now, if any.
     pub pressed: Signal<Option<&'static str>>,
-    /// Whether the script is over.
     pub is_finished: Signal<bool>,
-    /// Starts a new round from the first state, or from the resting one
-    /// under reduced motion.
     pub restart: Callback<()>,
-    /// Ends the demonstration for good, for a takeover the hook cannot see
-    /// by itself.
     pub take_over: Callback<()>,
 }
 
@@ -56,7 +31,6 @@ impl<E: ElementType, S: Send + Sync + 'static, A: 'static> Clone for Session<E, 
 
 impl<E: ElementType, S: Send + Sync + 'static, A: 'static> Copy for Session<E, S, A> {}
 
-/// Where the session stands, and what moves it.
 struct Player<S: 'static, A: 'static> {
     config: StoredValue<SessionConfig<S, A>>,
     engine: RwSignal<Engine<S>>,
@@ -78,7 +52,6 @@ where
     S: Clone + Send + Sync + 'static,
     A: Clone + Send + Sync + 'static,
 {
-    /// Moves the engine on with `change`, unless the block is gone.
     fn advance(self, change: impl FnOnce(Engine<S>) -> Engine<S>) {
         let current = self.engine.try_get_untracked();
         let Some(current) = current else {
@@ -88,7 +61,6 @@ where
         self.engine.try_set(next);
     }
 
-    /// The action lands, and the session moves to its next step.
     fn play(self, action: &A) {
         let config = self.config;
         self.advance(move |current| {
@@ -97,7 +69,6 @@ where
         });
     }
 
-    /// The step's wait is over.
     fn fire(self, key: WaitKey, is_autoplaying: bool) {
         self.pending.try_set_value(None);
         let firing = self
@@ -117,8 +88,6 @@ where
         }
     }
 
-    /// Shows `control` pressed, then lands `action` once the finger is
-    /// down.
     fn press(self, control: &'static str, action: A) {
         self.pressed.try_set(Some(control));
         let land = move || {
@@ -132,8 +101,6 @@ where
         self.press_timer.try_set_value(handle);
     }
 
-    /// Stops the wait of `key`, and keeps what is left of it. A press cut
-    /// short lands at once when the session takes up again.
     fn hold(self, key: WaitKey, timer: Option<TimeoutHandle>) {
         if let Some(timer) = timer {
             timer.clear();
@@ -156,19 +123,11 @@ where
     }
 }
 
-/// A wait as a timer takes it.
 fn milliseconds_of(milliseconds: f64) -> Duration {
     let seconds = milliseconds / 1000.0;
     Duration::from_secs_f64(seconds)
 }
 
-/// Plays a scripted session into a reducer while the block is on screen, as
-/// ndekoui's `useSession`: hand `node_ref` to the block's element. The
-/// agent's steps always play; the person's steps are demonstrated until the
-/// first press or key inside the block, then wait for the person. It holds
-/// its place off screen and in a hidden tab, then takes up where it
-/// stopped. Under reduced motion it shows `resting` and plays nothing.
-/// Nothing runs on the server.
 pub fn use_session<E, S, A>(config: SessionConfig<S, A>) -> Session<E, S, A>
 where
     E: ElementType,
@@ -203,7 +162,6 @@ where
         let visible = is_visible.get();
         in_view && visible
     });
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let reduces_motion = should_reduce_motion.get();
         if !reduces_motion {
@@ -247,7 +205,6 @@ where
         let wait = milliseconds_of(remaining);
         let started = set_timeout_with_handle(fire, wait);
         let timer = started.ok();
-        // Runs before the effect runs again, and when the block goes away.
         on_cleanup(move || player.hold(key, timer));
     });
     let act = Callback::new(move |action: A| {
@@ -260,8 +217,6 @@ where
     let restart = Callback::new(move |()| {
         player.pending.set_value(None);
         player.pressed.set(None);
-        // Under reduced motion nothing would play from the first state, so
-        // a replay keeps the resting one.
         let reduces_motion = should_reduce_motion.get_untracked();
         if reduces_motion {
             let resting = config.with_value(|config| config.resting.clone());

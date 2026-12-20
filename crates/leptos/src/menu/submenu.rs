@@ -1,6 +1,3 @@
-//! A menu opened from an item of another, as Base UI's `Menu.SubmenuRoot`
-//! and `Menu.SubmenuTrigger`.
-
 use leptos::context::Provider;
 use leptos::ev;
 use leptos::html;
@@ -25,38 +22,19 @@ const CLICK: &str = "click";
 const MOUSE_DOWN: &str = "mousedown";
 const MOUSE: &str = "mouse";
 const PEN: &str = "pen";
-/// The submenu has one trigger.
 const TRIGGER: TriggerId = 0;
 
-/// The menu a submenu opens from, for its trigger, which is one of that
-/// menu's items.
 #[derive(Clone, Copy)]
 struct SubmenuParent(MenuContext);
 
-/// Groups the parts of a submenu, as Base UI's `Menu.SubmenuRoot`: a
-/// `MenuSubmenuTrigger` among the items of the menu around it, and the
-/// submenu's own portal, positioner and popup. It draws no element.
 #[component]
 pub fn MenuSubmenuRoot(
-    /// Whether the submenu is open, for a submenu the caller controls.
-    #[prop(into, optional)]
-    open: MaybeProp<bool>,
-    /// Whether the submenu starts open, for a submenu it controls itself.
-    #[prop(optional)]
-    default_open: bool,
-    /// Runs when the submenu opens or closes.
-    #[prop(into, optional)]
-    on_open_change: Option<Callback<bool>>,
-    /// Whether the submenu ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Whether the arrow keys wrap from the last item to the first and
-    /// back.
-    #[prop(optional, default = true)]
-    loop_focus: bool,
-    /// Whether the pointer highlights the item under it.
-    #[prop(optional, default = true)]
-    highlight_item_on_hover: bool,
+    #[prop(into, optional)] open: MaybeProp<bool>,
+    #[prop(optional)] default_open: bool,
+    #[prop(into, optional)] on_open_change: Option<Callback<bool>>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(optional, default = true)] loop_focus: bool,
+    #[prop(optional, default = true)] highlight_item_on_hover: bool,
     children: Children,
 ) -> impl IntoView {
     let parent = use_menu();
@@ -80,41 +58,21 @@ pub fn MenuSubmenuRoot(
     }
 }
 
-/// What the submenu's trigger keeps between the events of a press.
 #[derive(Clone, Copy)]
 struct SubmenuTrigger {
     context: MenuContext,
     open_on_hover: bool,
-    /// The pointer type of the press under way, which the `mousedown`
-    /// handled, so its `click` does nothing more.
     press_pointer: StoredValue<Option<String>>,
-    /// The pointer type of the last `pointerdown`, which a click without
-    /// one reports.
     last_pointer: StoredValue<String>,
 }
 
-/// The item that opens a submenu, as Base UI's `Menu.SubmenuTrigger`: the
-/// pointer resting on it, a press, Enter, Space or the arrow key toward
-/// the submenu open it. Attributes given to it land on its `<div>`.
 #[component]
 pub fn MenuSubmenuTrigger(
-    /// The item's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the trigger ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Whether the pointer resting on the trigger opens the submenu.
-    #[prop(optional, default = true)]
-    open_on_hover: bool,
-    /// How long the pointer rests before the submenu opens, in
-    /// milliseconds.
-    #[prop(optional, default = 100)]
-    delay: u32,
-    /// How long the submenu waits to close once the pointer leaves, in
-    /// milliseconds.
-    #[prop(optional)]
-    close_delay: u32,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(optional, default = true)] open_on_hover: bool,
+    #[prop(optional, default = 100)] delay: u32,
+    #[prop(optional)] close_delay: u32,
     children: Children,
 ) -> impl IntoView {
     let context = use_menu();
@@ -146,7 +104,6 @@ pub fn MenuSubmenuTrigger(
         delay,
         close_delay,
     );
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(loaded) = node.get() else {
             return;
@@ -236,8 +193,6 @@ pub fn MenuSubmenuTrigger(
             .navigation
             .item_focus(element.as_ref(), event.as_ref());
     };
-    // The browser blurs the trigger as a closing menu takes it out of the
-    // page, after its state is gone.
     let blur = move |_| {
         let is_highlighted = highlighted.try_get_untracked();
         if is_highlighted == Some(true) {
@@ -286,9 +241,6 @@ pub fn MenuSubmenuTrigger(
 }
 
 impl SubmenuTrigger {
-    /// A `mousedown`: a press toggles the submenu, except the mouse's
-    /// when the pointer opens it by resting, as Floating UI's `useClick`
-    /// with its `mousedown` event and `ignoreMouse`.
     fn mouse_down(self, event: &ev::MouseEvent) {
         let is_main_button = event.button() == 0;
         if !is_main_button {
@@ -306,8 +258,6 @@ impl SubmenuTrigger {
         self.toggle(event);
     }
 
-    /// A `click`: the `mousedown` handled a pointer's press, so only a
-    /// click from Enter or Space toggles the submenu.
     fn click(self, event: &ev::MouseEvent) {
         let pressed = self.press_pointer.get_value();
         self.press_pointer.set_value(None);
@@ -320,8 +270,6 @@ impl SubmenuTrigger {
         self.toggle(event);
     }
 
-    /// Opens a closed submenu, and closes an open one unless the pointer
-    /// opened it by resting, as `useClick`'s `toggle` and `stickIfOpen`.
     fn toggle(self, event: &web_sys::Event) {
         let menu = self.context.menu;
         let is_open = menu.open.get_untracked();
@@ -350,9 +298,6 @@ impl SubmenuTrigger {
     }
 }
 
-/// Opens the submenu as the pointer rests on its trigger and closes it as
-/// the pointer leaves, through the safe triangle toward the submenu, as
-/// Base UI's `MenuSubmenuTrigger` sets up `useHoverReferenceInteraction`.
 fn use_submenu_hover(
     context: MenuContext,
     parent: MenuContext,
@@ -429,8 +374,6 @@ fn use_submenu_hover(
     hover
 }
 
-/// Tells the hover intent about the submenu's changes it did not make: a
-/// press or a key opened or closed the submenu.
 fn follow_other_changes(context: MenuContext, hover: Hover) {
     let menu = context.menu;
     Effect::new(move |_| {
@@ -457,15 +400,12 @@ fn opened_with_of(reason: Option<OpenChangeReason>) -> OpenedWith {
     }
 }
 
-/// Whether a pointer type is the mouse's or a pen's, which hover opens
-/// for.
 fn is_mouse_like(pointer: &str) -> bool {
     let is_mouse = pointer == MOUSE;
     let is_pen = pointer == PEN;
     is_mouse || is_pen
 }
 
-/// Whether an event that opened the submenu was a press.
 fn is_press(event_type: &str) -> bool {
     event_type == CLICK || event_type == MOUSE_DOWN
 }

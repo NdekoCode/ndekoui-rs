@@ -1,39 +1,3 @@
-//! React Aria Components' `Calendar` and `RangeCalendar` for Leptos: a
-//! month grid whose days are buttons, with the buttons that turn the month
-//! and its heading. The arrow keys, Page Up, Page Down, Home and End move
-//! the focus from day to day, Enter and Space choose the focused day, and a
-//! range calendar takes its range in two presses or one drag. The parts
-//! write React Aria's attributes, and screen readers hear the month turn
-//! and each new choice as React Aria announces them.
-//!
-//! The calendar draws nothing until it knows today's date, which the
-//! browser gives once the page is mounted.
-//!
-//! ```ignore
-//! use leptos::prelude::*;
-//! use ndekoui_leptos::aria_calendar::{
-//!     Calendar, CalendarButton, CalendarGrid, CalendarHeading, CalendarSlot,
-//! };
-//!
-//! let day = RwSignal::new(None);
-//! view! {
-//!     <Calendar aria_label="Due date" value=day on_change=move |next| day.set(Some(next))>
-//!         <header>
-//!             <CalendarButton which=CalendarSlot::Previous>"Back"</CalendarButton>
-//!             <CalendarHeading />
-//!             <CalendarButton which=CalendarSlot::Next>"On"</CalendarButton>
-//!         </header>
-//!         <CalendarGrid />
-//!     </Calendar>
-//! }
-//! ```
-//!
-//! Ported from `react-aria-components` 1.22.1 (`Calendar`, `RangeCalendar`,
-//! `CalendarGrid`, `CalendarCell`, `Button`, `Heading`) and `react-aria`
-//! 3.53.1 (`useCalendarBase`, `useRangeCalendar`, `useCalendarGrid`,
-//! `useCalendarCell`), Apache License 2.0, Copyright 2019 Adobe.
-//! THIRD_PARTY_NOTICES.md holds the notice.
-
 use std::time::Duration;
 
 use leptos::ev;
@@ -60,19 +24,14 @@ use crate::description::use_description;
 use crate::listener::{BUBBLE, CAPTURE, Listener};
 use crate::live_announcer::{DEFAULT_TIMEOUT_MS, Politeness, announce};
 
-/// What a `data-*` or `aria-*` attribute that is set holds.
 const TRUE: &str = "true";
 
-/// React Aria's `VisuallyHidden` style, as React's server writes it.
 const VISUALLY_HIDDEN: &str = "border:0;clip:rect(0 0 0 0);clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;width:1px;white-space:nowrap";
 
-/// How long a new choice stays in the announcer, in milliseconds.
 const SELECTION_TIMEOUT_MS: u64 = 4000;
 
-/// How long a finger rests on a day before a range drag starts from it.
 const TOUCH_DRAG_DELAY_MS: u64 = 200;
 
-/// The parts' classes when the caller gives none.
 const CALENDAR_CLASS: &str = "react-aria-Calendar";
 const RANGE_CALENDAR_CLASS: &str = "react-aria-RangeCalendar";
 const BUTTON_CLASS: &str = "react-aria-Button";
@@ -83,11 +42,8 @@ const HEADER_CELL_CLASS: &str = "react-aria-CalendarHeaderCell";
 const GRID_BODY_CLASS: &str = "react-aria-CalendarGridBody";
 const CELL_CLASS: &str = "react-aria-CalendarCell";
 
-/// The elements a press on a range calendar's day may end on.
 const BUTTON_SELECTOR: &str = "button, [role=\"button\"]";
 
-/// `"true"` when set, as React writes a `data-*` attribute that is true;
-/// none otherwise, as React leaves out one that is `undefined`.
 fn flag(is_set: bool) -> Option<&'static str> {
     if is_set {
         return Some(TRUE);
@@ -95,13 +51,11 @@ fn flag(is_set: bool) -> Option<&'static str> {
     None
 }
 
-/// The class the caller gave, or the part's own.
 fn class_or(class: MaybeProp<String>, own: &'static str) -> String {
     let given = class.get();
     given.unwrap_or_else(|| own.to_string())
 }
 
-/// A value the caller holds, or the calendar holds from its default.
 #[derive(Clone, Copy)]
 struct Chosen<T: Copy + Send + Sync + 'static> {
     given: Option<Signal<Option<T>>>,
@@ -121,9 +75,6 @@ impl<T: Copy + PartialEq + Send + Sync + 'static> Chosen<T> {
         untrack(|| self.get())
     }
 
-    /// Chooses `next` (`useControlledState`'s setter): the calendar keeps
-    /// it unless the caller holds the value, and the caller hears of it
-    /// when it changed.
     fn set(&self, next: T) {
         let current = self.get_untracked();
         let is_same = current == Some(next);
@@ -140,14 +91,12 @@ impl<T: Copy + PartialEq + Send + Sync + 'static> Chosen<T> {
     }
 }
 
-/// A calendar's value.
 #[derive(Clone, Copy)]
 enum Choice {
     Single(Chosen<CalendarDate>),
     Range(Chosen<CalendarRange>),
 }
 
-/// The props both calendars share.
 #[derive(Clone, Copy)]
 struct Limits {
     min_value: MaybeProp<CalendarDate>,
@@ -159,7 +108,6 @@ struct Limits {
     is_date_unavailable: Option<Callback<CalendarDate, bool>>,
 }
 
-/// Whether the caller marks `date` unavailable.
 fn is_unavailable_by(check: Option<Callback<CalendarDate, bool>>, date: CalendarDate) -> bool {
     let Some(check) = check else {
         return false;
@@ -167,7 +115,6 @@ fn is_unavailable_by(check: Option<Callback<CalendarDate, bool>>, date: Calendar
     check.run(date)
 }
 
-/// What a calendar holds, shared with its parts.
 #[derive(Clone, Copy)]
 struct CalendarState {
     is_range: bool,
@@ -193,7 +140,6 @@ impl CalendarState {
         is_unavailable_by(self.limits.is_date_unavailable, date)
     }
 
-    /// Reads what the cells read, tracked.
     fn with_cells<R>(&self, read: impl FnOnce(&CalendarCells<'_>) -> R) -> R {
         let check = |date| self.is_unavailable(date);
         let cells = CalendarCells {
@@ -223,7 +169,6 @@ impl CalendarState {
         self.view.set(next);
     }
 
-    /// `setFocusedDate`.
     fn set_focused_date(&self, date: CalendarDate) {
         let options = self.bounded.get_untracked();
         let current = self.view.get_untracked();
@@ -231,7 +176,6 @@ impl CalendarState {
         self.set_view(next);
     }
 
-    /// `setFocused`.
     fn set_focused(&self, is_focused: bool) {
         let current = self.is_focused.get_untracked();
         let is_same = current == is_focused;
@@ -251,7 +195,6 @@ impl CalendarState {
         self.anchor.set(next);
     }
 
-    /// `selectDate`.
     fn select_date(&self, date: CalendarDate) {
         let view = self.view.get_untracked();
         let check = |day| self.is_unavailable(day);
@@ -283,7 +226,6 @@ impl CalendarState {
         }
     }
 
-    /// `selectFocusedDate`.
     fn select_focused_date(&self) {
         let focused = self.view.with_untracked(|view| view.focused_date);
         let is_unavailable = self.is_unavailable(focused);
@@ -293,14 +235,11 @@ impl CalendarState {
         self.select_date(focused);
     }
 
-    /// `commitSelection`.
     fn commit_selection(&self) {
         let focused = self.view.with_untracked(|view| view.focused_date);
         self.select_date(focused);
     }
 
-    /// `focusNearestAvailableDate`: after the keyboard anchored a range at
-    /// `anchor`, the focus goes to the day after it, else the day before.
     fn focus_nearest_available_date(&self, anchor: CalendarDate) {
         let options = self.options.get_untracked();
         let check = |day| self.is_unavailable(day);
@@ -328,7 +267,6 @@ impl CalendarState {
         self.set_view(next);
     }
 
-    /// Whether the button of `slot` is disabled.
     fn is_slot_disabled(&self, slot: CalendarSlot) -> bool {
         let is_disabled = self.options.with(|options| options.is_disabled);
         if is_disabled {
@@ -356,7 +294,6 @@ impl CalendarState {
         }
     }
 
-    /// A key went down in the grid (`useCalendarGrid`'s shortcuts).
     fn press_key(&self, event: &ev::KeyboardEvent) {
         let modifiers = KeyModifiers {
             shift: event.shift_key(),
@@ -388,15 +325,11 @@ impl CalendarState {
         event.stop_propagation();
     }
 
-    /// The grid got the focus, after any blur it follows.
     fn grid_focus_in(&self) {
         self.settle_blur();
         self.set_focused(true);
     }
 
-    /// The grid lost the focus. Browsers also blur a focused day that a
-    /// render takes off the page, and React drops that blur, so the blur
-    /// waits until the render is over to see whether the day stayed.
     fn grid_focus_out(&self, event: &ev::FocusEvent) {
         let target = event.target();
         let element = target.and_then(|target| target.dyn_into::<Element>().ok());
@@ -419,9 +352,6 @@ impl CalendarState {
         }
     }
 
-    /// The focus left a range calendar's root: a range being picked ends
-    /// on the focused day. A day a render takes off the page does not
-    /// count, as for the grid.
     fn root_focus_out(&self, event: &ev::FocusEvent) {
         if !self.is_range {
             return;
@@ -451,9 +381,6 @@ impl CalendarState {
         });
     }
 
-    /// A pointer went up anywhere on the page: a range drag ends, and a
-    /// range being picked ends on the focused day unless the pointer went
-    /// up on one of the calendar's days or buttons.
     fn end_dragging(&self, event: &Event, is_virtual_click: StoredValue<bool>) {
         let was_virtual = is_virtual_click.get_value();
         if was_virtual {
@@ -496,7 +423,6 @@ impl CalendarState {
     }
 }
 
-/// Whether the focus lies within `element`.
 fn holds_focus(element: &Element) -> bool {
     let active = document().active_element();
     let Some(active) = active else {
@@ -506,7 +432,6 @@ fn holds_focus(element: &Element) -> bool {
     element.contains(Some(active))
 }
 
-/// The props `calendar_root` needs.
 #[derive(Clone)]
 struct Setup {
     is_range: bool,
@@ -518,7 +443,6 @@ struct Setup {
     children: ChildrenFn,
 }
 
-/// The calendar once today is known: the caller's, else the page's.
 fn calendar_when_known(setup: Setup) -> impl IntoView {
     let page_today = use_today();
     let given_today = setup.today;
@@ -537,7 +461,6 @@ fn calendar_when_known(setup: Setup) -> impl IntoView {
     }
 }
 
-/// React Aria's opening view: the value's day, else today.
 fn opening_day(choice: Choice) -> Option<CalendarDate> {
     match choice {
         Choice::Single(chosen) => chosen.get_untracked(),
@@ -645,7 +568,6 @@ fn calendar_root(setup: Setup, today: CalendarDate) -> impl IntoView {
     }
 }
 
-/// Keeps the focused day within the limits and on show as they change.
 fn keep_focus_in_bounds(state: CalendarState) {
     Effect::new(move |_| {
         let options = state.bounded.get();
@@ -655,8 +577,6 @@ fn keep_focus_in_bounds(state: CalendarState) {
     });
 }
 
-/// Announces the month turned while the grid lacks the focus, and each
-/// new choice, as `useCalendarBase` does after the first render.
 fn announce_changes(state: CalendarState) {
     Effect::new(move |previous: Option<String>| {
         let current = state.title.get();
@@ -688,8 +608,6 @@ fn announce_changes(state: CalendarState) {
     });
 }
 
-/// A month button that becomes disabled while focused hands the focus to
-/// the grid's focused day.
 fn refocus_after_disabled_buttons(state: CalendarState) {
     for slot in [CalendarSlot::Previous, CalendarSlot::Next] {
         let focused = state.slot_focus(slot);
@@ -706,9 +624,6 @@ fn refocus_after_disabled_buttons(state: CalendarState) {
     }
 }
 
-/// `useRangeCalendar`'s page listeners: a pointer that goes up anywhere
-/// ends a drag, unless a screen reader pressed it. They are added once
-/// mounted, in an effect, since the server's render has no page.
 fn listen_for_drag_end(state: CalendarState) {
     let is_virtual_click = StoredValue::new(false);
     let listeners = StoredValue::new_local(None);
@@ -737,7 +652,6 @@ fn listen_for_drag_end(state: CalendarState) {
     });
 }
 
-/// A range drag keeps the page from scrolling under a finger.
 fn hold_touches_while_dragging(state: CalendarState) {
     let listener = StoredValue::new_local(None::<Listener>);
     Effect::new(move |_| {
@@ -762,53 +676,21 @@ fn hold_touches_while_dragging(state: CalendarState) {
     });
 }
 
-/// A calendar that chooses one day (`Calendar`). Its parts, a
-/// [`CalendarHeading`], [`CalendarButton`]s and a [`CalendarGrid`], go in
-/// `children`.
 #[component]
 pub fn Calendar(
-    /// The calendar's label, which the month on show follows:
-    /// `Due date, November 2026`.
-    #[prop(into, optional)]
-    aria_label: MaybeProp<String>,
-    /// The chosen day, when the caller holds it.
-    #[prop(into, optional)]
-    value: Option<Signal<Option<CalendarDate>>>,
-    /// The chosen day at first, when the calendar holds it.
-    #[prop(optional)]
-    default_value: Option<CalendarDate>,
-    /// Runs with each day chosen.
-    #[prop(into, optional)]
-    on_change: Option<Callback<CalendarDate>>,
-    /// The first day that may be focused or chosen.
-    #[prop(into, optional)]
-    min_value: MaybeProp<CalendarDate>,
-    /// The last day that may be focused or chosen.
-    #[prop(into, optional)]
-    max_value: MaybeProp<CalendarDate>,
-    /// Nothing can be focused or chosen.
-    #[prop(into, optional)]
-    is_disabled: Signal<bool>,
-    /// Days can be focused but not chosen.
-    #[prop(into, optional)]
-    is_read_only: Signal<bool>,
-    /// The value shows as invalid.
-    #[prop(into, optional)]
-    is_invalid: Signal<bool>,
-    /// The weekday weeks start on; Sunday when left out.
-    #[prop(optional)]
-    first_day_of_week: Option<WeekdayIndex>,
-    /// Whether a day cannot be chosen.
-    #[prop(into, optional)]
-    is_date_unavailable: Option<Callback<CalendarDate, bool>>,
-    /// The root's class; `react-aria-Calendar` when left out.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Today, the page's when left out. Given, the server's render draws
-    /// the month, as React Aria's does.
-    #[prop(optional)]
-    today: Option<CalendarDate>,
-    /// The calendar's parts.
+    #[prop(into, optional)] aria_label: MaybeProp<String>,
+    #[prop(into, optional)] value: Option<Signal<Option<CalendarDate>>>,
+    #[prop(optional)] default_value: Option<CalendarDate>,
+    #[prop(into, optional)] on_change: Option<Callback<CalendarDate>>,
+    #[prop(into, optional)] min_value: MaybeProp<CalendarDate>,
+    #[prop(into, optional)] max_value: MaybeProp<CalendarDate>,
+    #[prop(into, optional)] is_disabled: Signal<bool>,
+    #[prop(into, optional)] is_read_only: Signal<bool>,
+    #[prop(into, optional)] is_invalid: Signal<bool>,
+    #[prop(optional)] first_day_of_week: Option<WeekdayIndex>,
+    #[prop(into, optional)] is_date_unavailable: Option<Callback<CalendarDate, bool>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] today: Option<CalendarDate>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let limits = Limits {
@@ -837,53 +719,21 @@ pub fn Calendar(
     calendar_when_known(setup)
 }
 
-/// A calendar that chooses a range of days (`RangeCalendar`): the first
-/// press anchors the range and the second ends it, or a drag spans it.
 #[component]
 pub fn RangeCalendar(
-    /// The calendar's label, which the month on show follows:
-    /// `Sprint dates, November 2026`.
-    #[prop(into, optional)]
-    aria_label: MaybeProp<String>,
-    /// The chosen range, when the caller holds it.
-    #[prop(into, optional)]
-    value: Option<Signal<Option<CalendarRange>>>,
-    /// The chosen range at first, when the calendar holds it.
-    #[prop(optional)]
-    default_value: Option<CalendarRange>,
-    /// Runs with each range chosen.
-    #[prop(into, optional)]
-    on_change: Option<Callback<CalendarRange>>,
-    /// The first day that may be focused or chosen.
-    #[prop(into, optional)]
-    min_value: MaybeProp<CalendarDate>,
-    /// The last day that may be focused or chosen.
-    #[prop(into, optional)]
-    max_value: MaybeProp<CalendarDate>,
-    /// Nothing can be focused or chosen.
-    #[prop(into, optional)]
-    is_disabled: Signal<bool>,
-    /// Days can be focused but not chosen.
-    #[prop(into, optional)]
-    is_read_only: Signal<bool>,
-    /// The value shows as invalid.
-    #[prop(into, optional)]
-    is_invalid: Signal<bool>,
-    /// The weekday weeks start on; Sunday when left out.
-    #[prop(optional)]
-    first_day_of_week: Option<WeekdayIndex>,
-    /// Whether a day cannot be chosen; a range stops at the first such day
-    /// on each side of its anchor.
-    #[prop(into, optional)]
-    is_date_unavailable: Option<Callback<CalendarDate, bool>>,
-    /// The root's class; `react-aria-RangeCalendar` when left out.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Today, the page's when left out. Given, the server's render draws
-    /// the month, as React Aria's does.
-    #[prop(optional)]
-    today: Option<CalendarDate>,
-    /// The calendar's parts.
+    #[prop(into, optional)] aria_label: MaybeProp<String>,
+    #[prop(into, optional)] value: Option<Signal<Option<CalendarRange>>>,
+    #[prop(optional)] default_value: Option<CalendarRange>,
+    #[prop(into, optional)] on_change: Option<Callback<CalendarRange>>,
+    #[prop(into, optional)] min_value: MaybeProp<CalendarDate>,
+    #[prop(into, optional)] max_value: MaybeProp<CalendarDate>,
+    #[prop(into, optional)] is_disabled: Signal<bool>,
+    #[prop(into, optional)] is_read_only: Signal<bool>,
+    #[prop(into, optional)] is_invalid: Signal<bool>,
+    #[prop(optional)] first_day_of_week: Option<WeekdayIndex>,
+    #[prop(into, optional)] is_date_unavailable: Option<Callback<CalendarDate, bool>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] today: Option<CalendarDate>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let limits = Limits {
@@ -912,17 +762,13 @@ pub fn RangeCalendar(
     calendar_when_known(setup)
 }
 
-/// Which way a calendar's button turns the month.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CalendarSlot {
-    /// The month before.
     Previous,
-    /// The month after.
     Next,
 }
 
 impl CalendarSlot {
-    /// The button's `slot`.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Previous => "previous",
@@ -930,7 +776,6 @@ impl CalendarSlot {
         }
     }
 
-    /// The button's label.
     pub fn label(self) -> &'static str {
         match self {
             Self::Previous => LABEL_PREVIOUS,
@@ -939,7 +784,6 @@ impl CalendarSlot {
     }
 }
 
-/// `tabindex` of a button: in the tab order unless disabled.
 fn button_tab_index(is_disabled: bool) -> Option<&'static str> {
     if is_disabled {
         return None;
@@ -947,16 +791,10 @@ fn button_tab_index(is_disabled: bool) -> Option<&'static str> {
     Some("0")
 }
 
-/// A button that turns the calendar's month (React Aria Components'
-/// `Button` in a calendar's `previous` or `next` slot).
 #[component]
 pub fn CalendarButton(
-    /// Which way the button turns the month: its `slot`.
     which: CalendarSlot,
-    /// The button's class; `react-aria-Button` when left out.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The button's content.
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let state = expect_context::<CalendarState>();
@@ -1020,14 +858,8 @@ pub fn CalendarButton(
     }
 }
 
-/// The month and year on show, hidden from screen readers, which hear the
-/// calendar's label (React Aria Components' `Heading` in a calendar).
 #[component]
-pub fn CalendarHeading(
-    /// The heading's class; `react-aria-Heading` when left out.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-) -> impl IntoView {
+pub fn CalendarHeading(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let state = expect_context::<CalendarState>();
     view! {
         <h2 class=move || class_or(class, HEADING_CLASS) aria-hidden="true">
@@ -1036,16 +868,12 @@ pub fn CalendarHeading(
     }
 }
 
-/// A day of the grid, as a cell's class reads it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CalendarCellDay {
-    /// The cell's day.
     pub date: CalendarDate,
-    /// The day is today.
     pub is_today: bool,
 }
 
-/// What the grid's cells share.
 #[derive(Clone, Copy)]
 struct GridContext {
     state: CalendarState,
@@ -1054,27 +882,13 @@ struct GridContext {
     cell_class: Option<Callback<CalendarCellDay, String>>,
 }
 
-/// The month's grid of days (`CalendarGrid` with its `CalendarGridHeader`,
-/// `CalendarHeaderCell`s, `CalendarGridBody` and `CalendarCell`s): the
-/// weekdays' initials, then a row per week whose cells hold the days.
 #[component]
 pub fn CalendarGrid(
-    /// The table's class; `react-aria-CalendarGrid` when left out.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The head's class; `react-aria-CalendarGridHeader` when left out.
-    #[prop(into, optional)]
-    header_class: MaybeProp<String>,
-    /// Each weekday's class; `react-aria-CalendarHeaderCell` when left
-    /// out.
-    #[prop(into, optional)]
-    header_cell_class: MaybeProp<String>,
-    /// The body's class; `react-aria-CalendarGridBody` when left out.
-    #[prop(into, optional)]
-    body_class: MaybeProp<String>,
-    /// Each day's class; `react-aria-CalendarCell` when left out.
-    #[prop(into, optional)]
-    cell_class: Option<Callback<CalendarCellDay, String>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] header_class: MaybeProp<String>,
+    #[prop(into, optional)] header_cell_class: MaybeProp<String>,
+    #[prop(into, optional)] body_class: MaybeProp<String>,
+    #[prop(into, optional)] cell_class: Option<Callback<CalendarCellDay, String>>,
 ) -> impl IntoView {
     let state = expect_context::<CalendarState>();
     let start = Memo::new(move |_| state.view.with(|view| view.start));
@@ -1136,8 +950,6 @@ pub fn CalendarGrid(
     }
 }
 
-/// Releases the pointer the browser captured for a touch, so the press can
-/// leave the day.
 fn release_pointer_capture(event: &ev::PointerEvent) {
     let target = event.target();
     let target = target.and_then(|target| target.dyn_into::<Element>().ok());
@@ -1151,8 +963,6 @@ fn release_pointer_capture(event: &ev::PointerEvent) {
     }
 }
 
-/// The range end that anchors a drag from `date`, when `date` is the
-/// start or the end of the range shown and the range is valid.
 fn boundary_anchor(
     highlighted: Option<CalendarRange>,
     date: CalendarDate,
@@ -1171,7 +981,6 @@ fn boundary_anchor(
     None
 }
 
-/// A cell's press flags (`useCalendarCell`'s refs).
 #[derive(Clone, Copy)]
 struct CellPress {
     is_anchor_pressed: StoredValue<bool>,
@@ -1196,13 +1005,11 @@ impl CellPress {
     }
 }
 
-/// Focuses `date` and takes the grid's focus.
 fn focus_day(state: CalendarState, date: CalendarDate) {
     state.set_focused_date(date);
     state.set_focused(true);
 }
 
-/// `onPressStart` of a day.
 fn press_start(
     state: CalendarState,
     cell: Memo<CellState>,
@@ -1247,7 +1054,6 @@ fn press_start(
     flags.touch_timer.set_value(timer);
 }
 
-/// `onPressUp` of a range calendar's day.
 fn press_up(state: CalendarState, cell: Memo<CellState>, flags: CellPress, pointer: PressPointer) {
     let is_read_only = state.is_read_only();
     let is_single = !state.is_range;
@@ -1286,7 +1092,6 @@ fn press_up(state: CalendarState, cell: Memo<CellState>, flags: CellPress, point
     }
 }
 
-/// `onPress` of a day: a single calendar chooses it.
 fn press_day(state: CalendarState, cell: Memo<CellState>) {
     let is_read_only = state.is_read_only();
     let is_choosing = !state.is_range && !is_read_only;
@@ -1298,7 +1103,6 @@ fn press_day(state: CalendarState, cell: Memo<CellState>) {
     focus_day(state, date);
 }
 
-/// `onPointerEnter` of a day: a range being picked reaches it.
 fn highlight(state: CalendarState, cell: Memo<CellState>, event: &ev::PointerEvent) {
     let is_touch = event.pointer_type() == "touch";
     let is_dragging = state.is_dragging.get_untracked();
@@ -1316,9 +1120,6 @@ fn highlight(state: CalendarState, cell: Memo<CellState>, event: &ev::PointerEve
     state.set_focused_date(date);
 }
 
-/// Brings the focused day into view, unless a pointer moved the focus
-/// (`scrollIntoViewport`). A page whose scrolling is locked is left as it
-/// is.
 fn scroll_into_viewport(target: &Element) {
     let is_connected = target.is_connected();
     if !is_connected {
@@ -1351,7 +1152,6 @@ fn scroll_into_viewport(target: &Element) {
     scroll_into_view(target, "nearest", None);
 }
 
-/// `element.scrollIntoView({ block, inline })`.
 fn scroll_into_view(element: &Element, block: &str, inline: Option<&str>) {
     let options = js_sys::Object::new();
     let _ = js_sys::Reflect::set(&options, &"block".into(), &block.into());
@@ -1368,7 +1168,6 @@ fn scroll_into_view(element: &Element, block: &str, inline: Option<&str>) {
     let _ = method.call1(element, &options);
 }
 
-/// A computed style value of `element`.
 fn computed_value(element: &Element, property: &str) -> String {
     let style = window().get_computed_style(element).ok().flatten();
     let Some(style) = style else {
@@ -1377,7 +1176,6 @@ fn computed_value(element: &Element, property: &str) -> String {
     style.get_property_value(property).unwrap_or_default()
 }
 
-/// Whether `element` scrolls its content (`isScrollable`).
 fn is_scrollable(element: &Element) -> bool {
     let overflow = computed_value(element, "overflow");
     let overflow_x = computed_value(element, "overflow-x");
@@ -1388,8 +1186,6 @@ fn is_scrollable(element: &Element) -> bool {
     scrolls_auto || scrolls_always
 }
 
-/// The nearest ancestor of `element` that scrolls, else the page's
-/// scrolling element (`getScrollParent`).
 fn scroll_parent(element: &Element) -> Option<Element> {
     let mut current = element.parent_element();
     while let Some(node) = current {
@@ -1404,8 +1200,6 @@ fn scroll_parent(element: &Element) -> Option<Element> {
     root.or_else(|| document.document_element())
 }
 
-/// The focused day takes the page's focus, and comes into view when the
-/// keyboard moved it.
 fn follow_focus(cell: Memo<CellState>, element: NodeRef<html::Div>) {
     let is_focused = Memo::new(move |_| cell.with(|cell| cell.is_focused));
     Effect::new(move |_| {
@@ -1547,7 +1341,6 @@ fn cell_view(grid: GridContext, week: usize, day: usize) -> impl IntoView {
             {move || cell.with(CellState::text)}
         </div>
     };
-    // Past 26 attributes the view macro stops, so the handlers come after.
     let day_button = day_button.add_any_attr((
         on(ev::pointerdown, pointer_down),
         on(ev::pointerup, move |event| press.pointer_up(&event)),

@@ -1,7 +1,3 @@
-//! What the checkbox, the switch and the radio share in Leptos: a `<span>`
-//! that acts as a button, beside a hidden `<input>` that holds the value
-//! for a form, as Base UI 1.9.0 draws them.
-
 use js_sys::Reflect;
 use leptos::html;
 use leptos::prelude::*;
@@ -18,12 +14,8 @@ use web_sys::{
 use crate::click::{Modifiers, click_with_modifiers};
 use crate::labelable::label_by_input_label;
 
-/// Base UI's `visuallyHidden`: the input stays out of sight in a corner of
-/// the viewport, so focusing it scrolls nothing.
 const VISUALLY_HIDDEN: &str = "clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;padding:0;width:1px;height:1px;margin:0;position:fixed;top:0;left:0";
 
-/// Base UI's `visuallyHiddenInput`, for an input with a `name`, which a
-/// form's validation bubble points at.
 const VISUALLY_HIDDEN_INPUT: &str = "clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;padding:0;width:1px;height:1px;margin:-1px;position:absolute";
 
 const BUTTON_TAG: &str = "BUTTON";
@@ -31,7 +23,6 @@ const INPUT_TAG: &str = "INPUT";
 const TYPE: &str = "type";
 const SUBMIT: &str = "submit";
 
-/// The style of the hidden input.
 pub(crate) fn hidden_input_style(has_name: bool) -> &'static str {
     if has_name {
         return VISUALLY_HIDDEN_INPUT;
@@ -39,8 +30,6 @@ pub(crate) fn hidden_input_style(has_name: bool) -> &'static str {
     VISUALLY_HIDDEN
 }
 
-/// What the span does with a `keydown`: Space stops the page from
-/// scrolling, and Enter does what the control's rule says.
 pub(crate) fn key_down_on_control(
     control: CheckableControl,
     state: CheckableState,
@@ -68,7 +57,6 @@ pub(crate) fn key_down_on_control(
     }
 }
 
-/// What the span does with a `keyup`: releasing Space clicks it.
 pub(crate) fn key_up_on_control(state: CheckableState, event: &KeyboardEvent, span: &HtmlElement) {
     let key = event.key();
     let on_element = starts_on(event, span);
@@ -88,9 +76,6 @@ pub(crate) fn key_up_on_control(state: CheckableState, event: &KeyboardEvent, sp
     click_with_modifiers(span, modifiers);
 }
 
-/// What the span does with a click: it clicks the hidden input, whose own
-/// change moves the state, and cancels its own click, so a `<label>` around
-/// it does not click the input a second time.
 pub(crate) fn click_on_control(
     state: CheckableState,
     event: &MouseEvent,
@@ -108,8 +93,6 @@ pub(crate) fn click_on_control(
     click_with_modifiers(input, modifiers);
 }
 
-/// The state the hidden input's `change` asks for, unless a handler
-/// prevented it or the control is read-only.
 pub(crate) fn changed_checked(
     event: &Event,
     state: CheckableState,
@@ -126,7 +109,6 @@ pub(crate) fn changed_checked(
     Some(next)
 }
 
-/// Names the control by its label once both elements are in the page.
 pub(crate) fn name_by_label(span: NodeRef<html::Span>, input: NodeRef<html::Input>) {
     let Some(control) = span.get() else {
         return;
@@ -137,7 +119,6 @@ pub(crate) fn name_by_label(span: NodeRef<html::Span>, input: NodeRef<html::Inpu
     label_by_input_label(&control, &hidden);
 }
 
-/// Runs the caller's handler, if any, with the control's new state.
 pub(crate) fn tell_change(handler: Option<Callback<bool>>, next: bool) {
     let Some(handler) = handler else {
         return;
@@ -145,17 +126,11 @@ pub(crate) fn tell_change(handler: Option<Callback<bool>>, next: bool) {
     handler.run(next);
 }
 
-/// Shows the control's state on the hidden input, which the browser ticked
-/// or cleared on its own, as React does for a controlled input: a caller
-/// that holds the state and keeps it puts the input back.
 pub(crate) fn show_state(input: &HtmlInputElement, is_checked: Signal<bool>) {
     let shown = is_checked.get_untracked();
     input.set_checked(shown);
 }
 
-/// Whether the event started on the element itself. The target is compared
-/// with the element, since `currentTarget` is not the element when Leptos
-/// delegates events.
 fn starts_on(event: &KeyboardEvent, element: &HtmlElement) -> bool {
     let Some(target) = event.target() else {
         return false;
@@ -164,9 +139,6 @@ fn starts_on(event: &KeyboardEvent, element: &HtmlElement) -> bool {
     target == *element_target
 }
 
-/// Clicks the default button of the input's form once the key event has
-/// gone through the page, as the browser does when Enter is pressed in a
-/// text field.
 fn submit_form_soon(input: Option<HtmlInputElement>) {
     let Some(input) = input else {
         return;
@@ -183,8 +155,6 @@ fn submit_form_soon(input: Option<HtmlInputElement>) {
     });
 }
 
-/// The first submit button among the form's controls, as Base UI's
-/// `getDefaultFormSubmitter` finds it.
 fn default_submitter(form: &HtmlFormElement) -> Option<HtmlElement> {
     let controls = form.elements();
     let count = controls.length();

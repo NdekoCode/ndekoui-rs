@@ -1,41 +1,21 @@
-//! React Aria's `useDescription`: a text that describes a part to screen
-//! readers, held in a hidden node at the end of the page's body that the
-//! part names in `aria-describedby`. Parts that share a text share its
-//! node, which leaves the page with the last of them.
-//!
-//! ```ignore
-//! use ndekoui_leptos::description::use_description;
-//!
-//! let described_by = use_description(Signal::derive(|| "Click to start".to_string()));
-//! view! { <div role="button" aria-describedby=described_by /> }
-//! ```
-//!
-//! Ported from `react-aria` 3.53.1 (`useDescription`), Apache License 2.0,
-//! Copyright 2019 Adobe. THIRD_PARTY_NOTICES.md holds the notice.
-
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
 use leptos::prelude::*;
 use web_sys::Element;
 
-/// What a description node's id starts with.
 const ID_PREFIX: &str = "react-aria-description-";
 
-/// A description's node and the parts that use it.
 struct DescriptionNode {
     element: Element,
     users: usize,
 }
 
 thread_local! {
-    /// The number the next description node takes.
     static NEXT_NUMBER: Cell<u32> = const { Cell::new(0) };
-    /// The description nodes on the page, by text.
     static NODES: RefCell<HashMap<String, DescriptionNode>> = RefCell::new(HashMap::new());
 }
 
-/// Makes the hidden node of `text` at the end of the body.
 fn create_node(text: &str) -> Option<DescriptionNode> {
     let document = document();
     let element = document.create_element("div").ok()?;
@@ -49,7 +29,6 @@ fn create_node(text: &str) -> Option<DescriptionNode> {
     Some(DescriptionNode { element, users: 0 })
 }
 
-/// Counts one more user of `text`'s node, made if needed, and gives its id.
 fn acquire(text: &str) -> Option<String> {
     NODES.with_borrow_mut(|nodes| {
         let exists = nodes.contains_key(text);
@@ -63,8 +42,6 @@ fn acquire(text: &str) -> Option<String> {
     })
 }
 
-/// Counts one user of `text`'s node less, and takes the node off the page
-/// with the last.
 fn release(text: &str) {
     NODES.with_borrow_mut(|nodes| {
         let Some(node) = nodes.get_mut(text) else {
@@ -80,8 +57,6 @@ fn release(text: &str) {
     });
 }
 
-/// Describes a part with `text`: the id of the text's hidden node, for the
-/// part's `aria-describedby`, none while the text is empty.
 pub fn use_description(text: Signal<String>) -> Signal<Option<String>> {
     let id = RwSignal::new(None::<String>);
     let held = StoredValue::new(None::<String>);

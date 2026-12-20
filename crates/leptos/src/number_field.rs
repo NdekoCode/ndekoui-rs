@@ -1,31 +1,3 @@
-//! The headless number field: Base UI's `NumberField.Root`, `Group`,
-//! `Input`, `Increment` and `Decrement`, for Leptos.
-//!
-//! ```ignore
-//! use ndekoui_leptos::number_field::{
-//!     NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement,
-//!     NumberFieldInput,
-//! };
-//!
-//! view! {
-//!     <NumberField default_value=2048.0 min=0.0>
-//!         <NumberFieldGroup>
-//!             <NumberFieldDecrement aria_label="Decrease storage">"−"</NumberFieldDecrement>
-//!             <NumberFieldInput />
-//!             <NumberFieldIncrement aria_label="Increase storage">"+"</NumberFieldIncrement>
-//!         </NumberFieldGroup>
-//!     </NumberField>
-//! }
-//! ```
-//!
-//! The input shows the value in its format and reads back what is typed
-//! or pasted, refusing what no number has. The arrows step it, Shift by
-//! ten and Alt by a tenth, Home and End go to the bounds, and leaving the
-//! input writes the value again in its format. A stepper steps once on a
-//! press and again and again while it is held, and turns off at its bound.
-//! A hidden `<input type="number">` after the root holds the value for a
-//! form. Inside a `Field`, the input is the field's control.
-
 use leptos::context::Provider;
 use leptos::ev;
 use leptos::html;
@@ -46,8 +18,6 @@ use crate::labelable::{Labelable, use_labelable_id};
 use crate::listener::{BUBBLE, Listener, listen_once};
 use crate::spread::SpreadProof;
 
-/// Base UI's `visuallyHidden`, for the hidden input of a field without a
-/// name.
 const HIDDEN_STYLE: &str = "clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;padding:0;width:1px;height:1px;margin:0;position:fixed;top:0;left:0";
 const STEPPER_STYLE: &str = "-webkit-user-select:none;user-select:none";
 const ROLE_DESCRIPTION: &str = "Number field";
@@ -56,34 +26,23 @@ const OFF: &str = "off";
 const PLAIN_TEXT: &str = "text/plain";
 const INCREASE: &str = "Increase";
 const DECREASE: &str = "Decrease";
-/// The `which` of a key an input method composes.
 const COMPOSING_WHICH: u32 = 229;
-/// How long a stepper waits before it repeats, then between two repeats.
 const START_DELAY_MS: u64 = 400;
 const TICK_DELAY_MS: u64 = 60;
-/// How long a touch waits to tell a hold from a scroll.
 const TOUCH_TIMEOUT_MS: u64 = 50;
-/// The moves after a touch that make it a scroll.
 const MAX_POINTER_MOVES_AFTER_TOUCH: u32 = 3;
-/// How far a touch moves before it stops a hold.
 const SCROLL_DISTANCE: f64 = 8.0;
 const TOUCH: &str = "touch";
 const PEN: &str = "pen";
 
-/// What the root tells its parts.
 #[derive(Clone, Copy)]
 struct NumberFieldContext {
     rules: NumberFieldRules,
-    /// The input's id, which the steppers' `aria-controls` names.
     id: Signal<String>,
-    /// The caller's value, when it holds it.
     held: MaybeProp<f64>,
     is_held: bool,
-    /// The value, when the field holds it itself.
     own_value: RwSignal<Option<f64>>,
-    /// The text the input shows.
     text: RwSignal<String>,
-    /// Whether the text follows the value: false while the user types.
     allows_sync: StoredValue<bool>,
     is_disabled: Signal<bool>,
     field: Option<FieldContext>,
@@ -96,7 +55,6 @@ impl NumberFieldContext {
         expect_context::<Self>()
     }
 
-    /// The value the field holds now.
     fn value(self) -> Option<f64> {
         if self.is_held {
             return self.held.get();
@@ -108,14 +66,10 @@ impl NumberFieldContext {
         untrack(move || self.value())
     }
 
-    /// The state the parts show, disabled while the field is or as told.
     fn state(self, is_disabled: bool) -> FieldState {
         control_state_of(self.field, is_disabled)
     }
 
-    /// Base UI's `setValue`: keeps `unvalidated` within the bounds, tells
-    /// the caller when it changes, and writes the text again unless the
-    /// user is typing. Whether the change was told.
     fn set_value(
         self,
         unvalidated: Option<f64>,
@@ -136,8 +90,6 @@ impl NumberFieldContext {
         changes
     }
 
-    /// Base UI's `incrementValue`: steps from `current`, else from the
-    /// value, or puts 0 in an empty field.
     fn increment(
         self,
         amount: f64,
@@ -168,8 +120,6 @@ impl NumberFieldContext {
         self.own_value.set(value);
     }
 
-    /// Base UI's `setDirty`: the field is dirty while the value differs
-    /// from the one it started with.
     fn mark_dirty(self, value: Option<f64>) {
         let Some(field) = self.field else {
             return;
@@ -179,7 +129,6 @@ impl NumberFieldContext {
         field.set_dirty(is_dirty);
     }
 
-    /// Writes the value in its format, unless the user is typing.
     fn sync_text(self) {
         let allows_sync = self.allows_sync.get_value();
         if !allows_sync {
@@ -190,7 +139,6 @@ impl NumberFieldContext {
         self.text.set(shown);
     }
 
-    /// Puts the field's text back in the input, after a refused change.
     fn restore_text(self) {
         let node = self.input.get_value();
         let Some(input) = node.get_untracked() else {
@@ -200,7 +148,6 @@ impl NumberFieldContext {
         input.set_value(&shown);
     }
 
-    /// Focuses the input with the caret at the end of its text.
     fn focus_input(self) {
         let node = self.input.get_value();
         let Some(input) = node.get_untracked() else {
@@ -215,8 +162,6 @@ impl NumberFieldContext {
         let _ = input.focus();
     }
 
-    /// Base UI's stepper `commitValue`: text typed and not yet read is
-    /// read before the step.
     fn commit_typed(self, reason: NumberFieldChangeReason) {
         let had_manual_input = !self.allows_sync.get_value();
         self.allows_sync.set_value(true);
@@ -231,47 +176,20 @@ impl NumberFieldContext {
     }
 }
 
-/// Base UI's `NumberField.Root`: a `<div>` around the field's parts, with
-/// the field's state attributes, then the hidden `<input type="number">`
-/// that holds the value.
-///
-/// `value` makes the field show the caller's value, which
-/// `on_value_change` keeps; `default_value` gives the value it starts with.
-/// `id` goes to the input.
 #[component]
 pub fn NumberField(
-    /// The input's `id`, in place of the one the part makes.
-    #[prop(into, optional)]
-    id: MaybeProp<String>,
-    /// The value the field shows, held by the caller.
-    #[prop(into, optional)]
-    value: MaybeProp<f64>,
-    /// The value the field starts with, when the caller does not hold it.
-    #[prop(optional)]
-    default_value: Option<f64>,
-    /// The lowest value.
-    #[prop(optional)]
-    min: Option<f64>,
-    /// The highest value.
-    #[prop(optional)]
-    max: Option<f64>,
-    /// What a step adds.
-    #[prop(default = 1.0)]
-    step: f64,
-    /// The locale the value is written in.
-    #[prop(optional)]
-    locale: NumberLocale,
-    /// How the value is written, as `Intl.NumberFormat` takes it.
-    #[prop(optional)]
-    format: Option<NumberFormatOptions>,
-    /// Runs with the new value, none when the field empties, and why it
-    /// changed.
-    #[prop(into, optional)]
-    on_value_change: Option<Callback<(Option<f64>, NumberFieldChangeReason)>>,
-    /// The classes of the `<div>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The group, the input and the steppers.
+    #[prop(into, optional)] id: MaybeProp<String>,
+    #[prop(into, optional)] value: MaybeProp<f64>,
+    #[prop(optional)] default_value: Option<f64>,
+    #[prop(optional)] min: Option<f64>,
+    #[prop(optional)] max: Option<f64>,
+    #[prop(default = 1.0)] step: f64,
+    #[prop(optional)] locale: NumberLocale,
+    #[prop(optional)] format: Option<NumberFormatOptions>,
+    #[prop(into, optional)] on_value_change: Option<
+        Callback<(Option<f64>, NumberFieldChangeReason)>,
+    >,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let field = FieldContext::around();
@@ -301,8 +219,6 @@ pub fn NumberField(
         input: StoredValue::new(NodeRef::new()),
         on_value_change,
     };
-    // A value the caller changes is written again, as Base UI's layout
-    // effect writes it after each render.
     Effect::new(move |_| {
         let _ = context.value();
         untrack(move || context.sync_text());
@@ -337,7 +253,6 @@ pub fn NumberField(
 
     view! {
         <div
-            // A plain attribute: `class=` writes an empty one without a class.
             {..custom_attribute("class", move || class.get())}
             data-disabled=move || state.get().data_disabled()
             data-touched=move || state.get().data_touched()
@@ -353,10 +268,7 @@ pub fn NumberField(
     }
 }
 
-/// Makes the hidden input the field's control, whose starting value tells
-/// when the field turns dirty, and keeps the field's filled state.
 fn join_field(field: FieldContext, context: NumberFieldContext, hidden: NodeRef<html::Input>) {
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(input) = hidden.get() else {
             return;
@@ -371,14 +283,9 @@ fn join_field(field: FieldContext, context: NumberFieldContext, hidden: NodeRef<
     on_cleanup(move || field.forget_control());
 }
 
-/// Base UI's `NumberField.Group`: a `<div role="group">` around the input
-/// and its steppers, with the field's state attributes.
 #[component]
 pub fn NumberFieldGroup(
-    /// The classes of the `<div>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The input and the steppers.
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let context = NumberFieldContext::around();
@@ -402,17 +309,10 @@ pub fn NumberFieldGroup(
     }
 }
 
-/// Base UI's `NumberField.Input`: the text `<input>` that shows the value
-/// in its format, reads back what is typed or pasted, and steps the value
-/// with the arrows. Inside a `Field`, its label names it.
 #[component]
 pub fn NumberFieldInput(
-    /// The classes of the `<input>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The element's reference, for a caller that reaches the `<input>`.
-    #[prop(optional)]
-    node_ref: Option<NodeRef<html::Input>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] node_ref: Option<NodeRef<html::Input>>,
 ) -> impl IntoView {
     let context = NumberFieldContext::around();
     let field = context.field;
@@ -463,8 +363,6 @@ pub fn NumberFieldInput(
         read_pasted(context, node, &event);
     };
 
-    // Leptos holds at most 26 attributes on one element, counting the ones
-    // a caller spreads on it, so the state attributes go in a group.
     let state_attributes = (
         custom_attribute("data-disabled", move || state.get().data_disabled()),
         custom_attribute("data-touched", move || state.get().data_touched()),
@@ -502,8 +400,6 @@ pub fn NumberFieldInput(
     }
 }
 
-/// Base UI's input `onBlur`: the text is read again and written in its
-/// format, an empty one clearing the value.
 fn read_on_blur(context: NumberFieldContext) {
     let had_manual_input = !context.allows_sync.get_value();
     context.allows_sync.set_value(true);
@@ -525,8 +421,6 @@ fn read_on_blur(context: NumberFieldContext) {
     }
 }
 
-/// Base UI's input `onChange`: the typed text stays as it is, and sets the
-/// value once it reads as a number; a character no number has is refused.
 fn read_typed(context: NumberFieldContext, typed: String) {
     context.allows_sync.set_value(false);
     let is_blank = typed.trim().is_empty();
@@ -547,8 +441,6 @@ fn read_typed(context: NumberFieldContext, typed: String) {
     }
 }
 
-/// Base UI's input `onKeyDown`: refuses a key no number takes, steps with
-/// the arrows and goes to a bound with Home and End.
 fn step_on_key(context: NumberFieldContext, node: NodeRef<html::Input>, event: &ev::KeyboardEvent) {
     let had_manual_input = !context.allows_sync.get_value();
     let shown = context.text.get_untracked();
@@ -589,8 +481,6 @@ fn step_on_key(context: NumberFieldContext, node: NodeRef<html::Input>, event: &
     }
 }
 
-/// The value a step starts from: the typed text's while it is not read
-/// yet, else none, to step from the value itself.
 fn typed_value_of(context: NumberFieldContext, had_manual_input: bool, shown: &str) -> Option<f64> {
     if !had_manual_input {
         return None;
@@ -598,7 +488,6 @@ fn typed_value_of(context: NumberFieldContext, had_manual_input: bool, shown: &s
     context.rules.parse(shown)
 }
 
-/// The input's selection, in UTF-16 units.
 fn selection_of(node: NodeRef<html::Input>) -> Option<(usize, usize)> {
     let input = node.get_untracked()?;
     let start = input.selection_start().ok().flatten()?;
@@ -608,8 +497,6 @@ fn selection_of(node: NodeRef<html::Input>) -> Option<(usize, usize)> {
     Some((start, end))
 }
 
-/// The pasted text, empty when the paste carries none, or none when it
-/// cannot be read.
 fn pasted_of(event: &ev::ClipboardEvent) -> Option<String> {
     let Some(data) = event.clipboard_data() else {
         return Some(String::new());
@@ -617,9 +504,6 @@ fn pasted_of(event: &ev::ClipboardEvent) -> Option<String> {
     data.get_data(PLAIN_TEXT).ok()
 }
 
-/// Base UI's input `onPaste`: the pasted text goes in place of the
-/// selection, and sets the value when the whole reads as a number; else
-/// nothing is pasted.
 fn read_pasted(
     context: NumberFieldContext,
     node: NodeRef<html::Input>,
@@ -650,8 +534,6 @@ fn read_pasted(
     let _ = input.set_selection_range(caret, caret);
 }
 
-/// Base UI's `usePressAndHold`: a stepper steps once on a press, then, held
-/// past a delay, again and again until it is released.
 #[derive(Clone, Copy)]
 struct Hold {
     start_timer: StoredValue<Option<Timer>>,
@@ -682,8 +564,6 @@ impl Hold {
         }
     }
 
-    /// Stops the repeats and the touch check, and lets the context menu
-    /// show again.
     fn stop(self) {
         clear_timer(self.touch_check);
         clear_timer(self.start_timer);
@@ -692,7 +572,6 @@ impl Hold {
         let _ = self.moves_after_touch.try_set_value(0);
     }
 
-    /// Forgets the press, as Base UI does once the stepper turns off.
     fn reset(self) {
         let _ = self.is_pressed.try_set_value(false);
         let _ = self.is_touching_button.try_set_value(false);
@@ -706,8 +585,6 @@ impl Hold {
         is_touch_like(&pointer_type)
     }
 
-    /// Steps once, then, past the start delay, on every tick until a step
-    /// changes nothing or the press ends.
     fn start(self, tick: impl Fn() -> bool + Copy + 'static) {
         self.stop();
         let window = window();
@@ -774,43 +651,24 @@ fn default_label_of(direction: f64) -> &'static str {
     DECREASE
 }
 
-/// Base UI's `NumberField.Increment`: a `<button>` that steps the value
-/// up, once on a press and repeatedly while held. It is left out of the
-/// tab order, as the arrows step from the input, and turns off at the
-/// highest value. `aria_label` names it, "Increase" by default.
 #[component]
 pub fn NumberFieldIncrement(
-    /// The button's name.
-    #[prop(into, optional)]
-    aria_label: MaybeProp<String>,
-    /// The classes of the `<button>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The button's content, such as an icon.
+    #[prop(into, optional)] aria_label: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     stepper(1.0, aria_label, class, children)
 }
 
-/// Base UI's `NumberField.Decrement`: a `<button>` that steps the value
-/// down, once on a press and repeatedly while held. It is left out of the
-/// tab order, as the arrows step from the input, and turns off at the
-/// lowest value. `aria_label` names it, "Decrease" by default.
 #[component]
 pub fn NumberFieldDecrement(
-    /// The button's name.
-    #[prop(into, optional)]
-    aria_label: MaybeProp<String>,
-    /// The classes of the `<button>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The button's content, such as an icon.
+    #[prop(into, optional)] aria_label: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     stepper(-1.0, aria_label, class, children)
 }
 
-/// A stepper in `direction`: Base UI's `useNumberFieldStepperButton`.
 fn stepper(
     direction: f64,
     aria_label: MaybeProp<String>,
@@ -833,7 +691,6 @@ fn stepper(
         given.unwrap_or_else(|| default_label.to_string())
     };
     let hold = Hold::new();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let disabled = is_disabled.get();
         if disabled {
@@ -997,9 +854,6 @@ fn stepper(
     }
 }
 
-/// Whether a click is the end of a press the hold already stepped for: a
-/// mouse click with a count, or a touch that held. A click from the
-/// keyboard or a screen reader has no count and steps.
 fn skips_click(hold: Hold, event: &ev::MouseEvent) -> bool {
     let is_handled = event.default_prevented();
     if is_handled {

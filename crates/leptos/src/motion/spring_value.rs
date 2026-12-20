@@ -1,12 +1,8 @@
-//! A number that follows a signal on a spring, frame by frame, as motion's
-//! `useSpring`.
-
 use leptos::prelude::*;
 use ndekoui_core::motion::{SpringOptions, SpringValue};
 
 use crate::time::now_ms;
 
-/// The number, its spring, and whether it has asked for a frame.
 #[derive(Clone, Copy)]
 struct Follower {
     value: RwSignal<f64>,
@@ -36,8 +32,6 @@ impl Follower {
         request_animation_frame(move || self.draw());
     }
 
-    /// Draws one frame, and asks for the next while the spring moves. It
-    /// stops there once the component has gone.
     fn draw(self) {
         let ticked = self.spring.try_update_value(|spring| {
             spring.tick(now_ms());
@@ -55,9 +49,6 @@ impl Follower {
     }
 }
 
-/// The number that follows `target` on the spring of `options`. It starts
-/// at the first target, on the server too, and jumps to each new one under
-/// reduced motion.
 pub fn use_spring_value(
     target: Signal<f64>,
     options: SpringOptions,
@@ -69,7 +60,6 @@ pub fn use_spring_value(
         spring: StoredValue::new(SpringValue::new(first, options)),
         has_frame: StoredValue::new(false),
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let next = target.get();
         if should_reduce_motion.get() {

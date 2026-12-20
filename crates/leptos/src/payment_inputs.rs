@@ -1,26 +1,3 @@
-//! react-payment-inputs' `usePaymentInputs`, for Leptos: the card number,
-//! expiry date and security code fields of a payment form, wired as the
-//! library wires them.
-//!
-//! ```ignore
-//! use ndekoui_leptos::payment_inputs::use_payment_inputs;
-//!
-//! let payment = use_payment_inputs();
-//! view! {
-//!     <input {..payment.card_number_props()} id="card-number" />
-//!     <input {..payment.expiry_date_props()} id="expiry-date" />
-//!     <input {..payment.cvc_props()} id="cvc" />
-//! }
-//! ```
-//!
-//! Each field keeps what the user types, as an input nobody holds. The
-//! number shows in groups as it is typed, with the caret kept in place,
-//! and its type names the security code and sets its length. The expiry
-//! date reads `MM / YY`. Each field refuses the keys that type no digit or
-//! go past its length. A number or a date that becomes valid sends the
-//! focus to the next field, and Backspace in an empty field sends it back.
-//! A form without one of the fields skips it.
-
 use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
@@ -40,10 +17,8 @@ use web_sys::{Element, HtmlInputElement};
 
 use crate::date::use_today;
 
-/// The property of an input event that holds the text it typed.
 const INSERTED_DATA: &str = "data";
 
-/// The card fields of a payment form, as `usePaymentInputs` wires them.
 #[derive(Clone, Copy)]
 pub struct PaymentInputs {
     card_type: RwSignal<Option<CardType>>,
@@ -53,8 +28,6 @@ pub struct PaymentInputs {
     today: Signal<Option<CalendarDate>>,
 }
 
-/// react-payment-inputs' `usePaymentInputs`. Spread each field's props
-/// onto its input.
 pub fn use_payment_inputs() -> PaymentInputs {
     PaymentInputs {
         card_type: RwSignal::new(None),
@@ -66,14 +39,10 @@ pub fn use_payment_inputs() -> PaymentInputs {
 }
 
 impl PaymentInputs {
-    /// The type of the number typed so far, as `meta.cardType` reads it.
     pub fn card_type(self) -> Option<CardType> {
         self.card_type.get()
     }
 
-    /// What `getCardNumberProps` hands the card number input: its
-    /// attributes, its ref, and the handlers that write the number in
-    /// groups and refuse the keys it takes no more of.
     pub fn card_number_props(self) -> impl Attribute {
         let field = CARD_NUMBER_FIELD;
         let change = move |_: ev::Event| self.change_card_number();
@@ -90,7 +59,6 @@ impl PaymentInputs {
         )
     }
 
-    /// What `getExpiryDateProps` hands the expiry date input.
     pub fn expiry_date_props(self) -> impl Attribute {
         let field = EXPIRY_DATE_FIELD;
         let change = move |event: ev::Event| self.change_expiry_date(&event);
@@ -111,8 +79,6 @@ impl PaymentInputs {
         )
     }
 
-    /// What `getCVCProps` hands the security code input. Its placeholder
-    /// follows the card type.
     pub fn cvc_props(self) -> impl Attribute {
         let field = CVC_FIELD;
         let card_type = self.card_type;
@@ -133,9 +99,6 @@ impl PaymentInputs {
         )
     }
 
-    /// Writes the number again in groups, reads its type, puts the caret
-    /// back in the next frame, and sends the focus on once the number is
-    /// valid.
     fn change_card_number(self) {
         let Some(field) = self.card_number.get_untracked() else {
             return;
@@ -168,8 +131,6 @@ impl PaymentInputs {
         }
     }
 
-    /// Writes the date again as `MM / YY`, and sends the focus on once it
-    /// names a month from this one on.
     fn change_expiry_date(self, event: &ev::Event) {
         let Some(field) = self.expiry_date.get_untracked() else {
             return;
@@ -213,9 +174,6 @@ impl PaymentInputs {
     }
 }
 
-/// Whether the input event typed text, as React's `nativeEvent.data`
-/// tells it: a deletion types none, and neither does an event that is no
-/// `InputEvent`, as autofill's.
 fn inserts_text(event: &ev::Event) -> bool {
     let key = JsValue::from_str(INSERTED_DATA);
     let data = js_sys::Reflect::get(event, &key).ok();
@@ -229,8 +187,6 @@ fn is_focused(field: &HtmlInputElement) -> bool {
     active.as_ref() == Some(element)
 }
 
-/// Puts the caret back where it was once the next frame starts, one
-/// further past a space, unless the focus has moved on.
 fn put_caret_back(field: HtmlInputElement, caret: u32) {
     request_animation_frame(move || {
         let is_still_focused = is_focused(&field);
@@ -249,7 +205,6 @@ fn put_caret_back(field: HtmlInputElement, caret: u32) {
     });
 }
 
-/// Focuses the field `node` holds, when the form has it.
 fn focus(node: NodeRef<html::Input>) {
     let Some(field) = node.get_untracked() else {
         return;
@@ -257,7 +212,6 @@ fn focus(node: NodeRef<html::Input>) {
     let _ = field.focus();
 }
 
-/// Backspace in the empty field `from` sends the focus to `to`.
 fn step_back(event: &ev::KeyboardEvent, from: NodeRef<html::Input>, to: NodeRef<html::Input>) {
     let Some(field) = from.get_untracked() else {
         return;

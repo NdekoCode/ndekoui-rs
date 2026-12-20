@@ -1,20 +1,3 @@
-//! The morph for Leptos: an element that turns into another while both are
-//! in the page, as motion's `layoutId` turns a card into a dialog and back.
-//!
-//! ```ignore
-//! // In the component around both, which hands it to them with `Provider`:
-//! let group = use_morph_group(is_open, transition, MorphSwap::Crossfade);
-//! // On the card, then on the dialog a condition shows:
-//! let card = use_morph(MorphOptions::source("frame"));
-//! let dialog = use_morph(MorphOptions::layer("frame"));
-//! view! { <div node_ref=dialog></div> }
-//! ```
-//!
-//! The dialog has to stay in the page for the length of the transition
-//! once the group is closed: a presence whose exit lasts as long keeps it.
-//! The moves run with the Web Animations API, so inline styles stay the
-//! render's.
-
 use std::cmp::Ordering as Order;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -37,42 +20,29 @@ const CENTRE: &str = "50% 50%";
 const RADIUS: &str = "border-top-left-radius";
 const PIXELS: &str = "px";
 
-/// The number of the next element of a group.
 static NEXT_MEMBER: AtomicU64 = AtomicU64::new(0);
 
-/// How the last element gives way to the new one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MorphSwap {
-    /// One fades into the other.
     Crossfade,
-    /// The last one hides at once, as `layoutCrossfade={false}`.
     Cut,
 }
 
-/// Which of the two places an element belongs to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MorphSide {
-    /// Always in the page, such as a card.
     Source,
-    /// In the page while the group is open, such as a dialog.
     Layer,
 }
 
-/// What an element of a morph says about itself.
 #[derive(Clone, Debug, PartialEq)]
 pub struct MorphOptions {
-    /// The name it shares with its counterpart, as a `layoutId`. Without
-    /// one it only keeps its place beside the element around it.
     pub name: Option<String>,
     pub side: MorphSide,
-    /// Whether it keeps its own size, as `layout='position'`.
     pub keeps_size: bool,
-    /// The shadow of its inline style, which keeps its look on the way.
     pub shadow: Option<MorphShadow>,
 }
 
 impl MorphOptions {
-    /// An element that is always in the page.
     pub fn source(name: impl Into<String>) -> Self {
         Self {
             name: Some(name.into()),
@@ -82,7 +52,6 @@ impl MorphOptions {
         }
     }
 
-    /// An element in the page while the group is open.
     pub fn layer(name: impl Into<String>) -> Self {
         Self {
             side: MorphSide::Layer,
@@ -91,18 +60,15 @@ impl MorphOptions {
     }
 }
 
-/// An element the page has, with what it plays.
 #[derive(Clone)]
 struct Member {
     number: u64,
     options: MorphOptions,
     element: Element,
-    /// Whether a morph has already placed it.
     is_placed: bool,
     animations: Vec<JsValue>,
 }
 
-/// The elements that turn into each other.
 #[derive(Clone, Copy)]
 pub struct MorphGroup {
     open: Signal<bool>,
@@ -112,9 +78,6 @@ pub struct MorphGroup {
     is_scheduled: StoredValue<bool>,
 }
 
-/// Starts a group, to hand to the elements drawn below as a context: they
-/// go from the source to the layer when `open` turns true, and back when it
-/// turns false.
 pub fn use_morph_group(
     open: impl Into<Signal<bool>>,
     transition: impl Into<Signal<Transition>>,
@@ -127,7 +90,6 @@ pub fn use_morph_group(
         members: StoredValue::new_local(Vec::new()),
         is_scheduled: StoredValue::new(false),
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |last: Option<bool>| {
         let is_open = group.open.get();
         let has_changed = last.is_some_and(|last| last != is_open);
@@ -139,14 +101,12 @@ pub fn use_morph_group(
     group
 }
 
-/// What the `node_ref` of an element of a morph takes.
 #[derive(Clone, Copy)]
 pub struct MorphNode {
     element: RwSignal<Option<Element>, LocalStorage>,
 }
 
 impl MorphNode {
-    /// Takes an element another component draws, such as a dialog's popup.
     pub fn take(self, element: Element) {
         self.element.set(Some(element));
     }
@@ -158,8 +118,6 @@ impl<E: ElementType> NodeRefContainer<E> for MorphNode {
     }
 }
 
-/// Adds the element that takes the answer as its `node_ref` to the group
-/// above it. Without a group the element stays still.
 pub fn use_morph(options: MorphOptions) -> MorphNode {
     let element = RwSignal::new_local(None);
     let node = MorphNode { element };
@@ -199,8 +157,6 @@ impl MorphGroup {
             .try_update_value(|members| members.retain(|member| member.number != number));
     }
 
-    /// Plays the morph once every element of this change is in the page,
-    /// before the page is painted.
     fn schedule(self) {
         let is_scheduled = self.is_scheduled.get_value();
         if is_scheduled {
@@ -213,7 +169,6 @@ impl MorphGroup {
     fn run(self) {
         let was_scheduled = self.is_scheduled.try_set_value(false).is_none();
         if !was_scheduled {
-            // The group has gone.
             return;
         }
         let is_open = self.open.get_untracked();
@@ -232,7 +187,6 @@ impl MorphGroup {
     }
 }
 
-/// An element comes after the one around it.
 fn page_order(first: &Member, second: &Member) -> Order {
     let position = first.element.compare_document_position(&second.element);
     let is_followed = position & Node::DOCUMENT_POSITION_FOLLOWING != 0;
@@ -246,9 +200,7 @@ fn page_order(first: &Member, second: &Member) -> Order {
     Order::Equal
 }
 
-/// Sends every pair of `members` to the side that leads now.
 fn play(members: &mut [Member], is_open: bool, swap: MorphSwap, course: &MorphCourse) {
-    // Where the page draws each one now, before anything is cancelled.
     let drawn = boxes_of(members);
     for member in members.iter_mut() {
         cancel_all(member);
@@ -283,7 +235,6 @@ fn boxes_of(members: &[Member]) -> Vec<PageBox> {
     elements.map(page_box_of).collect()
 }
 
-/// The element that shares this one's name on the other side.
 fn counterpart_of(members: &[Member], index: usize) -> Option<usize> {
     let own = &members[index].options;
     let name = own.name.as_ref()?;
@@ -299,15 +250,12 @@ fn leads(member: &Member, is_open: bool) -> bool {
     is_layer == is_open
 }
 
-/// Whether the element gives way to its counterpart, or `None` for one that
-/// has none.
 fn is_hidden(members: &[Member], index: usize, is_open: bool) -> Option<bool> {
     counterpart_of(members, index)?;
     let is_leading = leads(&members[index], is_open);
     Some(!is_leading)
 }
 
-/// The nearest element of the group around this one.
 fn parent_of(members: &[Member], index: usize) -> Option<usize> {
     let element = &members[index].element;
     let before = &members[..index];
@@ -341,7 +289,6 @@ fn part_of(
         if is_leading {
             return still;
         }
-        // An element that leaves keeps its own place.
         return MorphPart {
             path: MorphPath::Between {
                 from: layout,
@@ -353,7 +300,6 @@ fn part_of(
     let (lead, follower) = if_leading(is_leading, index, other);
     let layer = layer_of(members, index, other);
     let source = other_of(layer, index, other);
-    // A layer that has been placed is drawn where the pair stands.
     let last = if_leading(members[layer].is_placed, layer, source).0;
     let to = layouts[lead];
     let mut from = drawn[last];
@@ -375,7 +321,6 @@ fn part_of(
     }
 }
 
-/// `first` before `second` when `is_first`, or the other way round.
 fn if_leading(is_first: bool, first: usize, second: usize) -> (usize, usize) {
     if is_first {
         return (first, second);
@@ -415,8 +360,6 @@ fn fade_of(swap: MorphSwap, is_topmost: bool, is_leading: bool) -> MorphFade {
     MorphFade::Out { from: 1.0 }
 }
 
-/// The corners of both ends, for elements whose inline style rounds them in
-/// pixels.
 fn radii_of(from: &Element, to: &Element) -> Option<(f64, f64)> {
     let first = radius_of(from);
     let last = radius_of(to);
@@ -432,7 +375,6 @@ fn radius_of(element: &Element) -> Option<f64> {
     number.parse().ok()
 }
 
-/// Hides an element that gave way, for as long as its counterpart leads.
 fn hide(member: &mut Member, swap: MorphSwap) {
     let frame = Object::new();
     set_text(&frame, "pointerEvents", "none");
@@ -476,8 +418,6 @@ fn keyframe_of(frame: &MorphFrame) -> Object {
     keyframe
 }
 
-/// Plays `keyframes`, unless the engine has no Web Animations API: the
-/// element then shows at its place at once.
 fn start(member: &mut Member, keyframes: &Array, options: &Object) {
     let Some(method) = method_of(&member.element, "animate") else {
         return;

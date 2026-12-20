@@ -1,27 +1,3 @@
-//! The headless field: Base UI's `Field`, for Leptos. It ties a label, a
-//! control, descriptions and errors together with ids, shows the field's
-//! state on each of them as data attributes, and validates the control.
-//!
-//! ```ignore
-//! use ndekoui_leptos::field::{Field, FieldDescription, FieldError, FieldLabel};
-//! use ndekoui_leptos::input::Input;
-//!
-//! view! {
-//!     <Field>
-//!         <FieldLabel>"Email"</FieldLabel>
-//!         <Input attr:r#type="email" attr:required=true />
-//!         <FieldDescription>"We send the sign-in code to this address."</FieldDescription>
-//!         <FieldError />
-//!     </Field>
-//! }
-//! ```
-//!
-//! The control validates on Enter, on blur with `ValidationMode::OnBlur`,
-//! and on each change with `ValidationMode::OnChange`: the browser's
-//! constraint checks first, then the field's own `validate`. An invalid
-//! field shows `data-invalid` on its parts and `aria-invalid` on its
-//! control, and its `FieldError` shows the messages.
-
 use std::time::Duration;
 
 use leptos::context::Provider;
@@ -40,21 +16,16 @@ use crate::labelable::Labelable;
 use crate::motion::{render_deferred_steps, use_transition_status};
 
 pub use ndekoui_core::field::{ErrorMatch, ValidationMode, ValidityCheck};
-/// The element a description is drawn as, from `ndekoui_core::popup`.
 pub use ndekoui_core::popup::DescriptionElement;
 
-/// The elements a click on a label leaves alone.
 const INTERACTIVE: &str = "button,input,select,textarea";
 
-/// The custom validity the field gave its control, with the message it
-/// displaced, which it gives back once its own message goes.
 struct OwnedValidity {
     control: HtmlInputElement,
     message: String,
     displaced: String,
 }
 
-/// What a field tells its parts and its control.
 #[derive(Clone, Copy)]
 pub(crate) struct FieldContext {
     invalid: Signal<bool>,
@@ -66,8 +37,6 @@ pub(crate) struct FieldContext {
     dirty: RwSignal<bool>,
     filled: RwSignal<bool>,
     focused: RwSignal<bool>,
-    /// Whether the user has made the value differ from its start once:
-    /// a missing value counts from then on.
     marked_dirty: StoredValue<bool>,
     validity_data: RwSignal<ValidityData>,
     has_initial_value: StoredValue<bool>,
@@ -77,12 +46,10 @@ pub(crate) struct FieldContext {
 }
 
 impl FieldContext {
-    /// The field around the caller, if any.
     pub(crate) fn around() -> Option<Self> {
         use_context::<Self>()
     }
 
-    /// The state the field shows on its parts.
     pub(crate) fn state(self) -> FieldState {
         let disabled = self.disabled.get();
         let invalid = self.invalid.get();
@@ -98,12 +65,10 @@ impl FieldContext {
         }
     }
 
-    /// Whether the field ignores the user.
     pub(crate) fn is_disabled(self) -> bool {
         self.disabled.get()
     }
 
-    /// Whether `value` differs from the value the control started with.
     pub(crate) fn is_dirty_value(self, value: &str) -> bool {
         let checked = self
             .validity_data
@@ -111,13 +76,7 @@ impl FieldContext {
         checked.unwrap_or(false)
     }
 
-    /// Whether leaving the control validates the field.
-    ///
-    /// False once the field is gone: Leptos disposes a view's reactive
-    /// values before it takes the view's nodes out of the page, and
-    /// Chromium blurs a focused control as it leaves the page, so this blur
-    /// can come after the field's owner is gone (a dialog closing with the
-    /// focus in its form).
+    // NOTE: Chromium blurs a control as it leaves the page, after Leptos disposed the field's values.
     pub(crate) fn validates_on_blur(self) -> bool {
         let mode = self.validation_mode.try_get_untracked();
         let Some(mode) = mode else {
@@ -141,9 +100,6 @@ impl FieldContext {
         let _ = self.filled.try_set(filled);
     }
 
-    /// Sets whether the control has focus. A change is a discrete update,
-    /// as Base UI's `setFocused` in a focus event: entry steps waiting for
-    /// their task move on with it, as React renders them together.
     pub(crate) fn set_focused(self, focused: bool) {
         let Some(current) = self.focused.try_get_untracked() else {
             return;
@@ -156,8 +112,6 @@ impl FieldContext {
         render_deferred_steps();
     }
 
-    /// Makes `control` the field's control, and keeps the value it starts
-    /// with, once, to tell when the field turns dirty.
     pub(crate) fn register_control(self, control: HtmlInputElement) {
         let starting_value = control.value();
         let _ = self.control.try_set_value(Some(control));
@@ -172,14 +126,11 @@ impl FieldContext {
             .try_update(|data| data.initial_value = Some(starting_value));
     }
 
-    /// Forgets the control that leaves the page, and any validation it
-    /// waited for.
     pub(crate) fn forget_control(self) {
         let _ = self.control.try_set_value(None);
         self.stop_waiting();
     }
 
-    /// Validates the control's `value` in full: Base UI's `commit`.
     pub(crate) fn commit(self, value: String) {
         self.stop_waiting();
         self.give_back_validity();
@@ -201,9 +152,6 @@ impl FieldContext {
         self.publish(validation, value);
     }
 
-    /// Follows a change of the control's `value`: validates it with
-    /// `ValidationMode::OnChange`, after the debounce time when one is set,
-    /// else checks the field again if it is invalid.
     pub(crate) fn change(self, value: String) {
         self.stop_waiting();
         let mode = self.validation_mode.get_untracked();
@@ -225,8 +173,6 @@ impl FieldContext {
         let _ = self.timer.try_set_value(started.ok());
     }
 
-    /// Base UI's `commit(value, true)`: a field that is invalid turns valid
-    /// once the value is back, or validates again while it is missing.
     fn recheck(self, value: String) {
         let Some(control) = self.current_control() else {
             return;
@@ -241,7 +187,6 @@ impl FieldContext {
         }
     }
 
-    /// Turns the field valid, keeping only an error set outside it.
     fn clear(self, control: &HtmlInputElement, value: String) {
         self.give_back_validity();
         let checks = checks_of(control);
@@ -273,8 +218,6 @@ impl FieldContext {
         });
     }
 
-    /// Gives `control` the field's own `message` as its custom validity,
-    /// keeping the one it displaces.
     fn own_validity(self, control: &HtmlInputElement, message: &str) {
         let displaced = custom_message_of(control);
         let owned = normalized_lines(message);
@@ -287,8 +230,6 @@ impl FieldContext {
         let _ = self.owned_validity.try_set_value(Some(record));
     }
 
-    /// Takes the field's own custom validity back off its control, and
-    /// gives back the one it displaced, unless another took its place.
     fn give_back_validity(self) {
         let taken = self.owned_validity.try_update_value(Option::take);
         let Some(Some(record)) = taken else {
@@ -313,37 +254,15 @@ impl FieldContext {
     }
 }
 
-/// Base UI's `Field.Root`: a `<div>` that ties its label, control,
-/// descriptions and errors together, and shows the field's state on each
-/// of them: `data-disabled`, `data-touched`, `data-dirty`, `data-valid` or
-/// `data-invalid`, `data-filled` and `data-focused`. Other attributes reach
-/// the `<div>` through `attr:`.
 #[component]
 pub fn Field(
-    /// Whether the field and its control ignore the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Whether the field is invalid, whatever its validation found, for a
-    /// part that checks the value itself.
-    #[prop(into, optional)]
-    invalid: Signal<bool>,
-    /// When the field validates its control, besides Enter.
-    #[prop(into, optional)]
-    validation_mode: Signal<ValidationMode>,
-    /// How long a change waits before it validates, in milliseconds, with
-    /// `ValidationMode::OnChange`.
-    #[prop(into, optional)]
-    validation_debounce_time: Signal<u32>,
-    /// The field's own check of the value, once the browser's pass: the
-    /// messages of what is wrong, none when it is fine.
-    #[prop(into, optional)]
-    validate: Option<Callback<String, Vec<String>>>,
-    /// The classes of the `<div>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The label, the control and the messages.
-    #[prop(optional)]
-    children: Option<Children>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] invalid: Signal<bool>,
+    #[prop(into, optional)] validation_mode: Signal<ValidationMode>,
+    #[prop(into, optional)] validation_debounce_time: Signal<u32>,
+    #[prop(into, optional)] validate: Option<Callback<String, Vec<String>>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let labelable = Labelable::new();
     let field = FieldContext {
@@ -384,21 +303,11 @@ pub fn Field(
     }
 }
 
-/// Base UI's `Field.Label`: a `<label>` that points at the field's control
-/// and names it, with the field's state attributes. Pressed twice in a row,
-/// it selects no text. Other attributes reach the `<label>` through
-/// `attr:`.
 #[component]
 pub fn FieldLabel(
-    /// `id`, in place of the one the part makes.
-    #[prop(into, optional)]
-    id: Option<String>,
-    /// The classes of the `<label>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The label's text.
-    #[prop(optional)]
-    children: Option<Children>,
+    #[prop(into, optional)] id: Option<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let field = FieldContext::around();
     let labelable = Labelable::around();
@@ -406,7 +315,6 @@ pub fn FieldLabel(
     if let Some(labelable) = labelable {
         let registered = label_id.clone();
         let forgotten = label_id.clone();
-        // Effects run after mount, and never on the server.
         Effect::new(move |_| labelable.set_label(registered.clone()));
         on_cleanup(move || labelable.forget_label(&forgotten));
     }
@@ -433,24 +341,12 @@ pub fn FieldLabel(
     }
 }
 
-/// Base UI's `Field.Description`: a `<p>`, or the element `element` names,
-/// as `render={<div />}` draws it, that describes the field's control
-/// through its `aria-describedby`, with the field's state attributes.
-/// Other attributes reach the element through `attr:`.
 #[component]
 pub fn FieldDescription(
-    /// `id`, in place of the one the part makes.
-    #[prop(into, optional)]
-    id: Option<String>,
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The element the description is drawn as.
-    #[prop(optional)]
-    element: DescriptionElement,
-    /// The description.
-    #[prop(optional)]
-    children: Option<Children>,
+    #[prop(into, optional)] id: Option<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] element: DescriptionElement,
+    #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let field = FieldContext::around();
     let labelable = Labelable::around();
@@ -458,7 +354,6 @@ pub fn FieldDescription(
     if let Some(labelable) = labelable {
         let listed = description_id.clone();
         let removed = description_id.clone();
-        // Effects run after mount, and never on the server.
         Effect::new(move |_| labelable.add_message(listed.clone()));
         on_cleanup(move || labelable.remove_message(&removed));
     }
@@ -500,26 +395,12 @@ pub fn FieldDescription(
     })
 }
 
-/// Base UI's `Field.Error`: a `<div>` drawn while the field's validation
-/// failed, or as `matching` says, that describes the control while it
-/// shows. It enters with `data-starting-style` and leaves with
-/// `data-ending-style`, so its CSS transitions play. Without children, it
-/// shows the validation's message, or a list of them. Other attributes
-/// reach the `<div>` through `attr:`.
 #[component]
 pub fn FieldError(
-    /// What shows the error: Base UI's `match`.
-    #[prop(optional)]
-    matching: ErrorMatch,
-    /// `id`, in place of the one the part makes.
-    #[prop(into, optional)]
-    id: Option<String>,
-    /// The classes of the `<div>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The error's text, in place of the validation's messages.
-    #[prop(optional)]
-    children: Option<ChildrenFn>,
+    #[prop(optional)] matching: ErrorMatch,
+    #[prop(into, optional)] id: Option<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] children: Option<ChildrenFn>,
 ) -> impl IntoView {
     let field = FieldContext::around();
     let labelable = Labelable::around();
@@ -536,7 +417,6 @@ pub fn FieldError(
     if let Some(labelable) = labelable {
         let listed = error_id.clone();
         let removed = error_id.clone();
-        // Effects run after mount, and never on the server.
         Effect::new(move |was_shown: Option<bool>| {
             let shows = is_shown.get();
             let had_shown = was_shown.unwrap_or(false);
@@ -553,8 +433,6 @@ pub fn FieldError(
         on_cleanup(move || labelable.remove_message(&removed));
     }
     let last_errors = RwSignal::new(Vec::<String>::new());
-    // The message stays while the error leaves, as Base UI keeps the last
-    // one it drew.
     Effect::new(move |_| {
         let shows = is_shown.get();
         if !shows {
@@ -603,14 +481,11 @@ pub fn FieldError(
     }
 }
 
-/// The state a part outside a field shows: none.
 fn state_of(field: Option<FieldContext>) -> FieldState {
     let state = field.map(FieldContext::state);
     state.unwrap_or_default()
 }
 
-/// The state a control shows: its field's, disabled while either the field
-/// or the control is.
 pub(crate) fn control_state_of(field: Option<FieldContext>, is_disabled: bool) -> FieldState {
     let state = state_of(field);
     FieldState {
@@ -619,7 +494,6 @@ pub(crate) fn control_state_of(field: Option<FieldContext>, is_disabled: bool) -
     }
 }
 
-/// The validation's messages: one as text, several as a list.
 fn messages_view(errors: Vec<String>) -> AnyView {
     let has_several = errors.len() > 1;
     if has_several {
@@ -634,8 +508,6 @@ fn messages_view(errors: Vec<String>) -> AnyView {
     message.into_any()
 }
 
-/// Keeps a second press on the label from selecting text, unless it lands
-/// on a control inside it, as Base UI's native label does.
 fn keep_text_unselected(event: ev::MouseEvent) {
     let target = event.target();
     let element = target.and_then(|target| target.dyn_into::<Element>().ok());
@@ -650,7 +522,6 @@ fn keep_text_unselected(event: ev::MouseEvent) {
     }
 }
 
-/// The checks the browser made of `control`.
 fn checks_of(control: &HtmlInputElement) -> ControlChecks {
     let state = control.validity();
     let validity = Validity {
@@ -674,7 +545,6 @@ fn checks_of(control: &HtmlInputElement) -> ControlChecks {
     }
 }
 
-/// The custom message `control` holds, if any.
 fn custom_message_of(control: &HtmlInputElement) -> String {
     let state = control.validity();
     let has_custom = state.custom_error();
@@ -685,7 +555,6 @@ fn custom_message_of(control: &HtmlInputElement) -> String {
     message.unwrap_or_default()
 }
 
-/// `message` with each line break as `\n`.
 fn normalized_lines(message: &str) -> String {
     let joined = message.replace("\r\n", "\n");
     joined.replace('\r', "\n")

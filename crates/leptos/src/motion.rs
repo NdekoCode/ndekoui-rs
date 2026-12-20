@@ -1,15 +1,3 @@
-//! The shared part of the motion module that the items import: the motion
-//! math of `ndekoui-core`, which gives springs, transitions, presences, the
-//! style of a box that follows its content and the plan of a word roll, the
-//! `Presence` part, which plays a presence on an element or on the rows of a
-//! keyed list, popped out of the flow or not, the measure of an element's
-//! size as it changes, the indicator that travels between the choices of a
-//! group, the slide of children to their new places, the digit wheel of a
-//! motion number, drag with momentum, endless keyframe loops, Base UI's transition status, the
-//! dating of an element's transitions from the change that began them, and the
-//! reduced motion preference, as ndekoui's `usePrefersReducedMotion` gives
-//! it.
-
 mod ancestor_activity;
 mod drag;
 mod entrance;
@@ -86,23 +74,15 @@ pub use travel::{
 };
 pub use wheel::{DigitStrip, DigitStripNode, use_digit_wheel};
 
-/// The system's reduced motion setting, as a media query.
 const REDUCED_MOTION_QUERY: &str = "(prefers-reduced-motion: reduce)";
 
 thread_local! {
-    /// The setting as the page last saw it, once a component has mounted.
-    /// One listener follows it for the whole page.
     static PAGE_PREFERENCE: OnceCell<ArcRwSignal<bool>> = const { OnceCell::new() };
 }
 
-/// Whether the system asks for reduced motion. It is `false` while the page
-/// is first drawn, so the server's render and the hydration agree, then the
-/// system's setting, followed as it changes. A component mounted later starts
-/// from the setting the page already knows.
 pub fn use_prefers_reduced_motion() -> Signal<bool> {
     let known = known_preference();
     let (prefers, set_prefers) = signal(known);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let page_preference = page_preference();
         let reduce = page_preference.get();
@@ -111,7 +91,6 @@ pub fn use_prefers_reduced_motion() -> Signal<bool> {
     prefers.into()
 }
 
-/// The setting, when a component of the page has already read it.
 fn known_preference() -> bool {
     PAGE_PREFERENCE.with(|cell| {
         let preference = cell.get();
@@ -119,7 +98,6 @@ fn known_preference() -> bool {
     })
 }
 
-/// The page's setting, read and followed from the first call on.
 fn page_preference() -> ArcRwSignal<bool> {
     PAGE_PREFERENCE.with(|cell| {
         let preference = cell.get_or_init(follow_preference);
@@ -127,7 +105,6 @@ fn page_preference() -> ArcRwSignal<bool> {
     })
 }
 
-/// Reads the setting, then follows it for as long as the page lives.
 fn follow_preference() -> ArcRwSignal<bool> {
     let preference = ArcRwSignal::new(false);
     let window = window();

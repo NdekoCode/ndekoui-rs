@@ -1,38 +1,3 @@
-//! Base UI's focus manager for a popup, for Leptos, as its
-//! `FloatingFocusManager` moves the focus: the popup's first tabbable
-//! element takes the focus as it opens, and the focus goes back to the
-//! trigger once the popup has left the page.
-//!
-//! A modal popup keeps the focus: two hidden guards around it send the Tab
-//! key back to its other end, and the rest of the page is hidden from
-//! assistive technology while it is open. A non-modal popup drawn in a
-//! portal lets the Tab key out through the portal's guards, to the element
-//! after its trigger, and closes when the focus leaves it for an unrelated
-//! element.
-//!
-//! ```ignore
-//! let trap = use_focus_trap(FocusTrapOptions {
-//!     open,
-//!     mounted,
-//!     popup,
-//!     trigger,
-//!     opened_with,
-//!     closed_with,
-//!     ..FocusTrapOptions::new()
-//! });
-//! view! {
-//!     <Show when=move || trap.draws_guards()>
-//!         <FocusGuard on_focus=trap.before_guard()/>
-//!     </Show>
-//!     <div node_ref=popup_node>...</div>
-//!     <Show when=move || trap.draws_guards()>
-//!         <FocusGuard on_focus=trap.after_guard()/>
-//!     </Show>
-//! }
-//! ```
-//!
-//! Closed from the keyboard, the popup gives the focus back with its ring.
-
 use js_sys::{Reflect, WeakMap, WeakSet};
 use leptos::ev::FocusEvent;
 use leptos::html::Span;
@@ -55,7 +20,6 @@ const GUARD_ATTRIBUTE: &str = "data-base-ui-focus-guard";
 const PORTAL_SELECTOR: &str = "[data-base-ui-portal]";
 const LIVE_REGION_SELECTOR: &str = "[aria-live]";
 const CLICK_TRIGGER_SELECTOR: &str = "[data-base-ui-click-trigger]";
-/// The text fields, as Base UI's `TYPEABLE_SELECTOR`.
 const TYPEABLE_SELECTOR: &str = "input:not([type='hidden']):not([disabled]),[contenteditable]:not([contenteditable='false']),textarea:not([disabled])";
 const PRESENT: &str = "";
 const SCRIPT: &str = "SCRIPT";
@@ -74,10 +38,8 @@ const DISABLED_FIELDSET: &str = "fieldset[disabled]";
 const FIRST_LEGEND: &str = "legend:first-of-type";
 const VISIBILITY: &str = "visibility";
 const HIDDEN: &str = "hidden";
-/// The visibilities that hide an element, as Base UI's `isHiddenByStyles`.
 const HIDDEN_VISIBILITIES: [&str; 2] = ["hidden", "collapse"];
 const DISPLAY: &str = "display";
-/// The displays that draw no box of their own.
 const NO_BOX_DISPLAYS: [&str; 2] = ["none", "contents"];
 const CHECK_VISIBILITY: &str = "checkVisibility";
 const DISABLED: &str = "disabled";
@@ -91,34 +53,23 @@ const POINTER_UP: &str = "pointerup";
 const POINTER_CANCEL: &str = "pointercancel";
 const TAB: &str = "Tab";
 const ZERO_TAB_INDEX_TAGS: [&str; 3] = ["AUDIO", "VIDEO", "DETAILS"];
-/// The style of a focus guard, Base UI's `visuallyHidden`.
 const GUARD_STYLE: &str = "clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;padding:0;width:1px;height:1px;margin:0;position:fixed;top:0;left:0";
-/// The `data-type` of a guard inside the popup's portal.
 const INSIDE: &str = "inside";
-/// The `data-type` of a guard where a portal sits.
 const OUTSIDE: &str = "outside";
 const TAB_INDEX_COPY_ATTRIBUTE: &str = "data-tabindex";
 const TAB_INDEX_COPY_SELECTOR: &str = "[data-tabindex]";
 const OUT_OF_TAB_ORDER: &str = "-1";
 const BUTTON: &str = "button";
-/// The property only WebKit supports, as Base UI tells the engines apart.
 const WEBKIT_PROPERTY: &str = "-webkit-backdrop-filter";
 const NONE: &str = "none";
-/// How many elements focused before a popup opened the page remembers, as
-/// Base UI's `LIST_LIMIT`.
 const PREVIOUSLY_FOCUSED_LIMIT: usize = 20;
 
 thread_local! {
     static MARKS: RefCell<Marks> = RefCell::new(Marks::new());
-    /// The elements focused before popups opened, oldest first, as Base UI's
-    /// `previouslyFocusedElements`.
     static PREVIOUSLY_FOCUSED: RefCell<Vec<Element>> = const { RefCell::new(Vec::new()) };
-    /// The focus waiting for the next frame, which a newer one cancels.
     static QUEUED_FOCUS: RefCell<Option<AnimationFrameRequestHandle>> = const { RefCell::new(None) };
 }
 
-/// How many open popups hide each element, as Floating UI's `markOthers`
-/// counts them, so the last one to close shows it again.
 struct Marks {
     hidden: WeakMap,
     marked: WeakMap,
@@ -137,111 +88,50 @@ impl Marks {
     }
 }
 
-/// Where the focus goes as a popup opens, as Base UI's `initialFocus`
-/// takes it.
 #[derive(Clone, Copy)]
 pub enum FocusOnOpen {
-    /// The popup's first tabbable element, or the popup itself: Base UI's
-    /// `true`.
     FirstTabbable,
-    /// Nowhere, Base UI's `false`: the focus stays where it is. A modal
-    /// popup whose trigger is a text field with the `combobox` role then
-    /// leaves the focus in that field and draws no guards.
     Unchanged,
-    /// Chosen as the popup opens, from what opened it, as Base UI's
-    /// function form.
     Chosen(Callback<Option<InteractionType>, InitialFocusTarget>),
 }
 
-/// The element a popup's focus manager moves the focus to as it opens.
 #[derive(Clone, Debug)]
 pub enum InitialFocusTarget {
-    /// The popup's first tabbable element, or the popup itself.
     FirstTabbable,
-    /// The popup's element.
     Popup,
-    /// This element, or the popup's first tabbable element when it cannot
-    /// take the focus.
     Element(Element),
-    /// None: the focus stays where it is.
     Unchanged,
 }
 
-/// Where the focus goes when the focused element of a popup leaves the
-/// page, as Base UI's `restoreFocus`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum RestoreFocus {
-    /// Nowhere: the focus falls to the page's body, Base UI's `false`.
     #[default]
     Off,
-    /// The popup's element takes it, Base UI's `"popup"`.
     Popup,
-    /// The popup's tabbable element focused last takes it, or else its last
-    /// tabbable element, or the popup, Base UI's `true`.
     Tabbable,
 }
 
-/// What a popup's focus manager follows, as Base UI's
-/// `FloatingFocusManager` takes it.
 #[derive(Clone, Copy)]
 pub struct FocusTrapOptions {
-    /// Whether the popup is open: the page is hidden while it is.
     pub open: Signal<bool>,
-    /// Whether the popup is in the page: the focus goes back once it is not.
-    /// The focus manager does nothing while it is false, as Base UI's
-    /// `disabled`.
     pub mounted: Signal<bool>,
-    /// The popup's element.
     pub popup: Signal<Option<Element>, LocalStorage>,
-    /// The trigger that opened the popup, which takes the focus back.
     pub trigger: Signal<Option<Element>, LocalStorage>,
-    /// What the person opened the popup with; `None` for a popup opened
-    /// from the code, which gives the focus back to the element focused
-    /// before it rather than to the trigger.
     pub opened_with: Signal<Option<InteractionType>>,
-    /// What the person closed the popup with: the focus goes back with its
-    /// ring after a close from the keyboard.
     pub closed_with: Signal<Option<InteractionType>>,
-    /// Whether the focus stays in the popup while the rest of the page is
-    /// hidden from assistive technology, as Base UI's `modal`. The Tab key
-    /// leaves a non-modal popup through its portal's guards, and the popup
-    /// closes when the focus leaves it.
     pub modal: bool,
-    /// Where the focus goes as the popup opens.
     pub initial_focus: FocusOnOpen,
-    /// Whether the focus goes back once the popup has left the page, as
-    /// Base UI's `returnFocus`, read as it leaves.
     pub return_focus: Signal<bool>,
-    /// Where the focus goes when the focused element leaves the page.
     pub restore_focus: RestoreFocus,
-    /// Whether a non-modal popup closes when the focus leaves it, as Base
-    /// UI's `closeOnFocusOut`.
     pub close_on_focus_out: bool,
-    /// Runs when the focus leaves a non-modal popup for an unrelated
-    /// element, with the event: the owner closes the popup with
-    /// `OpenChangeReason::FocusOut`.
     pub on_focus_out: Option<Callback<FocusEvent>>,
-    /// The element Shift+Tab reaches from the popup's first element, in
-    /// place of the guard before the portal, as Base UI's
-    /// `previousFocusableElement`.
     pub previous_focusable: Signal<Option<Element>, LocalStorage>,
-    /// The element Tab reaches from the popup's last element, in place of
-    /// the guard after the portal, as Base UI's `nextFocusableElement`.
     pub next_focusable: Signal<Option<Element>, LocalStorage>,
-    /// Elements outside the popup that count as inside it, as Base UI's
-    /// `getInsideElements`.
     pub inside_elements: Option<Callback<(), Vec<Element>>>,
-    /// Whether an element belongs to a popup opened from this one, to the
-    /// popup this one was opened from, or to one of their triggers, as Base
-    /// UI's floating tree tells: the focus moving there leaves the popup
-    /// open, and the focus in a popup opened from this one counts as inside
-    /// it when it leaves the page.
     pub is_inside_tree: Option<Callback<Element, bool>>,
 }
 
 impl FocusTrapOptions {
-    /// Base UI's defaults: a modal popup, out of the page, whose first
-    /// tabbable element takes the focus and which gives it back.
     pub fn new() -> Self {
         Self {
             open: Signal::stored(false),
@@ -270,42 +160,25 @@ impl Default for FocusTrapOptions {
     }
 }
 
-/// What a popup's focus manager remembers between events, as Base UI's
-/// refs.
 #[derive(Default)]
 struct TrapState {
-    /// The focus stays where it is once the popup leaves the page.
     prevents_return: bool,
-    /// A press on the trigger, or on a click trigger, is under way.
     is_pointer_down: bool,
-    /// The press under way started outside the popup.
     pointer_down_outside: bool,
-    /// The focus left the popup in its portal for an element that leaves
-    /// it open.
     inside_tree: bool,
-    /// The popup's tabbable element focused last.
     last_tabbable: Option<Element>,
-    /// Ends the press under way after a task.
     pointer_timer: Option<TimeoutHandle>,
-    /// Ends `inside_tree` after a task.
     blur_timer: Option<TimeoutHandle>,
 }
 
-/// The focus manager of one popup, for its guards.
 #[derive(Clone, Copy)]
 pub struct FocusTrap {
     options: FocusTrapOptions,
     state: StoredValue<TrapState, LocalStorage>,
-    /// The portal the trap is created in, as Base UI's
-    /// `usePortalContext`: known before the popup's element is in the page.
     portal: Option<PortalLink>,
 }
 
 impl FocusTrap {
-    /// Whether the popup's guards are drawn, as Base UI draws them while
-    /// the popup is in the page: around a modal popup, unless it leaves the
-    /// focus in its text field trigger, and around a non-modal popup drawn
-    /// in a portal.
     pub fn draws_guards(&self) -> bool {
         let is_mounted = self.options.mounted.get();
         if !is_mounted {
@@ -325,16 +198,10 @@ impl FocusTrap {
         link.is_some()
     }
 
-    /// Keeps the focus where it is once the popup has left the page, as
-    /// Base UI does after a hover leaving the trigger closes it.
     pub fn skip_return_focus(&self) {
         self.change(|state| state.prevents_return = true);
     }
 
-    /// The `on_focus` of the guard before the popup. In a modal popup, the
-    /// focus goes to the popup's last tabbable element. In a non-modal one,
-    /// the focus goes from the popup to the element before it, and from
-    /// outside the portal into the popup.
     pub fn before_guard(&self) -> Callback<FocusEvent> {
         let trap = *self;
         Callback::new(move |event: FocusEvent| {
@@ -342,10 +209,6 @@ impl FocusTrap {
         })
     }
 
-    /// The `on_focus` of the guard after the popup. In a modal popup, the
-    /// focus goes to the popup's first tabbable element. In a non-modal
-    /// one, the focus goes from the popup to the element after it, which
-    /// closes the popup, and from outside the portal back into the popup.
     pub fn after_guard(&self) -> Callback<FocusEvent> {
         let trap = *self;
         Callback::new(move |event: FocusEvent| {
@@ -417,8 +280,6 @@ impl FocusTrap {
         focus_element(target);
     }
 
-    /// Whether the popup leaves the focus in its trigger, a text field with
-    /// the `combobox` role, as Base UI's `isUntrappedTypeableCombobox`.
     fn is_untrapped_combobox(&self, trigger: Option<&Element>) -> bool {
         let leaves_focus = matches!(self.options.initial_focus, FocusOnOpen::Unchanged);
         if !leaves_focus {
@@ -427,7 +288,6 @@ impl FocusTrap {
         is_typeable_combobox(trigger)
     }
 
-    /// The elements outside the popup that count as inside it.
     fn inside_elements(&self) -> Vec<Element> {
         let Some(inside_elements) = self.options.inside_elements else {
             return Vec::new();
@@ -444,20 +304,15 @@ impl FocusTrap {
         answer.unwrap_or_default()
     }
 
-    /// Changes what the focus manager remembers, unless it is gone.
     fn change(&self, change: impl FnOnce(&mut TrapState)) {
         let _ = self.state.try_update_value(change);
     }
 
-    /// Reads what the focus manager remembers, or the default once it is
-    /// gone.
     fn read<T: Default>(&self, read: impl FnOnce(&TrapState) -> T) -> T {
         let value = self.state.try_with_value(read);
         value.unwrap_or_default()
     }
 
-    /// Marks a press under way, until the next task, as Base UI's
-    /// `pointerDownTimeout`.
     fn press_started(&self) {
         self.change(|state| {
             state.is_pointer_down = true;
@@ -478,30 +333,15 @@ impl FocusTrap {
     }
 }
 
-/// A hidden element the Tab key reaches at one end of a popup, as Base UI's
-/// `FocusGuard`. On Apple's systems in WebKit, where VoiceOver's cursor
-/// focuses only buttons, it takes the `button` role once it is in the page,
-/// so the cursor meets it too.
 #[component]
 pub fn FocusGuard(
-    /// Moves the focus on, on `focusin` as React runs `onFocus`: after the
-    /// portal around the guard has put its elements back in the Tab order.
     on_focus: Callback<FocusEvent>,
-    /// Whether the guard stands where a portal sits, outside the popup, as
-    /// Base UI's `data-type="outside"` guards do.
-    #[prop(optional)]
-    outside: bool,
-    /// Whether the guard stands beside a popup's trigger, as the guards of
-    /// Base UI's `useTriggerFocusGuards`, which carry no `data-type`.
-    #[prop(optional)]
-    untyped: bool,
-    /// Holds the guard's element.
-    #[prop(optional)]
-    node_ref: NodeRef<Span>,
+    #[prop(optional)] outside: bool,
+    #[prop(optional)] untyped: bool,
+    #[prop(optional)] node_ref: NodeRef<Span>,
 ) -> impl IntoView {
     let data_type = guard_type(outside, untyped);
     let role = RwSignal::new(None::<&'static str>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_voice_over_path = is_apple_webkit();
         if is_voice_over_path {
@@ -537,8 +377,6 @@ fn guard_type(outside: bool, untyped: bool) -> Option<&'static str> {
     Some(INSIDE)
 }
 
-/// Whether the page runs in WebKit on macOS, iOS or iPadOS, where VoiceOver
-/// may read it, as Base UI's `platform` flags tell.
 fn is_apple_webkit() -> bool {
     let is_webkit = web_sys::css::supports_with_value(WEBKIT_PROPERTY, NONE).unwrap_or_default();
     if !is_webkit {
@@ -551,8 +389,6 @@ fn is_apple_webkit() -> bool {
     is_apple_platform(&platform, touch_points)
 }
 
-/// Whether `platform`, lower case, names an Apple system: iOS, an iPad that
-/// reports itself as a Mac, or macOS.
 fn is_apple_platform(platform: &str, touch_points: i32) -> bool {
     let names_ios = platform == "ios";
     let names_device = platform.starts_with("ip");
@@ -564,8 +400,6 @@ fn is_apple_platform(platform: &str, touch_points: i32) -> bool {
     is_ios || is_mac
 }
 
-/// Manages the focus of the popup that `options` describe while it is in
-/// the page.
 pub fn use_focus_trap(options: FocusTrapOptions) -> FocusTrap {
     let state = StoredValue::new_local(TrapState::default());
     let portal = use_context::<PortalLink>();
@@ -584,13 +418,9 @@ pub fn use_focus_trap(options: FocusTrapOptions) -> FocusTrap {
     trap
 }
 
-/// Hides the rest of the page while the popup is open, as Base UI's two
-/// `markOthers` calls do: from assistive technology around a modal popup,
-/// and with the `data-base-ui-inert` marker around any popup.
 fn hide_page(trap: FocusTrap) {
     let options = trap.options;
     let unmark = StoredValue::new_local(None::<Unmark>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_open = options.open.get();
         let is_mounted = options.mounted.get();
@@ -623,10 +453,6 @@ fn show_page(unmark: StoredValue<Option<Unmark>, LocalStorage>) {
     previous.show();
 }
 
-/// The elements Base UI leaves to assistive technology besides the popup
-/// and its guards: its portal's guards, the elements that count as inside
-/// it, the elements beside it in the Tab order, and the text field that
-/// keeps the focus. Read in an effect, which runs again as they change.
 fn kept_elements(
     trap: FocusTrap,
     popup: &Element,
@@ -649,8 +475,6 @@ fn kept_elements(
     kept
 }
 
-/// The guards the portal of the popup draws where it sits, read so the
-/// effect that asks runs again once they are drawn.
 fn tracked_outside_guards(popup: &Element) -> Vec<Element> {
     let Some(link) = portal_link_of(popup) else {
         return Vec::new();
@@ -660,7 +484,6 @@ fn tracked_outside_guards(popup: &Element) -> Vec<Element> {
     guard_elements(before, after)
 }
 
-/// The guards the portal of the popup draws where it sits.
 fn outside_guards_of(popup: &Element) -> Vec<Element> {
     let Some(link) = portal_link_of(popup) else {
         return Vec::new();
@@ -682,20 +505,15 @@ fn guard_elements(
     guards
 }
 
-/// The node of the portal the popup is drawn in.
 fn portal_node_of(popup: &Element) -> Option<Element> {
     let link = portal_link_of(popup)?;
     let node = link.node.get_untracked()?;
     Some(node.into())
 }
 
-/// Tells the portal the popup is drawn in about its focus manager while the
-/// popup is in the page, as Base UI's `setFocusManagerState` does: the
-/// portal draws its guards around a non-modal popup only.
 fn tell_portal(trap: FocusTrap) {
     let options = trap.options;
     let told = StoredValue::new_local(None::<PortalLink>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_mounted = options.mounted.get();
         let element = options.popup.get();
@@ -733,13 +551,9 @@ fn forget_portal(told: StoredValue<Option<PortalLink>, LocalStorage>) {
     let _ = previous.focus_manager.try_set(None);
 }
 
-/// Holds the Tab key back while the focus is in a modal popup with nothing
-/// to tab to, as Base UI's focus manager does, so the focus never lands on
-/// a guard.
 fn hold_tab_without_tabbables(trap: FocusTrap) {
     let options = trap.options;
     let listener = StoredValue::new_local(None::<Listener>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_mounted = options.mounted.get();
         let element = options.popup.get();
@@ -789,13 +603,9 @@ fn hold_tab(popup: &Element, event: &Event) {
     event.stop_propagation();
 }
 
-/// Follows the presses on the page while the popup is open, as Base UI's
-/// focus manager does to tell a press outside from one inside, and to
-/// notice a press on a click trigger.
 fn track_presses(trap: FocusTrap) {
     let options = trap.options;
     let listeners = StoredValue::new_local(Vec::<Listener>::new());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_open = options.open.get();
         let is_mounted = options.mounted.get();
@@ -822,13 +632,9 @@ fn track_presses(trap: FocusTrap) {
     });
 }
 
-/// Closes a non-modal popup when the focus leaves it for an unrelated
-/// element, and puts the focus back in a popup whose focused element left
-/// the page, as Base UI's focus manager does with `closeOnFocusOut`.
 fn follow_focus_out(trap: FocusTrap) {
     let options = trap.options;
     let listeners = StoredValue::new_local(Vec::<Listener>::new());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_mounted = options.mounted.get();
         let element = options.popup.get();
@@ -893,8 +699,6 @@ impl FocusTrap {
         self.change(|state| state.pointer_down_outside = false);
     }
 
-    /// Whether a press lands on the popup, its trigger, its portal or an
-    /// element that counts as inside it.
     fn holds_press(&self, target: Option<&Element>) -> bool {
         let Some(target) = target else {
             return false;
@@ -934,9 +738,6 @@ impl FocusTrap {
         self.change(|state| state.last_tabbable = Some(element));
     }
 
-    /// Marks a focus change out of the popup in its portal, unless a press
-    /// outside caused it, as Base UI's `markInsideReactTree`: the portal's
-    /// guards close the popup when the Tab key leaves it.
     fn mark_inside_tree(&self) {
         let pressed_outside = self.read(|state| state.pointer_down_outside);
         if pressed_outside {
@@ -960,8 +761,6 @@ impl FocusTrap {
         self.change(|state| state.blur_timer = timer);
     }
 
-    /// The focus left the trigger or the popup, as Base UI's
-    /// `handleFocusOutside` reads it a microtask later.
     fn focus_left(&self, event: &Event, from_trigger: bool) {
         let Some(event) = event.dyn_ref::<FocusEvent>() else {
             return;
@@ -1030,10 +829,6 @@ impl FocusTrap {
         let _ = on_focus_out.try_run(event.clone());
     }
 
-    /// Whether the focus moved to an element that leaves the popup open:
-    /// the trigger, the popup, an element that holds it, its portal, an
-    /// element that counts as inside it, one of its guards or of the
-    /// elements beside it, or a popup of its tree.
     fn is_related(&self, related: Option<&Element>) -> bool {
         let Some(related) = related else {
             return false;
@@ -1090,9 +885,6 @@ impl FocusTrap {
         contains_same(&guards, related)
     }
 
-    /// Puts the focus back in the popup when the focused element left the
-    /// page, as Base UI's `restoreFocus`. Answers whether the focus manager
-    /// stops there, as it does once the popup itself has the focus.
     fn restore_focus(&self, target: Option<&Element>) -> bool {
         let restore = self.options.restore_focus;
         if restore == RestoreFocus::Off {
@@ -1115,8 +907,6 @@ impl FocusTrap {
         if let Some(popup_element) = popup_element.clone() {
             let _ = popup_element.focus();
             if restore == RestoreFocus::Popup {
-                // A press may remove the focused element as the browser
-                // moves the focus to it: focusing again a frame later wins.
                 request_animation_frame(move || {
                     let _ = popup_element.focus();
                 });
@@ -1132,8 +922,6 @@ impl FocusTrap {
         false
     }
 
-    /// Whether the focus is in the popup, in an element that counts as
-    /// inside it, or in a popup of its tree.
     fn holds_focus(&self, popup: Option<&Element>, active: Option<&Element>) -> bool {
         let in_popup = contains_element(popup, active);
         if in_popup {
@@ -1152,10 +940,6 @@ impl FocusTrap {
         self.is_inside_tree(active)
     }
 
-    /// Gives the focus back once the popup has left the page, as Base UI's
-    /// focus manager does as it unmounts: to the trigger, or to the element
-    /// focused before the popup opened, a microtask later. Focus that moved
-    /// out of the popup to an unrelated element stays there.
     fn return_focus(&self, session: ReturnSession) {
         let options = self.options;
         let active = document().active_element();
@@ -1203,21 +987,15 @@ impl FocusTrap {
     }
 }
 
-/// Where the focus was as a popup came into the page.
 struct ReturnSession {
     focused_before: Option<Element>,
     popup: Option<Element>,
-    /// The popup opened from the code: the focus goes back to the element
-    /// focused before it rather than to the trigger.
     prefers_previous: bool,
 }
 
-/// Moves the focus into the popup each time it opens while in the page, as
-/// Base UI's `initialFocus` effect does.
 fn focus_on_open(trap: FocusTrap) {
     let options = trap.options;
     let shown = StoredValue::new_local(None::<Element>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_open = options.open.get();
         let is_mounted = options.mounted.get();
@@ -1243,8 +1021,6 @@ fn focus_on_open(trap: FocusTrap) {
     });
 }
 
-/// Moves the focus into the popup as it opens, a microtask later, to the
-/// element the focus manager chooses.
 fn focus_initial(
     trap: FocusTrap,
     popup: Element,
@@ -1291,7 +1067,6 @@ fn focus_initial(
     });
 }
 
-/// The element the focus goes to, or `None` when it stays where it is.
 fn initial_target(
     initial_focus: FocusOnOpen,
     opened_with: Option<InteractionType>,
@@ -1326,9 +1101,6 @@ fn initial_element(target: InitialFocusTarget, popup: &Element) -> Option<HtmlEl
     }
 }
 
-/// The choice Base UI's dialog and popover make, its
-/// `createDefaultInitialFocus`: the popup itself after a touch, so no
-/// virtual keyboard opens, and its first tabbable element otherwise.
 pub fn default_popup_focus(opened_with: Option<InteractionType>) -> InitialFocusTarget {
     let choice = initial_focus(opened_with);
     match choice {
@@ -1337,13 +1109,9 @@ pub fn default_popup_focus(opened_with: Option<InteractionType>) -> InitialFocus
     }
 }
 
-/// Remembers where the focus was as the popup comes into the page, and
-/// gives it back once the popup has left, or once the focus manager goes
-/// away while the popup is in the page.
 fn follow_return(trap: FocusTrap) {
     let options = trap.options;
     let session = StoredValue::new_local(None::<ReturnSession>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_mounted = options.mounted.get();
         let element = options.popup.get();
@@ -1400,7 +1168,6 @@ fn is_same_element(first: Option<&Element>, second: Option<&Element>) -> bool {
     first.is_same_node(Some(second.as_ref()))
 }
 
-/// The element of `elements` that is `element`.
 fn same_in(elements: &[HtmlElement], element: &Element) -> Option<HtmlElement> {
     let node: &web_sys::Node = element.as_ref();
     let found = elements
@@ -1425,8 +1192,6 @@ fn is_body(active: Option<&Element>, body: Option<&HtmlElement>) -> bool {
     body_node.is_same_node(Some(active.as_ref()))
 }
 
-/// Whether the element is in the page and shown, as Base UI's
-/// `isElementVisible` reads it.
 fn is_element_visible(element: Option<&Element>) -> bool {
     let Some(element) = element else {
         return false;
@@ -1455,8 +1220,6 @@ fn is_element_visible(element: Option<&Element>) -> bool {
     !NO_BOX_DISPLAYS.contains(&display.as_str())
 }
 
-/// Whether the element is a text field with the `combobox` role, as Base
-/// UI's `isTypeableCombobox` reads it.
 fn is_typeable_combobox(element: Option<&Element>) -> bool {
     let Some(element) = element else {
         return false;
@@ -1473,9 +1236,6 @@ fn is_typeable_combobox(element: Option<&Element>) -> bool {
     element.matches(TYPEABLE_SELECTOR).unwrap_or_default()
 }
 
-/// The trigger when it is still in the page, or else the element focused
-/// before the popup opened, the other way round for a popup opened from
-/// the code, or else the element focused last before a popup opened.
 fn return_element(
     trigger: Option<Element>,
     before: Option<Element>,
@@ -1500,8 +1260,6 @@ fn is_not_body(element: &Element) -> bool {
     element.tag_name() != BODY
 }
 
-/// Remembers an element focused before a popup opened, as Base UI's
-/// `addPreviouslyFocusedElement`, keeping the last ones still in the page.
 fn remember_focused(element: Option<Element>) {
     PREVIOUSLY_FOCUSED.with_borrow_mut(|list| {
         list.retain(is_in_page);
@@ -1518,7 +1276,6 @@ fn remember_focused(element: Option<Element>) {
     });
 }
 
-/// The element focused last before a popup opened, still in the page.
 fn previously_focused() -> Option<Element> {
     PREVIOUSLY_FOCUSED.with_borrow_mut(|list| {
         list.retain(is_in_page);
@@ -1531,8 +1288,6 @@ fn is_previously_focused(element: &Element) -> bool {
     is_same_element(previous.as_ref(), Some(element))
 }
 
-/// The element itself when the Tab key reaches it, or its first tabbable
-/// child, or the element.
 fn first_tabbable_of(element: &Element) -> Option<HtmlElement> {
     let html = element.dyn_ref::<HtmlElement>()?.clone();
     let is_tabbable = is_tabbable(&html);
@@ -1555,10 +1310,8 @@ fn is_tabbable(element: &HtmlElement) -> bool {
     !positions.is_empty()
 }
 
-/// How a queued focus behaves.
 struct FocusQueue {
     prevents_scroll: bool,
-    /// Asked in the frame: the focus moves only if it answers `true`.
     should_focus: Option<Box<dyn Fn() -> bool>>,
 }
 
@@ -1571,8 +1324,6 @@ impl FocusQueue {
     }
 }
 
-/// Focuses `element` in the next frame, in place of any focus queued
-/// before, as Base UI's `enqueueFocus`.
 fn enqueue_focus(element: Option<HtmlElement>, queue: FocusQueue) {
     QUEUED_FOCUS.with_borrow_mut(|queued| {
         let previous = queued.take();
@@ -1605,16 +1356,12 @@ fn focus_element(element: Option<HtmlElement>) {
     let _ = element.focus();
 }
 
-/// Which way the Tab key goes.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum TabDirection {
     Forward,
     Backward,
 }
 
-/// The element the Tab key reaches from the focused one in the whole page,
-/// or `reference` at either end, as Base UI's `getNextTabbable` and
-/// `getPreviousTabbable` find it.
 pub(crate) fn tabbable_beside_focus(
     direction: TabDirection,
     reference: Option<&Element>,
@@ -1648,8 +1395,6 @@ fn position_of(elements: &[HtmlElement], element: Option<&Element>) -> Option<us
         .position(|candidate| node.is_same_node(Some(candidate.as_ref())))
 }
 
-/// The position after or before `position` in a list of `count`, or the
-/// first or the last when the focus is not in the list.
 fn step_from(position: Option<usize>, direction: TabDirection, count: usize) -> Option<usize> {
     let forward = direction == TabDirection::Forward;
     let Some(position) = position else {
@@ -1664,8 +1409,6 @@ fn step_from(position: Option<usize>, direction: TabDirection, count: usize) -> 
     position.checked_sub(1)
 }
 
-/// Whether a focus event comes from, or goes to, an element outside
-/// `container`, as Base UI's `isOutsideEvent` reads it.
 pub(crate) fn is_outside_event(event: &FocusEvent, container: &Element) -> bool {
     let related = event.related_target();
     let related = related.and_then(|target| target.dyn_into::<web_sys::Node>().ok());
@@ -1675,8 +1418,6 @@ pub(crate) fn is_outside_event(event: &FocusEvent, container: &Element) -> bool 
     !container.contains(Some(&related))
 }
 
-/// Takes the elements of `container` out of the Tab order, keeping their
-/// tab index in `data-tabindex`, as Base UI's `disableFocusInside`.
 pub(crate) fn disable_focus_inside(container: &Element) {
     let tabbable = tabbable_elements(container);
     for element in tabbable {
@@ -1687,8 +1428,6 @@ pub(crate) fn disable_focus_inside(container: &Element) {
     }
 }
 
-/// Gives the elements of `container` their tab index back, as Base UI's
-/// `enableFocusInside`.
 pub(crate) fn enable_focus_inside(container: &Element) {
     let Ok(found) = container.query_selector_all(TAB_INDEX_COPY_SELECTOR) else {
         return;
@@ -1711,7 +1450,6 @@ pub(crate) fn enable_focus_inside(container: &Element) {
     }
 }
 
-/// The guard drawn just before or just after the popup's element.
 pub(crate) fn inside_guard(popup: &Element, direction: TabDirection) -> Option<HtmlElement> {
     let sibling = match direction {
         TabDirection::Backward => popup.previous_element_sibling(),
@@ -1725,8 +1463,6 @@ pub(crate) fn inside_guard(popup: &Element, direction: TabDirection) -> Option<H
     sibling.dyn_into::<HtmlElement>().ok()
 }
 
-/// The elements of `container` the Tab key reaches, in order, as Base UI's
-/// `tabbable` finds them.
 pub(crate) fn tabbable_elements(container: &Element) -> Vec<HtmlElement> {
     let Ok(found) = container.query_selector_all(CANDIDATE_SELECTOR) else {
         return Vec::new();
@@ -1772,8 +1508,6 @@ fn candidate_of<'a>(element: &HtmlElement, group: Option<&'a str>) -> TabCandida
     }
 }
 
-/// The tab index the `tabbable` library reads: 0 for a `<details>`, an
-/// `<audio>` or a `<video>` without one, and for an editable element.
 fn tab_index_of(element: &HtmlElement) -> i32 {
     let tab_index = element.tab_index();
     let is_negative = tab_index < 0;
@@ -1794,8 +1528,6 @@ fn tab_index_of(element: &HtmlElement) -> i32 {
     tab_index
 }
 
-/// Whether the element can take the focus: enabled, shown, outside an
-/// inert subtree and a closed `<details>`.
 fn is_focusable(element: &HtmlElement) -> bool {
     let is_disabled = property_is_true(element, DISABLED);
     if is_disabled {
@@ -1873,7 +1605,6 @@ fn property_is_true(element: &HtmlElement, name: &str) -> bool {
     value.is_ok_and(|value| value.is_truthy())
 }
 
-/// The radio group of a named radio button, with its form.
 fn radio_group(element: &HtmlElement) -> Option<String> {
     let is_input = element.tag_name() == INPUT;
     if !is_input {
@@ -1900,14 +1631,12 @@ fn is_checked(element: &HtmlElement) -> bool {
     input.checked()
 }
 
-/// The marks one open popup put on the rest of the page.
 struct Unmark {
     hidden: Vec<Element>,
     marked: Vec<Element>,
 }
 
 impl Unmark {
-    /// Takes the marks off, showing what no other popup hides.
     fn show(self) {
         MARKS.with_borrow_mut(|marks| {
             for element in &self.hidden {
@@ -1936,10 +1665,6 @@ impl Unmark {
     }
 }
 
-/// Marks everything outside the popup and the portals inside its own, as
-/// Base UI's two `markOthers` calls: the `data-base-ui-inert` marker on all
-/// but the popup and, when `hides_from_readers`, `aria-hidden` on all but
-/// the popup, its guards, the `kept` elements and the page's live regions.
 fn hide_others(popup: &Element, kept: &[Element], hides_from_readers: bool) -> Unmark {
     let nested_portals = nested_portals(popup);
     let mut kept_for_marking = vec![popup.clone()];
@@ -1970,8 +1695,6 @@ fn hide_others(popup: &Element, kept: &[Element], hides_from_readers: bool) -> U
     Unmark { hidden, marked }
 }
 
-/// The elements hidden from assistive technology around the popup: none,
-/// unless it `hides`.
 fn hidden_others(
     popup: &Element,
     marked_kept: &[Element],
@@ -1990,8 +1713,6 @@ fn hidden_others(
     others(&kept_for_hiding)
 }
 
-/// The portals drawn inside the popup's own portal, such as a nested
-/// dialog's.
 fn nested_portals(popup: &Element) -> Vec<Element> {
     let mut portals = Vec::new();
     let own_portal = popup.closest(PORTAL_SELECTOR).ok().flatten();
@@ -2013,8 +1734,6 @@ fn nested_portals(popup: &Element) -> Vec<Element> {
     portals
 }
 
-/// The page's live regions, which keep their announcements behind a modal
-/// popup.
 fn live_regions() -> Vec<Element> {
     let mut regions = Vec::new();
     let Some(body) = document().body() else {
@@ -2048,8 +1767,6 @@ fn guards_of(popup: &Element) -> Vec<Element> {
     guards
 }
 
-/// The elements of `<body>` beside the branches that lead to `kept`, as
-/// Floating UI's `markOthers` walks them.
 fn others(kept: &[Element]) -> Vec<Element> {
     let mut found = Vec::new();
     let Some(body) = document().body() else {

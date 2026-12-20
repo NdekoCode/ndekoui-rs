@@ -1,7 +1,3 @@
-//! The popup of a select, as Base UI's `Select.Portal`,
-//! `Select.Positioner`, `Select.Popup`, `Select.List` and the scroll
-//! arrows.
-
 use std::time::Duration;
 
 use leptos::attribute_interceptor::AttributeInterceptor;
@@ -41,9 +37,6 @@ const UP: &str = "up";
 const DOWN: &str = "down";
 const ARROW_STYLE: &str = "position: absolute;";
 
-/// Draws its children in a portal while the popup is in the page, as Base
-/// UI's `Select.Portal`: open, closing, or hidden while the trigger has
-/// the focus.
 #[component]
 pub fn SelectPortal(children: ChildrenFn) -> impl IntoView {
     let select = use_select().select;
@@ -58,14 +51,11 @@ pub fn SelectPortal(children: ChildrenFn) -> impl IntoView {
     }
 }
 
-/// Where the positioner placed the popup, which the popup reports.
 #[derive(Clone, Copy)]
 struct Placement {
     anchored: AnchorPosition,
 }
 
-/// The positioner's node: the select's state and its placement both
-/// follow it.
 #[derive(Clone, Copy)]
 struct PositionerNode {
     element: ElementSignal,
@@ -81,27 +71,13 @@ impl<E: ElementType> NodeRefContainer<E> for PositionerNode {
     }
 }
 
-/// Places the popup next to the trigger, as Base UI's
-/// `Select.Positioner`, over the transparent layer that catches the
-/// presses outside a modal select. It locks the page's scroll while a
-/// modal select is open.
 #[component]
 pub fn SelectPositioner(
-    /// The side of the trigger the popup goes on.
-    #[prop(optional)]
-    side: Option<Side>,
-    /// The gap between the trigger and the popup, in pixels.
-    #[prop(optional)]
-    side_offset: f64,
-    /// How the popup lines up with the trigger along the side.
-    #[prop(optional)]
-    align: Option<Align>,
-    /// How far the popup moves along the side, in pixels.
-    #[prop(optional)]
-    align_offset: f64,
-    /// The positioner's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(optional)] side: Option<Side>,
+    #[prop(optional)] side_offset: f64,
+    #[prop(optional)] align: Option<Align>,
+    #[prop(optional)] align_offset: f64,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let select = use_select().select;
@@ -114,7 +90,6 @@ pub fn SelectPositioner(
         ..PositionerOptions::default()
     };
     let anchored = use_anchor_position(options);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let trigger = select.trigger.get();
         anchored.set_anchor(trigger);
@@ -182,9 +157,6 @@ pub fn SelectPositioner(
     }
 }
 
-/// Locks the page's scroll while a modal select is open, as Base UI's
-/// `useAnchoredPopupScrollLock`: a list a finger opened locks it only when
-/// it is as wide as the viewport.
 fn lock_scroll(select: Select) {
     let touch_fills = RwSignal::new(false);
     let wants_lock = Signal::derive(move || {
@@ -195,7 +167,6 @@ fn lock_scroll(select: Select) {
         let method = select.open_method.get();
         method == Some(InteractionType::Touch)
     });
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let wants = wants_lock.get();
         let is_touch = is_touch_open.get();
@@ -214,8 +185,6 @@ fn lock_scroll(select: Select) {
     use_scroll_lock(locks);
 }
 
-/// The popup's node: the select's state and its transition both follow
-/// it.
 #[derive(Clone, Copy)]
 struct PopupNode {
     element: ElementSignal,
@@ -231,14 +200,9 @@ impl<E: ElementType> NodeRefContainer<E> for PopupNode {
     }
 }
 
-/// The popup itself, as Base UI's `Select.Popup`: it takes the keys that
-/// move the highlight and the characters typed to find an item. Without a
-/// `SelectList` it is the list. Attributes given to it land on the popup.
 #[component]
 pub fn SelectPopup(
-    /// The popup's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let context = use_select();
@@ -310,8 +274,6 @@ pub fn SelectPopup(
     });
     follow_arrows(select);
     let trap = use_focus_trap(trap_options(context));
-    // The popup always stands in `SelectPortal`, so its guards come with
-    // it, as Base UI draws them.
     let draws_guards = move || select.transition.is_mounted();
     let before_guard = move || {
         let draws = draws_guards();
@@ -363,9 +325,6 @@ pub fn SelectPopup(
     }
 }
 
-/// The focus of a select's popup, as Base UI's `SelectPopup` sets up
-/// `FloatingFocusManager`: the popup takes the focus as it opens and
-/// gives it back to the trigger as it closes.
 fn trap_options(context: SelectContext) -> FocusTrapOptions {
     let select = context.select;
     let mounted = Signal::derive(move || select.transition.is_mounted());
@@ -391,8 +350,6 @@ fn trap_options(context: SelectContext) -> FocusTrapOptions {
     }
 }
 
-/// The arrows follow the list as it opens: Base UI checks them in the
-/// frame after the popup is placed.
 fn follow_arrows(select: Select) {
     Effect::new(move |_| {
         let is_open = select.open.get();
@@ -408,8 +365,6 @@ fn follow_arrows(select: Select) {
     });
 }
 
-/// Shows the arrows `scroller` can scroll toward, Base UI's
-/// `handleScrollArrowVisibility`.
 fn show_arrows(select: Select, scroller: Option<&Element>) {
     let Some(scroller) = scroller else {
         return;
@@ -432,25 +387,18 @@ fn scroll_of(scroller: &Element) -> ListScroll {
     }
 }
 
-/// The element that scrolls: the list, or the popup without one.
 fn scroller_of(select: Select) -> Option<Element> {
     let list = select.list.get_untracked();
     list.or_else(|| select.popup.get_untracked())
 }
 
-/// The list of the items, as Base UI's `Select.List`: it scrolls inside
-/// the popup, without a scroll bar while the popup draws scroll arrows.
-/// Attributes given to it land on its `<div>`.
 #[component]
 pub fn SelectList(
-    /// The list's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let select = use_select().select;
     let node = NodeRef::<leptos::html::Div>::new();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let loaded = node.get();
         let element = loaded.map(Element::from);
@@ -497,38 +445,24 @@ fn list_classes(caller: Option<String>, hides_scrollbar: bool) -> Option<String>
     Some(format!("{caller} {DISABLE_SCROLLBAR_CLASS}"))
 }
 
-/// Scrolls the list up while the pointer rests on it, as Base UI's
-/// `Select.ScrollUpArrow`; it shows once the list leaves its top.
 #[component]
 pub fn SelectScrollUpArrow(
-    /// The arrow's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the arrow stays in the page while it cannot scroll.
-    #[prop(optional)]
-    keep_mounted: bool,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] keep_mounted: bool,
     children: ChildrenFn,
 ) -> impl IntoView {
     draw_arrow(true, class, keep_mounted, children)
 }
 
-/// Scrolls the list down while the pointer rests on it, as Base UI's
-/// `Select.ScrollDownArrow`; it shows until the list reaches its bottom.
 #[component]
 pub fn SelectScrollDownArrow(
-    /// The arrow's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the arrow stays in the page while it cannot scroll.
-    #[prop(optional)]
-    keep_mounted: bool,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] keep_mounted: bool,
     children: ChildrenFn,
 ) -> impl IntoView {
     draw_arrow(false, class, keep_mounted, children)
 }
 
-/// One scroll arrow, as Base UI's `SelectScrollArrow`: the pointer moving
-/// over it scrolls the list an item at a time, every 40 ms.
 fn draw_arrow(
     is_up: bool,
     class: MaybeProp<String>,
@@ -601,7 +535,6 @@ fn draw_arrow(
     }
 }
 
-/// The arrow's node: its own reference and its transition both follow it.
 #[derive(Clone, Copy)]
 struct ArrowNode {
     node: NodeRef<leptos::html::Div>,
@@ -630,7 +563,6 @@ fn direction_of(is_up: bool) -> &'static str {
     DOWN
 }
 
-/// Runs the next step of an arrow after 40 ms.
 fn schedule_step(
     select: Select,
     is_up: bool,
@@ -650,9 +582,6 @@ fn clear_step(timer: StoredValue<Option<TimeoutHandle>>) {
     handle.clear();
 }
 
-/// One step of an arrow, Base UI's `scrollNextItem`: the list scrolls to
-/// the next item past the arrow, and steps again until it reaches its
-/// edge.
 fn step(
     select: Select,
     is_up: bool,

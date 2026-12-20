@@ -1,33 +1,3 @@
-//! Base UI 1.9.0's scroll area: a viewport that scrolls with its own
-//! scrollbars hidden, and scrollbars drawn over it whose thumbs follow the
-//! scroll, show while the pointer is over the area or it scrolls, and drag
-//! or jump the viewport. `ndekoui_core::scroll_area` holds the rules; these
-//! parts measure the page, apply them and follow the pointer. Pages read
-//! left to right, as Base UI without a direction provider.
-//!
-//! Base UI's root renders the stylesheet that hides the viewport's own
-//! scrollbars just before itself; here `DisableScrollbarStyle` renders it,
-//! so attributes given to the root through `attr:` reach the root only.
-//!
-//! ```ignore
-//! use ndekoui_leptos::Orientation;
-//! use ndekoui_leptos::scroll_area::{
-//!     DisableScrollbarStyle, ScrollAreaCorner, ScrollAreaRoot, ScrollAreaScrollbar,
-//!     ScrollAreaThumb, ScrollAreaViewport,
-//! };
-//!
-//! view! {
-//!     <DisableScrollbarStyle />
-//!     <ScrollAreaRoot>
-//!         <ScrollAreaViewport>{children()}</ScrollAreaViewport>
-//!         <ScrollAreaScrollbar orientation=Orientation::Vertical>
-//!             <ScrollAreaThumb />
-//!         </ScrollAreaScrollbar>
-//!         <ScrollAreaCorner />
-//!     </ScrollAreaRoot>
-//! }
-//! ```
-
 use std::cell::Cell;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -69,11 +39,8 @@ const CLIENT_Y: &str = "clientY";
 const SCROLL_LEFT: &str = "scrollLeft";
 const SCROLL_TOP: &str = "scrollTop";
 
-/// Whether the overflow properties are registered as not inherited, once a
-/// page, as Base UI does to keep deep content fast.
 static OVERFLOW_VARS_REGISTERED: AtomicBool = AtomicBool::new(false);
 
-/// What the parts of one scroll area share: Base UI's root context.
 #[derive(Clone, Copy)]
 pub struct ScrollAreaContext {
     root_id: StoredValue<String>,
@@ -139,7 +106,6 @@ impl ScrollAreaContext {
         format!("{root_id}{suffix}")
     }
 
-    /// Whether the content scrolls along either axis now.
     fn is_scrolling(&self) -> bool {
         let across = self.scrolling_x.get();
         let down = self.scrolling_y.get();
@@ -174,7 +140,6 @@ impl ScrollAreaContext {
         }
     }
 
-    /// Marks the axis as scrolling for [`SCROLL_TIMEOUT_MS`] more.
     fn start_scrolling(self, orientation: Orientation) {
         let scrolling = self.scrolling_of(orientation);
         set_if_changed(scrolling, true);
@@ -185,7 +150,6 @@ impl ScrollAreaContext {
         });
     }
 
-    /// Follows a scroll the user made: the axes it moved scroll for a while.
     fn handle_scroll(self, position: Point) {
         let moved = self
             .tracker
@@ -206,7 +170,6 @@ impl ScrollAreaContext {
         set_if_changed(self.touch_modality, is_touch);
     }
 
-    /// The pointer over the root: hovering unless it is a touch.
     fn on_root_pointer(self, event: &PointerEvent) {
         self.track_modality(event);
         let is_touch = event.pointer_type() == TOUCH;
@@ -226,8 +189,6 @@ impl ScrollAreaContext {
         root.contains(node.as_ref())
     }
 
-    /// A wheel, a pointer or a key on the viewport: the next scrolls are
-    /// the user's.
     fn mark_user_scroll(self) {
         self.is_programmatic.set_value(false);
     }
@@ -244,8 +205,6 @@ impl ScrollAreaContext {
             let position = scroll_point(&viewport);
             self.handle_scroll(position);
         }
-        // Scrolls stay the user's until they come to rest, so that a
-        // momentum scroll after the gesture still counts.
         let is_programmatic = self.is_programmatic;
         let delay = Duration::from_millis(SCROLL_END_MS);
         restart_timeout(self.scroll_end, delay, move || {
@@ -253,8 +212,6 @@ impl ScrollAreaContext {
         });
     }
 
-    /// Turns the viewport's scroll snapping off for a drag, keeping what it
-    /// was.
     fn disable_viewport_snap(self) {
         let Some(viewport) = live(self.viewport) else {
             return;
@@ -269,8 +226,6 @@ impl ScrollAreaContext {
         }
     }
 
-    /// A press on a thumb, or the end of a press on its track: the thumb
-    /// captures the pointer and drags.
     fn pointer_down(self, event: &PointerEvent, orientation: Orientation) {
         if !is_primary_press(event.button()) {
             return;
@@ -299,8 +254,6 @@ impl ScrollAreaContext {
         }
     }
 
-    /// The end of a drag: the axis stops scrolling at once and the snapping
-    /// comes back.
     fn pointer_up(self, event: &PointerEvent) {
         let pointer = event.pointer_id();
         let released = self.drag.try_update_value(|drag| drag.release(pointer));
@@ -328,9 +281,6 @@ impl ScrollAreaContext {
         }
     }
 
-    /// A move during a drag scrolls the viewport by the share of the track
-    /// the pointer travelled. A move without the primary button means the
-    /// release went missing.
     fn pointer_move(self, event: &PointerEvent) {
         let pointer = event.pointer_id();
         let is_holder = self.drag.with_value(|drag| drag.is_held_by(pointer));
@@ -361,8 +311,6 @@ impl ScrollAreaContext {
         self.start_scrolling(orientation);
     }
 
-    /// A press on a track jumps the viewport so the thumb centres under the
-    /// pointer, then drags from there.
     fn track_press(self, event: &PointerEvent, orientation: Orientation) {
         if !is_primary_press(event.button()) {
             return;
@@ -399,8 +347,6 @@ impl ScrollAreaContext {
         self.pointer_down(event, orientation);
     }
 
-    /// A wheel over a scrollbar scrolls the viewport along its axis, and
-    /// leaves the page to scroll once the viewport reaches an edge.
     fn wheel(self, event: &WheelEvent, orientation: Orientation) {
         let Some(viewport) = live(self.viewport) else {
             return;
@@ -427,9 +373,6 @@ impl ScrollAreaContext {
         self.handle_scroll(position);
     }
 
-    /// Measures the viewport and the scrollbars, then sizes and places the
-    /// thumbs, writes the overflow properties and updates the state:
-    /// `computeThumbPosition`.
     fn compute(self) {
         let Some(viewport) = live(self.viewport) else {
             return;
@@ -487,7 +430,6 @@ impl ScrollAreaContext {
     }
 }
 
-/// A boolean data attribute: present and empty when on.
 fn flag(is_on: bool) -> Option<&'static str> {
     is_on.then_some("")
 }
@@ -502,7 +444,6 @@ fn set_if_changed<T: PartialEq + Send + Sync + 'static>(signal: RwSignal<T>, nex
     }
 }
 
-/// Clears the timeout `slot` holds, then starts another.
 fn restart_timeout(
     slot: StoredValue<Option<TimeoutHandle>>,
     delay: Duration,
@@ -526,8 +467,6 @@ fn clear_timeout(slot: StoredValue<Option<TimeoutHandle>>) {
     }
 }
 
-/// The element a part's `node_ref` holds while it is on the page, as a ref
-/// that empties when its element goes.
 fn live(node: NodeRef<html::Div>) -> Option<HtmlElement> {
     let element = node.try_get_untracked().flatten()?;
     let html: HtmlElement = element.into();
@@ -561,14 +500,12 @@ fn set_number(object: &JsValue, name: &str, value: f64) {
     let _ = Reflect::set(object, &key, &number);
 }
 
-/// The pointer's place, with the fractions the typed getters drop.
 fn client_point(event: &PointerEvent) -> Point {
     let x = number_of(event, CLIENT_X);
     let y = number_of(event, CLIENT_Y);
     Point { x, y }
 }
 
-/// The viewport's scroll position, with its fractions.
 fn scroll_point(viewport: &HtmlElement) -> Point {
     let x = number_of(viewport, SCROLL_LEFT);
     let y = number_of(viewport, SCROLL_TOP);
@@ -588,7 +525,6 @@ fn set_scroll_along(viewport: &HtmlElement, orientation: Orientation, value: f64
     set_number(viewport, name, value);
 }
 
-/// The content's and the viewport's lengths along `orientation`.
 fn sizes_along(viewport: &HtmlElement, orientation: Orientation) -> (f64, f64) {
     match orientation {
         Orientation::Horizontal => {
@@ -616,7 +552,6 @@ fn viewport_metrics(viewport: &HtmlElement) -> ViewportMetrics {
     }
 }
 
-/// An element's length along `orientation` and its thickness across it.
 fn lengths_of(element: &HtmlElement, orientation: Orientation) -> (f64, f64) {
     let width = f64::from(element.offset_width());
     let height = f64::from(element.offset_height());
@@ -631,7 +566,6 @@ fn computed_style_of(element: &HtmlElement) -> Option<CssStyleDeclaration> {
     computed.ok().flatten()
 }
 
-/// The padding or the margins at both ends of an axis: `getOffset`.
 fn spacing_of(element: &HtmlElement, spacing: Spacing, orientation: Orientation) -> f64 {
     let Some(style) = computed_style_of(element) else {
         return 0.0;
@@ -692,8 +626,6 @@ fn drag_track(
     }
 }
 
-/// Moves a thumb to its place, shrunk past an edge through its own size
-/// property.
 fn place_thumb(thumb: Option<&HtmlElement>, place: Option<ThumbPlace>, orientation: Orientation) {
     let (Some(thumb), Some(place)) = (thumb, place) else {
         return;
@@ -706,9 +638,7 @@ fn place_thumb(thumb: Option<&HtmlElement>, place: Option<ThumbPlace>, orientati
     let _ = style.set_property(TRANSFORM, &transform);
 }
 
-/// Registers the overflow properties as lengths that do not inherit, once
-/// a page and never in WebKit, whose `inherit` then fails: Base UI's
-/// `removeCSSVariableInheritance`.
+// NOTE: WebKit is left out: `inherit` fails there on a registered property.
 fn register_overflow_vars() {
     let was_registered = OVERFLOW_VARS_REGISTERED.swap(true, Ordering::Relaxed);
     if was_registered {
@@ -736,7 +666,6 @@ fn register_overflow_vars() {
         let _ = Reflect::set(&definition, &"syntax".into(), &"<length>".into());
         let _ = Reflect::set(&definition, &"inherits".into(), &false.into());
         let _ = Reflect::set(&definition, &"initialValue".into(), &"0px".into());
-        // A property registered already throws, which changes nothing.
         let _ = register.call1(&css, &definition);
     }
 }
@@ -754,7 +683,6 @@ fn supports(css: &JsValue, condition: &str) -> bool {
     answer.unwrap_or(false)
 }
 
-/// The animations running in the viewport's subtree that end.
 fn finite_animations(viewport: &HtmlElement) -> Vec<JsValue> {
     let get = Reflect::get(viewport, &JsValue::from_str("getAnimations"));
     let Some(get) = get.ok().and_then(|value| value.dyn_into::<Function>().ok()) else {
@@ -769,8 +697,6 @@ fn finite_animations(viewport: &HtmlElement) -> Vec<JsValue> {
     animations.iter().filter(ends).collect()
 }
 
-/// Whether an animation ends: neither its duration nor its iterations are
-/// infinite, as Base UI's `getFiniteAnimations` keeps them.
 fn ends(animation: &JsValue) -> bool {
     let effect = Reflect::get(animation, &JsValue::from_str("effect"));
     let effect = effect.ok().filter(|effect| effect.is_object());
@@ -798,8 +724,6 @@ fn ends(animation: &JsValue) -> bool {
     !runs_forever && !repeats_forever
 }
 
-/// Measures again once the animations in the viewport's subtree settle,
-/// since a transform can move the content without a resize.
 fn compute_after_animations(context: ScrollAreaContext) {
     let Some(viewport) = live(context.viewport) else {
         return;
@@ -820,8 +744,6 @@ fn compute_after_animations(context: ScrollAreaContext) {
     });
 }
 
-/// What the viewport keeps on the page while it is drawn: a resize
-/// observer, and the wait for its animations. Dropping it stops both.
 struct ViewportWatch {
     observer: web_sys::ResizeObserver,
     _on_resize: Closure<dyn FnMut(Array)>,
@@ -862,7 +784,6 @@ impl Drop for ViewportWatch {
 }
 
 impl ScrollAreaContext {
-    /// Whether the viewport still has the sizes the last pass measured.
     fn has_same_sizes(&self) -> bool {
         let Some(viewport) = live(self.viewport) else {
             return false;
@@ -876,8 +797,6 @@ impl ScrollAreaContext {
     }
 }
 
-/// A non-passive `wheel` listener on a scrollbar, so it can keep the wheel
-/// from the page. Dropping it removes it.
 struct WheelListener {
     scrollbar: HtmlElement,
     on_wheel: Closure<dyn FnMut(Event)>,
@@ -917,14 +836,11 @@ impl Drop for WheelListener {
     }
 }
 
-/// What a scrollbar hands its thumb.
 #[derive(Clone, Copy)]
 struct ScrollbarContext {
     orientation: Orientation,
 }
 
-/// The stylesheet that hides the viewport's own scrollbars, which Base UI
-/// renders just before each root. Render it before `ScrollAreaRoot`.
 #[component]
 pub fn DisableScrollbarStyle() -> impl IntoView {
     view! {
@@ -934,11 +850,6 @@ pub fn DisableScrollbarStyle() -> impl IntoView {
     }
 }
 
-/// The scroll area's root: a `presentation` box that places the
-/// scrollbars, follows the pointer over it and gives its parts their
-/// shared state. `overflow_edge_threshold` sets how far content must hide
-/// past an edge to count as overflowing it. Other attributes reach it
-/// through `attr:`.
 #[component]
 pub fn ScrollAreaRoot(
     #[prop(into, optional)] overflow_edge_threshold: MaybeProp<EdgeThresholds>,
@@ -990,7 +901,6 @@ pub fn ScrollAreaRoot(
     }
 }
 
-/// The part's own style, then the caller's.
 fn with_caller_style(own: String, caller: Option<String>) -> String {
     let Some(caller) = caller else {
         return own;
@@ -998,7 +908,6 @@ fn with_caller_style(own: String, caller: Option<String>) -> String {
     format!("{own};{caller}")
 }
 
-/// The caller's classes, then the one that hides the native scrollbars.
 fn viewport_class(caller: Option<String>) -> String {
     let caller = caller.unwrap_or_default();
     if caller.is_empty() {
@@ -1007,9 +916,6 @@ fn viewport_class(caller: Option<String>) -> String {
     format!("{caller} {DISABLE_SCROLLBAR_CLASS}")
 }
 
-/// The scrolling container, with its native scrollbars hidden. It is in
-/// the tab order while its content overflows, so a keyboard can scroll it.
-/// Other attributes reach it through `attr:`.
 #[component]
 pub fn ScrollAreaViewport(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -1017,8 +923,6 @@ pub fn ScrollAreaViewport(
 ) -> impl IntoView {
     let context = expect_context::<ScrollAreaContext>();
     let data_id = context.id_with(VIEWPORT_SUFFIX);
-    // A layout pass whenever the scrollbars show or hide, mount or leave,
-    // or the thresholds change.
     Effect::new(move |_| {
         context.hidden.track();
         context.thresholds.track();
@@ -1035,15 +939,11 @@ pub fn ScrollAreaViewport(
         };
         let viewport: HtmlElement = viewport.into();
         register_overflow_vars();
-        // `pointerenter` does not fire for a pointer already over the
-        // viewport when it mounts.
         let is_hovered = viewport.matches(HOVER).unwrap_or(false);
         if is_hovered {
             set_if_changed(context.hovering, true);
         }
         let watch = ViewportWatch::start(context, &viewport);
-        // Owned by this run of the effect, so it stops when the effect runs
-        // again or goes away.
         StoredValue::new_local(watch);
     });
     let classes = move || viewport_class(class.get());
@@ -1074,10 +974,6 @@ pub fn ScrollAreaViewport(
     }
 }
 
-/// A scrollbar along one side of the viewport, drawn only while the
-/// content overflows that way unless `keep_mounted`. It shows its thumb's
-/// size through a custom property, scrolls the viewport under a wheel and
-/// jumps it on a press. Other attributes reach it through `attr:`.
 #[component]
 pub fn ScrollAreaScrollbar(
     #[prop(default = Orientation::Vertical)] orientation: Orientation,
@@ -1132,7 +1028,6 @@ pub fn ScrollAreaScrollbar(
                 data-overflow-y-start=move || flag(context.edges.get().y_start)
                 data-overflow-y-end=move || flag(context.edges.get().y_end)
                 on:pointerdown=move |event| context.track_press(&event, orientation)
-                // Native scrollbars never take the focus when pressed.
                 on:mousedown=move |event| event.prevent_default()
                 on:pointerup=move |event| context.pointer_up(&event)
                 on:pointercancel=move |event| context.pointer_up(&event)
@@ -1144,8 +1039,6 @@ pub fn ScrollAreaScrollbar(
     }
 }
 
-/// The thumb of the scrollbar around it, which the scroll moves and which
-/// drags the viewport. Other attributes reach it through `attr:`.
 #[component]
 pub fn ScrollAreaThumb(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let context = expect_context::<ScrollAreaContext>();
@@ -1192,8 +1085,6 @@ pub fn ScrollAreaThumb(#[prop(into, optional)] class: MaybeProp<String>) -> impl
     }
 }
 
-/// The corner between the two scrollbars, drawn only while both are.
-/// Other attributes reach it through `attr:`.
 #[component]
 pub fn ScrollAreaCorner(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let context = expect_context::<ScrollAreaContext>();

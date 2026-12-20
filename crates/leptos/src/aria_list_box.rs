@@ -1,33 +1,3 @@
-//! React Aria Components' `ListBox` for Leptos: a list of options the user
-//! selects, one or many. The arrow keys, Home, End, Page Up and Page Down
-//! move the focus between the enabled options, typed letters find one,
-//! Space, Enter and presses select, Shift extends a multiple selection,
-//! Control (or Command) with A selects every option and Escape clears the
-//! selection. Sections group the options under a header, and separators
-//! sit between them.
-//!
-//! ```ignore
-//! use leptos::prelude::*;
-//! use ndekoui_leptos::aria_list_box::{ListBox, ListBoxItem, SelectionMode};
-//!
-//! view! {
-//!     <ListBox selection_mode=SelectionMode::Multiple default_selected_keys=vec!["vue"]>
-//!         <ListBoxItem id="react" text_value="React" let:is_selected>
-//!             "React"
-//!             {move || is_selected.get().then_some(" (selected)")}
-//!         </ListBoxItem>
-//!         <ListBoxItem id="vue" text_value="Vue" let:_is_selected>"Vue"</ListBoxItem>
-//!     </ListBox>
-//! }
-//! ```
-//!
-//! Ported from `react-aria-components` 1.22.1 (`ListBox`, `ListBoxItem`,
-//! `ListBoxSection`, `Header`, `Separator`) and `react-aria` 3.53.1
-//! (`useListBox`, `useOption`, `useListBoxSection`,
-//! `useSelectableCollection`, `useSelectableItem`, `useTypeSelect`), Apache
-//! License 2.0, Copyright 2020 Adobe. THIRD_PARTY_NOTICES.md holds the
-//! notice.
-
 use std::time::Duration;
 
 use leptos::context::Provider;
@@ -46,37 +16,29 @@ use crate::aria_interactions::{
     PressOptions, PressPointer, is_mac, use_aria_id, use_focus_ring, use_hover, use_press,
 };
 
-/// What a `data-*` or `aria-*` attribute that is set holds.
 const TRUE: &str = "true";
 
-/// The parts' classes when the caller gives none.
 const LIST_BOX_CLASS: &str = "react-aria-ListBox";
 const ITEM_CLASS: &str = "react-aria-ListBoxItem";
 const SECTION_CLASS: &str = "react-aria-ListBoxSection";
 const HEADER_CLASS: &str = "react-aria-Header";
 const SEPARATOR_CLASS: &str = "react-aria-Separator";
 
-/// How long a typed search lasts after its last key.
 const SEARCH_RESET: Duration = Duration::from_millis(1000);
 
-/// `Some("true")` when `is_set`, for a `data-*` attribute.
 fn flag(is_set: bool) -> Option<&'static str> {
     is_set.then_some(TRUE)
 }
 
-/// The caller's class, or `fallback` when it gives none.
 fn class_or(class: MaybeProp<String>, fallback: &str) -> String {
     let given = class.get();
     given.unwrap_or_else(|| fallback.to_string())
 }
 
-/// An option's id: the list's, then the option's key (`getItemId`).
 fn option_id(list_id: &str, key: &str) -> String {
     format!("{list_id}-option-{key}")
 }
 
-/// Whether Control, or Command on Apple's systems, is held
-/// (`isCtrlKeyPressed`).
 fn is_control_pressed(event: &ev::KeyboardEvent) -> bool {
     if is_mac() {
         return event.meta_key();
@@ -84,7 +46,6 @@ fn is_control_pressed(event: &ev::KeyboardEvent) -> bool {
     event.ctrl_key()
 }
 
-/// What a list box shares with its options.
 #[derive(Clone, Copy)]
 struct ListBoxState {
     id: StoredValue<String>,
@@ -98,7 +59,6 @@ struct ListBoxState {
 }
 
 impl ListBoxState {
-    /// Focuses the option of `key`, and keeps it as the focused one.
     fn focus_key(&self, key: String) {
         let list_id = self.id.get_value();
         let id = option_id(&list_id, &key);
@@ -110,15 +70,12 @@ impl ListBoxState {
         }
     }
 
-    /// Selects or lets go `key` from a press, extending with Shift.
     fn select(&self, key: &str, shift: bool) {
         let options = self.options.get_value();
         self.selection
             .update(|selection| selection.select(&options, key, shift));
     }
 
-    /// Adds `character` to the typed search and focuses the option it
-    /// finds, from the focused one on, else from the first.
     fn type_search(&self, character: &str) {
         let mut search = self.search.get_value();
         search.push_str(character);
@@ -140,8 +97,6 @@ impl ListBoxState {
         self.search_timer.set_value(timer);
     }
 
-    /// The ids `useSlotId` gives an option's label or description: kept
-    /// until the list is mounted, then dropped, as no element carries them.
     fn pending_id(&self, id: &str) -> Option<String> {
         let is_mounted = self.is_mounted.get();
         let is_pending = !is_mounted;
@@ -149,9 +104,6 @@ impl ListBoxState {
     }
 }
 
-/// The key the focus takes as the list itself is focused: the focused one,
-/// else the first selected or enabled one, or the last when the focus comes
-/// back from after the list.
 fn entry_key(state: &ListBoxState, event: &ev::FocusEvent) -> Option<String> {
     let focused = state.focused.get_untracked();
     if focused.is_some() {
@@ -168,7 +120,6 @@ fn entry_key(state: &ListBoxState, event: &ev::FocusEvent) -> Option<String> {
     first_selected.or_else(|| first_key(&options))
 }
 
-/// Whether the element the focus left comes after the list in the page.
 fn comes_from_after(event: &ev::FocusEvent) -> bool {
     let list = event
         .current_target()
@@ -183,8 +134,6 @@ fn comes_from_after(event: &ev::FocusEvent) -> bool {
     position & Node::DOCUMENT_POSITION_FOLLOWING != 0
 }
 
-/// The `tabindex` of the list: in the Tab order until an option holds the
-/// focus.
 fn list_tab_index(focused: Option<&str>) -> &'static str {
     if focused.is_some() {
         return "-1";
@@ -192,23 +141,12 @@ fn list_tab_index(focused: Option<&str>) -> &'static str {
     "0"
 }
 
-/// A list of options to select (`ListBox`): its [`ListBoxItem`]s, and the
-/// [`ListBoxSection`]s and [`Separator`]s between them, go in `children`.
 #[component]
 pub fn ListBox(
-    /// The id of the element that names the list (`aria-labelledby`).
-    #[prop(into, optional)]
-    aria_labelledby: Option<String>,
-    /// How many options the list keeps selected (`selectionMode`).
-    #[prop(optional)]
-    selection_mode: SelectionMode,
-    /// The keys selected at first (`defaultSelectedKeys`).
-    #[prop(optional)]
-    default_selected_keys: Vec<&'static str>,
-    /// The list's class; `react-aria-ListBox` when left out.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The options.
+    #[prop(into, optional)] aria_labelledby: Option<String>,
+    #[prop(optional)] selection_mode: SelectionMode,
+    #[prop(optional)] default_selected_keys: Vec<&'static str>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let keys = default_selected_keys.iter().map(|key| key.to_string());
@@ -267,7 +205,6 @@ pub fn ListBox(
     }
 }
 
-/// The list's keys: moves, Escape, select all, and the typed search.
 fn list_key_down(state: &ListBoxState, event: &ev::KeyboardEvent) {
     let key = event.key();
     let shift = event.shift_key();
@@ -321,8 +258,6 @@ fn list_key_down(state: &ListBoxState, event: &ev::KeyboardEvent) {
     }
 }
 
-/// The `tabindex` of an option: none when disabled, `0` for the focused
-/// one.
 fn tab_index_of(is_disabled: bool, is_focused: bool) -> Option<&'static str> {
     if is_disabled {
         return None;
@@ -333,7 +268,6 @@ fn tab_index_of(is_disabled: bool, is_focused: bool) -> Option<&'static str> {
     Some("-1")
 }
 
-/// `"true"` or `"false"`, for `aria-selected`.
 fn bool_text(value: bool) -> &'static str {
     if value {
         return "true";
@@ -341,24 +275,12 @@ fn bool_text(value: bool) -> &'static str {
     "false"
 }
 
-/// An option of the list (`ListBoxItem`). Its children are drawn with
-/// whether it is selected, as React's render function takes
-/// `isSelected`.
 #[component]
 pub fn ListBoxItem<F, V>(
-    /// The option's key (`id`).
-    #[prop(into)]
-    id: String,
-    /// The text the typed search reads (`textValue`).
-    #[prop(into, optional)]
-    text_value: Option<String>,
-    /// The option can be neither focused nor selected.
-    #[prop(optional)]
-    is_disabled: bool,
-    /// The option's class; `react-aria-ListBoxItem` when left out.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Draws the option's content from whether it is selected.
+    #[prop(into)] id: String,
+    #[prop(into, optional)] text_value: Option<String>,
+    #[prop(optional)] is_disabled: bool,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: F,
 ) -> impl IntoView
 where
@@ -469,7 +391,6 @@ where
             {children(is_selected)}
         </div>
     };
-    // Past 26 attributes the view macro stops, so the handlers come after.
     item.add_any_attr((
         on(ev::focus, focus),
         on(ev::blur, move |_| ring.blur()),
@@ -484,17 +405,12 @@ where
     ))
 }
 
-/// The id a section's header carries, which names the section.
 #[derive(Clone)]
 struct SectionHeading(String);
 
-/// A group of options under a [`Header`] (`ListBoxSection`).
 #[component]
 pub fn ListBoxSection(
-    /// The section's class; `react-aria-ListBoxSection` when left out.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The header and the options.
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let heading_id = use_aria_id();
@@ -511,13 +427,9 @@ pub fn ListBoxSection(
     }
 }
 
-/// The title of a [`ListBoxSection`] (`Header`).
 #[component]
 pub fn Header(
-    /// The header's class; `react-aria-Header` when left out.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The title.
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let heading = expect_context::<SectionHeading>();
@@ -528,12 +440,7 @@ pub fn Header(
     }
 }
 
-/// A line between the options or the sections of a list (`Separator`).
 #[component]
-pub fn Separator(
-    /// The separator's class; `react-aria-Separator` when left out.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-) -> impl IntoView {
+pub fn Separator(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     view! { <div role="separator" class=move || class_or(class, SEPARATOR_CLASS)></div> }
 }

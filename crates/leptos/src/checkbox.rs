@@ -1,18 +1,3 @@
-//! The headless checkbox: Base UI's `Checkbox`, for Leptos.
-//!
-//! ```ignore
-//! use ndekoui_leptos::checkbox::{Checkbox, CheckboxIndicator};
-//!
-//! view! {
-//!     <label>
-//!         <Checkbox default_checked=true>
-//!             <CheckboxIndicator>"✓"</CheckboxIndicator>
-//!         </Checkbox>
-//!         "Notify the team"
-//!     </label>
-//! }
-//! ```
-
 use leptos::context::Provider;
 use leptos::ev;
 use leptos::html;
@@ -29,62 +14,25 @@ use crate::spread::SpreadProof;
 
 const CONTROL: CheckableControl = CheckableControl::Checkbox;
 
-/// What a checkbox tells its indicator.
 #[derive(Clone, Copy)]
 struct CheckboxContext {
     state: Signal<CheckableState>,
 }
 
-/// Base UI's `Checkbox.Root`: a `<span role="checkbox">` that acts as a
-/// button, beside a hidden `<input type="checkbox">` that holds the value
-/// for a form and that a `<label>` names.
-///
-/// `checked` makes the checkbox show the caller's state, and
-/// `default_checked` gives the state it starts with. Its `<label>`, around it
-/// or pointing at `id`, names it through `aria-labelledby`. Other attributes
-/// and events reach the `<span>` through `attr:` and `on:`.
 #[component]
 pub fn Checkbox(
-    /// `id` of the hidden input, which a `<label for>` points at, in place
-    /// of the one the part makes.
-    #[prop(into, optional)]
-    id: MaybeProp<String>,
-    /// Whether the checkbox is ticked, held by the caller.
-    #[prop(into, optional)]
-    checked: MaybeProp<bool>,
-    /// Whether the checkbox starts ticked, when the caller does not hold
-    /// its state.
-    #[prop(optional)]
-    default_checked: bool,
-    /// Whether the checkbox is neither ticked nor clear.
-    #[prop(into, optional)]
-    indeterminate: Signal<bool>,
-    /// Whether the checkbox ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Whether the checkbox shows its state without letting the user change
-    /// it.
-    #[prop(into, optional)]
-    read_only: Signal<bool>,
-    /// Whether a form needs the checkbox ticked.
-    #[prop(into, optional)]
-    required: Signal<bool>,
-    /// The name of the hidden input, for a form.
-    #[prop(into, optional)]
-    name: MaybeProp<String>,
-    /// The value of the hidden input, for a form.
-    #[prop(into, optional)]
-    value: MaybeProp<String>,
-    /// Runs with the new state each time the user ticks or clears the
-    /// checkbox.
-    #[prop(into, optional)]
-    on_checked_change: Option<Callback<bool>>,
-    /// The classes of the `<span>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The indicator, drawn inside the `<span>`.
-    #[prop(optional)]
-    children: Option<Children>,
+    #[prop(into, optional)] id: MaybeProp<String>,
+    #[prop(into, optional)] checked: MaybeProp<bool>,
+    #[prop(optional)] default_checked: bool,
+    #[prop(into, optional)] indeterminate: Signal<bool>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] read_only: Signal<bool>,
+    #[prop(into, optional)] required: Signal<bool>,
+    #[prop(into, optional)] name: MaybeProp<String>,
+    #[prop(into, optional)] value: MaybeProp<String>,
+    #[prop(into, optional)] on_checked_change: Option<Callback<bool>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let root_id = use_id();
     let made_input_id = use_id();
@@ -108,7 +56,6 @@ pub fn Checkbox(
     let starting_checked = is_checked.get_untracked();
     let span_node = NodeRef::<html::Span>::new();
     let input_node = NodeRef::<html::Input>::new();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| name_by_label(span_node, input_node));
 
     let input_style = move || {
@@ -205,21 +152,11 @@ pub fn Checkbox(
     }
 }
 
-/// Base UI's `Checkbox.Indicator`: a `<span>` drawn while the checkbox is
-/// ticked or indeterminate. It enters with `data-starting-style` and leaves
-/// with `data-ending-style`, so its CSS transitions play, and carries the
-/// checkbox's state attributes for its children's styles.
 #[component]
 pub fn CheckboxIndicator(
-    /// Whether the indicator stays in the page while the checkbox is clear.
-    #[prop(optional)]
-    keep_mounted: bool,
-    /// The classes of the `<span>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// What the indicator draws, such as a check and a dash.
-    #[prop(optional)]
-    children: Option<ChildrenFn>,
+    #[prop(optional)] keep_mounted: bool,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] children: Option<ChildrenFn>,
 ) -> impl IntoView {
     let context = expect_context::<CheckboxContext>();
     let state = context.state;

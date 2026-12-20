@@ -1,28 +1,3 @@
-//! Base UI's portal for Leptos: draws its children at the end of `<body>`,
-//! in a `<div data-base-ui-portal>` of their own, so a popup escapes the
-//! overflow and the stacking of the page around its trigger. A portal drawn
-//! inside another one goes inside that one's node, as Base UI's
-//! `FloatingPortal` nests them, so a nested dialog stays above its parent.
-//!
-//! ```ignore
-//! view! {
-//!     <Portal>
-//!         <div class="fixed inset-0">"Above the page"</div>
-//!     </Portal>
-//! }
-//! ```
-//!
-//! While a non-modal popup drawn in it is open, the portal also draws, where
-//! it stands, two hidden focus guards around a hidden element that owns its
-//! node for assistive technology, as Base UI's `FloatingPortal` does: the
-//! Tab key goes from the trigger into the popup and from the popup to the
-//! element after the trigger, and the popup's elements leave the Tab order
-//! while the focus is elsewhere. The popup's focus manager
-//! (`crate::focus_trap`) finds its portal from the popup's element.
-//!
-//! The portal draws nothing on the server: its children appear once the page
-//! runs, as React draws a portal only in the browser.
-
 use std::cell::RefCell;
 
 use leptos::ev::FocusEvent;
@@ -46,48 +21,28 @@ const PORTAL_SELECTOR: &str = "[data-base-ui-portal]";
 const PRESENT: &str = "";
 const FOCUS_IN: &str = "focusin";
 const FOCUS_OUT: &str = "focusout";
-/// The style of the element that owns the portal's node, Base UI's
-/// `ownerVisuallyHidden`.
 const OWNER_STYLE: &str = "clip-path:inset(50%);position:fixed;top:0;left:0";
 
 thread_local! {
-    /// The portals in the page, by the id of their node, for the focus
-    /// manager of the popup drawn in each.
     static LINKS: RefCell<Vec<(String, PortalLink)>> = const { RefCell::new(Vec::new()) };
 }
 
-/// What the focus manager of a popup tells the portal it is drawn in, as
-/// Base UI's `setFocusManagerState` does.
 #[derive(Clone, Copy)]
 pub(crate) struct FocusManagerState {
-    /// Whether the popup keeps the focus: the portal draws its guards only
-    /// for a popup that does not.
     pub(crate) modal: bool,
-    /// Whether the popup closes when the Tab key leaves it.
     pub(crate) close_on_focus_out: bool,
-    /// Whether the popup is open.
     pub(crate) open: Signal<bool>,
-    /// The popup's element, whose guards the portal's guards lead to.
     pub(crate) popup: Signal<Option<Element>, LocalStorage>,
-    /// The popup's trigger, beside which the Tab key goes on.
     pub(crate) trigger: Signal<Option<Element>, LocalStorage>,
-    /// Closes the popup when the focus leaves it.
     pub(crate) on_focus_out: Option<Callback<FocusEvent>>,
 }
 
-/// What a portal shares with the focus manager of the popup drawn in it,
-/// as Base UI's `PortalContext`.
 #[derive(Clone, Copy)]
 pub(crate) struct PortalLink {
-    /// The portal's node, once it is in the page.
     pub(crate) node: RwSignal<Option<HtmlElement>, LocalStorage>,
-    /// The guard drawn before the portal's place.
     pub(crate) before_outside: NodeRef<Span>,
-    /// The guard drawn after the portal's place.
     pub(crate) after_outside: NodeRef<Span>,
-    /// The focus manager of the popup drawn in the portal, while it has one.
     pub(crate) focus_manager: RwSignal<Option<FocusManagerState>, LocalStorage>,
-    /// Whether the elements of the node are out of the Tab order.
     focus_inside_disabled: StoredValue<bool>,
 }
 
@@ -102,15 +57,11 @@ impl PortalLink {
         }
     }
 
-    /// Whether the focus manager of the popup keeps the focus, as Base UI
-    /// reads `focusManagerState?.modal`.
     fn is_modal(&self) -> bool {
         let state = self.focus_manager.get();
         state.is_some_and(|state| state.modal)
     }
 
-    /// Whether the guards are drawn: while a non-modal popup is open in the
-    /// node.
     fn draws_guards(&self) -> bool {
         let state = self.focus_manager.get();
         let Some(state) = state else {
@@ -134,9 +85,6 @@ impl PortalLink {
         state.popup.get_untracked()
     }
 
-    /// The `on_focus` of the guard before the portal's place: from outside
-    /// the node, the focus goes into the popup; from the popup, it goes to
-    /// the element before the guard.
     fn before_outside_focused(&self, event: &FocusEvent) {
         let Some(node) = self.node.get_untracked() else {
             return;
@@ -153,9 +101,6 @@ impl PortalLink {
         focus(previous);
     }
 
-    /// The `on_focus` of the guard after the portal's place: from outside
-    /// the node, the focus goes into the popup; from the popup, it goes to
-    /// the element after the guard, and the popup closes.
     fn after_outside_focused(&self, event: &FocusEvent) {
         let Some(node) = self.node.get_untracked() else {
             return;
@@ -183,9 +128,6 @@ impl PortalLink {
         on_focus_out.run(event.clone());
     }
 
-    /// Takes the node's elements out of the Tab order once the focus leaves
-    /// it, and puts them back once the focus comes in, as Base UI's portal
-    /// does for a non-modal popup.
     fn focus_moved(&self, event: &FocusEvent) {
         let Some(node) = self.node.get_untracked() else {
             return;
@@ -217,8 +159,6 @@ impl PortalLink {
     }
 }
 
-/// The portal a popup is drawn in, found from its element, as Base UI's
-/// focus manager reads `usePortalContext`.
 pub(crate) fn portal_link_of(element: &Element) -> Option<PortalLink> {
     let node = element.closest(PORTAL_SELECTOR).ok().flatten()?;
     let id = node.id();
@@ -248,30 +188,19 @@ fn focus(element: Option<HtmlElement>) {
     let _ = element.focus();
 }
 
-/// The node of the portal a part is drawn in, for a portal drawn inside it.
 #[derive(Clone, Copy)]
 struct PortalNode(StoredValue<HtmlElement, LocalStorage>);
 
-/// Draws `children` in a node of their own at the end of `<body>`, or at
-/// the end of the node of the portal it is drawn in, or at the end of
-/// `container` when one is given.
 #[component]
 pub fn Portal(
-    /// The role of the hidden element that owns the node while a non-modal
-    /// popup is open, as Base UI's `portalOwnerRole`.
-    #[prop(optional)]
-    owner_role: Option<&'static str>,
-    /// The element the node goes into, as Base UI's `container`: the
-    /// portal waits for it to be in the page.
-    #[prop(optional)]
-    container: Option<Signal<Option<Element>, LocalStorage>>,
+    #[prop(optional)] owner_role: Option<&'static str>,
+    #[prop(optional)] container: Option<Signal<Option<Element>, LocalStorage>>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let id = use_id();
     let parent = use_context::<PortalNode>();
     let link = PortalLink::new();
     let node_id = id.clone();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let container = container_of(parent, container);
         let Some(container) = container else {
@@ -292,15 +221,9 @@ pub fn Portal(
         let children = children.clone();
         let mounted = mount_to(node, move || {
             provide_context(PortalNode(stored_node));
-            // The focus manager of a popup drawn here knows its portal as
-            // it is created, before the popup's element is in the page.
             provide_context(link);
-            // Read without tracking, so a signal the children read never
-            // draws the portal again.
             untrack(|| children())
         });
-        // Owned by this run of the effect: the children leave the page,
-        // then their node, when the portal goes away.
         let mounted = StoredValue::new_local(Some(mounted));
         Owner::on_cleanup(move || {
             let _ = mounted.try_update_value(|mounted| {
@@ -326,12 +249,8 @@ pub fn Portal(
     }
 }
 
-/// Listens to the focus crossing the node while no modal popup is drawn in
-/// it, and gives the node's elements their tab index back as a popup opens,
-/// before its focus manager moves the focus in.
 fn follow_focus(link: PortalLink) {
     let listeners = StoredValue::new_local(Vec::<Listener>::new());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let node = link.node.get();
         let is_modal = link.is_modal();
@@ -373,8 +292,6 @@ fn follow_focus(link: PortalLink) {
     });
 }
 
-/// The element a portal's node goes into: the chosen container once it is
-/// in the page, else the node of the portal around it, else `<body>`.
 fn container_of(
     parent: Option<PortalNode>,
     chosen: Option<Signal<Option<Element>, LocalStorage>>,

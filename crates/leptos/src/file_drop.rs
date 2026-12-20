@@ -1,7 +1,3 @@
-//! Files a reader drags over the whole page or picks with the browser's file
-//! picker, for ndekoui's chat-file-upload: the window's drag events follow a
-//! drag of files, and a drop or a pick gives its files.
-
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
 use ndekoui_core::file_drop::{DragState, DragStep};
@@ -12,7 +8,6 @@ use crate::listener::{BUBBLE, Listener};
 pub use ndekoui_core::file_drop::added_files;
 pub use web_sys::File;
 
-/// The type a drag lists when it carries files.
 const FILES_TYPE: &str = "Files";
 
 const DRAG_ENTER: &str = "dragenter";
@@ -23,8 +18,6 @@ const DRAG_OVER: &str = "dragover";
 
 const DROP: &str = "drop";
 
-/// Whether a drag carries files, as the browser lists `Files` among its
-/// types.
 fn carries_files(event: &DragEvent) -> bool {
     let Some(transfer) = event.data_transfer() else {
         return false;
@@ -34,14 +27,12 @@ fn carries_files(event: &DragEvent) -> bool {
     types.includes(&files_type, 0)
 }
 
-/// The drag event of `event` when it carries files.
 fn files_drag_of(event: &Event) -> Option<&DragEvent> {
     let drag = event.dyn_ref::<DragEvent>()?;
     let has_files = carries_files(drag);
     has_files.then_some(drag)
 }
 
-/// The files of a list, in order.
 fn files_of(list: &FileList) -> Vec<File> {
     let count = list.length();
     let mut files = Vec::new();
@@ -62,9 +53,6 @@ fn dropped_files(event: &DragEvent) -> Vec<File> {
     files_of(&list)
 }
 
-/// The files the reader picked in the file input of a `change` event. Once
-/// read, the input is emptied, so picking the same file again adds it
-/// again.
 pub fn take_picked_files(event: &Event) -> Vec<File> {
     let target = event.target();
     let input = target.and_then(|target| target.dyn_into::<HtmlInputElement>().ok());
@@ -80,7 +68,6 @@ pub fn take_picked_files(event: &Event) -> Vec<File> {
     files
 }
 
-/// A drag of files followed on the window.
 #[derive(Clone, Copy)]
 struct WindowDrag {
     state: StoredValue<DragState>,
@@ -127,7 +114,6 @@ impl WindowDrag {
         self.apply(DragStep::Leave);
     }
 
-    /// Lets the page take the drop, which a page refuses by default.
     fn hold(event: &Event) {
         let Some(drag) = files_drag_of(event) else {
             return;
@@ -159,10 +145,6 @@ impl WindowDrag {
     }
 }
 
-/// Follows drags of files over the whole window while `disabled` is false,
-/// as ndekoui's upload does, and says whether files are over the page.
-/// `on_drop` gets the files of each drop. A drag that carries no files,
-/// such as dragged text, is left alone.
 pub fn use_window_file_drop(disabled: Signal<bool>, on_drop: Callback<Vec<File>>) -> Signal<bool> {
     let state = StoredValue::new(DragState::default());
     let is_dragging = RwSignal::new(false);
@@ -172,7 +154,6 @@ pub fn use_window_file_drop(disabled: Signal<bool>, on_drop: Callback<Vec<File>>
         on_drop,
     };
     let listeners = StoredValue::new_local(Vec::new());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_disabled = disabled.get();
         let was_following = listeners.with_value(|current: &Vec<Listener>| !current.is_empty());

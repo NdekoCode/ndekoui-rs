@@ -1,25 +1,3 @@
-//! Escape and a press outside close a popup, for Leptos, as Floating UI's
-//! `useDismiss` decides inside Base UI 1.9.0. `ndekoui_core::dismiss` holds
-//! the rules; this part listens to the page while the popup is open.
-//!
-//! ```ignore
-//! use_dismiss(DismissOptions {
-//!     open: is_open.into(),
-//!     popup: popup_element.into(),
-//!     outside_press_events: Signal::stored(OutsidePressEvents::all(PressMode::Intentional)),
-//!     on_dismiss: Callback::new(move |(reason, _event)| close(reason)),
-//!     ..DismissOptions::new()
-//! });
-//! ```
-//!
-//! Escape closes the popup from wherever the focus is; pressed inside it,
-//! the key goes no further, so a popup inside another closes alone. A press
-//! outside closes it as it starts, in sloppy mode, or on the click that
-//! ends it, in intentional mode. A press that starts inside and ends
-//! outside, a press on a trigger or on a scrollbar, and a press on an
-//! element added to the page by another script while a modal popup is open
-//! close nothing.
-
 use std::time::Duration;
 
 use js_sys::Reflect;
@@ -55,35 +33,20 @@ const DIRECTION: &str = "direction";
 const RTL: &str = "rtl";
 const SCROLLS: [&str; 2] = ["auto", "scroll"];
 
-/// What a popup that closes on Escape and on a press outside says about
-/// itself.
 #[derive(Clone, Copy)]
 pub struct DismissOptions {
-    /// Whether the popup is open: the part listens only while it is.
     pub open: Signal<bool>,
-    /// The popup's element.
     pub popup: Signal<Option<Element>, LocalStorage>,
-    /// Whether Escape closes the popup, as Base UI's `escapeKey`: a dialog
-    /// with another open above it leaves the key to that one.
     pub escape_key: Signal<bool>,
-    /// Whether a press outside may close the popup at all.
     pub outside_press: Signal<bool>,
-    /// The press mode for each pointer, as Base UI's `outsidePressEvent`.
     pub outside_press_events: Signal<OutsidePressEvents>,
-    /// The popup's own answer for a press outside, such as a modal dialog
-    /// that closes only on its backdrop, as Base UI's `outsidePress`.
     pub allows: Option<Callback<Event, bool>>,
-    /// Whether an element is one of the popup's triggers, or inside one.
     pub is_trigger: Option<Callback<Element, bool>>,
-    /// Whether an element belongs to a popup opened from this one, which
-    /// counts as inside.
     pub is_inside_tree: Option<Callback<Element, bool>>,
-    /// Runs when Escape or a press outside closes the popup.
     pub on_dismiss: Option<Callback<(OpenChangeReason, Event)>>,
 }
 
 impl DismissOptions {
-    /// Base UI's defaults: closed, Escape and sloppy presses outside close.
     pub fn new() -> Self {
         Self {
             open: Signal::stored(false),
@@ -105,20 +68,16 @@ impl Default for DismissOptions {
     }
 }
 
-/// The options and the press state, shared by every listener.
 #[derive(Clone, Copy)]
 struct Dismissal {
     options: DismissOptions,
     tracker: StoredValue<DismissTracker>,
 }
 
-/// Closes the popup that `options` describe on Escape and on a press
-/// outside, while it is open.
 pub fn use_dismiss(options: DismissOptions) {
     let tracker = StoredValue::new(DismissTracker::new());
     let dismissal = Dismissal { options, tracker };
     let listeners = StoredValue::new_local(Vec::new());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_open = options.open.get();
         let popup = options.popup.get();
@@ -212,8 +171,6 @@ impl Dismissal {
         on_dismiss.run((reason, event));
     }
 
-    /// Escape, seen on the popup (`stops`: the key goes no further) or on
-    /// the page.
     fn escape(self, event: &Event, stops: bool) {
         if !self.is_open() {
             return;
@@ -252,8 +209,6 @@ impl Dismissal {
         );
     }
 
-    /// A press seen by the page before its target: its check runs once
-    /// the event reaches the target.
     fn press_captured(self, event: Event) {
         let kind = event.type_();
         let press = match kind.as_str() {
@@ -293,8 +248,6 @@ impl Dismissal {
             .update_value(|tracker| tracker.pointer_captured(button, pointer));
     }
 
-    /// Whether the event's target is inside the popup, one of its
-    /// triggers, or a popup opened from it.
     fn is_inside(self, target: Option<&Element>) -> bool {
         let Some(target) = target else {
             return false;
@@ -329,8 +282,6 @@ impl Dismissal {
         allows.run(event)
     }
 
-    /// Checks an event that reached its target, and closes the popup when
-    /// the rules say so.
     fn check(self, event: &Event, kind: PressKind) {
         if !self.is_open() {
             return;
@@ -349,8 +300,6 @@ impl Dismissal {
         let press = OutsidePress {
             kind,
             is_inside,
-            // An element another script added while a modal popup is open
-            // is left alone, as a trigger is.
             is_on_trigger: on_trigger || is_foreign,
             is_on_scrollbar,
             detail,
@@ -367,8 +316,6 @@ impl Dismissal {
         }
     }
 
-    /// Whether the target sits in a part of the page that no modal popup
-    /// marked, which another script added after the popup opened.
     fn is_foreign(self, target: Option<&Element>) -> bool {
         let Some(target) = target else {
             return false;
@@ -454,8 +401,6 @@ impl Dismissal {
         );
     }
 
-    /// A touch seen by the page before its target: it is followed once it
-    /// reaches the target.
     fn touch_captured(self, event: Event) {
         let kind = event.type_();
         let is_start = kind == TOUCH_START;
@@ -532,7 +477,6 @@ fn element_target(event: &Event) -> Option<Element> {
     target.dyn_into::<Element>().ok()
 }
 
-/// The child of `<body>` or `<html>` that holds `element`.
 fn top_level_ancestor(element: &Element) -> Element {
     let mut current = element.clone();
     loop {
@@ -547,8 +491,6 @@ fn top_level_ancestor(element: &Element) -> Element {
     }
 }
 
-/// Whether the press landed on a scrollbar of its target, as Floating UI
-/// reads it: touches never do.
 fn is_on_scrollbar(event: &Event, target: Option<&Element>) -> bool {
     let Some(target) = target.and_then(|target| target.dyn_ref::<HtmlElement>()) else {
         return false;
@@ -590,7 +532,6 @@ fn if_rtl(is_rtl: bool, rtl: bool, ltr: bool) -> bool {
     ltr
 }
 
-/// The click count of a mouse event, 0 for any other event.
 fn click_count(event: &Event) -> i32 {
     let Some(mouse_event) = event.dyn_ref::<MouseEvent>() else {
         return 0;
@@ -598,8 +539,6 @@ fn click_count(event: &Event) -> i32 {
     mouse_event.detail()
 }
 
-/// The `pointerType` of a click, which some browsers send as a pointer
-/// event and others as a mouse event.
 pub(crate) fn pointer_type_of(event: &Event) -> String {
     let key = JsValue::from_str(POINTER_TYPE);
     let found = Reflect::get(event, &key);
@@ -614,8 +553,6 @@ fn first_touch(event: &TouchEvent) -> Option<(f64, f64)> {
     Some((x, y))
 }
 
-/// How long the end of a composition takes to settle: WebKit sends it
-/// before the key that ends it.
 fn composition_wait() -> Duration {
     let is_webkit = web_sys::css::supports_with_value("-webkit-backdrop-filter", "none");
     let is_webkit = is_webkit.unwrap_or_default();

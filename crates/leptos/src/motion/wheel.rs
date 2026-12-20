@@ -1,29 +1,3 @@
-//! The digit wheel of a motion number for Leptos: a strip of three copies
-//! of the ten digits that the browser slides with its own transition, moved
-//! as `DigitWheel` in `ndekoui-core` says. A value that changes many times a
-//! second costs one short check at the frame after each change, and no
-//! script while the strip slides.
-//!
-//! Leptos's `For` takes a row out of the page and puts it back when two or
-//! more rows arrive before it in one change, as when a number gains several
-//! digits at once. That drops the transition the same change asked of the
-//! strip, so each slide is checked once, at the next frame, and started
-//! again from where it began when it was dropped.
-//!
-//! ```ignore
-//! let wheel = use_digit_wheel(digit, trend, should_reduce_motion);
-//! view! {
-//!     <span
-//!         node_ref=wheel.node()
-//!         style=wheel.resting_style()
-//!         on:transitionend=move |event| wheel.settle(&event)
-//!         class="absolute inset-x-0 top-0 ... transition-transform"
-//!     >
-//!         {strip_text()}
-//!     </span>
-//! }
-//! ```
-
 use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
 use leptos::tachys::html::node_ref::NodeRefContainer;
@@ -37,53 +11,35 @@ use super::timeline::transitions_on;
 
 const TRANSFORM: &str = "transform";
 const TRANSITION: &str = "transition";
-/// What turns the strip's transition off while it jumps.
 const NO_TRANSITION: &str = "none";
-/// The properties the strip's slide moves.
 const SLIDE_PROPERTIES: [&str; 1] = [TRANSFORM];
-/// How far apart, in cells, two places of the strip must be to show a
-/// slide.
 const SLIDE_EPSILON: f64 = 0.001;
 
-/// The strip of a digit's wheel: hand `node()` to its element's
-/// `node_ref`, `resting_style()` to its `style`, and its `transitionend`
-/// events to `settle`.
 #[derive(Clone, Copy)]
 pub struct DigitStrip {
     element: RwSignal<Option<HtmlElement>, LocalStorage>,
     wheel: StoredValue<DigitWheel>,
     resting_style: StoredValue<String>,
-    /// How many slides the strip has started, so the check of a slide that
-    /// a newer one replaced leaves the strip alone.
     slide_count: StoredValue<u64>,
 }
 
-/// A slide the strip started, as its check at the next frame reads it.
 struct StartedSlide {
     number: u64,
-    /// Where the strip was drawn when the slide began, in cells.
     from: f64,
-    /// Where the slide takes it, in cells.
     to: f64,
 }
 
 impl DigitStrip {
-    /// What the strip's `node_ref` takes.
     pub fn node(&self) -> DigitStripNode {
         DigitStripNode {
             element: self.element,
         }
     }
 
-    /// The strip's inline style on its first render, which the render
-    /// keeps: the transform that shows its first digit.
     pub fn resting_style(&self) -> String {
         self.resting_style.get_value()
     }
 
-    /// Give it the strip's `transitionend` events. Once its own slide ends
-    /// on another copy of the digits, the strip jumps back to the middle
-    /// one, which looks the same.
     pub fn settle(&self, event: &Event) {
         let target = event.target();
         let current = event.current_target();
@@ -130,7 +86,6 @@ impl DigitStrip {
         }
     }
 
-    /// Slides the strip to `cell`, then checks the slide at the next frame.
     fn slide(self, element: &HtmlElement, cell: f64) {
         let from = visual_cell_of(element);
         slide_strip(element, cell);
@@ -153,10 +108,6 @@ impl DigitStrip {
         })
     }
 
-    /// Starts the slide again from where it began when its transition was
-    /// dropped. The browser starts it with this frame, as it starts a
-    /// transition that nothing dropped. A slide that a newer one replaced,
-    /// a strip that left the page and a slide that runs are left alone.
     fn restart_if_dropped(self, element: &HtmlElement, started: StartedSlide) {
         let latest = self.slide_count.try_get_value();
         let is_latest = latest == Some(started.number);
@@ -177,7 +128,6 @@ impl DigitStrip {
     }
 }
 
-/// What a strip's `node_ref` takes.
 #[derive(Clone, Copy)]
 pub struct DigitStripNode {
     element: RwSignal<Option<HtmlElement>, LocalStorage>,
@@ -191,8 +141,6 @@ impl<E: ElementType> NodeRefContainer<E> for DigitStripNode {
     }
 }
 
-/// Turns the wheel of a digit: each time `digit` changes, the strip slides
-/// to it the way `trend` says, or jumps to it under reduced motion.
 pub fn use_digit_wheel(
     digit: impl Into<Signal<u8>>,
     trend: impl Into<Signal<NumberTrend>>,
@@ -215,7 +163,6 @@ pub fn use_digit_wheel(
         resting_style,
         slide_count,
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let current_digit = digit.get();
         let current_trend = trend.get();
@@ -228,28 +175,21 @@ pub fn use_digit_wheel(
     strip
 }
 
-/// Moves the strip to `cell` without its transition. The three copies of
-/// the digits are the same, so a jump of whole copies does not show.
 fn place_strip(element: &HtmlElement, cell: f64) {
     let style = element.style();
     let transform = translate_of_cell(cell);
     let _ = style.set_property(TRANSITION, NO_TRANSITION);
     let _ = style.set_property(TRANSFORM, &transform);
-    // Reading the layout makes the browser take the jump before the
-    // transition comes back.
     let _ = element.get_bounding_client_rect();
     let _ = style.remove_property(TRANSITION);
 }
 
-/// Slides the strip to `cell` with its transition.
 fn slide_strip(element: &HtmlElement, cell: f64) {
     let style = element.style();
     let transform = translate_of_cell(cell);
     let _ = style.set_property(TRANSFORM, &transform);
 }
 
-/// Where the strip is drawn right now, in cells, read from its running
-/// transition.
 fn visual_cell_of(element: &HtmlElement) -> f64 {
     let strip_height = f64::from(element.offset_height());
     let cell_count = f64::from(CELL_COUNT);

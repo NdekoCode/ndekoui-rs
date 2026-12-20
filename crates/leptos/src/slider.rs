@@ -1,29 +1,3 @@
-//! The headless slider: Base UI's `Slider.Root`, `Slider.Control`,
-//! `Slider.Track`, `Slider.Indicator` and `Slider.Thumb`, for Leptos.
-//!
-//! ```ignore
-//! use ndekoui_leptos::slider::{
-//!     Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack,
-//! };
-//!
-//! view! {
-//!     <Slider default_value=vec![8.0, 24.0] max=40.0>
-//!         <SliderControl>
-//!             <SliderTrack>
-//!                 <SliderIndicator />
-//!                 <SliderThumb index=0 aria_label="Shortest estimate" />
-//!                 <SliderThumb index=1 aria_label="Longest estimate" />
-//!             </SliderTrack>
-//!         </SliderControl>
-//!     </Slider>
-//! }
-//! ```
-//!
-//! Each thumb holds a hidden `<input type="range">` that takes the focus
-//! and the keys: the arrows move by the step, Shift and the page keys by the
-//! large step, Home and End to the bounds or the neighbours. A press on the
-//! control moves the closest thumb under the pointer and drags it.
-
 use std::collections::BTreeMap;
 
 use leptos::context::Provider;
@@ -49,11 +23,8 @@ use crate::listener::{BUBBLE, Listener};
 const PRESENT: &str = "";
 const PRIMARY_BUTTON: i16 = 0;
 
-/// Base UI's `visuallyHidden`, stretched over the thumb so a screen reader's
-/// focus ring matches the thumb.
 const THUMB_INPUT_STYLE: &str = "clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;padding:0;width:100%;height:100%;margin:0;position:fixed;top:0;left:0";
 
-/// What the parts of a slider share.
 #[derive(Clone, Copy)]
 struct SliderContext {
     values: Signal<Vec<f64>>,
@@ -66,14 +37,10 @@ struct SliderContext {
     active: RwSignal<Option<usize>>,
     last_used: RwSignal<Option<usize>>,
     thumbs: StoredValue<BTreeMap<usize, NodeRef<html::Div>>>,
-    /// The thumb a pointer pressed, or the closest one to a press on the
-    /// control: Base UI's `pressedThumbIndexRef`.
     pressed_index: StoredValue<Option<usize>>,
-    /// How far from the pressed thumb's centre the pointer went down.
     pressed_offset: StoredValue<Option<f64>>,
     change: Callback<(Vec<f64>, usize, SliderChangeReason), bool>,
     commit: Callback<Vec<f64>>,
-    /// How the thumbs write their values for assistive technology.
     format: Option<NumberFormatOptions>,
 }
 
@@ -83,8 +50,6 @@ impl SliderContext {
         orientation == Orientation::Vertical
     }
 
-    /// Base UI's `handleInputChange`: the thumb at `index` takes `input`,
-    /// from a key or the input itself, and the change is committed at once.
     fn input_change(&self, input: f64, index: usize, reason: SliderChangeReason) {
         let values = self.values.get_untracked();
         let range = self.range.get_untracked();
@@ -122,68 +87,26 @@ impl SliderContext {
     }
 }
 
-/// Base UI's `Slider.Root`: a `<div role="group">` holding one value per
-/// thumb. A single thumb takes `vec![40.0]`, a range one value per thumb.
-///
-/// `value` makes the slider show the caller's values, and `default_value`
-/// gives the values it starts with. Other attributes and events reach the
-/// `<div>` through `attr:` and `on:`.
 #[component]
 pub fn Slider(
-    /// The values, held by the caller.
-    #[prop(into, optional)]
-    value: MaybeProp<Vec<f64>>,
-    /// The values the slider starts with, when the caller does not hold
-    /// them. The minimum when left out.
-    #[prop(into, optional)]
-    default_value: MaybeProp<Vec<f64>>,
-    /// The smallest value, 0 by default.
-    #[prop(into, default = Signal::stored(0.0))]
-    min: Signal<f64>,
-    /// The largest value, 100 by default.
-    #[prop(into, default = Signal::stored(100.0))]
-    max: Signal<f64>,
-    /// The step every value lands on, 1 by default.
-    #[prop(into, default = Signal::stored(1.0))]
-    step: Signal<f64>,
-    /// The step of Page Up, Page Down and the arrows with Shift, 10 by
-    /// default.
-    #[prop(into, default = Signal::stored(10.0))]
-    large_step: Signal<f64>,
-    /// How many steps two thumbs of a range keep between them.
-    #[prop(into, optional)]
-    min_steps_between_values: Signal<f64>,
-    /// Which way the slider runs.
-    #[prop(into, optional)]
-    orientation: Signal<Orientation>,
-    /// Whether the slider ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// The name of the thumbs' inputs, for a form.
-    #[prop(into, optional)]
-    name: MaybeProp<String>,
-    /// What happens when a dragged thumb reaches its neighbour.
-    #[prop(into, optional)]
-    thumb_collision: Signal<ThumbCollision>,
-    /// Runs with the new values each time the user moves a thumb.
-    #[prop(into, optional)]
-    on_value_change: Option<Callback<Vec<f64>>>,
-    /// Runs with the new values and why they changed, as the details of
-    /// Base UI's `onValueChange`.
-    #[prop(into, optional)]
-    on_value_change_details: Option<Callback<(Vec<f64>, SliderChangeReason)>>,
-    /// Runs with the values once the user lets go of a thumb or a key
-    /// moved one.
-    #[prop(into, optional)]
-    on_value_committed: Option<Callback<Vec<f64>>>,
-    /// The classes of the `<div>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// How the thumbs write their values in `aria-valuetext`, as Base UI's
-    /// `format`.
-    #[prop(optional)]
-    format: Option<NumberFormatOptions>,
-    /// The control, with the track and the thumbs inside.
+    #[prop(into, optional)] value: MaybeProp<Vec<f64>>,
+    #[prop(into, optional)] default_value: MaybeProp<Vec<f64>>,
+    #[prop(into, default = Signal::stored(0.0))] min: Signal<f64>,
+    #[prop(into, default = Signal::stored(100.0))] max: Signal<f64>,
+    #[prop(into, default = Signal::stored(1.0))] step: Signal<f64>,
+    #[prop(into, default = Signal::stored(10.0))] large_step: Signal<f64>,
+    #[prop(into, optional)] min_steps_between_values: Signal<f64>,
+    #[prop(into, optional)] orientation: Signal<Orientation>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] name: MaybeProp<String>,
+    #[prop(into, optional)] thumb_collision: Signal<ThumbCollision>,
+    #[prop(into, optional)] on_value_change: Option<Callback<Vec<f64>>>,
+    #[prop(into, optional)] on_value_change_details: Option<
+        Callback<(Vec<f64>, SliderChangeReason)>,
+    >,
+    #[prop(into, optional)] on_value_committed: Option<Callback<Vec<f64>>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] format: Option<NumberFormatOptions>,
     children: Children,
 ) -> impl IntoView {
     let range = Signal::derive(move || SliderRange {
@@ -265,8 +188,7 @@ pub fn Slider(
     }
 }
 
-/// Takes the focus out of a slider that becomes disabled, as Base UI does
-/// for Firefox and Safari, which keep it on a disabled input.
+// NOTE: Firefox and Safari keep the focus on a disabled input.
 fn blur_when_disabled(context: SliderContext, root_node: NodeRef<html::Div>) {
     Effect::new(move || {
         let is_disabled = context.disabled.get();
@@ -295,27 +217,17 @@ fn blur(element: &Element) {
     let _ = html_element.blur();
 }
 
-/// What a press on the control follows while the pointer is down.
 #[derive(Default)]
 struct Press {
-    /// How many times the pointer moved since it went down.
     move_count: u32,
-    /// The values when the press started, for a range.
     initial: Option<Vec<f64>>,
-    /// The values the last move gave.
     current: Option<Vec<f64>>,
-    /// The document listeners, removed once the press ends.
     listeners: Vec<Listener>,
 }
 
-/// Base UI's `Slider.Control`: the `<div>` a pointer presses to move the
-/// closest thumb and drag it.
 #[component]
 pub fn SliderControl(
-    /// The classes of the `<div>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The track.
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let context = expect_context::<SliderContext>();
@@ -478,12 +390,9 @@ fn end_press(
         state.initial = None;
         state.current = None;
     });
-    // A listener may be the one running now: it goes once its call is over.
     set_timeout(move || drop(listeners), std::time::Duration::ZERO);
 }
 
-/// Base UI's `startPressing`: notes the values and picks the thumb the
-/// press moves.
 fn start_pressing(context: SliderContext, press: PressValue, x: f64, y: f64) {
     let values = context.values.get_untracked();
     let is_range = values.len() > 1;
@@ -522,8 +431,6 @@ fn axis_of(x: f64, y: f64, vertical: bool) -> f64 {
     x
 }
 
-/// How far the pointer is from a thumb's centre, `None` for a disabled
-/// thumb.
 fn thumb_distance(
     context: SliderContext,
     index: usize,
@@ -551,7 +458,6 @@ fn midpoint_of(element: &Element, vertical: bool) -> f64 {
     sum / 2.0
 }
 
-/// Where a pointer move leads: Base UI's `getFingerState`.
 struct Finger {
     values: Vec<f64>,
     thumb_index: usize,
@@ -620,7 +526,6 @@ fn set_value_from_pointer(
     }
 }
 
-/// The control's box and the border and padding on its axis.
 fn control_geometry(control: &web_sys::HtmlDivElement, vertical: bool) -> ControlGeometry {
     let rect = control.get_bounding_client_rect();
     let (start, end) = axis_sides(vertical);
@@ -646,8 +551,6 @@ fn axis_sides(vertical: bool) -> (&'static str, &'static str) {
     ("inline-start", "inline-end")
 }
 
-/// The border and padding of `control` on one side, as Base UI's
-/// `getControlOffset` reads them.
 fn side_offset(control: &web_sys::HtmlDivElement, side: &str) -> f64 {
     let Ok(Some(styles)) = window().get_computed_style(control) else {
         return 0.0;
@@ -661,7 +564,6 @@ fn side_offset(control: &web_sys::HtmlDivElement, side: &str) -> f64 {
     border_size + padding_size
 }
 
-/// `parseFloat` of a computed length, 0 when it is no number.
 fn parse_size(value: &str) -> f64 {
     let number = value.trim_end_matches("px");
     number.parse().unwrap_or(0.0)
@@ -705,21 +607,15 @@ fn thumb_input_of(thumb: &Element) -> Option<HtmlInputElement> {
     found.dyn_into::<HtmlInputElement>().ok()
 }
 
-/// Sets `focusVisible`, which web-sys does not know yet.
 fn set_focus_visible(options: &FocusOptions, visible: bool) {
     let key = JsValue::from_str("focusVisible");
     let value = JsValue::from_bool(visible);
     let _ = js_sys::Reflect::set(options, &key, &value);
 }
 
-/// Base UI's `Slider.Track`: the `<div>` that holds the indicator and the
-/// thumbs.
 #[component]
 pub fn SliderTrack(
-    /// The classes of the `<div>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The indicator and the thumbs.
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let context = expect_context::<SliderContext>();
@@ -737,14 +633,8 @@ pub fn SliderTrack(
     }
 }
 
-/// Base UI's `Slider.Indicator`: the `<div>` that fills the track up to the
-/// thumb, or between the thumbs of a range.
 #[component]
-pub fn SliderIndicator(
-    /// The classes of the `<div>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-) -> impl IntoView {
+pub fn SliderIndicator(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let context = expect_context::<SliderContext>();
     let style = move || {
         let values = context.values.get();
@@ -769,29 +659,13 @@ pub fn SliderIndicator(
     }
 }
 
-/// Base UI's `Slider.Thumb`: the `<div>` at the value of thumb `index`,
-/// holding the `<input type="range">` that takes the focus and the keys.
-///
-/// `aria_label` names the input; `value_text` writes its `aria-valuetext`
-/// from the formatted value, the value and the index, as Base UI's
-/// `getAriaValueText`.
 #[component]
 pub fn SliderThumb(
-    /// Which value the thumb shows, from 0.
-    #[prop(optional)]
-    index: usize,
-    /// The input's accessible name.
-    #[prop(into, optional)]
-    aria_label: MaybeProp<String>,
-    /// Writes the input's `aria-valuetext`.
-    #[prop(into, optional)]
-    value_text: Option<Callback<(String, f64, usize), String>>,
-    /// The classes of the `<div>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Content drawn inside the thumb, before the input.
-    #[prop(optional)]
-    children: Option<Children>,
+    #[prop(optional)] index: usize,
+    #[prop(into, optional)] aria_label: MaybeProp<String>,
+    #[prop(into, optional)] value_text: Option<Callback<(String, f64, usize), String>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let context = expect_context::<SliderContext>();
     let thumb_node = NodeRef::<html::Div>::new();
@@ -918,8 +792,6 @@ fn input_of(event: &ev::Event) -> Option<HtmlInputElement> {
     target.dyn_into::<HtmlInputElement>().ok()
 }
 
-/// Base UI's thumb `onKeyDown`: the key's value, with the focus ring shown
-/// even when a pointer focused the thumb.
 fn on_thumb_key_down(context: SliderContext, index: usize, event: &ev::KeyboardEvent) {
     let was_handled = event.default_prevented();
     if was_handled {
@@ -947,7 +819,6 @@ fn on_thumb_key_down(context: SliderContext, index: usize, event: &ev::KeyboardE
     event.prevent_default();
 }
 
-/// Focuses `input` again with its focus ring when the ring is not showing.
 fn show_focus_ring(input: &HtmlInputElement) {
     let shows_ring = input.matches(":focus-visible").unwrap_or(true);
     if shows_ring {
@@ -960,7 +831,6 @@ fn show_focus_ring(input: &HtmlInputElement) {
     let _ = input.focus_with_options(&options);
 }
 
-/// A number as React writes it in an attribute.
 fn number_attribute(value: f64) -> String {
     ndekoui_core::progress::number_text(value)
 }

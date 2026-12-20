@@ -1,35 +1,3 @@
-//! Base UI 1.9.0's Dialog and AlertDialog for Leptos: a root that holds the
-//! open state, a trigger, a portal, a backdrop, a popup, a title, a
-//! description and a close button, drawn with Base UI's attributes.
-//!
-//! ```ignore
-//! view! {
-//!     <DialogRoot>
-//!         <DialogTrigger>"Open"</DialogTrigger>
-//!         <DialogPortal>
-//!             <DialogBackdrop class="fixed inset-0"/>
-//!             <DialogPopup class="fixed">
-//!                 <DialogTitle>"Title"</DialogTitle>
-//!                 <DialogDescription>"Description"</DialogDescription>
-//!                 <DialogClose>"Close"</DialogClose>
-//!             </DialogPopup>
-//!         </DialogPortal>
-//!     </DialogRoot>
-//! }
-//! ```
-//!
-//! The popup enters with `data-starting-style` and leaves with
-//! `data-ending-style`, and stays in the page until its animations end. A
-//! modal dialog locks the page's scroll, keeps the focus inside it, hides
-//! the rest of the page from assistive technology and closes on Escape or
-//! on a press on its backdrop. A non-modal dialog lets the Tab key out to
-//! the element after its trigger, and closes when the focus leaves it,
-//! unless `disable_pointer_dismissal` keeps it open. An alert dialog
-//! closes only from its own buttons and Escape. A dialog opened inside
-//! another one draws above it, and Escape or a press outside close only
-//! the topmost. The popup takes the focus back when its focused element
-//! leaves the page.
-
 use leptos::attribute_interceptor::AttributeInterceptor;
 use leptos::context::Provider;
 use leptos::either::Either;
@@ -44,9 +12,7 @@ use ndekoui_core::popup::{
     open_attribute,
 };
 
-/// The element a description is drawn as, from `ndekoui_core::popup`.
 pub use ndekoui_core::popup::DescriptionElement;
-/// What opened a popup, which `initial_focus` reads.
 pub use ndekoui_core::popup::InteractionType;
 use web_sys::{Element, Event, KeyboardEvent, MouseEvent, PointerEvent, TouchEvent};
 
@@ -72,8 +38,6 @@ const KEYBOARD: &str = "keyboard";
 const BACKDROP_STYLE: &str = "user-select:none;-webkit-user-select:none";
 const INTERNAL_BACKDROP_STYLE: &str =
     "position:fixed;inset:0;user-select:none;-webkit-user-select:none";
-/// The keys a composite widget moves with, kept inside the popup as Base
-/// UI's `COMPOSITE_KEYS`.
 const COMPOSITE_KEYS: [&str; 6] = [
     "ArrowUp",
     "ArrowDown",
@@ -83,13 +47,10 @@ const COMPOSITE_KEYS: [&str; 6] = [
     "End",
 ];
 
-/// An element a part loads into the dialog's state.
 type ElementSignal = RwSignal<Option<Element>, LocalStorage>;
 
-/// Chooses where the focus goes as the popup opens, from what opened it.
 type ChooseFocus = Callback<Option<InteractionType>, InitialFocusTarget>;
 
-/// The state every part of one dialog reads.
 #[derive(Clone, Copy)]
 pub struct DialogContext {
     open: Signal<bool>,
@@ -111,28 +72,22 @@ pub struct DialogContext {
     closed_with: RwSignal<Option<InteractionType>>,
     parent: Option<NestedParent>,
     nested_open: RwSignal<u32>,
-    /// The popup's `initial_focus`, read as it opens.
     initial_focus: StoredValue<Option<ChooseFocus>>,
 }
 
-/// The focus trap of one dialog, for its popup's guards.
 #[derive(Clone, Copy)]
 struct DialogTrap(FocusTrap);
 
-/// What a nested dialog tells the dialog it opened from.
 #[derive(Clone, Copy)]
 struct NestedParent {
     nested_open: RwSignal<u32>,
 }
 
 impl DialogContext {
-    /// Whether the dialog is open.
     pub fn is_open(&self) -> bool {
         self.open.get()
     }
 
-    /// Opens or closes the dialog, as Base UI's `store.setOpen`, giving
-    /// `on_open_change` the new state.
     pub fn set_open(&self, next: bool, event: Option<&Event>) {
         let current = self.open.get_untracked();
         if current == next {
@@ -148,7 +103,6 @@ impl DialogContext {
         self.internal_open.set(next);
     }
 
-    /// Whether no dialog opened from this one is open.
     fn is_topmost(&self) -> bool {
         let nested_open = self.nested_open.get();
         nested_open == 0
@@ -164,9 +118,6 @@ impl DialogContext {
             .with_value(|triggers| triggers.iter().any(|trigger| trigger.contains(Some(node))))
     }
 
-    /// Whether a press outside closes the dialog, as Base UI's dialog
-    /// answers `outsidePress`: only the topmost one, from the primary
-    /// button or one finger, and for a modal dialog only on its backdrop.
     fn allows_outside_press(&self, event: &Event) -> bool {
         let is_primary = is_primary_press(event);
         if !is_primary {
@@ -197,8 +148,6 @@ impl DialogContext {
         is_internal || is_backdrop || holds_popup
     }
 
-    /// Whether the target is an ancestor of the popup other than a portal
-    /// node, such as `<body>`.
     fn holds_popup(&self, target: &Element) -> bool {
         let popup = self.popup.get_untracked();
         let Some(popup) = popup else {
@@ -210,7 +159,6 @@ impl DialogContext {
     }
 }
 
-/// The dialog an element loads its node into.
 #[derive(Clone, Copy)]
 struct ElementNode {
     element: ElementSignal,
@@ -223,7 +171,6 @@ impl<E: ElementType> NodeRefContainer<E> for ElementNode {
     }
 }
 
-/// The popup's node: the dialog's state and its transition both follow it.
 #[derive(Clone, Copy)]
 struct PopupNode {
     element: ElementSignal,
@@ -239,7 +186,6 @@ impl<E: ElementType> NodeRefContainer<E> for PopupNode {
     }
 }
 
-/// What kind of dialog a root holds.
 #[derive(Clone, Copy)]
 struct RootKind {
     modal: bool,
@@ -247,25 +193,13 @@ struct RootKind {
     role: &'static str,
 }
 
-/// Groups the parts of a dialog, as Base UI's `Dialog.Root`. It draws no
-/// element.
 #[component]
 pub fn DialogRoot(
-    /// Whether the dialog is open, for a dialog the caller controls.
-    #[prop(into, optional)]
-    open: MaybeProp<bool>,
-    /// Whether the dialog starts open, for a dialog it controls itself.
-    #[prop(optional)]
-    default_open: bool,
-    /// Runs when the dialog opens or closes.
-    #[prop(into, optional)]
-    on_open_change: Option<Callback<bool>>,
-    /// Whether the dialog locks the page and keeps the focus inside it.
-    #[prop(optional, default = true)]
-    modal: bool,
-    /// Whether a press outside leaves the dialog open.
-    #[prop(optional)]
-    disable_pointer_dismissal: bool,
+    #[prop(into, optional)] open: MaybeProp<bool>,
+    #[prop(optional)] default_open: bool,
+    #[prop(into, optional)] on_open_change: Option<Callback<bool>>,
+    #[prop(optional, default = true)] modal: bool,
+    #[prop(optional)] disable_pointer_dismissal: bool,
     children: Children,
 ) -> impl IntoView {
     let kind = RootKind {
@@ -276,20 +210,11 @@ pub fn DialogRoot(
     draw_dialog(open, default_open, on_open_change, kind, children)
 }
 
-/// Groups the parts of an alert dialog, as Base UI's `AlertDialog.Root`:
-/// a modal dialog with the `alertdialog` role that a press outside never
-/// closes.
 #[component]
 pub fn AlertDialogRoot(
-    /// Whether the dialog is open, for a dialog the caller controls.
-    #[prop(into, optional)]
-    open: MaybeProp<bool>,
-    /// Whether the dialog starts open, for a dialog it controls itself.
-    #[prop(optional)]
-    default_open: bool,
-    /// Runs when the dialog opens or closes.
-    #[prop(into, optional)]
-    on_open_change: Option<Callback<bool>>,
+    #[prop(into, optional)] open: MaybeProp<bool>,
+    #[prop(optional)] default_open: bool,
+    #[prop(into, optional)] on_open_change: Option<Callback<bool>>,
     children: Children,
 ) -> impl IntoView {
     let kind = RootKind {
@@ -300,8 +225,6 @@ pub fn AlertDialogRoot(
     draw_dialog(open, default_open, on_open_change, kind, children)
 }
 
-/// Starts the state of one dialog and draws `children` with it, in an
-/// owner of their own, so a dialog beside this one keeps its own state.
 fn draw_dialog(
     open: MaybeProp<bool>,
     default_open: bool,
@@ -350,8 +273,6 @@ fn draw_dialog(
     }
 }
 
-/// The listeners, the scroll lock, the focus trap and the nested count of
-/// one dialog. Gives the focus trap its popup reads.
 fn follow_dialog(context: DialogContext) -> DialogTrap {
     let popup: Signal<Option<Element>, LocalStorage> = context.popup.into();
     let is_topmost = Signal::derive(move || context.is_topmost());
@@ -408,8 +329,6 @@ fn follow_dialog(context: DialogContext) -> DialogTrap {
         ..FocusTrapOptions::new()
     });
     let dialog_trap = DialogTrap(trap);
-    // The parent counts the dialogs open above it, as Base UI's
-    // `onNestedDialogOpen` tells it.
     Effect::new(move |_| {
         let Some(parent) = context.parent else {
             return;
@@ -438,9 +357,6 @@ fn follow_dialog(context: DialogContext) -> DialogTrap {
     dialog_trap
 }
 
-/// The press mode of a dialog, as Base UI's dialog answers
-/// `outsidePressEvent`: intentional with a backdrop, which a modal dialog
-/// always has, sloppy for a finger otherwise.
 fn outside_press_events(is_modal: bool, has_backdrop: bool) -> OutsidePressEvents {
     let is_intentional = is_modal || has_backdrop;
     if is_intentional {
@@ -459,28 +375,21 @@ fn above_count(is_open: bool, own: u32) -> u32 {
     0
 }
 
-/// The dialog of the part, which must be drawn inside a root.
 fn use_dialog() -> DialogContext {
     let context = use_context::<DialogContext>();
     context.expect("a dialog part is drawn inside DialogRoot or AlertDialogRoot")
 }
 
-/// The focus trap of the dialog of the part.
 fn use_dialog_trap() -> FocusTrap {
     let trap = use_context::<DialogTrap>();
     let trap = trap.expect("a dialog part is drawn inside DialogRoot or AlertDialogRoot");
     trap.0
 }
 
-/// A button that opens the dialog, as Base UI's `Dialog.Trigger`.
 #[component]
 pub fn DialogTrigger(
-    /// The button's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the button is disabled.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
     children: Children,
 ) -> impl IntoView {
     let context = use_dialog();
@@ -533,7 +442,6 @@ pub fn DialogTrigger(
         context.set_open(true, Some(event));
     });
     let trigger_id = id.clone();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let found = document().get_element_by_id(&trigger_id);
         let Some(element) = found else {
@@ -571,8 +479,6 @@ pub fn DialogTrigger(
     }
 }
 
-/// The interaction a trigger's click reports, as Base UI's
-/// `useEnhancedClickHandler` reads it.
 pub(crate) fn click_interaction(
     event: &ev::MouseEvent,
     last_pointer: StoredValue<String>,
@@ -591,7 +497,6 @@ pub(crate) fn click_interaction(
     last
 }
 
-/// Remembers what opens a closed dialog, as Base UI's `openMethod`.
 fn set_open_method(context: DialogContext, interaction: &str) {
     let is_open = context.open.get_untracked();
     if is_open {
@@ -601,8 +506,6 @@ fn set_open_method(context: DialogContext, interaction: &str) {
     context.opened_with.set(opened_with);
 }
 
-/// The interaction a trigger's click or pointer names: `keyboard`, or a
-/// pointer type.
 pub(crate) fn interaction_of(name: &str) -> Option<InteractionType> {
     let is_keyboard = name == KEYBOARD;
     if is_keyboard {
@@ -611,9 +514,6 @@ pub(crate) fn interaction_of(name: &str) -> Option<InteractionType> {
     InteractionType::of_pointer_type(name)
 }
 
-/// Draws its children in a portal while the dialog is in the page, with
-/// the transparent backdrop that catches presses outside a modal dialog,
-/// as Base UI's `Dialog.Portal`.
 #[component]
 pub fn DialogPortal(children: ChildrenFn) -> impl IntoView {
     let context = use_dialog();
@@ -633,9 +533,6 @@ pub fn DialogPortal(children: ChildrenFn) -> impl IntoView {
     }
 }
 
-/// The transparent layer under a modal dialog's backdrop, which catches a
-/// press outside and marks the portal for the page's other dialogs, as
-/// Base UI's `InternalBackdrop`.
 fn internal_backdrop(context: DialogContext) -> impl IntoView {
     let inert = move || {
         let is_open = context.open.get();
@@ -657,14 +554,8 @@ fn internal_backdrop(context: DialogContext) -> impl IntoView {
     })
 }
 
-/// The overlay under the popup, as Base UI's `Dialog.Backdrop`. A dialog
-/// opened inside another draws none.
 #[component]
-pub fn DialogBackdrop(
-    /// The backdrop's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-) -> impl IntoView {
+pub fn DialogBackdrop(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let context = use_dialog();
     let is_nested = context.parent.is_some();
     let open = move || {
@@ -696,17 +587,10 @@ pub fn DialogBackdrop(
     })
 }
 
-/// The dialog itself, between the two focus guards of its trap, as Base
-/// UI's `Dialog.Popup`. Attributes given to it land on the popup.
 #[component]
 pub fn DialogPopup(
-    /// The popup's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Chooses where the focus goes as the popup opens, from what opened
-    /// it, as Base UI's `initialFocus`; else the dialog's default.
-    #[prop(into, optional)]
-    initial_focus: Option<ChooseFocus>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] initial_focus: Option<ChooseFocus>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let context = use_dialog();
@@ -776,12 +660,9 @@ pub fn DialogPopup(
     }
 }
 
-/// The dialog's heading, which labels it, as Base UI's `Dialog.Title`.
 #[component]
 pub fn DialogTitle(
-    /// The heading's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let context = use_dialog();
@@ -797,16 +678,10 @@ pub fn DialogTitle(
     }
 }
 
-/// The dialog's description, as Base UI's `Dialog.Description`: a `<p>`,
-/// or the element `element` names, as `render={<div />}` draws it.
 #[component]
 pub fn DialogDescription(
-    /// The description's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The element the description is drawn as.
-    #[prop(optional)]
-    element: DescriptionElement,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] element: DescriptionElement,
     children: Children,
 ) -> impl IntoView {
     let context = use_dialog();
@@ -830,18 +705,11 @@ pub fn DialogDescription(
     })
 }
 
-/// A button that closes the dialog, as Base UI's `Dialog.Close`.
 #[component]
 pub fn DialogClose(
-    /// The button's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the button is disabled.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Runs on a click, before the dialog closes.
-    #[prop(into, optional)]
-    on_click: Option<Callback<ev::MouseEvent>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] on_click: Option<Callback<ev::MouseEvent>>,
     children: Children,
 ) -> impl IntoView {
     let context = use_dialog();
@@ -859,7 +727,6 @@ pub fn DialogClose(
     }
 }
 
-/// How the person closed a popup, from the event that closed it.
 pub(crate) fn closing_interaction(event: Option<&Event>) -> Option<InteractionType> {
     let event = event?;
     let pointer_type = pointer_type_of(event);
@@ -903,7 +770,6 @@ fn click_count(event: &Event) -> i32 {
     mouse_event.detail()
 }
 
-/// Whether a press comes from the primary button or a single finger.
 fn is_primary_press(event: &Event) -> bool {
     if let Some(touch_event) = event.dyn_ref::<TouchEvent>() {
         return is_single_touch(touch_event);
@@ -944,13 +810,11 @@ mod tests {
     use super::*;
     use crate::owner_probe::{OwnerProbe, start_owner};
 
-    /// Whether the dialog `probe` sees is open.
     fn is_open_seen(probe: OwnerProbe) -> Option<bool> {
         let seen = probe.read::<DialogContext>();
         seen.map(|root| root.open.get_untracked())
     }
 
-    /// Whether `probe` sees a dialog's focus trap.
     fn sees_trap(probe: OwnerProbe) -> bool {
         let seen = probe.read::<DialogTrap>();
         seen.is_some()

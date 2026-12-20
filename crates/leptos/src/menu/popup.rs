@@ -1,6 +1,3 @@
-//! The popup of a menu, as Base UI's `Menu.Portal`, `Menu.Positioner` and
-//! `Menu.Popup`.
-
 use leptos::attribute_interceptor::AttributeInterceptor;
 use leptos::context::Provider;
 use leptos::ev;
@@ -26,17 +23,11 @@ use crate::scroll_lock::use_scroll_lock;
 
 const MENU: &str = "menu";
 const PRESENTATION: &str = "presentation";
-/// The role of the element that owns a submenu's portal.
 const GROUP: &str = "group";
 const PRESENT: &str = "";
-/// The style that keeps a closing positioner from catching the pointer.
 const INERT_STYLE: &str = "pointer-events: none;";
-/// The style that keeps an entering element from animating its starting
-/// look, Base UI's `DISABLED_TRANSITIONS_STYLE`.
 pub(crate) const NO_TRANSITION_STYLE: &str = "transition: none;";
 
-/// Draws its children in a portal while the menu is in the page, as Base
-/// UI's `Menu.Portal`.
 #[component]
 pub fn MenuPortal(children: ChildrenFn) -> impl IntoView {
     let menu = use_menu().menu;
@@ -55,14 +46,11 @@ pub fn MenuPortal(children: ChildrenFn) -> impl IntoView {
     }
 }
 
-/// Where the positioner placed the menu, which the popup reports.
 #[derive(Clone, Copy)]
 struct Placement {
     anchored: AnchorPosition,
 }
 
-/// The positioner's node: the menu's state and its placement both follow
-/// it.
 #[derive(Clone, Copy)]
 struct PositionerNode {
     element: ElementSignal,
@@ -78,32 +66,18 @@ impl<E: ElementType> NodeRefContainer<E> for PositionerNode {
     }
 }
 
-/// Places the menu next to its trigger, as Base UI's `Menu.Positioner`,
-/// over the transparent layer that catches the presses outside a modal
-/// menu. It locks the page's scroll while a modal menu is open.
 #[component]
 pub fn MenuPositioner(
-    /// The side of the trigger the menu goes on.
-    #[prop(optional)]
-    side: Option<Side>,
-    /// The gap between the trigger and the menu, in pixels.
-    #[prop(optional)]
-    side_offset: f64,
-    /// How the menu lines up with the trigger along the side.
-    #[prop(optional)]
-    align: Option<Align>,
-    /// How far the menu moves along the side, in pixels.
-    #[prop(optional)]
-    align_offset: f64,
-    /// The positioner's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(optional)] side: Option<Side>,
+    #[prop(optional)] side_offset: f64,
+    #[prop(optional)] align: Option<Align>,
+    #[prop(optional)] align_offset: f64,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let menu = use_menu().menu;
     let options = positioner_options(menu.level, side, side_offset, align, align_offset);
     let anchored = use_anchor_position(options);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let trigger = menu.trigger.get();
         anchored.set_anchor(trigger);
@@ -138,7 +112,6 @@ pub fn MenuPositioner(
         draws_backdrop(menu.level, is_mounted, menu.modal, state.reason)
     };
     let closing = Signal::derive(move || !menu.open.get());
-    // Only a root menu draws the layer, which leaves its trigger uncovered.
     let cutout: Signal<Option<Element>, LocalStorage> = menu.trigger.into();
     let node = PositionerNode {
         element: menu.positioner,
@@ -170,8 +143,6 @@ pub fn MenuPositioner(
     }
 }
 
-/// Base UI's placement of a menu: a root menu below its trigger, which
-/// never goes across, a submenu at the end of its trigger's line.
 fn positioner_options(
     level: MenuLevel,
     side: Option<Side>,
@@ -214,9 +185,6 @@ fn collision_avoidance_of(is_submenu: bool) -> ndekoui_core::position::Collision
     DROPDOWN_COLLISION_AVOIDANCE
 }
 
-/// Locks the page's scroll while a modal menu is open, as Base UI's
-/// `useAnchoredPopupScrollLock`: a menu a finger opened locks it only when
-/// it is as wide as the viewport.
 fn lock_scroll(menu: Menu) {
     let touch_fills = RwSignal::new(false);
     let wants_lock = Signal::derive(move || {
@@ -228,7 +196,6 @@ fn lock_scroll(menu: Menu) {
         let method = menu.open_method.get();
         method == Some(InteractionType::Touch)
     });
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let wants = wants_lock.get();
         let is_touch = is_touch_open.get();
@@ -247,7 +214,6 @@ fn lock_scroll(menu: Menu) {
     use_scroll_lock(locks);
 }
 
-/// Whether the positioner is about as wide as the viewport.
 pub(crate) fn fills_viewport(positioner: Option<&Element>) -> bool {
     let Some(positioner) = positioner else {
         return false;
@@ -279,14 +245,12 @@ fn nested_attribute(level: MenuLevel) -> Option<&'static str> {
     is_nested.then_some(PRESENT)
 }
 
-/// The value of `data-instant`, while a change skips its animation.
 fn instant_attribute(menu: Menu) -> Option<&'static str> {
     let state = menu.state.get();
     let instant = state.instant?;
     Some(instant.as_str())
 }
 
-/// The popup's node: the menu's state and its transition both follow it.
 #[derive(Clone, Copy)]
 struct PopupNode {
     element: ElementSignal,
@@ -302,14 +266,9 @@ impl<E: ElementType> NodeRefContainer<E> for PopupNode {
     }
 }
 
-/// The menu itself, as Base UI's `Menu.Popup`: it takes the keys that
-/// move the highlight and the characters typed to find an item.
-/// Attributes given to it land on the popup.
 #[component]
 pub fn MenuPopup(
-    /// The popup's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let context = use_menu();
@@ -410,9 +369,6 @@ pub fn MenuPopup(
     }
 }
 
-/// The focus of a menu's popup, as Base UI's `MenuPopup` sets up
-/// `FloatingFocusManager`: a root menu takes the focus as it opens and
-/// lets the Tab key out through its trigger's guards.
 fn trap_options(context: MenuContext) -> FocusTrapOptions {
     let menu = context.menu;
     let guards = context.guards;
@@ -424,8 +380,6 @@ fn trap_options(context: MenuContext) -> FocusTrapOptions {
         let request = OpenRequest::close(OpenChangeReason::FocusOut, Some(event));
         menu.set_open(request);
     });
-    // The focus stays where it is after the pointer closed a submenu by
-    // leaving it.
     let return_focus = Signal::derive(move || {
         let state = menu.state.get();
         state.reason != Some(OpenChangeReason::TriggerHover)
@@ -461,8 +415,6 @@ fn trap_options(context: MenuContext) -> FocusTrapOptions {
     options
 }
 
-/// Where the focus goes as a menu opens: a root menu's first item or
-/// popup, while a submenu leaves it where it is.
 fn initial_focus_of(is_root: bool) -> FocusOnOpen {
     if is_root {
         return FocusOnOpen::FirstTabbable;
@@ -470,8 +422,6 @@ fn initial_focus_of(is_root: bool) -> FocusOnOpen {
     FocusOnOpen::Unchanged
 }
 
-/// The pointer moving over the popup: it may now open submenus, and a
-/// submenu no longer closes as the pointer leaves it.
 fn popup_mouse_move(menu: Menu) {
     let allows = menu.allow_mouse_enter.get_untracked();
     if !allows {

@@ -1,8 +1,3 @@
-//! The hover and the keyboard focus of the link or button an element sits
-//! in, for a text that moves with its control. Text outside a link or a
-//! button never reacts to the pointer: plain text that moves on hover reads
-//! as something to click.
-
 use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
 use leptos::wasm_bindgen::JsCast;
@@ -15,23 +10,18 @@ const FOCUS_VISIBLE: &str = ":focus-visible";
 
 type Handler = Closure<dyn Fn(Event)>;
 
-/// What happens to the control around an element.
 #[derive(Clone, Copy)]
 pub struct AncestorActivity {
-    /// A mouse or a pen rests on it. A finger does not hover.
     pub is_hovered: Signal<bool>,
-    /// It holds the focus the keyboard gave.
     pub is_focused: Signal<bool>,
 }
 
-/// The listeners on the control. Dropping them stops listening.
 struct ActivityWatch {
     control: Element,
     handlers: Vec<(&'static str, Handler)>,
 }
 
 impl ActivityWatch {
-    /// Listens on the control around `element`, if it sits in one.
     fn start(
         element: &Element,
         is_hovered: RwSignal<bool>,
@@ -94,8 +84,6 @@ fn is_keyboard_focus(event: &Event) -> bool {
     matched.unwrap_or(false)
 }
 
-/// Follows the control around the element `node` holds, while
-/// `is_listening`.
 pub fn use_ancestor_activity<E>(node: NodeRef<E>, is_listening: Signal<bool>) -> AncestorActivity
 where
     E: ElementType,
@@ -104,11 +92,9 @@ where
     let is_hovered = RwSignal::new(false);
     let is_focused = RwSignal::new(false);
     let watch = StoredValue::new_local(None::<ActivityWatch>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_wanted = is_listening.get();
         let loaded = node.get();
-        // Dropping the last watch stops it.
         watch.set_value(None);
         if !is_wanted {
             return;

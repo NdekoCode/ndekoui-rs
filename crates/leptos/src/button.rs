@@ -1,11 +1,3 @@
-//! The headless button: Base UI's `Button`, for Leptos.
-//!
-//! ```ignore
-//! use ndekoui_leptos::button::Button as ButtonPrimitive;
-//!
-//! view! { <ButtonPrimitive on_click=move |_| save()>"Save"</ButtonPrimitive> }
-//! ```
-
 use leptos::either::Either;
 use leptos::ev;
 use leptos::html;
@@ -24,56 +16,21 @@ const PRESENT: &str = "";
 
 pub(crate) type KeyRule = fn(ButtonElement, ButtonState, KeyEvent) -> KeyResponse;
 
-/// Base UI's `Button`: a `<button>`, or an `<a>` when `href` is given, as
-/// Base UI draws `nativeButton={false} render={<a href />}`.
-///
-/// The caller's handlers for clicks, presses and keys go through the
-/// `on_*` props, so the part skips them while disabled, as Base UI does.
-/// Other events and attributes reach the element through `on:` and `attr:`.
 #[component]
 pub fn Button(
-    /// Whether the button ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Whether a disabled button stays in the tab order, announced as
-    /// disabled.
-    #[prop(into, optional)]
-    focusable_when_disabled: Signal<bool>,
-    /// The address of a link drawn as a button. The element is chosen when
-    /// the button is created.
-    #[prop(into, optional)]
-    href: MaybeProp<String>,
-    /// `type`, in place of `button`.
-    #[prop(into, optional)]
-    r#type: MaybeProp<String>,
-    /// `role`, in place of the one Base UI gives.
-    #[prop(into, optional)]
-    role: MaybeProp<String>,
-    /// `tabindex`, in place of the one Base UI gives.
-    #[prop(into, optional)]
-    tabindex: MaybeProp<i32>,
-    /// `aria-disabled`, in place of the one Base UI gives, as an
-    /// `aria-disabled` on a render prop's element wins in React.
-    #[prop(into, optional)]
-    aria_disabled: MaybeProp<bool>,
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Runs on `click`, unless the button is disabled.
-    #[prop(into, optional)]
-    on_click: Option<Callback<ev::MouseEvent>>,
-    /// Runs on `mousedown`, unless the button is disabled.
-    #[prop(into, optional)]
-    on_mouse_down: Option<Callback<ev::MouseEvent>>,
-    /// Runs on `pointerdown`, unless the button is disabled.
-    #[prop(into, optional)]
-    on_pointer_down: Option<Callback<ev::PointerEvent>>,
-    /// Runs on `keydown`, before the part, unless the button is disabled.
-    #[prop(into, optional)]
-    on_key_down: Option<Callback<ev::KeyboardEvent>>,
-    /// Runs on `keyup`, before the part, unless the button is disabled.
-    #[prop(into, optional)]
-    on_key_up: Option<Callback<ev::KeyboardEvent>>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] focusable_when_disabled: Signal<bool>,
+    #[prop(into, optional)] href: MaybeProp<String>,
+    #[prop(into, optional)] r#type: MaybeProp<String>,
+    #[prop(into, optional)] role: MaybeProp<String>,
+    #[prop(into, optional)] tabindex: MaybeProp<i32>,
+    #[prop(into, optional)] aria_disabled: MaybeProp<bool>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] on_click: Option<Callback<ev::MouseEvent>>,
+    #[prop(into, optional)] on_mouse_down: Option<Callback<ev::MouseEvent>>,
+    #[prop(into, optional)] on_pointer_down: Option<Callback<ev::PointerEvent>>,
+    #[prop(into, optional)] on_key_down: Option<Callback<ev::KeyboardEvent>>,
+    #[prop(into, optional)] on_key_up: Option<Callback<ev::KeyboardEvent>>,
     children: Children,
 ) -> impl IntoView {
     let initial_href = href.get_untracked();
@@ -246,15 +203,12 @@ where
     handler.run(event);
 }
 
-/// What the key handlers read besides the event.
 pub(crate) struct KeyReading<'a> {
     pub(crate) element: ButtonElement,
     pub(crate) state: ButtonState,
     pub(crate) page_element: Option<&'a HtmlElement>,
 }
 
-/// Runs the caller's handler first, as Base UI does, so it can prevent the
-/// default action, then applies the part's response.
 pub(crate) fn handle_key(
     reading: KeyReading,
     event: &KeyboardEvent,
@@ -297,9 +251,6 @@ fn run_key_handler(
     handler.run(event.clone());
 }
 
-/// Whether the event started on the element itself. The target is compared
-/// with the element, since `currentTarget` is not the element when Leptos
-/// delegates events.
 fn starts_on(event: &KeyboardEvent, page_element: Option<&HtmlElement>) -> bool {
     let Some(page_element) = page_element else {
         return false;

@@ -1,19 +1,3 @@
-//! The headless tree: headless-tree's `useTree`, with its synchronous data
-//! loader and its core hotkeys, for Leptos.
-//!
-//! ```ignore
-//! use ndekoui_leptos::tree::{TreeItemRoot, TreeRoot, use_tree};
-//!
-//! let tree = use_tree(config);
-//! view! {
-//!     <TreeRoot tree=tree aria_label="Files">
-//!         <For each=move || tree.items() key=|item| item.id() let:item>
-//!             <TreeItemRoot item=item.clone()>{item.name()}</TreeItemRoot>
-//!         </For>
-//!     </TreeRoot>
-//! }
-//! ```
-
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -41,132 +25,73 @@ use web_sys::{Document, Element, Event, HtmlElement, HtmlInputElement, KeyboardE
 
 const TREE: &str = "tree";
 const TREE_ITEM: &str = "treeitem";
-/// Leptos has no typed `aria-level`, so the row writes it by name.
 const ARIA_LEVEL: &str = "aria-level";
 const BUTTON: &str = "button";
 const FALSE: &str = "false";
 const TRUE: &str = "true";
 const KEY_UP: &str = "keyup";
 const FOCUS: &str = "focus";
-/// What the container of a tree with drag and drop adds to its style, so
-/// the line between rows is drawn inside it.
 const RELATIVE: &str = "position:relative";
 
-/// How long headless-tree's `updateDomFocus` waits before it moves the
-/// page's focus: a timer, then the first tick of a 20 ms poll.
 const DOM_FOCUS_DELAY: Duration = Duration::from_millis(20);
 
-/// Reads an item's data: `getItem`.
 pub type ItemReader<T> = Rc<dyn Fn(&str) -> T>;
 
-/// Reads an item's children: `getChildren`.
 pub type ChildrenReader = Rc<dyn Fn(&str) -> Vec<String>>;
 
-/// headless-tree's `dataLoader`, for the synchronous data loader.
 pub struct TreeDataLoader<T> {
-    /// The data of an item, by its id.
     pub get_item: ItemReader<T>,
-    /// The ids of an item's children, in order.
     pub get_children: ChildrenReader,
 }
 
-/// What `useTree` takes, as ndekoui's trees give it.
 pub struct TreeConfig<T> {
-    /// The state the tree starts with: `initialState`.
     pub initial_state: TreeState,
-    /// The item every row descends from, never drawn: `rootItemId`.
     pub root_item_id: String,
-    /// The name of an item, its label and its `aria-label`: `getItemName`.
     pub get_item_name: Rc<dyn Fn(&T) -> String>,
-    /// Whether an item is a folder: `isItemFolder`.
     pub is_item_folder: Rc<dyn Fn(&T) -> bool>,
-    /// Where the items come from: `dataLoader`.
     pub data_loader: TreeDataLoader<T>,
-    /// Runs when a row is clicked, before a folder opens or closes:
-    /// `onPrimaryAction`.
     pub on_primary_action: Option<Rc<dyn Fn(TreeItemInstance)>>,
 }
 
-/// A hotkey of the tree's config: an entry of `hotkeys` in `useTree`'s
-/// config.
 pub struct CustomHotkey {
-    /// The keys, joined by `+`, as headless-tree writes them.
     pub hotkey: &'static str,
-    /// What the hotkey does.
     pub handler: Rc<dyn Fn(TreeInstance)>,
 }
 
-/// What a click on a row does in place of headless-tree's own, as a
-/// feature whose `getProps` sets `onClick`.
 pub type ItemClick = Rc<dyn Fn(TreeItemInstance, Modifiers)>;
 
-/// What a row does on a gesture the tree leaves free, such as a double
-/// click.
 pub type ItemAction = Rc<dyn Fn(TreeItemInstance)>;
 
-/// The features a tree turns on beside the tree itself, with their config.
 #[derive(Default)]
 pub struct TreeFeatures {
-    /// headless-tree's `selectionFeature`: a click and its hotkeys select
-    /// rows, and each row tells whether it is selected.
     pub selection: bool,
-    /// headless-tree's `expandAllFeature`: its hotkeys open or close the
-    /// selected folders with every folder below them.
     pub expand_all: bool,
-    /// `canCheckFolders` of the checkboxes feature: a folder is checked
-    /// itself, beside the items below it.
     pub can_check_folders: bool,
-    /// The config's own hotkeys, tried after the features' ones: `hotkeys`.
     pub hotkeys: Vec<CustomHotkey>,
-    /// A click on a row, in place of the tree's and the selection's.
     pub on_click: Option<ItemClick>,
-    /// A double click on a row.
     pub on_double_click: Option<ItemAction>,
-    /// headless-tree's `searchFeature`: typing on a row opens a search,
-    /// and each row tells whether its name holds the text searched.
     pub search: bool,
-    /// Runs with the tree when typing on a row opens the search:
-    /// `onOpenSearch`.
     pub on_open_search: Option<Rc<dyn Fn(TreeInstance)>>,
-    /// headless-tree's `renamingFeature`: F2 renames the focused row.
     pub renaming: bool,
-    /// Takes a row and the name typed for it, once Enter ends the
-    /// renaming: `onRename`.
     pub on_rename: Option<Rc<dyn Fn(TreeItemInstance, String)>>,
-    /// headless-tree's `dragAndDropFeature` with its
-    /// `keyboardDragAndDropFeature`, and their config.
     pub drag_and_drop: Option<DragAndDrop>,
 }
 
-/// The config of drag and drop: rows drag with the pointer, or with
-/// Control+Shift+D, then the arrows, Enter to drop and Escape to cancel.
 pub struct DragAndDrop {
-    /// `canReorder`: rows land between other rows, not only inside
-    /// folders.
     pub can_reorder: bool,
-    /// `indent`: how far right a level moves a row, in pixels, as the tree
-    /// draws it.
     pub indent: f64,
-    /// `onDrop`: the rows dragged, in order, and where they land.
     pub on_drop: Rc<dyn Fn(Vec<TreeItemInstance>, DragTarget)>,
-    /// `onStartKeyboardDrag`: runs when a drag from the keyboard starts.
     pub on_start_keyboard_drag: Option<Rc<dyn Fn()>>,
 }
 
-/// The element a row draws: a `<button>`, unless `render` gives another.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub enum TreeItemElement {
-    /// A `<button type="button">`.
     #[default]
     Button,
-    /// An `<a>` to this `href`.
     Link(String),
-    /// A plain `<div>`, as a row whose name is being typed.
     Div,
 }
 
-/// The config without its item type: what the tree reads of its data, and
-/// its features.
 struct TreeData {
     root_item_id: String,
     name_of: Rc<dyn Fn(&str) -> String>,
@@ -252,8 +177,6 @@ impl TreeData {
     }
 }
 
-/// A tree: its state, the rows it draws, and the elements of those rows.
-/// It is `Copy`, so the parts and the rows share it.
 #[derive(Clone, Copy)]
 pub struct TreeInstance {
     state: RwSignal<TreeState>,
@@ -267,14 +190,10 @@ pub struct TreeInstance {
     root: NodeRef<leptos::html::Div>,
 }
 
-/// headless-tree's `useTree`: a tree of the items `config` reads. Its rows
-/// are built while the component is first drawn, so the server render has
-/// them.
 pub fn use_tree<T: 'static>(config: TreeConfig<T>) -> TreeInstance {
     use_tree_with(config, TreeFeatures::default())
 }
 
-/// headless-tree's `useTree` with `features` turned on beside the tree.
 pub fn use_tree_with<T: 'static>(config: TreeConfig<T>, features: TreeFeatures) -> TreeInstance {
     let initial_state = config.initial_state.clone();
     let tree_data = TreeData::from_config(config, features);
@@ -298,8 +217,6 @@ pub fn use_tree_with<T: 'static>(config: TreeConfig<T>, features: TreeFeatures) 
 }
 
 impl TreeInstance {
-    /// The rows the tree draws, in order, followed as folders open and
-    /// close: `getItems`.
     pub fn items(&self) -> Vec<TreeItemInstance> {
         let tree = *self;
         self.rows.with(|rows| {
@@ -310,20 +227,16 @@ impl TreeInstance {
         })
     }
 
-    /// The tree's state, followed as it changes: `getState`.
     pub fn state(&self) -> TreeState {
         self.state.get()
     }
 
-    /// What the tree does with a `keydown` from inside it.
     pub fn on_key_down(&self, event: &KeyboardEvent) {
         let target = event.target();
         let is_input_focused = is_input(target);
         self.dispatch_key_down(event, is_input_focused);
     }
 
-    /// What the tree does with a `keydown` in its search field, which
-    /// takes the tree's hotkeys as headless-tree's search input does.
     pub fn on_search_key_down(&self, event: &KeyboardEvent) {
         self.dispatch_key_down(event, true);
     }
@@ -361,14 +274,12 @@ impl TreeInstance {
         self.run(spec.name, &key);
     }
 
-    /// Notes a `keyup` anywhere on the page.
     pub fn on_key_up(&self, event: &KeyboardEvent) {
         let code = event.code();
         let key = event.key();
         self.keys.try_update_value(|keys| keys.key_up(&code, &key));
     }
 
-    /// Forgets the keys held, as when the window gets the focus back.
     pub fn reset_keys(&self) {
         self.keys.try_update_value(PressedKeys::clear);
     }
@@ -412,24 +323,18 @@ impl TreeInstance {
         handler(*self);
     }
 
-    /// Whether the tree has the selection feature, so its rows tell whether
-    /// they are selected.
     pub fn has_selection(&self) -> bool {
         self.data.with_value(|data| data.selection)
     }
 
-    /// Selects exactly `item_ids`: `setSelectedItems`.
     pub fn set_selected_items(&self, item_ids: Vec<String>) {
         self.state.update(|state| state.selected_items = item_ids);
     }
 
-    /// Checks exactly `item_ids`: `setCheckedItems`.
     pub fn set_checked_items(&self, item_ids: Vec<String>) {
         self.state.update(|state| state.checked_items = item_ids);
     }
 
-    /// The item that holds the focus, drawn or not, else the first row:
-    /// `getFocusedItem`.
     pub fn focused_item(&self) -> Option<TreeItemInstance> {
         let state = self.state.get_untracked();
         let rows = self.rows.get_untracked();
@@ -438,8 +343,6 @@ impl TreeInstance {
         Some(item)
     }
 
-    /// Opens every folder the tree draws, with every folder below them:
-    /// `expandAll`.
     pub fn expand_all(&self) {
         let rows = self.rows.get_untracked();
         let data = self.data;
@@ -448,29 +351,22 @@ impl TreeInstance {
         });
     }
 
-    /// Closes every folder: `collapseAll`.
     pub fn collapse_all(&self) {
         self.state.update(TreeState::collapse_all);
     }
 
-    /// Opens exactly `item_ids`: `setExpandedItems`.
     pub fn set_expanded_items(&self, item_ids: Vec<String>) {
         self.state.update(|state| state.expanded_items = item_ids);
     }
 
-    /// Whether the tree has the search feature, so its rows tell whether
-    /// they match.
     pub fn has_search(&self) -> bool {
         self.data.with_value(|data| data.search)
     }
 
-    /// The text searched, followed as it changes: `getSearchValue`.
     pub fn search_value(&self) -> String {
         self.state.with(|state| state.search_value().to_string())
     }
 
-    /// How many rows hold the text searched, followed as it changes:
-    /// `getSearchMatchingItems().length`.
     pub fn search_match_count(&self) -> usize {
         let rows = self.rows.get();
         let data = self.data;
@@ -480,8 +376,6 @@ impl TreeInstance {
         })
     }
 
-    /// `setSearch`: the text searched becomes `search`, and the first row
-    /// that holds it takes the focus. The search field's `onChange`.
     pub fn set_search(&self, search: String) {
         self.apply_search(Some(search));
     }
@@ -494,8 +388,6 @@ impl TreeInstance {
         });
     }
 
-    /// `closeSearch`: the search closes, and the page's focus goes back to
-    /// the focused row. The search field's `onBlur`.
     pub fn close_search(&self) {
         self.state.update(|state| {
             state.close_search();
@@ -503,14 +395,10 @@ impl TreeInstance {
         self.update_dom_focus();
     }
 
-    /// What the search field's `node_ref` takes, so typing on a row can
-    /// give it the page's focus.
     pub fn search_input(&self) -> NodeRef<leptos::html::Input> {
         self.search_input
     }
 
-    /// `openSearch`: the search opens with `key`, the config's
-    /// `onOpenSearch` runs, then the search field takes the page's focus.
     fn open_search(&self, key: &str) {
         self.apply_search(Some(key.to_string()));
         let on_open = self.data.with_value(|data| data.on_open_search.clone());
@@ -521,20 +409,14 @@ impl TreeInstance {
         set_timeout(move || focus_input(input), Duration::ZERO);
     }
 
-    /// The name typed in the rename field, followed as it changes:
-    /// `getRenamingValue`.
     pub fn renaming_value(&self) -> String {
         self.state.with(|state| state.renaming_value.clone())
     }
 
-    /// Takes what the rename field holds now: its `onChange`.
     pub fn set_renaming_value(&self, value: String) {
         self.state.update(|state| state.renaming_value = value);
     }
 
-    /// `abortRenaming`: the renaming stops, the name unchanged, and the
-    /// page's focus goes back to the focused row. The rename field's
-    /// `onBlur`.
     pub fn abort_renaming(&self) {
         self.state.update(|state| {
             state.abort_renaming();
@@ -542,8 +424,6 @@ impl TreeInstance {
         self.update_dom_focus();
     }
 
-    /// `completeRenaming`: the config's `onRename` takes the row and the
-    /// name typed, then the page's focus goes back to the focused row.
     fn complete_renaming(&self) {
         let ended = self.state.try_update(TreeState::complete_renaming);
         let renamed = ended.flatten();
@@ -556,8 +436,6 @@ impl TreeInstance {
         self.update_dom_focus();
     }
 
-    /// Moves the page's focus to the focused row's element after a short
-    /// wait, or to the first row when that one has none: `updateDomFocus`.
     fn update_dom_focus(&self) {
         let tree = *self;
         set_timeout(move || tree.focus_element(), DOM_FOCUS_DELAY);
@@ -584,19 +462,14 @@ impl TreeInstance {
         }
     }
 
-    /// The row of `item_id`: `getItemInstance`.
     pub fn item(&self, item_id: &str) -> TreeItemInstance {
         TreeItemInstance::new(*self, item_id)
     }
 
-    /// Whether the tree has drag and drop, so its rows drag and tell
-    /// whether rows would land in them.
     pub fn has_drag(&self) -> bool {
         self.data.with_value(|data| data.drag.is_some())
     }
 
-    /// The inline style of the line between rows where the rows dragged
-    /// would land, followed as the drag moves: `getDragLineStyle`.
     pub fn drag_line_style(&self) -> String {
         let state = self.state.get();
         let tree = *self;
@@ -607,7 +480,6 @@ impl TreeInstance {
         style.unwrap_or_default()
     }
 
-    /// Runs `read` on the drag rules of a tree with drag and drop.
     fn with_drag_scene<R>(&self, read: impl FnOnce(&DragScene) -> R) -> Option<R> {
         let rows = self.rows.try_get_untracked()?;
         let found = self.data.try_with_value(|data| {
@@ -624,8 +496,6 @@ impl TreeInstance {
         found.flatten()
     }
 
-    /// Runs `change` on the state, and tells the page only when it changed,
-    /// since a drag reports the same place many times a second.
     fn update_if_changed<R>(&self, change: impl FnOnce(&mut TreeState) -> R) -> Option<R> {
         let current = self.state.try_get_untracked()?;
         let mut next = current.clone();
@@ -643,7 +513,6 @@ impl TreeInstance {
         Some(row_box)
     }
 
-    /// Where the pointer at `x`, `y` is over the row of `item_id`.
     fn pointer_over(&self, item_id: &str, x: f64, y: f64) -> DragPointer {
         let Some(row_box) = self.element_box(item_id) else {
             return DragPointer::AWAY;
@@ -651,7 +520,6 @@ impl TreeInstance {
         DragPointer::over(row_box, x, y)
     }
 
-    /// Hands the rows dropped to the config's `onDrop`.
     fn hand_drop(&self, dropped: DroppedRows) {
         let on_drop = self.data.with_value(|data| {
             let drag = data.drag.as_ref()?;
@@ -668,7 +536,6 @@ impl TreeInstance {
         on_drop(items.collect(), dropped.target);
     }
 
-    /// `startDrag`, then the config's `onStartKeyboardDrag`.
     fn start_keyboard_drag(&self) {
         self.with_drag_scene(|scene| {
             self.update_if_changed(|state| state.start_keyboard_drag(scene))
@@ -682,13 +549,10 @@ impl TreeInstance {
         }
     }
 
-    /// `dragUp` and `dragDown`.
     fn move_drag(&self, is_up: bool) {
         self.with_drag_scene(|scene| self.update_if_changed(|state| state.move_drag(scene, is_up)));
     }
 
-    /// `completeDrag`: the rows land through the config's `onDrop`, then
-    /// the page's focus goes to the first of them.
     fn complete_keyboard_drag(&self) {
         let completed = self.with_drag_scene(|scene| {
             self.update_if_changed(|state| state.complete_keyboard_drag(scene))
@@ -701,7 +565,6 @@ impl TreeInstance {
         self.update_dom_focus();
     }
 
-    /// The end of `onDragLeave`'s wait.
     fn leave_drag(&self) {
         let Some(mut memo) = self.drag_memo.try_get_value() else {
             return;
@@ -711,14 +574,12 @@ impl TreeInstance {
         self.drag_memo.try_update_value(|stored| *stored = memo);
     }
 
-    /// `onDragOver` on the container: rows may drop on it.
     fn on_container_drag_over(&self, event: &ev::DragEvent) {
         if self.has_drag() {
             event.prevent_default();
         }
     }
 
-    /// `onDrop` on the container, outside every row.
     fn on_container_drop(&self, event: &ev::DragEvent) {
         let Some(mut memo) = self.drag_memo.try_get_value() else {
             return;
@@ -735,8 +596,6 @@ impl TreeInstance {
         self.hand_drop(dropped);
     }
 
-    /// A `dragend` from a row: the drag is over, dropped or not, as
-    /// headless-tree's window listener ends it.
     fn on_drag_end(&self) {
         self.update_if_changed(|state| state.dnd = None);
     }
@@ -764,7 +623,6 @@ fn focus_input(input: NodeRef<leptos::html::Input>) {
     }
 }
 
-/// An element's box on screen.
 fn box_of_element(element: &Element) -> PageBox {
     let rect = element.get_bounding_client_rect();
     PageBox {
@@ -775,8 +633,6 @@ fn box_of_element(element: &Element) -> PageBox {
     }
 }
 
-/// The container's style: `position:relative` joins it for a tree with
-/// drag and drop, as headless-tree's `getContainerProps` adds it.
 fn container_style_of(style: Option<String>, has_drag: bool) -> Option<String> {
     if !has_drag {
         return style;
@@ -802,7 +658,6 @@ fn focused_id_of(state: &TreeState, rows: &TreeRows) -> Option<String> {
     Some(first.item_id.clone())
 }
 
-/// One row of a tree: headless-tree's `ItemInstance`.
 #[derive(Clone)]
 pub struct TreeItemInstance {
     tree: TreeInstance,
@@ -817,27 +672,22 @@ impl TreeItemInstance {
         }
     }
 
-    /// The item's id: `getId`.
     pub fn id(&self) -> String {
         self.id.to_string()
     }
 
-    /// The item's name: `getItemName`.
     pub fn name(&self) -> String {
         self.tree.name_of(&self.id)
     }
 
-    /// Whether the item is a folder: `isFolder`.
     pub fn is_folder(&self) -> bool {
         self.tree.is_folder(&self.id)
     }
 
-    /// The tree the row belongs to: `getTree`.
     pub fn tree(&self) -> TreeInstance {
         self.tree
     }
 
-    /// The item's children, drawn or not: `getChildren`.
     pub fn children(&self) -> Vec<TreeItemInstance> {
         let tree = self.tree;
         let child_ids = tree.data.with_value(|data| (data.children_of)(&self.id));
@@ -847,20 +697,16 @@ impl TreeItemInstance {
         children.collect()
     }
 
-    /// Whether the item is selected, followed as it changes: `isSelected`.
     pub fn is_selected(&self) -> bool {
         self.tree.state.with(|state| state.is_selected(&self.id))
     }
 
-    /// Selects the item, or takes it out of the selection: `toggleSelect`.
     pub fn toggle_select(&self) {
         self.tree
             .state
             .update(|state| state.toggle_select(&self.id));
     }
 
-    /// Selects the rows from the selection's anchor to the item, the rows
-    /// already selected kept when `keeps_others`: `selectUpTo`.
     pub fn select_up_to(&self, keeps_others: bool) {
         let rows = self.tree.rows.get_untracked();
         let anchor = self.tree.anchor;
@@ -869,7 +715,6 @@ impl TreeItemInstance {
         });
     }
 
-    /// The item's checkbox, followed as it changes: `getCheckedState`.
     pub fn checked_state(&self) -> CheckedState {
         let data = self.tree.data;
         self.tree.state.with(|state| {
@@ -877,8 +722,6 @@ impl TreeItemInstance {
         })
     }
 
-    /// Checks the item, or unchecks it when it is checked:
-    /// `toggleCheckedState`.
     pub fn toggle_checked_state(&self) {
         let data = self.tree.data;
         self.tree.state.update(|state| {
@@ -888,13 +731,10 @@ impl TreeItemInstance {
         });
     }
 
-    /// Whether the item is open, followed as it changes: `isExpanded`.
     pub fn is_expanded(&self) -> bool {
         self.tree.state.with(|state| state.is_expanded(&self.id))
     }
 
-    /// Whether the item's name holds the text searched, followed as it
-    /// changes: `isMatchingSearch`.
     pub fn is_matching_search(&self) -> bool {
         let rows = self.tree.rows.get();
         let data = self.tree.data;
@@ -903,14 +743,10 @@ impl TreeItemInstance {
             .with(|state| data.with_value(|data| state.is_matching_search(&self.id, &rows, data)))
     }
 
-    /// Whether the item is being renamed, followed as it changes:
-    /// `isRenaming`.
     pub fn is_renaming(&self) -> bool {
         self.tree.state.with(|state| state.is_renaming(&self.id))
     }
 
-    /// Opens the rename field on the item, starting with its name:
-    /// `startRenaming`.
     pub fn start_renaming(&self) {
         let name = self.name();
         self.tree
@@ -918,8 +754,6 @@ impl TreeItemInstance {
             .update(|state| state.start_renaming(&self.id, name));
     }
 
-    /// Whether the item holds the tree's focus, followed as it changes:
-    /// `isFocused`.
     pub fn is_focused(&self) -> bool {
         let state = self.tree.state;
         let Some(meta) = self.meta() else {
@@ -928,18 +762,14 @@ impl TreeItemInstance {
         state.with(|state| state.is_focused(&meta))
     }
 
-    /// Where the row sits, followed as it changes: `getItemMeta`. It is
-    /// `None` once the row is no longer drawn.
     pub fn meta(&self) -> Option<ItemMeta> {
         self.tree.rows.with(|rows| rows.meta_of(&self.id).cloned())
     }
 
-    /// Gives the item the tree's focus: `setFocused`.
     pub fn set_focused(&self) {
         self.tree.state.update(|state| state.set_focused(&self.id));
     }
 
-    /// Opens the item, when it is a folder: `expand`.
     pub fn expand(&self) {
         let is_folder = self.is_folder();
         self.tree
@@ -947,7 +777,6 @@ impl TreeItemInstance {
             .update(|state| state.expand(&self.id, is_folder));
     }
 
-    /// Closes the item, when it is a folder: `collapse`.
     pub fn collapse(&self) {
         let is_folder = self.is_folder();
         self.tree
@@ -955,10 +784,6 @@ impl TreeItemInstance {
             .update(|state| state.collapse(&self.id, is_folder));
     }
 
-    /// What a click on the row does: the selection changes when the tree
-    /// selects, then the row takes the focus, runs the tree's primary
-    /// action, and a folder opens or closes unless Control, Shift or Meta
-    /// is held. A feature's own click runs in their place.
     pub fn on_click(&self, event: &web_sys::MouseEvent) {
         let modifiers = Modifiers {
             shift: event.shift_key(),
@@ -1002,14 +827,10 @@ impl TreeItemInstance {
         action(self.clone());
     }
 
-    /// Whether the rows dragged would land in the item, followed as the
-    /// drag moves: `isDragTarget`.
     pub fn is_drag_target(&self) -> bool {
         self.tree.state.with(|state| state.is_drag_target(&self.id))
     }
 
-    /// `onDragStart`: the row starts a drag, with the selected rows when
-    /// it is one of them.
     fn on_drag_start(&self) {
         let tree = self.tree;
         if !tree.has_drag() {
@@ -1022,8 +843,6 @@ impl TreeItemInstance {
         tree.update_if_changed(|state| state.drag_start(&self.id, has_selection, &rows));
     }
 
-    /// `onDragOver`: the target follows the pointer, and the drop is let
-    /// through where the rows can land.
     fn on_drag_over(&self, event: &ev::DragEvent) {
         let tree = self.tree;
         if !tree.has_drag() {
@@ -1054,7 +873,6 @@ impl TreeItemInstance {
         }
     }
 
-    /// Opens the folder once the pointer has stayed on it.
     fn open_later(&self) {
         let item = self.clone();
         let memo = self.tree.drag_memo.try_get_value();
@@ -1074,8 +892,6 @@ impl TreeItemInstance {
         }
     }
 
-    /// `onDragLeave`: the target goes after a short wait, unless the
-    /// pointer reaches another row meanwhile.
     fn on_drag_leave(&self) {
         let tree = self.tree;
         if !tree.has_drag() {
@@ -1085,8 +901,6 @@ impl TreeItemInstance {
         set_timeout(move || tree.leave_drag(), delay);
     }
 
-    /// `onDrop`: the rows dragged land through the config's `onDrop`, and
-    /// the page's focus goes to the first of them.
     fn on_drop(&self, event: &ev::DragEvent) {
         let tree = self.tree;
         if !tree.has_drag() {
@@ -1111,7 +925,6 @@ impl TreeItemInstance {
         tree.update_dom_focus();
     }
 
-    /// Runs the tree's primary action on the item: `primaryAction`.
     pub fn primary_action(&self) {
         let action = self
             .tree
@@ -1123,8 +936,6 @@ impl TreeItemInstance {
         action(self.clone());
     }
 
-    /// What the row's element takes as its `node_ref`, so the tree can move
-    /// the page's focus to it.
     pub fn node(&self) -> TreeItemNode {
         TreeItemNode { item: self.clone() }
     }
@@ -1144,7 +955,6 @@ impl TreeItemInstance {
     }
 }
 
-/// What a row's `node_ref` takes.
 #[derive(Clone)]
 pub struct TreeItemNode {
     item: TreeItemInstance,
@@ -1160,10 +970,6 @@ impl<E: ElementType> NodeRefContainer<E> for TreeItemNode {
     }
 }
 
-/// The page's listeners a tree keeps while it is drawn: a `keyup` on the
-/// document, since a key can be released after the focus has left the
-/// tree, and the window's `focus`, which forgets the keys held. Dropping it
-/// removes them.
 struct PageKeyListeners {
     document: Document,
     window: Window,
@@ -1211,22 +1017,12 @@ impl Drop for PageKeyListeners {
     }
 }
 
-/// The tree's container, with headless-tree's `getContainerProps`: the
-/// `tree` role, its label, and the tree's hotkeys on every key pressed
-/// inside it. Other attributes reach it through `attr:`.
 #[component]
 pub fn TreeRoot(
-    /// The tree it draws.
     tree: TreeInstance,
-    /// `aria-label`, empty when none is given, as headless-tree writes it.
-    #[prop(into, optional)]
-    aria_label: MaybeProp<String>,
-    /// The classes of the container.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The inline style of the container.
-    #[prop(into, optional)]
-    style: MaybeProp<String>,
+    #[prop(into, optional)] aria_label: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] style: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let label = move || aria_label.get().unwrap_or_default();
@@ -1236,11 +1032,8 @@ pub fn TreeRoot(
     let drag_over = move |event: ev::DragEvent| tree.on_container_drag_over(&event);
     let drop_here = move |event: ev::DragEvent| tree.on_container_drop(&event);
     let drag_end = move |_: ev::DragEvent| tree.on_drag_end();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let listeners = PageKeyListeners::attach(tree);
-        // Owned by this run of the effect, so the listeners are dropped,
-        // which removes them, when the tree goes away.
         StoredValue::new_local(listeners);
     });
 
@@ -1261,23 +1054,12 @@ pub fn TreeRoot(
     }
 }
 
-/// A row's element, with headless-tree's `getProps`: a `<button>`, or the
-/// element `element` names, with the `treeitem` role, its place in the
-/// tree, the roving `tabindex` and the click that focuses it and opens or
-/// closes a folder. Other attributes reach it through `attr:`.
 #[component]
 pub fn TreeItemRoot(
-    /// The row it draws.
     item: TreeItemInstance,
-    /// The element it draws: a `<button>` unless another is given.
-    #[prop(optional)]
-    element: TreeItemElement,
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The inline style of the element.
-    #[prop(into, optional)]
-    style: MaybeProp<String>,
+    #[prop(optional)] element: TreeItemElement,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] style: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let name = {
@@ -1432,7 +1214,6 @@ fn bool_text(value: bool) -> &'static str {
     FALSE
 }
 
-/// `aria-expanded`, on a folder only.
 fn expanded_value(is_folder: bool, is_expanded: bool) -> Option<&'static str> {
     if !is_folder {
         return None;

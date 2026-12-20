@@ -1,6 +1,3 @@
-//! The items of a select, as Base UI's `Select.Item`, `Select.ItemText`,
-//! and `Select.ItemIndicator`.
-
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use leptos::context::Provider;
@@ -30,32 +27,19 @@ const TOUCH: &str = "touch";
 const MOUSE: &str = "mouse";
 const PRIMARY_BUTTONS: u16 = 1;
 
-/// The number of the next item.
 static NEXT_ITEM: AtomicU64 = AtomicU64::new(0);
 
-/// What an item's indicator reads.
 #[derive(Clone, Copy)]
 struct ItemState {
     selected: Signal<bool>,
 }
 
-/// One option of the list, as Base UI's `Select.Item`: a press, Enter or
-/// Space picks its value and closes the list. Attributes given to it land
-/// on its `<div>`.
 #[component]
 pub fn SelectItem(
-    /// The value the item holds.
-    #[prop(into)]
-    value: String,
-    /// The item's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the item ignores presses. It can still be highlighted.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// The text typing matches, instead of the item's own text.
-    #[prop(into, optional)]
-    label: Option<String>,
+    #[prop(into)] value: String,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] label: Option<String>,
     children: Children,
 ) -> impl IntoView {
     let context = use_select();
@@ -63,7 +47,6 @@ pub fn SelectItem(
     let number = NEXT_ITEM.fetch_add(1, Ordering::Relaxed);
     let node = NodeRef::<html::Div>::new();
     let item_value = StoredValue::new(value);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let loaded = node.get();
         let Some(loaded) = loaded else {
@@ -171,7 +154,6 @@ pub fn SelectItem(
     }
 }
 
-/// What an item keeps between the events of a press.
 #[derive(Clone, Copy)]
 struct Item {
     context: SelectContext,
@@ -181,9 +163,7 @@ struct Item {
     selected: Signal<bool>,
     highlighted: Memo<bool>,
     disabled: Signal<bool>,
-    /// The pointer type of the last press or entry.
     pointer: StoredValue<String>,
-    /// Whether a click picks the item: a press began on it.
     allows_mouse_selection: StoredValue<bool>,
 }
 
@@ -200,17 +180,12 @@ impl Item {
         }
     }
 
-    /// A click: the button lets it through unless the item is disabled,
-    /// then it picks the item when a press began on it, or when a key or a
-    /// screen reader pressed it.
     fn click(self, event: ev::MouseEvent) {
         let response = press(self.button_state(), PressEvent::Click);
         let picks = Callback::new(move |event: ev::MouseEvent| self.pick_on_click(&event));
         handle_press(response, event, Some(picks));
     }
 
-    /// Base UI's `SelectItem` `onClick`, then the list's, which focuses
-    /// the item for Safari.
     fn pick_on_click(self, event: &ev::MouseEvent) {
         let pointer = self.pointer.get_value();
         let is_mouse_click = pointer != TOUCH;
@@ -234,8 +209,6 @@ impl Item {
         self.context.navigation.item_click(element.as_ref());
     }
 
-    /// Picks the item's value and closes the list, Base UI's
-    /// `commitSelection`.
     fn commit(self, event: &ev::MouseEvent) {
         let select = self.context.select;
         let is_disabled = select.disabled.get_untracked();
@@ -249,8 +222,6 @@ impl Item {
         select.set_open(false, OpenChangeReason::ItemPress, Some(event.clone()));
     }
 
-    /// A `keydown`: the item takes the highlight, Space types while the
-    /// user is typing, and Enter or Space press it.
     fn key_down(self, event: ev::KeyboardEvent) {
         let select = self.context.select;
         let index = select.index_of(self.number);
@@ -308,8 +279,6 @@ impl Item {
         handle_press(response, event, None);
     }
 
-    /// A drag over the items with the primary button held: far enough, a
-    /// release over another item picks it.
     fn pointer_move(self, event: &PointerEvent) {
         let is_mouse = event.pointer_type() == MOUSE;
         let holds_primary = event.buttons() == PRIMARY_BUTTONS;
@@ -325,8 +294,6 @@ impl Item {
             .try_update_value(|gate| gate.drag(movement));
     }
 
-    /// A release over the item, from a press that began on the trigger:
-    /// it picks the item once the gate allows it.
     fn mouse_up(self) {
         self.reset_drag();
         let is_disabled = self.disabled.get_untracked();
@@ -362,14 +329,11 @@ impl Item {
     }
 }
 
-/// The `movementY` of a pointer event.
 fn movement_y_of(event: &PointerEvent) -> f64 {
     let mouse: &web_sys::MouseEvent = event.unchecked_ref();
     f64::from(mouse.movement_y())
 }
 
-/// An item's `keydown`: Enter and Space press it, unless Space is typed to
-/// find an item.
 fn item_key_down(element: ButtonElement, state: ButtonState, event: KeyEvent) -> KeyResponse {
     let composite = CompositeButtonState {
         disabled: state.disabled,
@@ -378,29 +342,18 @@ fn item_key_down(element: ButtonElement, state: ButtonState, event: KeyEvent) ->
     composite_key_down(element, composite, event, true)
 }
 
-/// The item's text, as Base UI's `Select.ItemText`. Attributes given to it
-/// land on its `<div>`.
 #[component]
 pub fn SelectItemText(
-    /// The text's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     view! { <div class=move || class.get()>{children()}</div> }
 }
 
-/// Shows that its item holds the value, as Base UI's
-/// `Select.ItemIndicator`: in the page while the item is selected and
-/// while it leaves. Attributes given to it land on its `<span>`.
 #[component]
 pub fn SelectItemIndicator(
-    /// The indicator's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the indicator stays in the page while unselected.
-    #[prop(optional)]
-    keep_mounted: bool,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] keep_mounted: bool,
     children: ChildrenFn,
 ) -> impl IntoView {
     let state = use_context::<ItemState>();
@@ -412,16 +365,10 @@ pub fn SelectItemIndicator(
     }
 }
 
-/// The indicator of an item that holds a value, as Base UI's shared
-/// `ItemIndicator`, which the select and the combobox draw: in the page
-/// while `selected` and while it leaves.
 #[component]
 pub(crate) fn SelectedIndicator(
-    /// Whether the item holds a value.
     selected: Signal<bool>,
-    /// The indicator's classes.
     class: MaybeProp<String>,
-    /// Whether the indicator stays in the page while unselected.
     keep_mounted: bool,
     children: ChildrenFn,
 ) -> impl IntoView {

@@ -1,26 +1,3 @@
-//! Base UI 1.9.0's Preview Card for Leptos: a root that holds the open
-//! state, links that open it on hover and on keyboard focus, a portal, a
-//! positioner, a popup and an arrow, drawn with Base UI's attributes.
-//!
-//! ```ignore
-//! view! {
-//!     <PreviewCardRoot>
-//!         <PreviewCardTrigger attr:href="#lena">"Lena Fischer"</PreviewCardTrigger>
-//!         <PreviewCardPortal>
-//!             <PreviewCardPositioner side_offset=6.0>
-//!                 <PreviewCardPopup>"Product designer"</PreviewCardPopup>
-//!             </PreviewCardPositioner>
-//!         </PreviewCardPortal>
-//!     </PreviewCardRoot>
-//! }
-//! ```
-//!
-//! The pointer may travel from the link to the card without closing it.
-//! Several links share one card through a [`PreviewCardHandle`], each
-//! handing it its payload. The popup enters with `data-starting-style`,
-//! leaves with `data-ending-style`, and says in `data-instant` when it shows
-//! or hides at once.
-
 use std::any::Any;
 use std::marker::PhantomData;
 use std::sync::Arc;
@@ -49,12 +26,8 @@ use crate::motion::{TransitionPresence, TransitionStatus, use_transition_status}
 use crate::portal::Portal;
 use crate::position::{AnchorPosition, use_anchor_position};
 
-/// Milliseconds from entering or focusing a link to its card opening, when
-/// the link does not say otherwise (`OPEN_DELAY`).
 pub const OPEN_DELAY: u32 = 600;
 
-/// Milliseconds from leaving a link to its card closing, when the link does
-/// not say otherwise (`CLOSE_DELAY`).
 pub const CLOSE_DELAY: u32 = 300;
 
 const PRESENT: &str = "";
@@ -66,25 +39,20 @@ const NO_TRANSITION_STYLE: &str = " transition: none;";
 const DEFAULT_COLLISION_PADDING: f64 = 5.0;
 const DEFAULT_ARROW_PADDING: f64 = 5.0;
 
-/// The number of the next link, unique in the page.
 static NEXT_TRIGGER: AtomicU32 = AtomicU32::new(1);
 
 fn next_trigger_id() -> TriggerId {
     NEXT_TRIGGER.fetch_add(1, Ordering::Relaxed)
 }
 
-/// What a link hands its card when it opens it, read back with
-/// [`PreviewCardHandle::payload`].
 #[derive(Clone)]
 pub struct PreviewCardPayload(Arc<dyn Any + Send + Sync>);
 
 impl PreviewCardPayload {
-    /// A payload holding `value`.
     pub fn new<T: Any + Send + Sync>(value: T) -> Self {
         Self(Arc::new(value))
     }
 
-    /// The value, when it is a `T`.
     pub fn get<T: Any + Clone>(&self) -> Option<T> {
         let value = self.0.downcast_ref::<T>();
         value.cloned()
@@ -103,7 +71,6 @@ impl From<String> for PreviewCardPayload {
     }
 }
 
-/// A link as its card knows it.
 struct TriggerRecord {
     id: TriggerId,
     element: Element,
@@ -112,23 +79,18 @@ struct TriggerRecord {
     payload: Option<PreviewCardPayload>,
 }
 
-/// The hover and the focus of the root a store is attached to.
 #[derive(Clone, Copy)]
 struct RootLink {
     hover: Hover,
     focus: FocusOpening,
 }
 
-/// The state of one preview card, which its root, its links and its popup
-/// share, as Base UI's `PreviewCardStore`. A [`PreviewCardHandle`] holds
-/// one, so that links drawn outside the root reach it.
 #[derive(Clone, Copy)]
 pub struct PreviewCardStore {
     internal_open: RwSignal<bool>,
     open_prop: RwSignal<Option<bool>>,
     on_open_change: StoredValue<Option<Callback<(bool, OpenChangeReason)>>>,
     active_trigger: RwSignal<Option<TriggerId>>,
-    /// The link the pointer entered last, whose delays the hover reads.
     hovered_trigger: StoredValue<Option<TriggerId>>,
     payload: RwSignal<Option<PreviewCardPayload>>,
     close_delay: RwSignal<u32>,
@@ -139,7 +101,6 @@ pub struct PreviewCardStore {
 }
 
 impl PreviewCardStore {
-    /// A closed card without links.
     fn new() -> Self {
         Self {
             internal_open: RwSignal::new(false),
@@ -156,7 +117,6 @@ impl PreviewCardStore {
         }
     }
 
-    /// Whether the card is open, the root's `open` prop first.
     pub fn is_open(&self) -> bool {
         let prop = self.open_prop.get();
         let internal = self.internal_open.get();
@@ -169,10 +129,6 @@ impl PreviewCardStore {
         prop.unwrap_or(internal)
     }
 
-    /// Opens or closes the card for `reason`, from `trigger` when one
-    /// opens it, as Base UI's `store.setOpen`: the root's `on_open_change`
-    /// hears it first, then the hover and the focus, then the state
-    /// changes.
     pub fn set_open(&self, next: bool, reason: OpenChangeReason, trigger: Option<TriggerId>) {
         let on_open_change = self.on_open_change.try_get_value().flatten();
         if let Some(on_open_change) = on_open_change {
@@ -203,8 +159,6 @@ impl PreviewCardStore {
         link.hover.closed(by_hover);
     }
 
-    /// Takes the payload and the close delay of the link that opens the
-    /// card, as Base UI's `useTriggerDataForwarding`.
     fn forward_trigger(&self, trigger: Option<TriggerId>) {
         let Some(trigger) = trigger else {
             self.payload.try_set(None);
@@ -225,7 +179,6 @@ impl PreviewCardStore {
         self.close_delay.try_set(close_delay);
     }
 
-    /// The element of the link that opened the card.
     fn active_element(&self) -> Option<Element> {
         let active = self.active_trigger.get()?;
         let found = self.triggers.try_with_value(|triggers| {
@@ -235,7 +188,6 @@ impl PreviewCardStore {
         found.flatten()
     }
 
-    /// Whether `element` is one of the links or inside one.
     fn holds_trigger(&self, element: &Element) -> bool {
         let found = self.triggers.try_with_value(|triggers| {
             triggers
@@ -245,8 +197,6 @@ impl PreviewCardStore {
         found.unwrap_or_default()
     }
 
-    /// The delays of the link the pointer entered last, else of the link
-    /// that opened the card.
     fn delays(&self) -> (u32, u32) {
         let hovered = self.hovered_trigger.try_get_value().flatten();
         let active = self.active_trigger.try_get_untracked().flatten();
@@ -261,8 +211,6 @@ impl PreviewCardStore {
         (open_delay, close_delay)
     }
 
-    /// The hover's settings, as Base UI's preview card trigger reads its
-    /// `delay` function.
     fn hover_settings(&self) -> HoverSettings {
         let (open_delay, close_delay) = self.delays();
         let popup_close_delay = self.close_delay.try_get_untracked().unwrap_or(CLOSE_DELAY);
@@ -276,7 +224,6 @@ impl PreviewCardStore {
         }
     }
 
-    /// A link is in the page.
     fn register_trigger(&self, record: TriggerRecord) {
         let id = record.id;
         let element = record.element.clone();
@@ -292,8 +239,6 @@ impl PreviewCardStore {
         link.hover.add_trigger(id, element);
     }
 
-    /// A link left the page: the card it opened closes, as Base UI's
-    /// `closeOnActiveTriggerUnmount`.
     fn unregister_trigger(&self, id: TriggerId) {
         let removed = self.triggers.try_update_value(|triggers| {
             let index = triggers.iter().position(|record| record.id == id);
@@ -317,7 +262,6 @@ impl PreviewCardStore {
         }
     }
 
-    /// A root takes the store: its hover and focus learn the links.
     fn attach(&self, link: RootLink) {
         self.link.try_set_value(Some(link));
         let triggers = self.triggers.try_with_value(|triggers| {
@@ -336,7 +280,6 @@ impl PreviewCardStore {
     }
 }
 
-/// What opened the popup, as the hover reads Base UI's `openEvent`.
 fn opened_with_of(reason: OpenChangeReason) -> OpenedWith {
     match reason {
         OpenChangeReason::TriggerHover => OpenedWith::Hover,
@@ -345,9 +288,6 @@ fn opened_with_of(reason: OpenChangeReason) -> OpenedWith {
     }
 }
 
-/// A preview card whose links may sit outside its root, as Base UI's
-/// `PreviewCard.createHandle()`: give it to the root and to each link, and
-/// read the payload of the link that opened it.
 pub struct PreviewCardHandle<P> {
     store: PreviewCardStore,
     payload_type: PhantomData<fn() -> P>,
@@ -362,7 +302,6 @@ impl<P> Clone for PreviewCardHandle<P> {
 impl<P> Copy for PreviewCardHandle<P> {}
 
 impl<P: Any + Clone> PreviewCardHandle<P> {
-    /// A handle for one card, made where its root and links are drawn.
     pub fn new() -> Self {
         Self {
             store: PreviewCardStore::new(),
@@ -370,18 +309,15 @@ impl<P: Any + Clone> PreviewCardHandle<P> {
         }
     }
 
-    /// The payload of the link that opened the card, tracked.
     pub fn payload(&self) -> Option<P> {
         let payload = self.store.payload.get()?;
         payload.get::<P>()
     }
 
-    /// Whether the card is open, tracked.
     pub fn is_open(&self) -> bool {
         self.store.is_open()
     }
 
-    /// Closes the card.
     pub fn close(&self) {
         self.store
             .set_open(false, OpenChangeReason::ImperativeAction, None);
@@ -418,35 +354,23 @@ impl PreviewCardContext {
     }
 }
 
-/// The root of the part, which must be drawn inside one.
 fn use_preview_card() -> PreviewCardContext {
     let context = use_context::<PreviewCardContext>();
     context.expect("a preview card part is drawn inside PreviewCardRoot")
 }
 
-/// Groups the parts of a preview card, as Base UI's `PreviewCard.Root`. It
-/// draws no element.
 #[component]
 pub fn PreviewCardRoot(
-    /// Whether the card is open, when the caller holds the state.
-    #[prop(optional, into)]
-    open: MaybeProp<bool>,
-    /// Whether the card starts open, when it holds its own state.
-    #[prop(optional)]
-    default_open: bool,
-    /// Hears each opening and closing, with its reason.
-    #[prop(optional, into)]
-    on_open_change: Option<Callback<(bool, OpenChangeReason)>>,
-    /// The handle shared with links drawn outside the root.
-    #[prop(optional, into)]
-    handle: Option<PreviewCardStore>,
+    #[prop(optional, into)] open: MaybeProp<bool>,
+    #[prop(optional)] default_open: bool,
+    #[prop(optional, into)] on_open_change: Option<Callback<(bool, OpenChangeReason)>>,
+    #[prop(optional, into)] handle: Option<PreviewCardStore>,
     children: Children,
 ) -> impl IntoView {
     let store = handle.unwrap_or_else(PreviewCardStore::new);
     store.internal_open.set(default_open);
     store.open_prop.set(open.get_untracked());
     store.on_open_change.set_value(on_open_change);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let prop = open.get();
         store.open_prop.set(prop);
@@ -478,7 +402,6 @@ pub fn PreviewCardRoot(
     let focus_close = Callback::new(move |()| {
         store.set_open(false, OpenChangeReason::TriggerFocus, None);
     });
-    // One delay for every link: Base UI gives each link's focus its own.
     let focus_delay = Signal::derive(move || {
         let (open_delay, _) = store.delays();
         open_delay
@@ -503,7 +426,6 @@ pub fn PreviewCardRoot(
     });
     store.attach(RootLink { hover, focus });
     on_cleanup(move || store.detach());
-    // Once the popup has left the page, no link owns it.
     Effect::new(move |_| {
         let is_mounted = transition.is_mounted();
         if !is_mounted {
@@ -513,26 +435,13 @@ pub fn PreviewCardRoot(
     view! { <Provider value=context>{children()}</Provider> }
 }
 
-/// A link that opens the card on hover and on keyboard focus, as Base UI's
-/// `PreviewCard.Trigger`. Attributes added with `attr:`, such as its
-/// `href`, land on the link.
 #[component]
 pub fn PreviewCardTrigger(
-    /// The link's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The card's handle, for a link drawn outside its root.
-    #[prop(optional, into)]
-    handle: Option<PreviewCardStore>,
-    /// What the link hands the card when it opens it.
-    #[prop(optional, into)]
-    payload: Option<PreviewCardPayload>,
-    /// Milliseconds from entering or focusing the link to the card opening.
-    #[prop(optional, into)]
-    delay: Option<u32>,
-    /// Milliseconds from leaving the link to the card closing.
-    #[prop(optional, into)]
-    close_delay: Option<u32>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional, into)] handle: Option<PreviewCardStore>,
+    #[prop(optional, into)] payload: Option<PreviewCardPayload>,
+    #[prop(optional, into)] delay: Option<u32>,
+    #[prop(optional, into)] close_delay: Option<u32>,
     children: Children,
 ) -> impl IntoView {
     let root = use_context::<PreviewCardContext>();
@@ -550,8 +459,6 @@ pub fn PreviewCardTrigger(
     let popup_open = move || open_attribute(opened_here());
     let entered: StoredValue<Option<Listener>, LocalStorage> = StoredValue::new_local(None);
     let trigger_dom_id = dom_id.clone();
-    // Effects run after mount, and never on the server. The link hears the
-    // pointer enter before the hover does.
     Effect::new(move |_| {
         let found = document().get_element_by_id(&trigger_dom_id);
         let Some(element) = found else {
@@ -582,13 +489,10 @@ pub fn PreviewCardTrigger(
     }
 }
 
-/// `""` when `is_set`, else no attribute.
 fn presence_attribute(is_set: bool) -> Option<&'static str> {
     is_set.then_some(PRESENT)
 }
 
-/// Draws its children in a portal while the card is in the page, as Base
-/// UI's `PreviewCard.Portal`.
 #[component]
 pub fn PreviewCardPortal(children: ChildrenFn) -> impl IntoView {
     let context = use_preview_card();
@@ -603,7 +507,6 @@ pub fn PreviewCardPortal(children: ChildrenFn) -> impl IntoView {
     }
 }
 
-/// The placement the popup and the arrow read.
 #[derive(Clone, Copy)]
 struct PositionerContext {
     anchored: AnchorPosition,
@@ -614,34 +517,16 @@ fn use_positioner() -> PositionerContext {
     context.expect("a preview card popup or arrow is drawn inside PreviewCardPositioner")
 }
 
-/// Places the popup against the link that opened it, as Base UI's
-/// `PreviewCard.Positioner`.
 #[component]
 pub fn PreviewCardPositioner(
-    /// The side of the link the popup takes.
-    #[prop(into, default = Signal::stored(Side::Bottom))]
-    side: Signal<Side>,
-    /// Pixels between the link and the popup.
-    #[prop(into, optional)]
-    side_offset: Signal<f64>,
-    /// How the popup lines up with the link along that side.
-    #[prop(into, default = Signal::stored(Align::Center))]
-    align: Signal<Align>,
-    /// Pixels the popup moves along that side.
-    #[prop(into, optional)]
-    align_offset: Signal<f64>,
-    /// Pixels the popup keeps from the edges of the page.
-    #[prop(default = DEFAULT_COLLISION_PADDING)]
-    collision_padding: f64,
-    /// Pixels the arrow keeps from the popup's corners.
-    #[prop(default = DEFAULT_ARROW_PADDING)]
-    arrow_padding: f64,
-    /// Whether the popup stays in view while its link scrolls out.
-    #[prop(optional)]
-    sticky: bool,
-    /// The positioner's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, default = Signal::stored(Side::Bottom))] side: Signal<Side>,
+    #[prop(into, optional)] side_offset: Signal<f64>,
+    #[prop(into, default = Signal::stored(Align::Center))] align: Signal<Align>,
+    #[prop(into, optional)] align_offset: Signal<f64>,
+    #[prop(default = DEFAULT_COLLISION_PADDING)] collision_padding: f64,
+    #[prop(default = DEFAULT_ARROW_PADDING)] arrow_padding: f64,
+    #[prop(optional)] sticky: bool,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let context = use_preview_card();
@@ -657,7 +542,6 @@ pub fn PreviewCardPositioner(
         ..PositionerOptions::default()
     });
     let anchored = use_anchor_position(options);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let anchor = store.active_element();
         anchored.set_anchor(anchor);
@@ -711,7 +595,6 @@ fn instant_name(store: PreviewCardStore) -> Option<&'static str> {
     instant_type.map(InstantType::as_str)
 }
 
-/// The popup's node, which its exit animation follows.
 #[derive(Clone, Copy)]
 struct PopupNode {
     transition: TransitionPresence,
@@ -724,12 +607,9 @@ impl<E: ElementType> NodeRefContainer<E> for PopupNode {
     }
 }
 
-/// The container of the card's contents, as Base UI's `PreviewCard.Popup`.
 #[component]
 pub fn PreviewCardPopup(
-    /// The popup's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let context = use_preview_card();
@@ -770,13 +650,9 @@ pub fn PreviewCardPopup(
     }
 }
 
-/// An arrow that points from the popup to its link, as Base UI's
-/// `PreviewCard.Arrow`.
 #[component]
 pub fn PreviewCardArrow(
-    /// The arrow's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let context = use_preview_card();
@@ -810,7 +686,6 @@ mod tests {
     use super::*;
     use crate::owner_probe::{OwnerProbe, start_owner};
 
-    /// Whether the card `probe` sees is open.
     fn is_open_seen(probe: OwnerProbe) -> Option<bool> {
         let seen = probe.read::<PreviewCardContext>();
         seen.map(|root| root.store.is_open())

@@ -1,22 +1,3 @@
-//! Input masks for Leptos: `use-mask-input`'s `useMaskInput`, which lays an
-//! Inputmask mask on the input its ref reaches.
-//!
-//! ```ignore
-//! use ndekoui_leptos::input_mask::use_mask_input;
-//!
-//! let plate = use_mask_input("AA99 AAA", "");
-//! view! { <input node_ref=plate placeholder="AB12 CDE" /> }
-//! ```
-//!
-//! The rules live in [`ndekoui_core::input_mask`]. This module listens to
-//! the input's keys, pastes, focus, clicks and pointer, and writes back the
-//! text and the caret the rules give. As Inputmask does, it sends an
-//! `input` event after a key or a paste it took over, so a field and the
-//! caller's `on_value_change` see the masked text.
-//!
-//! Positions are the input's UTF-16 offsets read as characters: the masked
-//! text only holds characters of one unit.
-
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -32,17 +13,12 @@ use crate::listener::{BUBBLE, Listener};
 const PLAIN_TEXT: &str = "text/plain";
 const INPUT: &str = "input";
 
-/// The mask on one input, and what its listeners share.
 struct MaskState {
     masked: MaskedInput,
-    /// Whether the pointer is over the input.
     is_hovered: bool,
-    /// Whether the `input` event the mask sends is on its way, so the mask's
-    /// own listener lets it pass.
     is_notifying: bool,
 }
 
-/// The masked input and its shared state, as each listener holds them.
 #[derive(Clone)]
 struct MaskTarget {
     input: HtmlInputElement,
@@ -50,8 +26,6 @@ struct MaskTarget {
 }
 
 impl MaskTarget {
-    /// Runs `step` on the mask. The borrow ends before the outcome is shown,
-    /// as showing it may send an `input` event back to the mask.
     fn step(&self, step: impl FnOnce(&mut MaskedInput) -> MaskOutcome) -> MaskOutcome {
         let mut state = self.shared.borrow_mut();
         step(&mut state.masked)
@@ -86,8 +60,6 @@ impl MaskTarget {
         active == *element
     }
 
-    /// Cancels the browser's own action when the mask took the event over,
-    /// then shows the outcome.
     fn apply(&self, event: &Event, outcome: &MaskOutcome) {
         if outcome.prevents {
             event.prevent_default();
@@ -107,8 +79,6 @@ impl MaskTarget {
         }
     }
 
-    /// Sets the selection while the input has the focus, as Inputmask's
-    /// `caret` does.
     fn select(&self, selection: MaskSelection) {
         let is_focused = self.is_focused();
         if !is_focused {
@@ -119,7 +89,6 @@ impl MaskTarget {
         let _ = self.input.set_selection_range(begin, end);
     }
 
-    /// Tells the page the text changed, as Inputmask's `trigger("input")`.
     fn notify(&self) {
         let Some(event) = input_event() else {
             return;
@@ -137,7 +106,6 @@ impl MaskTarget {
         MaskSelection { begin, end }
     }
 
-    /// The input took the focus.
     fn focus(&self) {
         let shown = self.input.value();
         let selection = self.selection();
@@ -146,7 +114,6 @@ impl MaskTarget {
         self.show(&outcome);
     }
 
-    /// A click in the input, which counts only while it has the focus.
     fn click(&self) {
         let is_focused = self.is_focused();
         if !is_focused {
@@ -158,7 +125,6 @@ impl MaskTarget {
     }
 }
 
-/// An offset the input gives, else its start.
 fn offset_of(read: Result<Option<u32>, JsValue>) -> usize {
     let Ok(Some(offset)) = read else {
         return 0;
@@ -171,8 +137,6 @@ fn set_init(init: &js_sys::Object, name: &str, value: &JsValue) {
     let _ = js_sys::Reflect::set(init, &key, value);
 }
 
-/// The `input` event Inputmask sends after a change it made: an
-/// `InputEvent` that bubbles, typed as text.
 fn input_event() -> Option<Event> {
     let global = js_sys::global();
     let name = JsValue::from_str("InputEvent");
@@ -228,8 +192,6 @@ fn paste(mask: &MaskTarget, event: &Event) {
     mask.apply(event, &outcome);
 }
 
-/// Text the keys did not bring: a phone keyboard, autofill, a cut or a
-/// drop. The mask's own `input` event passes.
 fn input_changed(mask: &MaskTarget, _event: &Event) {
     let is_own = mask.is_notifying();
     if is_own {
@@ -240,8 +202,6 @@ fn input_changed(mask: &MaskTarget, _event: &Event) {
     mask.show(&outcome);
 }
 
-/// Inputmask runs its focus handler on the next turn, once the browser
-/// placed its own caret.
 fn focus_later(mask: &MaskTarget, _event: &Event) {
     let owned = mask.clone();
     set_timeout(move || owned.focus(), Duration::ZERO);
@@ -253,8 +213,6 @@ fn blur(mask: &MaskTarget, _event: &Event) {
     mask.show(&outcome);
 }
 
-/// Inputmask runs its click handler on the next turn, once the browser
-/// placed its own caret.
 fn click_later(mask: &MaskTarget, _event: &Event) {
     let owned = mask.clone();
     set_timeout(move || owned.click(), Duration::ZERO);
@@ -274,7 +232,6 @@ fn listener(mask: &MaskTarget, kind: &'static str, run: fn(&MaskTarget, &Event))
     Listener::new(target, kind, BUBBLE, move |event| run(&owned, &event))
 }
 
-/// Listens to the input until the listeners drop.
 fn listen(mask: &MaskTarget) -> Vec<Listener> {
     vec![
         listener(mask, "keydown", key_down),
@@ -288,15 +245,9 @@ fn listen(mask: &MaskTarget) -> Vec<Listener> {
     ]
 }
 
-/// A ref that lays `mask` on the input it reaches once mounted: `9` takes
-/// a number, `A` a letter written in capitals, and any other character is a
-/// literal the mask writes itself. While the input has the focus, an empty
-/// slot shows the first character of `placeholder`, or nothing for `""`.
-/// The mask never shows on hover.
 pub fn use_mask_input(mask: &'static str, placeholder: &'static str) -> NodeRef<html::Input> {
     let node = NodeRef::<html::Input>::new();
     let listeners: StoredValue<Vec<Listener>, LocalStorage> = StoredValue::new_local(Vec::new());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(input) = node.get() else {
             return;

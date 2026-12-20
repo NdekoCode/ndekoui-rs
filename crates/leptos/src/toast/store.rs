@@ -1,7 +1,3 @@
-//! The page's toasts, as `toast()` keeps them: the history, and the stacks
-//! listening to it. Each new or updated toast reaches every stack; a
-//! dismissal reaches them on the next frame.
-
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::future::Future;
@@ -13,17 +9,14 @@ use ndekoui_core::toast::{Dismissal, HasToastId, ToastHistory, ToastId, ToastTyp
 
 use super::{PromiseToasts, ToastContent, ToastOptions, ToastResult};
 
-/// A toast as the stacks receive it.
 #[derive(Clone)]
 pub(crate) struct ToastRecord {
     pub(crate) id: ToastId,
     pub(crate) title: Option<ToastContent>,
     pub(crate) kind: Option<ToastType>,
-    /// A custom toast's view, drawn in place of the title.
     pub(crate) custom: Option<ViewFn>,
     pub(crate) is_promise: bool,
     pub(crate) options: ToastOptions,
-    /// Counts the record's updates, so a stack sees each one.
     pub(crate) revision: u64,
 }
 
@@ -40,7 +33,6 @@ impl HasToastId for ToastRecord {
     }
 }
 
-/// What the stacks hear.
 #[derive(Clone)]
 pub(crate) enum Published {
     Toast(Box<ToastRecord>),
@@ -62,7 +54,6 @@ thread_local! {
     static STORE: RefCell<Store> = RefCell::new(Store::default());
 }
 
-/// What a call adds or changes.
 struct ToastUpdate {
     title: Option<ToastContent>,
     kind: Option<ToastType>,
@@ -83,7 +74,6 @@ impl ToastUpdate {
     }
 }
 
-/// Listens to the toasts, starting with those shown now, oldest first.
 pub(crate) fn subscribe(subscriber: impl Fn(Published) + 'static) -> u64 {
     let subscriber: Subscriber = Rc::new(subscriber);
     let (key, shown) = STORE.with_borrow_mut(|store| {
@@ -140,8 +130,6 @@ fn create(update: ToastUpdate) -> ToastId {
     id
 }
 
-/// The toast `update` makes: a new one, or `existing` with the given
-/// settings over its own. The title and the kind are always the call's.
 fn record_of(
     existing: Option<&ToastRecord>,
     update: ToastUpdate,
@@ -180,8 +168,6 @@ fn record_of(
     }
 }
 
-/// `toast()`: a toast without a kind, or the toast with the given id turned
-/// into one.
 pub fn message(title: impl Into<ToastContent>, options: ToastOptions) -> ToastId {
     let update = ToastUpdate::new(Some(title.into()), None, options);
     create(update)
@@ -207,15 +193,11 @@ pub fn error(title: impl Into<ToastContent>, options: ToastOptions) -> ToastId {
     create(update)
 }
 
-/// A toast that waits: it shows the `Toaster`'s loading icon and never
-/// closes on its own.
 pub fn loading(title: impl Into<ToastContent>, options: ToastOptions) -> ToastId {
     let update = ToastUpdate::new(Some(title.into()), Some(ToastType::Loading), options);
     create(update)
 }
 
-/// A toast that draws `render`'s view, which receives the toast's id, in
-/// place of a title.
 pub fn custom<F, V>(render: F, options: ToastOptions) -> ToastId
 where
     F: Fn(ToastId) -> V + Send + Sync + 'static,
@@ -236,7 +218,6 @@ where
     create(update)
 }
 
-/// Dismisses the toast with this id: it leaves on the next frame.
 pub fn dismiss(id: impl Into<ToastId>) -> ToastId {
     let id = id.into();
     let dismissal = STORE.with_borrow_mut(|store| store.history.dismiss(Some(id.clone())));
@@ -269,7 +250,6 @@ fn send_dismissal(id: ToastId) {
     publish(Published::Dismiss(id));
 }
 
-/// Dismisses every toast shown.
 pub fn dismiss_all() {
     let dismissal = STORE.with_borrow_mut(|store| store.history.dismiss(None));
     let Dismissal::All(ids) = dismissal else {
@@ -280,9 +260,6 @@ pub fn dismiss_all() {
     }
 }
 
-/// Follows `future` with toasts: `toasts`' loading toast while it runs,
-/// then its success or error toast in its place. It returns the loading
-/// toast's id, if it shows one.
 pub fn promise<T, E>(
     future: impl Future<Output = Result<T, E>> + 'static,
     toasts: PromiseToasts,
@@ -345,8 +322,6 @@ fn outcome_toast(
     Some((ToastType::Error, result))
 }
 
-/// The settled toast: the loading toast updated, or a new one. Its
-/// description is the promise's, unless the outcome brings its own.
 fn show_outcome(
     id: Option<ToastId>,
     kind: ToastType,

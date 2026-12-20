@@ -1,18 +1,3 @@
-//! The `data-slot` a styled part writes unless its caller gives one, as
-//! React's `<Primitive data-slot='name' {...props} />` lets the caller's
-//! `data-slot` win.
-//!
-//! ```ignore
-//! use ndekoui_leptos::default_slot::DefaultSlot;
-//!
-//! let slot = DefaultSlot::new("collapsible-trigger");
-//! slot.wrap(view! {
-//!     <CollapsibleTriggerPrimitive attr:data-slot=slot.value()>
-//!         {children()}
-//!     </CollapsibleTriggerPrimitive>
-//! })
-//! ```
-
 use leptos::prelude::*;
 use leptos::tachys::html::attribute::any_attribute::AnyAttribute;
 use leptos::tachys::html::attribute::{Attribute, NamedAttributeKey};
@@ -21,10 +6,8 @@ use leptos::tachys::ssr::StreamBuilder;
 use leptos::tachys::view::add_attr::AddAnyAttr;
 use leptos::tachys::view::{Position, PositionState, Render, RenderHtml};
 
-/// The attribute the slot fills.
 const SLOT_ATTRIBUTE: &str = "data-slot";
 
-/// Whether `key` names the `data-slot` attribute.
 fn is_slot_key(key: &NamedAttributeKey) -> bool {
     let NamedAttributeKey::Attribute(name) = key else {
         return false;
@@ -32,13 +15,11 @@ fn is_slot_key(key: &NamedAttributeKey) -> bool {
     name == SLOT_ATTRIBUTE
 }
 
-/// Whether `attribute` holds a `data-slot`.
 fn gives_slot<A: Attribute>(attribute: &A) -> bool {
     let keys = attribute.keys();
     keys.iter().any(is_slot_key)
 }
 
-/// A part's own `data-slot`, which the caller's `attr:data-slot` replaces.
 #[derive(Clone, Copy)]
 pub struct DefaultSlot {
     name: &'static str,
@@ -46,7 +27,6 @@ pub struct DefaultSlot {
 }
 
 impl DefaultSlot {
-    /// The slot `name`, until the caller gives its own.
     pub fn new(name: &'static str) -> Self {
         Self {
             name,
@@ -54,8 +34,6 @@ impl DefaultSlot {
         }
     }
 
-    /// The value of the part's own `data-slot` attribute: its name, or
-    /// none once the caller gave one.
     pub fn value(self) -> impl Fn() -> Option<&'static str> + Clone + Send + Sync + 'static {
         move || {
             let is_given = self.is_given.get_value();
@@ -66,13 +44,11 @@ impl DefaultSlot {
         }
     }
 
-    /// The part's view, which hears the attributes its caller adds.
     pub fn wrap<V>(self, view: V) -> SlotView<V> {
         SlotView { view, slot: self }
     }
 }
 
-/// A part's view that notes when its caller gives a `data-slot`.
 pub struct SlotView<V> {
     view: V,
     slot: DefaultSlot,

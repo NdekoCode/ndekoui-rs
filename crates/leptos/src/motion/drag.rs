@@ -1,36 +1,3 @@
-//! Drag with momentum for Leptos, as motion's `drag` moves an element. A
-//! press becomes a drag once the pointer has moved 3 pixels. The element
-//! then follows it, past its bounds only by the elastic share of the pull,
-//! and once let go it glides on with the pointer's speed while a spring
-//! brings it back inside its bounds, as `ndekoui-core` computes it.
-//!
-//! As motion does, the drag listens to the pointer on the window and reads
-//! it once a frame, so the elements the pointer passes over still see it,
-//! and it writes the element's `translate` at each frame, which composes
-//! with a `rotate` or `scale` the way motion's transform does. The other
-//! inline styles of the element go through `style:` properties: a `style`
-//! attribute that changes would wipe the `translate`. Styles that follow the
-//! drag, such as a tilt, read `offset()`.
-//!
-//! With `reorders`, the items of a list trade places as they are dragged,
-//! as motion's `Reorder`: give each item `snaps_to_origin`, and have
-//! `on_reorder` move the item in the list after a slide of the list's
-//! children, as `layout` slides `Reorder.Item`s.
-//!
-//! ```ignore
-//! let card = use_drag(DragOptions {
-//!     limits: DragLimits::Sides(BoxSides {
-//!         left: Some(0.0),
-//!         right: Some(0.0),
-//!         ..BoxSides::default()
-//!     }),
-//!     elastic: DragElastic::Uniform(0.18),
-//!     on_end: Some(Callback::new(move |info: PanInfo| swipe(info))),
-//!     ..DragOptions::new(Some(DragDirection::X))
-//! });
-//! view! { <div node_ref=card.node()>...</div> }
-//! ```
-
 use std::cell::Cell;
 
 use js_sys::Reflect;
@@ -71,57 +38,30 @@ const OVERFLOW_X: &str = "overflow-x";
 const OVERFLOW_Y: &str = "overflow-y";
 const SCROLL_LEFT: &str = "scrollLeft";
 const SCROLL_TOP: &str = "scrollTop";
-/// The overflows that make a box scroll its content.
 const SCROLLING_OVERFLOWS: [&str; 2] = [AUTO, SCROLL];
-/// The elements a press goes to for typing, not for dragging, as motion
-/// lists them.
 const TEXT_INPUTS: [&str; 3] = ["INPUT", "SELECT", "TEXTAREA"];
 const ORIGIN: Point = Point { x: 0.0, y: 0.0 };
 
 thread_local! {
-    /// The axes a drag holds on the page, x then y, as motion's drag lock:
-    /// a drag along an axis another drag holds does not start.
     static HELD_AXES: Cell<[bool; 2]> = const { Cell::new([false, false]) };
 }
 
-/// How an element drags, as motion's drag props say.
 #[derive(Clone, Copy)]
 pub struct DragOptions {
-    /// The axes the element follows the pointer along, as `drag`: `None`
-    /// while it does not drag.
     pub direction: Signal<Option<DragDirection>>,
-    /// How far it may go, as `dragConstraints`.
     pub limits: DragLimits,
-    /// How much of a pull past its bounds it follows, as `dragElastic`.
     pub elastic: DragElastic,
-    /// Whether it keeps the pointer's speed once let go, as `dragMomentum`.
     pub has_momentum: bool,
-    /// Whether it goes back to where it rests once let go, as
-    /// `dragSnapToOrigin`.
     pub snaps_to_origin: bool,
-    /// Whether a press on the element starts a drag, as `dragListener`.
-    /// Without it, only `Drag::start` does, from a handle's press.
     pub listens: bool,
-    /// Runs when the press becomes a drag, as `onDragStart`.
     pub on_start: Option<Callback<PanInfo>>,
-    /// Runs each frame the drag moves the element, as `onDrag`.
     pub on_drag: Option<Callback<PanInfo>>,
-    /// Runs the frame after the element is let go, as `onDragEnd`.
     pub on_end: Option<Callback<PanInfo>>,
-    /// Whether the element trades places with the sibling it is dragged
-    /// past the middle of, as motion's `Reorder.Item`, along `direction`
-    /// when it is `X` or `Y`. Its siblings are the items of the list, in
-    /// the list's order, and it stays under the pointer as its place
-    /// changes.
     pub reorders: bool,
-    /// Moves the dragged item from the first index of the list to the
-    /// second, as `Reorder.Group`'s `onReorder`.
     pub on_reorder: Option<Callback<(usize, usize)>>,
 }
 
 impl DragOptions {
-    /// Motion's defaults along `direction`: no bounds, elastic by 0.35,
-    /// with momentum, started by a press on the element.
     pub fn new(direction: impl Into<Signal<Option<DragDirection>>>) -> Self {
         Self {
             direction: direction.into(),
@@ -139,20 +79,13 @@ impl DragOptions {
     }
 }
 
-/// How far a dragged element may go, as motion's `dragConstraints`.
 #[derive(Clone, Copy)]
 pub enum DragLimits {
-    /// Anywhere.
     Open,
-    /// How far from where it rests, up, left, down and right, as
-    /// `dragConstraints={{ top, left, bottom, right }}`.
     Sides(BoxSides),
-    /// Inside another element, as `dragConstraints={ref}`, measured when
-    /// each drag starts.
     Inside(DragArea),
 }
 
-/// The element a drag stays inside: hand `node()` to its `node_ref`.
 #[derive(Clone, Copy)]
 pub struct DragArea {
     element: RwSignal<Option<Element>, LocalStorage>,
@@ -164,7 +97,6 @@ impl DragArea {
         Self { element }
     }
 
-    /// What the area's `node_ref` takes.
     pub fn node(&self) -> DragAreaNode {
         DragAreaNode {
             element: self.element,
@@ -178,7 +110,6 @@ impl Default for DragArea {
     }
 }
 
-/// What the `node_ref` of a drag's area takes.
 #[derive(Clone, Copy)]
 pub struct DragAreaNode {
     element: RwSignal<Option<Element>, LocalStorage>,
@@ -191,7 +122,6 @@ impl<E: ElementType> NodeRefContainer<E> for DragAreaNode {
     }
 }
 
-/// A draggable element: hand `node()` to its `node_ref`.
 #[derive(Clone, Copy)]
 pub struct Drag {
     element: RwSignal<Option<HtmlElement>, LocalStorage>,
@@ -201,71 +131,47 @@ pub struct Drag {
     state: StoredValue<DragState, LocalStorage>,
 }
 
-/// What a drag keeps between the events and frames of its gestures.
 struct DragState {
     session: Option<PanSession>,
     lock: Option<DragLock>,
-    /// Where the element was when its drag started.
     origin: Point,
-    /// The bounds of the last drag, which motion keeps for a press that
-    /// does not become one.
     bounds: Option<DragBounds>,
-    /// The speed of the element along x and y, as its motion values
-    /// measure it.
     speeds: [ValueVelocity; 2],
-    /// Whether the frames of the pointer's path run.
     is_reading_frames: bool,
-    /// Counts the runs of frames of the pointer's path and of the element's
-    /// moves, so a run that a newer one replaced stops.
     path_run: u64,
     move_run: u64,
-    /// The release or glide the element plays.
     playing: Option<Playing>,
-    /// Whether the list moves the element to another place, which the
-    /// page does not show yet, as `Reorder.Group` waits for its render.
     is_reordering: bool,
 }
 
-/// A pressed pointer, as motion's `PanSession` follows it.
 struct PanSession {
     history: PanHistory,
-    /// Where the pointer last moved, on the page.
     last_move: Option<Point>,
     has_pending_move: bool,
     is_started: bool,
     scroll: ScrollTrack,
-    /// Removes its listeners from the window when dropped.
     _listeners: WindowListeners,
 }
 
 impl Drag {
-    /// What the element's `node_ref` takes.
     pub fn node(&self) -> DragNode {
         DragNode {
             element: self.element,
         }
     }
 
-    /// Where the element is drawn from where it rests, in pixels, followed
-    /// each frame.
     pub fn offset(&self) -> Point {
         self.offset.get()
     }
 
-    /// Whether the element is dragged, followed as it changes.
     pub fn is_dragging(&self) -> bool {
         self.is_dragging.get()
     }
 
-    /// Starts a drag from a press elsewhere, such as a handle's, as
-    /// motion's `dragControls.start`.
     pub fn start(&self, event: &PointerEvent) {
         self.start_session(event);
     }
 
-    /// Moves the element to `target` with `transition`, from where it is
-    /// and with the speed it has, as motion animates its `x` and `y`: a
-    /// card let go past its threshold leaves with its momentum.
     pub fn animate_to(&self, target: Point, transition: Transition) {
         let time = clock();
         let Some(offset) = self.offset.try_get_untracked() else {
@@ -285,7 +191,6 @@ impl Drag {
         self.play(playing, time);
     }
 
-    /// Stops the release or glide the element plays, where it is.
     pub fn stop(&self) {
         let _ = self.state.try_update_value(|state| {
             state.move_run += 1;
@@ -297,7 +202,6 @@ impl Drag {
         self.options.try_get_value()
     }
 
-    /// Follows a pressed pointer, as motion's `PanSession` starts.
     fn start_session(self, event: &PointerEvent) {
         let is_primary = is_primary_pointer(event);
         if !is_primary {
@@ -365,8 +269,6 @@ impl Drag {
         }
     }
 
-    /// Reads the pointer at every frame from now on, as motion keeps its
-    /// update alive until the press ends.
     fn read_frames(self) {
         let started = self.state.try_update_value(|state| {
             if state.is_reading_frames {
@@ -392,8 +294,6 @@ impl Drag {
         request_animation_frame(move || self.path_frame(run));
     }
 
-    /// Reads where the pointer moved, as motion's `updatePoint`: the press
-    /// becomes a drag past 3 pixels, then the element follows.
     fn update_point(self, time: f64) {
         let read = self.state.try_update_value(|state| {
             let session = state.session.as_mut()?;
@@ -420,7 +320,6 @@ impl Drag {
         self.follow(info, time);
     }
 
-    /// Starts the drag, as motion's `onStart`.
     fn begin_drag(self, info: PanInfo) {
         let Some(options) = self.options() else {
             return;
@@ -446,7 +345,6 @@ impl Drag {
         }
     }
 
-    /// Moves the element with the pointer, as motion's `onMove`.
     fn follow(self, info: PanInfo, time: f64) {
         let held = self.state.try_with_value(|state| {
             let has_lock = state.lock.is_some();
@@ -487,8 +385,6 @@ impl Drag {
         }
     }
 
-    /// Trades the element's place with the sibling it is dragged past the
-    /// middle of, as motion's `Reorder.Group` does once per render.
     fn reorder(self, axis: DragAxis, velocity: f64) {
         let is_still = velocity == 0.0;
         if is_still {
@@ -523,14 +419,10 @@ impl Drag {
             .state
             .try_update_value(|state| state.is_reordering = true);
         let before = layout_point_of(&element);
-        // Asked before the list's slide, so it runs first in the frame
-        // that shows the new order.
         request_animation_frame(move || self.keep_place(&element, before));
         on_reorder.run((index, target));
     }
 
-    /// Keeps the element where it is drawn while its place in the list
-    /// moves, as motion moves a dragged element's origin with its layout.
     fn keep_place(self, element: &HtmlElement, before: Point) {
         let after = layout_point_of(element);
         let moved = between(before, after);
@@ -552,7 +444,6 @@ impl Drag {
         self.place(kept, clock());
     }
 
-    /// Ends the press, as motion's `handlePointerUp`.
     fn on_pointer_up(self, event: &PointerEvent, is_cancel: bool) {
         let has_pending_move = self.state.try_with_value(|state| {
             let session = state.session.as_ref();
@@ -584,8 +475,6 @@ impl Drag {
         self.finish_drag(info);
     }
 
-    /// Lets go of the element, as motion's `stop`: its release starts, and
-    /// `on_end` runs the next frame.
     fn finish_drag(self, info: PanInfo) {
         let was_dragging = self.is_dragging.try_get_untracked();
         self.cancel();
@@ -601,7 +490,6 @@ impl Drag {
         }
     }
 
-    /// Ends the drag without a release, as motion's `cancel`.
     fn cancel(self) {
         let was_dragging = self.is_dragging.try_get_untracked();
         if was_dragging == Some(true) {
@@ -613,8 +501,6 @@ impl Drag {
         });
     }
 
-    /// Starts the release again after a press that did not become a drag,
-    /// as motion's `resumeAnimation`.
     fn resume(self) {
         let Some(options) = self.options() else {
             return;
@@ -626,8 +512,6 @@ impl Drag {
         }
     }
 
-    /// Plays the release of each axis the element drags along, as motion's
-    /// `startAnimation`, dated from now.
     fn release(self, velocity: Point) {
         let Some(options) = self.options() else {
             return;
@@ -663,7 +547,6 @@ impl Drag {
         self.play(playing, time);
     }
 
-    /// Plays `playing` once a frame from `start`, replacing what played.
     fn play(self, playing: Playing, start: f64) {
         let run = self.state.try_update_value(|state| {
             state.move_run += 1;
@@ -703,7 +586,6 @@ impl Drag {
         }
     }
 
-    /// Draws the element at `offset`, as of `time`.
     fn place(self, offset: Point, time: f64) {
         let _ = self.state.try_update_value(|state| {
             let [speed_x, speed_y] = &mut state.speeds;
@@ -717,7 +599,6 @@ impl Drag {
         write_translate(&element, offset);
     }
 
-    /// The bounds of a drag that starts with the element at `offset`.
     fn resolve_bounds(self, limits: &DragLimits, offset: Point) -> Option<DragBounds> {
         match limits {
             DragLimits::Open => None,
@@ -750,14 +631,11 @@ impl Drag {
         session.flatten()
     }
 
-    /// Stops following the pointer, as motion's `end`.
     fn end_session(self) {
         let session = self.take_session();
         drop(session);
     }
 
-    /// Follows the window's scroll under a still pointer, as motion's
-    /// `handleScroll(window)`: the pointer's page point moves with it.
     fn on_window_scroll(self) {
         let Some(window) = web_sys::window() else {
             return;
@@ -782,8 +660,6 @@ impl Drag {
         }
     }
 
-    /// Follows the scroll of a box around the element, as motion's
-    /// `handleScroll`: where the drag started moves against it.
     fn on_box_scroll(self, event: &Event) {
         let target = event.target();
         let Some(target) = target.and_then(|target| target.dyn_into::<Element>().ok()) else {
@@ -822,7 +698,6 @@ impl Drag {
     }
 }
 
-/// What a draggable element's `node_ref` takes.
 #[derive(Clone, Copy)]
 pub struct DragNode {
     element: RwSignal<Option<HtmlElement>, LocalStorage>,
@@ -836,8 +711,6 @@ impl<E: ElementType> NodeRefContainer<E> for DragNode {
     }
 }
 
-/// Makes the element that takes `node()` draggable, as motion's `drag` and
-/// the props next to it say.
 pub fn use_drag(options: DragOptions) -> Drag {
     let element = RwSignal::new_local(None);
     let state = DragState {
@@ -861,7 +734,6 @@ pub fn use_drag(options: DragOptions) -> Drag {
     };
     let direction = options.direction;
     let listens = options.listens;
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let current = direction.get();
         let Some(element) = element.get() else {
@@ -874,30 +746,23 @@ pub fn use_drag(options: DragOptions) -> Drag {
             return;
         };
         let listener = PressListener::attach(&element, drag);
-        // Owned by this run of the effect, so the listener is dropped, which
-        // removes it, when the effect runs again or goes away.
         StoredValue::new_local(listener);
     });
     on_cleanup(move || drag.teardown());
     drag
 }
 
-/// What plays on the element: the release of each axis, or a glide. Both
-/// carry springs, so they live on the heap.
 enum Playing {
     Releases(Box<[Option<Release>; 2]>),
     Glides(Box<[Option<Glide>; 2]>),
 }
 
-/// One frame of what plays.
 struct PlayedFrame {
     offset: Point,
     is_done: bool,
 }
 
 impl Playing {
-    /// The element's place `elapsed` milliseconds in. An axis with nothing
-    /// to play stays at `current`.
     fn sample(&mut self, elapsed: f64, current: Point) -> PlayedFrame {
         let mut offset = current;
         let mut is_done = true;
@@ -922,14 +787,11 @@ impl Playing {
     }
 }
 
-/// The axes one drag holds on the page, given back when dropped.
 struct DragLock {
     axes: [bool; 2],
 }
 
 impl DragLock {
-    /// Takes the axes `direction` moves along, as motion's `setDragLock`:
-    /// none when another drag holds one of them.
     fn take(direction: DragDirection) -> Option<Self> {
         let moves_x = direction.moves(DragAxis::X);
         let moves_y = direction.moves(DragAxis::Y);
@@ -962,8 +824,6 @@ impl Drop for DragLock {
     }
 }
 
-/// Where the window and the boxes around a dragged element were scrolled,
-/// as motion's `startScrollTracking` records them.
 struct ScrollTrack {
     window: Point,
     boxes: Vec<(Element, Point)>,
@@ -986,7 +846,6 @@ impl ScrollTrack {
     }
 }
 
-/// The listeners of a press on the window, removed when dropped.
 struct WindowListeners {
     window: Window,
     entries: Vec<WindowListener>,
@@ -999,8 +858,6 @@ struct WindowListener {
 }
 
 impl WindowListeners {
-    /// Listens in the capture phase, as motion does, so a child that stops
-    /// an event does not stop the drag.
     fn attach(window: &Window, drag: Drag) -> Self {
         let on_move = pointer_callback(move |event| drag.on_pointer_move(event));
         let on_up = pointer_callback(move |event| drag.on_pointer_up(event, false));
@@ -1059,8 +916,6 @@ fn capturing(event: &'static str, callback: Closure<dyn FnMut(Event)>) -> Window
     }
 }
 
-/// A listener of the primary pointer's events, as motion's
-/// `addPointerEvent` filters them.
 fn pointer_callback(handle: impl Fn(&PointerEvent) + 'static) -> Closure<dyn FnMut(Event)> {
     Closure::<dyn FnMut(Event)>::new(move |event: Event| {
         let Some(pointer) = event.dyn_ref::<PointerEvent>() else {
@@ -1073,7 +928,6 @@ fn pointer_callback(handle: impl Fn(&PointerEvent) + 'static) -> Closure<dyn FnM
     })
 }
 
-/// The element's own press listener, removed when dropped.
 struct PressListener {
     element: HtmlElement,
     callback: Closure<dyn FnMut(Event)>,
@@ -1098,13 +952,10 @@ impl Drop for PressListener {
     }
 }
 
-/// The time on the page's clock, in milliseconds.
 fn clock() -> f64 {
     now().unwrap_or_default()
 }
 
-/// Whether the event comes from the pointer a drag follows, as motion's
-/// `isPrimaryPointer`: a mouse's main button, or the first touch.
 fn is_primary_pointer(event: &PointerEvent) -> bool {
     let kind = event.pointer_type();
     let is_mouse = kind == MOUSE;
@@ -1115,8 +966,6 @@ fn is_primary_pointer(event: &PointerEvent) -> bool {
     event.is_primary()
 }
 
-/// The pointer's page point, with its fractions: the typed `page_x` drops
-/// them.
 fn page_point(event: &PointerEvent) -> Point {
     let x = number_of(event, PAGE_X);
     let y = number_of(event, PAGE_Y);
@@ -1130,8 +979,6 @@ fn number_of(object: &JsValue, name: &str) -> f64 {
     value.unwrap_or_default()
 }
 
-/// Whether the press lands on a field inside the element, which motion
-/// leaves to typing.
 fn presses_text_input(event: &PointerEvent, element: &HtmlElement) -> bool {
     let target = event.target();
     let Some(target) = target.and_then(|target| target.dyn_into::<HtmlElement>().ok()) else {
@@ -1146,9 +993,6 @@ fn presses_text_input(event: &PointerEvent, element: &HtmlElement) -> bool {
     is_field || target.is_content_editable()
 }
 
-/// Writes or removes what motion renders on an element that a press drags:
-/// the touch action that keeps the page scrolling across the drag, no text
-/// selection and no native drag.
 fn write_drag_styles(element: &HtmlElement, direction: Option<DragDirection>, listens: bool) {
     let style = element.style();
     let drags_on_press = direction.filter(|_| listens);
@@ -1175,8 +1019,6 @@ fn write_translate(element: &HtmlElement, offset: Point) {
     let _ = style.set_property(TRANSLATE, &translate);
 }
 
-/// Where `wanted` lands along `axis` within `bounds`, with the elastic
-/// pull past them.
 fn bounded(wanted: f64, bounds: Option<DragBounds>, elastic: DragElastic, axis: DragAxis) -> f64 {
     let Some(bounds) = bounds else {
         return wanted;
@@ -1186,8 +1028,6 @@ fn bounded(wanted: f64, bounds: Option<DragBounds>, elastic: DragElastic, axis: 
     constrain(wanted, axis_bounds, axis_elastic)
 }
 
-/// The bounds along `axis`, open without bounds, as motion's
-/// `constraints[axis] || {}`.
 fn bounds_along(bounds: Option<DragBounds>, axis: DragAxis) -> AxisBounds {
     let Some(bounds) = bounds else {
         return AxisBounds::OPEN;
@@ -1202,7 +1042,6 @@ fn set_along(point: &mut Point, axis: DragAxis, value: f64) {
     }
 }
 
-/// The axis a reordered list runs along, as `Reorder.Group`'s `axis`.
 fn reorder_axis_of(direction: DragDirection) -> Option<DragAxis> {
     match direction {
         DragDirection::X => Some(DragAxis::X),
@@ -1211,7 +1050,6 @@ fn reorder_axis_of(direction: DragDirection) -> Option<DragAxis> {
     }
 }
 
-/// Where `element` stands among `items`.
 fn index_among(items: &HtmlCollection, element: &Element) -> Option<usize> {
     let count = items.length();
     for position in 0..count {
@@ -1224,9 +1062,6 @@ fn index_among(items: &HtmlCollection, element: &Element) -> Option<usize> {
     None
 }
 
-/// Where the item at `index` goes as it is dragged by `offset` along
-/// `axis` with `velocity`, as motion's `checkReorder`: one place on, once
-/// its edge passes the middle of the next item in the way it moves.
 fn reorder_target(
     items: &HtmlCollection,
     index: usize,
@@ -1249,7 +1084,6 @@ fn reorder_target(
     passes.then_some(target)
 }
 
-/// The index of the next item in the way the dragged one moves.
 fn next_index_of(index: usize, moves_forward: bool) -> Option<usize> {
     if moves_forward {
         return index.checked_add(1);
@@ -1257,8 +1091,6 @@ fn next_index_of(index: usize, moves_forward: bool) -> Option<usize> {
     index.checked_sub(1)
 }
 
-/// Where an item starts and ends along an axis of its list's layout, as
-/// motion measures a layout: without the transforms drawn on it.
 struct LayoutSpan {
     start: f64,
     end: f64,
@@ -1284,22 +1116,18 @@ fn layout_span_of(items: &HtmlCollection, index: usize, axis: DragAxis) -> Optio
     Some(LayoutSpan { start, end })
 }
 
-/// Where the element stands in its list's layout, without the transforms
-/// drawn on it.
 fn layout_point_of(element: &HtmlElement) -> Point {
     let x = f64::from(element.offset_left());
     let y = f64::from(element.offset_top());
     Point { x, y }
 }
 
-/// The way from `from` to `to`.
 fn between(from: Point, to: Point) -> Point {
     let x = to.x - from.x;
     let y = to.y - from.y;
     Point { x, y }
 }
 
-/// The element's box as the page draws it, in the viewport.
 fn box_of(element: &Element) -> PageBox {
     let rect = element.get_bounding_client_rect();
     PageBox {

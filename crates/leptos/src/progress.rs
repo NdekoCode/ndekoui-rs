@@ -1,18 +1,3 @@
-//! The headless progress bar: Base UI's `Progress`, for Leptos.
-//!
-//! ```ignore
-//! use ndekoui_leptos::progress::{Progress, ProgressIndicator, ProgressLabel, ProgressTrack};
-//!
-//! view! {
-//!     <Progress value=Some(40.0)>
-//!         <ProgressLabel>"Uploading"</ProgressLabel>
-//!         <ProgressTrack>
-//!             <ProgressIndicator />
-//!         </ProgressTrack>
-//!     </Progress>
-//! }
-//! ```
-
 use leptos::context::Provider;
 use leptos::prelude::*;
 use ndekoui_core::number_format::NumberFormat;
@@ -20,25 +5,18 @@ pub use ndekoui_core::progress::{ProgressState, ProgressStatus, number_text, per
 
 use crate::id::use_id;
 
-/// Base UI's `visuallyHidden`: the text stays out of sight in a corner of
-/// the viewport.
 const VISUALLY_HIDDEN: &str = "clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;padding:0;width:1px;height:1px;margin:0;position:fixed;top:0;left:0";
 
-/// The lower end of the range when the caller gives none.
 const DEFAULT_MIN: f64 = 0.0;
 
-/// The upper end of the range when the caller gives none.
 const DEFAULT_MAX: f64 = 100.0;
 
-/// What the parts of one progress bar share.
 #[derive(Clone, Copy)]
 struct ProgressContext {
     state: Memo<ProgressState>,
     label_id: RwSignal<Option<String>>,
 }
 
-/// `""` while the bar is in `status`, so the part carries its data
-/// attribute; nothing otherwise.
 fn flag_of(
     state: Memo<ProgressState>,
     status: ProgressStatus,
@@ -50,32 +28,14 @@ fn flag_of(
     }
 }
 
-/// Base UI's `Progress.Root`: a `<div>` that screen readers announce as a
-/// progress bar, with the range and the value in its `aria-value*`
-/// attributes and the status in `data-progressing`, `data-complete` or
-/// `data-indeterminate`. A missing value leaves the bar indeterminate.
-/// Other attributes reach it through `attr:`.
 #[component]
 pub fn Progress(
-    /// How far the task went, inside `min` and `max`; `None` while it is
-    /// not known.
-    #[prop(into, optional)]
-    value: MaybeProp<f64>,
-    /// The lower end of the range, 0 unless given.
-    #[prop(into, optional)]
-    min: MaybeProp<f64>,
-    /// The upper end of the range, 100 unless given.
-    #[prop(into, optional)]
-    max: MaybeProp<f64>,
-    /// How to write the value; the share as a percentage unless given.
-    #[prop(optional)]
-    format: Option<NumberFormat>,
-    /// Writes `aria-valuetext` from the formatted value and the value.
-    #[prop(into, optional)]
-    get_aria_value_text: Option<Callback<(String, Option<f64>), String>>,
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] value: MaybeProp<f64>,
+    #[prop(into, optional)] min: MaybeProp<f64>,
+    #[prop(into, optional)] max: MaybeProp<f64>,
+    #[prop(optional)] format: Option<NumberFormat>,
+    #[prop(into, optional)] get_aria_value_text: Option<Callback<(String, Option<f64>), String>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let lower = move || min.get().unwrap_or(DEFAULT_MIN);
@@ -120,12 +80,9 @@ pub fn Progress(
     }
 }
 
-/// Base UI's `Progress.Track`: the `<div>` that holds the indicator.
 #[component]
 pub fn ProgressTrack(
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let progress = expect_context::<ProgressContext>();
@@ -142,16 +99,10 @@ pub fn ProgressTrack(
     }
 }
 
-/// Base UI's `Progress.Indicator`: the `<div>` that shows how far the task
-/// went, as wide as the share of the range unless `style` says otherwise.
 #[component]
 pub fn ProgressIndicator(
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Style declarations laid over the indicator's own.
-    #[prop(into, optional)]
-    style: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] style: MaybeProp<String>,
 ) -> impl IntoView {
     let progress = expect_context::<ProgressContext>();
     let state = progress.state;
@@ -170,16 +121,10 @@ pub fn ProgressIndicator(
     }
 }
 
-/// Base UI's `Progress.Label`: a `<span>` that names the bar. Once it
-/// mounts, the bar points at it through `aria-labelledby`.
 #[component]
 pub fn ProgressLabel(
-    /// `id`, in place of the one the part makes.
-    #[prop(into, optional)]
-    id: MaybeProp<String>,
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] id: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let progress = expect_context::<ProgressContext>();
@@ -212,15 +157,8 @@ pub fn ProgressLabel(
     }
 }
 
-/// Base UI's `Progress.Value`: a `<span>` that shows the formatted value,
-/// hidden from screen readers since the bar announces it. It stays empty
-/// while the bar is indeterminate.
 #[component]
-pub fn ProgressValue(
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-) -> impl IntoView {
+pub fn ProgressValue(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let progress = expect_context::<ProgressContext>();
     let state = progress.state;
     let display = move || state.with(ProgressState::value_display);
@@ -242,7 +180,6 @@ mod tests {
     use super::*;
     use crate::owner_probe::{OwnerProbe, start_owner};
 
-    /// The value of the progress `probe` sees.
     fn value_seen(probe: OwnerProbe) -> Option<RwSignal<Option<String>>> {
         let seen = probe.read::<ProgressContext>();
         seen.map(|progress| progress.label_id)

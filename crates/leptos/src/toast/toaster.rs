@@ -1,6 +1,3 @@
-//! The `Toaster`: the region that holds the page's stacks of toasts, one
-//! list for each corner its toasts ask for.
-
 use std::cell::Cell;
 use std::time::Duration;
 
@@ -25,7 +22,6 @@ use crate::visibility::use_document_visible;
 
 const DARK_QUERY: &str = "(prefers-color-scheme: dark)";
 
-/// The icon of each kind of toast, and the close button's glyph.
 #[derive(Clone, Default)]
 pub struct ToastIcons {
     pub success: Option<ViewFn>,
@@ -50,15 +46,12 @@ impl ToastIcons {
     }
 }
 
-/// A toast as a stack holds it: dismissed ones stay, `delete`d, until their
-/// exit ends.
 #[derive(Clone, PartialEq)]
 pub(super) struct ToastEntry {
     pub(super) record: ToastRecord,
     pub(super) delete: bool,
 }
 
-/// What a `Toaster`'s props fix for all its toasts.
 pub(super) struct StackConfig {
     pub(super) invert: Option<bool>,
     pub(super) expand: bool,
@@ -76,7 +69,6 @@ pub(super) struct StackConfig {
     dir: Option<ToasterDir>,
 }
 
-/// What a `Toaster`'s lists and toasts share.
 #[derive(Clone, Copy)]
 pub(super) struct Stack {
     pub(super) toasts: RwSignal<Vec<ToastEntry>>,
@@ -93,8 +85,6 @@ pub(super) struct Stack {
 }
 
 impl Stack {
-    /// A toast's exit has ended: it leaves the stack, and the history learns
-    /// it is gone if nothing dismissed it there.
     pub(super) fn remove_toast(self, id: &ToastId) {
         let mut was_deleted = false;
         let _ = self.toasts.try_update(|toasts| {
@@ -120,8 +110,6 @@ impl Stack {
         }
     }
 
-    /// Gives the focus back to where it was before it entered the stack, if
-    /// it knows where.
     fn restore_focus(self) -> bool {
         let last_focused = self.last_focused.try_update_value(Option::take);
         let Some(Some(element)) = last_focused else {
@@ -140,50 +128,27 @@ fn is_deleted(toasts: &[ToastEntry], id: &ToastId) -> bool {
     entry.delete
 }
 
-/// The page's stacks of toasts: sonner's `Toaster`. It listens to
-/// `toast()` and shows the toasts meant for it, newest at the front, in a
-/// region alt+T reaches.
 #[component]
 pub fn Toaster(
-    /// Shows only the toasts given this `toaster_id`; without it, those
-    /// given none.
-    #[prop(into, optional)]
-    id: Option<String>,
+    #[prop(into, optional)] id: Option<String>,
     #[prop(optional)] invert: Option<bool>,
-    /// Where the stack sits, `BottomRight` by default.
-    #[prop(optional)]
-    position: ToastPosition,
-    /// The keys that open the stack and focus it, as `KeyboardEvent` names
-    /// them: `altKey` and `KeyT` by default.
-    #[prop(optional)]
-    hotkey: Option<Vec<&'static str>>,
-    /// Keeps the stack open.
-    #[prop(optional)]
-    expand: bool,
+    #[prop(optional)] position: ToastPosition,
+    #[prop(optional)] hotkey: Option<Vec<&'static str>>,
+    #[prop(optional)] expand: bool,
     #[prop(optional)] close_button: bool,
-    /// The lists' classes.
-    #[prop(into, optional)]
-    class: Option<String>,
+    #[prop(into, optional)] class: Option<String>,
     #[prop(optional)] offset: ViewportOffset,
     #[prop(optional)] mobile_offset: ViewportOffset,
     #[prop(into, optional)] theme: Signal<ToasterTheme>,
     #[prop(optional)] rich_colors: Option<bool>,
-    /// How long each toast stays, in milliseconds: 4000 by default.
-    #[prop(optional)]
-    duration: Option<f64>,
-    /// The lists' inline style, written over their own.
-    #[prop(into, optional)]
-    style: Option<String>,
+    #[prop(optional)] duration: Option<f64>,
+    #[prop(into, optional)] style: Option<String>,
     #[prop(default = VISIBLE_TOASTS)] visible_toasts: usize,
     #[prop(optional)] toast_options: ToastDefaults,
     #[prop(optional)] dir: Option<ToasterDir>,
-    /// The room between toasts of an open stack, in pixels.
-    #[prop(default = GAP)]
-    gap: f64,
+    #[prop(default = GAP)] gap: f64,
     #[prop(optional)] icons: ToastIcons,
-    /// The region's name in place of "Notifications alt+T".
-    #[prop(into, optional)]
-    custom_aria_label: Option<String>,
+    #[prop(into, optional)] custom_aria_label: Option<String>,
     #[prop(into, optional)] container_aria_label: Option<String>,
     #[prop(optional)] swipe_directions: Option<SwipeDirections>,
 ) -> impl IntoView {
@@ -235,7 +200,6 @@ pub fn Toaster(
     };
     let listeners = StoredValue::new_local(Vec::<Listener>::new());
 
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         add_stylesheet();
         let key = store::subscribe(move |published| receive(toasts, published));
@@ -250,7 +214,6 @@ pub fn Toaster(
     on_cleanup(move || {
         let _ = listeners.try_update_value(Vec::clear);
     });
-    // A stack of one toast or none is never open.
     Effect::new(move |_| {
         let count = toasts.with(Vec::len);
         if count <= 1 {
@@ -281,8 +244,6 @@ pub fn Toaster(
     }
 }
 
-/// What a stack does with a toast it hears of: it adds or updates it on
-/// the next task, or marks it deleted on the next frame.
 fn receive(toasts: RwSignal<Vec<ToastEntry>>, published: Published) {
     match published {
         Published::Dismiss(id) => {
@@ -337,8 +298,6 @@ fn toasts_of_toaster(all: &[ToastEntry], toaster_id: Option<&str>) -> Vec<ToastE
     shown
 }
 
-/// The corners with lists: the stack's own, then those the page's toasts
-/// ask for, once each, theirs or another stack's.
 fn possible_positions(own: ToastPosition, toasts: &[ToastEntry]) -> Vec<ToastPosition> {
     let mut positions = vec![own];
     for entry in toasts {
@@ -357,7 +316,6 @@ thread_local! {
     static HAS_STYLESHEET: Cell<bool> = const { Cell::new(false) };
 }
 
-/// Adds the stacks' stylesheet at the end of the page's head, once.
 fn add_stylesheet() {
     let is_added = HAS_STYLESHEET.get();
     if is_added {
@@ -376,8 +334,6 @@ fn add_stylesheet() {
     HAS_STYLESHEET.set(true);
 }
 
-/// The hotkey opens the stack and focuses its list; Escape closes it while
-/// the focus is in it.
 fn listen_to_keys(stack: Stack, hotkey: Vec<&'static str>) -> Listener {
     let document: EventTarget = document().into();
     Listener::new(&document, "keydown", BUBBLE, move |event| {
@@ -424,7 +380,6 @@ fn is_focus_in(list: Option<&HtmlElement>) -> bool {
     list_node.contains(Some(active.as_ref()))
 }
 
-/// Follows the system's colour scheme, for a `System` theme.
 fn listen_to_scheme(is_system_dark: RwSignal<bool>) -> Option<Listener> {
     let query = window().match_media(DARK_QUERY);
     let query: MediaQueryList = query.ok().flatten()?;
@@ -442,7 +397,6 @@ fn focus_without_scroll(element: &HtmlElement) {
     let _ = element.focus_with_options(&options);
 }
 
-/// The page's text direction: its `dir`, else its computed direction.
 fn document_direction() -> String {
     let root = document().document_element();
     let Some(root) = root else {
@@ -490,8 +444,6 @@ fn ids_of(entries: &[ToastEntry]) -> Vec<ToastId> {
     ids
 }
 
-/// Whether a press starts on a part that cannot be dismissed, which keeps
-/// the stack from counting it.
 fn is_on_undismissible(event: &Event) -> bool {
     let target = event.target();
     let Some(target) = target else {
@@ -504,7 +456,6 @@ fn is_on_undismissible(event: &Event) -> bool {
     dismissible.as_deref() == Some("false")
 }
 
-/// One corner's list of toasts.
 #[component]
 fn ToastList(stack: Stack, position: ToastPosition, is_first: bool) -> impl IntoView {
     let node = NodeRef::<Ol>::new();
@@ -529,7 +480,6 @@ fn ToastList(stack: Stack, position: ToastPosition, is_first: bool) -> impl Into
         })
     };
 
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = node.get() else {
             return;
@@ -537,7 +487,6 @@ fn ToastList(stack: Stack, position: ToastPosition, is_first: bool) -> impl Into
         let element: HtmlElement = element.into();
         stack.list.set_value(Some(element));
     });
-    // A list that goes away gives the focus back, if it took it.
     on_cleanup(move || {
         let _ = stack.list.try_set_value(None);
         let has_restored = stack.restore_focus();

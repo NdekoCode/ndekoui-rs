@@ -1,29 +1,3 @@
-//! Base UI 1.9.0's Tooltip for Leptos: a provider that lets tooltips follow
-//! one another at once, a root that holds the open state, triggers that
-//! open it on hover and on keyboard focus, a portal, a positioner, a popup
-//! and an arrow, drawn with Base UI's attributes.
-//!
-//! ```ignore
-//! view! {
-//!     <TooltipProvider>
-//!         <TooltipRoot>
-//!             <TooltipTrigger>"Publish"</TooltipTrigger>
-//!             <TooltipPortal>
-//!                 <TooltipPositioner side=Side::Top side_offset=8.0>
-//!                     <TooltipPopup>"Anyone with the link can view it"<TooltipArrow /></TooltipPopup>
-//!                 </TooltipPositioner>
-//!             </TooltipPortal>
-//!         </TooltipRoot>
-//!     </TooltipProvider>
-//! }
-//! ```
-//!
-//! Several triggers share one tooltip through a [`TooltipHandle`]: the
-//! triggers may sit outside the root, each hands the tooltip its payload,
-//! and the popup glides from one to the next. The popup enters with
-//! `data-starting-style`, leaves with `data-ending-style`, and says in
-//! `data-instant` when it shows or hides at once.
-
 use std::any::Any;
 use std::marker::PhantomData;
 use std::sync::Arc;
@@ -57,12 +31,8 @@ use crate::motion::{TransitionPresence, TransitionStatus, use_transition_status}
 use crate::portal::Portal;
 use crate::position::{AnchorPosition, use_anchor_position};
 
-/// Milliseconds a pointer rests on a trigger before its tooltip opens,
-/// when neither the trigger nor a provider says otherwise (`OPEN_DELAY`).
 pub const OPEN_DELAY: u32 = 600;
 
-/// Milliseconds after a tooltip of a provider closes during which the next
-/// one opens at once.
 pub const PROVIDER_TIMEOUT: u32 = 400;
 
 const PRESENT: &str = "";
@@ -74,25 +44,20 @@ const NO_TRANSITION_STYLE: &str = " transition: none;";
 const DEFAULT_COLLISION_PADDING: f64 = 5.0;
 const DEFAULT_ARROW_PADDING: f64 = 5.0;
 
-/// The number of the next trigger, unique in the page.
 static NEXT_TRIGGER: AtomicU32 = AtomicU32::new(1);
 
 fn next_trigger_id() -> TriggerId {
     NEXT_TRIGGER.fetch_add(1, Ordering::Relaxed)
 }
 
-/// What a trigger hands its tooltip when it opens it, read back with
-/// [`TooltipHandle::payload`].
 #[derive(Clone)]
 pub struct TooltipPayload(Arc<dyn Any + Send + Sync>);
 
 impl TooltipPayload {
-    /// A payload holding `value`.
     pub fn new<T: Any + Send + Sync>(value: T) -> Self {
         Self(Arc::new(value))
     }
 
-    /// The value, when it is a `T`.
     pub fn get<T: Any + Clone>(&self) -> Option<T> {
         let value = self.0.downcast_ref::<T>();
         value.cloned()
@@ -111,7 +76,6 @@ impl From<String> for TooltipPayload {
     }
 }
 
-/// A trigger as its tooltip knows it.
 struct TriggerRecord {
     id: TriggerId,
     element: Element,
@@ -122,16 +86,12 @@ struct TriggerRecord {
     payload: Option<TooltipPayload>,
 }
 
-/// The hover and the focus of the root a store is attached to.
 #[derive(Clone, Copy)]
 struct RootLink {
     hover: Hover,
     focus: FocusOpening,
 }
 
-/// The state of one tooltip, which its root, its triggers and its popup
-/// share, as Base UI's `TooltipStore`. A [`TooltipHandle`] holds one, so
-/// that triggers drawn outside the root reach it.
 #[derive(Clone, Copy)]
 pub struct TooltipStore {
     internal_open: RwSignal<bool>,
@@ -140,7 +100,6 @@ pub struct TooltipStore {
     disabled: RwSignal<bool>,
     disable_hoverable_popup: RwSignal<bool>,
     active_trigger: RwSignal<Option<TriggerId>>,
-    /// The trigger the pointer entered last, whose delays the hover reads.
     hovered_trigger: StoredValue<Option<TriggerId>>,
     payload: RwSignal<Option<TooltipPayload>>,
     close_on_click: StoredValue<bool>,
@@ -154,7 +113,6 @@ pub struct TooltipStore {
 }
 
 impl TooltipStore {
-    /// A closed tooltip without triggers.
     fn new() -> Self {
         Self {
             internal_open: RwSignal::new(false),
@@ -176,8 +134,6 @@ impl TooltipStore {
         }
     }
 
-    /// Whether the tooltip is open, as its parts draw it: never while
-    /// disabled.
     pub fn is_open(&self) -> bool {
         let is_disabled = self.disabled.get();
         let state = self.open_state();
@@ -190,7 +146,6 @@ impl TooltipStore {
         !is_disabled && state
     }
 
-    /// The open state, the root's `open` prop first.
     fn open_state(&self) -> bool {
         let prop = self.open_prop.get();
         let internal = self.internal_open.get();
@@ -203,10 +158,6 @@ impl TooltipStore {
         prop.unwrap_or(internal)
     }
 
-    /// Opens or closes the tooltip for `reason`, from `trigger` when one
-    /// opens it, as Base UI's `store.setOpen`: the root's `on_open_change`
-    /// hears it first, then the hover and the focus, then the state
-    /// changes.
     pub fn set_open(&self, next: bool, reason: OpenChangeReason, trigger: Option<TriggerId>) {
         let on_open_change = self.on_open_change.try_get_value().flatten();
         if let Some(on_open_change) = on_open_change {
@@ -238,8 +189,6 @@ impl TooltipStore {
         link.hover.closed(by_hover);
     }
 
-    /// Clears a hover's pending open without changing the state, as Base
-    /// UI's `cancelPendingOpen` after a press on a trigger.
     fn cancel_pending_open(&self) {
         let link = self.link.try_get_value().flatten();
         let Some(link) = link else {
@@ -249,8 +198,6 @@ impl TooltipStore {
         link.hover.closed(false);
     }
 
-    /// Takes the payload and the close settings of the trigger that opens
-    /// the tooltip, as Base UI's `useTriggerDataForwarding`.
     fn forward_trigger(&self, trigger: Option<TriggerId>) {
         let Some(trigger) = trigger else {
             self.payload.try_set(None);
@@ -272,13 +219,11 @@ impl TooltipStore {
         self.close_on_click.try_set_value(close_on_click);
     }
 
-    /// The element of the trigger that opened the tooltip.
     fn active_element(&self) -> Option<Element> {
         let active = self.active_trigger.get()?;
         self.element_of(active)
     }
 
-    /// The trigger whose element has the id `dom_id`.
     fn trigger_with_dom_id(&self, dom_id: &str) -> Option<TriggerId> {
         let found = self.triggers.try_with_value(|triggers| {
             let record = triggers.iter().find(|record| record.element.id() == dom_id);
@@ -295,7 +240,6 @@ impl TooltipStore {
         found.flatten()
     }
 
-    /// Whether `element` is one of the triggers or inside one.
     fn holds_trigger(&self, element: &Element) -> bool {
         let found = self.triggers.try_with_value(|triggers| {
             triggers
@@ -305,8 +249,6 @@ impl TooltipStore {
         found.unwrap_or_default()
     }
 
-    /// The hover's settings for the trigger the pointer entered last, as
-    /// Base UI's tooltip trigger reads its `restMs` and `delay` functions.
     fn hover_settings(&self, provider: Option<ProviderContext>) -> HoverSettings {
         let hovered = self.hovered_trigger.try_get_value().flatten();
         let active = self.active_trigger.try_get_untracked().flatten();
@@ -333,7 +275,6 @@ impl TooltipStore {
         }
     }
 
-    /// A trigger is in the page.
     fn register_trigger(&self, record: TriggerRecord) {
         let id = record.id;
         let element = record.element.clone();
@@ -352,7 +293,6 @@ impl TooltipStore {
         }
     }
 
-    /// A trigger's own `disabled` changed.
     fn set_trigger_disabled(&self, id: TriggerId, is_disabled: bool) {
         let element = self.triggers.try_update_value(|triggers| {
             let record = triggers.iter_mut().find(|record| record.id == id)?;
@@ -373,7 +313,6 @@ impl TooltipStore {
         link.hover.add_trigger(id, element);
     }
 
-    /// A trigger left the page.
     fn unregister_trigger(&self, id: TriggerId) {
         let removed = self.triggers.try_update_value(|triggers| {
             let index = triggers.iter().position(|record| record.id == id);
@@ -391,7 +330,6 @@ impl TooltipStore {
         }
     }
 
-    /// A root takes the store: its hover and focus learn the triggers.
     fn attach(&self, link: RootLink) {
         self.link.try_set_value(Some(link));
         let triggers = self.triggers.try_with_value(|triggers| {
@@ -413,7 +351,6 @@ impl TooltipStore {
     }
 }
 
-/// What opened the popup, as the hover reads Base UI's `openEvent`.
 fn opened_with_of(reason: OpenChangeReason) -> OpenedWith {
     match reason {
         OpenChangeReason::TriggerHover => OpenedWith::Hover,
@@ -422,8 +359,6 @@ fn opened_with_of(reason: OpenChangeReason) -> OpenedWith {
     }
 }
 
-/// A tooltip trigger's rest delay: none while the provider's group follows
-/// a tooltip, else the trigger's, the provider's or [`OPEN_DELAY`].
 fn rest_delay_of(provider: Option<ProviderContext>, delay: Option<u32>) -> u32 {
     let group_follows = provider.is_some_and(|provider| provider.is_following());
     if group_follows {
@@ -434,7 +369,6 @@ fn rest_delay_of(provider: Option<ProviderContext>, delay: Option<u32>) -> u32 {
     chosen.unwrap_or(OPEN_DELAY)
 }
 
-/// A tooltip trigger's close delay: its own, else the provider's group's.
 fn close_delay_of(provider: Option<ProviderContext>, close_delay: Option<u32>) -> u32 {
     if let Some(close_delay) = close_delay {
         return close_delay;
@@ -443,9 +377,6 @@ fn close_delay_of(provider: Option<ProviderContext>, close_delay: Option<u32>) -
     group_delay.unwrap_or_default()
 }
 
-/// A tooltip whose triggers may sit outside its root, as Base UI's
-/// `Tooltip.createHandle()`: give it to the root and to each trigger, and
-/// read the payload of the trigger that opened it.
 pub struct TooltipHandle<P> {
     store: TooltipStore,
     payload_type: PhantomData<fn() -> P>,
@@ -460,8 +391,6 @@ impl<P> Clone for TooltipHandle<P> {
 impl<P> Copy for TooltipHandle<P> {}
 
 impl<P: Any + Clone> TooltipHandle<P> {
-    /// A handle for one tooltip, made where its root and triggers are
-    /// drawn.
     pub fn new() -> Self {
         Self {
             store: TooltipStore::new(),
@@ -469,26 +398,20 @@ impl<P: Any + Clone> TooltipHandle<P> {
         }
     }
 
-    /// The payload of the trigger that opened the tooltip, tracked.
     pub fn payload(&self) -> Option<P> {
         let payload = self.store.payload.get()?;
         payload.get::<P>()
     }
 
-    /// Whether the tooltip is open, tracked.
     pub fn is_open(&self) -> bool {
         self.store.is_open()
     }
 
-    /// Closes the tooltip.
     pub fn close(&self) {
         self.store
             .set_open(false, OpenChangeReason::ImperativeAction, None);
     }
 
-    /// Opens the tooltip from the trigger whose element has the id
-    /// `trigger_id`, as Base UI's `handle.open(triggerId)`. Nothing opens
-    /// while no such trigger is in the page.
     pub fn open(&self, trigger_id: &str) {
         let found = self.store.trigger_with_dom_id(trigger_id);
         let Some(trigger) = found else {
@@ -511,7 +434,6 @@ impl<P> From<TooltipHandle<P>> for TooltipStore {
     }
 }
 
-/// The tooltips a provider groups.
 #[derive(Clone, Copy)]
 struct ProviderContext {
     delay: Option<u32>,
@@ -522,7 +444,6 @@ struct ProviderContext {
 }
 
 impl ProviderContext {
-    /// Whether the group follows a tooltip, so the next opens at once.
     fn is_following(&self) -> bool {
         let active = self.group.try_with_value(DelayGroup::active);
         active.flatten().is_some()
@@ -552,7 +473,6 @@ impl ProviderContext {
         self.run(actions.unwrap_or_default());
     }
 
-    /// A member opened or closed.
     fn follow(&self, member: MemberId, is_open: bool) {
         let actions = self.group.try_update_value(|group| {
             if is_open {
@@ -607,8 +527,6 @@ impl ProviderContext {
         }
     }
 
-    /// The reset timer ended: the group forgets its tooltip unless it is
-    /// open again.
     fn reset_ended(&self) {
         self.reset.try_set_value(None);
         let closing = self.group.try_with_value(DelayGroup::active).flatten();
@@ -621,21 +539,11 @@ impl ProviderContext {
     }
 }
 
-/// Groups the tooltips inside it, as Base UI's `Tooltip.Provider`: once
-/// one is open, the next opens at once and the first closes. It draws no
-/// element.
 #[component]
 pub fn TooltipProvider(
-    /// Milliseconds before a tooltip opens, unless its trigger says.
-    #[prop(optional, into)]
-    delay: Option<u32>,
-    /// Milliseconds before a tooltip closes, unless its trigger says.
-    #[prop(optional, into)]
-    close_delay: Option<u32>,
-    /// Milliseconds after a tooltip closes during which the next opens at
-    /// once.
-    #[prop(default = PROVIDER_TIMEOUT)]
-    timeout: u32,
+    #[prop(optional, into)] delay: Option<u32>,
+    #[prop(optional, into)] close_delay: Option<u32>,
+    #[prop(default = PROVIDER_TIMEOUT)] timeout: u32,
     children: Children,
 ) -> impl IntoView {
     let group_delay = GroupDelay {
@@ -654,7 +562,6 @@ pub fn TooltipProvider(
     view! { <Provider value=provider>{children()}</Provider> }
 }
 
-/// The state every part inside one root reads.
 #[derive(Clone, Copy)]
 struct TooltipContext {
     store: TooltipStore,
@@ -673,35 +580,19 @@ impl TooltipContext {
     }
 }
 
-/// The root of the part, which must be drawn inside one.
 fn use_tooltip() -> TooltipContext {
     let context = use_context::<TooltipContext>();
     context.expect("a tooltip part is drawn inside TooltipRoot")
 }
 
-/// Groups the parts of a tooltip, as Base UI's `Tooltip.Root`. It draws
-/// no element.
 #[component]
 pub fn TooltipRoot(
-    /// Whether the tooltip is open, when the caller holds the state.
-    #[prop(optional, into)]
-    open: MaybeProp<bool>,
-    /// Whether the tooltip starts open, when it holds its own state.
-    #[prop(optional)]
-    default_open: bool,
-    /// Hears each opening and closing, with its reason.
-    #[prop(optional, into)]
-    on_open_change: Option<Callback<(bool, OpenChangeReason)>>,
-    /// Whether the tooltip ignores its triggers and stays closed.
-    #[prop(optional, into)]
-    disabled: Signal<bool>,
-    /// Whether the tooltip closes as soon as the pointer leaves its
-    /// trigger, even towards the popup.
-    #[prop(optional)]
-    disable_hoverable_popup: bool,
-    /// The handle shared with triggers drawn outside the root.
-    #[prop(optional, into)]
-    handle: Option<TooltipStore>,
+    #[prop(optional, into)] open: MaybeProp<bool>,
+    #[prop(optional)] default_open: bool,
+    #[prop(optional, into)] on_open_change: Option<Callback<(bool, OpenChangeReason)>>,
+    #[prop(optional, into)] disabled: Signal<bool>,
+    #[prop(optional)] disable_hoverable_popup: bool,
+    #[prop(optional, into)] handle: Option<TooltipStore>,
     children: Children,
 ) -> impl IntoView {
     let provider = use_context::<ProviderContext>();
@@ -711,7 +602,6 @@ pub fn TooltipRoot(
     store.on_open_change.set_value(on_open_change);
     store.disabled.set(disabled.get_untracked());
     store.disable_hoverable_popup.set(disable_hoverable_popup);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let prop = open.get();
         store.open_prop.set(prop);
@@ -778,7 +668,6 @@ pub fn TooltipRoot(
             store.set_open(false, OpenChangeReason::Disabled, None);
         }
     });
-    // Once the popup has left the page, no trigger owns it.
     Effect::new(move |_| {
         let is_mounted = transition.is_mounted();
         if !is_mounted {
@@ -792,8 +681,6 @@ pub fn TooltipRoot(
     view! { <Provider value=context>{children()}</Provider> }
 }
 
-/// Lays `delay` over the instant type while the provider's group moves
-/// from one tooltip to the next.
 fn follow_group_instant(context: TooltipContext) {
     let store = context.store;
     let layer = StoredValue::new(GroupInstant::new());
@@ -812,7 +699,6 @@ fn follow_group_instant(context: TooltipContext) {
     });
 }
 
-/// Makes the tooltip a member of its provider's group.
 fn join_group(provider: ProviderContext, store: TooltipStore) {
     let member = provider.join(store);
     Effect::new(move |was_open: Option<bool>| {
@@ -829,9 +715,7 @@ fn join_group(provider: ProviderContext, store: TooltipStore) {
     });
 }
 
-/// What one trigger of the tooltip needs to settle when it is drawn.
 pub(crate) struct TriggerSettings {
-    /// The element's id, else a generated one.
     pub(crate) id: Option<String>,
     pub(crate) handle: Option<TooltipStore>,
     pub(crate) payload: Option<TooltipPayload>,
@@ -843,20 +727,15 @@ pub(crate) struct TriggerSettings {
     pub(crate) on_pointer_down: Option<Callback<ev::PointerEvent>>,
 }
 
-/// What the button of a trigger carries: its `id`, its press handlers and
-/// its attributes, so a button drawn by another part, such as a menu's
-/// trigger, can be the trigger, as Base UI's `render` hands them over.
 pub(crate) struct TriggerWiring {
     pub(crate) dom_id: String,
     pub(crate) on_click: Callback<ev::MouseEvent>,
     pub(crate) on_pointer_down: Callback<ev::PointerEvent>,
     pub(crate) trigger_attribute: Signal<Option<&'static str>>,
     pub(crate) disabled_attribute: Signal<Option<&'static str>>,
-    /// Whether the tooltip is open from this trigger.
     pub(crate) is_open_here: Signal<bool>,
 }
 
-/// Registers a trigger with the tooltip and gives what its button carries.
 pub(crate) fn use_trigger_wiring(settings: TriggerSettings) -> TriggerWiring {
     let TriggerSettings {
         id: given_id,
@@ -921,8 +800,6 @@ pub(crate) fn use_trigger_wiring(settings: TriggerSettings) -> TriggerWiring {
         if cancels {
             store.cancel_pending_open();
         }
-        // Base UI's dismiss closes on the trigger's click too, which is how
-        // Enter and Space close a tooltip opened on focus.
         let closes_on_press = store.close_on_click.get_value();
         let active = store.active_trigger.get_untracked();
         let is_active = active == Some(id);
@@ -933,8 +810,6 @@ pub(crate) fn use_trigger_wiring(settings: TriggerSettings) -> TriggerWiring {
     });
     let entered: StoredValue<Option<Listener>, LocalStorage> = StoredValue::new_local(None);
     let trigger_dom_id = dom_id.clone();
-    // Effects run after mount, and never on the server. The trigger hears
-    // the pointer enter before the hover does.
     Effect::new(move |_| {
         let found = document().get_element_by_id(&trigger_dom_id);
         let Some(element) = found else {
@@ -978,79 +853,32 @@ pub(crate) fn use_trigger_wiring(settings: TriggerSettings) -> TriggerWiring {
     }
 }
 
-/// What a trigger drawn as another part's element carries, as Base UI's
-/// `render` hands it over: give each to that element, the children inside.
 pub struct TriggerRender {
-    /// The element's id, which the tooltip finds it by.
     pub id: String,
-    /// Its `click` listener.
     pub on_click: Callback<ev::MouseEvent>,
-    /// Its `pointerdown` listener.
     pub on_pointer_down: Callback<ev::PointerEvent>,
-    /// Its `data-base-ui-tooltip-trigger` attribute.
     pub trigger_attribute: Signal<Option<&'static str>>,
-    /// Its `data-trigger-disabled` attribute.
     pub disabled_attribute: Signal<Option<&'static str>>,
-    /// Its `data-popup-open` attribute.
     pub popup_open: Signal<Option<&'static str>>,
-    /// The trigger's children.
     pub children: Children,
 }
 
-/// A button that opens the tooltip on hover and on keyboard focus, as Base
-/// UI's `Tooltip.Trigger`.
 #[component]
 pub fn TooltipTrigger(
-    /// The button's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The element's id, else a generated one.
-    #[prop(optional, into)]
-    id: Option<String>,
-    /// The tooltip's handle, for a trigger drawn outside its root.
-    #[prop(optional, into)]
-    handle: Option<TooltipStore>,
-    /// What the trigger hands the tooltip when it opens it.
-    #[prop(optional, into)]
-    payload: Option<TooltipPayload>,
-    /// Whether the trigger opens nothing; the root's `disabled` by default.
-    #[prop(into, optional)]
-    disabled: MaybeProp<bool>,
-    /// Whether the button itself is disabled, as a render `Button`'s
-    /// `disabled`: it blocks presses but leaves the tooltip opening.
-    #[prop(into, optional)]
-    button_disabled: Signal<bool>,
-    /// Whether the disabled button stays in the tab order, as a render
-    /// `Button`'s `focusableWhenDisabled`.
-    #[prop(into, optional)]
-    focusable_when_disabled: Signal<bool>,
-    /// Whether the trigger is a plain `<button type="button">`, as a render
-    /// `<button>` in React: no `tabindex` and none of Base UI's button
-    /// attributes. `button_disabled` and `focusable_when_disabled` do
-    /// nothing then.
-    #[prop(optional)]
-    plain: bool,
-    /// Milliseconds the pointer rests on the trigger before the tooltip
-    /// opens.
-    #[prop(optional, into)]
-    delay: Option<u32>,
-    /// Milliseconds from leaving the trigger to the tooltip closing.
-    #[prop(optional, into)]
-    close_delay: Option<u32>,
-    /// Whether a press on the trigger closes the tooltip.
-    #[prop(default = true)]
-    close_on_click: bool,
-    /// Runs on `click`, before the tooltip hears it.
-    #[prop(optional, into)]
-    on_click: Option<Callback<ev::MouseEvent>>,
-    /// Runs on `pointerdown`, before the tooltip hears it.
-    #[prop(optional, into)]
-    on_pointer_down: Option<Callback<ev::PointerEvent>>,
-    /// Draws the trigger as another part's element, as Base UI's `render`:
-    /// it gets what the element carries. The trigger's classes and
-    /// button settings do nothing then.
-    #[prop(optional, into)]
-    render: Option<Callback<TriggerRender, AnyView>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional, into)] id: Option<String>,
+    #[prop(optional, into)] handle: Option<TooltipStore>,
+    #[prop(optional, into)] payload: Option<TooltipPayload>,
+    #[prop(into, optional)] disabled: MaybeProp<bool>,
+    #[prop(into, optional)] button_disabled: Signal<bool>,
+    #[prop(into, optional)] focusable_when_disabled: Signal<bool>,
+    #[prop(optional)] plain: bool,
+    #[prop(optional, into)] delay: Option<u32>,
+    #[prop(optional, into)] close_delay: Option<u32>,
+    #[prop(default = true)] close_on_click: bool,
+    #[prop(optional, into)] on_click: Option<Callback<ev::MouseEvent>>,
+    #[prop(optional, into)] on_pointer_down: Option<Callback<ev::PointerEvent>>,
+    #[prop(optional, into)] render: Option<Callback<TriggerRender, AnyView>>,
     children: Children,
 ) -> impl IntoView {
     let settings = TriggerSettings {
@@ -1121,13 +949,10 @@ pub fn TooltipTrigger(
     })
 }
 
-/// `""` when `is_set`, else no attribute.
 fn presence_attribute(is_set: bool) -> Option<&'static str> {
     is_set.then_some(PRESENT)
 }
 
-/// Draws its children in a portal while the tooltip is in the page, as
-/// Base UI's `Tooltip.Portal`.
 #[component]
 pub fn TooltipPortal(children: ChildrenFn) -> impl IntoView {
     let context = use_tooltip();
@@ -1142,7 +967,6 @@ pub fn TooltipPortal(children: ChildrenFn) -> impl IntoView {
     }
 }
 
-/// The placement the popup and the arrow read.
 #[derive(Clone, Copy)]
 struct PositionerContext {
     anchored: AnchorPosition,
@@ -1153,34 +977,16 @@ fn use_positioner() -> PositionerContext {
     context.expect("a tooltip popup or arrow is drawn inside TooltipPositioner")
 }
 
-/// Places the popup against the trigger that opened it, as Base UI's
-/// `Tooltip.Positioner`.
 #[component]
 pub fn TooltipPositioner(
-    /// The side of the trigger the popup takes.
-    #[prop(into, default = Signal::stored(Side::Top))]
-    side: Signal<Side>,
-    /// Pixels between the trigger and the popup.
-    #[prop(into, optional)]
-    side_offset: Signal<f64>,
-    /// How the popup lines up with the trigger along that side.
-    #[prop(into, default = Signal::stored(Align::Center))]
-    align: Signal<Align>,
-    /// Pixels the popup moves along that side.
-    #[prop(into, optional)]
-    align_offset: Signal<f64>,
-    /// Pixels the popup keeps from the edges of the page.
-    #[prop(default = DEFAULT_COLLISION_PADDING)]
-    collision_padding: f64,
-    /// Pixels the arrow keeps from the popup's corners.
-    #[prop(default = DEFAULT_ARROW_PADDING)]
-    arrow_padding: f64,
-    /// Whether the popup stays in view while its trigger scrolls out.
-    #[prop(optional)]
-    sticky: bool,
-    /// The positioner's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, default = Signal::stored(Side::Top))] side: Signal<Side>,
+    #[prop(into, optional)] side_offset: Signal<f64>,
+    #[prop(into, default = Signal::stored(Align::Center))] align: Signal<Align>,
+    #[prop(into, optional)] align_offset: Signal<f64>,
+    #[prop(default = DEFAULT_COLLISION_PADDING)] collision_padding: f64,
+    #[prop(default = DEFAULT_ARROW_PADDING)] arrow_padding: f64,
+    #[prop(optional)] sticky: bool,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let context = use_tooltip();
@@ -1196,7 +1002,6 @@ pub fn TooltipPositioner(
         ..PositionerOptions::default()
     });
     let anchored = use_anchor_position(options);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let anchor = store.active_element();
         anchored.set_anchor(anchor);
@@ -1252,7 +1057,6 @@ fn instant_name(store: TooltipStore) -> Option<&'static str> {
     instant_type.map(InstantType::as_str)
 }
 
-/// The popup's node, which its exit animation follows.
 #[derive(Clone, Copy)]
 struct PopupNode {
     transition: TransitionPresence,
@@ -1265,12 +1069,9 @@ impl<E: ElementType> NodeRefContainer<E> for PopupNode {
     }
 }
 
-/// The container of the tooltip's contents, as Base UI's `Tooltip.Popup`.
 #[component]
 pub fn TooltipPopup(
-    /// The popup's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let context = use_tooltip();
@@ -1311,13 +1112,9 @@ pub fn TooltipPopup(
     }
 }
 
-/// An arrow that points from the popup to its trigger, as Base UI's
-/// `Tooltip.Arrow`.
 #[component]
 pub fn TooltipArrow(
-    /// The arrow's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let context = use_tooltip();
@@ -1353,13 +1150,11 @@ mod tests {
     use super::*;
     use crate::owner_probe::{OwnerProbe, start_owner};
 
-    /// Whether the tooltip `probe` sees is open.
     fn is_open_seen(probe: OwnerProbe) -> Option<bool> {
         let seen = probe.read::<TooltipContext>();
         seen.map(|root| root.store.is_open())
     }
 
-    /// The delay of the provider `probe` sees.
     fn delay_seen(probe: OwnerProbe) -> Option<Option<u32>> {
         let seen = probe.read::<ProviderContext>();
         seen.map(|provider| provider.delay)

@@ -1,18 +1,3 @@
-//! The headless switch: Base UI's `Switch`, for Leptos.
-//!
-//! ```ignore
-//! use ndekoui_leptos::switch::{Switch, SwitchThumb};
-//!
-//! view! {
-//!     <label>
-//!         <Switch default_checked=true>
-//!             <SwitchThumb />
-//!         </Switch>
-//!         "Show weekends"
-//!     </label>
-//! }
-//! ```
-
 use leptos::context::Provider;
 use leptos::ev;
 use leptos::html;
@@ -28,58 +13,24 @@ use crate::spread::SpreadProof;
 
 const CONTROL: CheckableControl = CheckableControl::Switch;
 
-/// What a switch tells its thumb.
 #[derive(Clone, Copy)]
 struct SwitchContext {
     state: Signal<CheckableState>,
 }
 
-/// Base UI's `Switch.Root`: a `<span role="switch">` that acts as a
-/// button, beside a hidden `<input type="checkbox">` that holds the value
-/// for a form and that a `<label>` names. Space and Enter turn it.
-///
-/// `checked` makes the switch show the caller's state, and
-/// `default_checked` gives the state it starts with. Its `<label>`, around it
-/// or pointing at `id`, names it through `aria-labelledby`. Other attributes
-/// and events reach the `<span>` through `attr:` and `on:`.
 #[component]
 pub fn Switch(
-    /// `id` of the hidden input, which a `<label for>` points at, in place
-    /// of the one the part makes.
-    #[prop(into, optional)]
-    id: MaybeProp<String>,
-    /// Whether the switch is on, held by the caller.
-    #[prop(into, optional)]
-    checked: MaybeProp<bool>,
-    /// Whether the switch starts on, when the caller does not hold its
-    /// state.
-    #[prop(optional)]
-    default_checked: bool,
-    /// Whether the switch ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Whether the switch shows its state without letting the user change
-    /// it.
-    #[prop(into, optional)]
-    read_only: Signal<bool>,
-    /// Whether a form needs the switch on.
-    #[prop(into, optional)]
-    required: Signal<bool>,
-    /// The name of the hidden input, for a form.
-    #[prop(into, optional)]
-    name: MaybeProp<String>,
-    /// The value of the hidden input, for a form.
-    #[prop(into, optional)]
-    value: MaybeProp<String>,
-    /// Runs with the new state each time the user turns the switch.
-    #[prop(into, optional)]
-    on_checked_change: Option<Callback<bool>>,
-    /// The classes of the `<span>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The thumb, drawn inside the `<span>`.
-    #[prop(optional)]
-    children: Option<Children>,
+    #[prop(into, optional)] id: MaybeProp<String>,
+    #[prop(into, optional)] checked: MaybeProp<bool>,
+    #[prop(optional)] default_checked: bool,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] read_only: Signal<bool>,
+    #[prop(into, optional)] required: Signal<bool>,
+    #[prop(into, optional)] name: MaybeProp<String>,
+    #[prop(into, optional)] value: MaybeProp<String>,
+    #[prop(into, optional)] on_checked_change: Option<Callback<bool>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let root_id = use_id();
     let made_input_id = use_id();
@@ -103,7 +54,6 @@ pub fn Switch(
     let starting_checked = is_checked.get_untracked();
     let span_node = NodeRef::<html::Span>::new();
     let input_node = NodeRef::<html::Input>::new();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| name_by_label(span_node, input_node));
 
     let input_style = move || {
@@ -199,14 +149,9 @@ pub fn Switch(
     }
 }
 
-/// Base UI's `Switch.Thumb`: the `<span>` that slides with the switch's
-/// state, with the switch's state attributes for its styles. Children,
-/// such as icons, are drawn inside it.
 #[component]
 pub fn SwitchThumb(
-    /// The classes of the `<span>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let context = expect_context::<SwitchContext>();

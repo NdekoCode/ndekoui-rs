@@ -1,7 +1,3 @@
-//! Whether the page shows, as `document.visibilityState` reads it, so the
-//! parts that play on their own can hold while nobody sees them, and
-//! whether an element has been on screen, for what plays once it is seen.
-
 use std::cell::OnceCell;
 
 use js_sys::Array;
@@ -14,18 +10,12 @@ use web_sys::{
 };
 
 thread_local! {
-    /// Whether the page shows, as the page last told it, once a component
-    /// has mounted. One listener follows it for the whole page.
     static PAGE_VISIBILITY: OnceCell<ArcRwSignal<bool>> = const { OnceCell::new() };
 }
 
-/// `useDocumentVisible`: whether the page shows. It is `true` while the
-/// page is first drawn, as on the server, then follows the page as its tab
-/// hides and shows again.
 pub fn use_document_visible() -> Signal<bool> {
     let known = known_visibility();
     let (is_visible, set_is_visible) = signal(known);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let page_visibility = page_visibility();
         let visible = page_visibility.get();
@@ -38,8 +28,6 @@ pub fn use_document_visible() -> Signal<bool> {
     is_visible.into()
 }
 
-/// Whether the page shows, when a component has already read it; `true`
-/// before.
 fn known_visibility() -> bool {
     PAGE_VISIBILITY.with(|cell| {
         let visibility = cell.get();
@@ -47,7 +35,6 @@ fn known_visibility() -> bool {
     })
 }
 
-/// Whether the page shows, read and followed from the first call on.
 fn page_visibility() -> ArcRwSignal<bool> {
     PAGE_VISIBILITY.with(|cell| {
         let visibility = cell.get_or_init(follow_visibility);
@@ -55,8 +42,6 @@ fn page_visibility() -> ArcRwSignal<bool> {
     })
 }
 
-/// Reads whether the page shows, then follows it for as long as the page
-/// lives.
 fn follow_visibility() -> ArcRwSignal<bool> {
     let page = document();
     let is_shown_now = is_shown(&page);
@@ -73,24 +58,19 @@ fn follow_visibility() -> ArcRwSignal<bool> {
     visibility
 }
 
-/// `visibilityState === 'visible'`: a page that is not hidden.
 fn is_shown(page: &Document) -> bool {
     let is_hidden = page.hidden();
     !is_hidden
 }
 
-/// What the observer of `use_seen` calls with the entries it reports.
 type EntriesCallback = Closure<dyn FnMut(Array, IntersectionObserver)>;
 
-/// Watches an element until it first shows. Dropping it stops watching.
 struct SeenWatch {
     observer: IntersectionObserver,
     _on_entries: EntriesCallback,
 }
 
 impl SeenWatch {
-    /// Watches `element`, and sets `is_seen` once any part of it is on
-    /// screen.
     fn start(element: &Element, is_seen: RwSignal<bool>) -> Option<Self> {
         let on_entries =
             EntriesCallback::new(move |entries: Array, observer: IntersectionObserver| {
@@ -121,10 +101,6 @@ impl Drop for SeenWatch {
     }
 }
 
-/// Whether the element `node` holds has been on screen: `false` until any
-/// part of it first enters the window, then `true` for good, as motion's
-/// `whileInView` with `viewport={{ once: true }}` reads it. It is `false`
-/// while the page is first drawn, as on the server.
 pub fn use_seen<E>(node: NodeRef<E>) -> Signal<bool>
 where
     E: ElementType,
@@ -132,7 +108,6 @@ where
 {
     let is_seen = RwSignal::new(false);
     let watch = StoredValue::new_local(None::<SeenWatch>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(loaded) = node.get() else {
             return;
@@ -152,18 +127,14 @@ where
     is_seen.into()
 }
 
-/// What the observer of `use_in_view` calls with the entries it reports.
 type ViewCallback = Closure<dyn FnMut(Array)>;
 
-/// Watches whether an element is on screen. Dropping it stops watching.
 struct ViewWatch {
     observer: IntersectionObserver,
     _on_entries: ViewCallback,
 }
 
 impl ViewWatch {
-    /// Watches `element`, and sets `is_in_view` each time the share of it
-    /// on screen crosses `amount`.
     fn start(element: &Element, amount: f64, is_in_view: RwSignal<bool>) -> Option<Self> {
         let on_entries = ViewCallback::new(move |entries: Array| {
             let last = entries.iter().last();
@@ -199,10 +170,6 @@ impl Drop for ViewWatch {
     }
 }
 
-/// Whether at least `amount` of the element `node` holds is on screen, as
-/// motion's `useInView` with that `amount` reads it: `false` until it
-/// first shows, then it follows the element in and out of the window. It
-/// is `false` while the page is first drawn, as on the server.
 pub fn use_in_view<E>(node: NodeRef<E>, amount: f64) -> Signal<bool>
 where
     E: ElementType,
@@ -210,14 +177,12 @@ where
 {
     let is_in_view = RwSignal::new(false);
     let watch = StoredValue::new_local(None::<ViewWatch>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(loaded) = node.get() else {
             return;
         };
         let element: &Element = loaded.unchecked_ref();
         let started = ViewWatch::start(element, amount, is_in_view);
-        // Setting the new watch drops the last one, which stops it.
         watch.set_value(started);
     });
     on_cleanup(move || {

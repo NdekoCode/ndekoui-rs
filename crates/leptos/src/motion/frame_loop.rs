@@ -1,10 +1,3 @@
-//! A loop of animation frames that runs only while something moves, as
-//! motion's `useAnimationFrame` and the frame loop behind its springs.
-//!
-//! ```ignore
-//! use_frame_loop(is_moving, move |now, delta| advance(now, delta));
-//! ```
-
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 
@@ -13,15 +6,10 @@ use leptos::leptos_dom::helpers::{
 };
 use leptos::prelude::*;
 
-/// How long the first frame of a loop counts for, in milliseconds.
 const FIRST_FRAME: f64 = 1000.0 / 60.0;
-/// The most and the least any other frame counts for, so that a tab coming
-/// back does not throw everything forward.
 const LONGEST_FRAME: f64 = 40.0;
 const SHORTEST_FRAME: f64 = 1.0;
 
-/// What a loop runs at each frame, with the time of the frame and how long
-/// it counts for, in milliseconds. It says whether the loop goes on.
 type FrameTask = Box<dyn FnMut(f64, f64) -> bool>;
 
 struct LoopState {
@@ -38,14 +26,12 @@ impl Drop for LoopState {
     }
 }
 
-/// A loop of animation frames. It stops when its last handle is dropped.
 #[derive(Clone)]
 pub(super) struct FrameLoop {
     state: Rc<LoopState>,
 }
 
 impl FrameLoop {
-    /// A loop at rest, which runs `task` at each frame once started.
     pub(super) fn new(task: impl FnMut(f64, f64) -> bool + 'static) -> Self {
         let state = LoopState {
             task: RefCell::new(Box::new(task)),
@@ -57,7 +43,6 @@ impl FrameLoop {
         }
     }
 
-    /// Runs from the next frame on, unless it runs already.
     pub(super) fn start(&self) {
         let is_running = self.state.pending.get().is_some();
         if is_running {
@@ -106,15 +91,11 @@ fn frame_delta(last_frame_at: Option<f64>, now: f64) -> f64 {
     elapsed.clamp(SHORTEST_FRAME, LONGEST_FRAME)
 }
 
-/// The page's clock in milliseconds, as `performance.now()` reads it.
 pub(super) fn clock_now() -> f64 {
     let performance = window().performance();
     performance.map(|clock| clock.now()).unwrap_or_default()
 }
 
-/// Runs `task` at each animation frame while `is_running` holds, with the
-/// time of the frame and how long it counts for, in milliseconds. Nothing
-/// runs on the server.
 pub fn use_frame_loop(
     is_running: impl Into<Signal<bool>>,
     mut task: impl FnMut(f64, f64) + 'static,
@@ -124,7 +105,6 @@ pub fn use_frame_loop(
         task(now, delta);
         true
     });
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         if is_running.get() {
             frames.start();

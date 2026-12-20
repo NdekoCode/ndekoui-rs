@@ -1,13 +1,4 @@
-//! Icons drawn from the free set of Hugeicons, under the names ndekoui uses:
-//! `CheckIcon` draws Hugeicons' `Tick02Icon`, as it does in ndekoui.
-//!
-//! ```ignore
-//! use ndekoui_leptos::icons::CheckIcon;
-//!
-//! view! { <CheckIcon class="size-4" /> }
-//! ```
-
-// typed_builder puts each setter body in a block of its own.
+// NOTE: typed_builder puts each setter body in a block of its own.
 #![allow(unused_braces)]
 
 mod generated;
@@ -20,12 +11,9 @@ const DEFAULT_STROKE_WIDTH: f64 = 1.75;
 const DEFAULT_SIZE: f64 = 24.0;
 const DEFAULT_FILL: &str = "none";
 
-/// The props every icon takes. Other attributes reach the `<svg>` through
-/// `attr:`, such as `attr:style="color: red"`.
 #[derive(leptos::typed_builder_macro::TypedBuilder)]
 #[builder(crate_module_path = leptos::typed_builder)]
 pub struct IconProps {
-    /// Classes for the `<svg>`, such as `size-4`.
     #[builder(
         default,
         setter(fn transform<M>(value: impl IntoReactiveValue<MaybeProp<String>, M>) -> MaybeProp<String> {
@@ -34,7 +22,6 @@ pub struct IconProps {
     )]
     pub class: MaybeProp<String>,
 
-    /// The width of every stroke, 1.75 when unset.
     #[builder(
         default = Signal::stored(DEFAULT_STROKE_WIDTH),
         setter(fn transform<M>(value: impl IntoReactiveValue<Signal<f64>, M>) -> Signal<f64> {
@@ -43,7 +30,6 @@ pub struct IconProps {
     )]
     pub stroke_width: Signal<f64>,
 
-    /// The width and height in pixels, 24 when unset.
     #[builder(
         default = Signal::stored(DEFAULT_SIZE),
         setter(fn transform<M>(value: impl IntoReactiveValue<Signal<f64>, M>) -> Signal<f64> {
@@ -52,7 +38,6 @@ pub struct IconProps {
     )]
     pub size: Signal<f64>,
 
-    /// The fill of the `<svg>`, `none` when unset.
     #[builder(
         default,
         setter(fn transform<M>(value: impl IntoReactiveValue<MaybeProp<String>, M>) -> MaybeProp<String> {
@@ -70,15 +55,12 @@ impl leptos::component::Props for IconProps {
     }
 }
 
-/// An icon component, to keep icons in lists.
 pub type Icon = fn(IconProps) -> AnyView;
 
 fn fill_text(fill: Option<String>) -> String {
     fill.unwrap_or_else(|| DEFAULT_FILL.to_string())
 }
 
-/// Draws the `<svg>` around a glyph, with the attributes Hugeicons' React
-/// component writes, in the same order.
 fn draw<V: IntoView + 'static>(props: IconProps, glyph: fn(Signal<String>) -> V) -> AnyView {
     let IconProps {
         class,

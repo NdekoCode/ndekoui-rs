@@ -1,30 +1,3 @@
-//! The headless tabs: Base UI's `Tabs`, for Leptos.
-//!
-//! ```ignore
-//! use ndekoui_leptos::tabs::{Tabs, TabsIndicator, TabsList, TabsPanel, TabsTab};
-//!
-//! view! {
-//!     <Tabs default_value="overview">
-//!         <TabsList>
-//!             <TabsTab value="overview">"Overview"</TabsTab>
-//!             <TabsTab value="activity">"Activity"</TabsTab>
-//!             <TabsIndicator />
-//!         </TabsList>
-//!         <TabsPanel value="overview">"The project at a glance."</TabsPanel>
-//!         <TabsPanel value="activity">"What changed, newest first."</TabsPanel>
-//!     </Tabs>
-//! }
-//! ```
-//!
-//! The list moves its highlight with the arrow keys, Home and End, and one
-//! tab at a time sits in the tab order. A tab is chosen by a click, by
-//! Enter or Space, or on focus with `activate_on_focus`. The indicator
-//! measures the chosen tab when the choice changes, and again each time the
-//! list or a tab changes size, and writes the CSS variables Base UI writes:
-//! `--active-tab-left`, `--active-tab-width` and the others. Tabs and
-//! panels match by `value`. A tab's index is its place among the tabs the
-//! list has created, which is the page's order for tabs drawn in order.
-
 use leptos::context::Provider;
 use leptos::ev;
 use leptos::html;
@@ -50,8 +23,6 @@ use crate::button::{Button as ButtonPrimitive, bool_text, presence};
 use crate::click::{Modifiers, click_with_modifiers};
 use crate::id::use_id;
 
-/// A tab's role does not read text as it is typed, so Space always clicks
-/// it.
 const NAVIGATES_TEXT: bool = false;
 const POINTER_UP: &str = "pointerup";
 const POINTER_CANCEL: &str = "pointercancel";
@@ -59,13 +30,9 @@ const CHECK_VISIBILITY: &str = "checkVisibility";
 const DISABLED_SELECTOR: &str = ":disabled";
 const HIDDEN_VISIBILITIES: [&str; 2] = ["hidden", "collapse"];
 const UNDRAWN_DISPLAYS: [&str; 2] = ["none", "contents"];
-/// The `data-index` of a panel before the page has it, as Base UI's server
-/// render writes it.
 const NO_INDEX: i32 = -1;
-/// The main button of a pointer, as `PointerEvent.button` gives it.
 const MAIN_BUTTON: i16 = 0;
 
-/// A tab, as the root knows it.
 #[derive(Clone)]
 struct TabEntry {
     value: String,
@@ -73,14 +40,12 @@ struct TabEntry {
     disabled: Signal<bool>,
 }
 
-/// A panel the page has, open or kept mounted.
 #[derive(Clone)]
 struct PanelEntry {
     value: String,
     id: String,
 }
 
-/// What the root shares with its list, tabs, panels and indicator.
 #[derive(Clone, Copy)]
 struct TabsContext {
     chosen: Signal<Option<String>>,
@@ -89,8 +54,6 @@ struct TabsContext {
     direction: Memo<ActivationDirection>,
     tabs: RwSignal<Vec<TabEntry>>,
     panels: RwSignal<Vec<PanelEntry>>,
-    /// Set once the page has the tabs: the attributes Base UI only writes
-    /// in the browser wait for it, so the server render matches React's.
     is_mounted: RwSignal<bool>,
 }
 
@@ -110,48 +73,27 @@ impl TabsContext {
     }
 }
 
-/// What the list shares with its tabs and its indicator.
 #[derive(Clone, Copy)]
 struct ListContext {
     node: NodeRef<html::Div>,
     highlighted: RwSignal<usize>,
     activate_on_focus: Signal<bool>,
-    /// Notified each time the list or one of its tabs changes size.
     resized: Trigger,
 }
 
-/// Whether a pointer is down on a tab, and whether with its main button.
 #[derive(Clone, Copy, Default)]
 struct Press {
     is_pressing: bool,
     is_main_button: bool,
 }
 
-/// Base UI's `Tabs.Root`: a `<div>` that holds the chosen value, with its
-/// orientation in `data-orientation` and the way the choice last moved in
-/// `data-activation-direction`.
-///
-/// `value` makes the tabs show the caller's choice, and `default_value`
-/// gives the one they start with. Without either, the first tab that is not
-/// disabled is chosen once the page has the tabs. Other attributes reach
-/// the `<div>` through `attr:`.
 #[component]
 pub fn Tabs(
-    /// The chosen value, held by the caller.
-    #[prop(into, optional)]
-    value: MaybeProp<String>,
-    /// The value chosen first, when the caller does not hold it.
-    #[prop(into, optional)]
-    default_value: MaybeProp<String>,
-    /// Runs with the new value each time the user chooses a tab.
-    #[prop(into, optional)]
-    on_value_change: Option<Callback<String>>,
-    /// Which way the tabs lie.
-    #[prop(into, optional)]
-    orientation: Signal<Orientation>,
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] value: MaybeProp<String>,
+    #[prop(into, optional)] default_value: MaybeProp<String>,
+    #[prop(into, optional)] on_value_change: Option<Callback<String>>,
+    #[prop(into, optional)] orientation: Signal<Orientation>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let starting_value = default_value.get_untracked();
@@ -197,7 +139,6 @@ pub fn Tabs(
         panels,
         is_mounted,
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| is_mounted.set(true));
     Effect::new(move |_| {
         let entries = tabs.get();
@@ -218,8 +159,6 @@ pub fn Tabs(
         }
     });
 
-    // Without a class at mount, the root writes no class attribute, as Base UI's does: Leptos
-    // writes an empty `class=""` for a class that reads `None`.
     let has_class = class.with_untracked(Option::is_some);
     if !has_class {
         return view! {
@@ -244,21 +183,11 @@ pub fn Tabs(
     .into_any()
 }
 
-/// Base UI's `Tabs.List`: a `<div>` with the `tablist` role that moves its
-/// highlight with the arrow keys of its orientation, Home and End, wrapping
-/// at the ends unless `loop_focus` is false. Other attributes reach the
-/// `<div>` through `attr:`.
 #[component]
 pub fn TabsList(
-    /// Whether a tab is chosen as soon as it gets the focus.
-    #[prop(into, optional)]
-    activate_on_focus: Signal<bool>,
-    /// Whether the keys wrap from the last tab to the first, and back.
-    #[prop(into, default = Signal::stored(true))]
-    loop_focus: Signal<bool>,
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] activate_on_focus: Signal<bool>,
+    #[prop(into, default = Signal::stored(true))] loop_focus: Signal<bool>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let tabs = expect_context::<TabsContext>();
@@ -273,7 +202,6 @@ pub fn TabsList(
     };
     let has_first_highlight = StoredValue::new(false);
     let highlighted_id = StoredValue::new(None::<String>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let position = highlighted.get();
         let id = tabs.tabs.with_untracked(|entries| id_at(entries, position));
@@ -359,24 +287,12 @@ pub fn TabsList(
     }
 }
 
-/// Base UI's `Tabs.Tab`: a `<button>` with the `tab` role, drawn by the
-/// headless `Button`. It stays in the tab order while disabled, announced
-/// by `aria-disabled`, as Base UI keeps it. Other attributes reach the
-/// `<button>` through `attr:`.
 #[component]
 pub fn TabsTab(
-    /// The value the tab chooses, which its panel shares.
-    #[prop(into)]
-    value: String,
-    /// Whether the tab ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// `id`, in place of the one the part makes.
-    #[prop(into, optional)]
-    id: MaybeProp<String>,
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into)] value: String,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] id: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let tabs = expect_context::<TabsContext>();
@@ -522,24 +438,12 @@ pub fn TabsTab(
     }
 }
 
-/// Base UI's `Tabs.Panel`: a `<div>` with the `tabpanel` role, drawn while
-/// its value is chosen, or always with `keep_mounted`, hidden and inert
-/// while another is chosen. Other attributes reach the `<div>` through
-/// `attr:`.
 #[component]
 pub fn TabsPanel(
-    /// The value of the tab that shows the panel.
-    #[prop(into)]
-    value: String,
-    /// Whether the panel stays in the page while another is chosen.
-    #[prop(optional)]
-    keep_mounted: bool,
-    /// `id`, in place of the one the part makes.
-    #[prop(into, optional)]
-    id: MaybeProp<String>,
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into)] value: String,
+    #[prop(optional)] keep_mounted: bool,
+    #[prop(into, optional)] id: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let tabs = expect_context::<TabsContext>();
@@ -621,16 +525,8 @@ pub fn TabsPanel(
     }
 }
 
-/// Base UI's `Tabs.Indicator`: a `<span>` the list draws under the chosen
-/// tab, with the CSS variables of that tab's box. It stays `hidden` until
-/// the chosen tab has a size. Other attributes reach the `<span>` through
-/// `attr:`.
 #[component]
-pub fn TabsIndicator(
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-) -> impl IntoView {
+pub fn TabsIndicator(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let tabs = expect_context::<TabsContext>();
     let list = expect_context::<ListContext>();
     let measured = Memo::new(move |_| measure_indicator(tabs, list));
@@ -659,7 +555,6 @@ pub fn TabsIndicator(
     }
 }
 
-/// The box of the indicator under the chosen tab, once the page has both.
 fn measure_indicator(tabs: TabsContext, list: ListContext) -> Option<IndicatorBox> {
     list.resized.track();
     let has_mounted = tabs.is_mounted.get();
@@ -676,8 +571,6 @@ fn measure_indicator(tabs: TabsContext, list: ListContext) -> Option<IndicatorBo
     Some(indicator_box(&tab, &list_reading))
 }
 
-/// Watches the list and its tabs for a change of size, as Base UI's list
-/// does with a `ResizeObserver`. Dropping it stops the watch.
 struct SizeWatch {
     observer: ResizeObserver,
     _callback: Closure<dyn Fn()>,
@@ -708,7 +601,6 @@ impl Drop for SizeWatch {
     }
 }
 
-/// The way the choice moved from `last` to `next`, from the tabs' boxes.
 fn direction_between(
     orientation: Orientation,
     entries: &[TabEntry],
@@ -725,7 +617,6 @@ fn chosen_tab<'a>(orientation: Orientation, entries: &[TabEntry], value: &'a str
     ChosenTab { value, edge }
 }
 
-/// The left edge of a tab's box in a row, its top edge in a column.
 fn edge_of(orientation: Orientation, entries: &[TabEntry], value: &str) -> Option<f64> {
     let tab_id = tab_id_of(entries, value)?;
     let element = element_by_id(&tab_id)?;
@@ -736,8 +627,6 @@ fn edge_of(orientation: Orientation, entries: &[TabEntry], value: &str) -> Optio
     Some(rect.left())
 }
 
-/// The value the root falls back to once the page has its tabs, when the
-/// chosen one names no tab: the first tab that is not disabled.
 fn fallback_choice(entries: &[TabEntry], chosen: Option<&str>) -> Option<String> {
     let is_present = chosen.is_some_and(|value| index_of_value(entries, Some(value)).is_some());
     if is_present {
@@ -774,9 +663,6 @@ fn panel_index_of(entries: &[PanelEntry], id: &str) -> Option<i32> {
     i32::try_from(position).ok()
 }
 
-/// The tabs as the composite reads them: passed over by the keys when the
-/// page hides them or they are natively disabled, as Base UI's composite
-/// list skips them, and active when chosen.
 fn composite_items(entries: &[TabEntry], chosen: Option<&str>) -> Vec<CompositeItem> {
     let mut items = Vec::with_capacity(entries.len());
     for entry in entries {
@@ -790,9 +676,6 @@ fn composite_items(entries: &[TabEntry], chosen: Option<&str>) -> Vec<CompositeI
     items
 }
 
-/// The tab that holds the list's tab stop once the tabs reach the list, or
-/// once tabs came or went: the highlight follows the tab it was on, as Base
-/// UI's composite does.
 fn next_tab_stop(
     entries: &[TabEntry],
     items: &[CompositeItem],
@@ -827,8 +710,6 @@ fn is_tab_skipped(entry: &TabEntry) -> bool {
     matches.unwrap_or(false)
 }
 
-/// Base UI's `isElementVisible`: in the page, not hidden by `visibility`,
-/// and drawn, as `checkVisibility` or `display` tells.
 fn is_element_visible(element: &Element) -> bool {
     let is_connected = element.is_connected();
     if !is_connected {
@@ -850,7 +731,6 @@ fn is_element_visible(element: &Element) -> bool {
     !is_undrawn
 }
 
-/// `element.checkVisibility()`, or `None` on an engine without it.
 fn check_visibility(element: &Element) -> Option<bool> {
     let key = JsValue::from_str(CHECK_VISIBILITY);
     let found = js_sys::Reflect::get(element, &key).ok()?;
@@ -859,7 +739,6 @@ fn check_visibility(element: &Element) -> Option<bool> {
     answer.as_bool()
 }
 
-/// The modifier keys the composite reads, as `getModifierState` gives them.
 fn held_keys(event: &KeyboardEvent) -> composite::Modifiers {
     composite::Modifiers {
         shift: event.shift_key(),
@@ -869,8 +748,6 @@ fn held_keys(event: &KeyboardEvent) -> composite::Modifiers {
     }
 }
 
-/// A tab's `keydown`, after the caller's handler, by the rules of a button
-/// inside a composite: Space clicks the tab at once.
 fn tab_key_down(event: &KeyboardEvent, tab_id: &str, state: CompositeButtonState) {
     let key = event.key();
     let key_event = key_event_of(event, &key, tab_id);
@@ -879,8 +756,6 @@ fn tab_key_down(event: &KeyboardEvent, tab_id: &str, state: CompositeButtonState
     apply_key_response(event, tab_id, response);
 }
 
-/// A tab's `keyup`: releasing Space loses its default, so the browser does
-/// not click the tab a second time.
 fn tab_key_up(event: &KeyboardEvent, tab_id: &str, state: CompositeButtonState) {
     let key = event.key();
     let key_event = key_event_of(event, &key, tab_id);
@@ -896,8 +771,6 @@ fn key_event_of<'a>(event: &KeyboardEvent, key: &'a str, tab_id: &str) -> KeyEve
     }
 }
 
-/// Prevents the key's default and clicks the tab, with the modifier keys of
-/// the event, as the rules answer.
 fn apply_key_response(event: &KeyboardEvent, tab_id: &str, response: KeyResponse) {
     if response.prevent_default {
         event.prevent_default();
@@ -912,9 +785,6 @@ fn apply_key_response(event: &KeyboardEvent, tab_id: &str, response: KeyResponse
     click_with_modifiers(&tab, modifiers);
 }
 
-/// Whether the event started on the tab itself. The target is compared
-/// with the tab, since `currentTarget` is not the tab when Leptos delegates
-/// events.
 fn starts_on(event: &KeyboardEvent, tab_id: &str) -> bool {
     let Some(target) = event.target() else {
         return false;
@@ -938,8 +808,6 @@ fn has_focus_in(list: NodeRef<html::Div>) -> bool {
     list.contains(Some(active_node))
 }
 
-/// Keeps the press until the pointer is released or cancelled anywhere on
-/// the page, as Base UI listens on the document.
 fn watch_press_end(
     press: StoredValue<Press>,
     press_end: StoredValue<Option<Closure<dyn Fn()>>, LocalStorage>,
@@ -1002,8 +870,6 @@ fn property_of(style: &CssStyleDeclaration, name: &str) -> String {
     value.unwrap_or_default()
 }
 
-/// The size `getCssDimensions` reads: the computed width and height, and
-/// the offset size.
 fn css_size_of(element: &HtmlElement) -> CssSize {
     let style = computed_style_of(element);
     let css_width = style.as_ref().map(|style| property_of(style, "width"));
@@ -1016,7 +882,6 @@ fn css_size_of(element: &HtmlElement) -> CssSize {
     }
 }
 
-/// The chosen tab, as the indicator reads it.
 fn read_tab(tab: &HtmlElement, list: &HtmlElement) -> TabReading {
     let style = computed_style_of(tab);
     let transform = style.as_ref().map(|style| property_of(style, "transform"));
@@ -1035,7 +900,6 @@ fn read_tab(tab: &HtmlElement, list: &HtmlElement) -> TabReading {
     }
 }
 
-/// The list, as the indicator reads it.
 fn read_list(list: &HtmlElement) -> ListReading {
     let rect = list.get_bounding_client_rect();
     ListReading {
@@ -1051,9 +915,6 @@ fn read_list(list: &HtmlElement) -> ListReading {
     }
 }
 
-/// The tab's place in the layout, from the list's padding box, as Base
-/// UI's `getLayoutOffset` reads it: the offsets of both up their offset
-/// parents, less the scroll of the elements between them.
 fn layout_offset(tab: &HtmlElement, list: &HtmlElement) -> (f64, f64) {
     let (tab_left, tab_top) = cumulative_offset(tab);
     let (list_left, list_top) = cumulative_offset(list);
@@ -1084,8 +945,6 @@ fn is_last_traversable(element: &Element) -> bool {
     lowered == "html" || lowered == "body"
 }
 
-/// An element's offset from the page, through its offset parents and
-/// their borders.
 fn cumulative_offset(element: &HtmlElement) -> (f64, f64) {
     let mut left = 0.0;
     let mut top = 0.0;
@@ -1109,13 +968,11 @@ mod tests {
     use super::*;
     use crate::owner_probe::{OwnerProbe, start_owner};
 
-    /// The tab chosen in the tabs `probe` sees.
     fn chosen_seen(probe: OwnerProbe) -> Option<Option<String>> {
         let seen = probe.read::<TabsContext>();
         seen.map(|tabs| tabs.chosen.get_untracked())
     }
 
-    /// The highlight of the list `probe` sees.
     fn highlight_seen(probe: OwnerProbe) -> Option<RwSignal<usize>> {
         let seen = probe.read::<ListContext>();
         seen.map(|list| list.highlighted)

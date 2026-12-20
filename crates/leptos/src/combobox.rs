@@ -1,36 +1,3 @@
-//! Base UI 1.9.0's Combobox for Leptos: an input that filters a list of
-//! items, with a root that holds the value, the text and the open state,
-//! the parts around the input (a group, a trigger, a clear button, chips),
-//! a portal, a positioner, a popup with its list, and the list's items,
-//! drawn with Base UI's attributes.
-//!
-//! ```ignore
-//! view! {
-//!     <ComboboxRoot items=projects>
-//!         <ComboboxInput placeholder="Search projects"/>
-//!         <ComboboxPortal>
-//!             <ComboboxPositioner side_offset=6.0>
-//!                 <ComboboxPopup>
-//!                     <ComboboxEmpty>"No project matches."</ComboboxEmpty>
-//!                     <ComboboxList each=Callback::new(|item: ItemLabel| {
-//!                         view! { <ComboboxItem value=item.value>{item.label}</ComboboxItem> }
-//!                             .into_any()
-//!                     })/>
-//!                 </ComboboxPopup>
-//!             </ComboboxPositioner>
-//!         </ComboboxPortal>
-//!     </ComboboxRoot>
-//! }
-//! ```
-//!
-//! Typing opens the list and keeps the items whose label holds the text,
-//! compared as the page's `Intl.Collator` does (base sensitivity,
-//! punctuation ignored). The focus stays in the input: the arrow keys move
-//! a highlight that `aria-activedescendant` names, and Enter or a press
-//! picks the item. A combobox with several values draws them as chips.
-//! With its input inside the popup, a trigger drawn like a select's opens
-//! the list and the input takes the focus.
-
 use leptos::context::Provider;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
@@ -70,10 +37,8 @@ const LIST_SUFFIX: &str = "-list";
 const POPUP_SUFFIX: &str = "-popup";
 const HIDDEN_INPUT_SUFFIX: &str = "-hidden-input";
 
-/// An element a part loads into the combobox's state.
 type ElementSignal = RwSignal<Option<Element>, LocalStorage>;
 
-/// An element the combobox keeps in page order: an item or a chip.
 #[derive(Clone)]
 struct Entry {
     number: u64,
@@ -81,47 +46,29 @@ struct Entry {
     value: String,
 }
 
-/// The combobox's state, which its parts read and change.
 #[derive(Clone, Copy)]
 struct Combobox {
-    /// Whether the list is open.
     open: Signal<bool>,
-    /// The open state the combobox keeps when the caller does not control
-    /// it.
     own_open: RwSignal<bool>,
     on_open_change: Option<Callback<bool>>,
-    /// The chosen values: one at most unless `multiple`.
     values: Signal<Vec<String>>,
-    /// The values the combobox keeps when the caller does not control them.
     own_values: RwSignal<Vec<String>>,
     on_value_change: Option<Callback<Vec<String>>>,
     multiple: bool,
-    /// Every item, with its label.
     items: Signal<Vec<ItemLabel>>,
-    /// The items the query keeps.
     filtered: Memo<Vec<ItemLabel>>,
-    /// The text in the input.
     input_value: RwSignal<String>,
     on_input_value_change: Option<Callback<String>>,
-    /// The query the list keeps while it closes, Base UI's `closeQuery`.
     close_query: RwSignal<Option<String>>,
-    /// Whether the user typed since the list opened, which stops a single
-    /// value's label from keeping every item.
     query_changed: RwSignal<bool>,
-    /// Whether the input is drawn inside the popup: a trigger drawn like a
-    /// select's then opens the list.
     input_inside_popup: RwSignal<bool>,
     modal: bool,
     disabled: Signal<bool>,
     read_only: bool,
     required: bool,
     transition: TransitionPresence,
-    /// What opened the list.
     open_method: RwSignal<Option<InteractionType>>,
-    /// What closed the list.
     closed_with: RwSignal<Option<InteractionType>>,
-    /// The root's id: the input outside the popup, or the trigger, takes
-    /// it, and the other ids follow it.
     id: Signal<String>,
     trigger: ElementSignal,
     input: ElementSignal,
@@ -131,26 +78,19 @@ struct Combobox {
     positioner: ElementSignal,
     popup: ElementSignal,
     list: ElementSignal,
-    /// The hidden dismiss buttons before the input and after the popup.
     start_dismiss: ElementSignal,
     end_dismiss: ElementSignal,
     items_drawn: RwSignal<Vec<Entry>, LocalStorage>,
     item_elements: Signal<Vec<Element>, LocalStorage>,
     chips: RwSignal<Vec<Entry>, LocalStorage>,
-    /// The highlighted item, by its place among the drawn items.
     active: RwSignal<Option<usize>>,
-    /// The first drawn item that holds a chosen value.
     selected: Memo<Option<usize>>,
-    /// The item a press started on, so its release does not pick it twice.
     pressed_item: StoredValue<Option<Element>, LocalStorage>,
-    /// The side of the anchor the popup went on, while it is placed.
     side: RwSignal<Option<&'static str>>,
     field: Option<FieldContext>,
 }
 
 impl Combobox {
-    /// Opens or closes the list, as Base UI's `AriaCombobox` sets its
-    /// state. `typed` tells an opening that comes from typing.
     fn set_open(self, open: bool, reason: OpenChangeReason, event: Option<Event>, typed: bool) {
         let Some(current) = self.open.try_get_untracked() else {
             return;
@@ -188,8 +128,6 @@ impl Combobox {
         }
     }
 
-    /// The list opens again while it closes, as Base UI's
-    /// `handleInterruptedReopen`.
     fn reopen(self, typed: bool) {
         let text = self.input_value.get_untracked();
         let close_query = self.close_query.get_untracked().unwrap_or_default();
@@ -210,7 +148,6 @@ impl Combobox {
         }
     }
 
-    /// The list keeps its query while it closes after the user typed.
     fn keep_query_while_closing(self) {
         let text = self.input_value.get_untracked();
         let query = text.trim().to_string();
@@ -230,8 +167,6 @@ impl Combobox {
         self.set_input(String::new(), false);
     }
 
-    /// Takes `text` into the input. `typed` tells text the user typed,
-    /// which lets the query filter a single value's list.
     fn set_input(self, text: String, typed: bool) {
         let current = self.input_value.get_untracked();
         if typed {
@@ -255,8 +190,6 @@ impl Combobox {
         self.input_value.set(text);
     }
 
-    /// A new query shows the list from its top, as Base UI scrolls the
-    /// list's scrolling ancestor inside the popup.
     fn scroll_list_to_top(self) {
         let Some(popup) = self.popup.get_untracked() else {
             return;
@@ -279,8 +212,6 @@ impl Combobox {
         }
     }
 
-    /// Chooses `values`, as Base UI's `setSelectedValue`: the input of a
-    /// combobox with one value outside the popup shows its label.
     fn set_values(self, values: Vec<String>) {
         let current = self.values.get_untracked();
         if current == values {
@@ -298,8 +229,6 @@ impl Combobox {
         }
     }
 
-    /// A press on the item that holds `value`, as Base UI's
-    /// `handleSelection`.
     fn pick(self, value: String, event: Option<Event>) {
         if !self.multiple {
             self.set_values(vec![value]);
@@ -321,7 +250,6 @@ impl Combobox {
         self.set_open(false, OpenChangeReason::ItemPress, event, false);
     }
 
-    /// Whether the input holds text beyond spaces.
     fn input_text_trimmed_is_set(self) -> bool {
         let Some(input) = self.input_element() else {
             return false;
@@ -330,21 +258,18 @@ impl Combobox {
         !text.trim().is_empty()
     }
 
-    /// Takes the value at `index` out, as a chip's removal.
     fn remove_value_at(self, index: usize) {
         let current = self.values.get_untracked();
         let next = without_index(&current, index);
         self.set_values(next);
     }
 
-    /// Empties the input and the values, as Base UI's `Combobox.Clear`.
     fn clear_all(self) {
         self.set_input(String::new(), false);
         self.set_values(Vec::new());
         self.highlight(None);
     }
 
-    /// The label of `value` among the items, or the value itself.
     fn label_of(self, value: &str) -> String {
         let found = self.items.with_untracked(|items| {
             let item = items.iter().find(|item| item.value == value)?;
@@ -353,8 +278,6 @@ impl Combobox {
         found.unwrap_or_else(|| value.to_string())
     }
 
-    /// The label of the chosen value of a combobox with one value, or an
-    /// empty text.
     fn selected_label(self) -> String {
         if self.multiple {
             return String::new();
@@ -366,7 +289,6 @@ impl Combobox {
         self.label_of(value)
     }
 
-    /// The field around the combobox learns that the focus left it.
     fn blur_field(self) {
         let Some(field) = self.field else {
             return;
@@ -382,8 +304,6 @@ impl Combobox {
         field.commit(joined);
     }
 
-    /// Adds an item, or takes its new element or value, and keeps the page
-    /// order.
     fn join_item(self, entry: Entry) {
         join_entry(self.items_drawn, entry);
     }
@@ -392,13 +312,11 @@ impl Combobox {
         leave_entry(self.items_drawn, number);
     }
 
-    /// The place of an item among the drawn items.
     fn index_of(self, number: u64) -> Option<usize> {
         self.items_drawn
             .with(|entries| entries.iter().position(|entry| entry.number == number))
     }
 
-    /// Highlights the item at `index`, unless it is highlighted already.
     fn highlight(self, index: Option<usize>) {
         let current = self.active.get_untracked();
         if current == index {
@@ -407,7 +325,6 @@ impl Combobox {
         self.active.set(index);
     }
 
-    /// Presses the highlighted item, as Base UI's `clickHighlightedItem`.
     fn press_active(self) {
         let Some(index) = self.active.get_untracked() else {
             return;
@@ -425,13 +342,11 @@ impl Combobox {
         element.click();
     }
 
-    /// The input's element, when it is in the page.
     fn input_element(self) -> Option<HtmlInputElement> {
         let input = self.input.get_untracked()?;
         input.dyn_into::<HtmlInputElement>().ok()
     }
 
-    /// Moves the focus to the input.
     fn focus_input(self) {
         let Some(input) = self.input_element() else {
             return;
@@ -439,8 +354,6 @@ impl Combobox {
         let _ = input.focus();
     }
 
-    /// Whether `element` belongs to the parts around the input, which a
-    /// press does not count as outside the popup.
     fn holds_part(self, element: &Element) -> bool {
         let trigger = self.trigger.get_untracked();
         let clear = self.clear.get_untracked();
@@ -455,43 +368,34 @@ impl Combobox {
         in_trigger || in_clear || in_chips || in_group || in_input
     }
 
-    /// Whether the popup is in the page.
     fn is_mounted(self) -> bool {
         self.transition.is_mounted()
     }
 
-    /// The id of the list.
     fn list_id(self) -> String {
         let id = self.id.get();
         format!("{id}{LIST_SUFFIX}")
     }
 
-    /// The id of a popup that holds the input, Base UI's
-    /// `getComboboxPopupId`.
     fn popup_id(self) -> String {
         let id = self.id.get();
         format!("{id}{POPUP_SUFFIX}")
     }
 
-    /// The id of the item at `index`, Base UI's `${id}-${index}`.
     fn item_id(self, index: usize) -> String {
         let id = self.id.get();
         format!("{id}-{index}")
     }
 
-    /// Whether a value is chosen.
     fn has_value(self) -> bool {
         self.values.with(|values| !values.is_empty())
     }
 
-    /// Whether the query keeps no item.
     fn is_list_empty(self) -> bool {
         self.filtered.with(Vec::is_empty)
     }
 }
 
-/// Adds `entry` to `entries`, or takes its new element or value, and keeps
-/// the page order.
 fn join_entry(entries: RwSignal<Vec<Entry>, LocalStorage>, entry: Entry) {
     entries.update(|held| {
         held.retain(|kept| kept.number != entry.number);
@@ -506,88 +410,42 @@ fn leave_entry(entries: RwSignal<Vec<Entry>, LocalStorage>, number: u64) {
     });
 }
 
-/// What the parts of a combobox share.
 #[derive(Clone, Copy)]
 struct ComboboxContext {
     combobox: Combobox,
     navigation: ListNavigation,
 }
 
-/// The combobox of the part, which must be drawn inside a root.
 fn use_combobox() -> ComboboxContext {
     let context = use_context::<ComboboxContext>();
     context.expect("a combobox part is drawn inside ComboboxRoot")
 }
 
-/// The items the query keeps, for a list drawn from them, as Base UI's
-/// `Combobox.Collection`. Call it inside `ComboboxRoot`.
 pub fn use_combobox_items() -> Signal<Vec<ItemLabel>> {
     let combobox = use_combobox().combobox;
     combobox.filtered.into()
 }
 
-/// Groups the parts of a combobox, as Base UI's `Combobox.Root`. It draws
-/// the hidden `<input>` that carries a single value in a form.
 #[component]
 pub fn ComboboxRoot(
-    /// Every item the list can show, with its label: the query filters
-    /// them, and the value shows their labels.
-    #[prop(into)]
-    items: Signal<Vec<ItemLabel>>,
-    /// Whether several values can be chosen, drawn as chips.
-    #[prop(optional)]
-    multiple: bool,
-    /// The chosen values, when the caller controls them: one at most
-    /// unless `multiple`.
-    #[prop(into, optional)]
-    value: MaybeProp<Vec<String>>,
-    /// The values chosen at first, when the combobox keeps them.
-    #[prop(optional)]
-    default_value: Vec<String>,
-    /// Runs with the new values.
-    #[prop(into, optional)]
-    on_value_change: Option<Callback<Vec<String>>>,
-    /// Runs with the new text of the input.
-    #[prop(into, optional)]
-    on_input_value_change: Option<Callback<String>>,
-    /// The input's text, when the caller holds it, as Base UI's
-    /// `inputValue`.
-    #[prop(into, optional)]
-    input_value: MaybeProp<String>,
-    /// Whether the list is open, when the caller controls it.
-    #[prop(into, optional)]
-    open: MaybeProp<bool>,
-    /// Whether the list starts open, when the combobox keeps its state.
-    #[prop(optional)]
-    default_open: bool,
-    /// Runs as the list opens or closes.
-    #[prop(into, optional)]
-    on_open_change: Option<Callback<bool>>,
-    /// The id of the input outside the popup, or of the trigger.
-    #[prop(into, optional)]
-    id: MaybeProp<String>,
-    /// The name the value goes by in a form.
-    #[prop(into, optional)]
-    name: MaybeProp<String>,
-    /// Whether the combobox ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Whether the value cannot change.
-    #[prop(optional)]
-    read_only: bool,
-    /// Whether a form needs a value.
-    #[prop(optional)]
-    required: bool,
-    /// Whether the open list locks the page's scroll and catches the
-    /// presses outside it.
-    #[prop(optional)]
-    modal: bool,
-    /// Whether the highlight wraps from the last item to the first.
-    #[prop(optional, default = true)]
-    loop_focus: bool,
-    /// Whether the pointer highlights the item under it.
-    #[prop(optional, default = true)]
-    highlight_item_on_hover: bool,
+    #[prop(into)] items: Signal<Vec<ItemLabel>>,
+    #[prop(optional)] multiple: bool,
+    #[prop(into, optional)] value: MaybeProp<Vec<String>>,
+    #[prop(optional)] default_value: Vec<String>,
+    #[prop(into, optional)] on_value_change: Option<Callback<Vec<String>>>,
+    #[prop(into, optional)] on_input_value_change: Option<Callback<String>>,
+    #[prop(into, optional)] input_value: MaybeProp<String>,
+    #[prop(into, optional)] open: MaybeProp<bool>,
+    #[prop(optional)] default_open: bool,
+    #[prop(into, optional)] on_open_change: Option<Callback<bool>>,
+    #[prop(into, optional)] id: MaybeProp<String>,
+    #[prop(into, optional)] name: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(optional)] read_only: bool,
+    #[prop(optional)] required: bool,
+    #[prop(optional)] modal: bool,
+    #[prop(optional, default = true)] loop_focus: bool,
+    #[prop(optional, default = true)] highlight_item_on_hover: bool,
     children: Children,
 ) -> impl IntoView {
     let field = FieldContext::around();
@@ -612,8 +470,6 @@ pub fn ComboboxRoot(
     let given_text = given_input.get_untracked();
     let first_label = given_text.unwrap_or(starting);
     let input_value = RwSignal::new(first_label);
-    // Effects run after mount, and never on the server. The caller's text
-    // replaces the kept one whenever it changes.
     Effect::new(move |_| {
         let Some(given) = given_input.get() else {
             return;
@@ -714,8 +570,6 @@ pub fn ComboboxRoot(
     }
 }
 
-/// The text the input starts with: the chosen label of a combobox with one
-/// value, as Base UI's `initialDefaultInputValue`.
 fn starting_label(
     items: Signal<Vec<ItemLabel>>,
     values: Signal<Vec<String>>,
@@ -734,7 +588,6 @@ fn starting_label(
     })
 }
 
-/// The query the list filters with: the closing list keeps its own.
 fn query_of(is_open: bool, closing: Option<String>, text: &str) -> String {
     let keeps_closing = !is_open && closing.is_some();
     if keeps_closing {
@@ -743,8 +596,6 @@ fn query_of(is_open: bool, closing: Option<String>, text: &str) -> String {
     text.trim().to_string()
 }
 
-/// The chosen label that keeps every item in a combobox with one value,
-/// until the user types after the list opens.
 fn single_label_of(
     items: Signal<Vec<ItemLabel>>,
     chosen: &[String],
@@ -762,8 +613,6 @@ fn single_label_of(
     })
 }
 
-/// The items `query` keeps, compared as the page's collator does in the
-/// browser.
 fn filter_items(items: &[ItemLabel], query: &str, selected: Option<&str>) -> Vec<ItemLabel> {
     let labels: Vec<&str> = items.iter().map(|item| item.label.as_str()).collect();
     let kept = filter_with_page_collator(&labels, query, selected);
@@ -787,8 +636,6 @@ fn filter_with_page_collator(labels: &[&str], query: &str, selected: Option<&str
     filter_indices(labels, query, selected, base_equal)
 }
 
-/// The page's `Intl.Collator` with base sensitivity and punctuation
-/// ignored, as Base UI's `useCoreFilter`, as an equality.
 #[cfg(target_arch = "wasm32")]
 fn page_equal() -> Option<impl Fn(&str, &str) -> bool> {
     use leptos::wasm_bindgen::JsValue;
@@ -811,9 +658,6 @@ fn page_equal() -> Option<impl Fn(&str, &str) -> bool> {
     Some(equal)
 }
 
-/// The list navigation of a combobox's items, as Base UI's
-/// `AriaCombobox` sets up `useListNavigation` with virtual focus: the
-/// input keeps the focus and names the highlighted item.
 fn navigation_options(
     combobox: Combobox,
     settings: ListOptions,
@@ -841,9 +685,6 @@ fn navigation_options(
         if changed {
             current.opening_highlight = OpeningHighlight::Never;
         }
-        // An input in the popup leaves the trigger as the list's reference,
-        // so Home and End move the highlight, as Base UI's
-        // `typeableComboboxReference`.
         let inside_popup = combobox.input_inside_popup.get();
         current.typeable_trigger = !inside_popup;
         current
@@ -873,8 +714,6 @@ fn list_close_reason(close: ListClose) -> OpenChangeReason {
     }
 }
 
-/// The dismissal, the field and the state a combobox keeps as it opens and
-/// closes.
 fn follow_combobox(combobox: Combobox) {
     let listens = Signal::derive(move || {
         let is_open = combobox.open.get();
@@ -898,7 +737,6 @@ fn follow_combobox(combobox: Combobox) {
         ..DismissOptions::new()
     });
     follow_field(combobox);
-    // A closed list forgets what opened it.
     Effect::new(move |_| {
         let is_open = combobox.open.get();
         if is_open {
@@ -906,9 +744,6 @@ fn follow_combobox(combobox: Combobox) {
         }
         combobox.open_method.set(None);
     });
-    // A list out of the page forgets its highlight and its query, and the
-    // input shows what the value says, as Base UI's
-    // `handleUnmountCleanup`.
     Effect::new(move |was_mounted: Option<bool>| {
         let is_mounted = combobox.is_mounted();
         let left = was_mounted == Some(true) && !is_mounted;
@@ -919,7 +754,6 @@ fn follow_combobox(combobox: Combobox) {
     });
 }
 
-/// The list left the page.
 fn leave_page(combobox: Combobox) {
     combobox.query_changed.set(false);
     combobox.close_query.set(None);
@@ -939,8 +773,6 @@ fn leave_page(combobox: Combobox) {
     combobox.set_input(next, false);
 }
 
-/// The field around the combobox: it holds a value while one is chosen,
-/// and learns each change.
 fn follow_field(combobox: Combobox) {
     let Some(field) = combobox.field else {
         return;
@@ -965,18 +797,10 @@ fn follow_field(combobox: Combobox) {
     });
 }
 
-/// Draws the chosen value, as Base UI's `Combobox.Value`: the label of the
-/// chosen item, the labels of the chosen items joined by commas, or the
-/// placeholder while nothing is chosen. `children` takes the place of all
-/// of it, drawn from the chosen values.
 #[component]
 pub fn ComboboxValue(
-    /// Shown while nothing is chosen.
-    #[prop(into, optional)]
-    placeholder: MaybeProp<String>,
-    /// Draws the chosen values in place of their labels.
-    #[prop(optional)]
-    children: Option<Callback<Vec<String>, AnyView>>,
+    #[prop(into, optional)] placeholder: MaybeProp<String>,
+    #[prop(optional)] children: Option<Callback<Vec<String>, AnyView>>,
 ) -> impl IntoView {
     let combobox = use_combobox().combobox;
     move || {
@@ -998,8 +822,6 @@ pub fn ComboboxValue(
     }
 }
 
-/// Where the hidden input sends the focus: the trigger when the input is
-/// inside the popup, else the input.
 fn focus_target_of(combobox: Combobox) -> Option<Element> {
     let inside_popup = combobox.input_inside_popup.get_untracked();
     if inside_popup {
@@ -1008,9 +830,6 @@ fn focus_target_of(combobox: Combobox) -> Option<Element> {
     combobox.input.get_untracked()
 }
 
-/// The `<input>` that carries a single value in a form, out of sight, as
-/// Base UI's `AriaCombobox` draws it: its focus goes to the input, or the
-/// trigger when the input is inside the popup.
 #[component]
 fn HiddenInput(combobox: Combobox, name: MaybeProp<String>) -> impl IntoView {
     let node = NodeRef::<leptos::html::Input>::new();

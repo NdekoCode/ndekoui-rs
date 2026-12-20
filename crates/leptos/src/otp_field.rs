@@ -1,27 +1,3 @@
-//! The headless OTP field: Base UI's `OTPField`, for Leptos. A group of
-//! one-character inputs, the slots, that fill one code, beside a hidden
-//! input that holds the code for a form and for the browser's one-time-code
-//! autofill.
-//!
-//! ```ignore
-//! use ndekoui_leptos::otp_field::{OtpField, OtpFieldInput};
-//!
-//! view! {
-//!     <OtpField length=4>
-//!         <OtpFieldInput />
-//!         <OtpFieldInput attr:aria-label="Character 2 of 4" />
-//!         <OtpFieldInput attr:aria-label="Character 3 of 4" />
-//!         <OtpFieldInput attr:aria-label="Character 4 of 4" />
-//!     </OtpField>
-//! }
-//! ```
-//!
-//! Typing moves on to the next slot, Backspace back, and the arrows, Home
-//! and End move between the slots. A paste fills the slots from the one it
-//! lands in. Inside a field, the first slot takes the id its label points
-//! at, and the field validates the code. The slots take their place in the
-//! order they are drawn in.
-
 use leptos::context::Provider;
 use leptos::ev;
 use leptos::html;
@@ -54,7 +30,6 @@ const DONE: &str = "done";
 const PLAIN_TEXT: &str = "text/plain";
 const ANDROID: &str = "android";
 
-/// What the field tells its slots.
 #[derive(Clone, Copy)]
 struct OtpContext {
     length: Signal<usize>,
@@ -86,7 +61,6 @@ struct OtpContext {
 }
 
 impl OtpContext {
-    /// The field's state, as its parts show it.
     fn state(self) -> OtpState {
         let code = self.code.get();
         let length = self.length.get();
@@ -101,13 +75,11 @@ impl OtpContext {
         }
     }
 
-    /// The state of the field around the OTP field, if any.
     fn field_state(self) -> FieldState {
         let disabled = self.disabled.get();
         control_state_of(self.field, disabled)
     }
 
-    /// The rules the slots follow, for `run`.
     fn with_rules<T>(self, run: impl FnOnce(OtpRules) -> T) -> T {
         let length = self.length.get_untracked();
         let validation = self.validation.get_untracked();
@@ -121,14 +93,10 @@ impl OtpContext {
         })
     }
 
-    /// `text` as a code.
     fn normalized(self, text: &str) -> String {
         self.with_rules(|rules| normalized(text, rules.length, rules.validation, rules.normalize))
     }
 
-    /// Base UI's `setValue`: makes `next` the code, and gives it back when
-    /// it changed. A typed or pasted code that fills every slot completes
-    /// once it shows.
     fn set_code(self, next: &str, reason: OtpReason) -> Option<String> {
         let normalized_code = self.normalized(next);
         let current = self.code.get_untracked();
@@ -155,7 +123,6 @@ impl OtpContext {
         Some(normalized_code)
     }
 
-    /// Runs the caller's completion, and sends the form with `auto_submit`.
     fn complete(self, code: String) {
         if let Some(callback) = self.on_value_complete {
             callback.run(code);
@@ -165,8 +132,6 @@ impl OtpContext {
         }
     }
 
-    /// Sends the form the field belongs to: the one `form` names, else the
-    /// form around the first slot.
     fn request_submit(self) {
         let first = self.slot_at(0);
         let around = first.and_then(|input| input.form());
@@ -189,7 +154,6 @@ impl OtpContext {
         })
     }
 
-    /// Focuses slot `index`, kept within the slots, and selects its text.
     fn focus_slot(self, index: usize) {
         let count = self.slots.with_value(Vec::len);
         let last = count.saturating_sub(1);
@@ -201,13 +165,10 @@ impl OtpContext {
         slot.select();
     }
 
-    /// Focuses slot `index` once the code `code` shows.
     fn queue_focus(self, index: usize, code: String) {
         self.pending_focus.set_value(Some((index, code)));
     }
 
-    /// What follows a new code: the field's dirty state and validation,
-    /// then the focus and the completion that waited for it.
     fn follow_code(self, code: &str) {
         if let Some(field) = self.field {
             let is_dirty = field.is_dirty_value(code);
@@ -234,8 +195,6 @@ impl OtpContext {
         }
     }
 
-    /// Base UI's `handleInputFocus`: a slot past the code sends the focus
-    /// to the code's end, else it takes the tab stop and selects its text.
     fn slot_focused(self, index: usize, input: &HtmlInputElement) {
         let code = self.code.get_untracked();
         let count = code.chars().count();
@@ -249,8 +208,6 @@ impl OtpContext {
         input.select();
     }
 
-    /// Base UI's `handleInputBlur`: leaving the field marks it touched,
-    /// and validates it with `ValidationMode::OnBlur`.
     fn slot_blurred(self, event: &ev::FocusEvent) {
         let next = event.related_target();
         let next_node = next.and_then(|target| target.dyn_into::<Node>().ok());
@@ -275,7 +232,6 @@ impl OtpContext {
         }
     }
 
-    /// Takes the focus for the field, unless it is disabled.
     fn take_focus(self) {
         let is_disabled = self.disabled.get_untracked();
         if is_disabled {
@@ -294,7 +250,6 @@ impl OtpContext {
         callback.run(raw);
     }
 
-    /// The text the browser put in the hidden input, as autofill does.
     fn autofilled(self, raw: String) {
         let is_disabled = self.disabled.get_untracked();
         let is_read_only = self.read_only.get_untracked();
@@ -320,82 +275,30 @@ impl OtpContext {
     }
 }
 
-/// Base UI's `OTPField.Root`: a `<div role="group">` around the slots,
-/// beside a hidden `<input>` that holds the code. `value` makes the field
-/// show the caller's code, and `default_value` gives the code it starts
-/// with. Other attributes reach the `<div>` through `attr:`.
 #[component]
 pub fn OtpField(
-    /// The number of slots, which the code fills.
     length: usize,
-    /// The id of the first slot, which a label points at, in place of the
-    /// one the part or its field makes.
-    #[prop(into, optional)]
-    id: MaybeProp<String>,
-    /// The code, held by the caller.
-    #[prop(into, optional)]
-    value: MaybeProp<String>,
-    /// The code the field starts with, when the caller does not hold it.
-    #[prop(into, optional)]
-    default_value: Option<String>,
-    /// The characters the slots take.
-    #[prop(into, optional)]
-    validation_type: Signal<OtpValidation>,
-    /// The caller's clean-up of typed text, such as upper-casing it, before
-    /// the field keeps the characters it takes.
-    #[prop(into, optional)]
-    normalize_value: Option<Callback<String, String>>,
-    /// The `inputmode` of the slots, in place of the one the validation
-    /// asks for.
-    #[prop(into, optional)]
-    input_mode: MaybeProp<String>,
-    /// The first slot's and the hidden input's `autocomplete`.
-    #[prop(into, optional)]
-    autocomplete: MaybeProp<String>,
-    /// Whether the slots hide their characters, as a password does.
-    #[prop(into, optional)]
-    mask: Signal<bool>,
-    /// Whether the field ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Whether the field shows its code without letting the user change it.
-    #[prop(into, optional)]
-    read_only: Signal<bool>,
-    /// Whether a form needs the code.
-    #[prop(into, optional)]
-    required: Signal<bool>,
-    /// The name of the hidden input, for a form.
-    #[prop(into, optional)]
-    name: MaybeProp<String>,
-    /// The id of the form the field belongs to, when it is not inside it.
-    #[prop(into, optional)]
-    form: MaybeProp<String>,
-    /// Whether a completed code sends its form.
-    #[prop(optional)]
-    auto_submit: bool,
-    /// Runs with the new code each time the user changes it.
-    #[prop(into, optional)]
-    on_value_change: Option<Callback<String>>,
-    /// Runs with the code once the user fills every slot.
-    #[prop(into, optional)]
-    on_value_complete: Option<Callback<String>>,
-    /// Runs with the text the user typed or pasted when the field refused
-    /// some of its characters.
-    #[prop(into, optional)]
-    on_value_invalid: Option<Callback<String>>,
-    /// The ids of the elements that name the field, in place of its label.
-    #[prop(into, optional)]
-    aria_labelledby: MaybeProp<String>,
-    /// The ids of the elements that describe the field, before those of
-    /// its field's descriptions and errors.
-    #[prop(into, optional)]
-    aria_describedby: MaybeProp<String>,
-    /// The classes of the `<div>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The slots and their separators.
-    #[prop(optional)]
-    children: Option<Children>,
+    #[prop(into, optional)] id: MaybeProp<String>,
+    #[prop(into, optional)] value: MaybeProp<String>,
+    #[prop(into, optional)] default_value: Option<String>,
+    #[prop(into, optional)] validation_type: Signal<OtpValidation>,
+    #[prop(into, optional)] normalize_value: Option<Callback<String, String>>,
+    #[prop(into, optional)] input_mode: MaybeProp<String>,
+    #[prop(into, optional)] autocomplete: MaybeProp<String>,
+    #[prop(into, optional)] mask: Signal<bool>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] read_only: Signal<bool>,
+    #[prop(into, optional)] required: Signal<bool>,
+    #[prop(into, optional)] name: MaybeProp<String>,
+    #[prop(into, optional)] form: MaybeProp<String>,
+    #[prop(optional)] auto_submit: bool,
+    #[prop(into, optional)] on_value_change: Option<Callback<String>>,
+    #[prop(into, optional)] on_value_complete: Option<Callback<String>>,
+    #[prop(into, optional)] on_value_invalid: Option<Callback<String>>,
+    #[prop(into, optional)] aria_labelledby: MaybeProp<String>,
+    #[prop(into, optional)] aria_describedby: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let field = FieldContext::around();
     let labelable = Labelable::around();
@@ -488,7 +391,6 @@ pub fn OtpField(
     if let Some(field) = field {
         join_field(field, context, hidden_node);
     }
-    // Effects run after mount, and never on the server.
     Effect::new(move |previous: Option<String>| {
         let current = code.get();
         let has_changed = previous.as_ref().is_some_and(|before| *before != current);
@@ -581,23 +483,11 @@ pub fn OtpField(
     }
 }
 
-/// Base UI's `OTPField.Input`: one slot, an `<input>` that holds one
-/// character of the code. The first slot takes the field's label; name
-/// the others with `aria_label`. Other attributes and events reach the
-/// `<input>` through `attr:` and `on:`.
 #[component]
 pub fn OtpFieldInput(
-    /// The slot's name, such as "Character 2 of 4", for every slot but the
-    /// first, which its label names.
-    #[prop(into, optional)]
-    aria_label: MaybeProp<String>,
-    /// The ids of the elements that name the slot, in place of the field's
-    /// label.
-    #[prop(into, optional)]
-    aria_labelledby: MaybeProp<String>,
-    /// The classes of the `<input>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] aria_label: MaybeProp<String>,
+    #[prop(into, optional)] aria_labelledby: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let context = expect_context::<OtpContext>();
     let index = context.next_slot.get_value();
@@ -676,7 +566,6 @@ pub fn OtpFieldInput(
         field_state.get().aria_invalid(is_disabled)
     };
     let starting_slot = slot.get_untracked();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let loaded = node.get();
         let Some(loaded) = loaded else {
@@ -868,9 +757,6 @@ pub fn OtpFieldInput(
         commit_text(pasted, OtpReason::Pasted, &input);
     };
 
-    // Leptos holds at most 26 attributes on one element, counting the ones
-    // a caller spreads on it, so the state attributes and the listeners go
-    // in a group each.
     let state_attributes = (
         custom_attribute("data-length", move || length.get()),
         custom_attribute("data-complete", move || state.get().data_complete()),
@@ -924,10 +810,7 @@ pub fn OtpFieldInput(
     }
 }
 
-/// Makes the hidden input the field's control, which it validates, and
-/// keeps the field's filled state.
 fn join_field(field: FieldContext, context: OtpContext, hidden: NodeRef<html::Input>) {
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let code = context.code.get();
         let is_filled = !code.is_empty();
@@ -943,8 +826,6 @@ fn join_field(field: FieldContext, context: OtpContext, hidden: NodeRef<html::In
     on_cleanup(move || field.forget_control());
 }
 
-/// Runs `run` with the caller's clean-up of typed text, as the rules take
-/// it.
 fn with_normalize<T>(
     normalize: Option<Callback<String, String>>,
     run: impl FnOnce(Normalize) -> T,
@@ -959,7 +840,6 @@ fn with_normalize<T>(
     run(Some(&cleaned))
 }
 
-/// Puts `slot` at `index` among the slots, or takes it out with `None`.
 fn place_slot(
     slots: &mut Vec<Option<HtmlInputElement>>,
     index: usize,
@@ -973,7 +853,6 @@ fn place_slot(
     slots[index] = slot;
 }
 
-/// Whether the slot's whole text is selected.
 fn selects_all_of(input: &HtmlInputElement) -> bool {
     let text_length = input.value().encode_utf16().count();
     let start = input.selection_start().ok().flatten();
@@ -983,7 +862,6 @@ fn selects_all_of(input: &HtmlInputElement) -> bool {
     starts_at_zero && ends_at_length
 }
 
-/// Whether the text around `input` runs right to left.
 fn is_right_to_left(input: &HtmlInputElement) -> bool {
     let element: &Element = input.as_ref();
     let found = element.closest("[dir]").ok().flatten();
@@ -991,15 +869,11 @@ fn is_right_to_left(input: &HtmlInputElement) -> bool {
     direction.as_deref() == Some("rtl")
 }
 
-/// Base UI's `stopEvent`: the key's default action and its propagation
-/// stop.
 fn stop(event: &ev::KeyboardEvent) {
     event.prevent_default();
     event.stop_propagation();
 }
 
-/// Whether the page runs on Android, whose keyboards report every edit as
-/// a composition.
 fn runs_on_android() -> bool {
     let agent = window().navigator().user_agent();
     let agent = agent.unwrap_or_default();

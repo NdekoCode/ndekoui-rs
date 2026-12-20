@@ -1,7 +1,3 @@
-//! The items of a menu, as Base UI's `Menu.Item`, `Menu.CheckboxItem`,
-//! `Menu.RadioGroup`, `Menu.RadioItem`, their indicators, `Menu.Group` and
-//! `Menu.GroupLabel`.
-
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use leptos::context::Provider;
@@ -32,26 +28,17 @@ const GROUP: &str = "group";
 const TRUE: &str = "true";
 const SPACE: &str = " ";
 
-/// The number of the next item.
 static NEXT_ITEM: AtomicU64 = AtomicU64::new(0);
 
-/// What sets one kind of item apart.
 struct ItemSetup {
     role: &'static str,
-    /// Whether a checkable item is checked.
     checked: Option<Signal<bool>>,
-    /// Whether a press closes the menu.
     close_on_click: bool,
-    /// The caller's handler of a press.
     on_click: Option<Callback<ev::MouseEvent>>,
-    /// What the item does as it is pressed, after the caller's handler and
-    /// before the menu closes: a checkbox flips, a radio takes its value.
     action: Option<Callback<ev::MouseEvent>>,
-    /// Where a link item leads.
     href: Option<String>,
 }
 
-/// The element an item draws: a `<div>`, or a link's `<a>`.
 #[derive(Clone, Copy)]
 pub(super) enum ItemNode {
     Div(NodeRef<html::Div>),
@@ -59,7 +46,6 @@ pub(super) enum ItemNode {
 }
 
 impl ItemNode {
-    /// The element once in the page, read reactively.
     fn get(self) -> Option<Element> {
         match self {
             Self::Div(node) => {
@@ -73,7 +59,6 @@ impl ItemNode {
         }
     }
 
-    /// The element once in the page.
     fn get_untracked(self) -> Option<HtmlElement> {
         match self {
             Self::Div(node) => element_of(node),
@@ -84,7 +69,6 @@ impl ItemNode {
         }
     }
 
-    /// How the element takes Enter: the browser follows a link.
     fn button_element(self) -> ButtonElement {
         match self {
             Self::Div(_) => ButtonElement::Other,
@@ -93,8 +77,6 @@ impl ItemNode {
     }
 }
 
-/// One item as the page shows it: the element and the state its
-/// attributes and indicators read.
 #[derive(Clone, Copy)]
 pub(super) struct ItemParts {
     pub(super) node: ItemNode,
@@ -102,14 +84,11 @@ pub(super) struct ItemParts {
     pub(super) disabled: Signal<bool>,
 }
 
-/// Joins the item to its menu's list once the page has its element, and
-/// tells whether the menu highlights it.
 pub(super) fn join_menu(context: MenuContext, disabled: Signal<bool>) -> ItemParts {
     let node = NodeRef::<html::Div>::new();
     join_menu_at(context, disabled, ItemNode::Div(node))
 }
 
-/// Joins the item drawn at `node` to its menu's list, as `join_menu`.
 pub(super) fn join_menu_at(
     context: MenuContext,
     disabled: Signal<bool>,
@@ -117,7 +96,6 @@ pub(super) fn join_menu_at(
 ) -> ItemParts {
     let menu = context.menu;
     let number = NEXT_ITEM.fetch_add(1, Ordering::Relaxed);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let loaded = node.get();
         let Some(element) = loaded else {
@@ -138,12 +116,10 @@ pub(super) fn join_menu_at(
     }
 }
 
-/// Gives the item's element the `label` typing matches, once in the page.
 pub(super) fn label_item(node: ItemNode, label: Option<String>) {
     let Some(label) = label else {
         return;
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let loaded = node.get();
         let Some(element) = loaded else {
@@ -153,14 +129,11 @@ pub(super) fn label_item(node: ItemNode, label: Option<String>) {
     });
 }
 
-/// The item's own element, once in the page.
 pub(super) fn element_of(node: NodeRef<html::Div>) -> Option<HtmlElement> {
     let loaded = node.get_untracked()?;
     Some(loaded.into())
 }
 
-/// Draws an item: a `<div>` with Base UI's attributes and handlers, which
-/// a click, Enter or Space presses.
 fn draw_item(
     context: MenuContext,
     parts: ItemParts,
@@ -331,8 +304,6 @@ fn draw_item(
     }
 }
 
-/// The handlers of a press, in Base UI's order: the caller's, the item's
-/// own action, then the list's, which focuses the item for Safari.
 fn run_press(
     context: MenuContext,
     node: ItemNode,
@@ -352,8 +323,6 @@ fn run_press(
     context.navigation.item_click(element.as_ref());
 }
 
-/// A menu item's `keydown`: Enter and Space press it, unless Space is
-/// typed to find an item.
 pub(super) fn item_key_down(
     element: ButtonElement,
     state: ButtonState,
@@ -366,7 +335,6 @@ pub(super) fn item_key_down(
     composite_key_down(element, composite, event, true)
 }
 
-/// Whether the item or its whole menu is disabled.
 fn disabled_with_menu(context: MenuContext, own: Signal<bool>) -> Signal<bool> {
     let menu = context.menu;
     Signal::derive(move || {
@@ -376,26 +344,13 @@ fn disabled_with_menu(context: MenuContext, own: Signal<bool>) -> Signal<bool> {
     })
 }
 
-/// One action of the menu, as Base UI's `Menu.Item`: a click, Enter or
-/// Space runs it, then the menu closes. Attributes given to it land on its
-/// `<div>`.
 #[component]
 pub fn MenuItem(
-    /// The item's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the item ignores presses. It can still be highlighted.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Whether a press closes the menu.
-    #[prop(optional, default = true)]
-    close_on_click: bool,
-    /// Runs when the item is pressed.
-    #[prop(into, optional)]
-    on_click: Option<Callback<ev::MouseEvent>>,
-    /// The text typing matches, instead of the item's own text.
-    #[prop(into, optional)]
-    label: Option<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(optional, default = true)] close_on_click: bool,
+    #[prop(into, optional)] on_click: Option<Callback<ev::MouseEvent>>,
+    #[prop(into, optional)] label: Option<String>,
     children: Children,
 ) -> impl IntoView {
     let context = use_menu();
@@ -413,23 +368,12 @@ pub fn MenuItem(
     draw_item(context, parts, setup, class, children)
 }
 
-/// A link of the menu, as Base UI's `Menu.LinkItem`: an `<a>` the
-/// browser follows on a click or Enter, and Space presses. The menu stays
-/// open unless `close_on_click`.
 #[component]
 pub fn MenuLinkItem(
-    /// Where the link leads.
-    #[prop(into, optional)]
-    href: Option<String>,
-    /// The item's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether a press closes the menu.
-    #[prop(optional)]
-    close_on_click: bool,
-    /// The text typing matches, instead of the item's own text.
-    #[prop(into, optional)]
-    label: Option<String>,
+    #[prop(into, optional)] href: Option<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] close_on_click: bool,
+    #[prop(into, optional)] label: Option<String>,
     children: Children,
 ) -> impl IntoView {
     let context = use_menu();
@@ -448,7 +392,6 @@ pub fn MenuLinkItem(
     draw_item(context, parts, setup, class, children)
 }
 
-/// What an item's indicator reads.
 #[derive(Clone, Copy)]
 struct CheckState {
     checked: Signal<bool>,
@@ -456,31 +399,15 @@ struct CheckState {
     highlighted: Memo<bool>,
 }
 
-/// An item that turns a setting on or off, as Base UI's
-/// `Menu.CheckboxItem`. A press flips it and leaves the menu open.
 #[component]
 pub fn MenuCheckboxItem(
-    /// The item's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the item is checked, for an item the caller controls.
-    #[prop(into, optional)]
-    checked: MaybeProp<bool>,
-    /// Whether the item starts checked, for an item it controls itself.
-    #[prop(optional)]
-    default_checked: bool,
-    /// Runs with the new state when the item is pressed.
-    #[prop(into, optional)]
-    on_checked_change: Option<Callback<bool>>,
-    /// Whether the item ignores presses.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Whether a press closes the menu.
-    #[prop(optional)]
-    close_on_click: bool,
-    /// Runs when the item is pressed.
-    #[prop(into, optional)]
-    on_click: Option<Callback<ev::MouseEvent>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] checked: MaybeProp<bool>,
+    #[prop(optional)] default_checked: bool,
+    #[prop(into, optional)] on_checked_change: Option<Callback<bool>>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(optional)] close_on_click: bool,
+    #[prop(into, optional)] on_click: Option<Callback<ev::MouseEvent>>,
     children: Children,
 ) -> impl IntoView {
     let context = use_menu();
@@ -519,7 +446,6 @@ pub fn MenuCheckboxItem(
     }
 }
 
-/// The value a radio group holds, and how its items change it.
 #[derive(Clone, Copy)]
 struct RadioGroupState {
     value: Signal<Option<String>>,
@@ -527,29 +453,16 @@ struct RadioGroupState {
     disabled: Signal<bool>,
 }
 
-/// The id of a group's label, which the group's `aria-labelledby` reads.
 #[derive(Clone, Copy)]
 struct GroupLabelSlot(RwSignal<Option<String>>);
 
-/// Items of which one at most is checked, as Base UI's
-/// `Menu.RadioGroup`. Attributes given to it land on its `<div>`.
 #[component]
 pub fn MenuRadioGroup(
-    /// The group's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The checked item's value, for a group the caller controls.
-    #[prop(into, optional)]
-    value: MaybeProp<String>,
-    /// The value checked at first, for a group it controls itself.
-    #[prop(into, optional)]
-    default_value: Option<String>,
-    /// Runs with the value of the item pressed.
-    #[prop(into, optional)]
-    on_value_change: Option<Callback<String>>,
-    /// Whether every item of the group ignores presses.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] value: MaybeProp<String>,
+    #[prop(into, optional)] default_value: Option<String>,
+    #[prop(into, optional)] on_value_change: Option<Callback<String>>,
+    #[prop(into, optional)] disabled: Signal<bool>,
     children: Children,
 ) -> impl IntoView {
     let own_value = RwSignal::new(default_value);
@@ -589,25 +502,13 @@ pub fn MenuRadioGroup(
     }
 }
 
-/// An item of a radio group, as Base UI's `Menu.RadioItem`. A press checks
-/// it and leaves the menu open.
 #[component]
 pub fn MenuRadioItem(
-    /// The value the group takes as the item is pressed.
-    #[prop(into)]
-    value: String,
-    /// The item's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the item ignores presses.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Whether a press closes the menu.
-    #[prop(optional)]
-    close_on_click: bool,
-    /// Runs when the item is pressed.
-    #[prop(into, optional)]
-    on_click: Option<Callback<ev::MouseEvent>>,
+    #[prop(into)] value: String,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(optional)] close_on_click: bool,
+    #[prop(into, optional)] on_click: Option<Callback<ev::MouseEvent>>,
     children: Children,
 ) -> impl IntoView {
     let context = use_menu();
@@ -650,39 +551,24 @@ pub fn MenuRadioItem(
     }
 }
 
-/// Shows whether a checkbox item is checked, as Base UI's
-/// `Menu.CheckboxItemIndicator`: it enters as the item is checked and
-/// leaves once its exit animations end.
 #[component]
 pub fn MenuCheckboxItemIndicator(
-    /// The indicator's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the indicator stays in the page while unchecked.
-    #[prop(optional)]
-    keep_mounted: bool,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] keep_mounted: bool,
     children: ChildrenFn,
 ) -> impl IntoView {
     draw_indicator(class, keep_mounted, children)
 }
 
-/// Shows whether a radio item is checked, as Base UI's
-/// `Menu.RadioItemIndicator`.
 #[component]
 pub fn MenuRadioItemIndicator(
-    /// The indicator's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the indicator stays in the page while unchecked.
-    #[prop(optional)]
-    keep_mounted: bool,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] keep_mounted: bool,
     children: ChildrenFn,
 ) -> impl IntoView {
     draw_indicator(class, keep_mounted, children)
 }
 
-/// The `<span aria-hidden>` of an item's indicator, in the page while its
-/// item is checked and while it leaves.
 fn draw_indicator(
     class: MaybeProp<String>,
     keep_mounted: bool,
@@ -732,13 +618,9 @@ fn draw_indicator(
     }
 }
 
-/// Groups related items, as Base UI's `Menu.Group`. Attributes given to it
-/// land on its `<div>`.
 #[component]
 pub fn MenuGroup(
-    /// The group's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let label = GroupLabelSlot(RwSignal::new(None));
@@ -755,20 +637,15 @@ pub fn MenuGroup(
     }
 }
 
-/// Names its group, as Base UI's `Menu.GroupLabel`: the group reads its id,
-/// and screen readers skip its own text.
 #[component]
 pub fn MenuGroupLabel(
-    /// The label's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let slot = use_context::<GroupLabelSlot>();
     let slot = slot.expect("MenuGroupLabel is drawn inside MenuGroup or MenuRadioGroup");
     let id = use_id();
     let own_id = StoredValue::new(id.clone());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let id = own_id.get_value();
         slot.0.set(Some(id));

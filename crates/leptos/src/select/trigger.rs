@@ -1,6 +1,3 @@
-//! The button that opens a select and shows its value, as Base UI's
-//! `Select.Trigger`, `Select.Value` and `Select.Icon`.
-
 use leptos::attribute_interceptor::AttributeInterceptor;
 use leptos::ev;
 use leptos::prelude::*;
@@ -28,42 +25,23 @@ const MOUSE_UP: &str = "mouseup";
 const FOCUSABLE: i32 = 0;
 const UNFOCUSABLE: i32 = -1;
 
-/// What the trigger keeps between the events of a press.
 #[derive(Clone, Copy)]
 struct Trigger {
     context: SelectContext,
-    /// The pointer of the press under way, Floating UI's `pointerTypeRef`:
-    /// `virtual` for a screen reader's.
     press_pointer: StoredValue<Option<String>>,
-    /// The pointer type of the last `pointerdown`, which a click without
-    /// one reports.
     last_pointer: StoredValue<String>,
-    /// Counts the frames a press waits for, so a later press drops the
-    /// earlier one.
     frame: StoredValue<u64>,
 }
 
-/// The button that opens the list and shows the value, as Base UI's
-/// `Select.Trigger`: a press opens the list on the selected item, the
-/// arrow keys open it too, and typed characters pick the matching item
-/// while it is closed. Attributes given to it land on the `<button>`.
 #[component]
 pub fn SelectTrigger(
-    /// The button's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the trigger ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// The button's id, as Base UI's `id`: the select's own id when none.
-    #[prop(into, optional)]
-    id: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] id: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let context = use_select();
     let select = context.select;
-    // A field's label points at the trigger's own id, as Base UI's
-    // `useLabelableId` in `SelectTrigger`.
     use_labelable_id(id);
     let id = Signal::derive(move || {
         let own = id.get();
@@ -146,7 +124,6 @@ pub fn SelectTrigger(
     let focus_out = move |event: ev::FocusEvent| {
         context.typeahead.focus_out(&event);
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let trigger_id = id.get();
         let found = document().get_element_by_id(&trigger_id);
@@ -155,7 +132,6 @@ pub fn SelectTrigger(
     on_cleanup(move || {
         let _ = select.trigger.try_set(None);
     });
-    // The interceptor takes its content as a closure that may run again.
     let children = StoredValue::new(children);
     view! {
         <AttributeInterceptor let:attrs>
@@ -199,23 +175,17 @@ pub fn SelectTrigger(
     }
 }
 
-/// Whether the field shows the control as invalid.
 fn is_invalid_state(state: FieldState) -> bool {
     state.valid == Some(false)
 }
 
 impl Trigger {
-    /// A `mousedown`: a release away from the trigger and the list cancels
-    /// the open, then the press opens or closes the list in the next
-    /// frame, as Floating UI's `useClick` with its `mousedown` event.
     fn mouse_down(self, event: &MouseEvent) {
         self.arm_release();
         self.context.navigation.trigger_click(event);
         self.press_down(event);
     }
 
-    /// A `click`: names what opens the list, then toggles it for a click
-    /// without a pointer press, as from Enter or Space.
     fn click(self, event: &MouseEvent) {
         self.note_open_method_of_click(event);
         self.context.navigation.trigger_click(event);
@@ -240,16 +210,12 @@ impl Trigger {
         self.press_pointer.set_value(Some(pointer));
     }
 
-    /// A `keydown`: typed characters find an item, and the arrow keys open
-    /// the list or move its highlight.
     fn key_down(self, event: &KeyboardEvent) {
         self.context.typeahead.key_down(event);
         self.context.navigation.trigger_key_down(event);
         self.press_pointer.set_value(None);
     }
 
-    /// The focus reaching the trigger: the field learns it, the popup
-    /// comes into the page, hidden, so typing finds the items.
     fn focus(self, event: &FocusEvent) {
         let select = self.context.select;
         let is_disabled = select.disabled.get_untracked();
@@ -266,8 +232,6 @@ impl Trigger {
         );
     }
 
-    /// The focus leaving the trigger for anything but the list: the field
-    /// learns it, and validates when it validates on blur.
     fn blur(self, event: &FocusEvent) {
         let select = self.context.select;
         let next = event.related_target();
@@ -280,9 +244,6 @@ impl Trigger {
         select.blur_field();
     }
 
-    /// The press of Floating UI's `useClick` on `mousedown`: the primary
-    /// button toggles the list in the next frame, or at once on an input
-    /// or for a screen reader.
     fn press_down(self, event: &MouseEvent) {
         let is_primary = event.button() == 0;
         if !is_primary {
@@ -312,8 +273,6 @@ impl Trigger {
         });
     }
 
-    /// Whether the list is open after a press, as Floating UI's `useClick`
-    /// asks `getNextOpen`.
     fn next_open(self, counts_as_press: fn(&str) -> bool) -> bool {
         let select = self.context.select;
         let open = select.open.get_untracked();
@@ -333,7 +292,6 @@ impl Trigger {
         select.set_open(next_open, OpenChangeReason::TriggerPress, Some(event));
     }
 
-    /// Starts a new frame wait, dropping the one under way.
     fn next_frame(self) -> u64 {
         let current = self.frame.get_value();
         let next = current + 1;
@@ -341,9 +299,6 @@ impl Trigger {
         next
     }
 
-    /// A press on a closed select's trigger: a release away from the
-    /// trigger and the list closes the list the press opened, as Base UI's
-    /// `SelectTrigger` listens for `mouseup` from the next task.
     fn arm_release(self) {
         let select = self.context.select;
         let is_open = select.open.get_untracked();
@@ -359,7 +314,6 @@ impl Trigger {
         );
     }
 
-    /// The release of a press that began on the trigger.
     fn released(self, event: &Event) {
         let select = self.context.select;
         let trigger = select.trigger.try_get_untracked().flatten();
@@ -386,8 +340,6 @@ impl Trigger {
         select.set_open(false, OpenChangeReason::CancelOpen, Some(event));
     }
 
-    /// What opens a closed list, from the pointer that pressed the trigger,
-    /// as Base UI's `useOpenInteractionType`.
     fn note_open_method_of_pointer(self, event: &PointerEvent) {
         let is_prevented = event.default_prevented();
         if is_prevented {
@@ -414,18 +366,10 @@ impl Trigger {
     }
 }
 
-/// The text of the value, as Base UI's `Select.Value`: the label of the
-/// selected item, or the placeholder while none is. A select whose labels
-/// are views draws the selected one. Attributes given to it land on its
-/// `<span>`.
 #[component]
 pub fn SelectValue(
-    /// The span's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// What shows while no value is picked.
-    #[prop(into, optional)]
-    placeholder: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] placeholder: MaybeProp<String>,
 ) -> impl IntoView {
     let select = use_select().select;
     let has_value = move || {
@@ -472,13 +416,9 @@ pub fn SelectValue(
     .into_any()
 }
 
-/// The icon beside the value, as Base UI's `Select.Icon`: hidden from
-/// screen readers. Attributes given to it land on its `<span>`.
 #[component]
 pub fn SelectIcon(
-    /// The span's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let select = use_select().select;

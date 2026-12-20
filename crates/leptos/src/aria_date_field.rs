@@ -1,38 +1,3 @@
-//! React Aria Components' `DateField` and `TimeField` for Leptos: a field
-//! of segments, one per part of a date or a time, that the user types into
-//! or steps with the arrow keys. Each segment is a spin button; Arrow Left
-//! and Arrow Right move between them, and digits move on once the segment
-//! is full. The parts write React Aria's attributes, announce each new
-//! segment value to screen readers and describe the field with its value.
-//!
-//! ```ignore
-//! use leptos::prelude::*;
-//! use ndekoui_leptos::aria_date_field::{DateField, DateInput, Label, TimeField};
-//!
-//! view! {
-//!     <DateField>
-//!         <Label>"Start date"</Label>
-//!         <DateInput />
-//!     </DateField>
-//!     <TimeField>
-//!         <Label>"Reminder time"</Label>
-//!         <DateInput />
-//!     </TimeField>
-//! }
-//! ```
-//!
-//! The fields edit `en-US` dates on the Gregorian calendar and times on a
-//! 12-hour clock, as ndekoui's demos do. A [`DateField`] also takes
-//! `granularity` (a day, an hour or a minute) and `hour_cycle` (12 or 24
-//! hours); React Aria's other props (locales, limits, validation, disabled
-//! and read-only fields) are not ported yet.
-//!
-//! Ported from `react-aria-components` 1.22.1 (`DateField`, `TimeField`,
-//! `DateInput`, `DateSegment`, `Group`, `HiddenDateInput`, `Label`) and
-//! `react-aria` 3.53.1 (`useDateField`, `useDateSegment`,
-//! `useDatePickerGroup`, `useSpinButton`), Apache License 2.0, Copyright
-//! 2020 Adobe. THIRD_PARTY_NOTICES.md holds the notice.
-
 use leptos::context::Provider;
 use leptos::ev;
 use leptos::html;
@@ -56,74 +21,50 @@ use crate::description::use_description;
 use crate::listener::{BUBBLE, Listener};
 use crate::live_announcer::{DEFAULT_TIMEOUT_MS, Politeness, announce, clear_announcer};
 
-/// What a `data-*` or `aria-*` attribute that is set holds.
 const TRUE: &str = "true";
 
-/// The parts' classes when the caller gives none.
 const DATE_FIELD_CLASS: &str = "react-aria-DateField";
 const TIME_FIELD_CLASS: &str = "react-aria-TimeField";
 const DATE_INPUT_CLASS: &str = "react-aria-DateInput";
 const DATE_SEGMENT_CLASS: &str = "react-aria-DateSegment";
 const LABEL_CLASS: &str = "react-aria-Label";
 
-/// The field's style, which keeps a time left to right in any page.
 const GROUP_STYLE: &str = "unicode-bidi: isolate;";
 
-/// A segment's style: no caret blinks in it.
 const SEGMENT_STYLE: &str = "caret-color: transparent;";
 
-/// The hidden date input's container, `VisuallyHidden` fixed at the top
-/// left so the page never scrolls to it, written as React writes it.
 const HIDDEN_DATE_INPUT_STYLE: &str = "border:0;clip:rect(0 0 0 0);clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;padding:0;position:fixed;width:1px;white-space:nowrap;top:0;left:0";
 
-/// The hidden date input's step, a minute, for a field of days or
-/// minutes.
 const HIDDEN_DATE_INPUT_STEP: &str = "60";
 
-/// The hidden date input's step, an hour, for a field of hours.
 const HIDDEN_HOUR_INPUT_STEP: &str = "3600";
 
-/// The segments the focus moves between.
 const SEGMENT_SELECTOR: &str = "[role=spinbutton]";
 
-/// The day empty parts stand for until the page gives today.
 const FALLBACK_TODAY: (i32, u32, u32) = (2000, 1, 1);
 
-/// `Some("true")` when `is_set`, for a `data-*` attribute.
 fn flag(is_set: bool) -> Option<&'static str> {
     is_set.then_some(TRUE)
 }
 
-/// The `slot` of a range picker's start input.
 pub(crate) const START_SLOT: &str = "start";
 
-/// The `slot` of a range picker's end input.
 pub(crate) const END_SLOT: &str = "end";
 
-/// What a date picker gives one of its fields.
 #[derive(Clone)]
 pub(crate) struct PickerField {
-    /// The input box's id; a range picker's boxes have none.
     pub(crate) input_id: Option<String>,
-    /// The field's own label, which each segment's label ends with:
-    /// `Start Date`.
     pub(crate) field_label: Option<&'static str>,
-    /// The picker's `aria-describedby`, which the first segment adds after
-    /// the field's own ids.
     pub(crate) described_by: Signal<Option<String>>,
-    /// Whether the picker shows its value as invalid.
     pub(crate) is_invalid: Signal<bool>,
 }
 
-/// The two fields of a range picker, which the inputs of its `start` and
-/// `end` slots read.
 #[derive(Clone, Copy)]
 pub(crate) struct RangeFields {
     pub(crate) start: FieldContext,
     pub(crate) end: FieldContext,
 }
 
-/// What a field shares with its label, its input and its segments.
 #[derive(Clone, Copy)]
 pub struct FieldContext {
     pub(crate) state: RwSignal<DateFieldState>,
@@ -132,22 +73,17 @@ pub struct FieldContext {
     pub(crate) group: NodeRef<html::Div>,
     pub(crate) on_change: StoredValue<Option<Callback<Option<FieldValue>>>>,
     pub(crate) description: Signal<Option<String>>,
-    /// The ids `useSlotId` gives the field's description and error
-    /// message, joined by a space.
     pub(crate) slot_ids: StoredValue<String>,
     pub(crate) is_mounted: RwSignal<bool>,
-    /// What the field's picker gives it, inside a date picker.
     pub(crate) picker: StoredValue<Option<PickerField>>,
 }
 
 impl FieldContext {
-    /// Changes the state with `step` and tells `on_change` of a new value.
     fn change(&self, step: impl FnOnce(&mut DateFieldState) -> Option<ValueChange>) {
         let change = self.state.try_update(step).flatten();
         self.report(change);
     }
 
-    /// Tells `on_change` of `change`, if any.
     fn report(&self, change: Option<ValueChange>) {
         let Some(ValueChange(value)) = change else {
             return;
@@ -158,11 +94,6 @@ impl FieldContext {
         }
     }
 
-    /// The field's `aria-describedby`: its value's description and, until
-    /// the field is mounted, the ids of its description and error message,
-    /// which `useSlotId` drops once no element carries them.
-    /// Inside a picker, the field's own ids until it is mounted, then the
-    /// picker's, which hold the value's description.
     fn described_by(&self) -> Option<String> {
         let value_description = self.description.get();
         let is_mounted = self.is_mounted.get();
@@ -177,19 +108,16 @@ impl FieldContext {
         described_by(&[value_description.as_deref(), slots])
     }
 
-    /// Whether the field's picker shows its value as invalid.
     fn is_invalid(&self) -> bool {
         let picker = self.picker.get_value();
         picker.is_some_and(|picker| picker.is_invalid.get())
     }
 
-    /// The label a picker's field adds to each segment's.
     fn field_label(&self) -> Option<&'static str> {
         let picker = self.picker.get_value();
         picker.and_then(|picker| picker.field_label)
     }
 
-    /// The field's segments, in order.
     fn segment_elements(&self) -> Vec<HtmlElement> {
         let Some(group) = self.group.get_untracked() else {
             return Vec::new();
@@ -198,7 +126,6 @@ impl FieldContext {
     }
 }
 
-/// The segments inside `group`.
 pub(crate) fn segments_in(group: &Element) -> Vec<HtmlElement> {
     let mut found = Vec::new();
     let Ok(list) = group.query_selector_all(SEGMENT_SELECTOR) else {
@@ -215,8 +142,6 @@ pub(crate) fn segments_in(group: &Element) -> Vec<HtmlElement> {
     found
 }
 
-/// Moves the focus `step` segments away from `from`; says whether a
-/// segment was there (`focusNext`, `focusPrevious`).
 fn focus_beside(context: &FieldContext, from: &Element, step: isize) -> bool {
     let segments = context.segment_elements();
     let position = segments.iter().position(|segment| {
@@ -238,7 +163,6 @@ fn focus_beside(context: &FieldContext, from: &Element, step: isize) -> bool {
     true
 }
 
-/// Focuses the first segment (`focusFirst`).
 fn focus_first(context: &FieldContext) {
     let segments = context.segment_elements();
     if let Some(first) = segments.first() {
@@ -246,7 +170,6 @@ fn focus_first(context: &FieldContext) {
     }
 }
 
-/// Focuses the last segment (`focusLast`).
 fn focus_last(context: &FieldContext) {
     let segments = context.segment_elements();
     if let Some(last) = segments.last() {
@@ -254,8 +177,6 @@ fn focus_last(context: &FieldContext) {
     }
 }
 
-/// Moves the focus from one field of a range picker to the other, past the
-/// end of the field it leaves, as the picker's group moves it.
 fn focus_across(fields: Option<RangeFields>, slot: Option<&str>, action: GroupKey) {
     let Some(fields) = fields else {
         return;
@@ -273,8 +194,6 @@ fn focus_across(fields: Option<RangeFields>, slot: Option<&str>, action: GroupKe
     }
 }
 
-/// The field an input reads: a range picker's end field for the `end`
-/// slot, else the field around it.
 fn field_for(slot: Option<&str>) -> FieldContext {
     let fields = use_context::<RangeFields>();
     let is_end = slot == Some(END_SLOT);
@@ -285,14 +204,10 @@ fn field_for(slot: Option<&str>) -> FieldContext {
     expect_context::<FieldContext>()
 }
 
-/// Whether `element` shows its placeholder.
 fn is_placeholder_element(element: &Element) -> bool {
     element.has_attribute("data-placeholder")
 }
 
-/// Focuses the segment of `segments` before `target`, or the last one, then
-/// goes back over empty segments to the first of them (`focusLast` in
-/// `useDatePickerGroup`).
 pub(crate) fn focus_from_pointer(segments: Vec<HtmlElement>, target: Option<Element>) {
     let mut index = None;
     if let Some(target) = target {
@@ -316,7 +231,6 @@ pub(crate) fn focus_from_pointer(segments: Vec<HtmlElement>, target: Option<Elem
     let _ = segments[index].focus();
 }
 
-/// Whether `segment` comes before `target` in the page, outside it.
 fn precedes(segment: &Element, target: &Element) -> bool {
     let position = segment.compare_document_position(target);
     let is_following = position & Node::DOCUMENT_POSITION_FOLLOWING != 0;
@@ -324,8 +238,6 @@ fn precedes(segment: &Element, target: &Element) -> bool {
     is_following && !contains
 }
 
-/// Whether `event` started inside one of the field's segments, which keep
-/// their presses from the field (`onPointerDown` stops them in React).
 pub(crate) fn is_from_segment(event: &web_sys::Event) -> bool {
     let target = event
         .target()
@@ -337,7 +249,6 @@ pub(crate) fn is_from_segment(event: &web_sys::Event) -> bool {
     segment.is_some()
 }
 
-/// The modifiers of a key event.
 fn modifiers_of(event: &ev::KeyboardEvent) -> KeyModifiers {
     KeyModifiers {
         shift: event.shift_key(),
@@ -347,24 +258,20 @@ fn modifiers_of(event: &ev::KeyboardEvent) -> KeyModifiers {
     }
 }
 
-/// The value of a date field from a day.
 fn date_value(date: Option<CalendarDate>) -> Option<FieldValue> {
     date.map(FieldValue::Date)
 }
 
-/// The value of a time field from a time.
 fn time_value(time: Option<TimeValue>) -> Option<FieldValue> {
     time.map(FieldValue::Time)
 }
 
-/// How fine a field's value is and the clock of its hour.
 #[derive(Clone, Copy, Default)]
 pub(crate) struct Clock {
     granularity: Granularity,
     hour_cycle: HourCycle,
 }
 
-/// The state of a field of `kind`, with its value, today and description.
 pub(crate) fn use_field(
     kind: FieldKind,
     clock: Clock,
@@ -416,31 +323,14 @@ pub(crate) fn use_field(
     }
 }
 
-/// A field for a day: its [`Label`] and its [`DateInput`] go inside.
-/// `value` makes it controlled; `on_change` hears each whole new day, and
-/// `None` once every segment is empty. A time `granularity` adds the hour
-/// and the minute after the day; the value and `on_change` keep the day.
 #[component]
 pub fn DateField(
-    /// Classes for the field.
-    #[prop(optional, into)]
-    class: Option<String>,
-    /// How fine the value is (`granularity`): the day unless set.
-    #[prop(optional)]
-    granularity: Granularity,
-    /// The clock of the hour (`hourCycle`): 12 hours unless set.
-    #[prop(optional)]
-    hour_cycle: HourCycle,
-    /// The day shown, for a controlled field.
-    #[prop(optional, into)]
-    value: Option<Signal<Option<CalendarDate>>>,
-    /// The day shown first, for an uncontrolled field.
-    #[prop(optional)]
-    default_value: Option<CalendarDate>,
-    /// Runs with each new value.
-    #[prop(optional, into)]
-    on_change: Option<Callback<Option<CalendarDate>>>,
-    /// The label and the input.
+    #[prop(optional, into)] class: Option<String>,
+    #[prop(optional)] granularity: Granularity,
+    #[prop(optional)] hour_cycle: HourCycle,
+    #[prop(optional, into)] value: Option<Signal<Option<CalendarDate>>>,
+    #[prop(optional)] default_value: Option<CalendarDate>,
+    #[prop(optional, into)] on_change: Option<Callback<Option<CalendarDate>>>,
     children: Children,
 ) -> impl IntoView {
     let value = value.map(|value| Signal::derive(move || date_value(value.get())));
@@ -469,24 +359,12 @@ pub fn DateField(
     }
 }
 
-/// A field for a time of day: its [`Label`] and its [`DateInput`] go
-/// inside. `value` makes it controlled; `on_change` hears each whole new
-/// time, and `None` once every segment is empty.
 #[component]
 pub fn TimeField(
-    /// Classes for the field.
-    #[prop(optional, into)]
-    class: Option<String>,
-    /// The time shown, for a controlled field.
-    #[prop(optional, into)]
-    value: Option<Signal<Option<TimeValue>>>,
-    /// The time shown first, for an uncontrolled field.
-    #[prop(optional)]
-    default_value: Option<TimeValue>,
-    /// Runs with each new value.
-    #[prop(optional, into)]
-    on_change: Option<Callback<Option<TimeValue>>>,
-    /// The label and the input.
+    #[prop(optional, into)] class: Option<String>,
+    #[prop(optional, into)] value: Option<Signal<Option<TimeValue>>>,
+    #[prop(optional)] default_value: Option<TimeValue>,
+    #[prop(optional, into)] on_change: Option<Callback<Option<TimeValue>>>,
     children: Children,
 ) -> impl IntoView {
     let value = value.map(|value| Signal::derive(move || time_value(value.get())));
@@ -509,15 +387,8 @@ pub fn TimeField(
     }
 }
 
-/// The field's label, a `span`; a click on it focuses the first segment.
 #[component]
-pub fn Label(
-    /// Classes for the label.
-    #[prop(optional, into)]
-    class: Option<String>,
-    /// The label's text.
-    children: Children,
-) -> impl IntoView {
+pub fn Label(#[prop(optional, into)] class: Option<String>, children: Children) -> impl IntoView {
     let context = expect_context::<FieldContext>();
     let class = class.unwrap_or_else(|| LABEL_CLASS.to_string());
     let id = context.label_id.get_value();
@@ -528,8 +399,6 @@ pub fn Label(
     }
 }
 
-/// The hidden input's `type` and `step` for a field as fine as
-/// `granularity`.
 fn hidden_input_kind(granularity: Granularity) -> (&'static str, &'static str) {
     match granularity {
         Granularity::Day => ("date", HIDDEN_DATE_INPUT_STEP),
@@ -538,8 +407,6 @@ fn hidden_input_kind(granularity: Granularity) -> (&'static str, &'static str) {
     }
 }
 
-/// The hidden `type=date` input browsers fill on autofill, beside the
-/// field; `type=datetime-local` for a field with a time.
 #[component]
 pub(crate) fn HiddenDateInput(context: FieldContext) -> impl IntoView {
     let granularity = context.state.with_untracked(DateFieldState::granularity);
@@ -585,8 +452,6 @@ pub(crate) fn HiddenDateInput(context: FieldContext) -> impl IntoView {
     }
 }
 
-/// The role of a field's box: a group, or nothing of its own inside a
-/// picker, whose group names the field.
 fn box_role(in_picker: bool) -> &'static str {
     if in_picker {
         return "presentation";
@@ -594,7 +459,6 @@ fn box_role(in_picker: bool) -> &'static str {
     "group"
 }
 
-/// The id of a field's box: the picker's, inside a picker, else a new one.
 fn box_id(picker: Option<&PickerField>) -> Option<String> {
     let Some(picker) = picker else {
         return Some(use_aria_id());
@@ -602,22 +466,11 @@ fn box_id(picker: Option<&PickerField>) -> Option<String> {
     picker.input_id.clone()
 }
 
-/// The field's segments, in a `role=group` box, and the hidden input that
-/// carries the value into a form. Inside a date picker the box is a
-/// `presentation`, which the picker's group names; a range picker's inputs
-/// take the `start` and `end` slots.
 #[component]
 pub fn DateInput(
-    /// Classes for the box.
-    #[prop(optional, into)]
-    class: Option<String>,
-    /// Classes for each segment.
-    #[prop(optional, into)]
-    segment_class: Option<String>,
-    /// The input's `slot` in a range picker: `start` or `end`. Leptos
-    /// keeps the `slot` name for its own slots.
-    #[prop(optional)]
-    field_slot: Option<&'static str>,
+    #[prop(optional, into)] class: Option<String>,
+    #[prop(optional, into)] segment_class: Option<String>,
+    #[prop(optional)] field_slot: Option<&'static str>,
 ) -> impl IntoView {
     let context = field_for(field_slot);
     let range_fields = use_context::<RangeFields>();
@@ -729,8 +582,6 @@ pub fn DateInput(
         context.described_by()
     };
     let input_value = move || context.state.with(DateFieldState::input_value);
-    // Native validation gives the input an empty title once mounted, so
-    // the browser shows no tooltip of its own.
     let title = move || {
         let is_mounted = context.is_mounted.get();
         is_mounted.then_some("")
@@ -774,7 +625,6 @@ pub fn DateInput(
     }
 }
 
-/// The segment at `index`: a literal, or an editable spin button.
 fn segment_view(context: FieldContext, index: usize, class: String) -> AnyView {
     let segment = Memo::new(move |_| context.segments.with(|list| list.get(index).cloned()));
     let kind = segment.with_untracked(|segment| segment.as_ref().map(|segment| segment.kind));
@@ -794,7 +644,6 @@ fn segment_view(context: FieldContext, index: usize, class: String) -> AnyView {
     editable_segment(context, index, kind, class, segment)
 }
 
-/// An editable segment of `kind` at `index`.
 fn editable_segment(
     context: FieldContext,
     index: usize,
@@ -998,7 +847,6 @@ fn editable_segment(
             {text}
         </span>
     };
-    // Past 26 attributes the view macro stops, so the handlers come after.
     let segment_span = segment_span.add_any_attr((
         custom_attribute("autocorrect", "off"),
         on(ev::keydown, key_down),
@@ -1016,8 +864,6 @@ fn editable_segment(
     segment_span.into_any()
 }
 
-/// A segment's label: its name, then its field's label inside a range
-/// picker: `month, Start Date, `.
 fn segment_label(kind: SegmentKind, field_label: Option<&str>) -> String {
     let name = kind.display_name();
     let Some(field_label) = field_label else {
@@ -1026,7 +872,6 @@ fn segment_label(kind: SegmentKind, field_label: Option<&str>) -> String {
     format!("{name}, {field_label}, ")
 }
 
-/// Runs a segment's shortcut; a step clears the keys typed so far.
 fn run_segment_key(
     context: &FieldContext,
     kind: SegmentKind,
@@ -1055,8 +900,6 @@ fn run_segment_key(
     });
 }
 
-/// Whether `data` starts AM or PM, which some keyboards send as a
-/// composition.
 fn is_day_period_letter(data: &str) -> bool {
     let lower = data.to_lowercase();
     let is_empty = lower.is_empty();
@@ -1066,8 +909,6 @@ fn is_day_period_letter(data: &str) -> bool {
     !is_empty && is_letter
 }
 
-/// Puts back the text a composition changed, in the segment's own text
-/// node, so Leptos keeps updating it.
 fn restore_text(element: &Element, text: &str) {
     let first = element.first_child();
     let Some(first) = first else {
@@ -1081,8 +922,7 @@ fn restore_text(element: &Element, text: &str) {
     }
 }
 
-/// Collapses the page's selection to the start of `element`, or Chrome
-/// fires no input events in it.
+// NOTE: Chrome fires no input events in a text part whose selection is not collapsed.
 fn collapse_selection(element: Option<Element>) {
     let Some(element) = element else {
         return;
@@ -1093,7 +933,6 @@ fn collapse_selection(element: Option<Element>) {
     }
 }
 
-/// Keeps the selection collapsed while `element` holds the focus.
 fn keep_selection_collapsed(element: Option<Element>) {
     let Some(element) = element else {
         return;
@@ -1112,8 +951,6 @@ fn keep_selection_collapsed(element: Option<Element>) {
     }
 }
 
-/// When the focused segment goes away, focuses the one before it, or the
-/// one after when it was the first.
 fn refocus_after_removal(context: &FieldContext, element: Option<Element>) {
     let Some(element) = element else {
         return;
@@ -1134,7 +971,6 @@ mod tests {
     use super::*;
     use crate::owner_probe::{OwnerProbe, start_owner};
 
-    /// The state of the field `probe` sees.
     fn state_seen(probe: OwnerProbe) -> Option<RwSignal<DateFieldState>> {
         let seen = probe.read::<FieldContext>();
         seen.map(|field| field.state)

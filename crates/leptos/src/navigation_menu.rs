@@ -1,41 +1,3 @@
-//! Base UI 1.9.0's Navigation Menu for Leptos: a root that holds the open
-//! item, a list of items, triggers that open their content on hover, on a
-//! press or with the arrow into it, links, and one shared popup that moves
-//! under the active trigger, takes its content into its viewport and
-//! morphs its size from one content to the next.
-//!
-//! ```ignore
-//! view! {
-//!     <NavigationMenuRoot attr:aria-label="Product">
-//!         <NavigationMenuList>
-//!             <NavigationMenuItem>
-//!                 <NavigationMenuTrigger>"Product"<NavigationMenuIcon/></NavigationMenuTrigger>
-//!                 <NavigationMenuContent>
-//!                     <NavigationMenuLink attr:href="#boards">"Boards"</NavigationMenuLink>
-//!                 </NavigationMenuContent>
-//!             </NavigationMenuItem>
-//!         </NavigationMenuList>
-//!         <NavigationMenuPortal>
-//!             <NavigationMenuPositioner side_offset=8.0>
-//!                 <NavigationMenuPopup>
-//!                     <NavigationMenuViewport/>
-//!                 </NavigationMenuPopup>
-//!             </NavigationMenuPositioner>
-//!         </NavigationMenuPortal>
-//!     </NavigationMenuRoot>
-//! }
-//! ```
-//!
-//! The popup writes its size in `--popup-width` and `--popup-height`, and
-//! the positioner in `--positioner-width` and `--positioner-height`: the
-//! popup holds the size of the content it leaves for a frame, then takes
-//! the size of the next one, so a CSS transition morphs it. The contents
-//! enter and leave with `data-starting-style` and `data-ending-style`, and
-//! say in `data-activation-direction` which way the menu moved.
-//!
-//! Not ported: nested menus, `keepMounted`, and a content that changes
-//! while it is shown keeps the popup's size until the next move.
-
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use js_sys::{Array, Promise, Reflect};
@@ -115,21 +77,16 @@ const STARTING_STYLE_ATTRIBUTE: &str = "data-starting-style";
 const INACTIVE_CONTENT_STYLE: &str = "position: absolute; top: 0px; left: 0px;";
 const DEFAULT_COLLISION_PADDING: f64 = 5.0;
 const DEFAULT_ARROW_PADDING: f64 = 5.0;
-/// Milliseconds the positioner keeps its transitions off after the window
-/// resizes, as Base UI's positioner.
 const RESIZE_INSTANT_MS: u64 = 100;
 
-/// The number of the next trigger, unique in the page.
 static NEXT_TRIGGER: AtomicU32 = AtomicU32::new(1);
 
 fn next_trigger_id() -> TriggerId {
     NEXT_TRIGGER.fetch_add(1, Ordering::Relaxed)
 }
 
-/// An element a part loads into the menu's state.
 type ElementSignal = RwSignal<Option<Element>, LocalStorage>;
 
-/// A trigger in the page, with the item it opens.
 #[derive(Clone)]
 struct TriggerRecord {
     id: TriggerId,
@@ -137,7 +94,6 @@ struct TriggerRecord {
     element: Element,
 }
 
-/// What a trigger's event does to the popup's size.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum OpenEvent {
     MouseEnter,
@@ -145,8 +101,6 @@ enum OpenEvent {
     KeyDown,
 }
 
-/// The hidden elements the Tab key meets around the active trigger and
-/// around the viewport, as Base UI's four focus guards.
 #[derive(Clone, Copy)]
 struct Guards {
     before_outside: NodeRef<leptos::html::Span>,
@@ -155,8 +109,6 @@ struct Guards {
     after_inside: NodeRef<leptos::html::Span>,
 }
 
-/// One custom property the menu writes on an element, kept so the
-/// element's reactive `style` draws it again.
 #[derive(Clone, Copy)]
 struct SizeVars {
     width: RwSignal<Option<String>>,
@@ -171,7 +123,6 @@ impl SizeVars {
         }
     }
 
-    /// The declarations the element's `style` carries.
     fn declarations(&self, width_name: &str, height_name: &str) -> String {
         let mut declarations = String::new();
         let width = self.width.get();
@@ -188,28 +139,18 @@ impl SizeVars {
     }
 }
 
-/// The popup's size as it morphs, as Base UI's trigger keeps it.
 #[derive(Clone, Copy)]
 struct Sizing {
     popup_vars: SizeVars,
     positioner_vars: SizeVars,
-    /// The last size the popup had, for a content that measures empty.
     previous_size: StoredValue<(f64, f64)>,
-    /// Counts the frame waits, so one a later change replaced does nothing.
     size_run: StoredValue<u64>,
-    /// Counts the waits for the popup's animations before its size goes
-    /// back to `auto`.
     reset_run: StoredValue<u64>,
-    /// The size the popup had as a trigger moved the menu, applied once
-    /// the next content is in the viewport.
     pending: StoredValue<Option<(f64, f64)>>,
 }
 
-/// Hears the open item change, with the reason.
 pub type ValueChange = Callback<(Option<String>, OpenChangeReason)>;
 
-/// The state every part of one navigation menu reads, as Base UI's
-/// `NavigationMenuRootContext`.
 #[derive(Clone, Copy)]
 pub struct NavigationMenuContext {
     value: Signal<Option<String>>,
@@ -223,18 +164,13 @@ pub struct NavigationMenuContext {
     popup_id: StoredValue<String>,
     viewport_id: StoredValue<String>,
     activation_direction: RwSignal<Option<ActivationDirection>>,
-    /// The trigger the popup sits under, kept while it leaves.
     anchor: ElementSignal,
     anchor_id: RwSignal<Option<TriggerId>>,
-    /// The trigger that was active last, for the direction of the next
-    /// move and for the focus once the popup leaves.
     previous_trigger: StoredValue<Option<Element>, LocalStorage>,
     close_reason: StoredValue<Option<OpenChangeReason>>,
     triggers: StoredValue<Vec<TriggerRecord>, LocalStorage>,
     hover: StoredValue<Option<Hover>, LocalStorage>,
-    /// What opened the active trigger's content, Base UI's `openEvent`.
     opened_with: StoredValue<Option<OpenedWith>>,
-    /// A press keeps the content a hover opened, Base UI's `stickIfOpen`.
     sticks: StoredValue<bool>,
     stick_run: StoredValue<u64>,
     pointer_type: StoredValue<String>,
@@ -246,20 +182,15 @@ pub struct NavigationMenuContext {
 }
 
 impl NavigationMenuContext {
-    /// The value of the open item, if any.
     pub fn value(&self) -> Option<String> {
         self.value.get()
     }
 
-    /// Whether the menu is open.
     pub fn is_open(&self) -> bool {
         let value = self.value.get();
         value.is_some()
     }
 
-    /// Opens the item `next`, or closes the menu with `None`, for
-    /// `reason`, as Base UI's root `setValue`: `on_value_change` hears a
-    /// change first, then the state changes.
     pub fn set_value(&self, next: Option<String>, reason: OpenChangeReason) {
         let current = self.value.get_untracked();
         let is_closing = next.is_none();
@@ -281,7 +212,6 @@ impl NavigationMenuContext {
         self.tell_hover(is_opening, reason);
     }
 
-    /// Closes the menu, as Base UI's `actionsRef.close`.
     pub fn close(&self) {
         self.set_value(None, OpenChangeReason::ImperativeAction);
     }
@@ -314,14 +244,11 @@ impl NavigationMenuContext {
         status == Some(TransitionStatus::Ending)
     }
 
-    /// Whether the item `item` is open.
     fn is_active(&self, item: &str) -> bool {
         let value = self.value.get();
         value.as_deref() == Some(item)
     }
 
-    /// Base UI's `interactionsEnabled`: the menu listens once its
-    /// positioner is in the page, or while it is closed.
     fn interactions_enabled(&self) -> bool {
         let has_positioner = self.positioner.with_untracked(Option::is_some);
         let is_closed = self.value.with_untracked(Option::is_none);
@@ -347,7 +274,6 @@ impl NavigationMenuContext {
         matches!(found, Ok(Some(_)))
     }
 
-    /// Starts the window during which a press keeps what a hover opened.
     fn start_sticking(&self) {
         self.sticks.set_value(true);
         let number = next_run(self.stick_run);
@@ -364,7 +290,6 @@ impl NavigationMenuContext {
         );
     }
 
-    /// The active content entered the viewport: the popup takes its size.
     fn content_shown(&self) {
         let popup = self.popup.get_untracked();
         let positioner = self.positioner.get_untracked();
@@ -381,7 +306,6 @@ impl NavigationMenuContext {
             .handle_value_change(*self, &popup, &positioner, width, height);
     }
 
-    /// Whether `item` is still the open item, read without tracking.
     fn is_still_active(&self, item: &str) -> bool {
         let value = self.value.try_get_untracked().flatten();
         value.as_deref() == Some(item)
@@ -414,12 +338,10 @@ impl Sizing {
         self.positioner_vars.height.set(Some(height.to_string()));
     }
 
-    /// Base UI's `setAutoSizes`.
     fn set_auto_sizes(&self, popup: &Element) {
         self.set_popup(popup, AUTO, AUTO);
     }
 
-    /// Base UI's `clearFixedSizes`.
     fn clear_fixed_sizes(&self, popup: &Element, positioner: &Element) {
         remove_property(popup, POPUP_WIDTH);
         remove_property(popup, POPUP_HEIGHT);
@@ -431,7 +353,6 @@ impl Sizing {
         self.positioner_vars.height.set(None);
     }
 
-    /// Base UI's `setSharedFixedSize`.
     fn set_shared_fixed_size(
         &self,
         popup: &Element,
@@ -449,8 +370,6 @@ impl Sizing {
         let _ = next_run(self.reset_run);
     }
 
-    /// Puts the popup's size back to `auto` once its animations end, as
-    /// Base UI's `scheduleAutoSizeReset`.
     fn schedule_auto_size_reset(&self, popup: Element) {
         let number = next_run(self.reset_run);
         let sizing = *self;
@@ -462,9 +381,6 @@ impl Sizing {
         });
     }
 
-    /// Holds the popup at its current size, then lets it take the size of
-    /// the content it now shows in the next frame, as Base UI's
-    /// `handleValueChange`.
     fn handle_value_change(
         &self,
         context: NavigationMenuContext,
@@ -509,8 +425,6 @@ impl Sizing {
         });
     }
 
-    /// Follows the window's size while the menu is open, as Base UI's
-    /// `syncCurrentSize`.
     fn sync_current_size(&self, popup: &Element, positioner: &Element) {
         let _ = next_run(self.size_run);
         self.cancel_auto_size_reset();
@@ -529,7 +443,6 @@ impl Sizing {
         self.set_positioner(positioner, &width, &height);
     }
 
-    /// Stops every wait, as the menu closes.
     fn stop(&self) {
         let _ = next_run(self.size_run);
         self.cancel_auto_size_reset();
@@ -537,18 +450,15 @@ impl Sizing {
     }
 }
 
-/// The item a part belongs to, as Base UI's `NavigationMenuItemContext`.
 #[derive(Clone)]
 struct ItemContext {
     value: String,
     element: ElementSignal,
 }
 
-/// The composite the arrows move through: the list's, or a content's.
 #[derive(Clone, Copy)]
 struct MenuComposite(Composite);
 
-/// The root of the part, which must be drawn inside one.
 fn use_navigation_menu() -> NavigationMenuContext {
     let context = use_context::<NavigationMenuContext>();
     context.expect("a navigation menu part is drawn inside NavigationMenuRoot")
@@ -559,31 +469,15 @@ fn use_item() -> ItemContext {
     context.expect("a navigation menu trigger or content is drawn inside NavigationMenuItem")
 }
 
-/// Groups the parts of a navigation menu, as Base UI's
-/// `NavigationMenu.Root`. Renders a `<nav>` element.
 #[component]
 pub fn NavigationMenuRoot(
-    /// The open item, for a menu the caller controls: `None` while closed.
-    #[prop(optional, into)]
-    value: Option<Signal<Option<String>>>,
-    /// The item open at first, for a menu it controls itself.
-    #[prop(optional, into)]
-    default_value: Option<String>,
-    /// Runs when an item opens or the menu closes, with the reason.
-    #[prop(optional, into)]
-    on_value_change: Option<ValueChange>,
-    /// Milliseconds the pointer rests on a trigger before it opens.
-    #[prop(default = DEFAULT_DELAY)]
-    delay: u32,
-    /// Milliseconds from the pointer leaving to the menu closing.
-    #[prop(default = DEFAULT_CLOSE_DELAY)]
-    close_delay: u32,
-    /// Which way the list lies.
-    #[prop(optional)]
-    orientation: Orientation,
-    /// The root's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(optional, into)] value: Option<Signal<Option<String>>>,
+    #[prop(optional, into)] default_value: Option<String>,
+    #[prop(optional, into)] on_value_change: Option<ValueChange>,
+    #[prop(default = DEFAULT_DELAY)] delay: u32,
+    #[prop(default = DEFAULT_CLOSE_DELAY)] close_delay: u32,
+    #[prop(optional)] orientation: Orientation,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let internal_value = RwSignal::new(default_value);
@@ -638,7 +532,6 @@ pub fn NavigationMenuRoot(
     }
 }
 
-/// The hover, the unmount and the anchor of one menu.
 fn follow_menu(context: NavigationMenuContext) {
     let is_open = Signal::derive(move || context.is_open());
     let closing = Signal::derive(move || context.is_ending());
@@ -742,7 +635,6 @@ fn follow_menu(context: NavigationMenuContext) {
         }
         unmount_menu(context);
     });
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let value = context.value.get();
         let Some(value) = value else {
@@ -775,7 +667,6 @@ fn follow_menu(context: NavigationMenuContext) {
         }
         context.sizing.previous_size.set_value((0.0, 0.0));
     });
-    // The popup's size follows the window while it is open.
     let resize_listener: StoredValue<Option<Listener>, LocalStorage> = StoredValue::new_local(None);
     Effect::new(move |_| {
         let is_open = context.is_open();
@@ -796,7 +687,6 @@ fn follow_menu(context: NavigationMenuContext) {
         });
         resize_listener.set_value(Some(listener));
     });
-    // Base UI holds the size the popup closes from.
     Effect::new(move |_| {
         let is_open = context.is_open();
         if is_open {
@@ -815,7 +705,6 @@ fn follow_menu(context: NavigationMenuContext) {
             .sizing
             .set_shared_fixed_size(&popup, &positioner, width, height);
     });
-    // The popup's entry steps size it again, as Base UI's layout effect.
     Effect::new(move |_| {
         let status = context.transition.status();
         let is_open = context.is_open();
@@ -837,7 +726,6 @@ fn follow_menu(context: NavigationMenuContext) {
             .sizing
             .handle_value_change(context, &popup, &positioner, width, height);
     });
-    // The last size the popup drew, for a content that measures empty.
     let observer: StoredValue<Option<SizeObserver>, LocalStorage> = StoredValue::new_local(None);
     Effect::new(move |_| {
         let popup = context.popup.get();
@@ -850,8 +738,6 @@ fn follow_menu(context: NavigationMenuContext) {
     });
 }
 
-/// The popup left the page: the focus goes back to the trigger unless the
-/// user moved it away, and the menu forgets its move.
 fn unmount_menu(context: NavigationMenuContext) {
     let reason = context.close_reason.get_value();
     let allows_return = returns_focus(reason);
@@ -876,7 +762,6 @@ fn unmount_menu(context: NavigationMenuContext) {
     context.anchor_id.set(None);
 }
 
-/// Whether the focus sits in `popup`, or fell back to the page's body.
 fn focus_is_in_or_lost(popup: &Element) -> bool {
     let active = document().active_element();
     let Some(active) = active else {
@@ -892,7 +777,6 @@ fn focus_is_in_or_lost(popup: &Element) -> bool {
     is_body || is_inside
 }
 
-/// The positioner's last fixed size, as Base UI's `getPositionerFixedSize`.
 fn fixed_positioner_size(sizing: Sizing) -> Option<(f64, f64)> {
     let width = sizing.positioner_vars.width.get_untracked();
     let height = sizing.positioner_vars.height.get_untracked();
@@ -904,13 +788,9 @@ fn fixed_positioner_size(sizing: Sizing) -> Option<(f64, f64)> {
     is_fixed.then_some((width, height))
 }
 
-/// A list of navigation menu items, as Base UI's `NavigationMenu.List`.
-/// Renders a `<ul>` element; the arrows along it move between its items.
 #[component]
 pub fn NavigationMenuList(
-    /// The list's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let context = use_navigation_menu();
@@ -936,17 +816,10 @@ pub fn NavigationMenuList(
     }
 }
 
-/// An item of the menu, as Base UI's `NavigationMenu.Item`. Renders a
-/// `<li>` element.
 #[component]
 pub fn NavigationMenuItem(
-    /// The item's value, which `value` and `on_value_change` name. A
-    /// generated one by default.
-    #[prop(into, optional)]
-    value: Option<String>,
-    /// The item's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] value: Option<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let value = value.unwrap_or_else(use_id);
@@ -959,17 +832,10 @@ pub fn NavigationMenuItem(
     }
 }
 
-/// A button that opens its item's content on hover, on a press, or with
-/// the arrow that points into it, as Base UI's `NavigationMenu.Trigger`.
-/// Attributes added with `attr:` land on the button.
 #[component]
 pub fn NavigationMenuTrigger(
-    /// The button's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the trigger ignores the user, while it stays focusable.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let context = use_navigation_menu();
@@ -983,7 +849,6 @@ pub fn NavigationMenuTrigger(
     if let Some(MenuComposite(composite)) = composite {
         let _ = use_composite_item(composite, composite_node, disabled, Signal::stored(false));
     }
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let li = item_element.get();
         let Some(li) = li else {
@@ -1083,7 +948,6 @@ pub fn NavigationMenuTrigger(
     }
 }
 
-/// What a trigger does with the user's events.
 #[derive(Clone, Copy)]
 struct TriggerActions {
     context: NavigationMenuContext,
@@ -1102,8 +966,6 @@ impl TriggerActions {
         self.context.is_still_active(&item)
     }
 
-    /// A press opens the content, moves the menu here, or closes it, as
-    /// Base UI's `useClick` with the trigger's `handleOpenEvent` first.
     fn click(&self, _event: &ev::MouseEvent) {
         let context = self.context;
         let is_open = context.value.with_untracked(Option::is_some);
@@ -1132,7 +994,6 @@ impl TriggerActions {
         context.set_value(Some(item), OpenChangeReason::TriggerPress);
     }
 
-    /// The arrow into the content opens it, as Base UI's trigger reads it.
     fn key_down(&self, event: &ev::KeyboardEvent) {
         let key = event.key();
         let is_rtl = is_rtl(self.element.get_untracked().as_ref());
@@ -1148,8 +1009,6 @@ impl TriggerActions {
         event.stop_propagation();
     }
 
-    /// Base UI's `handleOpenEvent`: the popup holds its size while the
-    /// menu moves here.
     fn open_event(&self, kind: OpenEvent) {
         let is_disabled = self.disabled.get_untracked();
         if is_disabled {
@@ -1171,8 +1030,6 @@ impl TriggerActions {
         context.sizing.pending.set_value(Some((width, height)));
     }
 
-    /// Base UI's `handleActivation`: the direction of the move, and the
-    /// move itself once the menu is open.
     fn activate(&self, kind: OpenEvent) {
         let context = self.context;
         let previous = context.previous_trigger.get_value();
@@ -1207,8 +1064,6 @@ impl TriggerActions {
         context.set_value(Some(item), reason);
     }
 
-    /// The focus leaves the trigger for a place outside the menu: it
-    /// closes, as Base UI's trigger `onBlur`.
     fn blur(&self, event: &ev::FocusEvent) {
         let context = self.context;
         let popup = context.popup.get_untracked();
@@ -1227,8 +1082,6 @@ impl TriggerActions {
         }
     }
 
-    /// The guard just after the trigger, met first: Tab from the trigger
-    /// goes into the content, Shift+Tab from the content back to it.
     fn before_outside(&self, event: &FocusEvent) {
         let context = self.context;
         let positioner = context.positioner.get_untracked();
@@ -1244,9 +1097,6 @@ impl TriggerActions {
         focus_element(previous);
     }
 
-    /// The guard after the trigger's other guard: Shift+Tab from the next
-    /// element goes to the end of the content, Tab from the content goes
-    /// on, and closes the menu once the focus leaves it.
     fn after_outside(&self, event: &FocusEvent) {
         let context = self.context;
         let positioner = context.positioner.get_untracked();
@@ -1273,8 +1123,6 @@ impl TriggerActions {
     }
 }
 
-/// Base UI's `isOutsideMenuEvent`, for a menu with a popup and no nested
-/// menu.
 fn is_outside_menu_event(
     current: Option<&Element>,
     event: &FocusEvent,
@@ -1290,7 +1138,6 @@ fn is_outside_menu_event(
     !stays
 }
 
-/// Whether `element` is `container` or inside it; never for a missing one.
 fn is_inside<T: AsRef<Node>>(container: Option<&Element>, element: Option<&T>) -> bool {
     let (Some(container), Some(element)) = (container, element) else {
         return false;
@@ -1298,16 +1145,10 @@ fn is_inside<T: AsRef<Node>>(container: Option<&Element>, element: Option<&T>) -
     container.contains(Some(element.as_ref()))
 }
 
-/// The arrow at the end of a trigger, which turns as its content opens, as
-/// Base UI's `NavigationMenu.Icon`. Renders a `<span>` element.
 #[component]
 pub fn NavigationMenuIcon(
-    /// The icon's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// What the icon draws, Base UI's `▼` by default.
-    #[prop(optional)]
-    children: Option<Children>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let context = use_navigation_menu();
     let item = use_item();
@@ -1327,14 +1168,9 @@ pub fn NavigationMenuIcon(
     }
 }
 
-/// The content of an item, which moves into the popup's viewport while
-/// its item is open, as Base UI's `NavigationMenu.Content`. Renders a
-/// `<div>` element there.
 #[component]
 pub fn NavigationMenuContent(
-    /// The content's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let context = use_navigation_menu();
@@ -1353,7 +1189,6 @@ pub fn NavigationMenuContent(
             transition.set_mounted(false);
         }
     });
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let popup_mounted = context.is_mounted();
         if popup_mounted {
@@ -1407,8 +1242,6 @@ pub fn NavigationMenuContent(
             provide_context(MenuComposite(composite));
             untrack(|| view_state.draw(children.clone(), attributes.clone()))
         });
-        // Owned by this run of the effect: the content leaves the
-        // viewport when it unmounts or the viewport changes.
         let mounted = StoredValue::new_local(Some(mounted));
         Owner::on_cleanup(move || {
             let _ = mounted.try_update_value(|mounted| {
@@ -1417,8 +1250,6 @@ pub fn NavigationMenuContent(
             let _ = element.try_set(None);
         });
     });
-    // The attributes given to the content go on its element, drawn in the
-    // viewport.
     view! {
         <AttributeInterceptor let:attrs>
             {
@@ -1428,7 +1259,6 @@ pub fn NavigationMenuContent(
     }
 }
 
-/// What a content draws in the viewport.
 #[derive(Clone, Copy)]
 struct ContentView {
     context: NavigationMenuContext,
@@ -1517,7 +1347,6 @@ impl ContentView {
     }
 }
 
-/// A content's node: its state and its transition both follow it.
 #[derive(Clone, Copy)]
 struct ContentNode {
     element: ElementSignal,
@@ -1533,19 +1362,11 @@ impl<E: ElementType> NodeRefContainer<E> for ContentNode {
     }
 }
 
-/// A link in the menu, as Base UI's `NavigationMenu.Link`. Renders an
-/// `<a>` element; attributes such as `href` go on it with `attr:`.
 #[component]
 pub fn NavigationMenuLink(
-    /// Whether the link leads to the current page.
-    #[prop(into, optional)]
-    active: Signal<bool>,
-    /// Whether a press on the link closes the menu.
-    #[prop(optional)]
-    close_on_click: bool,
-    /// The link's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] active: Signal<bool>,
+    #[prop(optional)] close_on_click: bool,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let context = use_navigation_menu();
@@ -1603,8 +1424,6 @@ pub fn NavigationMenuLink(
     }
 }
 
-/// Draws its children in a portal while the popup is in the page, as Base
-/// UI's `NavigationMenu.Portal`.
 #[component]
 pub fn NavigationMenuPortal(children: ChildrenFn) -> impl IntoView {
     let context = use_navigation_menu();
@@ -1619,7 +1438,6 @@ pub fn NavigationMenuPortal(children: ChildrenFn) -> impl IntoView {
     }
 }
 
-/// The placement the popup reads.
 #[derive(Clone, Copy)]
 struct PositionerContext {
     anchored: AnchorPosition,
@@ -1630,36 +1448,16 @@ fn use_positioner() -> PositionerContext {
     context.expect("a navigation menu popup is drawn inside NavigationMenuPositioner")
 }
 
-/// Places the popup under the active trigger, as Base UI's
-/// `NavigationMenu.Positioner`. Its size follows the content shown.
 #[component]
 pub fn NavigationMenuPositioner(
-    /// The side of the trigger the popup takes.
-    #[prop(into, default = Signal::stored(Side::Bottom))]
-    side: Signal<Side>,
-    /// Pixels between the trigger and the popup.
-    #[prop(into, optional)]
-    side_offset: Signal<f64>,
-    /// How the popup lines up with the trigger along that side.
-    #[prop(into, default = Signal::stored(Align::Center))]
-    align: Signal<Align>,
-    /// Pixels the popup moves along that side.
-    #[prop(into, optional)]
-    align_offset: Signal<f64>,
-    /// Pixels the popup keeps from each edge of the page.
-    #[prop(default = Sides::all(DEFAULT_COLLISION_PADDING))]
-    collision_padding: Sides,
-    /// What the popup does when it would leave the page, the dropdown
-    /// avoidance by default.
-    #[prop(optional)]
-    collision_avoidance: Option<CollisionAvoidance>,
-    /// More declarations for the positioner's `style`, such as the
-    /// variables its transitions read.
-    #[prop(into, optional)]
-    style: MaybeProp<String>,
-    /// The positioner's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, default = Signal::stored(Side::Bottom))] side: Signal<Side>,
+    #[prop(into, optional)] side_offset: Signal<f64>,
+    #[prop(into, default = Signal::stored(Align::Center))] align: Signal<Align>,
+    #[prop(into, optional)] align_offset: Signal<f64>,
+    #[prop(default = Sides::all(DEFAULT_COLLISION_PADDING))] collision_padding: Sides,
+    #[prop(optional)] collision_avoidance: Option<CollisionAvoidance>,
+    #[prop(into, optional)] style: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let context = use_navigation_menu();
@@ -1679,7 +1477,6 @@ pub fn NavigationMenuPositioner(
     let instant = RwSignal::new(context.is_open());
     let is_resizing = StoredValue::new(false);
     let resize_run = StoredValue::new(0_u64);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let anchor = context.anchor.get();
         anchored.set_anchor(anchor);
@@ -1702,8 +1499,6 @@ pub fn NavigationMenuPositioner(
         let listeners = tabbable_portal_listeners(&element);
         focus_listeners.set_value(listeners);
     });
-    // A menu open from the start draws its first frame without moving,
-    // and a resize of the window moves it at once.
     let starts_instant = instant.get_untracked();
     if starts_instant {
         set_timeout(
@@ -1786,9 +1581,6 @@ pub fn NavigationMenuPositioner(
     }
 }
 
-/// Takes the popup's elements out of the Tab order while the focus is
-/// outside it, and gives them back as the focus comes in, as Base UI's
-/// positioner does for its portal.
 fn tabbable_portal_listeners(positioner: &Element) -> Vec<Listener> {
     let target: &web_sys::EventTarget = positioner.as_ref();
     let focusing = positioner.clone();
@@ -1814,7 +1606,6 @@ fn tabbable_portal_listeners(positioner: &Element) -> Vec<Listener> {
     vec![on_focus_in, on_focus_out]
 }
 
-/// The node of the popup: the menu's state and its transition follow it.
 #[derive(Clone, Copy)]
 struct PopupNode {
     element: ElementSignal,
@@ -1830,13 +1621,9 @@ impl<E: ElementType> NodeRefContainer<E> for PopupNode {
     }
 }
 
-/// The popup that holds the viewport, as Base UI's
-/// `NavigationMenu.Popup`. Renders a `<nav>` element.
 #[component]
 pub fn NavigationMenuPopup(
-    /// The popup's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let context = use_navigation_menu();
@@ -1858,19 +1645,12 @@ pub fn NavigationMenuPopup(
     let side_name = move || anchored.side().as_str();
     let align_name = move || anchored.align().as_str();
     let anchor_hidden = move || anchored.anchor_hidden().then_some(PRESENT);
-    // The popup enters with its starting look, which an effect takes off
-    // below.
     let starting = context.transition.starting_style();
     let ending = move || context.transition.ending_style();
     let popup_node = PopupNode {
         element: context.popup,
         transition: context.transition,
     };
-    // The starting look and the transitions it turns off leave together,
-    // the transitions first: React writes both in one commit, while here
-    // a part that measures the popup in between would draw it without its
-    // starting look and with its transitions off, and the entry would not
-    // play.
     Effect::new(move |_| {
         let status = context.transition.status();
         let popup = context.popup.get();
@@ -1908,8 +1688,6 @@ pub fn NavigationMenuPopup(
     }
 }
 
-/// The style that holds a popup on the side it grows away from, so its
-/// size transitions from the anchor: `side=top` and the left sides.
 fn origin_side_style(side: Side) -> String {
     let is_top = side == Side::Top;
     let is_left = side == Side::Left;
@@ -1930,15 +1708,8 @@ fn origin_side_style(side: Side) -> String {
     format!("position: absolute; {vertical}: 0; {horizontal}: 0;")
 }
 
-/// The clipping viewport the active content moves into, as Base UI's
-/// `NavigationMenu.Viewport`. Renders a `<div>` element between two focus
-/// guards.
 #[component]
-pub fn NavigationMenuViewport(
-    /// The viewport's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-) -> impl IntoView {
+pub fn NavigationMenuViewport(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let context = use_navigation_menu();
     let id = context.viewport_id.get_value();
     let guards = context.guards;
@@ -1976,7 +1747,6 @@ pub fn NavigationMenuViewport(
     }
 }
 
-/// Loads an element of any tag into a signal.
 #[derive(Clone, Copy)]
 struct ElementNode(ElementSignal);
 
@@ -1987,7 +1757,6 @@ impl<E: ElementType> NodeRefContainer<E> for ElementNode {
     }
 }
 
-/// Watches the popup's size, as Base UI's trigger keeps `prevSizeRef`.
 struct SizeObserver {
     observer: ResizeObserver,
     _callback: Closure<dyn FnMut(JsValue, ResizeObserver)>,
@@ -2021,8 +1790,6 @@ impl Drop for SizeObserver {
     }
 }
 
-/// Runs `callback` once the animations running on `element` a frame from
-/// now have finished, as Base UI's `useAnimationsFinished`.
 fn run_once_animations_finish(element: Element, callback: impl FnOnce() + 'static) {
     request_animation_frame(move || {
         let animations = finite_animations(&element);
@@ -2042,8 +1809,6 @@ fn run_once_animations_finish(element: Element, callback: impl FnOnce() + 'stati
     });
 }
 
-/// The animations of `element` that end, as Base UI's
-/// `getFiniteAnimations`.
 fn finite_animations(element: &Element) -> Vec<JsValue> {
     let method = Reflect::get(element, &JsValue::from_str(GET_ANIMATIONS));
     let Ok(method) = method else {
@@ -2088,7 +1853,6 @@ fn animation_ends(animation: &JsValue) -> bool {
     total.is_finite()
 }
 
-/// The size `getCssDimensions` reads.
 fn css_dimensions(element: &Element) -> (f64, f64) {
     let Some(element) = element.dyn_ref::<HtmlElement>() else {
         return (0.0, 0.0);
@@ -2123,12 +1887,10 @@ fn remove_property(element: &Element, name: &str) {
     let _ = element.style().remove_property(name);
 }
 
-/// A length in pixels, as JavaScript prints `${value}px`.
 fn pixels(value: f64) -> String {
     format!("{value}px")
 }
 
-/// `parseFloat` of a length, 0 when it is not one.
 fn parse_pixels(value: Option<&str>) -> f64 {
     let Some(value) = value else {
         return 0.0;
@@ -2153,7 +1915,6 @@ fn corner_of(element: &Element) -> TriggerCorner {
     }
 }
 
-/// Whether the page reads right to left at `element`.
 fn is_rtl(element: Option<&Element>) -> bool {
     let Some(element) = element else {
         return false;
@@ -2204,14 +1965,12 @@ fn focus_element(element: Option<HtmlElement>) {
     let _ = element.focus();
 }
 
-/// Starts a new wait and returns its number.
 fn next_run(run: StoredValue<u64>) -> u64 {
     let number = run.get_value() + 1;
     run.set_value(number);
     number
 }
 
-/// Whether wait `number` is still the current one.
 fn is_run(run: StoredValue<u64>, number: u64) -> bool {
     let current = run.try_get_value();
     current == Some(number)
@@ -2222,19 +1981,16 @@ mod tests {
     use super::*;
     use crate::owner_probe::{OwnerProbe, start_owner};
 
-    /// The held value of the menu `probe` sees.
     fn menu_seen(probe: OwnerProbe) -> Option<RwSignal<Option<String>>> {
         let seen = probe.read::<NavigationMenuContext>();
         seen.map(|menu| menu.internal_value)
     }
 
-    /// Whether `probe` sees a list's arrow-key group.
     fn sees_list(probe: OwnerProbe) -> bool {
         let seen = probe.read::<MenuComposite>();
         seen.is_some()
     }
 
-    /// The value of the item `probe` sees.
     fn item_seen(probe: OwnerProbe) -> Option<String> {
         let seen = probe.read::<ItemContext>();
         seen.map(|item| item.value)

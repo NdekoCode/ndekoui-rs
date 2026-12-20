@@ -1,15 +1,3 @@
-//! Plays an endless keyframe loop on an element with the Web Animations
-//! API, as motion's `animate` keyframes with `repeat: Infinity` do. The
-//! element's inline style stays the render's. When the plan changes, the
-//! loop it played stops and the new one starts from its first keyframe.
-//!
-//! ```ignore
-//! let should_reduce_motion = use_prefers_reduced_motion();
-//! let plan = Signal::derive(move || plan_of(should_reduce_motion.get()));
-//! let looped = use_keyframe_loop(plan);
-//! view! { <span node_ref=looped /> }
-//! ```
-
 use js_sys::{Array, Object};
 use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
@@ -25,10 +13,8 @@ use super::travel::{set_number, set_text};
 const ANIMATE: &str = "animate";
 const CANCEL: &str = "cancel";
 const EASING: &str = "easing";
-/// The first keyframe holds through the delay, the last one never shows.
 const FILL_BOTH: &str = "both";
 
-/// The element that loops: hand it to its `node_ref`.
 #[derive(Clone, Copy)]
 pub struct KeyframeLoopNode {
     element: RwSignal<Option<Element>, LocalStorage>,
@@ -41,12 +27,9 @@ impl<E: ElementType> NodeRefContainer<E> for KeyframeLoopNode {
     }
 }
 
-/// Plays `plan` on the element once it is in the page, and plays it again
-/// from the start each time it changes. Nothing plays on the server.
 pub fn use_keyframe_loop(plan: Signal<KeyframeLoop>) -> KeyframeLoopNode {
     let element = RwSignal::new_local(None);
     let playing = StoredValue::new_local(Vec::<JsValue>::new());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let plan = plan.get();
         let element: Option<Element> = element.get();
@@ -62,7 +45,6 @@ pub fn use_keyframe_loop(plan: Signal<KeyframeLoop>) -> KeyframeLoopNode {
     KeyframeLoopNode { element }
 }
 
-/// Starts each track of the plan, and gives back the animations that play.
 fn play(element: &Element, plan: &KeyframeLoop) -> Vec<JsValue> {
     let mut started = Vec::new();
     for track in &plan.tracks {
@@ -74,8 +56,6 @@ fn play(element: &Element, plan: &KeyframeLoop) -> Vec<JsValue> {
     started
 }
 
-/// Plays one track forever. It is `None` when the engine refuses it, or
-/// has no such API.
 fn animate(element: &Element, track: &LoopTrack) -> Option<JsValue> {
     let keyframes = keyframes_of(track);
     let options = Object::new();

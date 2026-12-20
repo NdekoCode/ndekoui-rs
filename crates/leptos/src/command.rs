@@ -1,25 +1,3 @@
-//! cmdk's command menu, for Leptos: a search field over a list of items
-//! that the search filters and ranks, with the arrow keys moving the
-//! selection and Enter running the selected item, as cmdk 1.1.1 does.
-//!
-//! ```ignore
-//! view! {
-//!     <CommandRoot>
-//!         <CommandInput attr:placeholder="Search"/>
-//!         <CommandList>
-//!             <CommandEmpty>"No results."</CommandEmpty>
-//!             <CommandGroup heading="Tasks">
-//!                 <CommandItem on_select=run>"Create task"</CommandItem>
-//!             </CommandGroup>
-//!             <CommandSeparator/>
-//!         </CommandList>
-//!     </CommandRoot>
-//! }
-//! ```
-//!
-//! An item the search leaves out stays in the page, hidden, where cmdk
-//! takes it out: the page keeps its nodes while the list is sorted again.
-
 use leptos::context::Provider;
 use leptos::html::{Div, Input};
 use leptos::prelude::*;
@@ -38,17 +16,14 @@ const GROUP_ITEMS_CHILD_SELECTOR: &str = "[cmdk-group-items=\"\"] > *";
 const GROUP_HEADING_SELECTOR: &str = "[cmdk-group-heading=\"\"]";
 const INPUT_ATTRIBUTE: &str = "cmdk-input";
 const ROOT_ATTRIBUTE: &str = "cmdk-root";
-/// The style of the root's hidden label, as cmdk's `srOnlyStyles`.
 const LABEL_STYLE: &str = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0";
 const AUTOCORRECT: &str = "autocorrect";
 const OFF: &str = "off";
-/// The prefix of the ids of a command menu's parts.
 const ID_PREFIX: &str = "command-";
 const TRUE: &str = "true";
 const FALSE: &str = "false";
 const LIST_HEIGHT: &str = "--cmdk-list-height";
 
-/// One item of the menu, as the root keeps it.
 #[derive(Clone)]
 struct ItemEntry {
     id: String,
@@ -60,14 +35,11 @@ struct ItemEntry {
     on_select: Option<Callback<String>>,
 }
 
-/// What the parts of one menu share, as cmdk's store and context.
 #[derive(Clone, Copy)]
 struct CommandState {
     search: RwSignal<String>,
     value: RwSignal<String>,
     items: RwSignal<Vec<ItemEntry>>,
-    /// Whether the menu is in the page: until it is, as on the server,
-    /// cmdk counts no item.
     mounted: RwSignal<bool>,
     should_filter: bool,
     loops: bool,
@@ -79,23 +51,17 @@ struct CommandState {
     sizer: NodeRef<Div>,
 }
 
-/// The group an item is drawn in.
 #[derive(Clone)]
 struct GroupContext {
     id: String,
     force_mount: bool,
 }
 
-/// How the selection moves.
 #[derive(Clone, Copy)]
 enum Move {
-    /// To the next or previous item.
     Item(isize),
-    /// To the first item of the next or previous group.
     Group(isize),
-    /// To the first item.
     First,
-    /// To the last item.
     Last,
 }
 
@@ -105,8 +71,6 @@ impl CommandState {
         has_search && self.should_filter
     }
 
-    /// The item's score against the search, as cmdk's `score`: none for
-    /// an item without a value.
     fn score_of(entry: &ItemEntry, search: &str) -> f64 {
         let value = entry.value.get();
         if value.is_empty() {
@@ -115,7 +79,6 @@ impl CommandState {
         command_score(&value, search, &entry.keywords)
     }
 
-    /// Whether the search shows the item.
     fn shows(&self, entry: &ItemEntry, search: &str) -> bool {
         let filters = self.filters(search);
         if !filters {
@@ -128,8 +91,6 @@ impl CommandState {
         score > 0.0
     }
 
-    /// The number of items the search shows, as cmdk's `filtered.count`:
-    /// none until the menu is in the page.
     fn shown_count(&self) -> usize {
         let is_mounted = self.mounted.get();
         if !is_mounted {
@@ -149,7 +110,6 @@ impl CommandState {
         })
     }
 
-    /// Whether the search shows a group: one of its items matches.
     fn shows_group(&self, group: &str, force_mount: bool) -> bool {
         let search = self.search.get();
         let filters = self.filters(&search);
@@ -178,8 +138,6 @@ impl CommandState {
         })
     }
 
-    /// The item elements in the page's order, as cmdk's `getValidItems`:
-    /// shown and enabled.
     fn selectable(&self) -> Vec<(Element, ItemEntry)> {
         let mut found = Vec::new();
         let Some(sizer) = self.sizer.get_untracked() else {
@@ -212,7 +170,6 @@ impl CommandState {
         found
     }
 
-    /// The selected item's id, as cmdk's `selectedItemId`.
     fn selected_id(&self) -> Option<String> {
         let value = self.value.get();
         if value.is_empty() {
@@ -228,7 +185,6 @@ impl CommandState {
         })
     }
 
-    /// Whether an item still has the selected value.
     fn holds_selected_item(&self) -> bool {
         let value = self.value.get_untracked();
         self.items.with_untracked(|items| {
@@ -237,8 +193,6 @@ impl CommandState {
         })
     }
 
-    /// Selects the item with `value`, as cmdk's `setState("value")`, and
-    /// scrolls it into view unless the pointer chose it.
     fn select(&self, value: String, scrolls: bool) {
         let unchanged = self.value.with_untracked(|current| *current == value);
         if unchanged {
@@ -254,8 +208,6 @@ impl CommandState {
         }
     }
 
-    /// Moves the focus to the input when the input or the root has it, as
-    /// cmdk does as the selection changes.
     fn keep_focus_in_input(&self) {
         let active = document().active_element();
         let Some(active) = active else {
@@ -277,8 +229,6 @@ impl CommandState {
         }
     }
 
-    /// Scrolls the selected item into view, with its group's heading when
-    /// it is the group's first item, as cmdk's `scrollSelectedIntoView`.
     fn scroll_selected_into_view(&self) {
         let selected = untrack(|| self.selected_id());
         let Some(selected) = selected else {
@@ -301,7 +251,6 @@ impl CommandState {
         scroll_into_view(&element);
     }
 
-    /// Selects the first shown item, as cmdk's `selectFirstItem`.
     fn select_first(&self) {
         let selectable = self.selectable();
         let first = selectable.first();
@@ -327,7 +276,6 @@ impl CommandState {
             .position(|(_, entry)| entry.id == selected)
     }
 
-    /// Moves the selection, as cmdk's key handlers do.
     fn move_selection(&self, step: Move) {
         let selectable = self.selectable();
         let count = selectable.len();
@@ -344,8 +292,6 @@ impl CommandState {
         }
     }
 
-    /// Selects the first item of the next or previous group that has one,
-    /// as cmdk's `updateSelectedByGroup`, else the next or previous item.
     fn move_to_group(&self, selectable: &[(Element, ItemEntry)], delta: isize) {
         let current = self.selected_index(selectable);
         let selected = current.and_then(|index| selectable.get(index));
@@ -370,7 +316,6 @@ impl CommandState {
         self.select_at(selectable, target);
     }
 
-    /// Runs the selected item, as Enter does.
     fn run_selected(&self) {
         let selected = untrack(|| self.selected_id());
         let Some(selected) = selected else {
@@ -386,9 +331,6 @@ impl CommandState {
         }
     }
 
-    /// Sorts the shown items by score, best first, inside their group, as
-    /// cmdk's `sort`. Groups keep their place, as cmdk 1.1.1's group sort
-    /// never finds a group.
     fn sort(&self, search: &str) {
         let filters = self.filters(search);
         if !filters {
@@ -432,7 +374,6 @@ fn scroll_into_view(element: &Element) {
     element.scroll_into_view_with_scroll_into_view_options(&options);
 }
 
-/// The group after `group` (`delta` above zero) or before it.
 fn sibling_group(group: &Element, delta: isize) -> Option<Element> {
     let forward = delta > 0;
     let mut sibling = next_sibling(group, forward);
@@ -453,8 +394,6 @@ fn next_sibling(element: &Element, forward: bool) -> Option<Element> {
     element.previous_element_sibling()
 }
 
-/// The move a key asks for, as cmdk's key map: the arrows, Home and End,
-/// and Ctrl with N, J, P or K.
 fn move_of(event: &KeyboardEvent, vim_bindings: bool) -> Option<Move> {
     let key = event.key();
     let with_ctrl = event.ctrl_key();
@@ -478,7 +417,6 @@ fn move_of(event: &KeyboardEvent, vim_bindings: bool) -> Option<Move> {
     }
 }
 
-/// Down or up: with Meta to the end, with Alt by group.
 fn vertical_move(event: &KeyboardEvent, delta: isize) -> Move {
     if event.meta_key() {
         if delta > 0 {
@@ -496,30 +434,15 @@ fn use_state() -> CommandState {
     expect_context::<CommandState>()
 }
 
-/// The menu, as cmdk's `Command`.
 #[component]
 pub fn CommandRoot(
-    /// The name of the menu for screen readers, in its hidden label.
-    #[prop(into, optional)]
-    label: String,
-    /// Whether the search filters and sorts the items.
-    #[prop(optional, default = true)]
-    should_filter: bool,
-    /// Whether the arrow keys wrap from one end of the list to the other.
-    #[prop(optional)]
-    loops: bool,
-    /// Whether the pointer leaves the selection alone.
-    #[prop(optional)]
-    disable_pointer_selection: bool,
-    /// Whether Ctrl with N, J, P or K moves the selection.
-    #[prop(optional, default = true)]
-    vim_bindings: bool,
-    /// Runs as the selection changes, with the selected item's value.
-    #[prop(into, optional)]
-    on_value_change: Option<Callback<String>>,
-    /// The menu's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] label: String,
+    #[prop(optional, default = true)] should_filter: bool,
+    #[prop(optional)] loops: bool,
+    #[prop(optional)] disable_pointer_selection: bool,
+    #[prop(optional, default = true)] vim_bindings: bool,
+    #[prop(into, optional)] on_value_change: Option<Callback<String>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let state = CommandState {
@@ -571,11 +494,7 @@ pub fn CommandRoot(
     }
 }
 
-/// Sorts the items and selects the first one as the search changes, and
-/// selects the first item once the items are in the page or once the
-/// selected one has left it, as cmdk does after each render.
 fn follow_items(state: CommandState) {
-    // Effects run after mount, and never on the server.
     Effect::new(move |previous: Option<String>| {
         let search = state.search.get();
         state.items.with(|items| {
@@ -599,26 +518,15 @@ fn follow_items(state: CommandState) {
     });
 }
 
-/// The search field, as cmdk's `Command.Input`.
 #[component]
 pub fn CommandInput(
-    /// The field's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The text shown while the field is empty.
-    #[prop(into, optional)]
-    placeholder: MaybeProp<String>,
-    /// The search, when the caller holds it, as cmdk's `value`. Without it
-    /// the menu holds the search.
-    #[prop(into, optional)]
-    value: MaybeProp<String>,
-    /// Called with each search typed, as cmdk's `onValueChange`.
-    #[prop(into, optional)]
-    on_value_change: Option<Callback<String>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] placeholder: MaybeProp<String>,
+    #[prop(into, optional)] value: MaybeProp<String>,
+    #[prop(into, optional)] on_value_change: Option<Callback<String>>,
 ) -> impl IntoView {
     let state = use_state();
     let node = NodeRef::<Input>::new();
-    // The caller's search becomes the menu's, as cmdk's effect on `value`.
     Effect::new(move |_| {
         let Some(held) = value.get() else {
             return;
@@ -678,15 +586,10 @@ pub fn CommandInput(
     }
 }
 
-/// The list of items, as cmdk's `Command.List`.
 #[component]
 pub fn CommandList(
-    /// The list's name for screen readers.
-    #[prop(into, optional, default = "Suggestions".into())]
-    label: String,
-    /// The list's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional, default = "Suggestions".into())] label: String,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let state = use_state();
@@ -712,13 +615,10 @@ pub fn CommandList(
     }
 }
 
-/// Keeps the list's `--cmdk-list-height` at its content's height, a frame
-/// after each change, as cmdk does.
 fn follow_height(list: NodeRef<Div>, sizer: NodeRef<Div>) {
     use leptos::wasm_bindgen::closure::Closure;
     use web_sys::ResizeObserver;
     let observer = StoredValue::new_local(None::<(ResizeObserver, Closure<dyn Fn()>)>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(list) = list.get() else {
             return;
@@ -752,12 +652,9 @@ fn follow_height(list: NodeRef<Div>, sizer: NodeRef<Div>) {
     });
 }
 
-/// What shows while no item matches, as cmdk's `Command.Empty`.
 #[component]
 pub fn CommandEmpty(
-    /// The classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let state = use_state();
@@ -771,21 +668,12 @@ pub fn CommandEmpty(
     }
 }
 
-/// A group of items under a heading, as cmdk's `Command.Group`.
 #[component]
 pub fn CommandGroup(
-    /// The heading shown above the items.
-    #[prop(into, optional)]
-    heading: Option<String>,
-    /// The group's value, else its heading.
-    #[prop(into, optional)]
-    value: Option<String>,
-    /// Whether the group shows whatever the search.
-    #[prop(optional)]
-    force_mount: bool,
-    /// The group's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] heading: Option<String>,
+    #[prop(into, optional)] value: Option<String>,
+    #[prop(optional)] force_mount: bool,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let state = use_state();
@@ -802,7 +690,6 @@ pub fn CommandGroup(
     };
     let group_value = value.or_else(|| heading.clone());
     let data_value = RwSignal::new(None::<String>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         data_value.set(group_value.clone());
     });
@@ -830,16 +717,10 @@ pub fn CommandGroup(
     }
 }
 
-/// A line between groups, hidden while a search is typed, as cmdk's
-/// `Command.Separator`.
 #[component]
 pub fn CommandSeparator(
-    /// Whether the line shows during a search too.
-    #[prop(optional)]
-    always_render: bool,
-    /// The classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(optional)] always_render: bool,
+    #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let state = use_state();
     let is_hidden = move || {
@@ -849,27 +730,14 @@ pub fn CommandSeparator(
     view! { <div class=move || class.get() cmdk-separator="" role="separator" hidden=is_hidden></div> }
 }
 
-/// An item of the menu, as cmdk's `Command.Item`.
 #[component]
 pub fn CommandItem(
-    /// The value the search reads, else the item's text.
-    #[prop(into, optional)]
-    value: Option<String>,
-    /// More words the search finds the item by.
-    #[prop(into, optional)]
-    keywords: Vec<String>,
-    /// Whether the item ignores the pointer and the keys.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Whether the item shows whatever the search.
-    #[prop(optional)]
-    force_mount: bool,
-    /// Runs when the item is chosen, with its value.
-    #[prop(into, optional)]
-    on_select: Option<Callback<String>>,
-    /// The item's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] value: Option<String>,
+    #[prop(into, optional)] keywords: Vec<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(optional)] force_mount: bool,
+    #[prop(into, optional)] on_select: Option<Callback<String>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let state = use_state();
@@ -900,7 +768,6 @@ pub fn CommandItem(
             .try_update(|items| items.retain(|entry| entry.id != removed_id));
     });
     let is_mounted = RwSignal::new(false);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = node.get() else {
             return;
@@ -965,7 +832,6 @@ pub fn CommandItem(
     }
 }
 
-/// A new id, with the prefix cmdk's ids carry.
 fn command_id() -> String {
     let id = use_id();
     format!("{ID_PREFIX}{id}")
@@ -983,13 +849,11 @@ mod tests {
     use super::*;
     use crate::owner_probe::{OwnerProbe, start_owner};
 
-    /// The search of the command `probe` sees.
     fn search_seen(probe: OwnerProbe) -> Option<RwSignal<String>> {
         let seen = probe.read::<CommandState>();
         seen.map(|state| state.search)
     }
 
-    /// The id of the group `probe` sees.
     fn group_seen(probe: OwnerProbe) -> Option<String> {
         let seen = probe.read::<GroupContext>();
         seen.map(|group| group.id)

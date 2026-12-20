@@ -1,14 +1,3 @@
-//! The height a looping piece keeps, for Leptos, as ndekoui's
-//! `useKeptHeight`: a `ResizeObserver` reads the box each time it changes,
-//! and the box keeps, as its minimum height, the tallest height it reached
-//! at its current width. A change of width starts the measure again.
-//!
-//! ```ignore
-//! let box_ref = NodeRef::<Div>::new();
-//! use_kept_height(box_ref);
-//! view! { <div node_ref=box_ref>{children()}</div> }
-//! ```
-
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -20,11 +9,8 @@ use leptos::wasm_bindgen::closure::Closure;
 use ndekoui_core::kept_height::{KeptHeight, min_height_of};
 use web_sys::{HtmlElement, ResizeObserver};
 
-/// The style property the box keeps its height in.
 const MIN_HEIGHT: &str = "min-height";
 
-/// A resize observer that keeps one box's height, which stops and gives
-/// the box back its own height when it is dropped.
 struct KeptWatch {
     element: HtmlElement,
     observer: ResizeObserver,
@@ -59,8 +45,6 @@ impl Drop for KeptWatch {
     }
 }
 
-/// Reads the box after a resize: a new width clears its kept height, and a
-/// height taller than any before becomes its minimum height.
 fn keep(element: &HtmlElement, kept: &RefCell<KeptHeight>) {
     let mut kept = kept.borrow_mut();
     let style = element.style();
@@ -78,18 +62,12 @@ fn keep(element: &HtmlElement, kept: &RefCell<KeptHeight>) {
     let _ = style.set_property(MIN_HEIGHT, &min_height);
 }
 
-/// Keeps the box `node` holds at the tallest height it reached at its
-/// current width, as ndekoui's `useKeptHeight`, so what sits under a piece
-/// that plays in a loop stays in place. The box can only grow, once; a
-/// change of width starts the measure again. When the component goes away,
-/// the box gets its own height back. Nothing runs on the server.
 pub fn use_kept_height<E>(node: NodeRef<E>)
 where
     E: ElementType,
     E::Output: JsCast + Clone + 'static,
 {
     let watch = StoredValue::new_local(None::<KeptWatch>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(loaded) = node.get() else {
             return;
@@ -97,7 +75,6 @@ where
         let element: &HtmlElement = loaded.unchecked_ref();
         let observed = element.clone();
         let started = KeptWatch::start(observed);
-        // Setting the new watch drops the last one, which stops it.
         watch.set_value(started);
     });
     on_cleanup(move || {

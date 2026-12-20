@@ -1,11 +1,3 @@
-//! floating-ui 1.8.0's `autoUpdate` with Base UI's options: place the
-//! positioner again when a scrolling ancestor of the anchor or of the
-//! positioner scrolls or resizes, when the anchor or the positioner
-//! changes size, and when the anchor moves on the page.
-//!
-//! Ported from floating-ui 1.8.0 (`@floating-ui/dom`). THIRD_PARTY_NOTICES.md
-//! holds the full notice.
-
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 
@@ -21,18 +13,12 @@ use super::platform::Page;
 
 const SCROLL: &str = "scroll";
 const RESIZE: &str = "resize";
-/// How long floating-ui waits before it watches an anchor out of view
-/// again.
 const HIDDEN_RETRY_MS: i32 = 1000;
-/// The threshold it watches an anchor out of view with.
 const HIDDEN_THRESHOLD: f64 = 1e-7;
-/// The option that makes the document the observer's root.
 const ROOT: &str = "root";
 
-/// What an observer calls back with its entries.
 type EntriesCallback = Closure<dyn FnMut(Array)>;
 
-/// Places a positioner again while it lives; stops when dropped.
 pub(super) struct AutoUpdate {
     listened: Vec<EventTarget>,
     listener: Closure<dyn Fn()>,
@@ -58,8 +44,6 @@ impl Drop for AutoUpdate {
     }
 }
 
-/// Starts placing the positioner again on every change that can move it,
-/// and places it once now.
 pub(super) fn auto_update(
     anchor: &Element,
     positioner: &Element,
@@ -99,9 +83,6 @@ pub(super) fn auto_update(
 
 type SizeWatch = (Option<ResizeObserver>, Option<EntriesCallback>);
 
-/// A resize observer on the anchor and the positioner. When the anchor
-/// resizes, the positioner is left out until the next frame, so the
-/// change of size the placement makes does not count again.
 fn watch_sizes(
     anchor: &Element,
     positioner: &Element,
@@ -155,9 +136,6 @@ fn cancel_frame(frame: Option<i32>) {
     let _ = window.cancel_animation_frame(id);
 }
 
-/// floating-ui's `observeMove`: an intersection observer whose root
-/// margin hugs the anchor, so any move of the anchor changes how much of
-/// it shows.
 pub(super) struct MoveWatch {
     anchor: Element,
     window: Window,
@@ -299,8 +277,6 @@ impl MoveWatch {
         first_update.set(false);
     }
 
-    /// floating-ui waits a second before it watches an anchor out of view
-    /// again, with the smallest threshold.
     fn retry_later(self: &Rc<Self>) {
         let weak = Rc::downgrade(self);
         let retry =
@@ -314,8 +290,6 @@ impl MoveWatch {
     }
 }
 
-/// The options of the intersection observer that watches the anchor
-/// move, without its root: older browsers take no document as the root.
 fn observer_init(root_margin: &str, threshold: f64) -> IntersectionObserverInit {
     let init = IntersectionObserverInit::new();
     init.set_root_margin(root_margin);
@@ -331,7 +305,6 @@ fn refresh_from(weak: &Weak<MoveWatch>, skip: bool, threshold: f64) {
     watch.refresh(skip, threshold);
 }
 
-/// The root margin that leaves only the anchor's box in the root.
 fn root_margin_of(rect: &DomRect, html: &Element) -> String {
     let client_width = f64::from(html.client_width());
     let client_height = f64::from(html.client_height());
@@ -346,7 +319,6 @@ fn root_margin_of(rect: &DomRect, html: &Element) -> String {
     format!("{top}px {right}px {bottom}px {left}px")
 }
 
-/// A whole number as JavaScript prints it: 0 for -0.
 fn integer_text(value: f64) -> String {
     let is_zero = value == 0.0;
     if is_zero {
@@ -355,7 +327,6 @@ fn integer_text(value: f64) -> String {
     format!("{value}")
 }
 
-/// floating-ui's `max(0, min(1, threshold)) || 1`.
 fn settled_threshold(threshold: f64) -> f64 {
     let is_zero = threshold == 0.0;
     let is_nan = threshold.is_nan();

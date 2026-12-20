@@ -1,25 +1,3 @@
-//! The headless collapsible: Base UI's `Collapsible`, for Leptos.
-//!
-//! ```ignore
-//! use ndekoui_leptos::collapsible::{Collapsible, CollapsiblePanel, CollapsibleTrigger};
-//!
-//! view! {
-//!     <Collapsible>
-//!         <CollapsibleTrigger>"Show the files"</CollapsibleTrigger>
-//!         <CollapsiblePanel>"pricing-copy.docx"</CollapsiblePanel>
-//!     </Collapsible>
-//! }
-//! ```
-//!
-//! The trigger opens and closes the panel. The panel measures itself as it
-//! opens and closes and writes `--collapsible-panel-height` and
-//! `--collapsible-panel-width`, so a CSS transition or animation can move
-//! its size from `data-starting-style` and to `data-ending-style`; it leaves
-//! the page once its exit animations have finished, unless `keep_mounted`.
-//! With `hidden_until_found`, the closed panel stays in the page as
-//! `hidden="until-found"`, and the browser's find-in-page opens it at once.
-//! Base UI's React-only `Activity` handling has no Leptos form.
-
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -59,8 +37,6 @@ const NO_ANIMATION: &str = "none";
 const NO_DURATION: &str = "0s";
 const IMPORTANT: &str = "important";
 const INITIAL: &str = "initial";
-/// The alignments that skew a measure of the scroll size, which an opening
-/// panel resets until the next frame.
 const LAYOUT_PROPERTIES: [&str; 4] = [
     "justify-content",
     "align-items",
@@ -68,29 +44,19 @@ const LAYOUT_PROPERTIES: [&str; 4] = [
     "justify-items",
 ];
 
-/// What undoes a change made to the panel's inline style.
 type Restore = Box<dyn FnOnce()>;
 
-/// What a root shares with its trigger and panel: a collapsible's root, or
-/// an accordion's item.
 #[derive(Clone, Copy)]
 pub(crate) struct CollapsibleContext {
-    /// Whether the panel is open.
     pub(crate) is_open: Signal<bool>,
-    /// Opens or closes the panel, as the root decides.
     change_open: Callback<bool>,
-    /// Whether the trigger ignores the user.
     pub(crate) disabled: Signal<bool>,
-    /// The panel's transition status.
     pub(crate) transition: TransitionPresence,
     generated_id: StoredValue<String>,
     panel_ids: RwSignal<PartIdState>,
 }
 
 impl CollapsibleContext {
-    /// Starts the state of a root whose panel is open with `is_open`, which
-    /// `change_open` opens and closes. The root shares it with the parts
-    /// below through `Provider`.
     pub(crate) fn new(
         is_open: Signal<bool>,
         change_open: Callback<bool>,
@@ -109,18 +75,15 @@ impl CollapsibleContext {
         }
     }
 
-    /// Opens or closes the panel, as the root decides.
     pub(crate) fn change_open(self, next: bool) {
         self.change_open.run(next);
     }
 
-    /// Opens a closed panel and closes an open one.
     pub(crate) fn toggle(self) {
         let current = self.is_open.get_untracked();
         self.change_open(!current);
     }
 
-    /// The id of the panel, for the trigger's `aria-controls`.
     pub(crate) fn panel_id(self) -> Option<String> {
         let generated = self.generated_id.get_value();
         self.panel_ids.with(|ids| ids.id_of(&generated))
@@ -150,27 +113,13 @@ impl CollapsibleContext {
     }
 }
 
-/// Base UI's `Collapsible.Root`: a `<div>` that holds whether its panel is
-/// open. `open` holds the state for the caller, and `default_open` gives
-/// the first one. Other attributes reach the `<div>` through `attr:`.
 #[component]
 pub fn Collapsible(
-    /// Whether the panel is open, when the caller holds the state.
-    #[prop(into, optional)]
-    open: MaybeProp<bool>,
-    /// Whether the panel is open at first, when the caller does not hold
-    /// the state.
-    #[prop(optional)]
-    default_open: bool,
-    /// Runs with the new state each time the panel opens or closes.
-    #[prop(into, optional)]
-    on_open_change: Option<Callback<bool>>,
-    /// Whether the trigger ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] open: MaybeProp<bool>,
+    #[prop(optional)] default_open: bool,
+    #[prop(into, optional)] on_open_change: Option<Callback<bool>>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let held_open = RwSignal::new(default_open);
@@ -178,8 +127,6 @@ pub fn Collapsible(
         let given = open.get();
         given.unwrap_or_else(|| held_open.get())
     });
-    // Tells the caller, then opens or closes the panel, unless the caller
-    // holds the state.
     let change_open = Callback::new(move |next: bool| {
         if let Some(callback) = on_open_change {
             callback.run(next);
@@ -195,8 +142,6 @@ pub fn Collapsible(
             data-disabled=move || context.disabled_mark()
             data-starting-style=move || context.starting_mark()
             data-ending-style=move || context.ending_mark()
-            // A plain attribute, not `class=`: without a class, React's root
-            // has no class attribute, while `class=` writes an empty one.
             {..custom_attribute("class", move || class.get())}
         >
             <Provider value=context>{children()}</Provider>
@@ -204,18 +149,10 @@ pub fn Collapsible(
     }
 }
 
-/// Base UI's `Collapsible.Trigger`: a `<button>` that opens and closes the
-/// panel, with `aria-expanded` and, while open, `aria-controls`. Other
-/// attributes reach the `<button>` through `attr:`.
 #[component]
 pub fn CollapsibleTrigger(
-    /// Whether the trigger ignores the user, in place of the root's
-    /// `disabled`.
-    #[prop(into, optional)]
-    disabled: MaybeProp<bool>,
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] disabled: MaybeProp<bool>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let collapsible = expect_context::<CollapsibleContext>();
@@ -253,8 +190,6 @@ pub fn CollapsibleTrigger(
     }
 }
 
-/// The panel's element, for the panel's own measures and for the
-/// transition status that follows it.
 #[derive(Clone, Copy)]
 struct PanelNode {
     element: RwSignal<Option<HtmlElement>, LocalStorage>,
@@ -270,7 +205,6 @@ impl<E: ElementType> NodeRefContainer<E> for PanelNode {
 }
 
 impl PanelNode {
-    /// The panel, while it is in the page.
     fn panel(self) -> Option<HtmlElement> {
         let element = self.element.get_untracked()?;
         let is_in_page = element.is_connected();
@@ -281,30 +215,15 @@ impl PanelNode {
     }
 }
 
-/// What the panel keeps between the passes of its layout effect, as Base
-/// UI's refs.
 #[derive(Clone, Copy)]
 struct PanelMemory {
-    /// The size drawn, `None` drawing `auto`.
     measured: RwSignal<Option<PanelSize>>,
-    /// The last size measured, which a keyframe panel that closes after its
-    /// measure was cleared starts from.
     last_measured: StoredValue<Option<PanelSize>>,
-    /// How the panel moved on the last pass.
     motion: StoredValue<PanelMotion>,
-    /// Whether the panel was open from the start and has not closed since.
     prevents_mount_animation: StoredValue<bool>,
-    /// Whether find-in-page opened the panel, so its next opening skips its
-    /// motion.
     skips_next_open: StoredValue<bool>,
-    /// Whether the panel draws its rest look while the collapsible still
-    /// enters, after an opening without motion.
     forces_idle: RwSignal<bool>,
-    /// What undoes a zero duration set for a find-in-page opening, until
-    /// the panel next closes.
     pending_restore: StoredValue<Option<Restore>, LocalStorage>,
-    /// What the last pass of the layout effect leaves to undo before the
-    /// next one.
     pass_cleanup: StoredValue<Option<Restore>, LocalStorage>,
 }
 
@@ -322,7 +241,6 @@ impl PanelMemory {
         }
     }
 
-    /// Draws `size`, and keeps it as the last measure when `keeps` is set.
     fn set_measured(self, size: Option<PanelSize>, keeps: bool) {
         if keeps {
             self.last_measured.set_value(size);
@@ -334,7 +252,6 @@ impl PanelMemory {
         self.set_measured(None, false);
     }
 
-    /// Undoes the zero duration of a find-in-page opening.
     fn restore_pending(self) {
         let restore = self.pending_restore.try_update_value(Option::take);
         if let Some(Some(undo)) = restore {
@@ -342,7 +259,6 @@ impl PanelMemory {
         }
     }
 
-    /// Keeps `restore` until the panel next closes, undoing any earlier one.
     fn keep_pending(self, restore: Restore) {
         self.restore_pending();
         self.pending_restore.set_value(Some(restore));
@@ -356,26 +272,12 @@ impl PanelMemory {
     }
 }
 
-/// Base UI's `Collapsible.Panel`: a `<div>` with the collapsible's content,
-/// in the page while open and while it closes, or always with
-/// `keep_mounted` or `hidden_until_found`. Other attributes reach the
-/// `<div>` through `attr:`.
 #[component]
 pub fn CollapsiblePanel(
-    /// Whether the closed panel stays in the page as
-    /// `hidden="until-found"`, so find-in-page reaches its text and opens
-    /// it.
-    #[prop(optional)]
-    hidden_until_found: bool,
-    /// Whether the closed panel stays in the page, hidden.
-    #[prop(optional)]
-    keep_mounted: bool,
-    /// The panel's `id`, in place of the generated one.
-    #[prop(into, optional)]
-    id: MaybeProp<String>,
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(optional)] hidden_until_found: bool,
+    #[prop(optional)] keep_mounted: bool,
+    #[prop(into, optional)] id: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
     view! {
@@ -391,8 +293,6 @@ pub fn CollapsiblePanel(
     }
 }
 
-/// The panel of the root around it, which writes its size into
-/// `variables`: a collapsible's panel, or an accordion's.
 #[component]
 pub(crate) fn PanelElement(
     variables: SizeVariables,
@@ -428,7 +328,6 @@ pub(crate) fn PanelElement(
     };
 
     register_panel_id(collapsible, id);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let forces_idle = memory.forces_idle.get();
         let root_status = transition.status();
@@ -545,12 +444,8 @@ pub(crate) fn PanelElement(
     }
 }
 
-/// Registers the panel's `id` with the root while the panel part lives,
-/// again each time the `id` changes, as Base UI's panel does in a layout
-/// effect.
 fn register_panel_id(collapsible: CollapsibleContext, id: MaybeProp<String>) {
     let registered = StoredValue::new(None::<String>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |previous: Option<()>| {
         let own_id = registered_id(id.get());
         let has_run = previous.is_some();
@@ -575,8 +470,6 @@ fn register_panel_id(collapsible: CollapsibleContext, id: MaybeProp<String>) {
     });
 }
 
-/// One pass of the panel's layout effect: reads the panel's motion, then
-/// measures, holds back motion or takes the panel out, as the pass says.
 fn run_layout_pass(
     node: PanelNode,
     memory: PanelMemory,
@@ -674,9 +567,7 @@ fn run_layout_pass(
     }
 }
 
-/// Takes the closing panel out of the page once its exit animations have
-/// finished: a frame after its ending look shows, as Chrome may start the
-/// exit transition a frame late, then once its animations are over.
+// NOTE: Chrome may start the exit transition a frame late.
 fn watch_close(
     node: PanelNode,
     memory: PanelMemory,
@@ -692,7 +583,6 @@ fn watch_close(
             handle.cancel();
         }
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let open = is_open.get();
         let mounted = transition.is_mounted();
@@ -732,12 +622,9 @@ fn watch_close(
     });
 }
 
-/// Opens the panel when find-in-page reveals text in it, without its
-/// motion, and hides it again if the opening did not happen.
 fn listen_for_match(node: PanelNode, memory: PanelMemory, collapsible: CollapsibleContext) {
     let listener = StoredValue::new_local(None::<BeforeMatchListener>);
     let timers = RevealTimers::new();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let element = node.element.get();
         listener.set_value(None);
@@ -761,7 +648,6 @@ fn listen_for_match(node: PanelNode, memory: PanelMemory, collapsible: Collapsib
     });
 }
 
-/// The panel's `beforematch` listener, removed when dropped.
 struct BeforeMatchListener {
     panel: HtmlElement,
     callback: Closure<dyn Fn(Event)>,
@@ -776,8 +662,6 @@ impl Drop for BeforeMatchListener {
     }
 }
 
-/// What decides, after a find-in-page reveal, whether the opening happened:
-/// a task, then a frame that hides the panel again.
 #[derive(Clone, Copy)]
 struct RevealTimers {
     decision: StoredValue<Option<TimeoutHandle>>,
@@ -792,7 +676,6 @@ impl RevealTimers {
         }
     }
 
-    /// Drops the decision under way, as a new reveal starts its own.
     fn clear_decision(self) {
         let pending = self.decision.try_update_value(Option::take).flatten();
         if let Some(handle) = pending {
@@ -809,10 +692,6 @@ impl RevealTimers {
     }
 }
 
-/// Opens the panel at once for find-in-page, which has already removed its
-/// `hidden`, then hides it again unless the opening happened. Whether it
-/// happened is read in a task, after the views have caught up, and the
-/// panel is hidden again in a frame, all at once before the page draws.
 fn reveal(
     panel: HtmlElement,
     memory: PanelMemory,
@@ -853,7 +732,6 @@ fn reveal(
     }
 }
 
-/// How the panel moves, read from its computed style.
 fn motion_of(panel: &HtmlElement, suppresses_animation: bool) -> PanelMotion {
     let Some(window) = web_sys::window() else {
         return PanelMotion::None;
@@ -878,7 +756,6 @@ fn motion_of(panel: &HtmlElement, suppresses_animation: bool) -> PanelMotion {
     panel_motion_of(style, suppresses_animation)
 }
 
-/// The panel's scroll size, as `getDimensions` measures it.
 fn size_of(panel: &HtmlElement) -> PanelSize {
     PanelSize {
         height: panel.scroll_height(),
@@ -886,8 +763,6 @@ fn size_of(panel: &HtmlElement) -> PanelSize {
     }
 }
 
-/// Sets an inline style property, and returns what puts back the earlier
-/// value and priority.
 fn set_temporary_style(panel: &HtmlElement, property: &'static str, value: &str) -> Restore {
     let style = panel.style();
     let previous_value = style.get_property_value(property).unwrap_or_default();
@@ -903,8 +778,6 @@ fn set_temporary_style(panel: &HtmlElement, property: &'static str, value: &str)
     })
 }
 
-/// Resets the alignments that skew a measure of the scroll size until the
-/// next frame, and returns what puts them back at once.
 fn reset_layout_styles(panel: &HtmlElement) -> Restore {
     let style = panel.style();
     let mut originals = Vec::new();
@@ -913,8 +786,6 @@ fn reset_layout_styles(panel: &HtmlElement) -> Restore {
         originals.push((property, value));
         let _ = style.set_property_with_priority(property, INITIAL, IMPORTANT);
     }
-    // A cell, not a stored value: the effect that made this change disposes
-    // its stored values before it runs again, and this restore runs then.
     let restored = Rc::new(Cell::new(false));
     let restore = move || {
         let has_restored = restored.replace(true);
@@ -946,7 +817,6 @@ mod tests {
     use super::*;
     use crate::owner_probe::{OwnerProbe, start_owner};
 
-    /// Whether the root `probe` sees is open.
     fn is_open_seen(probe: OwnerProbe) -> Option<bool> {
         let seen = probe.read::<CollapsibleContext>();
         seen.map(|collapsible| collapsible.is_open.get_untracked())

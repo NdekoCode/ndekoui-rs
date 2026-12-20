@@ -1,35 +1,3 @@
-//! Hover intent for Leptos: a popup opens when the pointer enters or rests
-//! on one of its triggers and closes when the pointer leaves, with the safe
-//! polygon between trigger and popup, as Base UI 1.9.0's hover hooks run
-//! it. `ndekoui_core::hover_intent` decides; this part listens to the page,
-//! runs the timers and changes the page.
-//!
-//! ```ignore
-//! let hover = use_hover_intent(HoverOptions {
-//!     settings: Signal::derive(move || HoverSettings {
-//!         mouse_only: true,
-//!         rest_ms: 600,
-//!         safe_polygon: true,
-//!         ..HoverSettings::default()
-//!     }),
-//!     open,
-//!     trigger: active_trigger,
-//!     closing,
-//!     popup: positioner_element,
-//!     ..HoverOptions::new(on_open, on_close)
-//! });
-//! // Each trigger, once in the page, and when it leaves:
-//! hover.add_trigger(id, element);
-//! hover.remove_trigger(id);
-//! // The root, each time the popup opens or closes, whatever the reason:
-//! hover.opened(OpenedWith::Hover);
-//! hover.closed(true);
-//! ```
-//!
-//! `on_open` and `on_close` change the popup's state and call
-//! [`Hover::opened`] or [`Hover::closed`] before they return, as Base UI's
-//! store tells its hover hooks while it changes.
-
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -60,55 +28,26 @@ const DATA_SIDE: &str = "data-side";
 const DIRECTION: &str = "direction";
 const RTL: &str = "rtl";
 
-/// What the hover of one popup reads and calls.
 #[derive(Clone, Copy)]
 pub struct HoverOptions {
-    /// Whether hover opens and closes the popup.
     pub enabled: Signal<bool>,
-    /// How hover opens and closes it, read on each event.
     pub settings: Signal<HoverSettings>,
-    /// The popup is open.
     pub open: Signal<bool>,
-    /// The trigger the popup belongs to: set when it opens, kept until its
-    /// exit animation ends.
     pub trigger: Signal<Option<TriggerId>>,
-    /// The popup plays its exit animation.
     pub closing: Signal<bool>,
-    /// The popup's floating element, its positioner, once in the page.
-    /// The safe polygon reads the side it was drawn on from its
-    /// `data-side`.
     pub popup: Signal<Option<Element>, LocalStorage>,
-    /// A popup nested in this one is open (Base UI's floating tree).
     pub has_open_child: Signal<bool>,
-    /// Opens the popup on a trigger, for a hover (`trigger-hover`).
     pub on_open: Callback<TriggerId>,
-    /// Closes the popup, for a hover (`trigger-hover`).
     pub on_close: Callback<()>,
-    /// Whether a hover may open the popup now (`shouldOpen`).
     pub should_open: Option<Callback<(), bool>>,
-    /// The element a pointer block covers (the safe polygon's `getScope`),
-    /// the page's body by default.
     pub scope: Option<Callback<(), Option<Element>>>,
-    /// The floating element of the popup this one is nested in: the
-    /// popup's own block takes the pointer back from it and covers it.
     pub parent_popup: Option<Callback<(), Option<Element>>>,
-    /// Whether the popup's tree keeps it open as the pointer leaves it,
-    /// asked first: while its parent has an open child (the tree then
-    /// closes it once that ends), or when the pointer goes into a popup
-    /// nested in it. A tree that waits for the end also listens to the
-    /// popup's `mouseenter` to stop waiting.
     pub keeps_on_leave: Option<Callback<MouseEvent, bool>>,
-    /// The first pointer move over a trigger counts as entering it (Base
-    /// UI's `move`), once each time hover is enabled.
     pub move_opens: bool,
-    /// A `mouseout` from a trigger cancels a pending open (Base UI's
-    /// `guardStaleOpen`).
     pub guard_stale_open: bool,
 }
 
 impl HoverOptions {
-    /// Options that open and close through these callbacks, and do
-    /// nothing else until filled in.
     pub fn new(on_open: Callback<TriggerId>, on_close: Callback<()>) -> Self {
         Self {
             enabled: Signal::from(true),
@@ -130,16 +69,13 @@ impl HoverOptions {
     }
 }
 
-/// A trigger in the page and the listeners on it.
 struct TriggerEntry {
     id: TriggerId,
     element: Element,
-    /// The next pointer move counts as entering the trigger.
     armed: Rc<Cell<bool>>,
     _listeners: Vec<Listener>,
 }
 
-/// The elements a pointer block changed.
 struct Blocked {
     owner: usize,
     scope: HtmlElement,
@@ -147,7 +83,6 @@ struct Blocked {
     popup: Option<HtmlElement>,
 }
 
-/// The page side of one popup's hover.
 struct HoverPage {
     intent: HoverIntent,
     triggers: Vec<TriggerEntry>,
@@ -187,18 +122,13 @@ impl HoverPage {
     }
 }
 
-/// The hover of one popup: hand it the triggers as they enter the page,
-/// and tell it when the popup opens or closes.
 #[derive(Clone, Copy)]
 pub struct Hover {
     options: HoverOptions,
     page: StoredValue<HoverPage, LocalStorage>,
-    /// Tells this hover's pointer block from another's.
     owner: usize,
 }
 
-/// Starts the hover of one popup. Call it in the part that holds the
-/// popup's state, such as its root.
 pub fn use_hover_intent(options: HoverOptions) -> Hover {
     let hover = Hover {
         options,
@@ -236,7 +166,6 @@ pub fn use_hover_intent(options: HoverOptions) -> Hover {
 }
 
 impl Hover {
-    /// A trigger entered the page.
     pub fn add_trigger(&self, id: TriggerId, element: Element) {
         let armed = Rc::new(Cell::new(true));
         let listeners = self.listen_to_trigger(id, &element, armed.clone());
@@ -255,7 +184,6 @@ impl Hover {
         drop(replaced);
     }
 
-    /// A trigger left the page.
     pub fn remove_trigger(&self, id: TriggerId) {
         let removed = self.page.try_update_value(|page| {
             let index = page.triggers.iter().position(|entry| entry.id == id);
@@ -264,12 +192,10 @@ impl Hover {
         drop(removed);
     }
 
-    /// The popup opened, or opened again while open, whatever the reason.
     pub fn opened(&self, with: OpenedWith) {
         let _ = self.page.try_update_value(|page| page.intent.opened(with));
     }
 
-    /// The popup closed: `by_hover` when a hover closed it.
     pub fn closed(&self, by_hover: bool) {
         let actions = self
             .page
@@ -277,8 +203,6 @@ impl Hover {
         self.run(actions.unwrap_or_default());
     }
 
-    /// The popup as the intent reads it, `None` once the popup's part left
-    /// the page.
     fn popup_state(&self) -> Option<PopupState> {
         let options = self.options;
         let popup = options.popup.try_with_untracked(Option::is_some)?;
@@ -291,7 +215,6 @@ impl Hover {
         })
     }
 
-    /// Hands an event to the intent, then takes the steps it answers with.
     fn decide(
         &self,
         decide: impl FnOnce(&mut HoverIntent, HoverSettings, PopupState) -> Vec<HoverAction>,
@@ -313,8 +236,6 @@ impl Hover {
         enabled.unwrap_or(false)
     }
 
-    /// Takes the steps one at a time, holding nothing while the popup
-    /// opens or closes, since that calls back into the hover.
     fn run(&self, actions: Vec<HoverAction>) {
         for action in actions {
             match action {
@@ -400,8 +321,6 @@ impl Hover {
         self.decide(|intent, settings, popup| intent.pointer_moved(moved, settings, popup));
     }
 
-    /// An event as the safe polygon reads it, against the trigger it
-    /// measures and the popup.
     fn polygon_move(
         &self,
         event: &MouseEvent,
@@ -549,8 +468,6 @@ impl Hover {
         self.run(actions.unwrap_or_default());
     }
 
-    /// Base UI's `isTargetInsideEnabledTrigger`: the target is, or is
-    /// inside, a trigger of this popup that is not disabled.
     fn is_inside_enabled_trigger(&self, target: Option<&EventTarget>) -> bool {
         let Some(target) = target.and_then(|target| target.dyn_ref::<Element>()) else {
             return false;
@@ -650,8 +567,6 @@ impl Hover {
             .try_update_value(|page| page.intent.popup_pressed(opens_another_popup));
     }
 
-    /// Base UI's `applySafePolygonPointerEventsMutation`: the scope ignores
-    /// the pointer, the trigger and the popup take it.
     fn block_pointer(&self, trigger: TriggerId, scope: BlockScope) {
         let trigger = self
             .page
@@ -680,9 +595,6 @@ impl Hover {
             .try_update_value(|page| page.blocked = Some(blocked));
     }
 
-    /// The element a block covers: the one the options give, else, for
-    /// the popup's block, the scope in place, the parent popup or the root
-    /// owner around the trigger, else the body.
     fn scope_of(
         &self,
         scope: BlockScope,
@@ -719,7 +631,6 @@ impl Hover {
         Some(body.into())
     }
 
-    /// The popup this one is nested in, for the popup's own block.
     fn parent_for(&self, scope: BlockScope) -> Option<Element> {
         if scope == BlockScope::Page {
             return None;
@@ -737,7 +648,6 @@ impl Hover {
         scope.flatten()
     }
 
-    /// Base UI's `clearSafePolygonPointerEventsMutation`.
     fn unblock_pointer(&self) {
         let blocked = self.page.try_update_value(|page| page.blocked.take());
         let Some(Some(blocked)) = blocked else {
@@ -753,8 +663,6 @@ impl Hover {
         release_scope(&blocked.scope);
     }
 
-    /// The hover's part left the page: its timers stop and the page gets
-    /// the pointer back.
     fn stop(&self) {
         let timers = self.page.try_update_value(|page| {
             let follow = page.follow.take();
@@ -775,8 +683,6 @@ impl Hover {
     }
 }
 
-/// An element a press inside a popup counts as opening another popup
-/// with: an interactive element inside one with `aria-haspopup`.
 fn opens_another_popup(element: &Element) -> bool {
     let interactive = element.closest(INTERACTIVE_SELECTOR).ok().flatten();
     if interactive.is_none() {
@@ -786,9 +692,6 @@ fn opens_another_popup(element: &Element) -> bool {
     has_popup.is_some()
 }
 
-/// The side of its anchor the popup was drawn on, on the screen, as
-/// floating-ui's `placement` names it: its `data-side` read with its text
-/// direction.
 fn drawn_side(popup: &Element) -> Option<PhysicalSide> {
     let name = popup.get_attribute(DATA_SIDE)?;
     let side = Side::of_name(&name)?;
@@ -809,8 +712,6 @@ fn contains(parent: &Element, child: Option<&EventTarget>) -> bool {
     parent.contains(Some(node))
 }
 
-/// The event's target as Base UI's `getTarget` reads it: the first of its
-/// composed path.
 fn target_of(event: &Event) -> Option<EventTarget> {
     let path = event.composed_path();
     let first = path.get(0);
@@ -833,8 +734,6 @@ fn now() -> f64 {
     performance.map_or(0.0, |performance| performance.now())
 }
 
-/// A number property of an event, read as JavaScript holds it, fractions
-/// included.
 fn number_of(event: &Event, name: &str) -> f64 {
     let key = JsValue::from_str(name);
     let value = Reflect::get(event, &key).ok();
@@ -864,8 +763,6 @@ fn remove_pointer_events(element: Option<&HtmlElement>) {
 }
 
 thread_local! {
-    /// The hover whose block holds each scope, as Base UI's
-    /// `pointerEventsMutationOwnerByScopeElement`.
     static SCOPE_OWNERS: std::cell::RefCell<Vec<(HtmlElement, usize, Hover)>> =
         const { std::cell::RefCell::new(Vec::new()) };
     static OWNER_COUNT: Cell<usize> = const { Cell::new(0) };
@@ -903,8 +800,6 @@ fn release_scope(scope: &HtmlElement) {
     });
 }
 
-/// Ends another hover's block on the scope, as Base UI clears another
-/// instance's mutation before it makes its own.
 fn take_scope_from_others(scope: &HtmlElement, owner: usize) {
     let other = SCOPE_OWNERS.with(|owners| {
         let owners = owners.borrow();
@@ -928,7 +823,6 @@ fn is_same(element: Option<&Element>, other: Option<&Element>) -> bool {
 }
 
 impl Hover {
-    /// Ends this hover's block because another hover blocks the same scope.
     fn unblock_other(&self) {
         let blocked = self.page.try_update_value(|page| page.blocked.take());
         let Some(Some(blocked)) = blocked else {

@@ -1,29 +1,3 @@
-//! The headless accordion: Base UI's `Accordion`, for Leptos.
-//!
-//! ```ignore
-//! use ndekoui_leptos::accordion::{
-//!     Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger,
-//! };
-//!
-//! view! {
-//!     <Accordion default_value=vec!["plan".to_owned()]>
-//!         <AccordionItem value="plan">
-//!             <AccordionHeader>
-//!                 <AccordionTrigger>"Can I change my plan later?"</AccordionTrigger>
-//!             </AccordionHeader>
-//!             <AccordionPanel>"Yes."</AccordionPanel>
-//!         </AccordionItem>
-//!     </Accordion>
-//! }
-//! ```
-//!
-//! Each item is a collapsible whose panel is open while the root's value
-//! holds the item's value. A single accordion keeps one item open at most;
-//! `multiple` lets several stay open. The panel writes
-//! `--accordion-panel-height` and `--accordion-panel-width` as it opens and
-//! closes, as the collapsible's panel does. Base UI 1.9.0 gives the
-//! triggers no arrow keys: Tab moves between them.
-
 use leptos::context::Provider;
 use leptos::ev;
 use leptos::prelude::*;
@@ -35,7 +9,6 @@ use crate::button::{Button as ButtonPrimitive, bool_text, presence};
 use crate::collapsible::{CollapsibleContext, PanelElement};
 use crate::id::use_id;
 
-/// What the root shares with its items.
 #[derive(Clone, Copy)]
 struct AccordionContext {
     value: Signal<Vec<String>>,
@@ -44,7 +17,6 @@ struct AccordionContext {
     orientation: Signal<Orientation>,
     hidden_until_found: bool,
     keep_mounted: bool,
-    /// The items' ids, in the order they came, for their `data-index`.
     items: RwSignal<Vec<String>>,
     is_mounted: RwSignal<bool>,
 }
@@ -56,8 +28,6 @@ impl AccordionContext {
     }
 }
 
-/// What an item shares with its header, trigger and panel, beside the
-/// collapsible it opens.
 #[derive(Clone, Copy)]
 struct AccordionItemContext {
     accordion: AccordionContext,
@@ -89,48 +59,23 @@ impl AccordionItemContext {
         presence(disabled)
     }
 
-    /// The id the panel's `aria-labelledby` names.
     fn trigger_id(self) -> Option<String> {
         let generated = self.default_trigger_id.get_value();
         self.trigger_ids.with(|ids| ids.id_of(&generated))
     }
 }
 
-/// Base UI's `Accordion.Root`: a `<div>` that holds which items are open.
-/// `value` holds the state for the caller, and `default_value` gives the
-/// first one. Other attributes reach the `<div>` through `attr:`.
 #[component]
 pub fn Accordion(
-    /// The values of the open items, when the caller holds the state.
-    #[prop(into, optional)]
-    value: MaybeProp<Vec<String>>,
-    /// The values of the items open at first, when the caller does not
-    /// hold the state.
-    #[prop(optional)]
-    default_value: Vec<String>,
-    /// Runs with the new values each time an item opens or closes.
-    #[prop(into, optional)]
-    on_value_change: Option<Callback<Vec<String>>>,
-    /// Whether several items may stay open at once.
-    #[prop(optional)]
-    multiple: bool,
-    /// Whether every trigger ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Which way the items lie, down the page unless given.
-    #[prop(into, optional)]
-    orientation: MaybeProp<Orientation>,
-    /// Whether closed panels stay in the page as `hidden="until-found"`,
-    /// unless a panel says otherwise.
-    #[prop(optional)]
-    hidden_until_found: bool,
-    /// Whether closed panels stay in the page, hidden, unless a panel says
-    /// otherwise.
-    #[prop(optional)]
-    keep_mounted: bool,
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] value: MaybeProp<Vec<String>>,
+    #[prop(optional)] default_value: Vec<String>,
+    #[prop(into, optional)] on_value_change: Option<Callback<Vec<String>>>,
+    #[prop(optional)] multiple: bool,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] orientation: MaybeProp<Orientation>,
+    #[prop(optional)] hidden_until_found: bool,
+    #[prop(optional)] keep_mounted: bool,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let held_value = RwSignal::new(default_value);
@@ -142,8 +87,6 @@ pub fn Accordion(
         let given = orientation.get();
         given.unwrap_or(Orientation::Vertical)
     });
-    // Tells the caller, then keeps the new values, unless the caller holds
-    // the state.
     let change_value = Callback::new(move |(item, next_open): (String, bool)| {
         let current = open_values.get_untracked();
         let next = next_value(&current, &item, next_open, multiple);
@@ -163,7 +106,6 @@ pub fn Accordion(
         items: RwSignal::new(Vec::new()),
         is_mounted,
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| is_mounted.set(true));
 
     view! {
@@ -177,23 +119,12 @@ pub fn Accordion(
     }
 }
 
-/// Base UI's `Accordion.Item`: a `<div>` around one header and its panel,
-/// open while the root's value holds `value`. Other attributes reach the
-/// `<div>` through `attr:`.
 #[component]
 pub fn AccordionItem(
-    /// The item's value, in place of a generated one.
-    #[prop(into, optional)]
-    value: Option<String>,
-    /// Whether the item's trigger ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Runs with the new state each time the item opens or closes.
-    #[prop(into, optional)]
-    on_open_change: Option<Callback<bool>>,
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] value: Option<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] on_open_change: Option<Callback<bool>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let accordion = expect_context::<AccordionContext>();
@@ -209,7 +140,6 @@ pub fn AccordionItem(
         let root = accordion.disabled.get();
         own || root
     });
-    // Tells the caller, then hands the change to the root.
     let change_open = Callback::new(move |next_open: bool| {
         if let Some(callback) = on_open_change {
             callback.run(next_open);
@@ -225,7 +155,6 @@ pub fn AccordionItem(
         is_panel_hidden(open, mounted)
     });
     let default_trigger_id = StoredValue::new(use_id());
-    // The generated trigger id stands for the item in the root's list.
     let index = register_item(accordion, default_trigger_id);
     let item = AccordionItemContext {
         accordion,
@@ -253,11 +182,7 @@ pub fn AccordionItem(
     }
 }
 
-/// Adds the item to the root's list once the page has it, and drops it
-/// when it leaves, as Base UI's composite list does; gives back the item's
-/// `data-index`.
 fn register_item(accordion: AccordionContext, item_id: StoredValue<String>) -> Signal<i32> {
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let id = item_id.get_value();
         accordion.items.update(|items| items.push(id));
@@ -279,13 +204,9 @@ fn register_item(accordion: AccordionContext, item_id: StoredValue<String>) -> S
     })
 }
 
-/// Base UI's `Accordion.Header`: the `<h3>` around an item's trigger.
-/// Other attributes reach the `<h3>` through `attr:`.
 #[component]
 pub fn AccordionHeader(
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let item = expect_context::<AccordionItemContext>();
@@ -305,20 +226,11 @@ pub fn AccordionHeader(
     }
 }
 
-/// Base UI's `Accordion.Trigger`: a `<button>` that opens and closes its
-/// item's panel, with `aria-expanded` and, while open, `aria-controls`.
-/// Other attributes reach the `<button>` through `attr:`.
 #[component]
 pub fn AccordionTrigger(
-    /// Whether the trigger ignores the user, beside the item's `disabled`.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// The trigger's `id`, in place of the generated one.
-    #[prop(into, optional)]
-    id: MaybeProp<String>,
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] id: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let item = expect_context::<AccordionItemContext>();
@@ -365,12 +277,8 @@ pub fn AccordionTrigger(
     }
 }
 
-/// Registers the trigger's `id` with its item while the trigger lives,
-/// again each time the `id` changes, as Base UI's trigger does in a layout
-/// effect.
 fn register_trigger_id(item: AccordionItemContext, id: MaybeProp<String>) {
     let registered = StoredValue::new(None::<String>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |previous: Option<()>| {
         let own_id = registered_id(id.get());
         let has_run = previous.is_some();
@@ -393,26 +301,12 @@ fn register_trigger_id(item: AccordionItemContext, id: MaybeProp<String>) {
     });
 }
 
-/// Base UI's `Accordion.Panel`: a `<div>` with the item's content and
-/// `role="region"`, in the page while open and while it closes, or always
-/// with `keep_mounted` or `hidden_until_found`, which default to the
-/// root's. Other attributes reach the `<div>` through `attr:`.
 #[component]
 pub fn AccordionPanel(
-    /// Whether the closed panel stays in the page as
-    /// `hidden="until-found"`, in place of the root's choice.
-    #[prop(optional)]
-    hidden_until_found: Option<bool>,
-    /// Whether the closed panel stays in the page, hidden, in place of the
-    /// root's choice.
-    #[prop(optional)]
-    keep_mounted: Option<bool>,
-    /// The panel's `id`, in place of the generated one.
-    #[prop(into, optional)]
-    id: MaybeProp<String>,
-    /// The classes of the element.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(optional)] hidden_until_found: Option<bool>,
+    #[prop(optional)] keep_mounted: Option<bool>,
+    #[prop(into, optional)] id: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let item = expect_context::<AccordionItemContext>();
@@ -443,14 +337,11 @@ mod tests {
     use super::*;
     use crate::owner_probe::{OwnerProbe, start_owner};
 
-    /// The open values of the accordion `probe` sees.
     fn value_seen(probe: OwnerProbe) -> Option<Vec<String>> {
         let seen = probe.read::<AccordionContext>();
         seen.map(|accordion| accordion.value.get_untracked())
     }
 
-    /// Whether the item `probe` sees is open, from the item and from its
-    /// panel's root.
     fn item_open_seen(probe: OwnerProbe) -> Option<(bool, bool)> {
         let item = probe.read::<AccordionItemContext>()?;
         let collapsible = probe.read::<CollapsibleContext>()?;
@@ -459,7 +350,6 @@ mod tests {
         Some((item_open, panel_open))
     }
 
-    /// The values `["a"]`, which open the item `a`.
     fn first_value() -> Vec<String> {
         vec!["a".to_string()]
     }

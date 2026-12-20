@@ -1,16 +1,3 @@
-//! The headless toggle: Base UI's `Toggle`, for Leptos, a button that stays
-//! pressed or released, alone or in a toggle group.
-//!
-//! ```ignore
-//! use ndekoui_leptos::toggle::Toggle as TogglePrimitive;
-//!
-//! view! {
-//!     <TogglePrimitive default_pressed=true attr:aria-label="Pin to sidebar">
-//!         "Pin"
-//!     </TogglePrimitive>
-//! }
-//! ```
-
 use leptos::context::Provider;
 use leptos::ev;
 use leptos::html;
@@ -28,24 +15,16 @@ use crate::composite::{CompositeItem, use_composite_item};
 use crate::toggle_group::{ToggleGroupContext, use_toggle_group};
 use crate::use_id;
 
-/// Whether a toggle is pressed and disabled, for the parts its children
-/// draw, as Base UI hands its `render` function the toggle's state.
 #[derive(Clone, Copy)]
 pub struct ToggleState {
-    /// Whether the toggle is pressed.
     pub pressed: Signal<bool>,
-    /// Whether the toggle ignores the user, on its own or with its group.
     pub disabled: Signal<bool>,
 }
 
-/// The state of the toggle that draws the calling component, when there is
-/// one.
 pub fn use_toggle_state() -> Option<ToggleState> {
     use_context::<ToggleState>()
 }
 
-/// The attributes of the toggle's `<button>`. In a group, the group gives
-/// the `tabindex`, and the toggle is out of the tab order until it does.
 #[derive(Clone, Copy, PartialEq)]
 struct ToggleAttributes {
     button_type: Option<&'static str>,
@@ -55,54 +34,19 @@ struct ToggleAttributes {
     data_disabled: bool,
 }
 
-/// Base UI's `Toggle`: a `<button>` that stays pressed or released, with
-/// `aria-pressed` and `data-pressed` following its state.
-///
-/// On its own, it holds its own state from `default_pressed`, or follows
-/// `pressed` when the caller holds it. In a `ToggleGroup`, it is pressed
-/// while the group holds its `value`, the group's `disabled` disables it
-/// too, and it shares the group's tab stop. The caller's handlers for
-/// clicks, presses and keys go through the `on_*` props, so the part skips
-/// them while disabled, as Base UI does; a click runs the caller's handler
-/// before the toggle changes. Other events and attributes reach the
-/// `<button>` through `on:` and `attr:`. The children can read the toggle's
-/// state with `use_toggle_state`.
 #[component]
 pub fn Toggle(
-    /// Whether the toggle is pressed, when the caller holds the state.
-    #[prop(into, optional)]
-    pressed: MaybeProp<bool>,
-    /// Whether the toggle starts pressed, when it holds its own state.
-    #[prop(optional)]
-    default_pressed: bool,
-    /// Runs with the new state each time the user presses the toggle.
-    #[prop(into, optional)]
-    on_pressed_change: Option<Callback<bool>>,
-    /// The toggle's value in its group. Left out or empty, the toggle
-    /// takes an id of its own.
-    #[prop(into, optional)]
-    value: MaybeProp<String>,
-    /// Whether the toggle ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// The classes of the `<button>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Runs on `click`, before the toggle changes, unless it is disabled.
-    #[prop(into, optional)]
-    on_click: Option<Callback<ev::MouseEvent>>,
-    /// Runs on `mousedown`, unless the toggle is disabled.
-    #[prop(into, optional)]
-    on_mouse_down: Option<Callback<ev::MouseEvent>>,
-    /// Runs on `pointerdown`, unless the toggle is disabled.
-    #[prop(into, optional)]
-    on_pointer_down: Option<Callback<ev::PointerEvent>>,
-    /// Runs on `keydown`, before the part, unless the toggle is disabled.
-    #[prop(into, optional)]
-    on_key_down: Option<Callback<ev::KeyboardEvent>>,
-    /// Runs on `keyup`, before the part, unless the toggle is disabled.
-    #[prop(into, optional)]
-    on_key_up: Option<Callback<ev::KeyboardEvent>>,
+    #[prop(into, optional)] pressed: MaybeProp<bool>,
+    #[prop(optional)] default_pressed: bool,
+    #[prop(into, optional)] on_pressed_change: Option<Callback<bool>>,
+    #[prop(into, optional)] value: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] on_click: Option<Callback<ev::MouseEvent>>,
+    #[prop(into, optional)] on_mouse_down: Option<Callback<ev::MouseEvent>>,
+    #[prop(into, optional)] on_pointer_down: Option<Callback<ev::PointerEvent>>,
+    #[prop(into, optional)] on_key_down: Option<Callback<ev::KeyboardEvent>>,
+    #[prop(into, optional)] on_key_up: Option<Callback<ev::KeyboardEvent>>,
     children: Children,
 ) -> impl IntoView {
     let group = use_toggle_group();
@@ -233,19 +177,15 @@ pub fn Toggle(
             on:keyup=key_up_handler
             on:focus=focus_handler
         >
-            // The toggle's children read it, and nothing beside the toggle.
             <Provider value=toggle_state>{children()}</Provider>
         </button>
     }
 }
 
-/// Base UI reads an empty value as no value.
 fn is_named(value: &str) -> bool {
     !value.is_empty()
 }
 
-/// Whether the toggle is pressed: in a group, while the group holds its
-/// value; on its own, as the caller or the toggle holds it.
 fn pressed_now(
     group: Option<ToggleGroupContext>,
     value: Signal<String>,
@@ -267,8 +207,6 @@ fn group_disables(group: Option<ToggleGroupContext>) -> bool {
     group.is_disabled()
 }
 
-/// The attributes Base UI gives the toggle's button: a button on its own,
-/// or a button inside the group's composite.
 fn toggle_attributes(is_in_group: bool, state: ButtonState) -> ToggleAttributes {
     if is_in_group {
         return group_attributes(state);
@@ -286,7 +224,6 @@ fn toggle_attributes(is_in_group: bool, state: ButtonState) -> ToggleAttributes 
 fn group_attributes(state: ButtonState) -> ToggleAttributes {
     let composite_state = composite_state_of(state);
     let attributes = composite_button_attributes(ButtonElement::Native, composite_state);
-    // Out of the tab order until the group gives the tab stop.
     let tab_index = item_tab_index(false);
     ToggleAttributes {
         button_type: attributes.button_type,
@@ -297,7 +234,6 @@ fn group_attributes(state: ButtonState) -> ToggleAttributes {
     }
 }
 
-/// A toggle leaves Base UI's `focusableWhenDisabled` out.
 fn composite_state_of(state: ButtonState) -> CompositeButtonState {
     CompositeButtonState {
         disabled: state.disabled,
@@ -305,7 +241,6 @@ fn composite_state_of(state: ButtonState) -> CompositeButtonState {
     }
 }
 
-/// The toggle joins its group's composite once the page has its button.
 fn join_group(
     group: Option<ToggleGroupContext>,
     node: NodeRef<html::Button>,
@@ -313,7 +248,6 @@ fn join_group(
 ) -> Option<CompositeItem> {
     let group = group?;
     let composite = group.composite();
-    // Only a tab or a radio takes Base UI's first tab stop, never a toggle.
     let not_active = Signal::stored(false);
     let item = use_composite_item(composite, node, disabled, not_active);
     Some(item)
@@ -348,7 +282,6 @@ fn key_up_rule(is_in_group: bool) -> KeyRule {
     key_up
 }
 
-/// Space presses a toggle of a group as soon as it goes down.
 fn group_key_down(element: ButtonElement, state: ButtonState, event: KeyEvent) -> KeyResponse {
     let composite_state = composite_state_of(state);
     composite_key_down(element, composite_state, event, false)

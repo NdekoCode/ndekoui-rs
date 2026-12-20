@@ -1,23 +1,3 @@
-//! The headless radio group: Base UI's `RadioGroup`, `Radio.Root` and
-//! `Radio.Indicator`, for Leptos.
-//!
-//! ```ignore
-//! use ndekoui_leptos::radio_group::{Radio, RadioGroup, RadioIndicator};
-//!
-//! view! {
-//!     <RadioGroup default_value="weekly" attr:aria-label="Digest frequency">
-//!         <label>
-//!             <Radio value="daily"><RadioIndicator /></Radio>
-//!             "Daily digest"
-//!         </label>
-//!         <label>
-//!             <Radio value="weekly"><RadioIndicator /></Radio>
-//!             "Weekly digest"
-//!         </label>
-//!     </RadioGroup>
-//! }
-//! ```
-
 use leptos::context::Provider;
 use leptos::ev;
 use leptos::html;
@@ -42,7 +22,6 @@ use crate::spread::SpreadProof;
 const CONTROL: CheckableControl = CheckableControl::Radio;
 const PRESENT: &str = "";
 
-/// What a radio group tells its radios.
 #[derive(Clone, Copy)]
 struct RadioGroupContext {
     value: Signal<Option<String>>,
@@ -50,54 +29,26 @@ struct RadioGroupContext {
     read_only: Signal<bool>,
     required: Signal<bool>,
     name: Signal<Option<String>>,
-    /// Whether an arrow key moved the focus in the group, so the radio that
-    /// takes the focus next is picked: Base UI's `touched`.
     moved_by_keyboard: StoredValue<bool>,
     pick: Callback<String>,
     composite: Composite,
 }
 
-/// What a radio tells its indicator.
 #[derive(Clone, Copy)]
 struct RadioContext {
     state: Signal<CheckableState>,
 }
 
-/// Base UI's `RadioGroup`: a `<div role="radiogroup">` whose radios share
-/// one value and one tab stop. The arrow keys move the focus from radio to
-/// radio and pick the radio they reach; Tab leaves the group from the
-/// picked radio.
-///
-/// `value` makes the group show the caller's value, and `default_value`
-/// gives the value it starts with. Other attributes and events reach the
-/// `<div>` through `attr:` and `on:`.
 #[component]
 pub fn RadioGroup(
-    /// The picked radio's value, held by the caller.
-    #[prop(into, optional)]
-    value: MaybeProp<String>,
-    /// The value the group starts with, when the caller does not hold it.
-    #[prop(into, optional)]
-    default_value: MaybeProp<String>,
-    /// Whether every radio of the group ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Whether the radios show the value without letting the user change it.
-    #[prop(into, optional)]
-    read_only: Signal<bool>,
-    /// Whether a form needs a radio picked.
-    #[prop(into, optional)]
-    required: Signal<bool>,
-    /// The name of the radios' hidden inputs, for a form.
-    #[prop(into, optional)]
-    name: MaybeProp<String>,
-    /// Runs with the new value each time the user picks a radio.
-    #[prop(into, optional)]
-    on_value_change: Option<Callback<String>>,
-    /// The classes of the `<div>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The radios, each inside its label.
+    #[prop(into, optional)] value: MaybeProp<String>,
+    #[prop(into, optional)] default_value: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] read_only: Signal<bool>,
+    #[prop(into, optional)] required: Signal<bool>,
+    #[prop(into, optional)] name: MaybeProp<String>,
+    #[prop(into, optional)] on_value_change: Option<Callback<String>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let starting_value = default_value.get_untracked();
@@ -141,9 +92,7 @@ pub fn RadioGroup(
         }
         composite.key_down(&event);
     };
-    // Leptos disposes the group's values before its nodes leave the page,
-    // and Chromium blurs a focused radio as it leaves: this focus can move
-    // out after the group is gone.
+    // NOTE: Chromium blurs a radio as it leaves the page, after Leptos disposed the group's values.
     let focus_out = move |event: ev::FocusEvent| {
         let group = group_node.try_get_untracked();
         let Some(Some(group)) = group else {
@@ -175,36 +124,15 @@ pub fn RadioGroup(
     }
 }
 
-/// Base UI's `Radio.Root` inside a `RadioGroup`: a `<span role="radio">`
-/// that acts as a button, beside a hidden `<input type="radio">` that holds
-/// the value for a form and that a `<label>` names. A click or Space picks
-/// it; Enter does nothing.
-///
-/// Other attributes and events reach the `<span>` through `attr:` and `on:`.
 #[component]
 pub fn Radio(
-    /// The value the radio gives its group when picked.
-    #[prop(into)]
-    value: String,
-    /// `id` of the hidden input, which a `<label for>` points at, in place
-    /// of the one the part makes.
-    #[prop(into, optional)]
-    id: MaybeProp<String>,
-    /// Whether the radio ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Whether the radio shows its state without letting the user change it.
-    #[prop(into, optional)]
-    read_only: Signal<bool>,
-    /// Whether a form needs the radio picked.
-    #[prop(into, optional)]
-    required: Signal<bool>,
-    /// The classes of the `<span>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The indicator, drawn inside the `<span>`.
-    #[prop(optional)]
-    children: Option<Children>,
+    #[prop(into)] value: String,
+    #[prop(into, optional)] id: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] read_only: Signal<bool>,
+    #[prop(into, optional)] required: Signal<bool>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let group = expect_context::<RadioGroupContext>();
     let root_id = use_id();
@@ -238,7 +166,6 @@ pub fn Radio(
     let span_node = NodeRef::<html::Span>::new();
     let input_node = NodeRef::<html::Input>::new();
     let item = use_composite_item(group.composite, span_node, is_disabled, is_checked);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| name_by_label(span_node, input_node));
 
     let input_style = move || {
@@ -357,19 +284,10 @@ pub fn Radio(
     }
 }
 
-/// Base UI's `Radio.Indicator`: a `<span>` drawn while its radio is picked.
-/// It enters with `data-starting-style` and leaves with `data-ending-style`,
-/// so its CSS transitions play, and carries the radio's state attributes
-/// for its styles.
 #[component]
 pub fn RadioIndicator(
-    /// Whether the indicator stays in the page while the radio is not
-    /// picked.
-    #[prop(optional)]
-    keep_mounted: bool,
-    /// The classes of the `<span>`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(optional)] keep_mounted: bool,
+    #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let context = expect_context::<RadioContext>();
     let state = context.state;
@@ -397,8 +315,6 @@ pub fn RadioIndicator(
     }
 }
 
-/// An empty attribute while `flag` holds, as Base UI writes `data-*`
-/// flags.
 fn present_when(flag: bool) -> Option<&'static str> {
     if flag {
         return Some(PRESENT);
@@ -406,7 +322,6 @@ fn present_when(flag: bool) -> Option<&'static str> {
     None
 }
 
-/// `"true"` while `flag` holds, as Base UI writes `aria-*` flags.
 fn present_as_true(flag: bool) -> Option<&'static str> {
     if flag {
         return Some("true");
@@ -414,7 +329,6 @@ fn present_as_true(flag: bool) -> Option<&'static str> {
     None
 }
 
-/// The modifier keys of a key event, for the group's arrows.
 fn modifiers_of(event: &KeyboardEvent) -> Modifiers {
     Modifiers {
         shift: event.get_modifier_state("Shift"),
@@ -424,7 +338,6 @@ fn modifiers_of(event: &KeyboardEvent) -> Modifiers {
     }
 }
 
-/// Whether the focus that leaves an element of the group lands inside it.
 fn focus_stays_inside(group: &web_sys::HtmlDivElement, event: &FocusEvent) -> bool {
     let Some(next) = event.related_target() else {
         return false;

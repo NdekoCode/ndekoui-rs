@@ -1,18 +1,3 @@
-//! A piece's own demonstration, for Leptos, as ndekoui's `useAutoplay`:
-//! each step calls a handler a person would trigger, while the piece is on
-//! screen. The first click or key inside the piece ends it for good, and so
-//! does the keyboard bringing focus into it, so the script never fights the
-//! person or moves what they just reached. It holds its place off screen
-//! and in a hidden tab, and it does not play under reduced motion. Steps
-//! must not move focus or open a layer outside the piece.
-//!
-//! ```ignore
-//! let steps = typing_steps("Plan a trip", write, TypingOptions::default());
-//! let Autoplay { node_ref, is_autoplaying, .. } =
-//!     use_autoplay::<Div>(steps, AutoplayOptions::new().loop_after(3000.0));
-//! view! { <div node_ref=node_ref>...</div> }
-//! ```
-
 use std::time::Duration;
 
 use leptos::prelude::*;
@@ -27,40 +12,29 @@ use crate::motion::use_prefers_reduced_motion;
 use crate::time::now_ms;
 use crate::visibility::{use_document_visible, use_in_view};
 
-/// The selector of a focus the keyboard brought.
 const FOCUS_VISIBLE: &str = ":focus-visible";
 
-/// A step of a demonstration, as ndekoui's `AutoplayStep`.
 #[derive(Clone, Copy)]
 pub struct AutoplayStep {
-    /// Milliseconds after the previous step.
     pub after: f64,
-    /// What a person would trigger.
     pub run: Callback<()>,
 }
 
 impl AutoplayStep {
-    /// A step that calls `run` `after` milliseconds after the previous one.
     pub fn new(after: f64, run: impl Fn() + Send + Sync + 'static) -> Self {
         let run = Callback::new(move |()| run());
         Self { after, run }
     }
 }
 
-/// How a demonstration plays, as ndekoui's `AutoplayOptions`.
 #[derive(Clone, Copy)]
 pub struct AutoplayOptions {
-    /// Starts again this long after the last step. Without it the
-    /// demonstration plays once.
     pub loop_after: Option<f64>,
-    /// Puts the piece back in its first state before a new round.
     pub on_reset: Option<Callback<()>>,
-    /// Whether the demonstration may play.
     pub is_enabled: Signal<bool>,
 }
 
 impl AutoplayOptions {
-    /// Plays once, enabled, with nothing to reset.
     pub fn new() -> Self {
         Self {
             loop_after: None,
@@ -69,7 +43,6 @@ impl AutoplayOptions {
         }
     }
 
-    /// Starts again `milliseconds` after the last step.
     pub fn loop_after(self, milliseconds: f64) -> Self {
         Self {
             loop_after: Some(milliseconds),
@@ -77,7 +50,6 @@ impl AutoplayOptions {
         }
     }
 
-    /// Calls `reset` before a new round.
     pub fn on_reset(self, reset: impl Fn() + Send + Sync + 'static) -> Self {
         let reset = Callback::new(move |()| reset());
         Self {
@@ -86,7 +58,6 @@ impl AutoplayOptions {
         }
     }
 
-    /// Plays only while `is_enabled` is true.
     pub fn enabled(self, is_enabled: impl Into<Signal<bool>>) -> Self {
         Self {
             is_enabled: is_enabled.into(),
@@ -101,26 +72,14 @@ impl Default for AutoplayOptions {
     }
 }
 
-/// `AutoplayGateContext`: a page that shows several pieces at once can let
-/// them play in turn. Under a closed gate a piece holds its place, as it
-/// does off screen, and takes up again where it stopped once the gate
-/// opens. Without it, the gate is open.
 #[derive(Clone, Copy)]
 pub struct AutoplayGateContext(pub Signal<bool>);
 
-/// What `use_autoplay` gives the piece.
 pub struct Autoplay<E: ElementType> {
-    /// The piece's element: the demonstration plays while it is on screen,
-    /// and a person takes it over inside it.
     pub node_ref: NodeRef<E>,
-    /// Whether enough of the piece is on screen.
     pub is_in_view: Signal<bool>,
-    /// Whether the demonstration still runs: not taken over, enabled, and
-    /// without reduced motion.
     pub is_autoplaying: Signal<bool>,
-    /// Ends the demonstration for good, as a person's press does.
     pub take_over: Callback<()>,
-    /// Puts the piece back in its first state and plays again.
     pub restart: Callback<()>,
 }
 
@@ -132,7 +91,6 @@ impl<E: ElementType> Clone for Autoplay<E> {
 
 impl<E: ElementType> Copy for Autoplay<E> {}
 
-/// Plays the steps, one timer at a time.
 #[derive(Clone, Copy)]
 struct Player {
     steps: Signal<Vec<AutoplayStep>>,
@@ -145,8 +103,6 @@ struct Player {
 }
 
 impl Player {
-    /// Runs `run` after `delay`, or after what was left of a step that
-    /// held its place.
     fn schedule(self, delay: f64, run: impl FnOnce() + 'static) {
         let saved = self.pending.get_value();
         let remaining = PendingStep::wait_of(saved, delay);
@@ -165,7 +121,6 @@ impl Player {
         self.timer.set_value(handle);
     }
 
-    /// After the last step: a new round once `loop_after` has passed.
     fn finish(self) {
         let Some(loop_after) = self.loop_after else {
             return;
@@ -201,7 +156,6 @@ impl Player {
         });
     }
 
-    /// The step at `index`, read as it is now.
     fn step_at(self, index: usize) -> Option<AutoplayStep> {
         let steps = self
             .steps
@@ -209,7 +163,6 @@ impl Player {
         steps.flatten()
     }
 
-    /// Stops the timer, and keeps what is left of the step's wait.
     fn hold(self) {
         let handle = self.timer.try_update_value(Option::take);
         if let Some(handle) = handle.flatten() {
@@ -225,21 +178,15 @@ impl Player {
     }
 }
 
-/// What a listener of the take-over watch calls.
 type EventCallback = Closure<dyn Fn(Event)>;
 
-/// Listens inside the piece for a person's press, key or keyboard focus.
-/// Dropping it stops listening.
 struct TakeOverWatch {
     element: Element,
     on_press: EventCallback,
     on_focus: EventCallback,
 }
 
-/// The events that end a demonstration when a person sends them, caught
-/// before the piece's own handlers.
 const PRESS_EVENTS: [&str; 2] = ["pointerdown", "keydown"];
-/// The event of a focus coming into the piece.
 const FOCUS_IN: &str = "focusin";
 
 impl TakeOverWatch {
@@ -299,8 +246,6 @@ impl Drop for TakeOverWatch {
     }
 }
 
-/// Whether the focus `event` brings is one the keyboard brought, on an
-/// HTML element.
 fn is_keyboard_focus(event: &Event) -> bool {
     let target = event.target();
     let Some(target) = target else {
@@ -314,14 +259,6 @@ fn is_keyboard_focus(event: &Event) -> bool {
     matched.unwrap_or(false)
 }
 
-/// Plays a piece's own demonstration while it is on screen, as ndekoui's
-/// `useAutoplay`: hand `node_ref` to the piece's element. Each step calls,
-/// after its wait, a handler a person would trigger; `steps` is read as it
-/// is when each step plays. The first press or key inside the piece ends
-/// the demonstration for good, and so does the keyboard bringing focus
-/// into it. It holds its place off screen, in a hidden tab and under a
-/// closed [`AutoplayGateContext`], then takes up where it stopped. It does
-/// not play under reduced motion. Nothing runs on the server.
 pub fn use_autoplay<E>(
     steps: impl Into<Signal<Vec<AutoplayStep>>>,
     options: AutoplayOptions,
@@ -367,7 +304,6 @@ where
         timer: StoredValue::new(None),
         round: RwSignal::new(0),
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_playing = should_play.get();
         player.round.track();
@@ -375,7 +311,6 @@ where
             return;
         }
         player.play_next();
-        // Runs before the effect runs again, and when the piece goes away.
         on_cleanup(move || player.hold());
     });
     let take_over_watch = StoredValue::new_local(None::<TakeOverWatch>);
@@ -386,7 +321,6 @@ where
         let element: &Element = loaded.unchecked_ref();
         let watched = element.clone();
         let started = TakeOverWatch::start(watched, is_taken_over);
-        // Setting the new watch drops the last one, which stops it.
         take_over_watch.set_value(Some(started));
     });
     on_cleanup(move || {
@@ -412,9 +346,6 @@ where
     }
 }
 
-/// One step per character of `text`, so a field fills the way a person
-/// types into it, as ndekoui's `typingSteps`: each step hands `write` the
-/// text typed so far.
 pub fn typing_steps(
     text: &str,
     write: impl Into<Callback<String>>,

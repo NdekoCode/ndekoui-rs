@@ -1,16 +1,3 @@
-//! Following a scroll, as motion's `useScroll` and `useSpring`: the
-//! position of the page or of a scrolling area, the progress of an element
-//! through it, and a value that follows another on a spring.
-//!
-//! ```ignore
-//! let target = ElementNode::new();
-//! let progress = use_scroll_progress(target, container_ref, ["start end", "end start"]);
-//! view! { <div node_ref=target style=move || offset_transform("translateY", progress.get()) /> }
-//! ```
-//!
-//! Each hook reads the page once a frame at most, and only after a scroll or
-//! a change of size.
-
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -29,14 +16,11 @@ use web_sys::{Element, EventTarget, HtmlElement, ResizeObserver};
 use super::frame_loop::{FrameLoop, clock_now};
 use crate::listener::{Listener, Phase};
 
-/// A listener that never cancels its event.
 const PASSIVE: Phase = Phase {
     capture: false,
     passive: true,
 };
 
-/// An element of any tag, for a hook that reads it: hand it to the
-/// element's `node_ref`.
 #[derive(Clone, Copy)]
 pub struct ElementNode {
     element: RwSignal<Option<Element>, LocalStorage>,
@@ -49,7 +33,6 @@ impl ElementNode {
         }
     }
 
-    /// The element, once it is in the page.
     pub fn get(&self) -> Option<Element> {
         self.element.get()
     }
@@ -68,8 +51,6 @@ impl<E: ElementType> NodeRefContainer<E> for ElementNode {
     }
 }
 
-/// Where the page, or a scrolling area, is scrolled to. Each value is 0
-/// until the page is read, as on the server.
 #[derive(Clone, Copy)]
 pub struct ScrollPosition {
     y: RwSignal<f64>,
@@ -78,55 +59,42 @@ pub struct ScrollPosition {
 }
 
 impl ScrollPosition {
-    /// How far it has scrolled down, in pixels.
     pub fn y(&self) -> Signal<f64> {
         self.y.into()
     }
 
-    /// From 0 to 1, how far it has scrolled sideways.
     pub fn x_progress(&self) -> Signal<f64> {
         self.x_progress.into()
     }
 
-    /// From 0 to 1, how far it has scrolled down.
     pub fn y_progress(&self) -> Signal<f64> {
         self.y_progress.into()
     }
 }
 
-/// Follows the scroll of `container`, or of the page without one, as
-/// motion's `useScroll({ container })`.
 pub fn use_scroll(container: Option<NodeRef<Div>>) -> ScrollPosition {
     let position = ScrollPosition {
         y: RwSignal::new(0.0),
         x_progress: RwSignal::new(0.0),
         y_progress: RwSignal::new(0.0),
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(scroller) = scroller_of(container) else {
             return;
         };
         let watch =
             ScrollWatch::start(&scroller, move |scroller| read_position(scroller, position));
-        // Owned by this run of the effect, so the watch is dropped, which
-        // stops it, when the effect runs again or goes away.
         StoredValue::new_local(watch);
     });
     position
 }
 
-/// From 0 to 1, how far `target` has gone down `container`, or the page
-/// without one, between the two points of `offset`, as motion's
-/// `useScroll({ target, container, offset })` gives `scrollYProgress`. The
-/// container must not be `position: static`.
 pub fn use_scroll_progress(
     target: ElementNode,
     container: Option<NodeRef<Div>>,
     offset: ScrollOffset,
 ) -> Signal<f64> {
     let progress = RwSignal::new(0.0);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(scroller) = scroller_of(container) else {
             return;
@@ -143,7 +111,6 @@ pub fn use_scroll_progress(
     progress.into()
 }
 
-/// A value that follows `source` on a spring, as motion's `useSpring`.
 pub fn use_spring(source: Signal<f64>, options: SpringOptions) -> Signal<f64> {
     let first = source.get_untracked();
     let value = RwSignal::new(first);
@@ -155,7 +122,6 @@ pub fn use_spring(source: Signal<f64>, options: SpringOptions) -> Signal<f64> {
         update(value, next);
         follow.is_moving()
     });
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let target = source.get();
         let mut follow = follow.borrow_mut();
@@ -176,8 +142,6 @@ fn update(signal: RwSignal<f64>, next: f64) {
     signal.try_set(next);
 }
 
-/// The element that scrolls: the page's own without a container, and `None`
-/// while the container is not in the page yet.
 fn scroller_of(container: Option<NodeRef<Div>>) -> Option<Element> {
     let Some(container) = container else {
         return document().scrolling_element();
@@ -186,14 +150,11 @@ fn scroller_of(container: Option<NodeRef<Div>>) -> Option<Element> {
     Some(element.into())
 }
 
-/// Whether the page itself scrolls `scroller`.
 fn is_page(scroller: &Element) -> bool {
     let page = document().scrolling_element();
     page.as_ref() == Some(scroller)
 }
 
-/// Reads a scroller after each of its scrolls and changes of size, once a
-/// frame at most, and once at the start. Dropping it stops it.
 struct ScrollWatch {
     _frames: FrameLoop,
     _listeners: [Listener; 2],
@@ -229,7 +190,6 @@ impl ScrollWatch {
     }
 }
 
-/// What the scroll events of a scroller reach: the page's go to the window.
 fn event_source_of(scroller: &Element, scrolls_page: bool) -> EventTarget {
     if scrolls_page {
         return window().into();
@@ -237,7 +197,6 @@ fn event_source_of(scroller: &Element, scrolls_page: bool) -> EventTarget {
     scroller.clone().into()
 }
 
-/// Starts a frame each time an element's size changes, until dropped.
 struct SizeWatch {
     observer: ResizeObserver,
     _on_resize: Closure<dyn FnMut()>,
@@ -277,8 +236,6 @@ fn read_position(scroller: &Element, position: ScrollPosition) {
     update(position.x_progress, x_progress);
 }
 
-/// How far a scroller has gone sideways from where its lines start. One
-/// that reads right to left counts its `scrollLeft` down from 0.
 fn distance_from_start(scroller: &Element) -> f64 {
     let left = number_of(scroller, "scrollLeft");
     let style = window().get_computed_style(scroller);
@@ -303,8 +260,6 @@ fn progress_of(scroller: &Element, target: &Element, offset: ScrollOffset) -> f6
     axis.progress(offset, viewport_size())
 }
 
-/// How far down the scroller's content the target starts, from its offset
-/// parents, so the transforms that move it do not count.
 fn inset_of(target: &Element, scroller: &Element) -> f64 {
     let mut inset = 0;
     let mut current = Some(target.clone());
@@ -336,8 +291,6 @@ fn viewport_size() -> MeasuredSize {
     }
 }
 
-/// A property of an element with its decimals, which the bindings drop from
-/// `scrollTop` and `scrollLeft`.
 fn number_of(element: &Element, name: &str) -> f64 {
     let key = JsValue::from_str(name);
     let found = Reflect::get(element, &key);

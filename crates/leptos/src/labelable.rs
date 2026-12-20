@@ -1,16 +1,3 @@
-//! How a control takes its name and its description, as Base UI's
-//! `LabelableProvider` and `useAriaLabelledBy` give them.
-//!
-//! A field provides a `Labelable`: its label points at the control's id,
-//! and the control lists the ids of the field's label, descriptions and
-//! errors in its `aria-labelledby` and `aria-describedby`. A control takes
-//! its id from `use_labelable_id`, inside a field or not.
-//!
-//! A control drawn as a `<span>` takes its name from the `<label>` of its
-//! hidden input: a label names only the native input it wraps or points
-//! at, so the part finds that label and points the span's
-//! `aria-labelledby` at it, giving the label an id when it has none.
-
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use leptos::prelude::*;
@@ -26,10 +13,6 @@ const ARIA_LABELLEDBY: &str = "aria-labelledby";
 const ARIA_LABEL: &str = "aria-label";
 const LABEL_ID_SUFFIX: &str = "-label";
 
-/// Points `control`'s `aria-labelledby` at the label of its hidden `input`,
-/// unless the control already has a name of its own. Run it once both are
-/// in the page: the server markup has no such attribute, as React's has
-/// none.
 pub(crate) fn label_by_input_label(control: &Element, input: &HtmlInputElement) {
     let has_name = has_own_name(control);
     if has_name {
@@ -42,8 +25,6 @@ pub(crate) fn label_by_input_label(control: &Element, input: &HtmlInputElement) 
     let _ = control.set_attribute(ARIA_LABELLEDBY, &label_id);
 }
 
-/// Whether the control is named by its caller: an `aria-labelledby`, or an
-/// `aria-label` with text, which wins over any label.
 fn has_own_name(control: &Element) -> bool {
     let has_labelled_by = control.has_attribute(ARIA_LABELLEDBY);
     let aria_label = control.get_attribute(ARIA_LABEL);
@@ -52,8 +33,6 @@ fn has_own_name(control: &Element) -> bool {
     has_labelled_by || has_aria_label
 }
 
-/// The label of the input: the `<label>` around it, else the `<label>`
-/// right after it that points at it, else the first of its labels.
 fn associated_label(input: &HtmlInputElement) -> Option<Element> {
     let parent = input.parent_element();
     let wrapping = parent.filter(is_label);
@@ -85,7 +64,6 @@ fn is_label(element: &Element) -> bool {
     element.tag_name() == LABEL_TAG
 }
 
-/// The label's id, which it takes from the input's when it has none.
 fn id_of_label(label: &Element, input: &HtmlInputElement) -> String {
     let current = label.id();
     if !current.is_empty() {
@@ -97,29 +75,18 @@ fn id_of_label(label: &Element, input: &HtmlInputElement) -> String {
     made
 }
 
-/// The number of the next control that registers its id.
 static NEXT_SOURCE: AtomicU64 = AtomicU64::new(0);
 
-/// What a field tells its label, its control and its messages: Base UI's
-/// `LabelableContext`.
 #[derive(Clone, Copy)]
 pub(crate) struct Labelable {
-    /// The id the label points at, which the control takes.
     control_id: RwSignal<String>,
-    /// The id the field made, which the control takes unless it gives its
-    /// own.
     default_id: StoredValue<String>,
-    /// The ids the controls gave, in the order they registered.
     registrations: StoredValue<Vec<(u64, String)>>,
-    /// The id of the field's label.
     label_id: RwSignal<Option<String>>,
-    /// The ids of the field's descriptions and shown errors.
     message_ids: RwSignal<Vec<String>>,
 }
 
 impl Labelable {
-    /// The context a field gives its parts through a `Provider`. Call it
-    /// once in the field's body.
     pub(crate) fn new() -> Self {
         let made_id = use_id();
         let control_id = RwSignal::new(made_id.clone());
@@ -132,33 +99,26 @@ impl Labelable {
         }
     }
 
-    /// The context of the field around the caller, if any.
     pub(crate) fn around() -> Option<Self> {
         use_context::<Self>()
     }
 
-    /// The control's id, which the label points at.
     pub(crate) fn control_id(self) -> String {
         self.control_id.get()
     }
 
-    /// The id of the field's label, once the label is in the page.
     pub(crate) fn label_id(self) -> Option<String> {
         self.label_id.get()
     }
 
-    /// The control's `aria-describedby`: `own`, then the ids of the
-    /// field's descriptions and shown errors.
     pub(crate) fn described_by(self, own: Option<&str>) -> Option<String> {
         self.message_ids.with(|ids| described_by(own, ids))
     }
 
-    /// Makes `id` the field's label, until `forget_label` takes it back.
     pub(crate) fn set_label(self, id: String) {
         let _ = self.label_id.try_set(Some(id));
     }
 
-    /// Forgets the label `id`, unless another label took its place.
     pub(crate) fn forget_label(self, id: &str) {
         let _ = self.label_id.try_update(|current| {
             let is_current = current.as_deref() == Some(id);
@@ -168,22 +128,16 @@ impl Labelable {
         });
     }
 
-    /// Lists `id` among the messages that describe the control.
     pub(crate) fn add_message(self, id: String) {
         let _ = self.message_ids.try_update(|ids| ids.push(id));
     }
 
-    /// Takes `id` out of the messages that describe the control.
     pub(crate) fn remove_message(self, id: &str) {
         let _ = self
             .message_ids
             .try_update(|ids| ids.retain(|known| known != id));
     }
 
-    /// Registers the id a control gives, or forgets it with `None`, as
-    /// Base UI's `registerControlId`: the label keeps pointing at its
-    /// current control while that one stays registered, else at the first
-    /// registered one.
     fn register_control_id(self, source: u64, id: Option<String>) {
         let _ = self
             .registrations
@@ -201,8 +155,6 @@ impl Labelable {
         let _ = self.control_id.try_set(chosen);
     }
 
-    /// Points the label back at the field's own id, once no control gives
-    /// one.
     fn reset_control_id(self) {
         let Some(registrations) = self.registrations.try_get_value() else {
             return;
@@ -218,8 +170,6 @@ impl Labelable {
     }
 }
 
-/// Keeps the id `source` gives in its place among the registrations, adds
-/// it at the end when new, or takes it out with `None`.
 fn registered(registrations: &mut Vec<(u64, String)>, source: u64, id: Option<String>) {
     let place = registrations.iter().position(|(known, _)| *known == source);
     match (place, id) {
@@ -232,8 +182,6 @@ fn registered(registrations: &mut Vec<(u64, String)>, source: u64, id: Option<St
     }
 }
 
-/// The id the label points at next: the current one while a control still
-/// gives it, else the first registered, or no change when none is left.
 fn next_control_id(registrations: &[(u64, String)], current: &str) -> Option<String> {
     let still_given = registrations.iter().any(|(_, id)| id == current);
     if still_given {
@@ -243,11 +191,6 @@ fn next_control_id(registrations: &[(u64, String)], current: &str) -> Option<Str
     first.map(|(_, id)| id.clone())
 }
 
-/// The id of a control, as Base UI's `useLabelableId` gives it: outside a
-/// field, `id`, else one the part makes; inside a field, the field's control
-/// id, which takes `id` once the control is in the page, so the server
-/// markup shows the field's own id, as React's does. Call it once in the
-/// control's body.
 pub(crate) fn use_labelable_id(id: MaybeProp<String>) -> Signal<String> {
     let made_id = use_id();
     let Some(labelable) = Labelable::around() else {
@@ -258,7 +201,6 @@ pub(crate) fn use_labelable_id(id: MaybeProp<String>) -> Signal<String> {
     };
     let source = NEXT_SOURCE.fetch_add(1, Ordering::Relaxed);
     let had_own_id = StoredValue::new(false);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let given = id.get();
         let next = match given {

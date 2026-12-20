@@ -1,7 +1,3 @@
-//! The page's clock.
-
-/// The time in milliseconds since the epoch, as `Date.now()` reads it. Off
-/// the page, as on the server, it reads the system's clock.
 pub fn now_ms() -> f64 {
     clock_now_ms()
 }
@@ -21,9 +17,6 @@ fn clock_now_ms() -> f64 {
     milliseconds.floor()
 }
 
-/// How far the local clock runs ahead of UTC at `at_ms`, in milliseconds, as
-/// `-new Date(at_ms).getTimezoneOffset()` reads it. Off the page, as on the
-/// server, it reads the system's time zone.
 pub fn local_offset_ms(at_ms: f64) -> f64 {
     clock_offset_ms(at_ms)
 }
@@ -48,8 +41,6 @@ fn clock_offset_ms(at_ms: f64) -> f64 {
     f64::from(seconds_ahead) * 1000.0
 }
 
-/// Waits `delay_ms` milliseconds on the page's timer, as a promise that
-/// `setTimeout` resolves. Call it on the page only, from an event.
 pub async fn wait_ms(delay_ms: u64) {
     let delay = i32::try_from(delay_ms).unwrap_or(i32::MAX);
     let promise = js_sys::Promise::new(&mut |resolve, _reject| {

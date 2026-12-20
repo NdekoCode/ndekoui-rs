@@ -1,6 +1,3 @@
-//! The parts around a combobox's input: the input, its group, the trigger,
-//! the icon and the clear button.
-
 use leptos::attribute_interceptor::AttributeInterceptor;
 use leptos::ev;
 use leptos::prelude::*;
@@ -34,14 +31,9 @@ const FALSE: &str = "false";
 const DISMISS: &str = "Dismiss";
 const TOUCH: &str = "touch";
 const INSERT_REPLACEMENT_TEXT: &str = "insertReplacementText";
-/// What Base UI's `isInteractiveElement` treats as a control of its own,
-/// which a press on the input's group leaves alone.
 const INTERACTIVE: &str = "button,a[href],[role=\"button\"],select,[tabindex]:not([tabindex=\"-1\"]),input:not([type=\"hidden\"]):not([disabled]),[contenteditable]:not([contenteditable=\"false\"]),textarea:not([disabled])";
-/// Base UI's `visuallyHidden`, for the dismiss button screen readers reach.
 const VISUALLY_HIDDEN: &str = "clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;padding:0;width:1px;height:1px;margin:-1px;position:fixed;top:0;left:0";
 
-/// The field's state on a part outside the popup; a part inside the popup
-/// shows none, as Base UI's `DEFAULT_FIELD_STATE_ATTRIBUTES`.
 fn field_state_of(combobox: Combobox, inside_popup: bool) -> Option<FieldState> {
     if inside_popup {
         return None;
@@ -50,8 +42,6 @@ fn field_state_of(combobox: Combobox, inside_popup: bool) -> Option<FieldState> 
     Some(field.state())
 }
 
-/// The attributes the parts around the input share, as Base UI's
-/// `triggerStateAttributesMapping`.
 #[derive(Clone, Copy)]
 struct PartState {
     combobox: Combobox,
@@ -102,26 +92,12 @@ impl PartState {
     }
 }
 
-/// The input that filters the list, as Base UI's `Combobox.Input`. Outside
-/// the popup it takes the root's id and the field's state; inside it, the
-/// focus lands on it as the popup opens. Attributes given to it land on
-/// its `<input>`.
 #[component]
 pub fn ComboboxInput(
-    /// The input's id, inside the popup.
-    #[prop(into, optional)]
-    id: MaybeProp<String>,
-    /// The input's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the input ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Runs first on `keydown`. Returning `true` keeps the input's own
-    /// handling of the key from running, as Base UI's
-    /// `preventBaseUIHandler`.
-    #[prop(into, optional)]
-    on_key_down: Option<Callback<ev::KeyboardEvent, bool>>,
+    #[prop(into, optional)] id: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] on_key_down: Option<Callback<ev::KeyboardEvent, bool>>,
 ) -> impl IntoView {
     let context = use_combobox();
     let combobox = context.combobox;
@@ -244,9 +220,6 @@ pub fn ComboboxInput(
         let draws = is_open && manages_focus;
         draws.then(|| view! { <DismissButton combobox=combobox element=combobox.start_dismiss/> })
     };
-    // Leptos holds at most 26 attributes on one element, counting the ones
-    // a caller spreads on it, so the state attributes and the listeners go
-    // in a group each.
     let state_attributes = move || {
         (
             custom_attribute("data-popup-open", move || part.popup_open()),
@@ -319,7 +292,6 @@ pub fn ComboboxInput(
     }
 }
 
-/// The field a part outside the popup reports to.
 fn field_of(combobox: Combobox, inside_popup: bool) -> Option<crate::field::FieldContext> {
     if inside_popup {
         return None;
@@ -327,15 +299,12 @@ fn field_of(combobox: Combobox, inside_popup: bool) -> Option<crate::field::Fiel
     combobox.field
 }
 
-/// The value of the input an event comes from.
 fn target_value(event: &Event) -> String {
     let target = event.target();
     let input = target.and_then(|target| target.dyn_into::<HtmlInputElement>().ok());
     input.map(|input| input.value()).unwrap_or_default()
 }
 
-/// Typing in the input, as Base UI's `ComboboxInput` `onChange`: the text
-/// filters the list, which opens on text the user typed.
 fn input_change(combobox: Combobox, event: &Event, is_composing: bool, is_disabled: bool) {
     let text = target_value(event);
     let input_type = event
@@ -367,8 +336,6 @@ fn input_change(combobox: Combobox, event: &Event, is_composing: bool, is_disabl
     }
 }
 
-/// A key in the input, as Base UI's `ComboboxInput` `onKeyDown`, before the
-/// list navigation: returns whether the key is spent.
 fn input_key_down(context: ComboboxContext, event: &ev::KeyboardEvent, is_disabled: bool) -> bool {
     let combobox = context.combobox;
     if has_any_modifier(event) {
@@ -400,7 +367,6 @@ fn input_key_down(context: ComboboxContext, event: &ev::KeyboardEvent, is_disabl
         let length = input.value().chars().count() as u32;
         let cursor = cursor_of(is_home, length);
         let _ = input.set_selection_range(cursor, cursor);
-        // An input in the popup lets the list take the key as well.
         let inside_popup = combobox.input_inside_popup.get_untracked();
         return !inside_popup;
     }
@@ -459,7 +425,6 @@ fn input_key_down(context: ComboboxContext, event: &ev::KeyboardEvent, is_disabl
     true
 }
 
-/// Whether Ctrl, Shift, Alt or Meta is held.
 fn has_any_modifier(event: &ev::KeyboardEvent) -> bool {
     let ctrl = event.ctrl_key();
     let shift = event.shift_key();
@@ -468,7 +433,6 @@ fn has_any_modifier(event: &ev::KeyboardEvent) -> bool {
     ctrl || shift || alt || meta
 }
 
-/// Where Home or End puts the caret.
 fn cursor_of(is_home: bool, length: u32) -> u32 {
     if is_home {
         return 0;
@@ -476,7 +440,6 @@ fn cursor_of(is_home: bool, length: u32) -> u32 {
     length
 }
 
-/// Moves the focus to the chip at `index`.
 pub(super) fn focus_chip(combobox: Combobox, index: usize) {
     let chip = combobox.chips.with_untracked(|entries| {
         let entry = entries.get(index)?;
@@ -491,14 +454,8 @@ pub(super) fn focus_chip(combobox: Combobox, index: usize) {
     let _ = chip.focus();
 }
 
-/// The hidden button that closes the list for a screen reader, as Base
-/// UI's `ComboboxInternalDismissButton`.
 #[component]
-pub(super) fn DismissButton(
-    combobox: Combobox,
-    /// Where the button's element goes, for the popup's focus manager.
-    element: ElementSignal,
-) -> impl IntoView {
+pub(super) fn DismissButton(combobox: Combobox, element: ElementSignal) -> impl IntoView {
     let click = move |event: ev::MouseEvent| {
         let as_event: &Event = event.as_ref();
         combobox.set_open(
@@ -523,8 +480,6 @@ pub(super) fn DismissButton(
     }
 }
 
-/// The clear button's node: the combobox's state and the button's
-/// transition both follow it.
 #[derive(Clone, Copy)]
 struct ClearNode {
     element: ElementSignal,
@@ -540,7 +495,6 @@ impl NodeRefContainer<leptos::html::Button> for ClearNode {
     }
 }
 
-/// A part's node, which the combobox's state follows.
 #[derive(Clone, Copy)]
 pub(super) struct SlotNode {
     pub(super) element: ElementSignal,
@@ -553,9 +507,6 @@ impl<E: ElementType> NodeRefContainer<E> for SlotNode {
     }
 }
 
-/// A press on the input's group or chips area, as Base UI's
-/// `handleInputPress`: the input takes the focus and the list opens,
-/// unless the press lands on a control of its own.
 pub(super) fn press_input_area(
     combobox: Combobox,
     event: &ev::MouseEvent,
@@ -583,22 +534,14 @@ pub(super) fn press_input_area(
     combobox.set_open(true, OpenChangeReason::None, Some(as_event.clone()), false);
 }
 
-/// Whether `element` is a control of its own, as Base UI's
-/// `isInteractiveElement`.
 fn is_interactive(element: &Element) -> bool {
     let found = element.closest(INTERACTIVE);
     found.ok().flatten().is_some()
 }
 
-/// The box around the input and its chips, as Base UI's
-/// `Combobox.InputGroup`: a press on it focuses the input and opens the
-/// list, and the popup lines up with it. Attributes given to it land on
-/// its `<div>`.
 #[component]
 pub fn ComboboxInputGroup(
-    /// The group's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let combobox = use_combobox().combobox;
@@ -650,18 +593,10 @@ pub fn ComboboxInputGroup(
     }
 }
 
-/// The button that opens the list, as Base UI's `Combobox.Trigger`. With
-/// the input inside the popup it stands for the combobox, drawn like a
-/// select's trigger, and takes the root's id. Attributes given to it land
-/// on its `<button>`.
 #[component]
 pub fn ComboboxTrigger(
-    /// The trigger's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the trigger ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let combobox = use_combobox().combobox;
@@ -730,9 +665,6 @@ pub fn ComboboxTrigger(
     on_cleanup(move || {
         let _ = combobox.trigger.try_set(None);
     });
-    // Whether a pointer press precedes the next `click`, as Floating UI's
-    // `useClick` with its `mousedown` event: the press opens on
-    // `mousedown`, so only a click without one, from Enter or Space, opens.
     let press_pointer = StoredValue::new(false);
     let track_pointer = move |event: ev::PointerEvent| {
         pointer_type.set_value(event.pointer_type());
@@ -856,8 +788,6 @@ pub fn ComboboxTrigger(
                 on:pointerenter=track_pointer
                 on:focus=focus
                 on:blur=blur
-                // Leptos counts the spread blocks above apart from the
-                // attributes, so the node goes last to land on the element.
                 node_ref=node
             >
                 {children.with_value(|children| children())}
@@ -880,32 +810,19 @@ fn popup_role_of(inside_popup: bool) -> &'static str {
     LISTBOX
 }
 
-/// The icon beside the value, as Base UI's `Combobox.Icon`. Attributes
-/// given to it land on its `<span>`.
 #[component]
 pub fn ComboboxIcon(
-    /// The icon's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     view! { <span aria-hidden=TRUE class=move || class.get()>{children()}</span> }
 }
 
-/// The button that empties the combobox, as Base UI's `Combobox.Clear`: in
-/// the page while a value is chosen, and while it leaves. Attributes given
-/// to it land on its `<button>`.
 #[component]
 pub fn ComboboxClear(
-    /// The button's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the button stays in the page while nothing is chosen.
-    #[prop(optional)]
-    keep_mounted: bool,
-    /// Whether the button ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] keep_mounted: bool,
+    #[prop(into, optional)] disabled: Signal<bool>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let combobox = use_combobox().combobox;

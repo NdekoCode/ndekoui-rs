@@ -1,18 +1,3 @@
-//! Base UI's page scroll lock for Leptos: while a modal popup is open, the
-//! page behind it does not scroll. All the popups open at once share one
-//! lock, taken a task after the first asks and released a task after the
-//! last lets go, so a popup that replaces another keeps the page still.
-//!
-//! ```ignore
-//! use_scroll_lock(Signal::derive(move || is_open.get()));
-//! ```
-//!
-//! With scrollbars that float over the page, the lock hides the overflow
-//! of the element that scrolls the page. With scrollbars that take room, it
-//! keeps their gutter, so the page does not shift, and gives `<html>` the
-//! `data-base-ui-scroll-locked` attribute. A page whose scroll is already
-//! locked is left alone until that lock goes.
-
 use std::cell::RefCell;
 use std::time::Duration;
 
@@ -50,14 +35,9 @@ const FULL_WIDTH: &str = "100vw";
 const LOCKED_ATTRIBUTE: &str = "data-base-ui-scroll-locked";
 const PRESENT: &str = "";
 const RESIZE: &str = "resize";
-/// The overflow values that let an element scroll or clip, as Floating
-/// UI's `isOverflowElement` reads them.
 const OVERFLOW_VALUES: [&str; 5] = ["auto", "scroll", "overlay", "hidden", "clip"];
-/// The displays on which an overflow does nothing.
 const NO_OVERFLOW_DISPLAYS: [&str; 2] = ["inline", "contents"];
-/// The `<html>` styles the inset lock writes and puts back.
 const HTML_STYLES: [&str; 3] = [SCROLLBAR_GUTTER, OVERFLOW_Y, OVERFLOW_X];
-/// The `<body>` styles the inset lock writes and puts back.
 const BODY_STYLES: [&str; 7] = [
     POSITION,
     HEIGHT,
@@ -72,22 +52,16 @@ thread_local! {
     static LOCKER: RefCell<Locker> = RefCell::new(Locker::default());
 }
 
-/// The one lock of the page.
 #[derive(Default)]
 struct Locker {
     count: ScrollLockCount,
     restore: Option<Restore>,
 }
 
-/// What puts the page back once the lock goes.
 enum Restore {
-    /// The site keeps `<html>` from scrolling on its own.
     Nothing,
-    /// Another lock holds the page: this one waits for it to go.
     Waiting(Waiting),
-    /// The overflow hidden on the element that scrolls the page.
     Overlay(SavedStyles),
-    /// The gutter kept and the body sized to the viewport.
     Inset(InsetLock),
 }
 
@@ -96,7 +70,6 @@ struct Waiting {
     _callback: Closure<dyn FnMut()>,
 }
 
-/// An element's inline styles, as they were before the lock.
 struct SavedStyles {
     element: HtmlElement,
     values: Vec<(&'static str, String)>,
@@ -122,7 +95,6 @@ impl SavedStyles {
     }
 }
 
-/// The lock of a page whose scrollbars take room.
 struct InsetLock {
     state: std::rc::Rc<RefCell<InsetState>>,
     _resize: Listener,
@@ -139,10 +111,8 @@ struct InsetState {
     resize_frame: Option<AnimationFrameRequestHandle>,
 }
 
-/// Locks the page's scroll while `enabled` holds.
 pub fn use_scroll_lock(enabled: Signal<bool>) {
     let holds = StoredValue::new(false);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let wanted = enabled.get();
         let held = holds.get_value();
@@ -219,7 +189,6 @@ fn put_back(restore: Restore) {
     }
 }
 
-/// Locks the page, as Base UI's `ScrollLocker.lock` chooses how.
 fn take_lock() -> Restore {
     let Some((html, body)) = page_elements() else {
         return Restore::Nothing;
@@ -245,7 +214,6 @@ fn take_lock() -> Restore {
     lock_inset()
 }
 
-/// Waits until another lock lets the page go, then locks it.
 fn wait_for_other_lock(html: &HtmlElement, body: &HtmlElement) -> Restore {
     let watched_html = html.clone();
     let watched_body = body.clone();
@@ -305,8 +273,6 @@ fn lock_inset() -> Restore {
     Restore::Inset(inset)
 }
 
-/// Keeps the scrollbar's gutter and sizes the body to the viewport, as Base
-/// UI's `preventScrollInsetScrollbars` does.
 fn lock_inset_scroll(state: &mut InsetState) {
     let Some((html, body)) = page_elements() else {
         return;
@@ -333,7 +299,6 @@ fn lock_inset_scroll(state: &mut InsetState) {
     let margin_x = pixels(&body, MARGIN_LEFT) + pixels(&body, MARGIN_RIGHT);
     let scroller = viewport_scroller(&html, &body);
     state.gutter_only = supports_stable_gutter(&html, &scroller);
-    // Writes only from here: the reads above stay free of layout changes.
     let html_style = html.style();
     if state.gutter_only {
         let _ = html_style.set_property(SCROLLBAR_GUTTER, gutter);
@@ -389,8 +354,6 @@ fn unlock_inset(state: &mut InsetState) {
     let _ = style.set_property(SCROLL_BEHAVIOR, &state.html_scroll_behavior);
 }
 
-/// Whether `scrollbar-gutter: stable` keeps the page's width when its
-/// overflow goes from `scroll` to `hidden`.
 fn supports_stable_gutter(html: &HtmlElement, scroller: &HtmlElement) -> bool {
     let supported = supports(SCROLLBAR_GUTTER, STABLE);
     if !supported {
@@ -418,8 +381,6 @@ fn page_elements() -> Option<(HtmlElement, HtmlElement)> {
     Some((html, body))
 }
 
-/// The element that scrolls the page: `<html>` when it sets an overflow,
-/// `<body>` otherwise.
 fn viewport_scroller(html: &HtmlElement, body: &HtmlElement) -> HtmlElement {
     let html_overflows = is_overflow_element(html);
     if html_overflows {
@@ -498,12 +459,10 @@ fn supports(property: &str, value: &str) -> bool {
     web_sys::css::supports_with_value(property, value).unwrap_or_default()
 }
 
-/// Whether the page runs in WebKit, as Floating UI's `isWebKit` tells it.
 fn is_webkit() -> bool {
     supports("-webkit-backdrop-filter", "none")
 }
 
-/// Whether the page runs on an iPhone, an iPad or an iPod.
 fn is_ios() -> bool {
     let navigator = window().navigator();
     let platform = navigator.platform().unwrap_or_default();

@@ -1,10 +1,3 @@
-//! The page as floating-ui 1.8.0's DOM platform reads it for a positioner
-//! placed with `position: absolute`: the anchor's box in the positioner's
-//! offset parent, the sizes, and the room each element shows in.
-//!
-//! Ported from floating-ui 1.8.0 (`@floating-ui/dom` and the DOM helpers of
-//! `@floating-ui/utils` 0.2.12). THIRD_PARTY_NOTICES.md holds the full notice.
-
 use js_sys::{Function, Reflect};
 use leptos::wasm_bindgen::{JsCast, JsValue};
 use ndekoui_core::position::{ArrowMeasures, Frame, Measures, Rect, Size};
@@ -12,22 +5,18 @@ use web_sys::{
     CssStyleDeclaration, Document, Element, EventTarget, HtmlElement, Node, ShadowRoot, Window,
 };
 
-/// floating-ui leaves a scrollbar gutter out of the viewport up to this
-/// width.
 const SCROLLBAR_MAX: f64 = 25.0;
 const CSS: &str = "CSS";
 const SUPPORTS: &str = "supports";
 const SCROLL_LEFT: &str = "scrollLeft";
 const SCROLL_TOP: &str = "scrollTop";
 
-/// The offset parent of a positioned element: the window, or an element.
 #[derive(Clone)]
 pub(super) enum OffsetParent {
     Window,
     Element(Element),
 }
 
-/// The window and document an element lives in.
 pub(super) struct Page {
     pub(super) window: Window,
     document: Document,
@@ -62,8 +51,6 @@ impl Page {
         value.unwrap_or_default()
     }
 
-    /// floating-ui's `getCssDimensions`: the computed size, or the offset
-    /// size when the two disagree, as with a transformed element.
     fn css_dimensions(&self, element: &Element) -> (Size, bool) {
         let width_text = self.property(element, "width");
         let height_text = self.property(element, "height");
@@ -89,13 +76,11 @@ impl Page {
         (size, false)
     }
 
-    /// floating-ui's `getDimensions`.
     pub(super) fn dimensions(&self, element: &Element) -> Size {
         let (size, _) = self.css_dimensions(element);
         size
     }
 
-    /// floating-ui's `getScale`: how much a transform scales the element.
     fn scale(&self, element: &Element) -> (f64, f64) {
         let is_html = element.dyn_ref::<HtmlElement>().is_some();
         if !is_html {
@@ -110,8 +95,6 @@ impl Page {
         (x, y)
     }
 
-    /// floating-ui's `getBoundingClientRect` with the scale of `scale_of`
-    /// taken out, for an element of the top window.
     fn client_rect(&self, element: &Element, scale_of: Option<&Element>) -> Rect {
         let rect = element.get_bounding_client_rect();
         let (scale_x, scale_y) = match scale_of {
@@ -137,8 +120,6 @@ impl Page {
         }
     }
 
-    /// floating-ui's `getWindowScrollBarX`: where the page starts across,
-    /// which a scrollbar on the left moves.
     fn window_scroll_bar_x(&self, html_left: Option<f64>) -> f64 {
         let (scroll_left, _) = element_scroll(&self.html);
         let left = match html_left {
@@ -148,7 +129,6 @@ impl Page {
         left + scroll_left
     }
 
-    /// floating-ui's `getHTMLOffset`.
     fn html_offset(&self, scroll: (f64, f64)) -> (f64, f64) {
         let html_rect = self.html.get_bounding_client_rect();
         let bar = self.window_scroll_bar_x(Some(html_rect.left()));
@@ -157,8 +137,6 @@ impl Page {
         (x, y)
     }
 
-    /// Whether the offset parent's scroll counts: the body's only when
-    /// the root scrolls on its own.
     fn counts_scroll(&self, parent: &OffsetParent) -> bool {
         let is_body = match parent {
             OffsetParent::Window => false,
@@ -168,8 +146,6 @@ impl Page {
         !is_body || root_scrolls
     }
 
-    /// floating-ui's `getRectRelativeToOffsetParent`, for an absolute
-    /// positioner.
     pub(super) fn rect_relative_to(&self, element: &Element, parent: &OffsetParent) -> Rect {
         let parent_element = match parent {
             OffsetParent::Element(found) => Some(found),
@@ -204,8 +180,6 @@ impl Page {
         }
     }
 
-    /// floating-ui's `convertOffsetParentRelativeRectToViewportRelativeRect`
-    /// as a frame, for an absolute positioner.
     pub(super) fn frame_of(&self, parent: &OffsetParent) -> Frame {
         let is_root = match parent {
             OffsetParent::Element(element) => element == &self.html,
@@ -251,7 +225,6 @@ impl Page {
         self.position_of(element) == "static"
     }
 
-    /// floating-ui's `isOverflowElement`.
     pub(super) fn is_overflow_element(&self, element: &Element) -> bool {
         let Some(style) = self.style(element) else {
             return false;
@@ -269,8 +242,6 @@ impl Page {
         clips && !is_inline && !is_contents
     }
 
-    /// floating-ui's `isContainingBlock`: a transform, a filter, a will-change
-    /// or a containment makes the element hold its positioned descendants.
     fn is_containing_block(&self, element: &Element) -> bool {
         let Some(style) = self.style(element) else {
             return false;
@@ -301,7 +272,6 @@ impl Page {
         transforms || filters_count || changes || contains
     }
 
-    /// floating-ui's `isTopLayer`.
     fn is_top_layer(&self, element: &Element) -> bool {
         let is_popover = element.matches(":popover-open").unwrap_or(false);
         if is_popover {
@@ -310,7 +280,6 @@ impl Page {
         element.matches(":modal").unwrap_or(false)
     }
 
-    /// floating-ui's `getParentNode`, without slots.
     fn parent_node(&self, node: &Node) -> Node {
         let is_html = node_name(node) == "html";
         if is_html {
@@ -325,7 +294,6 @@ impl Page {
         self.html.clone().into()
     }
 
-    /// floating-ui's `getContainingBlock`.
     fn containing_block(&self, element: &Element) -> Option<Element> {
         let mut current = self.parent_node(element);
         loop {
@@ -347,7 +315,6 @@ impl Page {
         }
     }
 
-    /// floating-ui's `getTrueOffsetParent`.
     fn true_offset_parent(&self, element: &Element) -> Option<Element> {
         let html_element = element.dyn_ref::<HtmlElement>()?;
         let is_fixed = self.position_of(element) == "fixed";
@@ -363,7 +330,6 @@ impl Page {
         Some(raw)
     }
 
-    /// floating-ui's `getOffsetParent`, for an HTML element.
     pub(super) fn offset_parent_of(&self, element: &Element) -> OffsetParent {
         let is_top_layer = self.is_top_layer(element);
         if is_top_layer {
@@ -395,7 +361,6 @@ impl Page {
         }
     }
 
-    /// floating-ui's `getNearestOverflowAncestor`.
     fn nearest_overflow_ancestor(&self, node: &Node) -> Option<Element> {
         let parent = self.parent_node(node);
         let is_last = is_last_traversable(&parent);
@@ -412,9 +377,6 @@ impl Page {
         self.nearest_overflow_ancestor(&parent)
     }
 
-    /// floating-ui's `getOverflowAncestors`, in the top window: the
-    /// scrolling elements around `node`, then the window and its visual
-    /// viewport.
     pub(super) fn overflow_ancestors(&self, node: &Node) -> Vec<EventTarget> {
         let mut list = Vec::new();
         let mut current = node.clone();
@@ -441,7 +403,6 @@ impl Page {
         }
     }
 
-    /// floating-ui's `getClippingElementAncestors`.
     fn clipping_ancestors(&self, element: &Element) -> Vec<Element> {
         let ancestors = self.overflow_ancestors(element);
         let mut result: Vec<Element> = ancestors
@@ -479,7 +440,6 @@ impl Page {
         }
     }
 
-    /// floating-ui's `getInnerBoundingClientRect`.
     fn inner_rect(&self, element: &Element) -> Rect {
         let rect = self.client_rect(element, Some(element));
         let top = rect.y + f64::from(element.client_top());
@@ -495,7 +455,6 @@ impl Page {
         }
     }
 
-    /// floating-ui's `getViewportRect`, for an absolute positioner.
     fn viewport_rect(&self) -> Rect {
         let mut width = f64::from(self.html.client_width());
         let mut height = f64::from(self.html.client_height());
@@ -527,7 +486,6 @@ impl Page {
         }
     }
 
-    /// The width a stable scrollbar gutter takes from the root.
     fn scrollbar_gutter(&self) -> f64 {
         let Some(body) = self.document.body() else {
             return 0.0;
@@ -549,8 +507,6 @@ impl Page {
         reserved
     }
 
-    /// floating-ui's `getClippingRect` with the clipping ancestors and the
-    /// viewport: the room `element` shows in.
     pub(super) fn clipping_rect(&self, element: &Element) -> Rect {
         let is_top_layer = self.is_top_layer(element);
         let mut ancestors = Vec::new();
@@ -581,8 +537,6 @@ impl Page {
         }
     }
 
-    /// The size adaptive origin counts from: the root's client size for the
-    /// window, or the offset parent's size.
     fn container_of(&self, parent: &OffsetParent) -> Size {
         match parent {
             OffsetParent::Window => Size {
@@ -622,7 +576,6 @@ impl Page {
         }
     }
 
-    /// Everything a placement reads from the page.
     pub(super) fn measure(
         &self,
         anchor: &Element,
@@ -653,8 +606,6 @@ impl Page {
     }
 }
 
-/// floating-ui's `isWebKit`: whether the browser takes
-/// `-webkit-backdrop-filter`.
 fn is_webkit(window: &Window) -> bool {
     let key = JsValue::from_str(CSS);
     let Ok(css) = Reflect::get(window, &key) else {
@@ -676,15 +627,12 @@ fn is_webkit(window: &Window) -> bool {
     answer.as_bool().unwrap_or(false)
 }
 
-/// floating-ui's `getNodeScroll` for an element, with the fractions
-/// `scrollLeft` and `scrollTop` keep.
 fn element_scroll(element: &Element) -> (f64, f64) {
     let left = number_property(element, SCROLL_LEFT);
     let top = number_property(element, SCROLL_TOP);
     (left, top)
 }
 
-/// A number property of a JavaScript object, 0 without one.
 fn number_property(object: &JsValue, name: &str) -> f64 {
     let key = JsValue::from_str(name);
     let value = Reflect::get(object, &key);
@@ -694,7 +642,6 @@ fn number_property(object: &JsValue, name: &str) -> f64 {
     value.as_f64().unwrap_or(0.0)
 }
 
-/// The host of a shadow root, or the node itself.
 fn host_or_node(node: Node) -> Node {
     match node.dyn_ref::<ShadowRoot>() {
         Some(root) => root.host().into(),
@@ -702,12 +649,10 @@ fn host_or_node(node: Node) -> Node {
     }
 }
 
-/// floating-ui's `getNodeName`: the lower-case tag.
 fn node_name(node: &Node) -> String {
     node.node_name().to_lowercase()
 }
 
-/// floating-ui's `isLastTraversableNode`.
 fn is_last_traversable(node: &Node) -> bool {
     let name = node_name(node);
     matches!(name.as_str(), "html" | "body" | "#document")
@@ -745,7 +690,6 @@ fn rounded_when(rounds: bool, length: f64) -> f64 {
     length
 }
 
-/// A scale of 0, NaN or infinity counts as none.
 fn settled_scale(scale: f64) -> f64 {
     let is_zero = scale == 0.0;
     let is_finite = scale.is_finite();
@@ -763,7 +707,6 @@ fn or_zero(value: f64) -> f64 {
     value
 }
 
-/// `Math.round`: a half goes up.
 fn js_round(value: f64) -> f64 {
     let floor = value.floor();
     let fraction = value - floor;
@@ -774,8 +717,6 @@ fn js_round(value: f64) -> f64 {
     floor
 }
 
-/// JavaScript's `parseFloat`: the number a text starts with, NaN without
-/// one.
 fn parse_float(text: &str) -> f64 {
     let trimmed = text.trim_start();
     let numeric: String = trimmed

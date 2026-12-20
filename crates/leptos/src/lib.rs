@@ -1,7 +1,3 @@
-//! The Leptos side of ndekoui-rs: what the items copied into a project
-//! import, such as the icons, `cn`, the motion module, the number format
-//! and the text stream.
-
 pub mod accordion;
 pub mod agent_run;
 pub mod aria_calendar;

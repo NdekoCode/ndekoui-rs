@@ -1,7 +1,3 @@
-//! One toast of a stack: it measures itself and slides in, keeps its place
-//! as newer toasts arrive, closes after its time unless the stack is open,
-//! follows a swipe and leaves.
-
 use std::time::Duration;
 
 use leptos::ev;
@@ -39,7 +35,6 @@ fn index_of(entries: &[ToastEntry], id: &ToastId) -> usize {
     index.unwrap_or_default()
 }
 
-/// How many toasts of the stack ask for the same position as this one.
 fn count_of(entries: &[ToastEntry], position: Option<ToastPosition>) -> usize {
     let mut count = 0;
     for entry in entries {
@@ -62,8 +57,6 @@ fn heights_of(heights: &[ToastHeight], position: Option<ToastPosition>) -> Vec<T
     kept
 }
 
-/// The offset the style shows: the one saved as the toast left, once it
-/// has.
 fn shown_offset(is_removed: bool, offset_before_remove: f64, offset: f64) -> f64 {
     if is_removed {
         return offset_before_remove;
@@ -71,7 +64,6 @@ fn shown_offset(is_removed: bool, offset_before_remove: f64, offset: f64) -> f64
     offset
 }
 
-/// Class names joined with spaces, the empty and missing ones left out.
 fn join_classes(parts: &[Option<&str>]) -> String {
     let mut classes = Vec::new();
     for part in parts.iter().flatten() {
@@ -83,7 +75,6 @@ fn join_classes(parts: &[Option<&str>]) -> String {
     classes.join(" ")
 }
 
-/// A part's class from the stack's class names and from the toast's own.
 fn part_classes(
     config: &StackConfig,
     record: &ToastRecord,
@@ -123,7 +114,6 @@ fn description_classes(config: &StackConfig, record: &ToastRecord) -> String {
     join_classes(&parts)
 }
 
-/// `data-invert`: the toast's own when on, else the stack's.
 fn invert_of(own: Option<bool>, stack: Option<bool>) -> Option<bool> {
     let is_own_on = own == Some(true);
     if is_own_on {
@@ -132,7 +122,6 @@ fn invert_of(own: Option<bool>, stack: Option<bool>) -> Option<bool> {
     stack
 }
 
-/// The toast's height without the stack's crop.
 fn natural_height(element: &HtmlElement) -> f64 {
     let style = element.style();
     let original = style.get_property_value("height").unwrap_or_default();
@@ -168,7 +157,6 @@ fn is_button(element: Option<&Element>) -> bool {
     element.tag_name() == "BUTTON"
 }
 
-/// A close timer's delay: the browser's timer holds at most `i32::MAX`.
 fn timeout_of(delay: f64) -> Duration {
     let longest = f64::from(i32::MAX);
     let clamped = delay.clamp(0.0, longest);
@@ -188,7 +176,6 @@ fn clear_timeout(handle: StoredValue<Option<TimeoutHandle>>) {
     }
 }
 
-/// One toast of a stack: sonner's `Toast`.
 #[component]
 pub(super) fn ToastItem(
     stack: Stack,
@@ -245,10 +232,6 @@ pub(super) fn ToastItem(
     let removed = RwSignal::new(false);
     let swipe = RwSignal::new(Swipe::default());
     let swipe_amount = RwSignal::new(None::<SwipeAmount>);
-    // Its `data-swiped`, one task behind the swipe, as sonner renders it
-    // after the browser has handled the move: turned on within the move,
-    // its `user-select: none` makes WebKit select the toast's text sooner,
-    // and the selection stops the swipe one move early.
     let shown_swiped = RwSignal::new(false);
     let offset_before_remove = RwSignal::new(0.0);
     let initial_height = RwSignal::new(0.0);
@@ -269,13 +252,10 @@ pub(super) fn ToastItem(
         let _ = set_timeout_with_handle(move || stack.remove_toast(&id), unmount_delay);
     };
 
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let duration = duration.get();
         timer.update_value(|timer| timer.set_duration(duration));
     });
-    // Measured before it slides in: measuring settles its hidden place, so
-    // the slide plays from there.
     Effect::new(move |_| {
         let Some(element) = node.get() else {
             return;
@@ -299,7 +279,6 @@ pub(super) fn ToastItem(
             .heights
             .try_update(|heights| remove_height(heights, &cleanup_id));
     });
-    // Measured again when its content changes.
     Effect::new(move |_| {
         let is_mounted = mounted.get();
         record.track();
@@ -318,8 +297,6 @@ pub(super) fn ToastItem(
         };
         stack.heights.update(|heights| set_height(heights, entry));
     });
-    // The close timer, paused while the stack is open or pressed, or the
-    // page hidden.
     Effect::new(move |_| {
         let is_expanded = stack.expanded.get();
         let is_interacting = stack.interacting.get();
@@ -351,7 +328,6 @@ pub(super) fn ToastItem(
         close_timeout.set_value(handle.ok());
     });
     on_cleanup(move || clear_timeout(close_timeout));
-    // Dismissed through `dismiss`.
     Effect::new(move |_| {
         let should_delete = is_deleted.get();
         let is_removed = removed.get_untracked();
@@ -600,8 +576,6 @@ pub(super) fn ToastItem(
         })
     };
 
-    // The list item carries more attributes than one element takes in
-    // Leptos, so its handlers travel as a single spread group.
     let on_drag_end = move |_: ev::DragEvent| swipe.update(Swipe::drag_end);
     let pointer_handlers = (
         ev::on(ev::dragend, on_drag_end),
@@ -691,8 +665,6 @@ fn close_button_view(
     Some(view.into_any())
 }
 
-/// The toast's icon: a loader while it waits, then its own icon or its
-/// kind's. A promise's toast keeps the loader, hidden, once it settles.
 fn icon_view(config: &StackConfig, record: &ToastRecord) -> Option<AnyView> {
     let own_icon = record.options.icon.clone().unwrap_or_default();
     let is_hidden = matches!(own_icon, ToastIcon::Hidden);

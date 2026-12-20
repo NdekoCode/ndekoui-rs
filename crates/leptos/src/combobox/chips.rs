@@ -1,5 +1,3 @@
-//! The chips of a combobox with several values.
-
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use leptos::attribute_interceptor::AttributeInterceptor;
@@ -17,24 +15,16 @@ use crate::button::Button;
 
 const TOOLBAR: &str = "toolbar";
 
-/// The number of the next chip, which keeps it apart from the others.
 static NEXT_CHIP: AtomicU64 = AtomicU64::new(0);
 
-/// What a chip's remove button reads.
 #[derive(Clone, Copy)]
 struct ChipState {
     number: u64,
 }
 
-/// The box that holds the chips and the input, as Base UI's
-/// `Combobox.Chips`: a toolbar while values are chosen, and a press on it
-/// focuses the input and opens the list. Attributes given to it land on
-/// its `<div>`.
 #[component]
 pub fn ComboboxChips(
-    /// The box's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let combobox = use_combobox().combobox;
@@ -66,24 +56,15 @@ pub fn ComboboxChips(
     }
 }
 
-/// One chosen value, as Base UI's `Combobox.Chip`: the arrow keys step
-/// between chips and back to the input, Backspace or Delete removes it.
-/// Attributes given to it land on its `<div>`.
 #[component]
 pub fn ComboboxChip(
-    /// The chip's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The chip's `<div>`, for a caller that moves it, as a chip drawn as
-    /// a `motion.div`; else one the chip keeps.
-    #[prop(optional)]
-    node_ref: Option<NodeRef<html::Div>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] node_ref: Option<NodeRef<html::Div>>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let combobox = use_combobox().combobox;
     let number = NEXT_CHIP.fetch_add(1, Ordering::Relaxed);
     let node = node_ref.unwrap_or_default();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(loaded) = node.get() else {
             return;
@@ -124,14 +105,12 @@ pub fn ComboboxChip(
     }
 }
 
-/// The place of the chip among the drawn chips.
 fn chip_index(combobox: Combobox, number: u64) -> Option<usize> {
     combobox
         .chips
         .with_untracked(|entries| entries.iter().position(|entry| entry.number == number))
 }
 
-/// A key on a chip, as Base UI's `ComboboxChip`.
 fn chip_key(combobox: Combobox, number: u64, event: &ev::KeyboardEvent) {
     let is_disabled = combobox.disabled.get_untracked();
     let ignores = is_disabled || combobox.read_only;
@@ -182,17 +161,10 @@ fn chip_key(combobox: Combobox, number: u64, event: &ev::KeyboardEvent) {
     }
 }
 
-/// The button that takes its chip's value out, as Base UI's
-/// `Combobox.ChipRemove`, then gives the focus to the input. Attributes
-/// given to it land on its `<button>`.
 #[component]
 pub fn ComboboxChipRemove(
-    /// The button's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the button ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
     children: Children,
 ) -> impl IntoView {
     let combobox = use_combobox().combobox;
@@ -239,8 +211,6 @@ pub fn ComboboxChipRemove(
     }
 }
 
-/// Takes the chip's value out, clears a highlight on its item, and gives
-/// the focus to the input.
 fn remove_chip(combobox: Combobox, number: u64) {
     let Some(index) = chip_index(combobox, number) else {
         return;

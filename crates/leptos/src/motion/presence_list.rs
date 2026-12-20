@@ -1,57 +1,3 @@
-//! The keyed list part for Leptos: the rows of a list that enter and leave,
-//! as motion's `AnimatePresence initial={false}` plays keyed `motion`
-//! elements. `use_presence_list` keeps the rows to draw, the leaving ones
-//! included, and each row's component plays its own presence with
-//! `use_row_presence`.
-//!
-//! ```ignore
-//! let list = use_presence_list(
-//!     entries,
-//!     |entry: &Entry| entry.id,
-//!     PresenceMode::Sync,
-//! );
-//! view! {
-//!     <ul>
-//!         <For each=move || list.rows() key=|row| row.key let:row>
-//!             <EntryRow entry=row.item presence=row.presence />
-//!         </For>
-//!     </ul>
-//! }
-//!
-//! #[component]
-//! fn EntryRow(entry: Entry, presence: PresenceRow) -> impl IntoView {
-//!     let reduce = use_prefers_reduced_motion();
-//!     let motion = Signal::derive(move || row_presence_of(reduce.get()));
-//!     let presence = use_row_presence(presence, motion);
-//!     view! {
-//!         <li
-//!             class="overflow-hidden"
-//!             style=move || presence.style()
-//!             node_ref=presence.node()
-//!         >
-//!             {entry.label}
-//!         </li>
-//!     }
-//! }
-//! ```
-//!
-//! With `PresenceMode::PopLayout`, as with `mode='popLayout'`, a leaving
-//! row leaves the flow at once: the list measures its element before the
-//! page changes and pins it where it stood, so the rows after it take its
-//! place while it leaves. The row's element must take `presence.node()`,
-//! which marks it so the list finds it; a row the list cannot measure, or
-//! an inline one, stays in the flow, as with motion.
-//!
-//! `use_swap` is the list of one keyed value that most `popLayout` blocks
-//! play, such as a copy icon that turns into a check: the old value pops
-//! out while the new one enters in its place. Draw its rows as above.
-//!
-//! With `PresenceMode::Wait`, as with `mode='wait'`, the leaving rows are
-//! drawn alone until they have all left, then the items enter. It suits one
-//! keyed value at a time, such as a word that rolls into the next.
-//! `use_entering_presence_list` is the same list whose first rows enter
-//! from their `initial` look, as with `initial` left true.
-
 use std::sync::Arc;
 
 use leptos::prelude::*;
@@ -60,29 +6,21 @@ use ndekoui_core::motion::{PopBox, PresenceListEntry, PresenceListState, Presenc
 use super::pop::{PopMark, measure, next_list_number, point_of};
 use super::presence::{OnLeft, PresenceRow};
 
-/// Makes the rows of a list's first render, at rest or entering:
-/// `PresenceListState::first` or `PresenceListState::first_entering`.
 type FirstRows<K, T> = fn(Vec<(K, T)>, PresenceMode) -> PresenceListState<K, T>;
 
-/// A row to draw: its key, its item and what its presence needs.
 #[derive(Clone)]
 pub struct PresenceItem<K, T> {
     pub key: K,
-    /// The latest item while its key is in the list, the last one while
-    /// the row leaves.
     pub item: T,
-    /// What the row's component gives `use_row_presence`.
     pub presence: PresenceRow,
 }
 
-/// The rows of a keyed list.
 pub struct PresenceList<K, T>
 where
     K: Send + Sync + 'static,
     T: Send + Sync + 'static,
 {
     state: RwSignal<PresenceListState<K, T>>,
-    /// The list's number when it pops its leaving rows.
     popping: Option<u64>,
 }
 
@@ -108,8 +46,6 @@ where
     K: Clone + PartialEq + Send + Sync + 'static,
     T: Clone + Send + Sync + 'static,
 {
-    /// The rows to draw, in order, the leaving ones included: give them to
-    /// a `For` keyed by `key`.
     pub fn rows(&self) -> Vec<PresenceItem<K, T>> {
         let state = self.state;
         let popping = self.popping;
@@ -117,19 +53,12 @@ where
     }
 }
 
-/// A leaving row pinned where it stood, with the mark that finds it.
 struct PinnedRow<K> {
     key: K,
     mark: PopMark,
     pin: PopBox,
 }
 
-/// Keeps the rows of a list of `items`, each known by the key `key_of`
-/// gives it, its leaving rows sharing the page as `mode` says. Rows of the
-/// first render start at rest, as with `initial={false}`, so the server
-/// render and the hydration agree. A row whose key goes stays, right after
-/// the row it followed, until it has left; the rows that have left go
-/// together once none is leaving.
 pub fn use_presence_list<T, K>(
     items: impl Into<Signal<Vec<T>>>,
     key_of: impl Fn(&T) -> K + 'static,
@@ -143,10 +72,6 @@ where
     presence_list_of(items, key_of, mode, PresenceListState::first)
 }
 
-/// Keeps the rows of a list as `use_presence_list` does, except that the
-/// rows of the first render enter from their `initial` look, as
-/// `AnimatePresence` with `initial` left true. The server render draws them
-/// at that look.
 pub fn use_entering_presence_list<T, K>(
     items: impl Into<Signal<Vec<T>>>,
     key_of: impl Fn(&T) -> K + 'static,
@@ -160,7 +85,6 @@ where
     presence_list_of(items, key_of, mode, PresenceListState::first_entering)
 }
 
-/// The list of `items`, whose first state `first_of` gives.
 fn presence_list_of<T, K>(
     items: Signal<Vec<T>>,
     key_of: impl Fn(&T) -> K + 'static,
@@ -177,15 +101,10 @@ where
     let state = RwSignal::new(first);
     let popping = popping_of(mode);
 
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| follow_items(items, &key_of, state, popping));
     PresenceList { state, popping }
 }
 
-/// Swaps one keyed value for the next, as motion's `AnimatePresence
-/// mode='popLayout'` swaps one keyed child: the leaving value is pinned
-/// where it stood while the new one enters in its place. A value of the
-/// first render starts at rest, as with `initial={false}`.
 pub fn use_swap<T, K>(
     value: impl Into<Signal<T>>,
     key_of: impl Fn(&T) -> K + 'static,
@@ -202,8 +121,6 @@ where
     use_presence_list(items, key_of, PresenceMode::PopLayout)
 }
 
-/// The list's number when it pops its leaving rows, so the marks of two
-/// lists stay apart in the page.
 fn popping_of(mode: PresenceMode) -> Option<u64> {
     let pops = mode == PresenceMode::PopLayout;
     if !pops {
@@ -213,9 +130,6 @@ fn popping_of(mode: PresenceMode) -> Option<u64> {
     Some(number)
 }
 
-/// Moves the rows on when the items change. A list that pops its rows
-/// measures the ones that start leaving first, while the page still shows
-/// them in the flow, then corrects their pins once the page has changed.
 fn follow_items<T, K>(
     items: Signal<Vec<T>>,
     key_of: &impl Fn(&T) -> K,
@@ -241,12 +155,10 @@ fn follow_items<T, K>(
     state.set(next);
     let has_pins = !pins.is_empty();
     if has_pins {
-        // Runs once the page shows the pins, before it is painted.
         request_animation_frame(move || correct_pins(state, pins));
     }
 }
 
-/// The pins of the rows that start leaving when the list takes `items`.
 fn measured_pins<K, T>(
     list: &PresenceListState<K, T>,
     items: &[(K, T)],
@@ -290,15 +202,12 @@ fn measured_pin(mark: PopMark) -> Option<PopBox> {
     PopBox::of(measure)
 }
 
-/// Moves each pin back by as much as popping its row moved it, so the row
-/// stays where it stood on screen, as motion corrects its pins.
 fn correct_pins<K, T>(state: RwSignal<PresenceListState<K, T>>, pins: Vec<PinnedRow<K>>)
 where
     K: Clone + PartialEq + Send + Sync + 'static,
     T: Clone + PartialEq + Send + Sync + 'static,
 {
     let Some(mut next) = state.try_get_untracked() else {
-        // The list went with its component.
         return;
     };
     for pinned in &pins {
@@ -375,8 +284,6 @@ where
     }
 }
 
-/// Whether the key's row is in the list, followed as the list changes. It
-/// counts on no owner, so the row it reaches may outlive this render.
 fn presence_of<K, T>(state: RwSignal<PresenceListState<K, T>>, key: K) -> ArcSignal<bool>
 where
     K: Clone + PartialEq + Send + Sync + 'static,
@@ -388,8 +295,6 @@ where
     })
 }
 
-/// Where the key's row is pinned while it leaves, followed as the list
-/// changes. Like `presence_of`, it counts on no owner.
 fn pin_of<K, T>(state: RwSignal<PresenceListState<K, T>>, key: K) -> ArcSignal<Option<PopBox>>
 where
     K: Clone + PartialEq + Send + Sync + 'static,
@@ -401,14 +306,12 @@ where
     })
 }
 
-/// The mark of a row of a list that pops its leaving rows.
 fn mark_of(popping: Option<u64>, row: u64) -> Option<PopMark> {
     let list = popping?;
     let mark = PopMark { list, row };
     Some(mark)
 }
 
-/// Tells the list that the key's row has left.
 fn departure_of<K, T>(state: RwSignal<PresenceListState<K, T>>, key: K) -> OnLeft
 where
     K: Clone + PartialEq + Send + Sync + 'static,

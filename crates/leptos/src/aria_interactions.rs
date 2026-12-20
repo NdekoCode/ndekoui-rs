@@ -1,25 +1,3 @@
-//! React Aria's interactions for Leptos: the page's input modality, which
-//! decides whether focus shows a ring, presses by pointer, keyboard or
-//! screen reader, and hovers that ignore fingers. The parts show them as
-//! React Aria Components' `data-focus-visible`, `data-pressed` and
-//! `data-hovered`.
-//!
-//! The state machines live in `ndekoui_core::aria_interactions`; this
-//! module feeds them the page's events and keeps the page listeners React
-//! Aria keeps: the modality's, added once, the release listeners of a press
-//! under way and the pointer listener of a hover.
-//!
-//! ```ignore
-//! use ndekoui_leptos::aria_interactions::{use_focus_ring, use_hover, use_press, PressOptions};
-//!
-//! let press = use_press(PressOptions { on_press: Some(Callback::new(move |_| save())), ..PressOptions::default() });
-//! view! { <div on:pointerdown=move |event| press.pointer_down(&event) on:click=move |event| press.click(&event) /> }
-//! ```
-//!
-//! Ported from `react-aria` 3.53.1 (`useFocusVisible`, `useFocusRing`,
-//! `usePress`, `useHover`), Apache License 2.0, Copyright 2019 Adobe.
-//! THIRD_PARTY_NOTICES.md holds the notice.
-
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
@@ -38,61 +16,43 @@ use web_sys::{Element, Event, EventTarget, FocusOptions, HtmlElement, HtmlInputE
 use crate::listener::{BUBBLE, CAPTURE, Listener};
 use crate::use_id;
 
-/// What React Aria's ids start with.
 const ID_PREFIX: &str = "react-aria-";
 
-/// The attribute React Aria gives every pressable element.
 pub const PRESSABLE_ATTRIBUTE: &str = "data-react-aria-pressable";
 
-/// The id of the style that keeps pressables from zooming on double taps.
 const PRESSABLE_STYLE_ID: &str = "react-aria-pressable-style";
 
-/// That style's rules, as React Aria writes them.
 const PRESSABLE_STYLE: &str =
     "@layer {\n  [data-react-aria-pressable] {\n    touch-action: pan-x pan-y pinch-zoom;\n  }\n}";
 
-/// How long mouse events that follow a touch are ignored by hovers, in
-/// milliseconds.
 const EMULATED_MOUSE_MS: u64 = 500;
 
 thread_local! {
-    /// The page's modality (`useFocusVisible`'s globals).
     static MODALITY: RefCell<ModalityTracker> = RefCell::new(ModalityTracker::default());
-    /// Rings when the modality changes hands, as React Aria's change
-    /// handlers hear it.
     static MODALITY_CHANGE: ArcTrigger = ArcTrigger::new();
-    /// The page listeners of the modality and of hovers, added once.
     static PAGE_LISTENERS: RefCell<Option<Vec<Listener>>> = const { RefCell::new(None) };
-    /// Mouse events that follow a touch do not hover.
     static IGNORES_EMULATED_MOUSE: Cell<bool> = const { Cell::new(false) };
-    /// A press that keeps the focus where it was is moving it
-    /// (`ignoreFocusEvent`): the modality ignores focus events meanwhile.
     static IGNORES_FOCUS: Cell<bool> = const { Cell::new(false) };
 }
 
-/// What draws the focus: the elements a click focuses (`isFocusable`).
 const FOCUSABLE_SELECTOR: &str = "input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href], area[href], summary, iframe, object, embed, audio[controls], video[controls], [contenteditable]:not([contenteditable^=\"false\"]), [tabindex]";
 
-/// Whether the page runs on a Mac (`isMac`).
 pub(crate) fn is_mac() -> bool {
     let platform = window().navigator().platform().unwrap_or_default();
     let platform = platform.to_lowercase();
     platform.starts_with("mac")
 }
 
-/// Whether the page runs on Android (`isAndroid`).
 pub(crate) fn is_android() -> bool {
     let agent = window().navigator().user_agent().unwrap_or_default();
     let agent = agent.to_lowercase();
     agent.contains("android")
 }
 
-/// Tells the focused parts that the modality changed hands.
 fn notify_modality_change() {
     MODALITY_CHANGE.with(|trigger| trigger.notify());
 }
 
-/// `handleKeyboardEvent`.
 fn modality_key(event: &Event) {
     let Some(event) = event.dyn_ref::<web_sys::KeyboardEvent>() else {
         return;
@@ -113,8 +73,6 @@ fn modality_key(event: &Event) {
     }
 }
 
-/// Whether a key reaches the focused parts' rings, given what holds the
-/// focus now (`isKeyboardFocusEvent`).
 fn reaches_rings(key: &str) -> bool {
     let active = document().active_element();
     let input_type = active
@@ -136,7 +94,6 @@ fn reaches_rings(key: &str) -> bool {
     key_reaches_rings(key, active)
 }
 
-/// `handlePointerEvent`.
 fn modality_pointer(event: &Event) {
     let is_down = event.type_() == "pointerdown";
     let changed = MODALITY.with_borrow_mut(|modality| modality.pointer(is_down));
@@ -145,7 +102,6 @@ fn modality_pointer(event: &Event) {
     }
 }
 
-/// `handleClickEvent`.
 fn modality_click(event: &Event) {
     let Some(click) = event.dyn_ref::<web_sys::MouseEvent>() else {
         return;
@@ -155,7 +111,6 @@ fn modality_click(event: &Event) {
     }
 }
 
-/// `handleFocusEvent`.
 fn modality_focus(event: &Event) {
     let ignores = IGNORES_FOCUS.with(Cell::get);
     if ignores {
@@ -182,7 +137,6 @@ fn modality_focus(event: &Event) {
     }
 }
 
-/// `handleWindowBlur`.
 fn modality_window_blur() {
     let ignores = IGNORES_FOCUS.with(Cell::get);
     if ignores {
@@ -191,8 +145,6 @@ fn modality_window_blur() {
     MODALITY.with_borrow_mut(|modality| modality.window_blur());
 }
 
-/// A touch released: the mouse events browsers emulate after it do not
-/// hover for a while.
 fn hover_touch_release(event: &Event) {
     let Some(event) = event.dyn_ref::<web_sys::PointerEvent>() else {
         return;
@@ -206,9 +158,6 @@ fn hover_touch_release(event: &Event) {
     set_timeout(release, Duration::from_millis(EMULATED_MOUSE_MS));
 }
 
-/// Adds the page listeners of the modality and of hovers, once, and the
-/// pressables' style. Runs once mounted, never in the server render,
-/// which has no page.
 fn listen_to_page() {
     let is_listening = PAGE_LISTENERS.with_borrow(|listeners| listeners.is_some());
     if is_listening {
@@ -239,7 +188,6 @@ fn listen_to_page() {
     add_pressable_style();
 }
 
-/// Puts React Aria's pressable style at the start of the page's head.
 fn add_pressable_style() {
     let document = document();
     let exists = document.get_element_by_id(PRESSABLE_STYLE_ID).is_some();
@@ -257,19 +205,14 @@ fn add_pressable_style() {
     let _ = head.prepend_with_node_1(&style);
 }
 
-/// Whether focus shows a ring now: the page was not last used with a
-/// pointer (`isFocusVisible`).
 pub fn is_focus_visible() -> bool {
     MODALITY.with_borrow(|modality| modality.is_focus_visible())
 }
 
-/// How the page was last used (`getInteractionModality`).
 pub fn interaction_modality() -> Option<Modality> {
     MODALITY.with_borrow(|modality| modality.current)
 }
 
-/// Focuses `element` without scrolling to it (`focusWithoutScrolling`). The
-/// call counts as an event before the focus, so the modality stays.
 pub fn focus_without_scrolling(element: &HtmlElement) {
     MODALITY.with_borrow_mut(|modality| modality.focus_call());
     let options = FocusOptions::new();
@@ -277,7 +220,6 @@ pub fn focus_without_scrolling(element: &HtmlElement) {
     let _ = element.focus_with_options(&options);
 }
 
-/// Whether a click came from a screen reader or a script.
 fn is_virtual_click_event(click: &web_sys::MouseEvent) -> bool {
     let pointer_type = click
         .dyn_ref::<web_sys::PointerEvent>()
@@ -296,7 +238,6 @@ fn is_virtual_click_event(click: &web_sys::MouseEvent) -> bool {
     is_virtual_click(shape, is_android())
 }
 
-/// Whether a pointer event came from a screen reader.
 fn is_virtual_pointer_event(event: &web_sys::PointerEvent) -> bool {
     let pointer_type = event.pointer_type();
     let shape = PointerShape {
@@ -309,20 +250,17 @@ fn is_virtual_pointer_event(event: &web_sys::PointerEvent) -> bool {
     is_virtual_pointer(shape, is_android())
 }
 
-/// Whether `container` holds the node `event` targets.
 fn holds_target(container: &Element, event: &Event) -> bool {
     let target = event.target();
     let node = target.and_then(|target| target.dyn_into::<Node>().ok());
     node.is_some_and(|node| container.contains(Some(&node)))
 }
 
-/// The element a handler runs on.
 fn current_element(event: &Event) -> Option<Element> {
     let target = event.current_target()?;
     target.dyn_into::<Element>().ok()
 }
 
-/// A part's focus and whether it shows a ring (`useFocusRing`).
 #[derive(Clone, Copy)]
 pub struct FocusRing {
     is_focused: RwSignal<bool>,
@@ -330,38 +268,30 @@ pub struct FocusRing {
 }
 
 impl FocusRing {
-    /// Whether the part holds the focus (`data-focused`).
     pub fn is_focused(&self) -> bool {
         self.is_focused.get()
     }
 
-    /// Whether the part shows a focus ring (`data-focus-visible`).
     pub fn is_focus_visible(&self) -> bool {
         let is_focused = self.is_focused.get();
         let is_visible = self.is_visible.get();
         is_focused && is_visible
     }
 
-    /// `focus` on the part.
     pub fn focus(&self) {
         self.change(true);
     }
 
-    /// `blur` on the part.
     pub fn blur(&self) {
         self.change(false);
     }
 
-    /// `onFocusChange`.
     fn change(&self, is_focused: bool) {
         self.is_focused.set(is_focused);
         self.is_visible.set(is_focus_visible());
     }
 }
 
-/// Follows a part's focus and whether it shows a ring. The part calls
-/// [`FocusRing::focus`] and [`FocusRing::blur`] from its own `focus` and
-/// `blur`.
 pub fn use_focus_ring() -> FocusRing {
     Effect::new(|_| listen_to_page());
     let ring = FocusRing {
@@ -380,27 +310,17 @@ pub fn use_focus_ring() -> FocusRing {
     ring
 }
 
-/// What a press does, and when the part ignores it (`usePress`'s props).
 #[derive(Clone, Copy, Default)]
 pub struct PressOptions {
-    /// The part ignores presses.
     pub is_disabled: Signal<bool>,
-    /// A pointer press leaves the focus where it is.
     pub prevent_focus_on_press: bool,
-    /// A pointer that leaves the part cancels the press.
     pub cancels_on_exit: Signal<bool>,
-    /// `onPressStart`.
     pub on_press_start: Option<Callback<PressPointer>>,
-    /// `onPressUp`.
     pub on_press_up: Option<Callback<PressPointer>>,
-    /// `onPressEnd`.
     pub on_press_end: Option<Callback<PressPointer>>,
-    /// `onPress`.
     pub on_press: Option<Callback<PressPointer>>,
 }
 
-/// One part's press. The part passes its events to the methods of the same
-/// name and shows [`Press::is_pressed`] as `data-pressed`.
 #[derive(Clone, Copy)]
 pub struct Press {
     options: PressOptions,
@@ -413,7 +333,6 @@ pub struct Press {
     kept_focus: StoredValue<Option<KeptFocus>, LocalStorage>,
 }
 
-/// Follows one part's presses.
 pub fn use_press(options: PressOptions) -> Press {
     Effect::new(|_| listen_to_page());
     let press = Press {
@@ -440,7 +359,6 @@ pub fn use_press(options: PressOptions) -> Press {
 }
 
 impl Press {
-    /// Whether the part shows pressed (`data-pressed`).
     pub fn is_pressed(&self) -> bool {
         self.is_pressed.get()
     }
@@ -449,13 +367,11 @@ impl Press {
         self.options.is_disabled.get_untracked()
     }
 
-    /// Runs `step` on the tracker and returns what it answered.
     fn step(&self, step: impl FnOnce(&mut PressTracker) -> PressResponse) -> PressResponse {
         let response = self.tracker.try_update_value(step);
         response.unwrap_or_default()
     }
 
-    /// Runs the callbacks of `response` and shows the press.
     fn answer(&self, response: &PressResponse) {
         let shows_pressed = self.tracker.with_value(PressTracker::shows_pressed);
         self.is_pressed.set(shows_pressed);
@@ -479,15 +395,12 @@ impl Press {
         }
     }
 
-    /// Drops the press under way (`cancel`).
     fn cancel(&self) {
         let is_disabled = self.is_disabled();
         let response = self.step(|tracker| tracker.cancel(is_disabled));
         self.answer(&response);
     }
 
-    /// Stops listening to the page and gives the part back its text
-    /// selection.
     fn finish(&self) {
         let kept = self.kept_focus.try_update_value(Option::take).flatten();
         if let Some(kept) = kept {
@@ -509,8 +422,6 @@ impl Press {
         queue_microtask(move || drop(listeners));
     }
 
-    /// `disableTextSelection` off iOS: the part's `user-select` turns to
-    /// `none` while it is pressed.
     fn disable_text_selection(&self, element: &Element) {
         let Some(element) = element.dyn_ref::<HtmlElement>() else {
             return;
@@ -521,7 +432,6 @@ impl Press {
         let _ = style.set_property("user-select", "none");
     }
 
-    /// `restoreTextSelection` off iOS.
     fn restore_text_selection(&self, element: &Element) {
         let previous = self.user_select.try_update_value(Option::take).flatten();
         let Some(previous) = previous else {
@@ -542,7 +452,6 @@ impl Press {
         }
     }
 
-    /// `pointerdown` on the part.
     pub fn pointer_down(&self, event: &ev::PointerEvent) {
         let button = event.button();
         if button != 0 {
@@ -564,8 +473,6 @@ impl Press {
         self.answer(&response);
     }
 
-    /// The press began: the part keeps its element, turns off its text
-    /// selection, frees the pointer and listens for the release.
     fn hold(&self, event: &ev::PointerEvent) {
         let Some(element) = current_element(event) else {
             return;
@@ -595,7 +502,6 @@ impl Press {
         });
     }
 
-    /// `pointerup` anywhere on the page while pressed.
     fn page_pointer_up(&self, event: &Event) {
         let Some(event) = event.dyn_ref::<web_sys::PointerEvent>() else {
             return;
@@ -615,7 +521,6 @@ impl Press {
         self.answer(&response);
     }
 
-    /// Clicks the part when the browser sends no click after the release.
     fn wait_for_click(&self) {
         let clicked = Rc::new(Cell::new(false));
         let heard = Rc::clone(&clicked);
@@ -630,7 +535,6 @@ impl Press {
         self.click_wait.set_value(handle);
     }
 
-    /// The wait for the click ran out with the press still under way.
     fn click_unclicked(&self, was_clicked: bool) {
         self.click_wait.set_value(None);
         let is_pressing = self.tracker.with_value(PressTracker::is_pressed);
@@ -649,8 +553,6 @@ impl Press {
         target.click();
     }
 
-    /// `mousedown` on the part: a press that leaves the focus where it is
-    /// keeps the browser from moving it.
     pub fn mouse_down(&self, event: &ev::MouseEvent) {
         let is_main_button = event.button() == 0;
         if !is_main_button {
@@ -665,7 +567,6 @@ impl Press {
         event.stop_propagation();
     }
 
-    /// `pointerup` on the part.
     pub fn pointer_up(&self, event: &ev::PointerEvent) {
         let button = event.button();
         let pointer_type = event.pointer_type();
@@ -675,7 +576,6 @@ impl Press {
         self.answer(&response);
     }
 
-    /// `pointerenter` on the part.
     pub fn pointer_enter(&self, event: &ev::PointerEvent) {
         let pointer_id = event.pointer_id();
         let is_disabled = self.is_disabled();
@@ -683,7 +583,6 @@ impl Press {
         self.answer(&response);
     }
 
-    /// `pointerleave` on the part.
     pub fn pointer_leave(&self, event: &ev::PointerEvent) {
         let pointer_id = event.pointer_id();
         let cancels = self.options.cancels_on_exit.get_untracked();
@@ -692,7 +591,6 @@ impl Press {
         self.answer(&response);
     }
 
-    /// `click` on the part.
     pub fn click(&self, event: &ev::MouseEvent) {
         let button = event.button();
         let is_virtual = is_virtual_click_event(event);
@@ -707,7 +605,6 @@ impl Press {
         self.answer(&response);
     }
 
-    /// `keydown` on the part.
     pub fn key_down(&self, event: &ev::KeyboardEvent) {
         let key = event.key();
         let code = event.code();
@@ -734,7 +631,6 @@ impl Press {
         self.answer(&response);
     }
 
-    /// Listens for the release of the press key anywhere on the page.
     fn listen_for_key_up(&self) {
         let document: EventTarget = document().into();
         let press = *self;
@@ -745,7 +641,6 @@ impl Press {
             .update_value(|listeners| listeners.push(listener));
     }
 
-    /// `keyup` anywhere on the page while a key presses the part.
     fn page_key_up(&self, event: &Event) {
         let Some(event) = event.dyn_ref::<web_sys::KeyboardEvent>() else {
             return;
@@ -771,15 +666,11 @@ impl Press {
         self.answer(&response);
     }
 
-    /// `dragstart` on the part.
     pub fn drag_start(&self) {
         self.cancel();
     }
 }
 
-/// One part's hover (`useHover`). The part passes its pointer events to
-/// the methods of the same name and shows [`Hover::is_hovered`] as
-/// `data-hovered`.
 #[derive(Clone, Copy)]
 pub struct Hover {
     is_disabled: Signal<bool>,
@@ -790,7 +681,6 @@ pub struct Hover {
     over: StoredValue<Option<Listener>, LocalStorage>,
 }
 
-/// Follows one part's hover, which ends while `is_disabled` holds.
 pub fn use_hover(is_disabled: Signal<bool>) -> Hover {
     Effect::new(|_| listen_to_page());
     let hover = Hover {
@@ -820,12 +710,10 @@ pub fn use_hover(is_disabled: Signal<bool>) -> Hover {
 }
 
 impl Hover {
-    /// Whether the part shows hovered (`data-hovered`).
     pub fn is_hovered(&self) -> bool {
         self.is_hovered.get()
     }
 
-    /// `pointerenter` on the part.
     pub fn pointer_enter(&self, event: &ev::PointerEvent) {
         let pointer_type = event.pointer_type();
         let ignores_mouse = IGNORES_EMULATED_MOUSE.with(Cell::get);
@@ -848,8 +736,6 @@ impl Hover {
         self.is_hovered.set(true);
     }
 
-    /// While hovered, a pointer over anything outside the part ends the
-    /// hover, as when the part moves away from under it.
     fn listen_for_leaving(&self) {
         let document: EventTarget = document().into();
         let hover = *self;
@@ -879,7 +765,6 @@ impl Hover {
         self.end(&pointer_type, false);
     }
 
-    /// `pointerleave` on the part.
     pub fn pointer_leave(&self, event: &ev::PointerEvent) {
         let is_disabled = self.is_disabled.get_untracked();
         if is_disabled {
@@ -889,7 +774,6 @@ impl Hover {
         self.end(&pointer_type, false);
     }
 
-    /// `triggerHoverEnd`.
     fn end(&self, pointer_type: &str, is_disabling: bool) {
         self.pointer_type.set_value(String::new());
         let had_target = self
@@ -918,9 +802,6 @@ impl Hover {
     }
 }
 
-/// The focus kept where it was while a click moves it (`preventFocus`):
-/// the focus events of the move are stopped, and the element that had the
-/// focus takes it back, until the next frame.
 #[derive(Clone)]
 struct KeptFocus {
     listeners: Rc<RefCell<Vec<Listener>>>,
@@ -928,7 +809,6 @@ struct KeptFocus {
 }
 
 impl KeptFocus {
-    /// Stops keeping the focus (`cleanup`).
     fn release(&self) {
         let frame = self.frame.take();
         if let Some(frame) = frame {
@@ -940,15 +820,11 @@ impl KeptFocus {
     }
 }
 
-/// Whether `node` is `element` or inside it.
 fn is_within(element: &Element, node: Option<EventTarget>) -> bool {
     let node = node.and_then(|node| node.dyn_into::<Node>().ok());
     node.is_some_and(|node| element.contains(Some(&node)))
 }
 
-/// Keeps the focus where it is while a press on `target` would move it to
-/// the nearest focusable element around `target`, as React Aria's
-/// `preventFocus` does. None when the focus is already there.
 fn keep_focus(target: Option<Element>) -> Option<KeptFocus> {
     let focusable = target.and_then(|target| target.closest(FOCUSABLE_SELECTOR).ok().flatten());
     let active = document().active_element()?;
@@ -1017,7 +893,6 @@ fn keep_focus(target: Option<Element>) -> Option<KeptFocus> {
     Some(kept)
 }
 
-/// Gives the focus back to `active` without scrolling.
 fn refocus(active: &Element) {
     let Some(active) = active.dyn_ref::<HtmlElement>() else {
         return;
@@ -1025,7 +900,6 @@ fn refocus(active: &Element) {
     focus_without_scrolling(active);
 }
 
-/// An id for one part, as React Aria writes it (`react-aria-` first).
 pub(crate) fn use_aria_id() -> String {
     let id = use_id();
     format!("{ID_PREFIX}{id}")

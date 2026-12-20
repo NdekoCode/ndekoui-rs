@@ -1,5 +1,3 @@
-//! The combobox's items and their indicator.
-
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use leptos::attribute_interceptor::AttributeInterceptor;
@@ -17,29 +15,18 @@ use crate::select::SelectedIndicator;
 
 const OPTION: &str = "option";
 
-/// The number of the next item, which keeps it apart from the others.
 static NEXT_ITEM: AtomicU64 = AtomicU64::new(0);
 
-/// What an item's indicator reads.
 #[derive(Clone, Copy)]
 struct ItemState {
     selected: Signal<bool>,
 }
 
-/// One item of the list, as Base UI's `Combobox.Item`: a press picks its
-/// value. The focus stays in the input, so the item is highlighted rather
-/// than focused. Attributes given to it land on its `<div>`.
 #[component]
 pub fn ComboboxItem(
-    /// The value the item holds.
-    #[prop(into)]
-    value: String,
-    /// The item's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the item ignores presses. It can still be highlighted.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
+    #[prop(into)] value: String,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let context = use_combobox();
@@ -47,7 +34,6 @@ pub fn ComboboxItem(
     let number = NEXT_ITEM.fetch_add(1, Ordering::Relaxed);
     let node = NodeRef::<html::Div>::new();
     let item_value = StoredValue::new(value);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let loaded = node.get();
         let Some(loaded) = loaded else {
@@ -142,7 +128,6 @@ pub fn ComboboxItem(
     }
 }
 
-/// What an item's events read.
 #[derive(Clone, Copy)]
 struct Item {
     context: ComboboxContext,
@@ -152,15 +137,12 @@ struct Item {
 }
 
 impl Item {
-    /// Whether a press leaves the value alone.
     fn ignores_press(self) -> bool {
         let is_disabled = self.disabled.get_untracked();
         let combobox = self.context.combobox;
         is_disabled || combobox.read_only
     }
 
-    /// A press keeps the focus in the input, and the combobox learns which
-    /// item it began on.
     fn pointer_down(self, event: &ev::PointerEvent) {
         let combobox = self.context.combobox;
         if event.is_primary() {
@@ -170,7 +152,6 @@ impl Item {
         event.prevent_default();
     }
 
-    /// A click picks the item, as Base UI's `commitSelection`.
     fn click(self, event: &ev::MouseEvent) {
         let is_disabled = self.disabled.get_untracked();
         if is_disabled {
@@ -183,8 +164,6 @@ impl Item {
         self.commit(event);
     }
 
-    /// A release on a highlighted item that the press did not begin on
-    /// picks it: a press that opened the list and slid onto an item.
     fn mouse_up(self, event: &ev::MouseEvent) {
         let combobox = self.context.combobox;
         let pressed = combobox.pressed_item.get_value();
@@ -221,24 +200,15 @@ impl Item {
     }
 }
 
-/// The element whose listener runs.
 fn current_element(event: &Event) -> Option<Element> {
     let current = event.current_target()?;
     current.dyn_into::<Element>().ok()
 }
 
-/// Shows that its item holds a value, as Base UI's
-/// `Combobox.ItemIndicator`: in the page while the item is selected, and
-/// while it leaves.
 #[component]
 pub fn ComboboxItemIndicator(
-    /// The indicator's classes.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the indicator stays in the page while the item is not
-    /// selected.
-    #[prop(optional)]
-    keep_mounted: bool,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] keep_mounted: bool,
     children: ChildrenFn,
 ) -> impl IntoView {
     let state = use_context::<ItemState>();
