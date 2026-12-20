@@ -60,6 +60,8 @@ pub mod calendar_date_picker_27;
 pub mod calendar_date_picker_28;
 #[path = "../../../../../registry/leptos/components/calendar_date_picker/calendar_date_picker_29.rs"]
 pub mod calendar_date_picker_29;
+#[path = "../../../../../registry/leptos/components/calendar_date_picker/calendar_date_picker_30.rs"]
+pub mod calendar_date_picker_30;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.
@@ -70,6 +72,8 @@ pub mod parts {
     pub mod animated_calendar;
     #[path = "clock.rs"]
     pub mod clock;
+    #[path = "period_words.rs"]
+    pub mod period_words;
     #[path = "settling_days.rs"]
     pub mod settling_days;
     #[path = "swap_text.rs"]
