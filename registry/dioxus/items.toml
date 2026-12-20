@@ -144,6 +144,9 @@ crates = ["ndekoui-dioxus"]
 [motion-marquee]
 crates = ["ndekoui-dioxus"]
 
+[motion-masonry-grid]
+crates = ["ndekoui-dioxus"]
+
 [motion-number]
 crates = ["ndekoui-dioxus"]
 

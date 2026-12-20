@@ -75,6 +75,8 @@ pub mod magnetic;
 pub mod magnified_doc;
 #[path = "../../../../../registry/dioxus/core/marquee.rs"]
 pub mod marquee;
+#[path = "../../../../../registry/dioxus/core/masonry_grid.rs"]
+pub mod masonry_grid;
 #[path = "../../../../../registry/dioxus/core/motion_number.rs"]
 pub mod motion_number;
 #[path = "../../../../../registry/dioxus/core/text_morph.rs"]

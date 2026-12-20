@@ -215,6 +215,10 @@ mod marquee_wordmarks;
 mod marquee_rows;
 #[path = "marquee/marquee_vertical.rs"]
 mod marquee_vertical;
+#[path = "masonry_grid/masonry_grid_images.rs"]
+mod masonry_grid_images;
+#[path = "masonry_grid/masonry_grid_mixed.rs"]
+mod masonry_grid_mixed;
 #[path = "motion_number/motion_number_price.rs"]
 mod motion_number_price;
 #[path = "motion_number/motion_number_counter.rs"]
@@ -342,6 +346,8 @@ use self::magnified_doc_workspace::MagnifiedDocWorkspace;
 use self::marquee_rows::MarqueeRows;
 use self::marquee_vertical::MarqueeVertical;
 use self::marquee_wordmarks::MarqueeWordmarks;
+use self::masonry_grid_images::MasonryGridImages;
+use self::masonry_grid_mixed::MasonryGridMixed;
 use self::motion_number_change::MotionNumberChange;
 use self::motion_number_counter::MotionNumberCounter;
 use self::motion_number_price::MotionNumberPrice;
@@ -1213,6 +1219,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: marquee_vertical_demo,
     },
     DocsExample {
+        slug: "masonry-grid",
+        example: "masonry-grid-images",
+        title: "Images",
+        page_title: "Masonry Grid",
+        anchor: "images",
+        demo: masonry_grid_images_demo,
+    },
+    DocsExample {
+        slug: "masonry-grid",
+        example: "masonry-grid-mixed",
+        title: "Mixed cards",
+        page_title: "Masonry Grid",
+        anchor: "mixed-cards",
+        demo: masonry_grid_mixed_demo,
+    },
+    DocsExample {
         slug: "motion-number",
         example: "motion-number-price",
         title: "Price with a plan switch",
@@ -1712,6 +1734,14 @@ fn marquee_rows_demo() -> AnyView {
 
 fn marquee_vertical_demo() -> AnyView {
     view! { <MarqueeVertical /> }.into_any()
+}
+
+fn masonry_grid_images_demo() -> AnyView {
+    view! { <MasonryGridImages /> }.into_any()
+}
+
+fn masonry_grid_mixed_demo() -> AnyView {
+    view! { <MasonryGridMixed /> }.into_any()
 }
 
 fn motion_number_price_demo() -> AnyView {

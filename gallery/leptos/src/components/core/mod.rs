@@ -75,6 +75,8 @@ pub mod magnetic;
 pub mod magnified_doc;
 #[path = "../../../../../registry/leptos/core/marquee.rs"]
 pub mod marquee;
+#[path = "../../../../../registry/leptos/core/masonry_grid.rs"]
+pub mod masonry_grid;
 #[path = "../../../../../registry/leptos/core/motion_number.rs"]
 pub mod motion_number;
 #[path = "../../../../../registry/leptos/core/text_morph.rs"]
