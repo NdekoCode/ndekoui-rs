@@ -293,6 +293,10 @@ mod scroll_text_marquee_bidirectional;
 mod scroll_velocity_text;
 #[path = "scroll_velocity/scroll_velocity_scenes.rs"]
 mod scroll_velocity_scenes;
+#[path = "shine_border/shine_border_update.rs"]
+mod shine_border_update;
+#[path = "shine_border/shine_border_hover.rs"]
+mod shine_border_hover;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -454,6 +458,8 @@ use self::scroll_text_word::ScrollTextWord;
 use self::scroll_velocity_scenes::ScrollVelocityScenes;
 use self::scroll_velocity_text::ScrollVelocityText;
 use self::segmented_control::SegmentedControl;
+use self::shine_border_hover::ShineBorderHover;
+use self::shine_border_update::ShineBorderUpdate;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
 use self::word_roll_billing::WordRollBilling;
@@ -1633,6 +1639,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: scroll_velocity_scenes_demo,
     },
     DocsExample {
+        slug: "shine-border",
+        example: "shine-border-update",
+        title: "On a loop",
+        page_title: "Shine Border",
+        anchor: "on-a-loop",
+        demo: shine_border_update_demo,
+    },
+    DocsExample {
+        slug: "shine-border",
+        example: "shine-border-hover",
+        title: "On hover and focus",
+        page_title: "Shine Border",
+        anchor: "on-hover-and-focus",
+        demo: shine_border_hover_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -2555,6 +2577,18 @@ fn scroll_velocity_text_demo() -> Element {
 fn scroll_velocity_scenes_demo() -> Element {
     rsx! {
         ScrollVelocityScenes {}
+    }
+}
+
+fn shine_border_update_demo() -> Element {
+    rsx! {
+        ShineBorderUpdate {}
+    }
+}
+
+fn shine_border_hover_demo() -> Element {
+    rsx! {
+        ShineBorderHover {}
     }
 }
 
