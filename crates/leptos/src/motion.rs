@@ -18,6 +18,7 @@ mod presence;
 mod presence_list;
 mod size;
 mod slide;
+mod spring_value;
 mod timeline;
 mod transition_status;
 mod travel;
@@ -50,6 +51,7 @@ pub use presence_list::{
 pub use size::{MeasuredElement, MeasuredNode, use_measured_size};
 pub use slide::{LayoutSlide, LayoutSlideItem, LayoutSlideNode, use_layout_slide};
 pub use timeline::date_from_change;
+pub use spring_value::use_spring_value;
 pub(crate) use transition_status::render_deferred_steps;
 pub use transition_status::{
     TransitionPresence, TransitionPresenceNode, use_open_change_complete, use_transition_status,
