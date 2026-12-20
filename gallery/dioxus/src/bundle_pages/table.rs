@@ -101,6 +101,7 @@ use crate::components::blocks::heroes_09::Heroes09;
 use crate::components::blocks::heroes_10::Heroes10;
 use crate::components::blocks::heroes_11::Heroes11;
 use crate::components::blocks::heroes_12::Heroes12;
+use crate::components::blocks::heroes_13::Heroes13;
 use crate::components::blocks::integrations_01::Integrations01;
 use crate::components::blocks::integrations_02::Integrations02;
 use crate::components::blocks::integrations_03::Integrations03;
@@ -114,6 +115,7 @@ use crate::components::blocks::maps_02::Maps02;
 use crate::components::blocks::notifications_01::Notifications01;
 use crate::components::blocks::notifications_02::Notifications02;
 use crate::components::blocks::notifications_03::Notifications03;
+use crate::components::blocks::notifications_04::Notifications04;
 use crate::components::blocks::onboarding_01::Onboarding01;
 use crate::components::blocks::onboarding_02::Onboarding02;
 use crate::components::blocks::onboarding_03::Onboarding03;
@@ -169,10 +171,12 @@ use crate::components::templates::application_12::Application12;
 use crate::components::templates::application_13::Application13;
 use crate::components::templates::application_14::Application14;
 use crate::components::templates::application_15::Application15;
+use crate::components::templates::application_16::Application16;
 use crate::components::templates::marketing_03::Marketing03;
 use crate::components::templates::marketing_04::Marketing04;
 use crate::components::templates::marketing_05::Marketing05;
 use crate::components::templates::marketing_06::Marketing06;
+use crate::components::templates::marketing_07::Marketing07;
 
 /// Every ported block's and template's page, in the order of their
 /// indexes. Each field keeps a line of its own.
@@ -845,6 +849,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "heroes",
+        name: "heroes-13",
+        title: "Cloud of points that follows the page",
+        demo: heroes_13,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "integrations",
         name: "integrations-01",
         title: "Integrations directory",
@@ -933,6 +944,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "notifications-03",
         title: "In-page notices",
         demo: notifications_03,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "notifications",
+        name: "notifications-04",
+        title: "Inbox with a reading pane",
+        demo: notifications_04,
     },
     BundlePage {
         kind: "blocks",
@@ -1301,6 +1319,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     BundlePage {
         kind: "templates",
         group: "dashboards",
+        name: "application-16",
+        title: "Marketing dashboard",
+        demo: application_16,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "dashboards",
         name: "application-02",
         title: "Analytics",
         demo: application_02,
@@ -1318,6 +1343,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "application-11",
         title: "Support inbox",
         demo: application_11,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "landing-pages",
+        name: "marketing-07",
+        title: "Shared card launch page",
+        demo: marketing_07,
     },
     BundlePage {
         kind: "templates",
@@ -1919,6 +1951,12 @@ fn heroes_12() -> Element {
     }
 }
 
+fn heroes_13() -> Element {
+    rsx! {
+        Heroes13 {}
+    }
+}
+
 fn integrations_01() -> Element {
     rsx! {
         Integrations01 {}
@@ -1994,6 +2032,12 @@ fn notifications_02() -> Element {
 fn notifications_03() -> Element {
     rsx! {
         Notifications03 {}
+    }
+}
+
+fn notifications_04() -> Element {
+    rsx! {
+        Notifications04 {}
     }
 }
 
@@ -2309,6 +2353,12 @@ fn application_15() -> Element {
     }
 }
 
+fn application_16() -> Element {
+    rsx! {
+        Application16 {}
+    }
+}
+
 fn application_02() -> Element {
     rsx! {
         Application02 {}
@@ -2324,6 +2374,12 @@ fn marketing_06() -> Element {
 fn application_11() -> Element {
     rsx! {
         Application11 {}
+    }
+}
+
+fn marketing_07() -> Element {
+    rsx! {
+        Marketing07 {}
     }
 }
 

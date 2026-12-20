@@ -32,11 +32,11 @@ use dioxus::core::Task;
 use dioxus::html::input_data::MouseButton;
 use dioxus::prelude::*;
 use ndekoui_core::field::FieldState;
+pub use ndekoui_core::number_field::NumberFieldChangeReason;
 use ndekoui_core::number_field::{
     NumberFieldBlur, NumberFieldKey, NumberFieldKeyAction, NumberFieldRules, attribute_text_of,
     is_change,
 };
-pub use ndekoui_core::number_field::NumberFieldChangeReason;
 use ndekoui_core::number_format::{NumberFormatOptions, NumberLocale};
 
 use crate::effect::{Timer, start_timeout};

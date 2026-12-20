@@ -305,4 +305,3 @@ impl ListSelection {
         self.current = None;
     }
 }
-

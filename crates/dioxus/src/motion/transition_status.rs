@@ -293,7 +293,10 @@ pub fn use_transition_status(is_open: bool) -> TransitionPresence {
 /// Follows an element as `use_transition_status` does, and runs
 /// `on_complete` with whether it is open once the animations a change of
 /// `is_open` starts have finished, as Base UI's `onOpenChangeComplete`.
-pub fn use_transition_status_then(is_open: bool, on_complete: Callback<bool>) -> TransitionPresence {
+pub fn use_transition_status_then(
+    is_open: bool,
+    on_complete: Callback<bool>,
+) -> TransitionPresence {
     let options = TransitionOptions::default();
     let transition = use_transition_status_with(is_open, options);
     use_open_change_complete(transition, is_open, true, move || {

@@ -22,15 +22,15 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use dioxus::prelude::*;
-use ndekoui_core::composite::item_tab_index;
 pub use ndekoui_core::composite::Modifiers;
+use ndekoui_core::composite::item_tab_index;
+use ndekoui_core::motion::PageBox;
 pub use ndekoui_core::tree::{ItemMeta, TreeState};
 use ndekoui_core::tree::{KeyInput, PressedKeys, TreeRows, TreeSource, is_folder};
-use ndekoui_core::motion::PageBox;
 pub use ndekoui_core::tree_features::{AssistiveDndState, CheckedState, DragPlace, DragTarget};
 use ndekoui_core::tree_features::{
-    DRAG_LEAVE_DELAY_MS, DragMemo, DragPointer, DragScene, DroppedRows, FeatureHotkey, FeatureSet, HotkeySpec,
-    OPEN_ON_DROP_DELAY_MS, Placement, find_hotkey, hotkeys_of,
+    DRAG_LEAVE_DELAY_MS, DragMemo, DragPointer, DragScene, DroppedRows, FeatureHotkey, FeatureSet,
+    HotkeySpec, OPEN_ON_DROP_DELAY_MS, Placement, find_hotkey, hotkeys_of,
 };
 use serde::Deserialize;
 
@@ -476,9 +476,7 @@ impl TreeInstance {
         let rows = self.rows.peek().clone();
         let data = self.data.read();
         let mut state = self.state;
-        state
-            .write()
-            .expand_all(&rows, &*data, &data.root_item_id);
+        state.write().expand_all(&rows, &*data, &data.root_item_id);
     }
 
     /// Closes every folder: `collapseAll`.
@@ -650,7 +648,8 @@ impl TreeInstance {
         let state = self.state.read().clone();
         let boxes = self.boxes.read().clone();
         let box_of = |item_id: &str| boxes.rows.get(item_id).copied();
-        let style = self.with_drag_scene(|scene| scene.drag_line_style(&state, &box_of, boxes.tree));
+        let style =
+            self.with_drag_scene(|scene| scene.drag_line_style(&state, &box_of, boxes.tree));
         style.unwrap_or_default()
     }
 
@@ -752,13 +751,18 @@ impl TreeInstance {
             return;
         };
         let tree = *self;
-        let items = dropped.item_ids.iter().map(|item_id| TreeItemInstance::new(tree, item_id));
+        let items = dropped
+            .item_ids
+            .iter()
+            .map(|item_id| TreeItemInstance::new(tree, item_id));
         on_drop(items.collect(), dropped.target);
     }
 
     /// `startDrag`, then the config's `onStartKeyboardDrag`.
     fn start_keyboard_drag(&self) {
-        self.with_drag_scene(|scene| self.update_if_changed(|state| state.start_keyboard_drag(scene)));
+        self.with_drag_scene(|scene| {
+            self.update_if_changed(|state| state.start_keyboard_drag(scene))
+        });
         self.measure_all();
         let data = self.data.read();
         let drag = data.drag.as_ref();
@@ -777,8 +781,9 @@ impl TreeInstance {
     /// `completeDrag`: the rows land through the config's `onDrop`, then
     /// the page's focus goes to the first of them.
     fn complete_keyboard_drag(&self) {
-        let completed =
-            self.with_drag_scene(|scene| self.update_if_changed(|state| state.complete_keyboard_drag(scene)));
+        let completed = self.with_drag_scene(|scene| {
+            self.update_if_changed(|state| state.complete_keyboard_drag(scene))
+        });
         let Some(dropped) = completed.flatten() else {
             return;
         };
@@ -915,7 +920,9 @@ impl TreeItemInstance {
     pub fn children(&self) -> Vec<TreeItemInstance> {
         let tree = self.tree;
         let child_ids = (tree.data.read().children_of)(&self.id);
-        let children = child_ids.iter().map(|child_id| TreeItemInstance::new(tree, child_id));
+        let children = child_ids
+            .iter()
+            .map(|child_id| TreeItemInstance::new(tree, child_id));
         children.collect()
     }
 
@@ -1107,7 +1114,9 @@ impl TreeItemInstance {
         let now = now_ms();
         let mut memo = tree.drag_memo.peek().clone();
         let over = tree.with_drag_scene(|scene| {
-            tree.update_if_changed(|state| state.drag_over(&mut memo, scene, &pointer_of, &self.id, now))
+            tree.update_if_changed(|state| {
+                state.drag_over(&mut memo, scene, &pointer_of, &self.id, now)
+            })
         });
         let mut stored = tree.drag_memo;
         stored.set(memo);

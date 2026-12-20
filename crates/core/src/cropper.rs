@@ -362,7 +362,12 @@ impl CropGesture {
 
     /// The fingers move: one drags the image, two zoom it about their
     /// middle.
-    pub fn touch_move(&self, points: &[Point], zoom: f64, layout: &CropperLayout) -> Option<CropStep> {
+    pub fn touch_move(
+        &self,
+        points: &[Point],
+        zoom: f64,
+        layout: &CropperLayout,
+    ) -> Option<CropStep> {
         match points {
             [point] => self.drag(*point, zoom, layout),
             [first, second] => self.pinch(*first, *second, zoom, layout),
@@ -370,7 +375,13 @@ impl CropGesture {
         }
     }
 
-    fn pinch(&self, first: Point, second: Point, zoom: f64, layout: &CropperLayout) -> Option<CropStep> {
+    fn pinch(
+        &self,
+        first: Point,
+        second: Point,
+        zoom: f64,
+        layout: &CropperLayout,
+    ) -> Option<CropStep> {
         if !self.is_pinching {
             return None;
         }

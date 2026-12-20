@@ -383,7 +383,10 @@ fn corners_of(rect: PageBox) -> [Point; 4] {
             x: rect.left,
             y: bottom,
         },
-        Point { x: right, y: bottom },
+        Point {
+            x: right,
+            y: bottom,
+        },
     ]
 }
 
@@ -1146,7 +1149,9 @@ pub fn droppables_of(measured: Vec<(Mark, PageBox)>) -> Vec<Droppable> {
         if !takes_drops {
             continue;
         }
-        let known = droppables.iter_mut().find(|droppable| droppable.id == mark.id);
+        let known = droppables
+            .iter_mut()
+            .find(|droppable| droppable.id == mark.id);
         if let Some(known) = known {
             known.rect = rect;
             continue;

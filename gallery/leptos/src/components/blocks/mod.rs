@@ -192,6 +192,8 @@ pub mod heroes_10;
 pub mod heroes_11;
 #[path = "../../../../../registry/leptos/blocks/heroes/heroes_12/mod.rs"]
 pub mod heroes_12;
+#[path = "../../../../../registry/leptos/blocks/heroes/heroes_13/mod.rs"]
+pub mod heroes_13;
 #[path = "../../../../../registry/leptos/blocks/integrations/integrations_01/mod.rs"]
 pub mod integrations_01;
 #[path = "../../../../../registry/leptos/blocks/integrations/integrations_02/mod.rs"]
@@ -218,6 +220,8 @@ pub mod notifications_01;
 pub mod notifications_02;
 #[path = "../../../../../registry/leptos/blocks/notifications/notifications_03/mod.rs"]
 pub mod notifications_03;
+#[path = "../../../../../registry/leptos/blocks/notifications/notifications_04/mod.rs"]
+pub mod notifications_04;
 #[path = "../../../../../registry/leptos/blocks/onboarding/onboarding_01/mod.rs"]
 pub mod onboarding_01;
 #[path = "../../../../../registry/leptos/blocks/onboarding/onboarding_02/mod.rs"]

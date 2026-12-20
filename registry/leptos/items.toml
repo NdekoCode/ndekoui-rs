@@ -36,7 +36,52 @@ crates = ["ndekoui-leptos"]
 [animated-size]
 crates = ["ndekoui-leptos"]
 
+[motion-accordion]
+crates = ["ndekoui-leptos"]
+
+[motion-android]
+crates = ["ndekoui-leptos"]
+
+[motion-animated-background]
+crates = ["ndekoui-leptos"]
+
+[motion-animated-beam]
+crates = ["ndekoui-leptos"]
+
+[motion-animated-group]
+crates = ["ndekoui-leptos"]
+
+[motion-animated-number]
+crates = ["ndekoui-leptos"]
+
+[motion-border-beam]
+crates = ["ndekoui-leptos"]
+
+[motion-border-trail]
+crates = ["ndekoui-leptos"]
+
+[motion-carousel]
+crates = ["ndekoui-leptos"]
+
+[motion-code-tree-viewer]
+crates = ["ndekoui-leptos"]
+
 [motion-confetti]
+crates = []
+
+[motion-cursor]
+crates = ["ndekoui-leptos"]
+
+[motion-dialog]
+crates = ["ndekoui-leptos"]
+
+[motion-directional-drawer]
+crates = ["ndekoui-leptos"]
+
+[motion-disclosure]
+crates = ["ndekoui-leptos"]
+
+[motion-dock]
 crates = ["ndekoui-leptos"]
 
 [motion-dotted-map]
@@ -45,10 +90,169 @@ crates = ["ndekoui-leptos"]
 [motion-globe]
 crates = ["ndekoui-leptos"]
 
+[motion-glow-effect]
+crates = ["ndekoui-leptos"]
+
+[motion-highlighter]
+crates = ["ndekoui-leptos"]
+
+[motion-horizontal-scroll]
+crates = ["ndekoui-leptos"]
+
+[motion-hover-cards]
+crates = ["ndekoui-leptos"]
+
+[motion-image-accordion]
+crates = ["ndekoui-leptos"]
+
+[motion-image-comparison]
+crates = ["ndekoui-leptos"]
+
+[motion-image-reveal]
+crates = ["ndekoui-leptos"]
+
+[motion-image-tabs]
+crates = ["ndekoui-leptos"]
+
+[motion-image-trail]
+crates = ["ndekoui-leptos"]
+
+[motion-in-view]
+crates = ["ndekoui-leptos"]
+
 [motion-infinite-slider]
 crates = ["ndekoui-leptos"]
 
+[motion-iphone]
+crates = ["ndekoui-leptos"]
+
+[motion-lens]
+crates = ["ndekoui-leptos"]
+
+[motion-linear-modal]
+crates = ["ndekoui-leptos"]
+
+[motion-magic-card]
+crates = ["ndekoui-leptos"]
+
+[motion-magnetic]
+crates = ["ndekoui-leptos"]
+
+[motion-magnified-doc]
+crates = ["ndekoui-leptos"]
+
+[motion-marquee]
+crates = ["ndekoui-leptos"]
+
+[motion-masonry-grid]
+crates = ["ndekoui-leptos"]
+
+[motion-morphing-dialog]
+crates = ["ndekoui-leptos"]
+
+[motion-morphing-popover]
+crates = ["ndekoui-leptos"]
+
 [motion-number]
+crates = ["ndekoui-leptos"]
+
+[motion-orbiting-circles]
+crates = ["ndekoui-leptos"]
+
+[motion-post-card]
+crates = ["ndekoui-leptos"]
+
+[motion-progressive-blur]
+crates = ["ndekoui-leptos"]
+
+[motion-reorder-list]
+crates = ["ndekoui-leptos"]
+
+[motion-safari]
+crates = ["ndekoui-leptos"]
+
+[motion-scroll-animation]
+crates = ["ndekoui-leptos"]
+
+[motion-scroll-progress]
+crates = ["ndekoui-leptos"]
+
+[motion-scroll-text]
+crates = ["ndekoui-leptos"]
+
+[motion-scroll-text-marquee]
+crates = ["ndekoui-leptos"]
+
+[motion-scroll-velocity]
+crates = ["ndekoui-leptos"]
+
+[motion-shine-border]
+crates = ["ndekoui-leptos"]
+
+[motion-sliding-number]
+crates = ["ndekoui-leptos"]
+
+[motion-smooth-scroll]
+crates = ["ndekoui-leptos"]
+
+[motion-spinning-text]
+crates = ["ndekoui-leptos"]
+
+[motion-spotlight]
+crates = ["ndekoui-leptos"]
+
+[motion-spotlight-cards]
+crates = ["ndekoui-leptos"]
+
+[motion-stacking-cards]
+crates = ["ndekoui-leptos"]
+
+[motion-sticky-scroll]
+crates = ["ndekoui-leptos"]
+
+[motion-swap-grid]
+crates = ["ndekoui-leptos"]
+
+[motion-terminal]
+crates = ["ndekoui-leptos"]
+
+[motion-text-3d-flip]
+crates = ["ndekoui-leptos"]
+
+[motion-text-effect]
+crates = ["ndekoui-leptos"]
+
+[motion-text-loop]
+crates = ["ndekoui-leptos"]
+
+[motion-text-morph]
+crates = ["ndekoui-leptos"]
+
+[motion-text-roll]
+crates = ["ndekoui-leptos"]
+
+[motion-text-scramble]
+crates = ["ndekoui-leptos"]
+
+[motion-text-shimmer]
+crates = ["ndekoui-leptos"]
+
+[motion-text-shimmer-wave]
+crates = ["ndekoui-leptos"]
+
+[motion-tilt]
+crates = ["ndekoui-leptos"]
+
+[motion-timeline-animation]
+crates = ["ndekoui-leptos"]
+
+[motion-toolbar-dynamic]
+crates = ["ndekoui-leptos"]
+
+[motion-toolbar-expandable]
+crates = ["ndekoui-leptos"]
+
+[motion-transition-panel]
 crates = ["ndekoui-leptos"]
 
 [motion-word-roll]
@@ -3424,4 +3628,16 @@ crates = ["ndekoui-leptos"]
 crates = ["ndekoui-leptos"]
 
 [application-14]
+crates = ["ndekoui-leptos"]
+
+[heroes-13]
+crates = ["ndekoui-leptos"]
+
+[notifications-04]
+crates = ["ndekoui-leptos"]
+
+[application-16]
+crates = ["ndekoui-leptos"]
+
+[marketing-07]
 crates = ["ndekoui-leptos"]

@@ -7,8 +7,8 @@
 
 use crate::js::js_number;
 use crate::number_format::{
-    CurrencySign, Grouping, MeasureUnit, Notation, NumberFormat, NumberFormatOptions,
-    NumberLocale, NumberPart, NumberPartKind, NumberStyle, SignDisplay,
+    CurrencySign, Grouping, MeasureUnit, Notation, NumberFormat, NumberFormatOptions, NumberLocale,
+    NumberPart, NumberPartKind, NumberStyle, SignDisplay,
 };
 use crate::scroll_area::parse_float;
 
@@ -313,12 +313,7 @@ impl NumberFieldRules {
     /// Whether `key` types a symbol the field takes there: a separator or
     /// a sign of the format, a sign only when the text has none or the
     /// selection replaces it, a point, currency or percent sign only once.
-    fn is_allowed_symbol(
-        &self,
-        key: &NumberFieldKey<'_>,
-        text: &str,
-        allowed: &[char],
-    ) -> bool {
+    fn is_allowed_symbol(&self, key: &NumberFieldKey<'_>, text: &str, allowed: &[char]) -> bool {
         let typed = single_character_of(key.key);
         let mut is_allowed = typed.is_some_and(|character| allowed.contains(&character));
         let text_length = text.encode_utf16().count();
@@ -332,8 +327,7 @@ impl NumberFieldRules {
                 continue;
             }
             let existing = utf16_index_of_any(text, signs);
-            let is_replacing =
-                existing.is_some_and(|index| contains_index(key.selection, index));
+            let is_replacing = existing.is_some_and(|index| contains_index(key.selection, index));
             let has_sign = has_any_sign(text);
             is_allowed = !has_sign || is_all_selected || is_replacing;
         }
@@ -344,8 +338,7 @@ impl NumberFieldRules {
                 continue;
             }
             let found = utf16_find(text, &symbol);
-            let is_highlighted =
-                found.is_some_and(|index| contains_index(key.selection, index));
+            let is_highlighted = found.is_some_and(|index| contains_index(key.selection, index));
             let is_absent = found.is_none();
             is_allowed = is_absent || is_all_selected || is_highlighted;
         }
@@ -752,12 +745,8 @@ fn byte_index_of(text: &str, index: usize) -> usize {
 fn is_space_separator(character: char) -> bool {
     matches!(
         character,
-        ' ' | '\u{00A0}'
-            | '\u{1680}'
-            | '\u{2000}'..='\u{200A}'
-            | '\u{202F}'
-            | '\u{205F}'
-            | '\u{3000}'
+        ' ' | '\u{00A0}' | '\u{1680}' | '\u{2000}'
+            ..='\u{200A}' | '\u{202F}' | '\u{205F}' | '\u{3000}'
     )
 }
 

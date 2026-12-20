@@ -405,7 +405,10 @@ impl Part {
     }
 
     fn is_over(self) -> bool {
-        let over_id = self.dnd.over.with(|over| over.as_ref().map(|over| over.id.clone()));
+        let over_id = self
+            .dnd
+            .over
+            .with(|over| over.as_ref().map(|over| over.id.clone()));
         let id = self.id.get_value();
         over_id == Some(id)
     }
@@ -552,10 +555,7 @@ pub fn use_droppable(id: String) -> DroppableHandle {
 
 /// Makes an element an item of the `SortableContext` around it, as
 /// `useSortable({ id, transition })`.
-pub fn use_sortable(
-    id: String,
-    transition: impl Into<Signal<Option<SortTransition>>>,
-) -> Sortable {
+pub fn use_sortable(id: String, transition: impl Into<Signal<Option<SortTransition>>>) -> Sortable {
     let dnd = expect_context::<Dnd>();
     let list = expect_context::<SortableList>();
     let transition = transition.into();
@@ -602,7 +602,9 @@ fn register_place(dnd: Dnd, list: SortableList, id: &str, instance: u64) {
 
 /// Forgets a sortable's place, unless a later item of its id took it.
 fn forget_place(places: &mut HashMap<String, Place>, id: &str, instance: u64) {
-    let is_own = places.get(id).is_some_and(|place| place.instance == instance);
+    let is_own = places
+        .get(id)
+        .is_some_and(|place| place.instance == instance);
     if is_own {
         places.remove(id);
     }
@@ -626,7 +628,9 @@ fn look_of(
 ) -> SortableLook {
     let items = list.items.get();
     let active = dnd.active.get();
-    let over = dnd.over.with(|over| over.as_ref().map(|over| over.id.clone()));
+    let over = dnd
+        .over
+        .with(|over| over.as_ref().map(|over| over.id.clone()));
     let rects = dnd.rects.with(|rects| sorted_rects(&items, rects));
     let active_rect = dnd.initial_rect.get();
     let uses_overlay = dnd.overlay.with(Option::is_some);
@@ -676,7 +680,8 @@ fn follow_layout(
         if glides {
             derive_transform(dnd, part, derived);
         }
-        previous.update_value(|previous| keep_previous(previous, items, look.new_index, is_sorting));
+        previous
+            .update_value(|previous| keep_previous(previous, items, look.new_index, is_sorting));
         index
     });
 }
@@ -740,13 +745,16 @@ fn shown_id_of(dnd: Dnd) -> Option<String> {
     if active.is_some() {
         return active;
     }
-    dnd.dropping.with(|dropping| dropping.as_ref().map(|dropping| dropping.id.clone()))
+    dnd.dropping
+        .with(|dropping| dropping.as_ref().map(|dropping| dropping.id.clone()))
 }
 
 fn overlay_style_of(dnd: Dnd) -> Option<String> {
     let is_active = dnd.active.with(Option::is_some);
     if !is_active {
-        return dnd.dropping.with(|dropping| dropping.as_ref().map(dropping_style));
+        return dnd
+            .dropping
+            .with(|dropping| dropping.as_ref().map(dropping_style));
     }
     let rect = dnd.initial_rect.get()?;
     let translate = dnd.translate.get();
@@ -1174,7 +1182,8 @@ fn activate(dnd: Dnd) {
     dnd.click_guard.set_value(Some(guard));
     clear_selection();
     let selection = Listener::new(&document, "selectionchange", BUBBLE, |_| clear_selection());
-    dnd.sensor.update_value(|listeners| listeners.push(selection));
+    dnd.sensor
+        .update_value(|listeners| listeners.push(selection));
     start_drag(dnd, id, Some(initial));
 }
 
@@ -1218,7 +1227,9 @@ fn press_key(dnd: Dnd, event: &Event) {
     let Some(key) = event.dyn_ref::<KeyboardEvent>() else {
         return;
     };
-    let has_keyboard = dnd.settings.with_value(|settings| settings.sensors.keyboard.is_some());
+    let has_keyboard = dnd
+        .settings
+        .with_value(|settings| settings.sensors.keyboard.is_some());
     if !has_keyboard {
         return;
     }
@@ -1276,7 +1287,9 @@ fn key_moved(dnd: Dnd, event: &Event) {
         end_drag(dnd, Ending::Cancel);
         return;
     }
-    let getter = dnd.settings.with_value(|settings| settings.sensors.keyboard);
+    let getter = dnd
+        .settings
+        .with_value(|settings| settings.sensors.keyboard);
     let Some(getter) = getter else {
         return;
     };

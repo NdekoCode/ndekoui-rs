@@ -1,0 +1,84 @@
+//! The named cursor of ndekoui's Cursor page, as
+//! `app/docs/cursor/cursor-2.tsx` draws it.
+
+use dioxus::prelude::*;
+use ndekoui_dioxus::icons::FeatherIcon;
+use ndekoui_dioxus::motion::{CubicBezier, Target, Transition};
+
+use crate::components::core::cursor::{Cursor, CursorVariants};
+
+const FADE_IN: Transition = Transition::tween(0.15, CubicBezier::new(0.23, 1.0, 0.32, 1.0));
+
+const SHRUNK: Target = Target {
+    opacity: Some(0.0),
+    scale: Some(0.3),
+    ..Target::NONE
+};
+
+const FULL: Target = Target {
+    opacity: Some(1.0),
+    scale: Some(1.0),
+    ..Target::NONE
+};
+
+const CURSOR_VARIANTS: CursorVariants = CursorVariants {
+    initial: SHRUNK,
+    animate: FULL,
+    exit: SHRUNK,
+};
+
+fn mouse_icon() -> Element {
+    rsx! {
+        svg {
+            xmlns: "http://www.w3.org/2000/svg",
+            width: "26",
+            height: "31",
+            fill: "none",
+            "aria-hidden": "true",
+            class: "size-6",
+            g { clip_path: "url(#cursor-2-clip)",
+                path {
+                    class: "fill-primary stroke-primary-foreground",
+                    fill_rule: "evenodd",
+                    stroke_linecap: "square",
+                    stroke_width: "2",
+                    d: "M21.993 14.425 2.549 2.935l4.444 23.108 4.653-10.002z",
+                    clip_rule: "evenodd",
+                }
+            }
+            defs {
+                clipPath { id: "cursor-2-clip",
+                    path { d: "M0 0h26v31H0z" }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+pub fn Cursor2() -> Element {
+    rsx! {
+        div { class: "py-12",
+            div { class: "bg-card hairline-ring ring-border overflow-hidden rounded-xl p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)]",
+                Cursor {
+                    attach_to_parent: true,
+                    variants: CURSOR_VARIANTS,
+                    transition: FADE_IN,
+                    class: "top-4 left-12",
+                    div {
+                        {mouse_icon()}
+                        div { class: "bg-primary text-primary-foreground mt-1 ml-4 rounded-md px-2 py-0.5 text-xs font-medium",
+                            "Ama Mensah"
+                        }
+                    }
+                }
+                div { class: "bg-success/10 flex h-40 w-32 flex-col justify-between rounded-lg p-3",
+                    span { class: "gem-plate grid size-8 place-items-center rounded-md [--gem:var(--success)]",
+                        FeatherIcon { class: "size-4" }
+                    }
+                    span { class: "text-foreground text-[13px] font-medium", "Herb garden" }
+                }
+            }
+        }
+    }
+}

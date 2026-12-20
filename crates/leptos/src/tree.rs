@@ -27,15 +27,15 @@ use leptos::tachys::html::element::ElementType;
 use leptos::tachys::html::node_ref::NodeRefContainer;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
-use ndekoui_core::composite::item_tab_index;
 pub use ndekoui_core::composite::Modifiers;
+use ndekoui_core::composite::item_tab_index;
+use ndekoui_core::motion::PageBox;
 pub use ndekoui_core::tree::{ItemMeta, TreeState};
 use ndekoui_core::tree::{KeyInput, PressedKeys, TreeRows, TreeSource, is_folder};
-use ndekoui_core::motion::PageBox;
 pub use ndekoui_core::tree_features::{AssistiveDndState, CheckedState, DragPlace, DragTarget};
 use ndekoui_core::tree_features::{
-    DRAG_LEAVE_DELAY_MS, DragMemo, DragPointer, DragScene, DroppedRows, FeatureHotkey, FeatureSet, HotkeySpec,
-    OPEN_ON_DROP_DELAY_MS, Placement, find_hotkey, hotkeys_of,
+    DRAG_LEAVE_DELAY_MS, DragMemo, DragPointer, DragScene, DroppedRows, FeatureHotkey, FeatureSet,
+    HotkeySpec, OPEN_ON_DROP_DELAY_MS, Placement, find_hotkey, hotkeys_of,
 };
 use web_sys::{Document, Element, Event, HtmlElement, HtmlInputElement, KeyboardEvent, Window};
 
@@ -390,7 +390,9 @@ impl TreeInstance {
         let rows = self.rows.get_untracked();
         let data = self.data;
         let ran = self.state.try_update(|state| {
-            data.with_value(|data| state.run_feature_hotkey(hotkey, &rows, data, &data.root_item_id))
+            data.with_value(|data| {
+                state.run_feature_hotkey(hotkey, &rows, data, &data.root_item_id)
+            })
         });
         let Some(outcome) = ran else {
             return;
@@ -659,13 +661,18 @@ impl TreeInstance {
             return;
         };
         let tree = *self;
-        let items = dropped.item_ids.iter().map(|item_id| TreeItemInstance::new(tree, item_id));
+        let items = dropped
+            .item_ids
+            .iter()
+            .map(|item_id| TreeItemInstance::new(tree, item_id));
         on_drop(items.collect(), dropped.target);
     }
 
     /// `startDrag`, then the config's `onStartKeyboardDrag`.
     fn start_keyboard_drag(&self) {
-        self.with_drag_scene(|scene| self.update_if_changed(|state| state.start_keyboard_drag(scene)));
+        self.with_drag_scene(|scene| {
+            self.update_if_changed(|state| state.start_keyboard_drag(scene))
+        });
         let on_start = self.data.with_value(|data| {
             let drag = data.drag.as_ref()?;
             drag.on_start_keyboard_drag.clone()
@@ -683,8 +690,9 @@ impl TreeInstance {
     /// `completeDrag`: the rows land through the config's `onDrop`, then
     /// the page's focus goes to the first of them.
     fn complete_keyboard_drag(&self) {
-        let completed =
-            self.with_drag_scene(|scene| self.update_if_changed(|state| state.complete_keyboard_drag(scene)));
+        let completed = self.with_drag_scene(|scene| {
+            self.update_if_changed(|state| state.complete_keyboard_drag(scene))
+        });
         let dropped = completed.flatten().flatten();
         let Some(dropped) = dropped else {
             return;
@@ -833,7 +841,9 @@ impl TreeItemInstance {
     pub fn children(&self) -> Vec<TreeItemInstance> {
         let tree = self.tree;
         let child_ids = tree.data.with_value(|data| (data.children_of)(&self.id));
-        let children = child_ids.iter().map(|child_id| TreeItemInstance::new(tree, child_id));
+        let children = child_ids
+            .iter()
+            .map(|child_id| TreeItemInstance::new(tree, child_id));
         children.collect()
     }
 
@@ -844,7 +854,9 @@ impl TreeItemInstance {
 
     /// Selects the item, or takes it out of the selection: `toggleSelect`.
     pub fn toggle_select(&self) {
-        self.tree.state.update(|state| state.toggle_select(&self.id));
+        self.tree
+            .state
+            .update(|state| state.toggle_select(&self.id));
     }
 
     /// Selects the rows from the selection's anchor to the item, the rows
@@ -886,9 +898,9 @@ impl TreeItemInstance {
     pub fn is_matching_search(&self) -> bool {
         let rows = self.tree.rows.get();
         let data = self.tree.data;
-        self.tree.state.with(|state| {
-            data.with_value(|data| state.is_matching_search(&self.id, &rows, data))
-        })
+        self.tree
+            .state
+            .with(|state| data.with_value(|data| state.is_matching_search(&self.id, &rows, data)))
     }
 
     /// Whether the item is being renamed, followed as it changes:
@@ -1026,7 +1038,9 @@ impl TreeItemInstance {
             return;
         };
         let over = tree.with_drag_scene(|scene| {
-            tree.update_if_changed(|state| state.drag_over(&mut memo, scene, &pointer_of, &self.id, now))
+            tree.update_if_changed(|state| {
+                state.drag_over(&mut memo, scene, &pointer_of, &self.id, now)
+            })
         });
         tree.drag_memo.try_update_value(|stored| *stored = memo);
         let Some(over) = over.flatten() else {
