@@ -10,8 +10,8 @@ use ndekoui_dioxus::tabs::{TabsList as TabsListPrimitive, TabsTab as TabsTabPrim
 use ndekoui_dioxus::time::{Frames, now_ms};
 use ndekoui_dioxus::{Orientation, cn, use_prefers_reduced_motion};
 
-use super::image_tabs::{ImageTabs, TabLink, use_tab_link};
-pub use super::image_tabs::{
+use crate::components::core::image_tabs::{ImageTabs, TabLink, use_tab_link};
+pub use crate::components::core::image_tabs::{
     ImageTabsFrame as MagnifiedDocStage, ImageTabsImage as MagnifiedDocImage,
     ImageTabsPanel as MagnifiedDocPanel,
 };
