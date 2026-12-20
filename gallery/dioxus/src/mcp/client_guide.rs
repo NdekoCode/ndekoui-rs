@@ -5,7 +5,7 @@ use dioxus::prelude::*;
 use ndekoui_dioxus::icons::ArrowUpRightIcon;
 
 use super::client_mark::client_mark_of;
-use super::content::{Client, SERVER_COMMAND, SERVER_NAME, SetupStep, inline_parts_of};
+use super::content::{Client, SERVER_COMMAND, SERVER_NAME, SetupStep, Source, inline_parts_of};
 use super::snippet_block::snippet_block_of;
 use crate::site::copy_field::CopyField;
 
@@ -76,14 +76,15 @@ fn steps_view_of(steps: &'static [SetupStep]) -> Element {
     }
 }
 
-fn source_link_of(name: &str, url: &'static str) -> Element {
+fn source_link_of(source: &'static Source) -> Element {
+    let label = source.label;
     rsx! {
         a {
-            href: url,
+            href: source.url,
             target: "_blank",
             rel: "noreferrer",
             class: "text-muted-foreground hover:text-foreground focus-visible:ring-ring/25 ms-auto inline-flex items-center gap-1 rounded-md text-xs transition-colors duration-150 outline-none focus-visible:ring-[3px]",
-            "{name} docs"
+            "{label}"
             span { class: "sr-only", ", opens in a new tab" }
             ArrowUpRightIcon { class: "size-3.5" }
         }
@@ -97,8 +98,8 @@ pub fn client_guide_of(client: &'static Client) -> Element {
             div { class: "flex flex-wrap items-center gap-x-2.5 gap-y-2",
                 {client_mark_of(client.mark)}
                 h3 { class: "text-sm font-medium", "{name}" }
-                if let Some(url) = client.source_url {
-                    {source_link_of(name, url)}
+                if let Some(source) = &client.source {
+                    {source_link_of(source)}
                 }
             }
             {steps_view_of(client.steps)}

@@ -58,8 +58,13 @@ pub struct Client {
     pub is_featured: bool,
     pub steps: &'static [SetupStep],
     pub note: Option<&'static str>,
-    /// The client's own documentation.
-    pub source_url: Option<&'static str>,
+    pub source: Option<Source>,
+}
+
+/// The client's own documentation.
+pub struct Source {
+    pub label: &'static str,
+    pub url: &'static str,
 }
 
 const SQUARE_VIEW_BOX: &str = "0 0 24 24";
@@ -188,7 +193,10 @@ pub const CLIENTS: &[Client] = &[
         note: Some(
             "Claude Code asks you to approve the servers of .mcp.json the first time it starts in this folder.",
         ),
-        source_url: Some("https://code.claude.com/docs/en/mcp"),
+        source: Some(Source {
+            label: "Claude Code docs",
+            url: "https://code.claude.com/docs/en/mcp",
+        }),
     },
     Client {
         id: "codex",
@@ -208,7 +216,10 @@ pub const CLIENTS: &[Client] = &[
             ),
         ],
         note: Some("Codex reads the servers of .codex/config.toml once you trust this project."),
-        source_url: Some("https://learn.chatgpt.com/docs/extend/mcp?surface=cli"),
+        source: Some(Source {
+            label: "Codex docs",
+            url: "https://learn.chatgpt.com/docs/extend/mcp?surface=cli",
+        }),
     },
     Client {
         id: "cursor",
@@ -228,7 +239,10 @@ pub const CLIENTS: &[Client] = &[
             ),
         ],
         note: None,
-        source_url: Some("https://cursor.com/docs/context/mcp"),
+        source: Some(Source {
+            label: "Cursor docs",
+            url: "https://cursor.com/docs/context/mcp",
+        }),
     },
     Client {
         id: "vs-code",
@@ -248,7 +262,26 @@ pub const CLIENTS: &[Client] = &[
             ),
         ],
         note: Some("VS Code starts the servers of .mcp.json once you trust this workspace."),
-        source_url: Some("https://code.visualstudio.com/docs/agents/reference/mcp-configuration"),
+        source: Some(Source {
+            label: "VS Code docs",
+            url: "https://code.visualstudio.com/docs/agents/reference/mcp-configuration",
+        }),
+    },
+    Client {
+        id: "windsurf",
+        name: "Windsurf",
+        mark: ClientMark::Brand(BrandSlug::Windsurf),
+        is_featured: false,
+        steps: &[SetupStep {
+            text: "Open the MCP settings and add a custom server with these values.",
+            snippet: None,
+            shows_fields: true,
+        }],
+        note: Some(FOLDER_NOTE),
+        source: Some(Source {
+            label: "Devin Desktop docs",
+            url: "https://docs.devin.ai/desktop/cascade/mcp",
+        }),
     },
     Client {
         id: "gemini-cli",
@@ -266,7 +299,10 @@ pub const CLIENTS: &[Client] = &[
             SERVERS_JSON,
         )],
         note: None,
-        source_url: Some("https://geminicli.com/docs/tools/mcp-server/"),
+        source: Some(Source {
+            label: "Gemini CLI docs",
+            url: "https://geminicli.com/docs/tools/mcp-server/",
+        }),
     },
     Client {
         id: "zed",
@@ -280,7 +316,10 @@ pub const CLIENTS: &[Client] = &[
             ZED_JSON,
         )],
         note: Some(FOLDER_NOTE),
-        source_url: Some("https://zed.dev/docs/ai/mcp"),
+        source: Some(Source {
+            label: "Zed docs",
+            url: "https://zed.dev/docs/ai/mcp",
+        }),
     },
     Client {
         id: "kiro",
@@ -298,7 +337,10 @@ pub const CLIENTS: &[Client] = &[
             SERVERS_JSON,
         )],
         note: None,
-        source_url: Some("https://kiro.dev/docs/mcp/configuration/"),
+        source: Some(Source {
+            label: "Kiro docs",
+            url: "https://kiro.dev/docs/mcp/configuration/",
+        }),
     },
     Client {
         id: "opencode",
@@ -316,7 +358,10 @@ pub const CLIENTS: &[Client] = &[
             OPENCODE_JSON,
         )],
         note: None,
-        source_url: Some("https://opencode.ai/docs/mcp-servers/"),
+        source: Some(Source {
+            label: "OpenCode docs",
+            url: "https://opencode.ai/docs/mcp-servers/",
+        }),
     },
     Client {
         id: "warp",
@@ -334,7 +379,10 @@ pub const CLIENTS: &[Client] = &[
             SERVERS_JSON,
         )],
         note: Some(FOLDER_NOTE),
-        source_url: Some("https://docs.warp.dev/agent-platform/warp-agents/agent-context/mcp"),
+        source: Some(Source {
+            label: "Warp docs",
+            url: "https://docs.warp.dev/agent-platform/warp-agents/agent-context/mcp",
+        }),
     },
     Client {
         id: OTHER_CLIENT_ID,
@@ -355,7 +403,7 @@ pub const CLIENTS: &[Client] = &[
             ),
         ],
         note: Some(FOLDER_NOTE),
-        source_url: None,
+        source: None,
     },
 ];
 

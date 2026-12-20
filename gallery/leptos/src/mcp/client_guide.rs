@@ -5,7 +5,7 @@ use leptos::prelude::*;
 use ndekoui_leptos::icons::ArrowUpRightIcon;
 
 use super::client_mark::client_mark_of;
-use super::content::{Client, SERVER_COMMAND, SERVER_NAME, SetupStep, inline_parts_of};
+use super::content::{Client, SERVER_COMMAND, SERVER_NAME, SetupStep, Source, inline_parts_of};
 use super::snippet_block::SnippetBlock;
 use crate::site::copy_field::CopyField;
 
@@ -77,16 +77,15 @@ fn steps_view_of(steps: &'static [SetupStep]) -> AnyView {
     view! { <ol class="flex flex-col gap-5">{steps}</ol> }.into_any()
 }
 
-fn source_link_of(name: &str, url: &'static str) -> impl IntoView {
-    let label = format!("{name} docs");
+fn source_link_of(source: &'static Source) -> impl IntoView {
     view! {
         <a
-            href=url
+            href=source.url
             target="_blank"
             rel="noreferrer"
             class="text-muted-foreground hover:text-foreground focus-visible:ring-ring/25 ms-auto inline-flex items-center gap-1 rounded-md text-xs transition-colors duration-150 outline-none focus-visible:ring-[3px]"
         >
-            {label}
+            {source.label}
             <span class="sr-only">", opens in a new tab"</span>
             <ArrowUpRightIcon class="size-3.5" />
         </a>
@@ -95,8 +94,8 @@ fn source_link_of(name: &str, url: &'static str) -> impl IntoView {
 
 #[component]
 pub fn ClientGuide(client: &'static Client) -> impl IntoView {
-    let source = client.source_url;
-    let source_link = source.map(|url| source_link_of(client.name, url));
+    let source = client.source.as_ref();
+    let source_link = source.map(source_link_of);
     let note = client.note.map(|note| {
         view! { <p class="text-muted-foreground text-xs text-pretty">{note}</p> }
     });
