@@ -693,6 +693,9 @@ crates = ["ndekoui-leptos"]
 [tabs]
 crates = ["ndekoui-leptos"]
 
+[cropper]
+crates = ["ndekoui-leptos"]
+
 [company-mark]
 crates = ["ndekoui-leptos"]
 
