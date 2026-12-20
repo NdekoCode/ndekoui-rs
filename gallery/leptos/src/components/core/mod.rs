@@ -107,6 +107,8 @@ pub mod scroll_velocity;
 pub mod shine_border;
 #[path = "../../../../../registry/leptos/core/sliding_number.rs"]
 pub mod sliding_number;
+#[path = "../../../../../registry/leptos/core/smooth_scroll.rs"]
+pub mod smooth_scroll;
 #[path = "../../../../../registry/leptos/core/text_morph.rs"]
 pub mod text_morph;
 #[path = "../../../../../registry/leptos/core/word_roll.rs"]

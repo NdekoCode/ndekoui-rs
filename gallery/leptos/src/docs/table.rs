@@ -303,6 +303,10 @@ mod clock;
 mod sliding_slider;
 #[path = "sliding_number/sliding_basic.rs"]
 mod sliding_basic;
+#[path = "smooth_scroll/smooth_scroll_compare.rs"]
+mod smooth_scroll_compare;
+#[path = "smooth_scroll/smooth_scroll_nested.rs"]
+mod smooth_scroll_nested;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -469,6 +473,8 @@ use self::shine_border_hover::ShineBorderHover;
 use self::shine_border_update::ShineBorderUpdate;
 use self::sliding_basic::SlidingNumberBasic;
 use self::sliding_slider::SlidingNumberWithSlider;
+use self::smooth_scroll_compare::SmoothScrollCompare;
+use self::smooth_scroll_nested::SmoothScrollNested;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
 use self::word_roll_billing::WordRollBilling;
@@ -1688,6 +1694,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: sliding_basic_demo,
     },
     DocsExample {
+        slug: "smooth-scroll",
+        example: "smooth-scroll-compare",
+        title: "Smooth and native side by side",
+        page_title: "Smooth Scroll",
+        anchor: "smooth-and-native-side-by-side",
+        demo: smooth_scroll_compare_demo,
+    },
+    DocsExample {
+        slug: "smooth-scroll",
+        example: "smooth-scroll-nested",
+        title: "Nested scrolling areas",
+        page_title: "Smooth Scroll",
+        anchor: "nested-scrolling-areas",
+        demo: smooth_scroll_nested_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -2339,6 +2361,14 @@ fn sliding_slider_demo() -> AnyView {
 
 fn sliding_basic_demo() -> AnyView {
     view! { <SlidingNumberBasic /> }.into_any()
+}
+
+fn smooth_scroll_compare_demo() -> AnyView {
+    view! { <SmoothScrollCompare /> }.into_any()
+}
+
+fn smooth_scroll_nested_demo() -> AnyView {
+    view! { <SmoothScrollNested /> }.into_any()
 }
 
 fn text_morph_button_demo() -> AnyView {
