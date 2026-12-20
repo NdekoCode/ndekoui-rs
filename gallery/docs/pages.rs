@@ -1,0 +1,12051 @@
+//! The pages of ndekoui's documentation.
+//! Written by tools/docs/convert.mjs: run it again, never edit it.
+
+use super::content::{Block, ByFlavour, DocsPage, Example, Inline, NavGroup, NavItem};
+
+/// The groups of the side navigation, in ndekoui's order.
+pub static NAVIGATION: &[NavGroup] = &[
+    NavGroup {
+        name: "Getting Started",
+        items: &[
+            NavItem {
+                name: "Introduction",
+                slug: "",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Installation",
+                slug: "installation",
+                is_new: false,
+                is_updated: false,
+            },
+        ],
+    },
+    NavGroup {
+        name: "Core Components",
+        items: &[
+            NavItem {
+                name: "Accordion",
+                slug: "accordion",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Animated Background",
+                slug: "animated-background",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Animated Group",
+                slug: "animated-group",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Border Beam",
+                slug: "border-beam",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Border Trail",
+                slug: "border-trail",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Carousel",
+                slug: "carousel",
+                is_new: false,
+                is_updated: true,
+            },
+            NavItem {
+                name: "Code Tree Viewer",
+                slug: "code-tree-viewer",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Cursor",
+                slug: "cursor",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Dialog",
+                slug: "dialog",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Directional Drawer",
+                slug: "directional-drawer",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Disclosure",
+                slug: "disclosure",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "In View",
+                slug: "in-view",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Infinite Slider",
+                slug: "infinite-slider",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Post Card",
+                slug: "post-card",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Shine Border",
+                slug: "shine-border",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Terminal",
+                slug: "terminal",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Transition Panel",
+                slug: "transition-panel",
+                is_new: false,
+                is_updated: false,
+            },
+        ],
+    },
+    NavGroup {
+        name: "Text Effects",
+        items: &[
+            NavItem {
+                name: "Text Effect",
+                slug: "text-effect",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Text Loop",
+                slug: "text-loop",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Text Morph",
+                slug: "text-morph",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Text Roll",
+                slug: "text-roll",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Text Scramble",
+                slug: "text-scramble",
+                is_new: false,
+                is_updated: true,
+            },
+            NavItem {
+                name: "Text Shimmer",
+                slug: "text-shimmer",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Text Shimmer Wave",
+                slug: "text-shimmer-wave",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Word Roll",
+                slug: "word-roll",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Highlighter",
+                slug: "highlighter",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Text 3D Flip",
+                slug: "text-3d-flip",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Word Rotate",
+                slug: "word-rotate",
+                is_new: true,
+                is_updated: false,
+            },
+        ],
+    },
+    NavGroup {
+        name: "Number Effects",
+        items: &[
+            NavItem {
+                name: "Animated Number",
+                slug: "animated-number",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Motion Number",
+                slug: "motion-number",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Sliding Number",
+                slug: "sliding-number",
+                is_new: false,
+                is_updated: false,
+            },
+        ],
+    },
+    NavGroup {
+        name: "Interactive Elements",
+        items: &[
+            NavItem {
+                name: "Confetti",
+                slug: "confetti",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Dock",
+                slug: "dock",
+                is_new: false,
+                is_updated: true,
+            },
+            NavItem {
+                name: "Glow Effect",
+                slug: "glow-effect",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Hover Cards",
+                slug: "hover-cards",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Image Comparison",
+                slug: "image-comparison",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Magic Card",
+                slug: "magic-card",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Magnified Dock",
+                slug: "magnified-doc",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Scroll Progress",
+                slug: "scroll-progress",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Spinning Text",
+                slug: "spinning-text",
+                is_new: false,
+                is_updated: true,
+            },
+            NavItem {
+                name: "Spotlight",
+                slug: "spotlight",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Spotlight Cards",
+                slug: "spotlight-cards",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Tilt",
+                slug: "tilt",
+                is_new: false,
+                is_updated: false,
+            },
+        ],
+    },
+    NavGroup {
+        name: "Toolbars",
+        items: &[
+            NavItem {
+                name: "Toolbar Dynamic",
+                slug: "toolbar-dynamic",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Toolbar Expandable",
+                slug: "toolbar-expandable",
+                is_new: false,
+                is_updated: false,
+            },
+        ],
+    },
+    NavGroup {
+        name: "Advanced Effects",
+        items: &[
+            NavItem {
+                name: "Magnetic",
+                slug: "magnetic",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Morphing Dialog",
+                slug: "morphing-dialog",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Morphing Popover",
+                slug: "morphing-popover",
+                is_new: false,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Progressive Blur",
+                slug: "progressive-blur",
+                is_new: false,
+                is_updated: true,
+            },
+        ],
+    },
+    NavGroup {
+        name: "Scroll Effects",
+        items: &[
+            NavItem {
+                name: "Horizontal Scroll",
+                slug: "horizontal-scroll",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Scroll Animation",
+                slug: "scroll-animation",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Scroll Text",
+                slug: "scroll-text",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Scroll Text Marquee",
+                slug: "scroll-text-marquee",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Smooth Scroll",
+                slug: "smooth-scroll",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Stacking Cards",
+                slug: "stacking-cards",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Sticky Scroll",
+                slug: "sticky-scroll",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Timeline Animation",
+                slug: "timeline-animation",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Scroll Velocity",
+                slug: "scroll-velocity",
+                is_new: true,
+                is_updated: false,
+            },
+        ],
+    },
+    NavGroup {
+        name: "Image Effects",
+        items: &[
+            NavItem {
+                name: "Image Accordion",
+                slug: "image-accordion",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Image Reveal",
+                slug: "image-reveal",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Image Tabs",
+                slug: "image-tabs",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Image Trail",
+                slug: "image-trail",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Lens",
+                slug: "lens",
+                is_new: true,
+                is_updated: false,
+            },
+        ],
+    },
+    NavGroup {
+        name: "Layout Effects",
+        items: &[
+            NavItem {
+                name: "Animated Beam",
+                slug: "animated-beam",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Dotted Map",
+                slug: "dotted-map",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Globe",
+                slug: "globe",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Linear Modal",
+                slug: "linear-modal",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Marquee",
+                slug: "marquee",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Masonry Grid",
+                slug: "masonry-grid",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Orbiting Circles",
+                slug: "orbiting-circles",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Reorder List",
+                slug: "reorder-list",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Swap Grid",
+                slug: "swap-grid",
+                is_new: true,
+                is_updated: false,
+            },
+        ],
+    },
+    NavGroup {
+        name: "Device Mocks",
+        items: &[
+            NavItem {
+                name: "Android",
+                slug: "android",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "iPhone",
+                slug: "iphone",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "Safari",
+                slug: "safari",
+                is_new: true,
+                is_updated: false,
+            },
+        ],
+    },
+];
+
+/// Every page, drawn once its component and its examples are ported.
+pub static PAGES: &[DocsPage] = &[
+    DocsPage {
+        slug: "",
+        title: "Introduction - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "ndekoui",
+                label: "ndekoui",
+                children: &[Inline::Text("ndekoui")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "Make your website look better with beautifully designed motion components.",
+                ),
+                Inline::Break,
+                Inline::Text(
+                    " Easy to use. Customizable. Open Source. Built for engineers, designers, and founders.",
+                ),
+            ]),
+            Block::Paragraph(&[Inline::Text(
+                "ndekoui offers a collection of reusable animated components for Leptos and Dioxus, built with Tailwind CSS. Add smooth, engaging animations to your web projects, making them more interactive and enjoyable.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "vision",
+                label: "Vision",
+                children: &[Inline::Text("Vision")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "ndekoui provides ready-to-use, customizable animated components for marketing websites and web applications, built on its own primitives, data and design language. Open-source libraries such as ",
+                ),
+                Inline::Link {
+                    href: "https://github.com/ibelick/motion-primitives",
+                    children: &[Inline::Text("Motion Primitives")],
+                },
+                Inline::Text(
+                    " gave some of the starting ideas; the credits are in the repository.",
+                ),
+            ]),
+            Block::Heading {
+                level: 3,
+                id: "easy-to-use-and-customize",
+                label: "Easy to Use and customize",
+                children: &[Inline::Text("Easy to Use and customize")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Each component has comprehensive examples and detailed documentation. You can use them directly or easily modify them to align with your custom UI kit, design system, or specific requirements.",
+            )]),
+            Block::Heading {
+                level: 3,
+                id: "built-around-motion",
+                label: "Built around Motion",
+                children: &[Inline::Text("Built around Motion")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "The components play their motion with the browser, and their springs follow the curves that ",
+                ),
+                Inline::Link {
+                    href: "https://motion.dev/",
+                    children: &[Inline::Text("Motion")],
+                },
+                Inline::Text(" draws for the React edition of ndekoui."),
+            ]),
+            Block::Heading {
+                level: 3,
+                id: "open-source-and-community-driven",
+                label: "Open source and community-driven",
+                children: &[Inline::Text("Open source and community-driven")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "ndekoui is open-source. Contributions are welcome to expand and improve the collection.",
+            )]),
+        ],
+    },
+    DocsPage {
+        slug: "accordion",
+        title: "Accordion - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "accordion",
+                label: "Accordion",
+                children: &[Inline::Text("Accordion")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A vertically stacked set of collapsible containers allowing users to toggle content visibility. Customize the animation effects with variants and transitions for expanding/collapsing the sections.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "accordion-basic",
+                    label: "Accordion Basic",
+                    children: &[Inline::Text("Accordion Basic")],
+                },
+                Block::Preview(Example {
+                    name: "accordion-basic",
+                    title: "Accordion basic",
+                    file: "docs/accordion/accordion_basic.rs",
+                    class: "min-h-0 py-24 lg:px-32 px-8",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "accordion-with-icons",
+                    label: "Accordion with icons",
+                    children: &[Inline::Text("Accordion with icons")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("You can control transformations on elements inside "),
+                    Inline::Code("AccordionTrigger"),
+                    Inline::Text(" using "),
+                    Inline::Code("group-data-[expanded]:...."),
+                    Inline::Text(". Here, we apply "),
+                    Inline::Code("-rotate-180"),
+                    Inline::Text(
+                        " to rotate the icon 180 degrees when its associated section is expanded.",
+                    ),
+                ]),
+                Block::Preview(Example {
+                    name: "accordion-icons",
+                    title: "Accordion icons",
+                    file: "docs/accordion/accordion_icons.rs",
+                    class: "min-h-0 py-24 lg:px-32 px-8",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "accordion-custom-variants",
+                    label: "Accordion custom variants",
+                    children: &[Inline::Text("Accordion custom variants")],
+                },
+                Block::Preview(Example {
+                    name: "accordion-variant",
+                    title: "Accordion variant",
+                    file: "docs/accordion/accordion_variant.rs",
+                    class: "min-h-0 py-24 lg:px-32 px-8",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-accordion",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/accordion.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "accordion",
+                label: "Accordion",
+                children: &[Inline::Text("Accordion")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "accordionitem",
+                label: "AccordionItem",
+                children: &[Inline::Text("AccordionItem")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "accordiontrigger",
+                label: "AccordionTrigger",
+                children: &[Inline::Text("AccordionTrigger")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "accordioncontent",
+                label: "AccordionContent",
+                children: &[Inline::Text("AccordionContent")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "android",
+        title: "Android - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "android",
+                label: "Android",
+                children: &[Inline::Text("Android")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "A modern Android phone, unbranded, drawn in SVG and CSS around a picture, a video or live UI: an aluminium frame with its side buttons, a punch-hole camera, thin even bezels, a drawn status bar and the gesture bar. It scales with its width and shares its API with the ",
+                ),
+                Inline::Link {
+                    href: "/docs/iphone",
+                    children: &[Inline::Text("iPhone")],
+                },
+                Inline::Text("."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "live-ui",
+                    label: "Live UI",
+                    children: &[Inline::Text("Live UI")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "A week agenda built from our primitives. Pick a day and the indicator travels to it.",
+                )]),
+                Block::Preview(Example {
+                    name: "android-agenda",
+                    title: "Android agenda",
+                    file: "docs/android/android_agenda.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "dark-screen",
+                    label: "Dark screen",
+                    children: &[Inline::Text("Dark screen")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text(
+                        "The screen reads the theme tokens. Wrap the phone in an element with the ",
+                    ),
+                    Inline::Code("dark"),
+                    Inline::Text(" class to show the dark screen on a light page."),
+                ]),
+                Block::Preview(Example {
+                    name: "android-dark",
+                    title: "Android dark",
+                    file: "docs/android/android_dark.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "changing-screens",
+                    label: "Changing screens",
+                    children: &[Inline::Text("Changing screens")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "A picture with live UI on top of it. When the picture changes, the new one fades in over the old one and the status bar takes the tone of the new picture.",
+                )]),
+                Block::Preview(Example {
+                    name: "android-screens",
+                    title: "Android screens",
+                    file: "docs/android/android_screens.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+                Block::Paragraph(&[
+                    Inline::Text("The "),
+                    Inline::Link {
+                        href: "/docs/safari#hero-arrangement",
+                        children: &[Inline::Text("Safari")],
+                    },
+                    Inline::Text(
+                        " page composes the Android phone with the browser and the iPhone for a landing page.",
+                    ),
+                ]),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-android",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/android.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "android",
+                label: "Android",
+                children: &[Inline::Text("Android")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "Everything is clipped to the corner radius of the screen. Live UI renders at its own size; the hardware, the status bar and the camera scale with the width. The device is a size container, so live UI can scale with it too through ",
+                ),
+                Inline::Code("cqw"),
+                Inline::Text(" units, as the lock screen of the last example does."),
+            ]),
+            Block::Paragraph(&[
+                Inline::Text("The device is a "),
+                Inline::Code("figure"),
+                Inline::Text(" named by "),
+                Inline::Code("label"),
+                Inline::Text(
+                    "; the frame, the status bar, the camera and the gesture bar are hidden from assistive technologies. When ",
+                ),
+                Inline::Code("image_src"),
+                Inline::Text(" or "),
+                Inline::Code("video_src"),
+                Inline::Text(
+                    " changes, the new picture fades in over the old one in 240ms. Under reduced motion the fade stays, the video does not play by itself and shows its controls instead.",
+                ),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "animated-background",
+        title: "Animated background - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "animated-background",
+                label: "Animated Background",
+                children: &[Inline::Text("Animated Background")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Visually highlights selected items by sliding a background into view when hovered over or clicked. This smooth transition helps users focus on the active item, making it ideal for interactive lists, menus, or navigations where clear selection feedback is important.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "animated-tabs",
+                    label: "Animated Tabs",
+                    children: &[Inline::Text("Animated Tabs")],
+                },
+                Block::Preview(Example {
+                    name: "animated-tabs",
+                    title: "Animated tabs",
+                    file: "docs/animated_background/animated_tabs.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "animated-tabs-hover",
+                    label: "Animated Tabs Hover",
+                    children: &[Inline::Text("Animated Tabs Hover")],
+                },
+                Block::Preview(Example {
+                    name: "animated-tabs-hover",
+                    title: "Animated tabs hover",
+                    file: "docs/animated_background/animated_tabs_hover.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "animated-card-background",
+                    label: "Animated Card Background",
+                    children: &[Inline::Text("Animated Card Background")],
+                },
+                Block::Preview(Example {
+                    name: "animated-card-background-hover",
+                    title: "Animated card background hover",
+                    file: "docs/animated_background/animated_card_background_hover.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "segmented-control",
+                    label: "Segmented Control",
+                    children: &[Inline::Text("Segmented Control")],
+                },
+                Block::Preview(Example {
+                    name: "segmented-control",
+                    title: "Segmented control",
+                    file: "docs/animated_background/segmented_control.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-animated-background",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/animated_background.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "animated-beam",
+        title: "Animated Beam - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "animated-beam",
+                label: "Animated Beam",
+                children: &[Inline::Text("Animated Beam")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Lines that connect icon tiles, each with a highlight travelling from one end to the other, for showing how things flow on a marketing page.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "hub",
+                    label: "Hub",
+                    children: &[Inline::Text("Hub")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Three sources curve into one workspace, which feeds one person.",
+                )]),
+                Block::Preview(Example {
+                    name: "animated-beam-hub",
+                    title: "Animated beam hub",
+                    file: "docs/animated_beam/animated_beam_hub.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "pipeline",
+                    label: "Pipeline",
+                    children: &[Inline::Text("Pipeline")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Straight beams with delays that line up, so each step starts when the previous one arrives.",
+                )]),
+                Block::Preview(Example {
+                    name: "animated-beam-pipeline",
+                    title: "Animated beam pipeline",
+                    file: "docs/animated_beam/animated_beam_pipeline.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "two-way-sync",
+                    label: "Two-way sync",
+                    children: &[Inline::Text("Two-way sync")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Two arcs between the same tiles, one of them reversed.",
+                )]),
+                Block::Preview(Example {
+                    name: "animated-beam-sync",
+                    title: "Animated beam sync",
+                    file: "docs/animated_beam/animated_beam_sync.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "request-and-response",
+                    label: "Request and response",
+                    children: &[Inline::Text("Request and response")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Two straight lanes between the same tiles. The offsets move each end off the centre: up or down for the lane, and out to the edge of each tile, so the highlight is visible for its whole trip.",
+                )]),
+                Block::Preview(Example {
+                    name: "animated-beam-lanes",
+                    title: "Animated beam lanes",
+                    file: "docs/animated_beam/animated_beam_lanes.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-animated-beam",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/animated_beam.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "animatedbeam",
+                label: "AnimatedBeam",
+                children: &[Inline::Text("AnimatedBeam")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Draws one beam inside its container. The container needs "),
+                Inline::Code("position: relative"),
+                Inline::Text("."),
+            ]),
+            Block::Heading {
+                level: 3,
+                id: "beamnode",
+                label: "BeamNode",
+                children: &[Inline::Text("BeamNode")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("An icon tile that sits above the beams. Renders a "),
+                Inline::Code("<div>"),
+                Inline::Text("."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "accessibility-and-motion",
+                label: "Accessibility and motion",
+                children: &[Inline::Text("Accessibility and motion")],
+            },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::List(&[
+                    &[
+                        Inline::Text(
+                            "The beams are decorative SVG and hidden from assistive technology. Give the container ",
+                        ),
+                        Inline::Code("role=\"img\""),
+                        Inline::Text(" and an "),
+                        Inline::Code("aria-label"),
+                        Inline::Text(" that says what the diagram shows."),
+                    ],
+                    &[Inline::Text(
+                        "The highlight is the primary colour only, over a quiet line in the foreground colour.",
+                    )],
+                    &[Inline::Text(
+                        "The highlight travels only while the container is on screen. With reduced motion, the lines stay and the highlight is gone.",
+                    )],
+                ])],
+                dioxus: &[Block::List(&[
+                    &[
+                        Inline::Text(
+                            "The beams are decorative SVG and hidden from assistive technology. Give the container ",
+                        ),
+                        Inline::Code("role: \"img\""),
+                        Inline::Text(" and an "),
+                        Inline::Code("aria-label"),
+                        Inline::Text(" that says what the diagram shows."),
+                    ],
+                    &[Inline::Text(
+                        "The highlight is the primary colour only, over a quiet line in the foreground colour.",
+                    )],
+                    &[Inline::Text(
+                        "The highlight travels only while the container is on screen. With reduced motion, the lines stay and the highlight is gone.",
+                    )],
+                ])],
+            }),
+        ],
+    },
+    DocsPage {
+        slug: "animated-group",
+        title: "Animated Group - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "animated-group",
+                label: "Animated Group",
+                children: &[Inline::Text("Animated Group")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A wrapper that adds animated transitions to a group of child elements. It's perfect for creating staggered animations for lists, grids, or any collection of components.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "animated-group-with-preset",
+                    label: "Animated Group with preset",
+                    children: &[Inline::Text("Animated Group with preset")],
+                },
+                Block::Preview(Example {
+                    name: "animated-group-preset",
+                    title: "Animated group preset",
+                    file: "docs/animated_group/animated_group_preset.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "animated-group-with-custom-variants",
+                    label: "Animated Group with custom variants",
+                    children: &[Inline::Text("Animated Group with custom variants")],
+                },
+                Block::Preview(Example {
+                    name: "animated-group-custom-variants",
+                    title: "Animated group custom variants",
+                    file: "docs/animated_group/animated_group_custom_variants.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "animatedgroup-with-custom-variants",
+                    label: "AnimatedGroup with custom variants",
+                    children: &[Inline::Text("AnimatedGroup with custom variants")],
+                },
+                Block::Preview(Example {
+                    name: "animated-group-custom-variants-2",
+                    title: "Animated group custom variants 2",
+                    file: "docs/animated_group/animated_group_custom_variants_2.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-animated-group",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/animated_group.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "animatedgroup",
+                label: "AnimatedGroup",
+                children: &[Inline::Text("AnimatedGroup")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "animated-number",
+        title: "Animated Number - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "animated-number",
+                label: "Animated Number",
+                children: &[Inline::Text("Animated Number")],
+            },
+            Block::Paragraph(&[Inline::Text("Easily animate numbers.")]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "basic",
+                    label: "Basic",
+                    children: &[Inline::Text("Basic")],
+                },
+                Block::Preview(Example {
+                    name: "animated-number-basic",
+                    title: "Animated number basic",
+                    file: "docs/animated_number/animated_number_basic.rs",
+                    class: "min-h-[250px]",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "basic-counter",
+                    label: "Basic counter",
+                    children: &[Inline::Text("Basic counter")],
+                },
+                Block::Preview(Example {
+                    name: "animated-number-counter",
+                    title: "Animated number counter",
+                    file: "docs/animated_number/animated_number_counter.rs",
+                    class: "min-h-[250px]",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "with-useinview",
+                    label: "With use_in_view",
+                    children: &[Inline::Text("With use_in_view")],
+                },
+                Block::Preview(Example {
+                    name: "animated-number-in-view",
+                    title: "Animated number in view",
+                    file: "docs/animated_number/animated_number_in_view.rs",
+                    class: "min-h-[250px]",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-animated-number",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/animated_number.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "border-beam",
+        title: "Border Beam - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "border-beam",
+                label: "Border Beam",
+                children: &[Inline::Text("Border Beam")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A beam that travels around the border of a card while something is in progress. Its head is the primary colour and its tail fades out behind it, following the rounded corners exactly.",
+            )]),
+            Block::Paragraph(&[
+                Inline::Link {
+                    href: "/docs/border-trail",
+                    children: &[Inline::Text("Border Trail")],
+                },
+                Inline::Text(
+                    " moves a soft neutral spot along the edge and fits a loading placeholder. Border Beam draws a line on the border itself, in the brand colour, and fades away when the work it stands for stops.",
+                ),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "while-a-task-runs",
+                    label: "While a task runs",
+                    children: &[Inline::Text("While a task runs")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "The beam runs while the sync runs. Pause it and the beam fades out, then stops.",
+                )]),
+                Block::Preview(Example {
+                    name: "border-beam-sync",
+                    title: "Border beam sync",
+                    file: "docs/border_beam/border_beam_sync.rs",
+                    class: "p-4 sm:p-6",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "two-beams",
+                    label: "Two beams",
+                    children: &[Inline::Text("Two beams")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Two shorter beams on opposite sides, travelling anticlockwise.",
+                )]),
+                Block::Preview(Example {
+                    name: "border-beam-pair",
+                    title: "Border beam pair",
+                    file: "docs/border_beam/border_beam_pair.rs",
+                    class: "p-4 sm:p-6",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-border-beam",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/border_beam.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "borderbeam",
+                label: "BorderBeam",
+                children: &[Inline::Text("BorderBeam")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Place it inside a card with "),
+                Inline::Code("position: relative"),
+                Inline::Text(
+                    ". It reads the card's corner radius and size, and redraws when they change. The card does not need ",
+                ),
+                Inline::Code("overflow: hidden"),
+                Inline::Text("."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "accessibility-and-motion",
+                label: "Accessibility and motion",
+                children: &[Inline::Text("Accessibility and motion")],
+            },
+            Block::List(&[
+                &[Inline::Text(
+                    "The beam is decorative SVG and hidden from assistive technology. Say what is in progress in text, as the sync example does with a polite live region.",
+                )],
+                &[Inline::Text(
+                    "The beam pauses while the card is off screen.",
+                )],
+                &[Inline::Text(
+                    "With reduced motion the beam stays still where it starts.",
+                )],
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "border-trail",
+        title: "Border Trail - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "border-trail",
+                label: "Border Trail",
+                children: &[Inline::Text("Border Trail")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Animated border effect that moves along the edges of its parent container.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "border-trail-card",
+                    label: "Border Trail Card",
+                    children: &[Inline::Text("Border Trail Card")],
+                },
+                Block::Preview(Example {
+                    name: "border-trail-card-1",
+                    title: "Border trail card 1",
+                    file: "docs/border_trail/border_trail_card_1.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "border-trail-loading-card",
+                    label: "Border Trail Loading Card",
+                    children: &[Inline::Text("Border Trail Loading Card")],
+                },
+                Block::Preview(Example {
+                    name: "border-trail-card-2",
+                    title: "Border trail card 2",
+                    file: "docs/border_trail/border_trail_card_2.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "border-trail-textarea",
+                    label: "Border Trail Textarea",
+                    children: &[Inline::Text("Border Trail Textarea")],
+                },
+                Block::Preview(Example {
+                    name: "border-trail-textarea",
+                    title: "Border trail textarea",
+                    file: "docs/border_trail/border_trail_textarea.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-border-trail",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/border_trail.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "border-trail",
+                label: "Border Trail",
+                children: &[Inline::Text("Border Trail")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "carousel",
+        title: "Carousel - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "carousel",
+                label: "Carousel",
+                children: &[Inline::Text("Carousel")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A flexible and easy-to-use carousel with customizable navigation and indicators.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "carousel-basic",
+                    label: "Carousel basic",
+                    children: &[Inline::Text("Carousel basic")],
+                },
+                Block::Preview(Example {
+                    name: "carousel-basic",
+                    title: "Carousel basic",
+                    file: "docs/carousel/carousel_basic.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "carousel-with-custom-sizes",
+                    label: "Carousel with custom sizes",
+                    children: &[Inline::Text("Carousel with custom sizes")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("We use "),
+                    Inline::Code("basis-1/3"),
+                    Inline::Text(
+                        " to set the width of each carousel item to one-third of the container.",
+                    ),
+                ]),
+                Block::Preview(Example {
+                    name: "carousel-custom-sizes",
+                    title: "Carousel custom sizes",
+                    file: "docs/carousel/carousel_custom_sizes.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "carousel-with-custom-sizes-and-spacing",
+                    label: "Carousel with custom sizes and spacing",
+                    children: &[Inline::Text("Carousel with custom sizes and spacing")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("We use "),
+                    Inline::Code("-ml-4"),
+                    Inline::Text(" on "),
+                    Inline::Code("CarouselContent"),
+                    Inline::Text(" and "),
+                    Inline::Code("pl-4"),
+                    Inline::Text(" on "),
+                    Inline::Code("CarouselItem"),
+                    Inline::Text(" to add spacing between carousel items."),
+                ]),
+                Block::Preview(Example {
+                    name: "carousel-spacing",
+                    title: "Carousel spacing",
+                    file: "docs/carousel/carousel_spacing.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "carousel-with-custom-indicators",
+                    label: "Carousel with custom indicators",
+                    children: &[Inline::Text("Carousel with custom indicators")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("We can use "),
+                    Inline::Code("index"),
+                    Inline::Text(" and "),
+                    Inline::Code("on_index_change"),
+                    Inline::Text(" to create custom indicators for the carousel."),
+                ]),
+                Block::Preview(Example {
+                    name: "carousel-custom-indicator",
+                    title: "Carousel custom indicator",
+                    file: "docs/carousel/carousel_custom_indicator.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "autoplay-and-loop",
+                    label: "Autoplay and loop",
+                    children: &[Inline::Text("Autoplay and loop")],
+                },
+                Block::Paragraph(&[
+                    Inline::Code("autoplay"),
+                    Inline::Text(" moves to the next slide every "),
+                    Inline::Code("autoplay_delay"),
+                    Inline::Text(
+                        " milliseconds and returns to the first after the last. It pauses while the pointer is over the carousel, while a keyboard user is inside it, while a slide is dragged and while the tab is hidden. ",
+                    ),
+                    Inline::Code("CarouselAutoplayToggle"),
+                    Inline::Text(" gives a lasting pause, and "),
+                    Inline::Code("CarouselProgress type='autoplay'"),
+                    Inline::Text(" shows the time left. With "),
+                    Inline::Code("loop"),
+                    Inline::Text(", the arrows and the arrow keys wrap around too. The dots use "),
+                    Inline::Code("variant='travel'"),
+                    Inline::Text(": one dot slides to the new position."),
+                ]),
+                Block::Preview(Example {
+                    name: "carousel-autoplay",
+                    title: "Carousel autoplay",
+                    file: "docs/carousel/carousel_autoplay.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "thumbnails",
+                    label: "Thumbnails",
+                    children: &[Inline::Text("Thumbnails")],
+                },
+                Block::Paragraph(&[
+                    Inline::Code("CarouselThumbnails"),
+                    Inline::Text(" holds one "),
+                    Inline::Code("CarouselThumbnail"),
+                    Inline::Text(
+                        " per slide. The ring travels to the chosen thumbnail, and the strip scrolls to keep it in view.",
+                    ),
+                ]),
+                Block::Preview(Example {
+                    name: "carousel-thumbnails",
+                    title: "Carousel thumbnails",
+                    file: "docs/carousel/carousel_thumbnails.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "slides-per-view",
+                    label: "Slides per view",
+                    children: &[Inline::Text("Slides per view")],
+                },
+                Block::Paragraph(&[
+                    Inline::Code("slides_per_view"),
+                    Inline::Text(
+                        " sets the width of every item and stops at the last full view, so no empty space shows at the end. A fraction lets the next slide peek in. ",
+                    ),
+                    Inline::Code("CarouselProgress"),
+                    Inline::Text(" shows the position."),
+                ]),
+                Block::Preview(Example {
+                    name: "carousel-slides-per-view",
+                    title: "Carousel slides per view",
+                    file: "docs/carousel/carousel_slides_per_view.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "vertical",
+                    label: "Vertical",
+                    children: &[Inline::Text("Vertical")],
+                },
+                Block::Paragraph(&[
+                    Inline::Code("orientation='vertical'"),
+                    Inline::Text(
+                        " stacks the slides, turns the arrows and the arrow keys up and down, and drags along the vertical axis. Give ",
+                    ),
+                    Inline::Code("CarouselContent"),
+                    Inline::Text(" a height and the items "),
+                    Inline::Code("basis-full"),
+                    Inline::Text("."),
+                ]),
+                Block::Preview(Example {
+                    name: "carousel-vertical",
+                    title: "Carousel vertical",
+                    file: "docs/carousel/carousel_vertical.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "auto-scroll",
+                    label: "Auto-scroll",
+                    children: &[Inline::Text("Auto-scroll")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("For a strip that keeps moving, use "),
+                    Inline::Link {
+                        href: "/docs/infinite-slider",
+                        children: &[Inline::Text("Infinite Slider")],
+                    },
+                    Inline::Text(": it loops without an end and slows down under the pointer."),
+                ]),
+                Block::Preview(Example {
+                    name: "carousel-auto-scroll",
+                    title: "Carousel auto scroll",
+                    file: "docs/carousel/carousel_auto_scroll.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-carousel",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/carousel.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "carousel",
+                label: "Carousel",
+                children: &[Inline::Text("Carousel")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "carouselnavigation",
+                label: "CarouselNavigation",
+                children: &[Inline::Text("CarouselNavigation")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "carouselindicator",
+                label: "CarouselIndicator",
+                children: &[Inline::Text("CarouselIndicator")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "carouselprogress",
+                label: "CarouselProgress",
+                children: &[Inline::Text("CarouselProgress")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "carouselautoplaytoggle",
+                label: "CarouselAutoplayToggle",
+                children: &[Inline::Text("CarouselAutoplayToggle")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "carouselthumbnails-and-carouselthumbnail",
+                label: "CarouselThumbnails and CarouselThumbnail",
+                children: &[Inline::Text("CarouselThumbnails and CarouselThumbnail")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "carouselcontent",
+                label: "CarouselContent",
+                children: &[Inline::Text("CarouselContent")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "carouselitem",
+                label: "CarouselItem",
+                children: &[Inline::Text("CarouselItem")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "usecarousel",
+                label: "use_carousel",
+                children: &[Inline::Text("use_carousel")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "This hook provides context values related to the carousel's state, allowing components within the carousel to adjust based on the active item and total items.",
+            )]),
+        ],
+    },
+    DocsPage {
+        slug: "code-tree-viewer",
+        title: "Code Tree Viewer - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "code-tree-viewer",
+                label: "Code Tree Viewer",
+                children: &[Inline::Text("Code Tree Viewer")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A file tree beside a code panel: choose a file and its code appears in place, highlighted, with its name and a copy button above it.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "project",
+                    label: "Project",
+                    children: &[Inline::Text("Project")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Folders come first and open with a click or the arrow keys. Paths become the tree.",
+                )]),
+                Block::Preview(Example {
+                    name: "code-tree-viewer-project",
+                    title: "Code tree viewer project",
+                    file: "docs/code_tree_viewer/code_tree_viewer_project.rs",
+                    class: "p-4 sm:p-6",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "without-line-numbers",
+                    label: "Without line numbers",
+                    children: &[Inline::Text("Without line numbers")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "A shorter panel for a handful of configuration files.",
+                )]),
+                Block::Preview(Example {
+                    name: "code-tree-viewer-config",
+                    title: "Code tree viewer config",
+                    file: "docs/code_tree_viewer/code_tree_viewer_config.rs",
+                    class: "p-4 sm:p-6",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-code-tree-viewer",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/code_tree_viewer.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "codetreeviewer",
+                label: "CodeTreeViewer",
+                children: &[Inline::Text("CodeTreeViewer")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "codetreefile",
+                label: "CodeTreeFile",
+                children: &[Inline::Text("CodeTreeFile")],
+            },
+            Block::Heading {
+                level: 2,
+                id: "behaviour",
+                label: "Behaviour",
+                children: &[Inline::Text("Behaviour")],
+            },
+            Block::List(&[
+                &[Inline::Text(
+                    "Highlighting runs in the browser, in light and dark themes at once, so the panel follows the theme without highlighting again. Every file is highlighted once when the viewer mounts, so switching files shows colours at once; until then the code shows plain, at the same size.",
+                )],
+                &[Inline::Text(
+                    "The panel changes its content in place. Only the row you choose and the folder you open respond.",
+                )],
+                &[Inline::Text(
+                    "The tree is a list of buttons: arrows move between rows and open folders, Enter or Space shows a file.",
+                )],
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "confetti",
+        title: "Confetti - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "confetti",
+                label: "Confetti",
+                children: &[Inline::Text("Confetti")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A burst of confetti for a rare moment worth marking: a first release, a finished setup. Pieces fly out from a button or any element, flutter as they fall and fade away. It is drawn on one canvas that exists only while pieces are on screen, with no package.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "button",
+                    label: "Button",
+                    children: &[Inline::Text("Button")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("A "),
+                    Inline::Code("Button"),
+                    Inline::Text(" that throws a burst from its centre when clicked."),
+                ]),
+                Block::Preview(Example {
+                    name: "confetti-button-example",
+                    title: "Confetti button example",
+                    file: "docs/confetti/confetti_button_example.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "from-a-function",
+                    label: "From a function",
+                    children: &[Inline::Text("From a function")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("Tick the last step: "),
+                    Inline::Code("confetti()"),
+                    Inline::Text(" is called with the list as its origin."),
+                ]),
+                Block::Preview(Example {
+                    name: "confetti-checklist",
+                    title: "Confetti checklist",
+                    file: "docs/confetti/confetti_checklist.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-confetti",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/confetti.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "confettioptions",
+                label: "confetti(options)",
+                children: &[Inline::Text("confetti(options)")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Throws one burst. Several bursts share the same canvas.",
+            )]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Option", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("particle_count")],
+                            &[Inline::Text("u32")],
+                            &[Inline::Text("60")],
+                            &[Inline::Text("How many pieces are thrown.")],
+                        ],
+                        &[
+                            &[Inline::Text("origin")],
+                            &[Inline::Text("Option<Element>")],
+                            &[Inline::Text("None")],
+                            &[
+                                Inline::Text("The element whose centre the burst starts from. "),
+                                Inline::Code("None"),
+                                Inline::Text(" starts it from the middle of the viewport."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("angle")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("90.0")],
+                            &[Inline::Text(
+                                "The launch direction in degrees. 90 is straight up.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("spread")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("60.0")],
+                            &[Inline::Text("How wide the burst opens, in degrees.")],
+                        ],
+                        &[
+                            &[Inline::Text("velocity")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("32.0")],
+                            &[Inline::Text(
+                                "The launch speed, in px per frame at 60 frames per second.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("decay")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.9")],
+                            &[Inline::Text(
+                                "How much speed a piece keeps from one frame to the next.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("gravity")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text("How fast pieces fall once they slow down.")],
+                        ],
+                        &[
+                            &[Inline::Text("drift")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[Inline::Text("A sideways push, negative to the left.")],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("3000.0")],
+                            &[Inline::Text(
+                                "How long a piece lives, in ms, give or take a little.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("colors")],
+                            &[Inline::Text("&'static [&'static str]")],
+                            &[Inline::Text(
+                                "&[\"var(--primary)\", \"var(--primary-ink)\", \"var(--muted-foreground)\"]",
+                            )],
+                            &[
+                                Inline::Text("CSS colours. "),
+                                Inline::Code("var(--token)"),
+                                Inline::Text(" values are read from the theme."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("shapes")],
+                            &[Inline::Text("&'static [ConfettiShape]")],
+                            &[Inline::Text(
+                                "&[ConfettiShape::Ribbon, ConfettiShape::Square, ConfettiShape::Circle]",
+                            )],
+                            &[Inline::Text("The shapes to pick from.")],
+                        ],
+                        &[
+                            &[Inline::Text("scalar")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text("A multiplier on the size of every piece.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Option", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("particle_count")],
+                            &[Inline::Text("u32")],
+                            &[Inline::Text("60")],
+                            &[Inline::Text("How many pieces are thrown.")],
+                        ],
+                        &[
+                            &[Inline::Text("origin")],
+                            &[Inline::Text("Option<String>")],
+                            &[Inline::Text("None")],
+                            &[
+                                Inline::Text(
+                                    "The selector of the element whose centre the burst starts from. ",
+                                ),
+                                Inline::Code("None"),
+                                Inline::Text(" starts it from the middle of the viewport."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("angle")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("90.0")],
+                            &[Inline::Text(
+                                "The launch direction in degrees. 90 is straight up.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("spread")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("60.0")],
+                            &[Inline::Text("How wide the burst opens, in degrees.")],
+                        ],
+                        &[
+                            &[Inline::Text("velocity")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("32.0")],
+                            &[Inline::Text(
+                                "The launch speed, in px per frame at 60 frames per second.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("decay")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.9")],
+                            &[Inline::Text(
+                                "How much speed a piece keeps from one frame to the next.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("gravity")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text("How fast pieces fall once they slow down.")],
+                        ],
+                        &[
+                            &[Inline::Text("drift")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[Inline::Text("A sideways push, negative to the left.")],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("3000.0")],
+                            &[Inline::Text(
+                                "How long a piece lives, in ms, give or take a little.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("colors")],
+                            &[Inline::Text("&'static [&'static str]")],
+                            &[Inline::Text(
+                                "&[\"var(--primary)\", \"var(--primary-ink)\", \"var(--muted-foreground)\"]",
+                            )],
+                            &[
+                                Inline::Text("CSS colours. "),
+                                Inline::Code("var(--token)"),
+                                Inline::Text(" values are read from the theme."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("shapes")],
+                            &[Inline::Text("&'static [ConfettiShape]")],
+                            &[Inline::Text(
+                                "&[ConfettiShape::Ribbon, ConfettiShape::Square, ConfettiShape::Circle]",
+                            )],
+                            &[Inline::Text("The shapes to pick from.")],
+                        ],
+                        &[
+                            &[Inline::Text("scalar")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text("A multiplier on the size of every piece.")],
+                        ],
+                    ],
+                }],
+            }),
+            Block::Heading {
+                level: 2,
+                id: "accessibility-and-motion",
+                label: "Accessibility and motion",
+                children: &[Inline::Text("Accessibility and motion")],
+            },
+            Block::List(&[
+                &[Inline::Text(
+                    "The canvas is hidden from assistive technology and never catches a click. Say what happened in text as well, as the checklist does with its count.",
+                )],
+                &[Inline::Text(
+                    "Pieces turn and flip as they fall, then fade during the last third of their life.",
+                )],
+                &[Inline::Text(
+                    "With reduced motion nothing flies: a few pieces appear around the origin and fade in and out in place, in under a second.",
+                )],
+                &[Inline::Text(
+                    "Keep confetti for moments that happen once or rarely. An action repeated every day should not celebrate.",
+                )],
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "cursor",
+        title: "Cursor - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "cursor",
+                label: "Cursor",
+                children: &[Inline::Text("Cursor")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A custom cursor component with optional spring animations. It can be globally applied to the page or attached specifically to a parent element.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "cursor-with-image-and-spring",
+                    label: "Cursor with image and spring",
+                    children: &[Inline::Text("Cursor with image and spring")],
+                },
+                Block::Preview(Example {
+                    name: "cursor-1",
+                    title: "Cursor 1",
+                    file: "docs/cursor/cursor_1.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "cursor-with-custom-component",
+                    label: "Cursor with custom component",
+                    children: &[Inline::Text("Cursor with custom component")],
+                },
+                Block::Preview(Example {
+                    name: "cursor-2",
+                    title: "Cursor 2",
+                    file: "docs/cursor/cursor_2.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "cursor-with-image-and-spring",
+                    label: "Cursor with image and spring",
+                    children: &[Inline::Text("Cursor with image and spring")],
+                },
+                Block::Preview(Example {
+                    name: "cursor-3",
+                    title: "Cursor 3",
+                    file: "docs/cursor/cursor_3.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-cursor",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/cursor.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "dialog",
+        title: "Dialog - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "dialog",
+                label: "Dialog",
+                children: &[Inline::Text("Dialog")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A window overlaid on either the primary window or another dialog window, rendering the content underneath inert. Customize the dialog with variants and transition.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "basic-dialog",
+                    label: "Basic Dialog",
+                    children: &[Inline::Text("Basic Dialog")],
+                },
+                Block::Preview(Example {
+                    name: "dialog-basic",
+                    title: "Dialog basic",
+                    file: "docs/dialog/dialog_basic.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "controlled-dialog",
+                    label: "Controlled Dialog",
+                    children: &[Inline::Text("Controlled Dialog")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("You can control the open state of the dialog using the "),
+                    Inline::Code("open"),
+                    Inline::Text(" and "),
+                    Inline::Code("on_open_change"),
+                    Inline::Text(" props."),
+                ]),
+                Block::Preview(Example {
+                    name: "dialog-controlled",
+                    title: "Dialog controlled",
+                    file: "docs/dialog/dialog_controlled.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "dialog-with-custom-variants-and-transition",
+                    label: "Dialog with custom variants and transition",
+                    children: &[Inline::Text("Dialog with custom variants and transition")],
+                },
+                Block::Preview(Example {
+                    name: "dialog-custom-variants-transtion",
+                    title: "Dialog custom variants transtion",
+                    file: "docs/dialog/dialog_custom_variants_transtion.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "dialog-with-custom-exit-animation",
+                    label: "Dialog with custom exit animation",
+                    children: &[Inline::Text("Dialog with custom exit animation")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("You can customize the exit animation by providing a custom "),
+                    Inline::Code("exit"),
+                    Inline::Text(" variant."),
+                ]),
+                Block::Preview(Example {
+                    name: "dialog-custom-exit",
+                    title: "Dialog custom exit",
+                    file: "docs/dialog/dialog_custom_exit.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "dialog-with-custom-backdrop",
+                    label: "Dialog with custom backdrop",
+                    children: &[Inline::Text("Dialog with custom backdrop")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("You can customize the backdrop using the "),
+                    Inline::Code("backdrop:"),
+                    Inline::Text(" prefix on "),
+                    Inline::Code("DialogContent"),
+                    Inline::Text(", e.g., "),
+                    Inline::Code("backdrop:bg-white/20"),
+                    Inline::Text("."),
+                ]),
+                Block::Preview(Example {
+                    name: "dialog-custom-backdrop",
+                    title: "Dialog custom backdrop",
+                    file: "docs/dialog/dialog_custom_backdrop.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-dialog",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/dialog.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "dialog",
+                label: "Dialog",
+                children: &[Inline::Text("Dialog")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "dialogtrigger",
+                label: "DialogTrigger",
+                children: &[Inline::Text("DialogTrigger")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "dialogcontent",
+                label: "DialogContent",
+                children: &[Inline::Text("DialogContent")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "dialogheader",
+                label: "DialogHeader",
+                children: &[Inline::Text("DialogHeader")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "dialogtitle",
+                label: "DialogTitle",
+                children: &[Inline::Text("DialogTitle")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "dialogdescription",
+                label: "DialogDescription",
+                children: &[Inline::Text("DialogDescription")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "dialogclose",
+                label: "DialogClose",
+                children: &[Inline::Text("DialogClose")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "directional-drawer",
+        title: "Directional Drawer - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "directional-drawer",
+                label: "Directional Drawer",
+                children: &[Inline::Text("Directional Drawer")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A drawer from any of the four sides that you can drag shut: it follows the pointer, closes on a flick and resists being pulled the wrong way.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "any-side",
+                    label: "Any side",
+                    children: &[Inline::Text("Any side")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Open the drawer from each edge, then drag it back toward that edge.",
+                )]),
+                Block::Preview(Example {
+                    name: "directional-drawer-sides",
+                    title: "Directional drawer sides",
+                    file: "docs/directional_drawer/directional_drawer_sides.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "share-sheet",
+                    label: "Share sheet",
+                    children: &[Inline::Text("Share sheet")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "A bottom drawer whose rows close it when chosen.",
+                )]),
+                Block::Preview(Example {
+                    name: "directional-drawer-share",
+                    title: "Directional drawer share",
+                    file: "docs/directional_drawer/directional_drawer_share.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "filters-panel",
+                    label: "Filters panel",
+                    children: &[Inline::Text("Filters panel")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "A right drawer with form controls. A drag that starts on a control is left to the control.",
+                )]),
+                Block::Preview(Example {
+                    name: "directional-drawer-filters",
+                    title: "Directional drawer filters",
+                    file: "docs/directional_drawer/directional_drawer_filters.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-directional-drawer",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/directional_drawer.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "directionaldrawer",
+                label: "DirectionalDrawer",
+                children: &[Inline::Text("DirectionalDrawer")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "The root. Open state can be controlled or left to the component.",
+            )]),
+            Block::Heading {
+                level: 3,
+                id: "directionaldrawercontent",
+                label: "DirectionalDrawerContent",
+                children: &[Inline::Text("DirectionalDrawerContent")],
+            },
+            Block::Paragraph(&[Inline::Text("The panel.")]),
+            Block::Heading {
+                level: 3,
+                id: "parts",
+                label: "Parts",
+                children: &[Inline::Text("Parts")],
+            },
+            Block::Paragraph(&[
+                Inline::Code("DirectionalDrawerTrigger"),
+                Inline::Text(", "),
+                Inline::Code("DirectionalDrawerClose"),
+                Inline::Text(", "),
+                Inline::Code("DirectionalDrawerHeader"),
+                Inline::Text(", "),
+                Inline::Code("DirectionalDrawerTitle"),
+                Inline::Text(", "),
+                Inline::Code("DirectionalDrawerDescription"),
+                Inline::Text(" and "),
+                Inline::Code("DirectionalDrawerFooter"),
+                Inline::Text(" are the sheet parts under drawer names."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "behaviour",
+                label: "Behaviour",
+                children: &[Inline::Text("Behaviour")],
+            },
+            Block::List(&[
+                &[Inline::Text(
+                    "The panel follows the pointer one to one toward its edge. Pulled the other way, it moves less and less and stops near 28px.",
+                )],
+                &[Inline::Text(
+                    "On release, it closes when the pointer was moving toward the edge faster than 0.11px per millisecond, or when it travelled more than 35% of its size without being pulled back. Otherwise it springs back with the drawer curve.",
+                )],
+                &[Inline::Text(
+                    "The drag starts after 6px along the drawer's axis, keeps the pointer captured until release, and ignores a second finger.",
+                )],
+                &[
+                    Inline::Text(
+                        "A drag never starts on a button, a link, a field or anything marked ",
+                    ),
+                    Inline::Code("data-drawer-no-drag"),
+                    Inline::Text(
+                        ". On touch screens, side drawers keep vertical scrolling; for long content in a top or bottom drawer, put it in its own scroll area with ",
+                    ),
+                    Inline::Code("overflow-y-auto touch-pan-y"),
+                    Inline::Text(" and "),
+                    Inline::Code("data-drawer-no-drag"),
+                    Inline::Text("."),
+                ],
+                &[Inline::Text(
+                    "Focus moves into the drawer, stays there, and returns to the trigger. Escape closes it and the page behind does not scroll. This comes from the dialog under the sheet.",
+                )],
+                &[Inline::Text(
+                    "With reduced motion, the drawer appears and leaves without sliding and does not spring back.",
+                )],
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "disclosure",
+        title: "Disclosure - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "disclosure",
+                label: "Disclosure",
+                children: &[Inline::Text("Disclosure")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "The Disclosure component allows users to toggle the visibility of content, either collapsed or expanded.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "basic-disclosure",
+                    label: "Basic Disclosure",
+                    children: &[Inline::Text("Basic Disclosure")],
+                },
+                Block::Preview(Example {
+                    name: "disclosure-basic",
+                    title: "Disclosure basic",
+                    file: "docs/disclosure/disclosure_basic.rs",
+                    class: "min-h-0 py-24 lg:px-32 px-8",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "disclosure-with-custom-animation",
+                    label: "Disclosure with custom animation",
+                    children: &[Inline::Text("Disclosure with custom animation")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("Image from "),
+                    Inline::Link {
+                        href: "https://www.instagram.com/p/Crvt1j8tybi/?img_index=6",
+                        children: &[Inline::Text("Les others studio")],
+                    },
+                ]),
+                Block::Preview(Example {
+                    name: "disclosure-card",
+                    title: "Disclosure card",
+                    file: "docs/disclosure/disclosure_card.rs",
+                    class: "min-h-0 py-24 lg:px-32 px-8",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-disclosure",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/disclosure.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "disclosure",
+                label: "Disclosure",
+                children: &[Inline::Text("Disclosure")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "disclosuretrigger",
+                label: "DisclosureTrigger",
+                children: &[Inline::Text("DisclosureTrigger")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "disclosurecontent",
+                label: "DisclosureContent",
+                children: &[Inline::Text("DisclosureContent")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "dock",
+        title: "Dock - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "dock",
+                label: "Dock",
+                children: &[Inline::Text("Dock")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A versatile UI element that provides a flexible and customizable way to organize and display menu items within your application.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "apple-style-dock",
+                    label: "Apple style dock",
+                    children: &[Inline::Text("Apple style dock")],
+                },
+                Block::Preview(Example {
+                    name: "apple-style-dock",
+                    title: "Apple style dock",
+                    file: "docs/dock/apple_style_dock.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "links-in-two-groups",
+                    label: "Links in two groups",
+                    children: &[Inline::Text("Links in two groups")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("Items with "),
+                    Inline::Code("href"),
+                    Inline::Text(" render as links. A "),
+                    Inline::Code("DockSeparator"),
+                    Inline::Text(" splits the places from the tools, and "),
+                    Inline::Code("item_size"),
+                    Inline::Text(" with "),
+                    Inline::Code("magnification"),
+                    Inline::Text(" sets a smaller dock."),
+                ]),
+                Block::Preview(Example {
+                    name: "dock-links",
+                    title: "Dock links",
+                    file: "docs/dock/dock_links.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-dock",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/dock.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "dock",
+                label: "Dock",
+                children: &[Inline::Text("Dock")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "dockitem",
+                label: "DockItem",
+                children: &[Inline::Text("DockItem")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "docklabel",
+                label: "DockLabel",
+                children: &[Inline::Text("DockLabel")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "dockicon",
+                label: "DockIcon",
+                children: &[Inline::Text("DockIcon")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "dockseparator",
+                label: "DockSeparator",
+                children: &[Inline::Text("DockSeparator")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A vertical hairline between two groups of items.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "accessibility",
+                label: "Accessibility",
+                children: &[Inline::Text("Accessibility")],
+            },
+            Block::List(&[
+                &[
+                    Inline::Text("The text of "),
+                    Inline::Code("DockLabel"),
+                    Inline::Text(
+                        " names its item for screen readers even while the label is hidden, so every icon has a name.",
+                    ),
+                ],
+                &[
+                    Inline::Text("An item without "),
+                    Inline::Code("href"),
+                    Inline::Text(
+                        " is a button: it takes focus, and Enter or Space activates it. Focus shows its label.",
+                    ),
+                ],
+                &[Inline::Text(
+                    "The magnification follows the mouse only. With reduced motion, items resize without the spring.",
+                )],
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "credits",
+                label: "Credits",
+                children: &[Inline::Text("Credits")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Created by "),
+                Inline::Link {
+                    href: "https://github.com/kashyap20",
+                    children: &[Inline::Text("@kashyap20")],
+                },
+                Inline::Text("."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "dotted-map",
+        title: "Dotted Map - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "dotted-map",
+                label: "Dotted Map",
+                children: &[Inline::Text("Dotted Map")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A world map made of dots, with markers placed by latitude and longitude. The grid is generated once ahead of time, so the map renders without any work in the browser and without a mapping package.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "offices-with-labels",
+                    label: "Offices with labels",
+                    children: &[Inline::Text("Offices with labels")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Markers with a label and a slow pulse, staggered so they do not beat together.",
+                )]),
+                Block::Preview(Example {
+                    name: "dotted-map-offices",
+                    title: "Dotted map offices",
+                    file: "docs/dotted_map/dotted_map_offices.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "inside-a-card",
+                    label: "Inside a card",
+                    children: &[Inline::Text("Inside a card")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text(
+                        "A smaller map with lighter dots. Only two markers pulse, the ones that set ",
+                    ),
+                    Inline::Code("pulse"),
+                    Inline::Text(" themselves."),
+                ]),
+                Block::Preview(Example {
+                    name: "dotted-map-card",
+                    title: "Dotted map card",
+                    file: "docs/dotted_map/dotted_map_card.rs",
+                    class: "p-4 sm:p-6",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-dotted-map",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-component-into-your-project",
+                        label: "Copy and paste the component into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the component into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/dotted_map.rs",
+                    },
+                    Block::Step {
+                        id: "copy-the-dot-grid-next-to-it-as-dotted_map_pointsrs",
+                        label: "Copy the dot grid next to it, as dotted_map_points.rs.",
+                        children: &[Inline::Text(
+                            "Copy the dot grid next to it, as dotted_map_points.rs.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/dotted_map_points.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "dottedmap",
+                label: "DottedMap",
+                children: &[Inline::Text("DottedMap")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Renders an SVG that fills the width of its container, with labels laid over it in HTML so they keep their size.",
+            )]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("dot_size")],
+                            &[Inline::Text("Signal<f64>")],
+                            &[Inline::Text("0.5")],
+                            &[Inline::Text(
+                                "The diameter of a land dot, in grid units. Dots sit one unit apart.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the wrapper.")],
+                        ],
+                        &[
+                            &[Inline::Text("dot_class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes for the land dots, which take "),
+                                Inline::Code("text-foreground/20"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("label")],
+                            &[Inline::Text("Signal<String>")],
+                            &[Inline::Text("\"World map\"")],
+                            &[Inline::Text("The accessible name of the map.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("dot_size")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.5")],
+                            &[Inline::Text(
+                                "The diameter of a land dot, in grid units. Dots sit one unit apart.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the wrapper.")],
+                        ],
+                        &[
+                            &[Inline::Text("dot_class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes for the land dots, which take "),
+                                Inline::Code("text-foreground/20"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("label")],
+                            &[Inline::Text("String")],
+                            &[Inline::Text("\"World map\"")],
+                            &[Inline::Text("The accessible name of the map.")],
+                        ],
+                    ],
+                }],
+            }),
+            Block::Heading {
+                level: 2,
+                id: "the-dot-grid",
+                label: "The dot grid",
+                children: &[Inline::Text("The dot grid")],
+            },
+            Block::Paragraph(&[
+                Inline::Code("src/components/core/dotted_map_points.rs"),
+                Inline::Text(
+                    " holds the grid that the React edition of ndekoui generates with the ",
+                ),
+                Inline::Link {
+                    href: "https://github.com/NTag/dotted-map",
+                    children: &[Inline::Text("dotted-map")],
+                },
+                Inline::Text(
+                    " package. It keeps 40 rows of an equirectangular projection from latitude -56 to 80, and stores each row as runs of dots in one SVG path of about 3 KB.",
+                ),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "accessibility-and-motion",
+                label: "Accessibility and motion",
+                children: &[Inline::Text("Accessibility and motion")],
+            },
+            Block::List(&[
+                &[Inline::Text(
+                    "The map is an image with a name. Labels are plain text, so screen readers read them after the map.",
+                )],
+                &[Inline::Text(
+                    "The pulse is a ring that grows and fades every 2.4 seconds. With reduced motion the ring is not drawn and the markers stay still.",
+                )],
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "credits",
+                label: "Credits",
+                children: &[Inline::Text("Credits")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("The grid comes from "),
+                Inline::Link {
+                    href: "https://github.com/NTag/dotted-map",
+                    children: &[Inline::Text("dotted-map")],
+                },
+                Inline::Text(" by NTag (MIT)."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "globe",
+        title: "Globe - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "globe",
+                label: "Globe",
+                children: &[Inline::Text("Globe")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("A dotted globe drawn with WebGL, as "),
+                Inline::Link {
+                    href: "https://github.com/shuding/cobe",
+                    children: &[Inline::Text("cobe")],
+                },
+                Inline::Text(
+                    " draws it, and coloured from the theme tokens. It turns slowly on its own, follows a drag and keeps its momentum when released, and can glide to a location you pass in.",
+                ),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "cities-and-routes",
+                    label: "Cities and routes",
+                    children: &[Inline::Text("Cities and routes")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Markers in the primary colour, with arcs between some of them. Drag the globe, or focus it and use the arrow keys.",
+                )]),
+                Block::Preview(Example {
+                    name: "globe-cities",
+                    title: "Globe cities",
+                    file: "docs/globe/globe_cities.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "glide-to-a-city",
+                    label: "Glide to a city",
+                    children: &[Inline::Text("Glide to a city")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "The globe turns to the chosen city and holds it there. Press the chosen city again and it goes back to turning on its own.",
+                )]),
+                Block::Preview(Example {
+                    name: "globe-focus",
+                    title: "Globe focus",
+                    file: "docs/globe/globe_focus.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-globe",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "add-the-crates-the-file-imports-to-your-cargotoml",
+                        label: "Add the crates the file imports to your Cargo.toml.",
+                        children: &[Inline::Text(
+                            "Add the crates the file imports to your Cargo.toml.",
+                        )],
+                    },
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/globe.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "globe",
+                label: "Globe",
+                children: &[Inline::Text("Globe")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "Renders a square that fills the width of its container, up to 600px. The colours come from ",
+                ),
+                Inline::Code("--background"),
+                Inline::Text(", "),
+                Inline::Code("--foreground"),
+                Inline::Text(", "),
+                Inline::Code("--card"),
+                Inline::Text(" and "),
+                Inline::Code("--primary"),
+                Inline::Text(", and follow the theme when it changes."),
+            ]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("markers")],
+                            &[Inline::Text("Signal<Vec<GlobeMarker>>")],
+                            &[],
+                            &[
+                                Inline::Text("Points in the primary colour, each a "),
+                                Inline::Code("GlobeMarker"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("arcs")],
+                            &[Inline::Text("Signal<Vec<GlobeArc>>")],
+                            &[],
+                            &[
+                                Inline::Text("Curved routes between two locations, each a "),
+                                Inline::Code("GlobeArc"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("focus")],
+                            &[Inline::Text("Signal<Option<GlobeLocation>>")],
+                            &[],
+                            &[
+                                Inline::Text("A location to glide to and hold. "),
+                                Inline::Code("None"),
+                                Inline::Text(" lets the globe turn on its own again."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("auto_rotate")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Whether the globe turns on its own when nobody holds it.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("turn_duration")],
+                            &[Inline::Text("Signal<f64>")],
+                            &[Inline::Text("40.0")],
+                            &[Inline::Text("Seconds for one full turn on its own.")],
+                        ],
+                        &[
+                            &[Inline::Text("tilt")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("15.0")],
+                            &[Inline::Text(
+                                "The starting tilt in degrees, positive to show more of the northern hemisphere.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("marker_size")],
+                            &[Inline::Text("Signal<f64>")],
+                            &[Inline::Text("0.05")],
+                            &[Inline::Text(
+                                "The size of markers that do not set their own, relative to the globe.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("label")],
+                            &[Inline::Text("Signal<String>")],
+                            &[Inline::Text("\"Globe\"")],
+                            &[Inline::Text("The accessible name of the globe.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes for the square wrapper, for example a "),
+                                Inline::Code("max-w-*"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("markers")],
+                            &[Inline::Text("Vec<GlobeMarker>")],
+                            &[],
+                            &[
+                                Inline::Text("Points in the primary colour, each a "),
+                                Inline::Code("GlobeMarker"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("arcs")],
+                            &[Inline::Text("Vec<GlobeArc>")],
+                            &[],
+                            &[
+                                Inline::Text("Curved routes between two locations, each a "),
+                                Inline::Code("GlobeArc"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("focus")],
+                            &[Inline::Text("Option<GlobeLocation>")],
+                            &[],
+                            &[
+                                Inline::Text("A location to glide to and hold. "),
+                                Inline::Code("None"),
+                                Inline::Text(" lets the globe turn on its own again."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("auto_rotate")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Whether the globe turns on its own when nobody holds it.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("turn_duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("40.0")],
+                            &[Inline::Text("Seconds for one full turn on its own.")],
+                        ],
+                        &[
+                            &[Inline::Text("tilt")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("15.0")],
+                            &[Inline::Text(
+                                "The starting tilt in degrees, positive to show more of the northern hemisphere.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("marker_size")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.05")],
+                            &[Inline::Text(
+                                "The size of markers that do not set their own, relative to the globe.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("label")],
+                            &[Inline::Text("String")],
+                            &[Inline::Text("\"Globe\"")],
+                            &[Inline::Text("The accessible name of the globe.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes for the square wrapper, for example a "),
+                                Inline::Code("max-w-*"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
+            Block::Heading {
+                level: 2,
+                id: "accessibility-and-motion",
+                label: "Accessibility and motion",
+                children: &[Inline::Text("Accessibility and motion")],
+            },
+            Block::List(&[
+                &[Inline::Text(
+                    "The globe is a focusable group. The left and right arrow keys turn it, the up and down arrow keys tilt it. Marker labels are listed for screen readers.",
+                )],
+                &[Inline::Text(
+                    "On touch screens a horizontal drag turns the globe and a vertical one scrolls the page.",
+                )],
+                &[Inline::Text(
+                    "The globe draws frames only while it is on screen, and stops drawing once it has settled when it is not turning on its own.",
+                )],
+                &[
+                    Inline::Text(
+                        "With reduced motion it does not turn on its own, a release does not keep spinning, and ",
+                    ),
+                    Inline::Code("focus"),
+                    Inline::Text(" jumps straight to the location. Dragging still works."),
+                ],
+                &[Inline::Text(
+                    "The atmosphere around the sphere is tinted with the page colour, so there is no glow.",
+                )],
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "credits",
+                label: "Credits",
+                children: &[Inline::Text("Credits")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("The shaders and the dot map come from "),
+                Inline::Link {
+                    href: "https://github.com/shuding/cobe",
+                    children: &[Inline::Text("cobe")],
+                },
+                Inline::Text(" 2 (MIT), the colours from our tokens."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "glow-effect",
+        title: "Glow Effect - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "glow-effect",
+                label: "Glow Effect",
+                children: &[Inline::Text("Glow Effect")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A customizable glow effect with animation modes, colors, blur, and transitions.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "glow-effect-static-background",
+                    label: "Glow effect static background",
+                    children: &[Inline::Text("Glow effect static background")],
+                },
+                Block::Preview(Example {
+                    name: "glow-effect-card-background",
+                    title: "Glow effect card background",
+                    file: "docs/glow_effect/glow_effect_card_background.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "glow-effect-button",
+                    label: "Glow effect button",
+                    children: &[Inline::Text("Glow effect button")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("You can use different "),
+                    Inline::Code("modes"),
+                    Inline::Text(" to animate the glow effect."),
+                ]),
+                Block::Preview(Example {
+                    name: "glow-effect-button",
+                    title: "Glow effect button",
+                    file: "docs/glow_effect/glow_effect_button.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "glow-effect-card-mode",
+                    label: "Glow effect card mode",
+                    children: &[Inline::Text("Glow effect card mode")],
+                },
+                Block::Preview(Example {
+                    name: "glow-effect-card-mode",
+                    title: "Glow effect card mode",
+                    file: "docs/glow_effect/glow_effect_card_mode.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-glow-effect",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/glow_effect.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "gloweffect",
+                label: "GlowEffect",
+                children: &[Inline::Text("GlowEffect")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "highlighter",
+        title: "Highlighter - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "highlighter",
+                label: "Highlighter",
+                children: &[Inline::Text("Highlighter")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Marks drawn by hand over a few words: a marker band behind them, a line under or through them, a box or a loop around them. Each mark draws in the first time the text comes into view, and keeps its shape when the text wraps again.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "in-a-paragraph",
+                    label: "In a paragraph",
+                    children: &[Inline::Text("In a paragraph")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "The marker band sits behind the text, so the words stay sharp. The underline waits until the band is done.",
+                )]),
+                Block::Preview(Example {
+                    name: "highlighter-paragraph",
+                    title: "Highlighter paragraph",
+                    file: "docs/highlighter/highlighter_paragraph.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "every-mark",
+                    label: "Every mark",
+                    children: &[Inline::Text("Every mark")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Five marks, each in a tone that keeps its meaning. Lines and loops go over twice, as a pen would.",
+                )]),
+                Block::Preview(Example {
+                    name: "highlighter-actions",
+                    title: "Highlighter actions",
+                    file: "docs/highlighter/highlighter_actions.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "shown-on-demand",
+                    label: "Shown on demand",
+                    children: &[Inline::Text("Shown on demand")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("With "),
+                    Inline::Code("show"),
+                    Inline::Text(
+                        ", the marks follow your state: they draw when it turns true and fade out faster when it turns false.",
+                    ),
+                ]),
+                Block::Preview(Example {
+                    name: "highlighter-toggle",
+                    title: "Highlighter toggle",
+                    file: "docs/highlighter/highlighter_toggle.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "across-lines",
+                    label: "Across lines",
+                    children: &[Inline::Text("Across lines")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "A phrase that wraps gets one mark per line, drawn one line after the other, each for its share of the duration.",
+                )]),
+                Block::Preview(Example {
+                    name: "highlighter-multiline",
+                    title: "Highlighter multiline",
+                    file: "docs/highlighter/highlighter_multiline.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-highlighter",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/highlighter.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "highlighter",
+                label: "Highlighter",
+                children: &[Inline::Text("Highlighter")],
+            },
+            Block::Heading {
+                level: 2,
+                id: "accessibility-and-motion",
+                label: "Accessibility and motion",
+                children: &[Inline::Text("Accessibility and motion")],
+            },
+            Block::List(&[
+                &[
+                    Inline::Text(
+                        "The marks are a decorative SVG hidden from assistive technology. When a mark carries meaning, such as a price that no longer applies, say it in the text too, or wrap it in ",
+                    ),
+                    Inline::Code("del"),
+                    Inline::Text(" and "),
+                    Inline::Code("ins"),
+                    Inline::Text("."),
+                ],
+                &[
+                    Inline::Text(
+                        "Marker bands use the fill tokens at 35% opacity behind the text. Lines use the status text pairs (",
+                    ),
+                    Inline::Code("text-warning-foreground"),
+                    Inline::Text(", "),
+                    Inline::Code("text-destructive-ink"),
+                    Inline::Text("...), measured for both themes, and the primary colour."),
+                ],
+                &[Inline::Text(
+                    "The shapes come from a seeded generator, so a mark keeps its shape when the window is resized and only its position follows the new line breaks.",
+                )],
+                &[Inline::Text(
+                    "With reduced motion, the marks fade in at full length instead of being drawn.",
+                )],
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "horizontal-scroll",
+        title: "Horizontal Scroll - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "horizontal-scroll",
+                label: "Horizontal Scroll",
+                children: &[Inline::Text("Horizontal Scroll")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A tall section whose pinned row of cards travels sideways as the page scrolls down, one pixel of scroll for one pixel of travel.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "cards-with-scenes",
+                    label: "Cards with scenes",
+                    children: &[Inline::Text("Cards with scenes")],
+                },
+                Block::Preview(Example {
+                    name: "horizontal-scroll-scenes",
+                    title: "Horizontal scroll scenes",
+                    file: "docs/horizontal_scroll/horizontal_scroll_scenes.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "progress-under-the-row",
+                    label: "Progress under the row",
+                    children: &[Inline::Text("Progress under the row")],
+                },
+                Block::Preview(Example {
+                    name: "horizontal-scroll-progress",
+                    title: "Horizontal scroll progress",
+                    file: "docs/horizontal_scroll/horizontal_scroll_progress.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-horizontal-scroll",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/horizontal_scroll.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "horizontalscroll",
+                label: "HorizontalScroll",
+                children: &[Inline::Text("HorizontalScroll")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "The section is as tall as the frame plus the width the row overflows, so the row has finished its travel exactly when the section ends. With reduced motion, the frame stops pinning and the row becomes a normal horizontally scrollable row. When a card or a link inside it receives keyboard focus, the page scrolls to the point where it is in view.",
+            )]),
+        ],
+    },
+    DocsPage {
+        slug: "hover-cards",
+        title: "Hover Cards - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "hover-cards",
+                label: "Hover Cards",
+                children: &[Inline::Text("Hover Cards")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Link cards that answer the pointer with one of four treatments, and only where a pointer can hover.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "zoom",
+                    label: "Zoom",
+                    children: &[Inline::Text("Zoom")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "The image grows inside its frame while the card keeps its size.",
+                )]),
+                Block::Preview(Example {
+                    name: "hover-cards-zoom",
+                    title: "Hover cards zoom",
+                    file: "docs/hover_cards/hover_cards_zoom.rs",
+                    class: "p-4 sm:p-6",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "rise",
+                    label: "Rise",
+                    children: &[Inline::Text("Rise")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "The details rise over the image on hover or keyboard focus. On touch screens they stay visible.",
+                )]),
+                Block::Preview(Example {
+                    name: "hover-cards-rise",
+                    title: "Hover cards rise",
+                    file: "docs/hover_cards/hover_cards_rise.rs",
+                    class: "p-4 sm:p-6",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "tilt",
+                    label: "Tilt",
+                    children: &[Inline::Text("Tilt")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "The card leans toward the mouse on a spring and its edge catches the light where the pointer is.",
+                )]),
+                Block::Preview(Example {
+                    name: "hover-cards-tilt",
+                    title: "Hover cards tilt",
+                    file: "docs/hover_cards/hover_cards_tilt.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "trace",
+                    label: "Trace",
+                    children: &[Inline::Text("Trace")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "A border draws itself around the card, and leaves faster than it came.",
+                )]),
+                Block::Preview(Example {
+                    name: "hover-cards-trace",
+                    title: "Hover cards trace",
+                    file: "docs/hover_cards/hover_cards_trace.rs",
+                    class: "p-4 sm:p-6",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-hover-cards",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/hover_cards.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "hovereffectcard",
+                label: "HoverEffectCard",
+                children: &[Inline::Text("HoverEffectCard")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Renders an "),
+                Inline::Code("<a>"),
+                Inline::Text(": every other anchor attribute ("),
+                Inline::Code("href"),
+                Inline::Text(", "),
+                Inline::Code("target"),
+                Inline::Text(", "),
+                Inline::Code("rel"),
+                Inline::Text(") passes through."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "accessibility-and-motion",
+                label: "Accessibility and motion",
+                children: &[Inline::Text("Accessibility and motion")],
+            },
+            Block::List(&[
+                &[Inline::Text(
+                    "Every card is a link with a visible focus outline. Keyboard focus also brings up the rising details and the traced border.",
+                )],
+                &[Inline::Text(
+                    "Hover effects run only on devices that can hover. The tilt follows a mouse, never a finger.",
+                )],
+                &[Inline::Text(
+                    "With reduced motion, the zoom and the tilt are off, the rising details only fade and the border appears without drawing.",
+                )],
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "image-accordion",
+        title: "Image Accordion - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "image-accordion",
+                label: "Image Accordion",
+                children: &[Inline::Text("Image Accordion")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A row of image panels where the hovered or focused one widens to show its caption.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "image-accordion-basic",
+                    label: "Image accordion basic",
+                    children: &[Inline::Text("Image accordion basic")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text(
+                        "Hover a panel with the mouse, tab to it with the keyboard, or tap it. Below the ",
+                    ),
+                    Inline::Code("sm"),
+                    Inline::Text(" breakpoint the panels stack and grow in height."),
+                ]),
+                Block::Preview(Example {
+                    name: "image-accordion-basic",
+                    title: "Image accordion basic",
+                    file: "docs/image_accordion/image_accordion_basic.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "panels-as-links",
+                    label: "Panels as links",
+                    children: &[Inline::Text("Panels as links")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("Give an item an "),
+                    Inline::Code("href"),
+                    Inline::Text(
+                        " and its panel becomes a link. Focus opens it before Enter follows it, and on a touch screen the first tap opens it and the second follows it.",
+                    ),
+                ]),
+                Block::Preview(Example {
+                    name: "image-accordion-links",
+                    title: "Image accordion links",
+                    file: "docs/image_accordion/image_accordion_links.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "vertical",
+                    label: "Vertical",
+                    children: &[Inline::Text("Vertical")],
+                },
+                Block::Paragraph(&[
+                    Inline::Code("orientation='vertical'"),
+                    Inline::Text(" keeps the panels stacked at every width, for a narrow column."),
+                ]),
+                Block::Preview(Example {
+                    name: "image-accordion-vertical",
+                    title: "Image accordion vertical",
+                    file: "docs/image_accordion/image_accordion_vertical.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-image-accordion",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/image_accordion.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "imageaccordion",
+                label: "ImageAccordion",
+                children: &[Inline::Text("ImageAccordion")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "imageaccordionitem",
+                label: "ImageAccordionItem",
+                children: &[Inline::Text("ImageAccordionItem")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("The open panel grows through a "),
+                Inline::Code("flex-grow"),
+                Inline::Text(" transition of 500ms on "),
+                Inline::Code("--ease-out-strong"),
+                Inline::Text(
+                    ", so the panels share the row without measuring anything. The image stays centred and the panel crops it, so a widening panel reads as a window opening rather than a picture stretching. The caption arrives 150ms later and leaves in 100ms.",
+                ),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "image-comparison",
+        title: "Image Comparison - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "image-comparison",
+                label: "Image Comparison",
+                children: &[Inline::Text("Image Comparison")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Interactively compare two images with a draggable slider to reveal differences.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "image-comparison-basic",
+                    label: "Image Comparison Basic",
+                    children: &[Inline::Text("Image Comparison Basic")],
+                },
+                Block::Preview(Example {
+                    name: "image-comparison-basic",
+                    title: "Image comparison basic",
+                    file: "docs/image_comparison/image_comparison_basic.rs",
+                    class: "px-6 py-24 lg:px-8",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "image-comparison-with-hover",
+                    label: "Image Comparison with hover",
+                    children: &[Inline::Text("Image Comparison with hover")],
+                },
+                Block::Preview(Example {
+                    name: "image-comparison-hover",
+                    title: "Image comparison hover",
+                    file: "docs/image_comparison/image_comparison_hover.rs",
+                    class: "px-6 py-24 lg:px-8",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "image-comparison-with-spring-options",
+                    label: "Image Comparison with spring options",
+                    children: &[Inline::Text("Image Comparison with spring options")],
+                },
+                Block::Preview(Example {
+                    name: "image-comparison-spring",
+                    title: "Image comparison spring",
+                    file: "docs/image_comparison/image_comparison_spring.rs",
+                    class: "px-6 py-24 lg:px-8",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "image-comparison-with-custom-slider",
+                    label: "Image Comparison with custom slider",
+                    children: &[Inline::Text("Image Comparison with custom slider")],
+                },
+                Block::Preview(Example {
+                    name: "image-comparison-custom-slider",
+                    title: "Image comparison custom slider",
+                    file: "docs/image_comparison/image_comparison_custom_slider.rs",
+                    class: "px-6 py-24 lg:px-8",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-image-comparison",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/image_comparison.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "imagecomparison",
+                label: "ImageComparison",
+                children: &[Inline::Text("ImageComparison")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "imagecomparisonimage",
+                label: "ImageComparisonImage",
+                children: &[Inline::Text("ImageComparisonImage")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "imagecomparisonslider",
+                label: "ImageComparisonSlider",
+                children: &[Inline::Text("ImageComparisonSlider")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "image-reveal",
+        title: "Image Reveal - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "image-reveal",
+                label: "Image Reveal",
+                children: &[Inline::Text("Image Reveal")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A list of titles where the hovered row shows its picture beside the pointer.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "portfolio",
+                    label: "Portfolio",
+                    children: &[Inline::Text("Portfolio")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "One frame follows the pointer and changes its picture in place when the pointer reaches another row. It sits beside the pointer, so the title under it stays readable, and moves to the other side near the right edge.",
+                )]),
+                Block::Preview(Example {
+                    name: "image-reveal-portfolio",
+                    title: "Image reveal portfolio",
+                    file: "docs/image_reveal/image_reveal_portfolio.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "compact-list",
+                    label: "Compact list",
+                    children: &[Inline::Text("Compact list")],
+                },
+                Block::Paragraph(&[
+                    Inline::Code("row_class"),
+                    Inline::Text(", "),
+                    Inline::Code("title_class"),
+                    Inline::Text(" and "),
+                    Inline::Code("image_class"),
+                    Inline::Text(
+                        " size the rows, the titles and the frame. Press Tab to reach a row: the picture appears fixed at its end, without moving.",
+                    ),
+                ]),
+                Block::Preview(Example {
+                    name: "image-reveal-compact",
+                    title: "Image reveal compact",
+                    file: "docs/image_reveal/image_reveal_compact.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-image-reveal",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/image_reveal.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "imagereveal",
+                label: "ImageReveal",
+                children: &[Inline::Text("ImageReveal")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "imagerevealitem",
+                label: "ImageRevealItem",
+                children: &[Inline::Text("ImageRevealItem")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "The frame is decorative and hidden from assistive technology: the row title carries the meaning. It never shows on touch screens. Under reduced motion it jumps to the pointer instead of following it with a spring.",
+            )]),
+        ],
+    },
+    DocsPage {
+        slug: "image-tabs",
+        title: "Image Tabs - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "image-tabs",
+                label: "Image Tabs",
+                children: &[Inline::Text("Image Tabs")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Tabs that change an image in place while the indicator travels to the chosen tab.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "tabs-with-text-and-image",
+                    label: "Tabs with text and image",
+                    children: &[Inline::Text("Tabs with text and image")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "The frame crossfades: the new image fades in over the previous one, so nothing slides and no background shows through.",
+                )]),
+                Block::Preview(Example {
+                    name: "image-tabs-features",
+                    title: "Image tabs features",
+                    file: "docs/image_tabs/image_tabs_features.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "image-thumbnails-as-tabs",
+                    label: "Image thumbnails as tabs",
+                    children: &[Inline::Text("Image thumbnails as tabs")],
+                },
+                Block::Paragraph(&[
+                    Inline::Code("variant='thumbnails'"),
+                    Inline::Text(" turns the list into a strip of images. With "),
+                    Inline::Code("transition='clip'"),
+                    Inline::Text(
+                        ", the new image wipes in from the side of the thumbnail that was chosen.",
+                    ),
+                ]),
+                Block::Preview(Example {
+                    name: "image-tabs-thumbnails",
+                    title: "Image tabs thumbnails",
+                    file: "docs/image_tabs/image_tabs_thumbnails.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "image-first",
+                    label: "Image first",
+                    children: &[Inline::Text("Image first")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Put the frame before the list to mirror the layout. In a vertical list, the clip wipes up or down depending on the direction of the change.",
+                )]),
+                Block::Preview(Example {
+                    name: "image-tabs-seasons",
+                    title: "Image tabs seasons",
+                    file: "docs/image_tabs/image_tabs_seasons.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-image-tabs",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/image_tabs.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "imagetabs",
+                label: "ImageTabs",
+                children: &[Inline::Text("ImageTabs")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "imagetabslist",
+                label: "ImageTabsList",
+                children: &[Inline::Text("ImageTabsList")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "imagetabstab",
+                label: "ImageTabsTab",
+                children: &[Inline::Text("ImageTabsTab")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "imagetabsframe",
+                label: "ImageTabsFrame",
+                children: &[Inline::Text("ImageTabsFrame")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "imagetabsimage",
+                label: "ImageTabsImage",
+                children: &[Inline::Text("ImageTabsImage")],
+            },
+            Block::Paragraph(&[
+                Inline::Code("ImageTabsPanel"),
+                Inline::Text(" takes "),
+                Inline::Code("value"),
+                Inline::Text(", "),
+                Inline::Code("children"),
+                Inline::Text(" and "),
+                Inline::Code("class"),
+                Inline::Text(" and shows any content in the frame with the same transition. "),
+                Inline::Code("use_image_tabs"),
+                Inline::Text(" returns the selected "),
+                Inline::Code("value"),
+                Inline::Text(", the "),
+                Inline::Code("previous_value"),
+                Inline::Text(" and the "),
+                Inline::Code("orientation"),
+                Inline::Text("."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "image-trail",
+        title: "Image Trail - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "image-trail",
+                label: "Image Trail",
+                children: &[Inline::Text("Image Trail")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Images that land along the pointer path, then fade and shrink away.",
+            )]),
+            Block::Paragraph(&[Inline::Text(
+                "The trail answers a mouse or a pen. It stays off on touch screens and when the system asks for reduced motion, and the content inside stays readable on its own.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "image-trail-basic",
+                    label: "Image trail basic",
+                    children: &[Inline::Text("Image trail basic")],
+                },
+                Block::Preview(Example {
+                    name: "image-trail-basic",
+                    title: "Image trail basic",
+                    file: "docs/image_trail/image_trail_basic.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "persistent-stack",
+                    label: "Persistent stack",
+                    children: &[Inline::Text("Persistent stack")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("With "),
+                    Inline::Code("persist"),
+                    Inline::Text(", images stay until newer ones push them out, so the last "),
+                    Inline::Code("max_visible"),
+                    Inline::Text(" pictures remain after the pointer stops."),
+                ]),
+                Block::Preview(Example {
+                    name: "image-trail-stack",
+                    title: "Image trail stack",
+                    file: "docs/image_trail/image_trail_stack.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "small-tiles",
+                    label: "Small tiles",
+                    children: &[Inline::Text("Small tiles")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("A short "),
+                    Inline::Code("distance"),
+                    Inline::Text(" and a short "),
+                    Inline::Code("lifetime"),
+                    Inline::Text(" give a dense trail of small tiles."),
+                ]),
+                Block::Preview(Example {
+                    name: "image-trail-small",
+                    title: "Image trail small",
+                    file: "docs/image_trail/image_trail_small.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-image-trail",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/image_trail.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "imagetrail",
+                label: "ImageTrail",
+                children: &[Inline::Text("ImageTrail")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "The images are decorative and hidden from assistive technology. The trail recycles a fixed set of ",
+                ),
+                Inline::Code("maxVisible * 2"),
+                Inline::Text(" elements and animates only "),
+                Inline::Code("transform"),
+                Inline::Text(" and "),
+                Inline::Code("opacity"),
+                Inline::Text(
+                    " with the Web Animations API, so moving the pointer never draws the component again.",
+                ),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "in-view",
+        title: "In view - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "in-view",
+                label: "In View",
+                children: &[Inline::Text("In View")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Easily animate elements when they come into view. You can apply animations to elements when they enter the viewport, or when they are fully visible.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "basic-in-view",
+                    label: "Basic in view",
+                    children: &[Inline::Text("Basic in view")],
+                },
+                Block::Preview(Example {
+                    name: "in-view-basic",
+                    title: "In view basic",
+                    file: "docs/in_view/in_view_basic.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "basic-in-view-with-margin-option",
+                    label: "Basic in view with margin option",
+                    children: &[Inline::Text("Basic in view with margin option")],
+                },
+                Block::Preview(Example {
+                    name: "in-view-basic-multiple",
+                    title: "In view basic multiple",
+                    file: "docs/in_view/in_view_basic_multiple.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "in-view-with-images-and-margin-option",
+                    label: "In view with images and margin option",
+                    children: &[Inline::Text("In view with images and margin option")],
+                },
+                Block::Preview(Example {
+                    name: "in-view-images-grid",
+                    title: "In view images grid",
+                    file: "docs/in_view/in_view_images_grid.rs",
+                    class: "h-[600px]",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-in-view",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/in_view.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "infinite-slider",
+        title: "Infinite Slider - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "infinite-slider",
+                label: "Infinite Slider",
+                children: &[Inline::Text("Infinite Slider")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Infinite scrolling slider component that smoothly loops through its children. It supports both horizontal and vertical directions, with customizable speed and speed on hover. Ideal for creating continuous carousels, marquee displays, or dynamic content showcases.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "example",
+                label: "Example",
+                children: &[Inline::Text("Example")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "infinite-slider-basic",
+                    label: "Infinite Slider basic",
+                    children: &[Inline::Text("Infinite Slider basic")],
+                },
+                Block::Preview(Example {
+                    name: "infinite-slider-basic",
+                    title: "Infinite slider basic",
+                    file: "docs/infinite_slider/infinite_slider_basic.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "infinite-slider-hover-speed",
+                    label: "Infinite Slider hover speed",
+                    children: &[Inline::Text("Infinite Slider hover speed")],
+                },
+                Block::Preview(Example {
+                    name: "infinite-slider-hover-speed",
+                    title: "Infinite slider hover speed",
+                    file: "docs/infinite_slider/infinite_slider_hover_speed.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "infinite-slider-vertical",
+                    label: "Infinite Slider vertical",
+                    children: &[Inline::Text("Infinite Slider vertical")],
+                },
+                Block::Preview(Example {
+                    name: "infinite-slider-vertical",
+                    title: "Infinite slider vertical",
+                    file: "docs/infinite_slider/infinite_slider_vertical.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-infinite-slider",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/infinite_slider.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "infiniteslider",
+                label: "InfiniteSlider",
+                children: &[Inline::Text("InfiniteSlider")],
+            },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("ChildrenFn")],
+                            &[],
+                            &[Inline::Text(
+                                "The child elements to be displayed in the slider.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("gap")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("16.0")],
+                            &[Inline::Text("The gap between child elements in pixels.")],
+                        ],
+                        &[
+                            &[Inline::Text("speed")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("100.0")],
+                            &[Inline::Text(
+                                "The speed of the slider animation in pixels per second.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("speed_on_hover")],
+                            &[Inline::Text("Option<f64>")],
+                            &[],
+                            &[Inline::Text(
+                                "The speed of the slider animation when hovered, in pixels per second.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("direction")],
+                            &[Inline::Text("InfiniteSliderDirection")],
+                            &[Inline::Text("InfiniteSliderDirection::Horizontal")],
+                            &[Inline::Text("The direction of the slider movement.")],
+                        ],
+                        &[
+                            &[Inline::Text("reverse")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Whether to reverse the direction of the slider movement.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "The child elements to be displayed in the slider.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("gap")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("16.0")],
+                            &[Inline::Text("The gap between child elements in pixels.")],
+                        ],
+                        &[
+                            &[Inline::Text("speed")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("100.0")],
+                            &[Inline::Text(
+                                "The speed of the slider animation in pixels per second.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("speed_on_hover")],
+                            &[Inline::Text("Option<f64>")],
+                            &[],
+                            &[Inline::Text(
+                                "The speed of the slider animation when hovered, in pixels per second.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("direction")],
+                            &[Inline::Text("InfiniteSliderDirection")],
+                            &[Inline::Text("InfiniteSliderDirection::Horizontal")],
+                            &[Inline::Text("The direction of the slider movement.")],
+                        ],
+                        &[
+                            &[Inline::Text("reverse")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Whether to reverse the direction of the slider movement.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
+        ],
+    },
+    DocsPage {
+        slug: "installation",
+        title: "Installation - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("ndekoui is a registry of Rust source files. "),
+                Inline::Code("cargo ndekoui"),
+                Inline::Text(
+                    " copies an item into your project, with the pieces it uses, and the files become your own code. It works with Leptos and Dioxus, and with Tailwind CSS 4.",
+                ),
+            ]),
+            Block::Paragraph(&[
+                Inline::Text(
+                    "Nothing is ready to install yet. The command reads the public registry, which serves nothing until the site publishes it, and the crates the items use come through git once the repository is published. Until then, ",
+                ),
+                Inline::Code("--registry"),
+                Inline::Text(" takes a folder on disk: "),
+                Inline::Code("dist/r/rs"),
+                Inline::Text(" in a copy of the ndekoui-rs repository."),
+            ]),
+            Block::Steps(&[
+                Block::Step {
+                    id: "set-the-project-up",
+                    label: "Set the project up",
+                    children: &[Inline::Text("Set the project up")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Once per project. It lays the theme beside your Tailwind input and adds the import: tokens for light and dark, the hairline utilities, the 3D materials and the reduced-motion switch.",
+                )]),
+                Block::Code {
+                    code: "cargo ndekoui init",
+                    language: "bash",
+                    class: "h-[52px]",
+                },
+                Block::Paragraph(&[
+                    Inline::Text("The command reads your "),
+                    Inline::Code("Cargo.toml"),
+                    Inline::Text(
+                        " to tell Leptos from Dioxus, and finds the Tailwind input that your build tool names. If it cannot, ",
+                    ),
+                    Inline::Code("--flavour"),
+                    Inline::Text(" and "),
+                    Inline::Code("--tailwind-input"),
+                    Inline::Text(" say so."),
+                ]),
+                Block::Step {
+                    id: "add-a-component",
+                    label: "Add a component",
+                    children: &[Inline::Text("Add a component")],
+                },
+                Block::Install {
+                    item: "motion-word-roll",
+                },
+                Block::Paragraph(&[
+                    Inline::Text("The command above adds the Word Roll component to "),
+                    Inline::Code("src/components/core"),
+                    Inline::Text(", with the items it uses. It also writes the "),
+                    Inline::Code("mod"),
+                    Inline::Text(" lines that declare the files, and the crates they need in "),
+                    Inline::Code("Cargo.toml"),
+                    Inline::Text(
+                        ". The icons come from those crates, so there is no icon package to install by hand.",
+                    ),
+                ]),
+                Block::Paragraph(&[
+                    Inline::Text(
+                        "A file you have edited stays as it is, and the command says so. Add ",
+                    ),
+                    Inline::Code("--overwrite"),
+                    Inline::Text(" to replace it, or "),
+                    Inline::Code("--dry-run"),
+                    Inline::Text(" to see what would be written first."),
+                ]),
+                Block::Paragraph(&[Inline::Text(
+                    "You can also copy the code by hand from the component's page.",
+                )]),
+                Block::Step {
+                    id: "see-what-there-is",
+                    label: "See what there is",
+                    children: &[Inline::Text("See what there is")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "It lists the items of your framework, with their titles.",
+                )]),
+                Block::Code {
+                    code: "cargo ndekoui list",
+                    language: "bash",
+                    class: "h-[52px]",
+                },
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "reduced-motion",
+                label: "Reduced motion",
+                children: &[Inline::Text("Reduced motion")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "The theme drops movement when the system asks for reduced motion, and every ndekoui component reads the same setting before it moves. A spinner keeps turning, as people expect a loader to.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "in-an-ai-editor",
+                label: "In an AI editor",
+                children: &[Inline::Text("In an AI editor")],
+            },
+            Block::Paragraph(&[
+                Inline::Code("cargo ndekoui mcp"),
+                Inline::Text(
+                    " serves the registry over MCP. An editor searches the items, reads one and gets the command that installs it. It never changes your project itself.",
+                ),
+            ]),
+            Block::Code {
+                code: "cargo ndekoui mcp init --client claude",
+                language: "bash",
+                class: "h-[52px]",
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "This writes the setting that starts the server, beside the project's other servers. ",
+                ),
+                Inline::Code("--client"),
+                Inline::Text(" also takes "),
+                Inline::Code("cursor"),
+                Inline::Text(", "),
+                Inline::Code("vscode"),
+                Inline::Text(" and "),
+                Inline::Code("codex"),
+                Inline::Text("."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "iphone",
+        title: "iPhone - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "iphone",
+                label: "iPhone",
+                children: &[Inline::Text("iPhone")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A modern iPhone drawn in SVG and CSS around a picture, a video or live UI: a titanium frame with its side buttons, a Dynamic Island, a drawn status bar and the home indicator. It scales with its width and keeps the proportions of the real device.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "live-ui",
+                    label: "Live UI",
+                    children: &[Inline::Text("Live UI")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "A small screen built from our primitives. The status bar and the home indicator take the colour of the text, so they follow the theme with the screen.",
+                )]),
+                Block::Preview(Example {
+                    name: "iphone-tasks",
+                    title: "Iphone tasks",
+                    file: "docs/iphone/iphone_tasks.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "changing-screens",
+                    label: "Changing screens",
+                    children: &[Inline::Text("Changing screens")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "A picture with live UI on top of it. When the picture changes, the new one fades in over the old one and the status bar takes the tone of the new picture.",
+                )]),
+                Block::Preview(Example {
+                    name: "iphone-screens",
+                    title: "Iphone screens",
+                    file: "docs/iphone/iphone_screens.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "finishes",
+                    label: "Finishes",
+                    children: &[Inline::Text("Finishes")],
+                },
+                Block::Preview(Example {
+                    name: "iphone-finishes",
+                    title: "Iphone finishes",
+                    file: "docs/iphone/iphone_finishes.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+                Block::Paragraph(&[
+                    Inline::Text("The "),
+                    Inline::Link {
+                        href: "/docs/safari#hero-arrangement",
+                        children: &[Inline::Text("Safari")],
+                    },
+                    Inline::Text(
+                        " page composes the iPhone with the browser and the Android phone for a landing page.",
+                    ),
+                ]),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-iphone",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/iphone.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "iphone",
+                label: "Iphone",
+                children: &[Inline::Text("Iphone")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "Everything is clipped to the corner radius of the screen. Live UI renders at its own size; the hardware, the status bar and the Dynamic Island scale with the width. The device is a size container, so live UI can scale with it too through ",
+                ),
+                Inline::Code("cqw"),
+                Inline::Text(" units, as the lock screen of the second example does."),
+            ]),
+            Block::Paragraph(&[
+                Inline::Text("The device is a "),
+                Inline::Code("figure"),
+                Inline::Text(" named by "),
+                Inline::Code("label"),
+                Inline::Text(
+                    "; the frame, the status bar, the Dynamic Island and the home indicator are hidden from assistive technologies. When ",
+                ),
+                Inline::Code("image_src"),
+                Inline::Text(" or "),
+                Inline::Code("video_src"),
+                Inline::Text(
+                    " changes, the new picture fades in over the old one in 240ms. Under reduced motion the fade stays, the video does not play by itself and shows its controls instead.",
+                ),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "lens",
+        title: "Lens - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "lens",
+                label: "Lens",
+                children: &[Inline::Text("Lens")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A round magnifier over an image or any content. It opens where the pointer enters, follows it exactly, and closes when the pointer leaves. Focus it with the keyboard and the arrow keys move it.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "over-an-image",
+                    label: "Over an image",
+                    children: &[Inline::Text("Over an image")],
+                },
+                Block::Preview(Example {
+                    name: "lens-image",
+                    title: "Lens image",
+                    file: "docs/lens/lens_image.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "always-shown",
+                    label: "Always shown",
+                    children: &[Inline::Text("Always shown")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "The lens rests on the lines of an invoice until the pointer moves it. Text stays sharp because the magnified copy is drawn again at its new size.",
+                )]),
+                Block::Preview(Example {
+                    name: "lens-fine-print",
+                    title: "Lens fine print",
+                    file: "docs/lens/lens_fine_print.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-lens",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/lens.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "lens",
+                label: "Lens",
+                children: &[Inline::Text("Lens")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Renders a focusable "),
+                Inline::Code("<div>"),
+                Inline::Text(" with "),
+                Inline::Code("overflow: hidden"),
+                Inline::Text(" and "),
+                Inline::Code("rounded-xl"),
+                Inline::Text(
+                    ". The children are drawn twice: once as they are, once magnified inside the lens. The magnified copy is hidden from assistive technology and cannot be clicked, so keep ids and live regions out of the children.",
+                ),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "accessibility-and-motion",
+                label: "Accessibility and motion",
+                children: &[Inline::Text("Accessibility and motion")],
+            },
+            Block::List(&[
+                &[Inline::Text(
+                    "Tab to the magnifier and it shows the lens. The arrow keys move it by 12px, by 48px with Shift held, and Escape hides it.",
+                )],
+                &[Inline::Text(
+                    "The lens sits exactly under the pointer, with no lag. It opens in 180ms from 90% of its size and closes faster, in 120ms. Keyboard moves glide for 160ms.",
+                )],
+                &[Inline::Text(
+                    "With reduced motion the lens only fades in and out, and keyboard moves are instant.",
+                )],
+                &[Inline::Text(
+                    "On a touch screen a press shows the lens, a sideways drag moves it and a vertical one scrolls the page.",
+                )],
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "linear-modal",
+        title: "Linear Modal - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "linear-modal",
+                label: "Linear Modal",
+                children: &[Inline::Text("Linear Modal")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Feature cards that grow into a modal: the card frame, its image and its title travel to their place in the dialog, and return to the card when it closes.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "feature-grid",
+                    label: "Feature grid",
+                    children: &[Inline::Text("Feature grid")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Each card opens its feature, with a description and the points that make it up.",
+                )]),
+                Block::Preview(Example {
+                    name: "linear-modal-features",
+                    title: "Linear modal features",
+                    file: "docs/linear_modal/linear_modal_features.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "release-notes",
+                    label: "Release notes",
+                    children: &[Inline::Text("Release notes")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "One column, and no list of points: the modal shows the description alone.",
+                )]),
+                Block::Preview(Example {
+                    name: "linear-modal-release-notes",
+                    title: "Linear modal release notes",
+                    file: "docs/linear_modal/linear_modal_release_notes.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-linear-modal",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/linear_modal.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "linearmodal",
+                label: "LinearModal",
+                children: &[Inline::Text("LinearModal")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Renders the grid of cards and the one modal they share.",
+            )]),
+            Block::Heading {
+                level: 3,
+                id: "linearmodalfeature",
+                label: "LinearModalFeature",
+                children: &[Inline::Text("LinearModalFeature")],
+            },
+            Block::Heading {
+                level: 2,
+                id: "how-it-differs-from-morphing-dialog",
+                label: "How it differs from Morphing Dialog",
+                children: &[Inline::Text("How it differs from Morphing Dialog")],
+            },
+            Block::Paragraph(&[
+                Inline::Link {
+                    href: "/docs/morphing-dialog",
+                    children: &[Inline::Text("Morphing Dialog")],
+                },
+                Inline::Text(
+                    " gives you the parts to build any card that opens into a dialog. Linear Modal is the finished section: a grid of cards, one modal and the content layout, on our dialog for its keyboard and focus handling.",
+                ),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "accessibility-and-motion",
+                label: "Accessibility and motion",
+                children: &[Inline::Text("Accessibility and motion")],
+            },
+            Block::List(&[
+                &[Inline::Text(
+                    "Each card is a button. The modal moves focus to its close button, keeps it inside, closes with Escape or a click on the backdrop, and returns focus to the card that opened it. The page behind does not scroll.",
+                )],
+                &[Inline::Text(
+                    "The frame, image and title travel on a spring with no bounce, in 360ms to open and 280ms to close. The text of the modal fades in once the frame has nearly arrived.",
+                )],
+                &[Inline::Text(
+                    "With reduced motion, the modal appears in place with a fade and nothing travels.",
+                )],
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "magic-card",
+        title: "Magic Card - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "magic-card",
+                label: "Magic Card",
+                children: &[Inline::Text("Magic Card")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A card that notices the pointer coming. As the pointer gets close, the stretch of border facing it lights up and turns to follow it around the card. Inside the card, a soft wash sits under the pointer.",
+            )]),
+            Block::Paragraph(&[
+                Inline::Text(
+                    "The light belongs to one card and holds any content, buttons included. ",
+                ),
+                Inline::Link {
+                    href: "/docs/spotlight-cards",
+                    children: &[Inline::Text("Spotlight Cards")],
+                },
+                Inline::Text(
+                    " shares one light across a grid of link cards and lights only the edges near the pointer once it is over the grid; ",
+                ),
+                Inline::Link {
+                    href: "/docs/spotlight",
+                    children: &[Inline::Text("Spotlight")],
+                },
+                Inline::Text(" is a soft blob that follows the pointer inside any element."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "usage-cards",
+                    label: "Usage cards",
+                    children: &[Inline::Text("Usage cards")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Two cards side by side. Move the pointer between them: each one lights on the side that faces it.",
+                )]),
+                Block::Preview(Example {
+                    name: "magic-card-usage",
+                    title: "Magic card usage",
+                    file: "docs/magic_card/magic_card_usage.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "neutral-tint",
+                    label: "Neutral tint",
+                    children: &[Inline::Text("Neutral tint")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "The same light in the foreground colour, reacting from further away.",
+                )]),
+                Block::Preview(Example {
+                    name: "magic-card-neutral",
+                    title: "Magic card neutral",
+                    file: "docs/magic_card/magic_card_neutral.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-magic-card",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/magic_card.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "magiccard",
+                label: "MagicCard",
+                children: &[Inline::Text("MagicCard")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Renders a "),
+                Inline::Code("<div>"),
+                Inline::Text(" card with "),
+                Inline::Code("rounded-xl"),
+                Inline::Text(", the card background and a hairline. Every other "),
+                Inline::Code("div"),
+                Inline::Text(" attribute passes through."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "accessibility-and-motion",
+                label: "Accessibility and motion",
+                children: &[Inline::Text("Accessibility and motion")],
+            },
+            Block::List(&[
+                &[Inline::Text(
+                    "The light follows a mouse only. Touch and pen leave the card as it is.",
+                )],
+                &[Inline::Text(
+                    "The card listens to the pointer only while it is on screen or close to it.",
+                )],
+                &[Inline::Text(
+                    "The lit edge turns on a spring with no bounce and brightens as the pointer gets closer. The wash fades in over 300ms and out over 150ms.",
+                )],
+                &[Inline::Text(
+                    "With reduced motion the edge sits exactly where the pointer is, with no spring. It still fades.",
+                )],
+                &[Inline::Text(
+                    "The light layers are decorative and hidden from assistive technology.",
+                )],
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "magnetic",
+        title: "Magnetic - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "magnetic",
+                label: "Magnetic",
+                children: &[Inline::Text("Magnetic")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A magnetic effect for elements that allows them to be attracted to the mouse cursor.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "magnetic-basic",
+                    label: "Magnetic Basic",
+                    children: &[Inline::Text("Magnetic Basic")],
+                },
+                Block::Preview(Example {
+                    name: "magnetic-basic",
+                    title: "Magnetic basic",
+                    file: "docs/magnetic/magnetic_basic.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "magnetic-nested",
+                    label: "Magnetic Nested",
+                    children: &[Inline::Text("Magnetic Nested")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text(
+                        "You can nest the Magnetic component to create a more complex effect. Here we use ",
+                    ),
+                    Inline::Code("actionArea='global'"),
+                    Inline::Text(
+                        " to make the magnetic effect apply to the global area. We also use custom range to make the magnetic effect apply to a larger area.",
+                    ),
+                ]),
+                Block::Preview(Example {
+                    name: "magnetic-nested",
+                    title: "Magnetic nested",
+                    file: "docs/magnetic/magnetic_nested.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-magnetic",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/magnetic.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "magnetic",
+                label: "Magnetic",
+                children: &[Inline::Text("Magnetic")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "magnified-doc",
+        title: "Magnified Doc - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "magnified-doc",
+                label: "Magnified Doc",
+                children: &[Inline::Text("Magnified Doc")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A dock of icons that magnify near the pointer and switch the content of the stage above them.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "workspace",
+                    label: "Workspace",
+                    children: &[Inline::Text("Workspace")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Each icon is a tab. The stage shows live content per app, and the dot under the icon marks the open one.",
+                )]),
+                Block::Preview(Example {
+                    name: "magnified-doc-workspace",
+                    title: "Magnified doc workspace",
+                    file: "docs/magnified_doc/magnified_doc_workspace.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "wallpapers",
+                    label: "Wallpapers",
+                    children: &[Inline::Text("Wallpapers")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text(
+                        "Images work as icons too. The stage wipes to the chosen wallpaper with ",
+                    ),
+                    Inline::Code("transition='clip'"),
+                    Inline::Text("."),
+                ]),
+                Block::Preview(Example {
+                    name: "magnified-doc-wallpapers",
+                    title: "Magnified doc wallpapers",
+                    file: "docs/magnified_doc/magnified_doc_wallpapers.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-magnified-doc",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project-it-builds-on-image_tabsrs-which-goes-next-to-it",
+                        label: "Copy and paste the following code into your project. It builds on image_tabs.rs, which goes next to it.",
+                        children: &[
+                            Inline::Text(
+                                "Copy and paste the following code into your project. It builds on ",
+                            ),
+                            Inline::Code("image_tabs.rs"),
+                            Inline::Text(", which goes next to it."),
+                        ],
+                    },
+                    Block::Source {
+                        file: "core/magnified_doc.rs",
+                    },
+                    Block::Source {
+                        file: "core/image_tabs.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "magnifieddoc",
+                label: "MagnifiedDoc",
+                children: &[Inline::Text("MagnifiedDoc")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Takes the props of "),
+                Inline::Code("ImageTabs"),
+                Inline::Text(" except "),
+                Inline::Code("orientation"),
+                Inline::Text(", which is always horizontal: "),
+                Inline::Code("default_value"),
+                Inline::Text(", "),
+                Inline::Code("value"),
+                Inline::Text(", "),
+                Inline::Code("on_value_change"),
+                Inline::Text(", "),
+                Inline::Code("class"),
+                Inline::Text(" and "),
+                Inline::Code("children"),
+                Inline::Text("."),
+            ]),
+            Block::Heading {
+                level: 3,
+                id: "magnifieddocdock",
+                label: "MagnifiedDocDock",
+                children: &[Inline::Text("MagnifiedDocDock")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "magnifieddocitem",
+                label: "MagnifiedDocItem",
+                children: &[Inline::Text("MagnifiedDocItem")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "magnifieddocstage-magnifieddocpanel-magnifieddocimage",
+                label: "MagnifiedDocStage, MagnifiedDocPanel, MagnifiedDocImage",
+                children: &[Inline::Text(
+                    "MagnifiedDocStage, MagnifiedDocPanel, MagnifiedDocImage",
+                )],
+            },
+            Block::Paragraph(&[
+                Inline::Text("The same parts as "),
+                Inline::Code("ImageTabsFrame"),
+                Inline::Text(", "),
+                Inline::Code("ImageTabsPanel"),
+                Inline::Text(" and "),
+                Inline::Code("ImageTabsImage"),
+                Inline::Text(": the stage takes "),
+                Inline::Code("transition"),
+                Inline::Text(" (a fade or a clip), a panel takes a "),
+                Inline::Code("value"),
+                Inline::Text(" and any content, an image takes "),
+                Inline::Code("value"),
+                Inline::Text(", "),
+                Inline::Code("src"),
+                Inline::Text(" and "),
+                Inline::Code("alt"),
+                Inline::Text("."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "marquee",
+        title: "Marquee - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "marquee",
+                label: "Marquee",
+                children: &[Inline::Text("Marquee")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A loop of logos, chips or cards that runs on a CSS animation, so it keeps its pace while the page is busy.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "wordmarks",
+                    label: "Wordmarks",
+                    children: &[Inline::Text("Wordmarks")],
+                },
+                Block::Preview(Example {
+                    name: "marquee-wordmarks",
+                    title: "Marquee wordmarks",
+                    file: "docs/marquee/marquee_wordmarks.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "two-rows-in-opposite-directions",
+                    label: "Two rows in opposite directions",
+                    children: &[Inline::Text("Two rows in opposite directions")],
+                },
+                Block::Preview(Example {
+                    name: "marquee-rows",
+                    title: "Marquee rows",
+                    file: "docs/marquee/marquee_rows.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "vertical",
+                    label: "Vertical",
+                    children: &[Inline::Text("Vertical")],
+                },
+                Block::Preview(Example {
+                    name: "marquee-vertical",
+                    title: "Marquee vertical",
+                    file: "docs/marquee/marquee_vertical.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-marquee",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/marquee.rs",
+                    },
+                    Block::Step {
+                        id: "add-the-marquee-keyframes-to-your-css-if-your-project-does-not-use-the-ndeko-theme",
+                        label: "Add the marquee keyframes to your CSS if your project does not use the Ndeko theme.",
+                        children: &[Inline::Text(
+                            "Add the marquee keyframes to your CSS if your project does not use the Ndeko theme.",
+                        )],
+                    },
+                    Block::Code {
+                        code: "@theme {\n  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;\n  --animate-marquee-y: marquee-y var(--marquee-duration, 60s) linear infinite;\n\n@keyframes marquee {\nto {\ntranslate: -50% 0;\n}\n}\n\n@keyframes marquee-y {\nto {\ntranslate: 0 -50%;\n}\n}\n}",
+                        language: "css",
+                        class: "",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "marquee",
+                label: "Marquee",
+                children: &[Inline::Text("Marquee")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Only the first copy is read by screen readers and reached with the keyboard; the copies are hidden from both. Under reduced motion the loop stops: a horizontal marquee shows one copy, wrapped and centred, and a vertical one shows its first items.",
+            )]),
+            Block::Paragraph(&[Inline::Text(
+                "Marquees are ambient motion: keep them on marketing pages, never inside the application.",
+            )]),
+            Block::Heading {
+                level: 3,
+                id: "compared-with-infinite-slider",
+                label: "Compared with Infinite Slider",
+                children: &[Inline::Text("Compared with Infinite Slider")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "Infinite Slider moves its row from code, measures it, and can slow down smoothly under the pointer with ",
+                ),
+                Inline::Code("speed_on_hover"),
+                Inline::Text(
+                    ". Marquee hands the loop to the browser, so it stays smooth when the page is busy, and it pauses under the pointer. Prefer Marquee for a constant loop and Infinite Slider when the speed has to change.",
+                ),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "masonry-grid",
+        title: "Masonry Grid - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "masonry-grid",
+                label: "Masonry Grid",
+                children: &[Inline::Text("Masonry Grid")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A responsive masonry layout for items of different heights.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "images",
+                    label: "Images",
+                    children: &[Inline::Text("Images")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text(
+                        "The default layout uses CSS columns: no code places the items, and they read down each column. ",
+                    ),
+                    Inline::Code("reveal_on_view"),
+                    Inline::Text(
+                        " lets each item rise into place once, the first time it comes into view.",
+                    ),
+                ]),
+                Block::Preview(Example {
+                    name: "masonry-grid-images",
+                    title: "Masonry grid images",
+                    file: "docs/masonry_grid/masonry_grid_images.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "mixed-cards",
+                    label: "Mixed cards",
+                    children: &[Inline::Text("Mixed cards")],
+                },
+                Block::Paragraph(&[
+                    Inline::Code("layout='balanced'"),
+                    Inline::Text(
+                        " keeps the reading order from left to right: each item goes to the bottom of the shortest column. Use it when the order matters, as in a feed.",
+                    ),
+                ]),
+                Block::Preview(Example {
+                    name: "masonry-grid-mixed",
+                    title: "Masonry grid mixed",
+                    file: "docs/masonry_grid/masonry_grid_mixed.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-masonry-grid",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/masonry_grid.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "masonrygrid",
+                label: "MasonryGrid",
+                children: &[Inline::Text("MasonryGrid")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "The entrance is off by default: inside an application, content should not wait for the scroll to appear. Turn it on for marketing pages. Under reduced motion the items are always shown as they are. Items of the same row enter 40ms apart in the balanced layout.",
+            )]),
+            Block::Paragraph(&[Inline::Text(
+                "The balanced layout measures the items once they are rendered, before the browser paints, and again when the number of columns changes. Give images a fixed aspect ratio so their height is known before they load.",
+            )]),
+        ],
+    },
+    DocsPage {
+        slug: "morphing-dialog",
+        title: "Morphing Dialog - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "morphing-dialog",
+                label: "Morphing Dialog",
+                children: &[Inline::Text("Morphing Dialog")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A dialog that uses layout animations to transition content into a focused view. It supports click-outside and escape key functionalities for closing.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "morphing-dialog-basic",
+                    label: "Morphing Dialog Basic",
+                    children: &[Inline::Text("Morphing Dialog Basic")],
+                },
+                Block::Preview(Example {
+                    name: "morphing-dialog-basic-1",
+                    title: "Morphing dialog basic 1",
+                    file: "docs/morphing_dialog/morphing_dialog_basic_1.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "morphing-dialog-basic-2",
+                    label: "Morphing Dialog Basic 2",
+                    children: &[Inline::Text("Morphing Dialog Basic 2")],
+                },
+                Block::Preview(Example {
+                    name: "morphing-dialog-basic-2",
+                    title: "Morphing dialog basic 2",
+                    file: "docs/morphing_dialog/morphing_dialog_basic_2.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "morphing-dialog-image",
+                    label: "Morphing Dialog Image",
+                    children: &[Inline::Text("Morphing Dialog Image")],
+                },
+                Block::Preview(Example {
+                    name: "morphing-dialog-image",
+                    title: "Morphing dialog image",
+                    file: "docs/morphing_dialog/morphing_dialog_image.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-morphing-dialog",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/morphing_dialog.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "morphingdialog",
+                label: "MorphingDialog",
+                children: &[Inline::Text("MorphingDialog")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "morphingdialogtrigger",
+                label: "MorphingDialogTrigger",
+                children: &[Inline::Text("MorphingDialogTrigger")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "morphingdialogcontent",
+                label: "MorphingDialogContent",
+                children: &[Inline::Text("MorphingDialogContent")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "morphingdialogtitle",
+                label: "MorphingDialogTitle",
+                children: &[Inline::Text("MorphingDialogTitle")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "morphingdialogsubtitle",
+                label: "MorphingDialogSubtitle",
+                children: &[Inline::Text("MorphingDialogSubtitle")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "morphingdialogdescription",
+                label: "MorphingDialogDescription",
+                children: &[Inline::Text("MorphingDialogDescription")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "morphingdialogimage",
+                label: "MorphingDialogImage",
+                children: &[Inline::Text("MorphingDialogImage")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "morphingdialogclose",
+                label: "MorphingDialogClose",
+                children: &[Inline::Text("MorphingDialogClose")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "morphing-popover",
+        title: "Morphing Popover - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "morphing-popover",
+                label: "Morphing Popover",
+                children: &[Inline::Text("Morphing Popover")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A popover that transforms from its trigger into the content using layout animations. It visually morphs instead of appearing as a separate element.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "morphing-popover-basic",
+                    label: "Morphing popover basic",
+                    children: &[Inline::Text("Morphing popover basic")],
+                },
+                Block::Preview(Example {
+                    name: "morphing-popover-basic",
+                    title: "Morphing popover basic",
+                    file: "docs/morphing_popover/morphing_popover_basic.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "morphing-popover-with-custom-transition-variants",
+                    label: "Morphing popover with custom transition variants",
+                    children: &[Inline::Text(
+                        "Morphing popover with custom transition variants",
+                    )],
+                },
+                Block::Paragraph(&[
+                    Inline::Text(
+                        "You can pass a custom transition and variants to the popover with the ",
+                    ),
+                    Inline::Code("variants"),
+                    Inline::Text(" and "),
+                    Inline::Code("transition"),
+                    Inline::Text(" props."),
+                ]),
+                Block::Preview(Example {
+                    name: "morphing-popover-custom-transition-variants",
+                    title: "Morphing popover custom transition variants",
+                    file: "docs/morphing_popover/morphing_popover_custom_transition_variants.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "morphing-popover-with-textarea",
+                    label: "Morphing popover with textarea",
+                    children: &[Inline::Text("Morphing popover with textarea")],
+                },
+                Block::Preview(Example {
+                    name: "morphing-popover-textarea",
+                    title: "Morphing popover textarea",
+                    file: "docs/morphing_popover/morphing_popover_textarea.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-morphing-popover",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/morphing_popover.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "morphingpopover",
+                label: "MorphingPopover",
+                children: &[Inline::Text("MorphingPopover")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "morphingpopovertrigger",
+                label: "MorphingPopoverTrigger",
+                children: &[Inline::Text("MorphingPopoverTrigger")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "morphingpopovercontent",
+                label: "MorphingPopoverContent",
+                children: &[Inline::Text("MorphingPopoverContent")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "motion-number",
+        title: "Motion Number - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "motion-number",
+                label: "Motion Number",
+                children: &[Inline::Text("Motion Number")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A formatted number whose digits roll to their new value, upward when it grows and downward when it shrinks.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "price-with-a-plan-switch",
+                    label: "Price with a plan switch",
+                    children: &[Inline::Text("Price with a plan switch")],
+                },
+                Block::Preview(Example {
+                    name: "motion-number-price",
+                    title: "Motion number price",
+                    file: "docs/motion_number/motion_number_price.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "counter",
+                    label: "Counter",
+                    children: &[Inline::Text("Counter")],
+                },
+                Block::Preview(Example {
+                    name: "motion-number-counter",
+                    title: "Motion number counter",
+                    file: "docs/motion_number/motion_number_counter.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "compact-count",
+                    label: "Compact count",
+                    children: &[Inline::Text("Compact count")],
+                },
+                Block::Preview(Example {
+                    name: "motion-number-followers",
+                    title: "Motion number followers",
+                    file: "docs/motion_number/motion_number_followers.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "signed-percent-change",
+                    label: "Signed percent change",
+                    children: &[Inline::Text("Signed percent change")],
+                },
+                Block::Preview(Example {
+                    name: "motion-number-change",
+                    title: "Motion number change",
+                    file: "docs/motion_number/motion_number_change.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-number",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/motion_number.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "motionnumber",
+                label: "MotionNumber",
+                children: &[Inline::Text("MotionNumber")],
+            },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("value")],
+                            &[Inline::Text("Signal<f64>")],
+                            &[],
+                            &[Inline::Text(
+                                "The number to display. Digits roll when it changes; the first render shows it without motion.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("locale")],
+                            &[Inline::Text("MaybeProp<NumberLocale>")],
+                            &[],
+                            &[Inline::Text(
+                                "The locale the number is written for. Fixed by default so the server and the browser agree.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("format")],
+                            &[Inline::Text("MaybeProp<NumberFormatOptions>")],
+                            &[],
+                            &[
+                                Inline::Text("Formatting options, as "),
+                                Inline::Code("Intl.NumberFormat"),
+                                Inline::Text(
+                                    " takes them: the style, the notation, the fraction digits and the sign.",
+                                ),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("prefix")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Text placed before the number and read with it.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("suffix")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Text placed after the number and read with it.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for the wrapper. The font size and weight are inherited.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("value")],
+                            &[Inline::Text("f64")],
+                            &[],
+                            &[Inline::Text(
+                                "The number to display. Digits roll when it changes; the first render shows it without motion.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("locale")],
+                            &[Inline::Text("NumberLocale")],
+                            &[],
+                            &[Inline::Text(
+                                "The locale the number is written for. Fixed by default so the server and the browser agree.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("format")],
+                            &[Inline::Text("NumberFormatOptions")],
+                            &[],
+                            &[
+                                Inline::Text("Formatting options, as "),
+                                Inline::Code("Intl.NumberFormat"),
+                                Inline::Text(
+                                    " takes them: the style, the notation, the fraction digits and the sign.",
+                                ),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("prefix")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Text placed before the number and read with it.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("suffix")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Text placed after the number and read with it.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for the wrapper. The font size and weight are inherited.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
+            Block::Paragraph(&[
+                Inline::Text(
+                    "Screen readers hear the formatted value once, never the rolling digits. Wrap a number that changes on a press in an ",
+                ),
+                Inline::Code("<output>"),
+                Inline::Text(" to announce it. Under reduced motion the value changes instantly."),
+            ]),
+            Block::Heading {
+                level: 3,
+                id: "compared-with-sliding-number-and-animated-number",
+                label: "Compared with Sliding Number and Animated Number",
+                children: &[Inline::Text(
+                    "Compared with Sliding Number and Animated Number",
+                )],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "Sliding Number takes a plain number and moves each digit on its own, so 19 to 20 rolls the last digit back from 9 to 0. Animated Number counts through every value in between. Motion Number writes the number as ",
+                ),
+                Inline::Code("Intl.NumberFormat"),
+                Inline::Text(
+                    " does, rolls every digit in the direction of the whole change, and slides its neighbours when a digit is added or removed.",
+                ),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "orbiting-circles",
+        title: "Orbiting Circles - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "orbiting-circles",
+                label: "Orbiting Circles",
+                children: &[Inline::Text("Orbiting Circles")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Items spread evenly on a circle that turns around a centre, for showing what connects to a product on a marketing page. Each orbit is one component; stack several with different radii and directions.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "two-orbits",
+                    label: "Two orbits",
+                    children: &[Inline::Text("Two orbits")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Three sources on a quick inner orbit, five on a slower outer one turning the other way.",
+                )]),
+                Block::Preview(Example {
+                    name: "orbiting-circles-integrations",
+                    title: "Orbiting circles integrations",
+                    file: "docs/orbiting_circles/orbiting_circles_integrations.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "pause",
+                    label: "Pause",
+                    children: &[Inline::Text("Pause")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Avatars on one orbit, with a button that pauses them where they are.",
+                )]),
+                Block::Preview(Example {
+                    name: "orbiting-circles-team",
+                    title: "Orbiting circles team",
+                    file: "docs/orbiting_circles/orbiting_circles_team.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-orbiting-circles",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/orbiting_circles.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "orbitingcircles",
+                label: "OrbitingCircles",
+                children: &[Inline::Text("OrbitingCircles")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Draws one orbit centred in its container, which needs "),
+                Inline::Code("position: relative"),
+                Inline::Text(", a height and "),
+                Inline::Code("overflow: hidden"),
+                Inline::Text(". Every child becomes one item on the orbit."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "accessibility-and-motion",
+                label: "Accessibility and motion",
+                children: &[Inline::Text("Accessibility and motion")],
+            },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::List(&[
+                    &[Inline::Text(
+                        "The orbit turns with a CSS animation, so it keeps running smoothly while the page is busy. Each item turns the other way at the same pace and stays upright.",
+                    )],
+                    &[Inline::Text(
+                        "With reduced motion the items stay where they are, evenly spread on the circle.",
+                    )],
+                    &[
+                        Inline::Text("Orbiting items are usually decorative: give the container "),
+                        Inline::Code("role=\"img\""),
+                        Inline::Text(" and an "),
+                        Inline::Code("aria-label"),
+                        Inline::Text(" that says what the picture shows."),
+                    ],
+                ])],
+                dioxus: &[Block::List(&[
+                    &[Inline::Text(
+                        "The orbit turns with a CSS animation, so it keeps running smoothly while the page is busy. Each item turns the other way at the same pace and stays upright.",
+                    )],
+                    &[Inline::Text(
+                        "With reduced motion the items stay where they are, evenly spread on the circle.",
+                    )],
+                    &[
+                        Inline::Text("Orbiting items are usually decorative: give the container "),
+                        Inline::Code("role: \"img\""),
+                        Inline::Text(" and an "),
+                        Inline::Code("aria-label"),
+                        Inline::Text(" that says what the picture shows."),
+                    ],
+                ])],
+            }),
+        ],
+    },
+    DocsPage {
+        slug: "post-card",
+        title: "Post Card - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "post-card",
+                label: "Post Card",
+                children: &[Inline::Text("Post Card")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A card in the shape of a post on a social network, for quoting a post on a marketing page or a changelog. Everything comes from props: the component never fetches a post and carries no network's logo, so it fits whatever network the post came from.",
+            )]),
+            Block::Paragraph(&[Inline::Text(
+                "Only show posts that were really published, by people who agreed to it. The examples below are fictional and say so.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-post",
+                    label: "Text post",
+                    children: &[Inline::Text("Text post")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "A verified author, a hashtag picked out in the brand colour, and every count.",
+                )]),
+                Block::Preview(Example {
+                    name: "post-card-text",
+                    title: "Post card text",
+                    file: "docs/post_card/post_card_text.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "with-pictures",
+                    label: "With pictures",
+                    children: &[Inline::Text("With pictures")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Two pictures side by side. The time links to the original post, and a count of one reads \"1 reply\".",
+                )]),
+                Block::Preview(Example {
+                    name: "post-card-media",
+                    title: "Post card media",
+                    file: "docs/post_card/post_card_media.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-post-card",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "add-the-avatar-primitive-to-your-project",
+                        label: "Add the Avatar primitive to your project.",
+                        children: &[Inline::Text("Add the Avatar primitive to your project.")],
+                    },
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/post_card.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "postcard",
+                label: "PostCard",
+                children: &[Inline::Text("PostCard")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Renders an "),
+                Inline::Code("<article>"),
+                Inline::Text(
+                    ". It has no state, so it renders on the server as well as in the browser. Other ",
+                ),
+                Inline::Code("article"),
+                Inline::Text(" attributes pass through."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "accessibility-and-motion",
+                label: "Accessibility and motion",
+                children: &[Inline::Text("Accessibility and motion")],
+            },
+            Block::List(&[
+                &[Inline::Text(
+                    "Each count is read in full, with its singular when it is one: \"18 replies\", \"1 reply\".",
+                )],
+                &[Inline::Text(
+                    "The verified mark is announced as \"Verified account\".",
+                )],
+                &[
+                    Inline::Text("Every picture needs its own "),
+                    Inline::Code("alt"),
+                    Inline::Text(
+                        " text. The avatar is decorative, since the name is right beside it.",
+                    ),
+                ],
+                &[Inline::Text(
+                    "The card does not move. When it is a link, only the time is, so the rest of the text can be selected.",
+                )],
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "progressive-blur",
+        title: "Progressive blur - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "progressive-blur",
+                label: "Progressive blur",
+                children: &[Inline::Text("Progressive blur")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A Progressive Blur component creates a layered blur effect using motion and gradient masks. It progressively blurs layers based on direction and intensity, adding visual depth.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "progressive-blur-basic",
+                    label: "Progressive blur basic",
+                    children: &[Inline::Text("Progressive blur basic")],
+                },
+                Block::Preview(Example {
+                    name: "progressive-blur-basic",
+                    title: "Progressive blur basic",
+                    file: "docs/progressive_blur/progressive_blur_basic.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "progressive-blur-with-hover",
+                    label: "Progressive blur with hover",
+                    children: &[Inline::Text("Progressive blur with hover")],
+                },
+                Block::Preview(Example {
+                    name: "progressive-blur-hover",
+                    title: "Progressive blur hover",
+                    file: "docs/progressive_blur/progressive_blur_hover.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "progressive-blur-with-slider-and-different-directions",
+                    label: "Progressive blur with slider and different directions",
+                    children: &[Inline::Text(
+                        "Progressive blur with slider and different directions",
+                    )],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("You can change the direction of the blur effect with the "),
+                    Inline::Code("direction"),
+                    Inline::Text(" prop."),
+                ]),
+                Block::Preview(Example {
+                    name: "progressive-blur-slider",
+                    title: "Progressive blur slider",
+                    file: "docs/progressive_blur/progressive_blur_slider.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "progressive-blur-over-a-scrolling-list",
+                    label: "Progressive blur over a scrolling list",
+                    children: &[Inline::Text("Progressive blur over a scrolling list")],
+                },
+                Block::Paragraph(&[
+                    Inline::Code("blur_levels"),
+                    Inline::Text(
+                        " sets the blur of each layer in pixels. Levels that double (0.5, 1, 2, 4...) read as an even fade, since the eye judges blur by ratio rather than by pixels. Two blurs sit over the list, a short one at the top and a longer one at the bottom, and stay in place while the list scrolls.",
+                    ),
+                ]),
+                Block::Preview(Example {
+                    name: "progressive-blur-scroll",
+                    title: "Progressive blur scroll",
+                    file: "docs/progressive_blur/progressive_blur_scroll.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-progressive-blur",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/progressive_blur.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "progressiveblur",
+                label: "ProgressiveBlur",
+                children: &[Inline::Text("ProgressiveBlur")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "The blur is decorative and hidden from assistive technology. Put it over the content with ",
+                ),
+                Inline::Code("pointer-events-none"),
+                Inline::Text(", so clicks and scrolling reach what is under it."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "reorder-list",
+        title: "Reorder List - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "reorder-list",
+                label: "Reorder List",
+                children: &[Inline::Text("Reorder List")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A list reordered by dragging a handle: the other rows make room as the dragged one passes, and buttons do the same from the keyboard.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "priorities",
+                    label: "Priorities",
+                    children: &[Inline::Text("Priorities")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Drag a row by its handle, or use the arrows at the end of each row.",
+                )]),
+                Block::Preview(Example {
+                    name: "reorder-list-priorities",
+                    title: "Reorder list priorities",
+                    file: "docs/reorder_list/reorder_list_priorities.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "play-queue",
+                    label: "Play queue",
+                    children: &[Inline::Text("Play queue")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Rows can carry any content: here a length on the right, in tabular figures.",
+                )]),
+                Block::Preview(Example {
+                    name: "reorder-list-queue",
+                    title: "Reorder list queue",
+                    file: "docs/reorder_list/reorder_list_queue.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "sidebar-order",
+                    label: "Sidebar order",
+                    children: &[Inline::Text("Sidebar order")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "A short list with icon tiles, for a settings page.",
+                )]),
+                Block::Preview(Example {
+                    name: "reorder-list-sidebar",
+                    title: "Reorder list sidebar",
+                    file: "docs/reorder_list/reorder_list_sidebar.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-reorder-list",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/reorder_list.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "reorderlist",
+                label: "ReorderList",
+                children: &[Inline::Text("ReorderList")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("A controlled list: keep the items in a signal and set it from "),
+                Inline::Code("on_reorder"),
+                Inline::Text("."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "accessibility-and-motion",
+                label: "Accessibility and motion",
+                children: &[Inline::Text("Accessibility and motion")],
+            },
+            Block::List(&[
+                &[Inline::Text(
+                    "Three ways to move a row: drag the handle; press the move up or move down button; or focus the row, press Space to pick it up, the arrow keys to move it, Space to drop it and Escape to put it back.",
+                )],
+                &[Inline::Text(
+                    "Each move is announced with the new position, for example \"Low Tide moved to position 2 of 5\". A drag is announced once, when it ends.",
+                )],
+                &[Inline::Text(
+                    "The first row's move up button and the last row's move down button stay focusable but do nothing, so focus never jumps away after a move.",
+                )],
+                &[Inline::Text(
+                    "Rows settle on a spring with no bounce, and the dragged row lifts slightly. The list holds the row near its ends with a little give. With reduced motion, rows change place at once and the dragged row does not lift.",
+                )],
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "safari",
+        title: "Safari - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "safari",
+                label: "Safari",
+                children: &[Inline::Text("Safari")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A macOS browser window drawn in CSS around a picture, a video or live UI. The chrome follows the theme, stays sharp at any size and gives way gracefully when the window gets narrow.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "picture",
+                    label: "Picture",
+                    children: &[Inline::Text("Picture")],
+                },
+                Block::Preview(Example {
+                    name: "safari-picture",
+                    title: "Safari picture",
+                    file: "docs/safari/safari_picture.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "live-ui",
+                    label: "Live UI",
+                    children: &[Inline::Text("Live UI")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text(
+                        "A block rendered inside the window, in the simple chrome. With a fixed ",
+                    ),
+                    Inline::Code("aspect_ratio"),
+                    Inline::Text(", the page scrolls inside the window like a real one."),
+                ]),
+                Block::Preview(Example {
+                    name: "safari-block",
+                    title: "Safari block",
+                    file: "docs/safari/safari_block.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "changing-pages",
+                    label: "Changing pages",
+                    children: &[Inline::Text("Changing pages")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "When the picture changes, the new page fades in over the old one, so the window never flashes empty.",
+                )]),
+                Block::Preview(Example {
+                    name: "safari-pages",
+                    title: "Safari pages",
+                    file: "docs/safari/safari_pages.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "dark-chrome",
+                    label: "Dark chrome",
+                    children: &[Inline::Text("Dark chrome")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text(
+                        "The chrome reads the theme tokens. Wrap the window in an element with the ",
+                    ),
+                    Inline::Code("dark"),
+                    Inline::Text(" class to show the dark chrome on a light page."),
+                ]),
+                Block::Preview(Example {
+                    name: "safari-dark",
+                    title: "Safari dark",
+                    file: "docs/safari/safari_dark.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "hero-arrangement",
+                    label: "Hero arrangement",
+                    children: &[Inline::Text("Hero arrangement")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("The browser, the "),
+                    Inline::Link {
+                        href: "/docs/iphone",
+                        children: &[Inline::Text("iPhone")],
+                    },
+                    Inline::Text(" and the "),
+                    Inline::Link {
+                        href: "/docs/android",
+                        children: &[Inline::Text("Android")],
+                    },
+                    Inline::Text(" phone composed for a landing page."),
+                ]),
+                Block::Preview(Example {
+                    name: "devices-hero",
+                    title: "Devices hero",
+                    file: "docs/safari/devices_hero.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-safari",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/safari.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "safari",
+                label: "Safari",
+                children: &[Inline::Text("Safari")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("The window is a "),
+                Inline::Code("figure"),
+                Inline::Text(" named by "),
+                Inline::Code("label"),
+                Inline::Text(
+                    "; the chrome is decorative and hidden from assistive technologies. The traffic lights, the toolbar glyphs and the address are drawn at their real size, so a window narrower than 36rem hides the sidebar and share buttons, and one narrower than 28rem keeps only back and the address.",
+                ),
+            ]),
+            Block::Paragraph(&[
+                Inline::Text("When "),
+                Inline::Code("image_src"),
+                Inline::Text(" or "),
+                Inline::Code("video_src"),
+                Inline::Text(
+                    " changes, the new page fades in over the old one in 240ms. Under reduced motion the fade stays, the video does not play by itself and shows its controls instead.",
+                ),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "scroll-animation",
+        title: "Scroll Animation - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "scroll-animation",
+                label: "Scroll Animation",
+                children: &[Inline::Text("Scroll Animation")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Reveals that play once when an element scrolls into view, and a parallax layer that drifts with the scroll.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "presets",
+                    label: "Presets",
+                    children: &[Inline::Text("Presets")],
+                },
+                Block::Preview(Example {
+                    name: "scroll-animation-presets",
+                    title: "Scroll animation presets",
+                    file: "docs/scroll_animation/scroll_animation_presets.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "parallax-layer",
+                    label: "Parallax layer",
+                    children: &[Inline::Text("Parallax layer")],
+                },
+                Block::Preview(Example {
+                    name: "scroll-animation-parallax",
+                    title: "Scroll animation parallax",
+                    file: "docs/scroll_animation/scroll_animation_parallax.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-scroll-animation",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/scroll_animation.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Wrap one element per reveal and keep them apart, so only one thing moves at a time. With reduced motion, every element is in place from the start and the parallax layer stays still.",
+            )]),
+            Block::Heading {
+                level: 3,
+                id: "scrollanimation",
+                label: "ScrollAnimation",
+                children: &[Inline::Text("ScrollAnimation")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "scrollparallax",
+                label: "ScrollParallax",
+                children: &[Inline::Text("ScrollParallax")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A frame that clips a layer, which drifts against the scroll while the frame crosses the view.",
+            )]),
+        ],
+    },
+    DocsPage {
+        slug: "scroll-progress",
+        title: "Scroll Progress - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "scroll-progress",
+                label: "Scroll Progress",
+                children: &[Inline::Text("Scroll Progress")],
+            },
+            Block::Paragraph(&[Inline::Text("Animated scroll progress for your web pages.")]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "scroll-progress-basic",
+                    label: "Scroll Progress Basic",
+                    children: &[Inline::Text("Scroll Progress Basic")],
+                },
+                Block::Preview(Example {
+                    name: "scroll-progress-basic-1",
+                    title: "Scroll progress basic 1",
+                    file: "docs/scroll_progress/scroll_progress_basic_1.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "scroll-progress-navigation",
+                    label: "Scroll Progress Navigation",
+                    children: &[Inline::Text("Scroll Progress Navigation")],
+                },
+                Block::Preview(Example {
+                    name: "scroll-progress-basic-2",
+                    title: "Scroll progress basic 2",
+                    file: "docs/scroll_progress/scroll_progress_basic_2.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "scroll-progress-gradient",
+                    label: "Scroll Progress Gradient",
+                    children: &[Inline::Text("Scroll Progress Gradient")],
+                },
+                Block::Preview(Example {
+                    name: "scroll-progress-basic-3",
+                    title: "Scroll progress basic 3",
+                    file: "docs/scroll_progress/scroll_progress_basic_3.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-scroll-progress",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/scroll_progress.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "scrollprogress",
+                label: "ScrollProgress",
+                children: &[Inline::Text("ScrollProgress")],
+            },
+            Block::Heading {
+                level: 2,
+                id: "credit",
+                label: "Credit",
+                children: &[Inline::Text("Credit")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Initiated by "),
+                Inline::Link {
+                    href: "https://github.com/bhataasim1",
+                    children: &[Inline::Text("@bhataasim1")],
+                },
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "scroll-text",
+        title: "Scroll Text - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "scroll-text",
+                label: "Scroll Text",
+                children: &[Inline::Text("Scroll Text")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Text that reveals as it scrolls through the viewport, following the scroll position. Scroll the page to play the examples.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "by-word",
+                    label: "By word",
+                    children: &[Inline::Text("By word")],
+                },
+                Block::Preview(Example {
+                    name: "scroll-text-word",
+                    title: "Scroll text word",
+                    file: "docs/scroll_text/scroll_text_word.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "by-character",
+                    label: "By character",
+                    children: &[Inline::Text("By character")],
+                },
+                Block::Preview(Example {
+                    name: "scroll-text-character",
+                    title: "Scroll text character",
+                    file: "docs/scroll_text/scroll_text_character.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "highlight",
+                    label: "Highlight",
+                    children: &[Inline::Text("Highlight")],
+                },
+                Block::Preview(Example {
+                    name: "scroll-text-highlight",
+                    title: "Scroll text highlight",
+                    file: "docs/scroll_text/scroll_text_highlight.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-scroll-text",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/scroll_text.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "scrolltext",
+                label: "ScrollText",
+                children: &[Inline::Text("ScrollText")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "The reveal follows the scroll position, so scrolling back hides the text again. Screen readers get the whole text at once. Under reduced motion the text shows fully and the highlight is already filled.",
+            )]),
+            Block::Paragraph(&[Inline::Text(
+                "Scroll pieces belong on marketing pages. Keep the character mode for short headlines: every character follows the scroll on its own.",
+            )]),
+        ],
+    },
+    DocsPage {
+        slug: "scroll-text-marquee",
+        title: "Scroll Text Marquee - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "scroll-text-marquee",
+                label: "Scroll Text Marquee",
+                children: &[Inline::Text("Scroll Text Marquee")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A large line of text that loops sideways and speeds up with the scroll. Scroll the page to drive the examples.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "unidirectional",
+                    label: "Unidirectional",
+                    children: &[Inline::Text("Unidirectional")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Each row keeps its own direction and runs faster while the page scrolls, whichever way it scrolls.",
+                )]),
+                Block::Preview(Example {
+                    name: "scroll-text-marquee-unidirectional",
+                    title: "Scroll text marquee unidirectional",
+                    file: "docs/scroll_text_marquee/scroll_text_marquee_unidirectional.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "bidirectional",
+                    label: "Bidirectional",
+                    children: &[Inline::Text("Bidirectional")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "The row turns around when the page scrolls up and keeps that direction until the page scrolls down again.",
+                )]),
+                Block::Preview(Example {
+                    name: "scroll-text-marquee-bidirectional",
+                    title: "Scroll text marquee bidirectional",
+                    file: "docs/scroll_text_marquee/scroll_text_marquee_bidirectional.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-scroll-text-marquee",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/scroll_text_marquee.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "scrolltextmarquee",
+                label: "ScrollTextMarquee",
+                children: &[Inline::Text("ScrollTextMarquee")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "The row only moves while it is on screen, and it stays still under reduced motion. The first copy is read by screen readers; the others are hidden from them.",
+            )]),
+            Block::Paragraph(&[Inline::Text(
+                "Scroll pieces belong on marketing pages. A line that keeps moving needs a way to stop for people who find it distracting: reduced motion stops it here, and a page that relies on it can offer a pause control as well.",
+            )]),
+        ],
+    },
+    DocsPage {
+        slug: "scroll-velocity",
+        title: "Scroll Velocity - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "scroll-velocity",
+                label: "Scroll Velocity",
+                children: &[Inline::Text("Scroll Velocity")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Rows that loop sideways at a calm speed and run faster while the page scrolls. All the rows of a group read one shared scroll speed, turn around when the page scrolls up and lean slightly into their speed. Scroll the page to drive the examples.",
+            )]),
+            Block::Paragraph(&[
+                Inline::Text("For one large line of text, "),
+                Inline::Link {
+                    href: "/docs/scroll-text-marquee",
+                    children: &[Inline::Text("Scroll Text Marquee")],
+                },
+                Inline::Text(
+                    " is lighter. Scroll Velocity is for a stack of rows, with text, chips or pictures, that should move as one group.",
+                ),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "two-rows-of-text",
+                    label: "Two rows of text",
+                    children: &[Inline::Text("Two rows of text")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "The second row runs the other way. Both lean into their speed while the page scrolls and stand up again when it stops.",
+                )]),
+                Block::Preview(Example {
+                    name: "scroll-velocity-text",
+                    title: "Scroll velocity text",
+                    file: "docs/scroll_velocity/scroll_velocity_text.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "rows-of-pictures",
+                    label: "Rows of pictures",
+                    children: &[Inline::Text("Rows of pictures")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("Any content can loop. Pictures keep straight with "),
+                    Inline::Code("lean={false}"),
+                    Inline::Text("."),
+                ]),
+                Block::Preview(Example {
+                    name: "scroll-velocity-scenes",
+                    title: "Scroll velocity scenes",
+                    file: "docs/scroll_velocity/scroll_velocity_scenes.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-scroll-velocity",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/scroll_velocity.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "scrollvelocity",
+                label: "ScrollVelocity",
+                children: &[Inline::Text("ScrollVelocity")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Reads the scroll speed once for every row inside it.",
+            )]),
+            Block::Heading {
+                level: 3,
+                id: "scrollvelocityrow",
+                label: "ScrollVelocityRow",
+                children: &[Inline::Text("ScrollVelocityRow")],
+            },
+            Block::Heading {
+                level: 2,
+                id: "accessibility-and-motion",
+                label: "Accessibility and motion",
+                children: &[Inline::Text("Accessibility and motion")],
+            },
+            Block::List(&[
+                &[Inline::Text(
+                    "Rows move only while the group is on screen and the tab is visible, and a frame after a long pause never throws them forward.",
+                )],
+                &[Inline::Text(
+                    "One copy of each row is read by screen readers and reached by the keyboard; the repeats are hidden from both.",
+                )],
+                &[Inline::Text(
+                    "With reduced motion, the rows stand still and show their content from the start.",
+                )],
+                &[Inline::Text(
+                    "Scroll pieces belong on marketing pages. A row that keeps moving needs a way to stop for people who find it distracting: reduced motion stops it here, and a page that relies on it can offer a pause control as well.",
+                )],
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "shine-border",
+        title: "Shine Border - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "shine-border",
+                label: "Shine Border",
+                children: &[Inline::Text("Shine Border")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A slanted glint that sweeps across a card from left to right and catches its border on the way, the way light crosses a metal frame. It runs on a slow loop to draw the eye to one card, or once when a card that is a link is hovered or focused.",
+            )]),
+            Block::Paragraph(&[
+                Inline::Text("Where "),
+                Inline::Link {
+                    href: "/docs/border-beam",
+                    children: &[Inline::Text("Border Beam")],
+                },
+                Inline::Text(
+                    " travels around the edge to say that something is running, the shine crosses the whole frame at once and then rests.",
+                ),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "on-a-loop",
+                    label: "On a loop",
+                    children: &[Inline::Text("On a loop")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "One sweep every few seconds on the card that needs attention.",
+                )]),
+                Block::Preview(Example {
+                    name: "shine-border-update",
+                    title: "Shine border update",
+                    file: "docs/shine_border/shine_border_update.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "on-hover-and-focus",
+                    label: "On hover and focus",
+                    children: &[Inline::Text("On hover and focus")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Each link card sweeps once when the pointer enters it or when it gets keyboard focus.",
+                )]),
+                Block::Preview(Example {
+                    name: "shine-border-hover",
+                    title: "Shine border hover",
+                    file: "docs/shine_border/shine_border_hover.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-shine-border",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/shine_border.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "shineborder",
+                label: "ShineBorder",
+                children: &[Inline::Text("ShineBorder")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Place it inside a card with "),
+                Inline::Code("position: relative"),
+                Inline::Text(
+                    ". It takes the card's corner radius and draws over its hairline. With ",
+                ),
+                Inline::Code("trigger='hover'"),
+                Inline::Text(", it listens to the card it sits in."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "accessibility-and-motion",
+                label: "Accessibility and motion",
+                children: &[Inline::Text("Accessibility and motion")],
+            },
+            Block::List(&[
+                &[Inline::Text(
+                    "The shine is decorative and hidden from assistive technology.",
+                )],
+                &[Inline::Text(
+                    "The sweep moves with a transform, so it stays smooth while the page is busy. A hover sweep that is already running finishes before another can start.",
+                )],
+                &[Inline::Text(
+                    "Use the hover trigger only on cards that can be clicked.",
+                )],
+                &[Inline::Text(
+                    "With reduced motion there is no sweep: the card keeps its usual border.",
+                )],
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "sliding-number",
+        title: "Sliding Number - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "sliding-number",
+                label: "Sliding Number",
+                children: &[Inline::Text("Sliding Number")],
+            },
+            Block::Paragraph(&[Inline::Text("A component that slides numbers.")]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "clock",
+                    label: "Clock",
+                    children: &[Inline::Text("Clock")],
+                },
+                Block::Preview(Example {
+                    name: "clock",
+                    title: "Clock",
+                    file: "docs/sliding_number/clock.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "sliding-number-with-slider",
+                    label: "Sliding number with slider",
+                    children: &[Inline::Text("Sliding number with slider")],
+                },
+                Block::Preview(Example {
+                    name: "sliding-slider",
+                    title: "Sliding slider",
+                    file: "docs/sliding_number/sliding_slider.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "sliding-number-basic",
+                    label: "Sliding number basic",
+                    children: &[Inline::Text("Sliding number basic")],
+                },
+                Block::Preview(Example {
+                    name: "sliding-basic",
+                    title: "Sliding basic",
+                    file: "docs/sliding_number/sliding_basic.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-sliding-number",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/sliding_number.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "slidingnumber",
+                label: "SlidingNumber",
+                children: &[Inline::Text("SlidingNumber")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "smooth-scroll",
+        title: "Smooth Scroll - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "smooth-scroll",
+                label: "Smooth Scroll",
+                children: &[Inline::Text("Smooth Scroll")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "An opt-in wrapper that eases mouse wheel scrolling and leaves every other way of scrolling native.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "smooth-and-native-side-by-side",
+                    label: "Smooth and native side by side",
+                    children: &[Inline::Text("Smooth and native side by side")],
+                },
+                Block::Preview(Example {
+                    name: "smooth-scroll-compare",
+                    title: "Smooth scroll compare",
+                    file: "docs/smooth_scroll/smooth_scroll_compare.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "nested-scrolling-areas",
+                    label: "Nested scrolling areas",
+                    children: &[Inline::Text("Nested scrolling areas")],
+                },
+                Block::Preview(Example {
+                    name: "smooth-scroll-nested",
+                    title: "Smooth scroll nested",
+                    file: "docs/smooth_scroll/smooth_scroll_nested.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-smooth-scroll",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/smooth_scroll.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "smoothscroll",
+                label: "SmoothScroll",
+                children: &[Inline::Text("SmoothScroll")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Only the mouse wheel is eased. The page keeps its real scroll position at every frame, so sticky elements, scroll-linked animations, anchors, the keyboard, the scrollbar, touch and screen readers behave as they do without it. When something else moves the page, the easing stops and starts again from there. With reduced motion, nothing is attached at all.",
+            )]),
+            Block::Paragraph(&[
+                Inline::Text(
+                    "The wheel stays native when it is pinched to zoom, sideways or held with Shift, inside an inner area that can still scroll that way, inside an element marked ",
+                ),
+                Inline::Code("data-smooth-scroll-ignore"),
+                Inline::Text(", and while the page is locked by a dialog."),
+            ]),
+            Block::Paragraph(&[
+                Inline::Text("Use "),
+                Inline::Code("root"),
+                Inline::Text(
+                    " on a marketing page to ease the window; without it, the wrapper is the scrolling area and needs a height.",
+                ),
+            ]),
+            Block::Heading {
+                level: 3,
+                id: "usesmoothscroll",
+                label: "use_smooth_scroll",
+                children: &[Inline::Text("use_smooth_scroll")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "The same behaviour as a hook, for a scrolling element you already have.",
+            )]),
+        ],
+    },
+    DocsPage {
+        slug: "spinning-text",
+        title: "Spinning Text - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "spinning-text",
+                label: "Spinning Text",
+                children: &[Inline::Text("Spinning Text")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Easily animate text circularly. Customize the animation with variants and transitions.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "basic-usage",
+                    label: "Basic Usage",
+                    children: &[Inline::Text("Basic Usage")],
+                },
+                Block::Preview(Example {
+                    name: "spinning-text-basic",
+                    title: "Spinning text basic",
+                    file: "docs/spinning_text/spinning_text_basic.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "reverse-around-a-badge",
+                    label: "Reverse, around a badge",
+                    children: &[Inline::Text("Reverse, around a badge")],
+                },
+                Block::Paragraph(&[
+                    Inline::Code("reverse"),
+                    Inline::Text(" turns the ring the other way."),
+                ]),
+                Block::Preview(Example {
+                    name: "spinning-text-reverse",
+                    title: "Spinning text reverse",
+                    file: "docs/spinning_text/spinning_text_reverse.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "custom-transition",
+                    label: "Custom Transition",
+                    children: &[Inline::Text("Custom Transition")],
+                },
+                Block::Preview(Example {
+                    name: "spinning-text-custom-transition",
+                    title: "Spinning text custom transition",
+                    file: "docs/spinning_text/spinning_text_custom_transition.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "custom-variants",
+                    label: "Custom Variants",
+                    children: &[Inline::Text("Custom Variants")],
+                },
+                Block::Preview(Example {
+                    name: "spinning-text-custom-variants",
+                    title: "Spinning text custom variants",
+                    file: "docs/spinning_text/spinning_text_custom_variants.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-spinning-text",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/spinning_text.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "spinningtext",
+                label: "SpinningText",
+                children: &[Inline::Text("SpinningText")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Screen readers hear the text once; the letters around the circle are hidden from them. With reduced motion, the ring stands still.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "credit",
+                label: "Credit",
+                children: &[Inline::Text("Credit")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Initiated by "),
+                Inline::Link {
+                    href: "https://github.com/ibtihelbs",
+                    children: &[Inline::Text("@ibtihelbs")],
+                },
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "spotlight",
+        title: "Spotlight - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "spotlight",
+                label: "Spotlight",
+                children: &[Inline::Text("Spotlight")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A dynamic spotlight effect component that follows cursor movement.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "spotlight-basic-1",
+                    label: "Spotlight Basic 1",
+                    children: &[Inline::Text("Spotlight Basic 1")],
+                },
+                Block::Preview(Example {
+                    name: "spotlight-basic",
+                    title: "Spotlight basic",
+                    file: "docs/spotlight/spotlight_basic.rs",
+                    class: "px-4",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "spotlight-custom-color",
+                    label: "Spotlight Custom Color",
+                    children: &[Inline::Text("Spotlight Custom Color")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text(
+                        "The light is a radial fill made from gradient stops of one colour. Change it with ",
+                    ),
+                    Inline::Code("from-*"),
+                    Inline::Text(", "),
+                    Inline::Code("via-*"),
+                    Inline::Text(" and "),
+                    Inline::Code("to-*"),
+                    Inline::Text(" classes of the same token, for example "),
+                    Inline::Code("from-info via-info/60 to-info/20"),
+                    Inline::Text("."),
+                ]),
+                Block::Preview(Example {
+                    name: "spotlight-custom-color",
+                    title: "Spotlight custom color",
+                    file: "docs/spotlight/spotlight_custom_color.rs",
+                    class: "px-4",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "spotlight-border",
+                    label: "Spotlight Border",
+                    children: &[Inline::Text("Spotlight Border")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "You can create a spotlight border by creating a container with a padding that will be used as a border.",
+                )]),
+                Block::Preview(Example {
+                    name: "spotlight-border",
+                    title: "Spotlight border",
+                    file: "docs/spotlight/spotlight_border.rs",
+                    class: "px-4",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-spotlight",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/spotlight.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "spotlight",
+                label: "Spotlight",
+                children: &[Inline::Text("Spotlight")],
+            },
+            Block::Heading {
+                level: 2,
+                id: "credit",
+                label: "Credit",
+                children: &[Inline::Text("Credit")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Initiated by "),
+                Inline::Link {
+                    href: "https://github.com/divyanshu-vashishth",
+                    children: &[Inline::Text("@divyanshu-vashishth")],
+                },
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "spotlight-cards",
+        title: "Spotlight Cards - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "spotlight-cards",
+                label: "Spotlight Cards",
+                children: &[Inline::Text("Spotlight Cards")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A grid of link cards where one soft light follows the mouse across the whole grid and catches the borders nearby.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "primary-tint",
+                    label: "Primary tint",
+                    children: &[Inline::Text("Primary tint")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "The light uses the primary colour. Move the mouse between two cards: both edges catch it.",
+                )]),
+                Block::Preview(Example {
+                    name: "spotlight-cards-templates",
+                    title: "Spotlight cards templates",
+                    file: "docs/spotlight_cards/spotlight_cards_templates.rs",
+                    class: "p-4 sm:p-6",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "neutral-tint",
+                    label: "Neutral tint",
+                    children: &[Inline::Text("Neutral tint")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "The same light in the foreground colour, for settings and quieter pages.",
+                )]),
+                Block::Preview(Example {
+                    name: "spotlight-cards-settings",
+                    title: "Spotlight cards settings",
+                    file: "docs/spotlight_cards/spotlight_cards_settings.rs",
+                    class: "p-4 sm:p-6",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-spotlight-cards",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/spotlight_cards.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "spotlightcards",
+                label: "SpotlightCards",
+                children: &[Inline::Text("SpotlightCards")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("The grid that tracks the mouse. Renders a "),
+                Inline::Code("<div>"),
+                Inline::Text(" with "),
+                Inline::Code("grid gap-3"),
+                Inline::Text("; set the columns with "),
+                Inline::Code("class"),
+                Inline::Text("."),
+            ]),
+            Block::Heading {
+                level: 3,
+                id: "spotlightcard",
+                label: "SpotlightCard",
+                children: &[Inline::Text("SpotlightCard")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("A card that is a link. Renders an "),
+                Inline::Code("<a>"),
+                Inline::Text(": "),
+                Inline::Code("href"),
+                Inline::Text(
+                    " and every other anchor attribute pass through. Its children stack in a column.",
+                ),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "accessibility-and-motion",
+                label: "Accessibility and motion",
+                children: &[Inline::Text("Accessibility and motion")],
+            },
+            Block::List(&[
+                &[Inline::Text(
+                    "The light follows a mouse only. Touch and pen leave the cards as they are.",
+                )],
+                &[Inline::Text(
+                    "The light trails the pointer on a spring with no bounce. With reduced motion it sits exactly under the pointer, and it fades in and out the same way.",
+                )],
+                &[Inline::Text(
+                    "The light layers are decorative and hidden from assistive technology.",
+                )],
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "stacking-cards",
+        title: "Stacking Cards - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "stacking-cards",
+                label: "Stacking Cards",
+                children: &[Inline::Text("Stacking Cards")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Cards that pin and pile up as the page scrolls, each one behind shrinking and fading back a little.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "project-cards-with-scenes",
+                    label: "Project cards with scenes",
+                    children: &[Inline::Text("Project cards with scenes")],
+                },
+                Block::Preview(Example {
+                    name: "stacking-cards-projects",
+                    title: "Stacking cards projects",
+                    file: "docs/stacking_cards/stacking_cards_projects.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "principles",
+                    label: "Principles",
+                    children: &[Inline::Text("Principles")],
+                },
+                Block::Preview(Example {
+                    name: "stacking-cards-principles",
+                    title: "Stacking cards principles",
+                    file: "docs/stacking_cards/stacking_cards_principles.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-stacking-cards",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/stacking_cards.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "stackingcards",
+                label: "StackingCards",
+                children: &[Inline::Text("StackingCards")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Each card gets a pinned frame as tall as the scrolling area. The deepest card ends at 90% of its size and the one on top stays at full size; the scale and the fade follow the scroll position directly. With reduced motion, the cards are a plain list at full size.",
+            )]),
+            Block::Heading {
+                level: 3,
+                id: "stackingcard",
+                label: "StackingCard",
+                children: &[Inline::Text("StackingCard")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "sticky-scroll",
+        title: "Sticky Scroll - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "sticky-scroll",
+                label: "Sticky Scroll",
+                children: &[Inline::Text("Sticky Scroll")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Steps that scroll past a pinned picture, which changes in place to match the step being read.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "steps-with-a-pinned-picture",
+                    label: "Steps with a pinned picture",
+                    children: &[Inline::Text("Steps with a pinned picture")],
+                },
+                Block::Preview(Example {
+                    name: "sticky-scroll-tour",
+                    title: "Sticky scroll tour",
+                    file: "docs/sticky_scroll/sticky_scroll_tour.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "stacked-sections",
+                    label: "Stacked sections",
+                    children: &[Inline::Text("Stacked sections")],
+                },
+                Block::Preview(Example {
+                    name: "sticky-scroll-sections",
+                    title: "Sticky scroll sections",
+                    file: "docs/sticky_scroll/sticky_scroll_sections.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-sticky-scroll",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/sticky_scroll.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "stickyscroll",
+                label: "StickyScroll",
+                children: &[Inline::Text("StickyScroll")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "The step that crosses the middle of the scrolling area is the active one. The picture of the active step fades in over the previous one, without sliding. The pinned panel repeats the pictures of the steps for sighted readers, so it is hidden from screen readers; below 36rem of width, each step shows its own picture above its text instead.",
+            )]),
+            Block::Heading {
+                level: 3,
+                id: "stickysections",
+                label: "StickySections",
+                children: &[Inline::Text("StickySections")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A wrapper for stacked sections. The sections stay pinned until the end of the wrapper, then leave together.",
+            )]),
+            Block::Heading {
+                level: 3,
+                id: "stickysection",
+                label: "StickySection",
+                children: &[Inline::Text("StickySection")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A section pinned to the top of the scrolling area. Each section covers the one before it as it arrives; the scroll itself is the only movement.",
+            )]),
+        ],
+    },
+    DocsPage {
+        slug: "swap-grid",
+        title: "Swap Grid - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "swap-grid",
+                label: "Swap Grid",
+                children: &[Inline::Text("Swap Grid")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A grid of slots: drop an item on another and the two trade places, drop it on an empty slot and it moves there.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "dashboard-widgets",
+                    label: "Dashboard widgets",
+                    children: &[Inline::Text("Dashboard widgets")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Drag a widget onto another one. Both glide to their new slots from where they were.",
+                )]),
+                Block::Preview(Example {
+                    name: "swap-grid-dashboard",
+                    title: "Swap grid dashboard",
+                    file: "docs/swap_grid/swap_grid_dashboard.rs",
+                    class: "p-4 sm:p-6",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "shortcuts-with-empty-slots",
+                    label: "Shortcuts with empty slots",
+                    children: &[Inline::Text("Shortcuts with empty slots")],
+                },
+                Block::Paragraph(&[
+                    Inline::Code("default_slots"),
+                    Inline::Text(" sets the starting layout, with "),
+                    Inline::Code("None"),
+                    Inline::Text(" for an empty slot. Empty slots show a dashed outline."),
+                ]),
+                Block::Preview(Example {
+                    name: "swap-grid-shortcuts",
+                    title: "Swap grid shortcuts",
+                    file: "docs/swap_grid/swap_grid_shortcuts.rs",
+                    class: "p-4 sm:p-6",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "moodboard",
+                    label: "Moodboard",
+                    children: &[Inline::Text("Moodboard")],
+                },
+                Block::Paragraph(&[
+                    Inline::Code("on_slots_change"),
+                    Inline::Text(
+                        " reports the layout after each move: here the first slot is the cover image.",
+                    ),
+                ]),
+                Block::Preview(Example {
+                    name: "swap-grid-moodboard",
+                    title: "Swap grid moodboard",
+                    file: "docs/swap_grid/swap_grid_moodboard.rs",
+                    class: "p-4 sm:p-6",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-swap-grid",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/swap_grid.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "swapgrid",
+                label: "SwapGrid",
+                children: &[Inline::Text("SwapGrid")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "swapgriditem",
+                label: "SwapGridItem",
+                children: &[Inline::Text("SwapGridItem")],
+            },
+            Block::Heading {
+                level: 2,
+                id: "accessibility-and-motion",
+                label: "Accessibility and motion",
+                children: &[Inline::Text("Accessibility and motion")],
+            },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::List(&[
+                    &[Inline::Text(
+                        "Every item is a button. Press Enter or Space to pick it up, the arrow keys to swap it with its neighbour, Enter to drop it and Escape to put everything back. Each step is announced.",
+                    )],
+                    &[Inline::Text(
+                        "Tab follows the visual order of the grid, which changes as items move.",
+                    )],
+                    &[Inline::Text(
+                        "A drag starts after the pointer moves 4px, follows the pointer captured by the item, and ignores a second finger. Dropping between slots sends the item home.",
+                    )],
+                    &[Inline::Text(
+                        "Items glide to their new places on a spring with no bounce, keeping the speed of the throw. With reduced motion they change place at once and the picked-up item does not grow.",
+                    )],
+                    &[
+                        Inline::Text("Images inside items need "),
+                        Inline::Code("draggable=\"false\""),
+                        Inline::Text(" so the browser does not start its own image drag."),
+                    ],
+                ])],
+                dioxus: &[Block::List(&[
+                    &[Inline::Text(
+                        "Every item is a button. Press Enter or Space to pick it up, the arrow keys to swap it with its neighbour, Enter to drop it and Escape to put everything back. Each step is announced.",
+                    )],
+                    &[Inline::Text(
+                        "Tab follows the visual order of the grid, which changes as items move.",
+                    )],
+                    &[Inline::Text(
+                        "A drag starts after the pointer moves 4px, follows the pointer captured by the item, and ignores a second finger. Dropping between slots sends the item home.",
+                    )],
+                    &[Inline::Text(
+                        "Items glide to their new places on a spring with no bounce, keeping the speed of the throw. With reduced motion they change place at once and the picked-up item does not grow.",
+                    )],
+                    &[
+                        Inline::Text("Images inside items need "),
+                        Inline::Code("draggable: false"),
+                        Inline::Text(" so the browser does not start its own image drag."),
+                    ],
+                ])],
+            }),
+        ],
+    },
+    DocsPage {
+        slug: "terminal",
+        title: "Terminal - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "terminal",
+                label: "Terminal",
+                children: &[Inline::Text("Terminal")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A command line for developer docs that types its commands, prints their output line by line, and copies the commands in one press.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "install-a-component",
+                    label: "Install a component",
+                    children: &[Inline::Text("Install a component")],
+                },
+                Block::Preview(Example {
+                    name: "terminal-install",
+                    title: "Terminal install",
+                    file: "docs/terminal/terminal_install.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "deploy-log",
+                    label: "Deploy log",
+                    children: &[Inline::Text("Deploy log")],
+                },
+                Block::Preview(Example {
+                    name: "terminal-deploy",
+                    title: "Terminal deploy",
+                    file: "docs/terminal/terminal_deploy.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-terminal",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/terminal.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "terminal",
+                label: "Terminal",
+                children: &[Inline::Text("Terminal")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "terminalline",
+                label: "TerminalLine",
+                children: &[Inline::Text("TerminalLine")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "The session plays once when half of it is on screen, and the replay button plays it again. Every line keeps its place from the start, so the card never grows while it types. The whole session is in the page from the first render, so screen readers and text selection get every line. Under reduced motion the session shows complete, the caret stops blinking and the replay button is hidden.",
+            )]),
+            Block::Paragraph(&[
+                Inline::Text("The typing relies on a monospaced font, which the card sets with "),
+                Inline::Code("font-mono"),
+                Inline::Text("."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "text-3d-flip",
+        title: "Text 3D Flip - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "text-3d-flip",
+                label: "Text 3D Flip",
+                children: &[Inline::Text("Text 3D Flip")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Each letter is the front of a small block. When the link or button it sits in is hovered or focused from the keyboard, the blocks turn one after another and show their other face, then turn back when the pointer leaves.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "navigation-links",
+                    label: "Navigation links",
+                    children: &[Inline::Text("Navigation links")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "The back face takes the brand ink, so the link under the pointer reads as the chosen one. Tab through the links: keyboard focus flips them too.",
+                )]),
+                Block::Preview(Example {
+                    name: "text-3d-flip-nav",
+                    title: "Text 3d flip nav",
+                    file: "docs/text_3d_flip/text_3d_flip_nav.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "buttons",
+                    label: "Buttons",
+                    children: &[Inline::Text("Buttons")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "The wave can start from the middle of the label, from either end, from a letter of your choice or in a fixed shuffled order. The turn can go up, down, left or right.",
+                )]),
+                Block::Preview(Example {
+                    name: "text-3d-flip-button",
+                    title: "Text 3d flip button",
+                    file: "docs/text_3d_flip/text_3d_flip_button.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "driven-by-state",
+                    label: "Driven by state",
+                    children: &[Inline::Text("Driven by state")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("With "),
+                    Inline::Code("flipped"),
+                    Inline::Text(
+                        ", the text turns when your state changes instead of on hover. Here a finished task turns to its muted face. A task that is already done when the list loads shows its muted face without turning.",
+                    ),
+                ]),
+                Block::Preview(Example {
+                    name: "text-3d-flip-checklist",
+                    title: "Text 3d flip checklist",
+                    file: "docs/text_3d_flip/text_3d_flip_checklist.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-text-3d-flip",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/text_3d_flip.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "text3dflip",
+                label: "Text3DFlip",
+                children: &[Inline::Text("Text3DFlip")],
+            },
+            Block::Heading {
+                level: 2,
+                id: "accessibility-and-motion",
+                label: "Accessibility and motion",
+                children: &[Inline::Text("Accessibility and motion")],
+            },
+            Block::List(&[
+                &[
+                    Inline::Text(
+                        "The text listens to the nearest link, button, tab, menu item or label it sits in. Plain text that is not inside one does not react to the pointer, because text that moves on hover reads as something to click. Drive it with ",
+                    ),
+                    Inline::Code("flipped"),
+                    Inline::Text(" there."),
+                ],
+                &[Inline::Text(
+                    "Touch does not flip the letters, so a tap goes straight to the link.",
+                )],
+                &[Inline::Text(
+                    "Screen readers hear the text once. The letter faces are hidden from them.",
+                )],
+                &[
+                    Inline::Text("The turn uses CSS transitions on "),
+                    Inline::Code("transform"),
+                    Inline::Text(
+                        ", so a pointer that leaves halfway turns the letters back from where they are.",
+                    ),
+                ],
+                &[Inline::Text(
+                    "With reduced motion, the faces cross-fade in 150ms and nothing turns.",
+                )],
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "text-effect",
+        title: "Text Effect - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "text-effect",
+                label: "Text Effect",
+                children: &[Inline::Text("Text Effect")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Easily animate text content with various effects. You can apply animations per character or per word, and customize the animation effects using custom variants or preset animations.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-effect-per-character",
+                    label: "Text Effect per character",
+                    children: &[Inline::Text("Text Effect per character")],
+                },
+                Block::Preview(Example {
+                    name: "text-effect-per-char",
+                    title: "Text effect per char",
+                    file: "docs/text_effect/text_effect_per_char.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-effect-per-word",
+                    label: "Text Effect per word",
+                    children: &[Inline::Text("Text Effect per word")],
+                },
+                Block::Preview(Example {
+                    name: "text-effect-per-word",
+                    title: "Text effect per word",
+                    file: "docs/text_effect/text_effect_per_word.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-effect-with-preset",
+                    label: "Text Effect with preset",
+                    children: &[Inline::Text("Text Effect with preset")],
+                },
+                Block::Preview(Example {
+                    name: "text-effect-preset",
+                    title: "Text effect preset",
+                    file: "docs/text_effect/text_effect_preset.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-effect-with-custom-variants",
+                    label: "Text Effect with custom variants",
+                    children: &[Inline::Text("Text Effect with custom variants")],
+                },
+                Block::Preview(Example {
+                    name: "text-effect-variants",
+                    title: "Text effect variants",
+                    file: "docs/text_effect/text_effect_variants.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-effect-with-custom-delay",
+                    label: "Text Effect with custom delay",
+                    children: &[Inline::Text("Text Effect with custom delay")],
+                },
+                Block::Preview(Example {
+                    name: "text-effect-custom-delay",
+                    title: "Text effect custom delay",
+                    file: "docs/text_effect/text_effect_custom_delay.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-effect-per-line",
+                    label: "Text Effect per line",
+                    children: &[Inline::Text("Text Effect per line")],
+                },
+                Block::Preview(Example {
+                    name: "text-effect-line",
+                    title: "Text effect line",
+                    file: "docs/text_effect/text_effect_line.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-effect-with-exit-animation",
+                    label: "Text Effect with exit animation",
+                    children: &[Inline::Text("Text Effect with exit animation")],
+                },
+                Block::Preview(Example {
+                    name: "text-effect-exit",
+                    title: "Text effect exit",
+                    file: "docs/text_effect/text_effect_exit.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-effect-with-speed",
+                    label: "Text Effect with speed",
+                    children: &[Inline::Text("Text Effect with speed")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("You can control the speed of the animation by using the "),
+                    Inline::Code("speed_reveal"),
+                    Inline::Text(" and "),
+                    Inline::Code("speed_segment"),
+                    Inline::Text(" props."),
+                ]),
+                Block::Preview(Example {
+                    name: "text-effect-speed",
+                    title: "Text effect speed",
+                    file: "docs/text_effect/text_effect_speed.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-text-effect",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/text_effect.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "texteffect",
+                label: "TextEffect",
+                children: &[Inline::Text("TextEffect")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "text-loop",
+        title: "Text Loop - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "text-loop",
+                label: "Text Loop",
+                children: &[Inline::Text("Text Loop")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Text animation that transitions between multiple items, creating an engaging looping effect",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-loop-basic",
+                    label: "Text Loop Basic",
+                    children: &[Inline::Text("Text Loop Basic")],
+                },
+                Block::Preview(Example {
+                    name: "text-loop-basic",
+                    title: "Text loop basic",
+                    file: "docs/text_loop/text_loop_basic.rs",
+                    class: "min-h-0 py-12 px-12 justify-start items-start",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-loop-with-custom-variants-and-transition",
+                    label: "Text Loop with custom variants and transition",
+                    children: &[Inline::Text(
+                        "Text Loop with custom variants and transition",
+                    )],
+                },
+                Block::Preview(Example {
+                    name: "text-loop-custom-variants-transition",
+                    title: "Text loop custom variants transition",
+                    file: "docs/text_loop/text_loop_custom_variants_transition.rs",
+                    class: "min-h-0 py-12 px-12 justify-start items-start",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-loop-with-onindexchange",
+                    label: "Text Loop with on_index_change",
+                    children: &[Inline::Text("Text Loop with on_index_change")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("You can use the "),
+                    Inline::Code("on_index_change"),
+                    Inline::Text(
+                        " prop to trigger a callback function when the index changes. In this example, we use it to create alternating animation directions.",
+                    ),
+                ]),
+                Block::Preview(Example {
+                    name: "text-loop-on-index",
+                    title: "Text loop on index",
+                    file: "docs/text_loop/text_loop_on_index.rs",
+                    class: "min-h-[124px] py-12 px-12 justify-start items-start",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-text-loop",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/text_loop.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "text-loop",
+                label: "Text Loop",
+                children: &[Inline::Text("Text Loop")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "text-morph",
+        title: "Text Morph - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "text-morph",
+                label: "Text Morph",
+                children: &[Inline::Text("Text Morph")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Animates text by morphing shared letters between words, creating fluid transitions",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-morph-button",
+                    label: "Text Morph Button",
+                    children: &[Inline::Text("Text Morph Button")],
+                },
+                Block::Preview(Example {
+                    name: "text-morph-button",
+                    title: "Text morph button",
+                    file: "docs/text_morph/text_morph_button.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-morph-input",
+                    label: "Text Morph Input",
+                    children: &[Inline::Text("Text Morph Input")],
+                },
+                Block::Preview(Example {
+                    name: "text-morph-input",
+                    title: "Text morph input",
+                    file: "docs/text_morph/text_morph_input.rs",
+                    class: "min-h-[300px] py-24 lg:px-32 px-8 items-end",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-text-morph",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/text_morph.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "textmorph",
+                label: "TextMorph",
+                children: &[Inline::Text("TextMorph")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "text-roll",
+        title: "Text Roll - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "text-roll",
+                label: "Text Roll",
+                children: &[Inline::Text("Text Roll")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A text roll component that rotates each character, fully customizable for nice text animations.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-roll-basic",
+                    label: "Text Roll basic",
+                    children: &[Inline::Text("Text Roll basic")],
+                },
+                Block::Preview(Example {
+                    name: "text-roll-basic",
+                    title: "Text roll basic",
+                    file: "docs/text_roll/text_roll_basic.rs",
+                    class: "px-4",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-roll-custom-variants",
+                    label: "Text Roll custom variants",
+                    children: &[Inline::Text("Text Roll custom variants")],
+                },
+                Block::Preview(Example {
+                    name: "text-roll-custom-variants",
+                    title: "Text roll custom variants",
+                    file: "docs/text_roll/text_roll_custom_variants.rs",
+                    class: "px-4",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-roll-custom-transition-delay",
+                    label: "Text Roll custom transition delay",
+                    children: &[Inline::Text("Text Roll custom transition delay")],
+                },
+                Block::Preview(Example {
+                    name: "text-roll-custom-transition-delay",
+                    title: "Text roll custom transition delay",
+                    file: "docs/text_roll/text_roll_custom_transition_delay.rs",
+                    class: "px-4",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-text-roll",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/text_roll.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "text-roll",
+                label: "Text Roll",
+                children: &[Inline::Text("Text Roll")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "text-scramble",
+        title: "Text Scramble - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "text-scramble",
+                label: "Text Scramble",
+                children: &[Inline::Text("Text Scramble")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Text animation that transforms text by randomly cycling through characters before settling on the final content, creating an engaging cryptographic effect.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-scramble-basic",
+                    label: "Text Scramble Basic",
+                    children: &[Inline::Text("Text Scramble Basic")],
+                },
+                Block::Preview(Example {
+                    name: "text-scramble-basic",
+                    title: "Text scramble basic",
+                    file: "docs/text_scramble/text_scramble_basic.rs",
+                    class: "min-h-0 py-12 px-12 justify-start items-start",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-scramble-with-custom-trigger",
+                    label: "Text Scramble with custom trigger",
+                    children: &[Inline::Text("Text Scramble with custom trigger")],
+                },
+                Block::Preview(Example {
+                    name: "text-scramble-custom-trigger",
+                    title: "Text scramble custom trigger",
+                    file: "docs/text_scramble/text_scramble_custom_trigger.rs",
+                    class: "min-h-0 py-12 px-12 justify-start items-start",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-scramble-on-hover",
+                    label: "Text Scramble on hover",
+                    children: &[Inline::Text("Text Scramble on hover")],
+                },
+                Block::Paragraph(&[
+                    Inline::Code("replay_on_hover"),
+                    Inline::Text(
+                        " scrambles the text again whenever the link or button it sits in is hovered or focused from the keyboard. With ",
+                    ),
+                    Inline::Code("trigger={false}"),
+                    Inline::Text(", it does not scramble on mount. "),
+                    Inline::Code("stable_width"),
+                    Inline::Text(
+                        " keeps every character at the width of its final letter, so the link does not change size while it scrambles.",
+                    ),
+                ]),
+                Block::Preview(Example {
+                    name: "text-scramble-hover",
+                    title: "Text scramble hover",
+                    file: "docs/text_scramble/text_scramble_hover.rs",
+                    class: "min-h-0 py-12 px-12 justify-start items-start",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-scramble-in-view",
+                    label: "Text Scramble in view",
+                    children: &[Inline::Text("Text Scramble in view")],
+                },
+                Block::Paragraph(&[
+                    Inline::Code("start_on_view"),
+                    Inline::Text(" waits until the text scrolls into view, and "),
+                    Inline::Code("delay"),
+                    Inline::Text(" lines up several of them."),
+                ]),
+                Block::Preview(Example {
+                    name: "text-scramble-in-view",
+                    title: "Text scramble in view",
+                    file: "docs/text_scramble/text_scramble_in_view.rs",
+                    class: "min-h-0 py-12 px-12 justify-start items-start",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-scramble-with-custom-character-and-duration",
+                    label: "Text Scramble with custom character and duration",
+                    children: &[Inline::Text(
+                        "Text Scramble with custom character and duration",
+                    )],
+                },
+                Block::Preview(Example {
+                    name: "text-scramble-custom-char-duration",
+                    title: "Text scramble custom char duration",
+                    file: "docs/text_scramble/text_scramble_custom_char_duration.rs",
+                    class: "min-h-0 py-12 px-12 justify-start items-start",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-text-scramble",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/text_scramble.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "textscramble",
+                label: "TextScramble",
+                children: &[Inline::Text("TextScramble")],
+            },
+            Block::Heading {
+                level: 2,
+                id: "accessibility-and-motion",
+                label: "Accessibility and motion",
+                children: &[Inline::Text("Accessibility and motion")],
+            },
+            Block::List(&[
+                &[Inline::Text(
+                    "Screen readers hear the final text, never the scrambled characters.",
+                )],
+                &[
+                    Inline::Code("replay_on_hover"),
+                    Inline::Text(
+                        " listens to the nearest link, button, tab, menu item or label. Plain text outside one does not react to the pointer, and touch does not replay it.",
+                    ),
+                ],
+                &[
+                    Inline::Text("With reduced motion, the text never scrambles and "),
+                    Inline::Code("on_scramble_complete"),
+                    Inline::Text(" is called at once."),
+                ],
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "text-shimmer",
+        title: "Text Shimmer - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "text-shimmer",
+                label: "Text Shimmer",
+                children: &[Inline::Text("Text Shimmer")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Shimmer effect on text. Easily adjust the duration and the spread of the shimmer effect.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-shimmer-basic",
+                    label: "Text Shimmer Basic",
+                    children: &[Inline::Text("Text Shimmer Basic")],
+                },
+                Block::Preview(Example {
+                    name: "text-shimmer-basic",
+                    title: "Text shimmer basic",
+                    file: "docs/text_shimmer/text_shimmer_basic.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-shimmer-color",
+                    label: "Text Shimmer Color",
+                    children: &[Inline::Text("Text Shimmer Color")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("You can use the "),
+                    Inline::Code("[--base-color]"),
+                    Inline::Text(" and "),
+                    Inline::Code("[--base-gradient-color]"),
+                    Inline::Text(" CSS variables to customize the color of the shimmer effect."),
+                ]),
+                Block::Preview(Example {
+                    name: "text-shimmer-color",
+                    title: "Text shimmer color",
+                    file: "docs/text_shimmer/text_shimmer_color.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-text-shimmer",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/text_shimmer.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "textshimmer",
+                label: "TextShimmer",
+                children: &[Inline::Text("TextShimmer")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "text-shimmer-wave",
+        title: "Text Shimmer Wave - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "text-shimmer-wave",
+                label: "Text Shimmer Wave",
+                children: &[Inline::Text("Text Shimmer Wave")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Shimmer wave effect on text. Easily adjust the wave effect, spread, duration, and more.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-shimmer-wave-basic",
+                    label: "Text Shimmer Wave Basic",
+                    children: &[Inline::Text("Text Shimmer Wave Basic")],
+                },
+                Block::Preview(Example {
+                    name: "text-shimmer-wave-basic",
+                    title: "Text shimmer wave basic",
+                    file: "docs/text_shimmer_wave/text_shimmer_wave_basic.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "text-shimmer-wave-color",
+                    label: "Text Shimmer Wave Color",
+                    children: &[Inline::Text("Text Shimmer Wave Color")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("You can use the "),
+                    Inline::Code("[--base-color]"),
+                    Inline::Text(" and "),
+                    Inline::Code("[--base-gradient-color]"),
+                    Inline::Text(" CSS variables to customize the color of the shimmer effect."),
+                ]),
+                Block::Preview(Example {
+                    name: "text-shimmer-wave-color",
+                    title: "Text shimmer wave color",
+                    file: "docs/text_shimmer_wave/text_shimmer_wave_color.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-text-shimmer-wave",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/text_shimmer_wave.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "tilt",
+        title: "Tilt - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "tilt",
+                label: "Tilt",
+                children: &[Inline::Text("Tilt")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "3D tilt effect that responds to mouse movement, enhancing UI elements with a dynamic depth effect, customizable rotation factors and spring options.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "basic-tilt-card",
+                    label: "Basic Tilt Card",
+                    children: &[Inline::Text("Basic Tilt Card")],
+                },
+                Block::Preview(Example {
+                    name: "tilt-card-1",
+                    title: "Tilt card 1",
+                    file: "docs/tilt/tilt_card_1.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "tilt-with-spotlight",
+                    label: "Tilt with Spotlight",
+                    children: &[Inline::Text("Tilt with Spotlight")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("Example of the "),
+                    Inline::Link {
+                        href: "/docs/spotlight",
+                        children: &[Inline::Text("Spotlight component")],
+                    },
+                    Inline::Text(" used with the Tilt component."),
+                ]),
+                Block::Preview(Example {
+                    name: "tilt-spotlight",
+                    title: "Tilt spotlight",
+                    file: "docs/tilt/tilt_spotlight.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-tilt",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/tilt.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "border-trail",
+                label: "Border Trail",
+                children: &[Inline::Text("Border Trail")],
+            },
+            Block::Heading {
+                level: 2,
+                id: "credits",
+                label: "Credits",
+                children: &[Inline::Text("Credits")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Initiated by "),
+                Inline::Link {
+                    href: "https://github.com/AFPedreros",
+                    children: &[Inline::Text("@AFPedreros")],
+                },
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "timeline-animation",
+        title: "Timeline Animation - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "timeline-animation",
+                label: "Timeline Animation",
+                children: &[Inline::Text("Timeline Animation")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A vertical timeline whose line fills as the page scrolls, with entries that settle in once as they arrive.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "release-history",
+                    label: "Release history",
+                    children: &[Inline::Text("Release history")],
+                },
+                Block::Preview(Example {
+                    name: "timeline-animation-releases",
+                    title: "Timeline animation releases",
+                    file: "docs/timeline_animation/timeline_animation_releases.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "changelog-with-authors",
+                    label: "Changelog with authors",
+                    children: &[Inline::Text("Changelog with authors")],
+                },
+                Block::Preview(Example {
+                    name: "timeline-animation-changelog",
+                    title: "Timeline animation changelog",
+                    file: "docs/timeline_animation/timeline_animation_changelog.rs",
+                    class: "",
+                    is_replayable: true,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-timeline-animation",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/timeline_animation.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "timelineanimation",
+                label: "TimelineAnimation",
+                children: &[Inline::Text("TimelineAnimation")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "The line fills up to the middle of the scrolling area, and each dot takes the primary colour when the line reaches it. Entries rise 8px and fade in over 300ms the first time they enter the view, then stay. With reduced motion, the line is full and every entry is in place from the start.",
+            )]),
+            Block::Heading {
+                level: 3,
+                id: "timelineanimationitem",
+                label: "TimelineAnimationItem",
+                children: &[Inline::Text("TimelineAnimationItem")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "toolbar-dynamic",
+        title: "Toolbar Dynamic - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "toolbar-dynamic",
+                label: "Toolbar Dynamic",
+                children: &[Inline::Text("Toolbar Dynamic")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A toolbar that adjusts its width based on what you need to do. It starts small and can expand to offer more tools.",
+            )]),
+            Block::Preview(Example {
+                name: "toolbar-dynamic",
+                title: "Toolbar dynamic",
+                file: "docs/toolbar_dynamic/toolbar_dynamic.rs",
+                class: "",
+                is_replayable: false,
+            }),
+        ],
+    },
+    DocsPage {
+        slug: "toolbar-expandable",
+        title: "Toolbar Expandable - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "toolbar-dynamic",
+                label: "Toolbar Dynamic",
+                children: &[Inline::Text("Toolbar Dynamic")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A toolbar that changes its height as needed. It grows to show more content and shrinks to save space, keeping your screen neat.",
+            )]),
+            Block::Preview(Example {
+                name: "toolbar-expandable",
+                title: "Toolbar expandable",
+                file: "docs/toolbar_expandable/toolbar_expandable.rs",
+                class: "",
+                is_replayable: false,
+            }),
+        ],
+    },
+    DocsPage {
+        slug: "transition-panel",
+        title: "Transition Panel - ndekoui",
+        is_ported: ByFlavour {
+            leptos: false,
+            dioxus: false,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "transition-panel",
+                label: "Transition Panel",
+                children: &[Inline::Text("Transition Panel")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Easy way to switch between different pieces of content with enter and exit animations. It's perfect for enhancing user experience in areas such as onboarding card, settings adjustments, or any interactive content that requires a visual transition between states.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "tabs-with-transition-panel",
+                    label: "Tabs with Transition Panel",
+                    children: &[Inline::Text("Tabs with Transition Panel")],
+                },
+                Block::Preview(Example {
+                    name: "transition-panel-tabs",
+                    title: "Transition panel tabs",
+                    file: "docs/transition_panel/transition_panel_tabs.rs",
+                    class: "p-20",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "card-with-transition-panel",
+                    label: "Card with Transition Panel",
+                    children: &[Inline::Text("Card with Transition Panel")],
+                },
+                Block::Preview(Example {
+                    name: "transition-panel-card",
+                    title: "Transition panel card",
+                    file: "docs/transition_panel/transition_panel_card.rs",
+                    class: "p-4",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-transition-panel",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/transition_panel.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+        ],
+    },
+    DocsPage {
+        slug: "word-roll",
+        title: "Word Roll - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "word-roll",
+                label: "Word Roll",
+                children: &[Inline::Text("Word Roll")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "A short label that becomes its next wording one word at a time. The words that changed leave upward and blur, the new ones rise from below, and the words that stayed do not move.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "billing-period-switch",
+                    label: "Billing period switch",
+                    children: &[Inline::Text("Billing period switch")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Only \"every month\" and \"$144 once a year\" roll; \"Billed\" stays. Switching to yearly rolls up, back to monthly rolls down.",
+                )]),
+                Block::Preview(Example {
+                    name: "word-roll-billing",
+                    title: "Word roll billing",
+                    file: "docs/word_roll/word_roll_billing.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "seat-stepper",
+                    label: "Seat stepper",
+                    children: &[Inline::Text("Seat stepper")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "The seat count rolls as a word in the direction of the change. Going from 1 to 2 also rolls \"seat\" into \"seats\". The phrase eases to its new width, so the price beside it slides.",
+                )]),
+                Block::Preview(Example {
+                    name: "word-roll-seats",
+                    title: "Word roll seats",
+                    file: "docs/word_roll/word_roll_seats.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "city-clock",
+                    label: "City clock",
+                    children: &[Inline::Text("City clock")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text(
+                        "Every four seconds the next city and its time roll in; when the minute turns, only the time rolls. ",
+                    ),
+                    Inline::Code("labels"),
+                    Inline::Text(
+                        " reserves the widest city, so nothing around the clock moves. Screen readers hear one sentence with every time.",
+                    ),
+                ]),
+                Block::Preview(Example {
+                    name: "word-roll-clock",
+                    title: "Word roll clock",
+                    file: "docs/word_roll/word_roll_clock.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "status-label",
+                    label: "Status label",
+                    children: &[Inline::Text("Status label")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "A status that moves forward rolls up, and one that goes back rolls down.",
+                )]),
+                Block::Preview(Example {
+                    name: "word-roll-status",
+                    title: "Word roll status",
+                    file: "docs/word_roll/word_roll_status.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-word-roll",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project-it-uses-the-animatedsize-primitive",
+                        label: "Copy and paste the following code into your project. It uses the AnimatedSize primitive.",
+                        children: &[
+                            Inline::Text(
+                                "Copy and paste the following code into your project. It uses the ",
+                            ),
+                            Inline::Code("AnimatedSize"),
+                            Inline::Text(" primitive."),
+                        ],
+                    },
+                    Block::Source {
+                        file: "core/word_roll.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "wordroll",
+                label: "WordRoll",
+                children: &[Inline::Text("WordRoll")],
+            },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "The label to show, split into words on spaces. Use either ",
+                                ),
+                                Inline::Code("text"),
+                                Inline::Text(" or "),
+                                Inline::Code("words"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("words")],
+                            &[Inline::Text("MaybeProp<Vec<WordRollWord>>")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "The words as a list. An entry may hold several words that roll together, or ",
+                                ),
+                                Inline::Code("WordRollWord::node"),
+                                Inline::Text(" to place a view in the phrase."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("labels")],
+                            &[Inline::Text("MaybeProp<Vec<String>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Every label the component can show. The widest one sets the width, so nothing around it moves.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("direction")],
+                            &[Inline::Text("MaybeProp<WordRollDirection>")],
+                            &[],
+                            &[
+                                Inline::Text("Forces the direction of the roll. "),
+                                Inline::Code("Up"),
+                                Inline::Text(
+                                    " sends the old words up and brings the new ones from below.",
+                                ),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("value")],
+                            &[Inline::Text("MaybeProp<f64>")],
+                            &[],
+                            &[Inline::Text(
+                                "A number the label follows, such as a seat count: when it grows the words roll up, when it shrinks they roll down.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("accessible_text")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "The sentence read by screen readers instead of the visible words, for a label that changes on its own.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for the wrapper. The font size, weight and colour are inherited.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "The label to show, split into words on spaces. Use either ",
+                                ),
+                                Inline::Code("text"),
+                                Inline::Text(" or "),
+                                Inline::Code("words"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("words")],
+                            &[Inline::Text("Option<Vec<WordRollWord>>")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "The words as a list. An entry may hold several words that roll together, or ",
+                                ),
+                                Inline::Code("WordRollWord::node"),
+                                Inline::Text(" to place a node in the phrase."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("labels")],
+                            &[Inline::Text("Option<Vec<String>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Every label the component can show. The widest one sets the width, so nothing around it moves.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("direction")],
+                            &[Inline::Text("Option<WordRollDirection>")],
+                            &[],
+                            &[
+                                Inline::Text("Forces the direction of the roll. "),
+                                Inline::Code("Up"),
+                                Inline::Text(
+                                    " sends the old words up and brings the new ones from below.",
+                                ),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("value")],
+                            &[Inline::Text("Option<f64>")],
+                            &[],
+                            &[Inline::Text(
+                                "A number the label follows, such as a seat count: when it grows the words roll up, when it shrinks they roll down.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("accessible_text")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "The sentence read by screen readers instead of the visible words, for a label that changes on its own.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for the wrapper. The font size, weight and colour are inherited.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
+            Block::Paragraph(&[
+                Inline::Text("Without "),
+                Inline::Code("labels"),
+                Inline::Text(
+                    ", the width eases to the new words, so a longer label pushes what follows it smoothly instead of all at once. With neither ",
+                ),
+                Inline::Code("direction"),
+                Inline::Text(" nor "),
+                Inline::Code("value"),
+                Inline::Text(", the words roll up."),
+            ]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Paragraph(&[
+                    Inline::Text(
+                        "A node word keeps its place while its own content changes and rolls only when its ",
+                    ),
+                    Inline::Code("key"),
+                    Inline::Text(
+                        " changes. That is how a figure stays a Motion Number inside a rolling phrase: in ",
+                    ),
+                    Inline::Code(
+                        "vec![WordRollWord::node(\"amount\", \"€150\", || view! { <MotionNumber value=150.0 /> }), \"a\".into(), \"month\".into()]",
+                    ),
+                    Inline::Text(", a new amount rolls its digits, and switching to "),
+                    Inline::Code("vec![\"No\".into(), \"cap\".into()]"),
+                    Inline::Text(" rolls the whole phrase."),
+                ])],
+                dioxus: &[Block::Paragraph(&[
+                    Inline::Text(
+                        "A node word keeps its place while its own content changes and rolls only when its ",
+                    ),
+                    Inline::Code("key"),
+                    Inline::Text(
+                        " changes. That is how a figure stays a Motion Number inside a rolling phrase: in ",
+                    ),
+                    Inline::Code(
+                        "vec![WordRollWord::node(\"amount\", \"€150\", rsx! { MotionNumber { value: 150.0 } }), \"a\".into(), \"month\".into()]",
+                    ),
+                    Inline::Text(", a new amount rolls its digits, and switching to "),
+                    Inline::Code("vec![\"No\".into(), \"cap\".into()]"),
+                    Inline::Text(" rolls the whole phrase."),
+                ])],
+            }),
+            Block::Paragraph(&[Inline::Text(
+                "Screen readers hear the whole label once, never the rolling copy. Wrap a label that changes on a press in a polite live region to announce it. Under reduced motion the words fade to their new wording without moving.",
+            )]),
+            Block::Heading {
+                level: 3,
+                id: "compared-with-motion-number-and-text-roll",
+                label: "Compared with Motion Number and Text Roll",
+                children: &[Inline::Text("Compared with Motion Number and Text Roll")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Motion Number rolls the digits of a figure on a wheel; Word Roll rolls whole words, so use it for the wording around a figure and keep the figure itself in a Motion Number. Text Roll flips every letter of a label on hover, while Word Roll answers a change of the label.",
+            )]),
+            Block::Heading {
+                level: 2,
+                id: "credits",
+                label: "Credits",
+                children: &[Inline::Text("Credits")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "The roll is inspired by the rotating city clock of the maintainer's portfolio.",
+            )]),
+        ],
+    },
+    DocsPage {
+        slug: "word-rotate",
+        title: "Word Rotate - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "word-rotate",
+                label: "Word Rotate",
+                children: &[Inline::Text("Word Rotate")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Whole phrases sit on a small drum that turns on a timer. The next phrase turns in from one side with a light blur while the last one turns away, and the words around it slide to the new width instead of jumping.",
+            )]),
+            Block::Paragraph(&[Inline::Text(
+                "It stops turning while the pointer rests on it, while it is off screen and while the tab is hidden, so nobody loses a phrase they were reading.",
+            )]),
+            Block::Paragraph(&[
+                Inline::Text("Two other text pieces change their wording. "),
+                Inline::Link {
+                    href: "/docs/word-roll",
+                    children: &[Inline::Text("Word Roll")],
+                },
+                Inline::Text(
+                    " rolls only the words that changed when your state changes, such as a billing period. ",
+                ),
+                Inline::Link {
+                    href: "/docs/text-loop",
+                    children: &[Inline::Text("Text Loop")],
+                },
+                Inline::Text(
+                    " loops any children with variants you write yourself. Word Rotate is the timed one, for whole phrases on marketing pages.",
+                ),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "examples",
+                label: "Examples",
+                children: &[Inline::Text("Examples")],
+            },
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "in-a-headline",
+                    label: "In a headline",
+                    children: &[Inline::Text("In a headline")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "The phrase changes width, and the end of the sentence slides with it.",
+                )]),
+                Block::Preview(Example {
+                    name: "word-rotate-headline",
+                    title: "Word rotate headline",
+                    file: "docs/word_rotate/word_rotate_headline.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "whole-sentences",
+                    label: "Whole sentences",
+                    children: &[Inline::Text("Whole sentences")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Longer tips turn downward every four seconds. Rest the pointer on a tip to keep it.",
+                )]),
+                Block::Preview(Example {
+                    name: "word-rotate-tips",
+                    title: "Word rotate tips",
+                    file: "docs/word_rotate/word_rotate_tips.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Section(&[
+                Block::Heading {
+                    level: 3,
+                    id: "with-a-pause-control",
+                    label: "With a pause control",
+                    children: &[Inline::Text("With a pause control")],
+                },
+                Block::Paragraph(&[
+                    Inline::Text("A line that keeps changing needs a way to stop it. "),
+                    Inline::Code("paused"),
+                    Inline::Text(" holds the current phrase until it turns false again."),
+                ]),
+                Block::Preview(Example {
+                    name: "word-rotate-pause",
+                    title: "Word rotate pause",
+                    file: "docs/word_rotate/word_rotate_pause.rs",
+                    class: "",
+                    is_replayable: false,
+                }),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "installation",
+                label: "Installation",
+                children: &[Inline::Text("Installation")],
+            },
+            Block::InstallTabs {
+                cli: &[Block::Install {
+                    item: "motion-word-rotate",
+                }],
+                manual: &[Block::Steps(&[
+                    Block::Step {
+                        id: "copy-and-paste-the-following-code-into-your-project",
+                        label: "Copy and paste the following code into your project.",
+                        children: &[Inline::Text(
+                            "Copy and paste the following code into your project.",
+                        )],
+                    },
+                    Block::Source {
+                        file: "core/word_rotate.rs",
+                    },
+                    Block::Step {
+                        id: "update-the-import-paths-to-match-your-project-setup",
+                        label: "Update the import paths to match your project setup.",
+                        children: &[Inline::Text(
+                            "Update the import paths to match your project setup.",
+                        )],
+                    },
+                ])],
+            },
+            Block::Heading {
+                level: 2,
+                id: "component-api",
+                label: "Component API",
+                children: &[Inline::Text("Component API")],
+            },
+            Block::Heading {
+                level: 3,
+                id: "wordrotate",
+                label: "WordRotate",
+                children: &[Inline::Text("WordRotate")],
+            },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("words")],
+                            &[Inline::Text("Signal<Vec<String>>")],
+                            &[],
+                            &[Inline::Text(
+                                "The phrases, in order. One phrase never turns.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("interval")],
+                            &[Inline::Text("Signal<f64>")],
+                            &[Inline::Text("2.5")],
+                            &[Inline::Text("Seconds each phrase stays.")],
+                        ],
+                        &[
+                            &[Inline::Text("direction")],
+                            &[Inline::Text("Signal<WordRotateDirection>")],
+                            &[],
+                            &[Inline::Text("Which way the drum turns.")],
+                        ],
+                        &[
+                            &[Inline::Text("paused")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Holds the current phrase.")],
+                        ],
+                        &[
+                            &[Inline::Text("pause_on_hover")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Holds the current phrase while the pointer rests on it.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("on_index_change")],
+                            &[Inline::Text("Option<Callback<usize>>")],
+                            &[],
+                            &[Inline::Text("Called with the index of each new phrase.")],
+                        ],
+                        &[
+                            &[Inline::Text("accessible_text")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "What screen readers hear in place of the turning phrase.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes for the outer "),
+                                Inline::Code("span"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("words")],
+                            &[Inline::Text("Vec<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "The phrases, in order. One phrase never turns.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("interval")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("2.5")],
+                            &[Inline::Text("Seconds each phrase stays.")],
+                        ],
+                        &[
+                            &[Inline::Text("direction")],
+                            &[Inline::Text("WordRotateDirection")],
+                            &[],
+                            &[Inline::Text("Which way the drum turns.")],
+                        ],
+                        &[
+                            &[Inline::Text("paused")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Holds the current phrase.")],
+                        ],
+                        &[
+                            &[Inline::Text("pause_on_hover")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Holds the current phrase while the pointer rests on it.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("on_index_change")],
+                            &[Inline::Text("Option<EventHandler<usize>>")],
+                            &[],
+                            &[Inline::Text("Called with the index of each new phrase.")],
+                        ],
+                        &[
+                            &[Inline::Text("accessible_text")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "What screen readers hear in place of the turning phrase.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes for the outer "),
+                                Inline::Code("span"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
+            Block::Heading {
+                level: 2,
+                id: "accessibility-and-motion",
+                label: "Accessibility and motion",
+                children: &[Inline::Text("Accessibility and motion")],
+            },
+            Block::List(&[
+                &[
+                    Inline::Text("Screen readers hear one stable sentence ("),
+                    Inline::Code("accessible_text"),
+                    Inline::Text(
+                        ") instead of a phrase that changes under them. The turning drum is hidden from them.",
+                    ),
+                ],
+                &[Inline::Text(
+                    "The drum turns only while it is on screen and the tab is visible, and holds still under the pointer. For a line that keeps changing on its own, add a pause control as in the third example.",
+                )],
+                &[
+                    Inline::Text(
+                        "A phrase turns in over 500ms with a strong ease-out and leaves in 350ms, fading faster than it turns. The width eases with the same spring as ",
+                    ),
+                    Inline::Code("AnimatedSize"),
+                    Inline::Text("."),
+                ],
+                &[Inline::Text(
+                    "With reduced motion, the phrases cross-fade and the width changes at once.",
+                )],
+            ]),
+        ],
+    },
+];
