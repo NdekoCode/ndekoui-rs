@@ -610,8 +610,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "accordion",
         title: "Accordion - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -727,32 +727,276 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Accordion",
                 children: &[Inline::Text("Accordion")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the accordion container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Signal<Transition>")],
+                            &[Inline::Text(
+                                "Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0))",
+                            )],
+                            &[Inline::Text("Transition settings for animation effects.")],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("Signal<AccordionVariants>")],
+                            &[],
+                            &[Inline::Text(
+                                "Custom variants for expanded and collapsed states.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("expanded_value")],
+                            &[Inline::Text("Option<Signal<Option<String>>>")],
+                            &[],
+                            &[Inline::Text("Controlled expanded value.")],
+                        ],
+                        &[
+                            &[Inline::Text("on_value_change")],
+                            &[Inline::Text("Option<Callback<Option<String>>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Callback function when the expanded value changes.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text("The content elements of the accordion.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the accordion container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Transition")],
+                            &[Inline::Text(
+                                "Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0))",
+                            )],
+                            &[Inline::Text("Transition settings for animation effects.")],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("AccordionVariants")],
+                            &[],
+                            &[Inline::Text(
+                                "Custom variants for expanded and collapsed states.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("expanded_value")],
+                            &[Inline::Text("Option<ReadSignal<Option<String>>>")],
+                            &[],
+                            &[Inline::Text("Controlled expanded value.")],
+                        ],
+                        &[
+                            &[Inline::Text("on_value_change")],
+                            &[Inline::Text("Option<EventHandler<Option<String>>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Callback function when the expanded value changes.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("The content elements of the accordion.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "accordionitem",
                 label: "AccordionItem",
                 children: &[Inline::Text("AccordionItem")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("value")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text(
+                                "Unique identifier for controlling the accordion item state.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the accordion item container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text("The content elements of the accordion item.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("value")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text(
+                                "Unique identifier for controlling the accordion item state.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the accordion item container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("The content elements of the accordion item.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "accordiontrigger",
                 label: "AccordionTrigger",
                 children: &[Inline::Text("AccordionTrigger")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the trigger element.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text(
+                                "Content of the trigger, typically a string or formatted text.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the trigger element.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "Content of the trigger, typically a string or formatted text.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "accordioncontent",
                 label: "AccordionContent",
                 children: &[Inline::Text("AccordionContent")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the content container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("ChildrenFn")],
+                            &[],
+                            &[Inline::Text(
+                                "The content displayed when the accordion item is expanded.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the content container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "The content displayed when the accordion item is expanded.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "android",
         title: "Android - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -887,6 +1131,206 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Android",
                 children: &[Inline::Text("Android")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("image_src")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("A picture covering the screen.")],
+                        ],
+                        &[
+                            &[Inline::Text("video_src")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "A muted looping video covering the screen. It wins over ",
+                                ),
+                                Inline::Code("image_src"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("alt")],
+                            &[Inline::Text("Signal<String>")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "The text alternative of the picture or the video. Leave it empty when ",
+                                ),
+                                Inline::Code("label"),
+                                Inline::Text(" already says what the screen shows."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("finish")],
+                            &[Inline::Text("Signal<AndroidFinish>")],
+                            &[Inline::Text("AndroidFinish::Black")],
+                            &[Inline::Text("The aluminium of the frame and the buttons.")],
+                        ],
+                        &[
+                            &[Inline::Text("status_bar")],
+                            &[Inline::Text("Signal<AndroidStatusBar>")],
+                            &[Inline::Text("AndroidStatusBar::Auto")],
+                            &[
+                                Inline::Text("The colour of the status bar and the gesture bar. "),
+                                Inline::Code("auto"),
+                                Inline::Text(
+                                    " uses the text colour of the theme; set it for a picture.",
+                                ),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("time")],
+                            &[Inline::Text("Signal<String>")],
+                            &[Inline::Text("\"9:41\"")],
+                            &[Inline::Text(
+                                "The time in the status bar. An empty string leaves it out, as on a lock screen.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("safe_area")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Keeps live UI below the status bar and above the gesture bar. Turn it off to draw under them.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("label")],
+                            &[Inline::Text("Signal<String>")],
+                            &[Inline::Text("\"Phone screen\"")],
+                            &[Inline::Text("The accessible name of the figure.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for the device. Its width sets the size, up to the 450px of the real device.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Your own inline style, written after the phone's.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Option<Children>")],
+                            &[],
+                            &[Inline::Text(
+                                "Live UI for the screen, drawn above the picture or the video when both are given. It scrolls when it is taller.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("image_src")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("A picture covering the screen.")],
+                        ],
+                        &[
+                            &[Inline::Text("video_src")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "A muted looping video covering the screen. It wins over ",
+                                ),
+                                Inline::Code("image_src"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("alt")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "The text alternative of the picture or the video. Leave it empty when ",
+                                ),
+                                Inline::Code("label"),
+                                Inline::Text(" already says what the screen shows."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("finish")],
+                            &[Inline::Text("AndroidFinish")],
+                            &[Inline::Text("AndroidFinish::Black")],
+                            &[Inline::Text("The aluminium of the frame and the buttons.")],
+                        ],
+                        &[
+                            &[Inline::Text("status_bar")],
+                            &[Inline::Text("AndroidStatusBar")],
+                            &[Inline::Text("AndroidStatusBar::Auto")],
+                            &[
+                                Inline::Text("The colour of the status bar and the gesture bar. "),
+                                Inline::Code("auto"),
+                                Inline::Text(
+                                    " uses the text colour of the theme; set it for a picture.",
+                                ),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("time")],
+                            &[Inline::Text("String")],
+                            &[Inline::Text("\"9:41\"")],
+                            &[Inline::Text(
+                                "The time in the status bar. An empty string leaves it out, as on a lock screen.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("safe_area")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Keeps live UI below the status bar and above the gesture bar. Turn it off to draw under them.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("label")],
+                            &[Inline::Text("String")],
+                            &[Inline::Text("\"Phone screen\"")],
+                            &[Inline::Text("The accessible name of the figure.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for the device. Its width sets the size, up to the 450px of the real device.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Your own inline style, written after the phone's.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Option<Element>")],
+                            &[],
+                            &[Inline::Text(
+                                "Live UI for the screen, drawn above the picture or the video when both are given. It scrolls when it is taller.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Paragraph(&[
                 Inline::Text(
                     "Everything is clipped to the corner radius of the screen. Live UI renders at its own size; the hardware, the status bar and the camera scale with the width. The device is a size container, so live UI can scale with it too through ",
@@ -915,8 +1359,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "animated-background",
         title: "Animated background - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -1030,14 +1474,136 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Component API",
                 children: &[Inline::Text("Component API")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("default_value")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "The default value to be used as the active item identifier.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("on_value_change")],
+                            &[Inline::Text("Option<Callback<Option<String>>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Callback function that is called when the active item changes.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "The class name to apply to the animated background for custom styling.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Option<Transition>")],
+                            &[],
+                            &[Inline::Text("The transition effect for animation effects.")],
+                        ],
+                        &[
+                            &[Inline::Text("enable_hover")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[
+                                Inline::Text("Enables or disables the hover effect. When "),
+                                Inline::Code("enable_hover"),
+                                Inline::Text(" is true, spacing between children cannot be added."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "The content to be displayed within the animated background. ",
+                                ),
+                                Inline::Strong(&[
+                                    Inline::Text("Each child must have a unique "),
+                                    Inline::Code("data-id"),
+                                    Inline::Text(" attribute to ensure correct functionality."),
+                                ]),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("default_value")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "The default value to be used as the active item identifier.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("on_value_change")],
+                            &[Inline::Text("Option<EventHandler<Option<String>>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Callback function that is called when the active item changes.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "The class name to apply to the animated background for custom styling.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Option<Transition>")],
+                            &[],
+                            &[Inline::Text("The transition effect for animation effects.")],
+                        ],
+                        &[
+                            &[Inline::Text("enable_hover")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[
+                                Inline::Text("Enables or disables the hover effect. When "),
+                                Inline::Code("enable_hover"),
+                                Inline::Text(" is true, spacing between children cannot be added."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "The content to be displayed within the animated background. ",
+                                ),
+                                Inline::Strong(&[
+                                    Inline::Text("Each child must have a unique "),
+                                    Inline::Code("data-id"),
+                                    Inline::Text(" attribute to ensure correct functionality."),
+                                ]),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "animated-beam",
         title: "Animated Beam - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -1174,6 +1740,246 @@ pub static PAGES: &[DocsPage] = &[
                 Inline::Code("position: relative"),
                 Inline::Text("."),
             ]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("NodeRef<Div>")],
+                            &[],
+                            &[Inline::Text(
+                                "The element the beam is drawn in. It is observed for size changes.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("from_ref")],
+                            &[Inline::Text("NodeRef<Div>")],
+                            &[],
+                            &[Inline::Text(
+                                "The node the beam starts from, at its centre.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("to_ref")],
+                            &[Inline::Text("NodeRef<Div>")],
+                            &[],
+                            &[Inline::Text("The node the beam ends at, at its centre.")],
+                        ],
+                        &[
+                            &[Inline::Text("curvature")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[Inline::Text(
+                                "How far the middle of the line bends away from a straight line, in px.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("reverse")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[
+                                Inline::Text("Whether the highlight travels from "),
+                                Inline::Code("to_ref"),
+                                Inline::Text(" to "),
+                                Inline::Code("from_ref"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("3.0")],
+                            &[Inline::Text("Seconds for one trip of the highlight.")],
+                        ],
+                        &[
+                            &[Inline::Text("delay")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[Inline::Text("Seconds before the first trip.")],
+                        ],
+                        &[
+                            &[Inline::Text("repeat_delay")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text("Seconds of rest between two trips.")],
+                        ],
+                        &[
+                            &[Inline::Text("start_x_offset")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[
+                                Inline::Text(
+                                    "Moves the start of the beam sideways from the centre of ",
+                                ),
+                                Inline::Code("from_ref"),
+                                Inline::Text(", in px."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("start_y_offset")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[
+                                Inline::Text(
+                                    "Moves the start of the beam up or down from the centre of ",
+                                ),
+                                Inline::Code("from_ref"),
+                                Inline::Text(", in px."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("end_x_offset")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[
+                                Inline::Text(
+                                    "Moves the end of the beam sideways from the centre of ",
+                                ),
+                                Inline::Code("to_ref"),
+                                Inline::Text(", in px."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("end_y_offset")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[
+                                Inline::Text(
+                                    "Moves the end of the beam up or down from the centre of ",
+                                ),
+                                Inline::Code("to_ref"),
+                                Inline::Text(", in px."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the SVG.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("BeamAnchor")],
+                            &[],
+                            &[Inline::Text(
+                                "The element the beam is drawn in. It is observed for size changes.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("from_ref")],
+                            &[Inline::Text("BeamAnchor")],
+                            &[],
+                            &[Inline::Text(
+                                "The node the beam starts from, at its centre.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("to_ref")],
+                            &[Inline::Text("BeamAnchor")],
+                            &[],
+                            &[Inline::Text("The node the beam ends at, at its centre.")],
+                        ],
+                        &[
+                            &[Inline::Text("curvature")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[Inline::Text(
+                                "How far the middle of the line bends away from a straight line, in px.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("reverse")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[
+                                Inline::Text("Whether the highlight travels from "),
+                                Inline::Code("to_ref"),
+                                Inline::Text(" to "),
+                                Inline::Code("from_ref"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("3.0")],
+                            &[Inline::Text("Seconds for one trip of the highlight.")],
+                        ],
+                        &[
+                            &[Inline::Text("delay")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[Inline::Text("Seconds before the first trip.")],
+                        ],
+                        &[
+                            &[Inline::Text("repeat_delay")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text("Seconds of rest between two trips.")],
+                        ],
+                        &[
+                            &[Inline::Text("start_x_offset")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[
+                                Inline::Text(
+                                    "Moves the start of the beam sideways from the centre of ",
+                                ),
+                                Inline::Code("from_ref"),
+                                Inline::Text(", in px."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("start_y_offset")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[
+                                Inline::Text(
+                                    "Moves the start of the beam up or down from the centre of ",
+                                ),
+                                Inline::Code("from_ref"),
+                                Inline::Text(", in px."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("end_x_offset")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[
+                                Inline::Text(
+                                    "Moves the end of the beam sideways from the centre of ",
+                                ),
+                                Inline::Code("to_ref"),
+                                Inline::Text(", in px."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("end_y_offset")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[
+                                Inline::Text(
+                                    "Moves the end of the beam up or down from the centre of ",
+                                ),
+                                Inline::Code("to_ref"),
+                                Inline::Text(", in px."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the SVG.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "beamnode",
@@ -1185,6 +1991,94 @@ pub static PAGES: &[DocsPage] = &[
                 Inline::Code("<div>"),
                 Inline::Text("."),
             ]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("node_ref")],
+                            &[Inline::Text("NodeRef<Div>")],
+                            &[],
+                            &[
+                                Inline::Text("The tile's element, which an "),
+                                Inline::Code("AnimatedBeam"),
+                                Inline::Text(" finds it by."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("material")],
+                            &[Inline::Text("BeamNodeMaterial")],
+                            &[Inline::Text("BeamNodeMaterial::Tile")],
+                            &[Inline::Text(
+                                "A flat tinted tile, a neutral key cap, or a gem plate in the primary colour.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("size")],
+                            &[Inline::Text("BeamNodeSize")],
+                            &[Inline::Text("BeamNodeSize::Md")],
+                            &[Inline::Text(
+                                "40, 48 or 64px, with the icon sized to match.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the tile.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("node_ref")],
+                            &[Inline::Text("Option<BeamAnchor>")],
+                            &[],
+                            &[
+                                Inline::Text("The tile's anchor, which an "),
+                                Inline::Code("AnimatedBeam"),
+                                Inline::Text(" finds it by."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("material")],
+                            &[Inline::Text("BeamNodeMaterial")],
+                            &[Inline::Text("BeamNodeMaterial::Tile")],
+                            &[Inline::Text(
+                                "A flat tinted tile, a neutral key cap, or a gem plate in the primary colour.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("size")],
+                            &[Inline::Text("BeamNodeSize")],
+                            &[Inline::Text("BeamNodeSize::Md")],
+                            &[Inline::Text(
+                                "40, 48 or 64px, with the icon sized to match.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the tile.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 2,
                 id: "accessibility-and-motion",
@@ -1233,8 +2127,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "animated-group",
         title: "Animated Group - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -1339,14 +2233,86 @@ pub static PAGES: &[DocsPage] = &[
                 label: "AnimatedGroup",
                 children: &[Inline::Text("AnimatedGroup")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("items")],
+                            &[Inline::Text("Vec<AnyView>")],
+                            &[],
+                            &[Inline::Text("The items, in order.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("AnimatedGroupVariants")],
+                            &[],
+                            &[Inline::Text(
+                                "Custom variants for container and item animations.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("preset")],
+                            &[Inline::Text("AnimatedGroupPreset")],
+                            &[Inline::Text("AnimatedGroupPreset::Fade")],
+                            &[Inline::Text(
+                                "Preset animations to apply to the group of elements.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("items")],
+                            &[Inline::Text("Vec<Element>")],
+                            &[],
+                            &[Inline::Text("The items, in order.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("AnimatedGroupVariants")],
+                            &[],
+                            &[Inline::Text(
+                                "Custom variants for container and item animations.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("preset")],
+                            &[Inline::Text("AnimatedGroupPreset")],
+                            &[Inline::Text("AnimatedGroupPreset::Fade")],
+                            &[Inline::Text(
+                                "Preset animations to apply to the group of elements.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "animated-number",
         title: "Animated Number - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -1443,14 +2409,66 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Component API",
                 children: &[Inline::Text("Component API")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("value")],
+                            &[Inline::Text("Signal<f64>")],
+                            &[],
+                            &[Inline::Text("The number to be animated.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the number item container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("spring_options")],
+                            &[Inline::Text("SpringOptions")],
+                            &[],
+                            &[Inline::Text("Spring options for the animation.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("value")],
+                            &[Inline::Text("f64")],
+                            &[],
+                            &[Inline::Text("The number to be animated.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the number item container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("spring_options")],
+                            &[Inline::Text("SpringOptions")],
+                            &[],
+                            &[Inline::Text("Spring options for the animation.")],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "border-beam",
         title: "Border Beam - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -1564,6 +2582,154 @@ pub static PAGES: &[DocsPage] = &[
                 Inline::Code("overflow: hidden"),
                 Inline::Text("."),
             ]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("6.0")],
+                            &[Inline::Text(
+                                "Seconds for a beam to go once around the card.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("length")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.3")],
+                            &[Inline::Text(
+                                "The length of a beam, as a share of the border, from 0 to 1.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("width")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.5")],
+                            &[Inline::Text("The thickness of the beam, in px.")],
+                        ],
+                        &[
+                            &[Inline::Text("count")],
+                            &[Inline::Text("u32")],
+                            &[Inline::Text("1")],
+                            &[Inline::Text("How many beams travel, evenly spaced.")],
+                        ],
+                        &[
+                            &[Inline::Text("offset")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[Inline::Text(
+                                "Where the beam starts, as a share of the border from the top left corner.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("reverse")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Whether the beam travels anticlockwise.")],
+                        ],
+                        &[
+                            &[Inline::Text("active")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Whether the beam shows. Turning it off fades the beam out, then pauses it.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("radius")],
+                            &[Inline::Text("Option<f64>")],
+                            &[],
+                            &[Inline::Text(
+                                "The corner radius in px, when it should not be read from the card.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes for the SVG. The colour comes from "),
+                                Inline::Code("text-primary"),
+                                Inline::Text(" and can be replaced."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("6.0")],
+                            &[Inline::Text(
+                                "Seconds for a beam to go once around the card.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("length")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.3")],
+                            &[Inline::Text(
+                                "The length of a beam, as a share of the border, from 0 to 1.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("width")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.5")],
+                            &[Inline::Text("The thickness of the beam, in px.")],
+                        ],
+                        &[
+                            &[Inline::Text("count")],
+                            &[Inline::Text("u32")],
+                            &[Inline::Text("1")],
+                            &[Inline::Text("How many beams travel, evenly spaced.")],
+                        ],
+                        &[
+                            &[Inline::Text("offset")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[Inline::Text(
+                                "Where the beam starts, as a share of the border from the top left corner.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("reverse")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Whether the beam travels anticlockwise.")],
+                        ],
+                        &[
+                            &[Inline::Text("active")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Whether the beam shows. Turning it off fades the beam out, then pauses it.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("radius")],
+                            &[Inline::Text("Option<f64>")],
+                            &[],
+                            &[Inline::Text(
+                                "The corner radius in px, when it should not be read from the card.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes for the SVG. The colour comes from "),
+                                Inline::Code("text-primary"),
+                                Inline::Text(" and can be replaced."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 2,
                 id: "accessibility-and-motion",
@@ -1587,8 +2753,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "border-trail",
         title: "Border Trail - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -1693,14 +2859,102 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Border Trail",
                 children: &[Inline::Text("Border Trail")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Additional CSS classes for styling the border trail.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("size")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("60.0")],
+                            &[Inline::Text("Size of the animated border effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("BorderTrailTransition")],
+                            &[Inline::Text(
+                                "BorderTrailTransition { duration: 5.0, ease: CubicBezier::new(0.0, 0.0, 1.0, 1.0), repeat: None, }",
+                            )],
+                            &[Inline::Text(
+                                "Custom transition settings for the animation.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("on_animation_complete")],
+                            &[Inline::Text("Option<Callback<()>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Callback function triggered when the animation completes.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("More inline styles for the light.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Additional CSS classes for styling the border trail.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("size")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("60.0")],
+                            &[Inline::Text("Size of the animated border effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("BorderTrailTransition")],
+                            &[Inline::Text(
+                                "BorderTrailTransition { duration: 5.0, ease: CubicBezier::new(0.0, 0.0, 1.0, 1.0), repeat: None, }",
+                            )],
+                            &[Inline::Text(
+                                "Custom transition settings for the animation.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("on_animation_complete")],
+                            &[Inline::Text("Option<EventHandler<()>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Callback function triggered when the animation completes.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("More inline styles for the light.")],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "carousel",
         title: "Carousel - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -1810,22 +3064,44 @@ pub static PAGES: &[DocsPage] = &[
                     label: "Autoplay and loop",
                     children: &[Inline::Text("Autoplay and loop")],
                 },
-                Block::Paragraph(&[
-                    Inline::Code("autoplay"),
-                    Inline::Text(" moves to the next slide every "),
-                    Inline::Code("autoplay_delay"),
-                    Inline::Text(
-                        " milliseconds and returns to the first after the last. It pauses while the pointer is over the carousel, while a keyboard user is inside it, while a slide is dragged and while the tab is hidden. ",
-                    ),
-                    Inline::Code("CarouselAutoplayToggle"),
-                    Inline::Text(" gives a lasting pause, and "),
-                    Inline::Code("CarouselProgress type='autoplay'"),
-                    Inline::Text(" shows the time left. With "),
-                    Inline::Code("loop"),
-                    Inline::Text(", the arrows and the arrow keys wrap around too. The dots use "),
-                    Inline::Code("variant='travel'"),
-                    Inline::Text(": one dot slides to the new position."),
-                ]),
+                Block::ByFlavour(ByFlavour {
+                    leptos: &[Block::Paragraph(&[
+                        Inline::Code("autoplay"),
+                        Inline::Text(" moves to the next slide every "),
+                        Inline::Code("autoplay_delay"),
+                        Inline::Text(
+                            " milliseconds and returns to the first after the last. It pauses while the pointer is over the carousel, while a keyboard user is inside it, while a slide is dragged and while the tab is hidden. ",
+                        ),
+                        Inline::Code("CarouselAutoplayToggle"),
+                        Inline::Text(" gives a lasting pause, and "),
+                        Inline::Code("CarouselProgress type=CarouselProgressType::Autoplay"),
+                        Inline::Text(" shows the time left. With "),
+                        Inline::Code("loop"),
+                        Inline::Text(
+                            ", the arrows and the arrow keys wrap around too. The dots use ",
+                        ),
+                        Inline::Code("variant=CarouselIndicatorVariant::Travel"),
+                        Inline::Text(": one dot slides to the new position."),
+                    ])],
+                    dioxus: &[Block::Paragraph(&[
+                        Inline::Code("autoplay"),
+                        Inline::Text(" moves to the next slide every "),
+                        Inline::Code("autoplay_delay"),
+                        Inline::Text(
+                            " milliseconds and returns to the first after the last. It pauses while the pointer is over the carousel, while a keyboard user is inside it, while a slide is dragged and while the tab is hidden. ",
+                        ),
+                        Inline::Code("CarouselAutoplayToggle"),
+                        Inline::Text(" gives a lasting pause, and "),
+                        Inline::Code("CarouselProgress type: CarouselProgressType::Autoplay"),
+                        Inline::Text(" shows the time left. With "),
+                        Inline::Code("loop"),
+                        Inline::Text(
+                            ", the arrows and the arrow keys wrap around too. The dots use ",
+                        ),
+                        Inline::Code("variant: CarouselIndicatorVariant::Travel"),
+                        Inline::Text(": one dot slides to the new position."),
+                    ])],
+                }),
                 Block::Preview(Example {
                     name: "carousel-autoplay",
                     title: "Carousel autoplay",
@@ -1887,16 +3163,28 @@ pub static PAGES: &[DocsPage] = &[
                     label: "Vertical",
                     children: &[Inline::Text("Vertical")],
                 },
-                Block::Paragraph(&[
-                    Inline::Code("orientation='vertical'"),
-                    Inline::Text(
-                        " stacks the slides, turns the arrows and the arrow keys up and down, and drags along the vertical axis. Give ",
-                    ),
-                    Inline::Code("CarouselContent"),
-                    Inline::Text(" a height and the items "),
-                    Inline::Code("basis-full"),
-                    Inline::Text("."),
-                ]),
+                Block::ByFlavour(ByFlavour {
+                    leptos: &[Block::Paragraph(&[
+                        Inline::Code("orientation=Orientation::Vertical"),
+                        Inline::Text(
+                            " stacks the slides, turns the arrows and the arrow keys up and down, and drags along the vertical axis. Give ",
+                        ),
+                        Inline::Code("CarouselContent"),
+                        Inline::Text(" a height and the items "),
+                        Inline::Code("basis-full"),
+                        Inline::Text("."),
+                    ])],
+                    dioxus: &[Block::Paragraph(&[
+                        Inline::Code("orientation: Orientation::Vertical"),
+                        Inline::Text(
+                            " stacks the slides, turns the arrows and the arrow keys up and down, and drags along the vertical axis. Give ",
+                        ),
+                        Inline::Code("CarouselContent"),
+                        Inline::Text(" a height and the items "),
+                        Inline::Code("basis-full"),
+                        Inline::Text("."),
+                    ])],
+                }),
                 Block::Preview(Example {
                     name: "carousel-vertical",
                     title: "Carousel vertical",
@@ -1970,48 +3258,672 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Carousel",
                 children: &[Inline::Text("Carousel")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text("The content elements of the carousel.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the carousel container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("initial_index")],
+                            &[Inline::Text("usize")],
+                            &[Inline::Text("0")],
+                            &[Inline::Text("Initial index of the active carousel item.")],
+                        ],
+                        &[
+                            &[Inline::Text("index")],
+                            &[Inline::Text("MaybeProp<usize>")],
+                            &[],
+                            &[Inline::Text(
+                                "Controlled index of the active carousel item.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("on_index_change")],
+                            &[Inline::Text("Option<Callback<usize>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Callback function when the active index changes.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("disable_drag")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Whether dragging is disabled.")],
+                        ],
+                        &[
+                            &[Inline::Text("orientation")],
+                            &[Inline::Text("Signal<Orientation>")],
+                            &[],
+                            &[Inline::Text(
+                                "The axis of the slides, the arrows, the arrow keys and the drag.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("loop")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Whether the last slide leads back to the first, and the first to the last.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("slides_per_view")],
+                            &[Inline::Text("MaybeProp<f64>")],
+                            &[],
+                            &[Inline::Text(
+                                "How many slides fit in the view; sets their width and stops at the last full view.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("autoplay")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Whether the slides advance on their own. Off under reduced motion.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("autoplay_delay")],
+                            &[Inline::Text("Signal<f64>")],
+                            &[Inline::Text("5000.0")],
+                            &[Inline::Text("The time on each slide, in milliseconds.")],
+                        ],
+                        &[
+                            &[Inline::Text("aria_label")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("The name of the carousel region.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("The content elements of the carousel.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the carousel container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("initial_index")],
+                            &[Inline::Text("usize")],
+                            &[Inline::Text("0")],
+                            &[Inline::Text("Initial index of the active carousel item.")],
+                        ],
+                        &[
+                            &[Inline::Text("index")],
+                            &[Inline::Text("Option<usize>")],
+                            &[],
+                            &[Inline::Text(
+                                "Controlled index of the active carousel item.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("on_index_change")],
+                            &[Inline::Text("Option<EventHandler<usize>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Callback function when the active index changes.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("disable_drag")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Whether dragging is disabled.")],
+                        ],
+                        &[
+                            &[Inline::Text("orientation")],
+                            &[Inline::Text("Orientation")],
+                            &[],
+                            &[Inline::Text(
+                                "The axis of the slides, the arrows, the arrow keys and the drag.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("loop")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Whether the last slide leads back to the first, and the first to the last.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("slides_per_view")],
+                            &[Inline::Text("Option<f64>")],
+                            &[],
+                            &[Inline::Text(
+                                "How many slides fit in the view; sets their width and stops at the last full view.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("autoplay")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Whether the slides advance on their own. Off under reduced motion.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("autoplay_delay")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("5000.0")],
+                            &[Inline::Text("The time on each slide, in milliseconds.")],
+                        ],
+                        &[
+                            &[Inline::Text("aria_label")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("The name of the carousel region.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "carouselnavigation",
                 label: "CarouselNavigation",
                 children: &[Inline::Text("CarouselNavigation")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the navigation container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class_button")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the navigation buttons.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("always_show")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Whether navigation buttons are always visible.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the navigation container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class_button")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the navigation buttons.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("always_show")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Whether navigation buttons are always visible.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "carouselindicator",
                 label: "CarouselIndicator",
                 children: &[Inline::Text("CarouselIndicator")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the indicator container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class_button")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the indicator buttons.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("variant")],
+                            &[Inline::Text("Signal<CarouselIndicatorVariant>")],
+                            &[Inline::Text("CarouselIndicatorVariant::Dots")],
+                            &[
+                                Inline::Text("With "),
+                                Inline::Code("travel"),
+                                Inline::Text(", one dot slides to the active position."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the indicator container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class_button")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the indicator buttons.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("variant")],
+                            &[Inline::Text("CarouselIndicatorVariant")],
+                            &[Inline::Text("CarouselIndicatorVariant::Dots")],
+                            &[
+                                Inline::Text("With "),
+                                Inline::Code("travel"),
+                                Inline::Text(", one dot slides to the active position."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "carouselprogress",
                 label: "CarouselProgress",
                 children: &[Inline::Text("CarouselProgress")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the track.")],
+                        ],
+                        &[
+                            &[Inline::Text("class_bar")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the bar.")],
+                        ],
+                        &[
+                            &[Inline::Text("type")],
+                            &[Inline::Text("CarouselProgressType")],
+                            &[Inline::Text("CarouselProgressType::Position")],
+                            &[Inline::Text(
+                                "The position among the slides, or the time left on this slide.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the track.")],
+                        ],
+                        &[
+                            &[Inline::Text("class_bar")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the bar.")],
+                        ],
+                        &[
+                            &[Inline::Text("type")],
+                            &[Inline::Text("CarouselProgressType")],
+                            &[Inline::Text("CarouselProgressType::Position")],
+                            &[Inline::Text(
+                                "The position among the slides, or the time left on this slide.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "carouselautoplaytoggle",
                 label: "CarouselAutoplayToggle",
                 children: &[Inline::Text("CarouselAutoplayToggle")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[&[
+                        &[Inline::Text("class")],
+                        &[Inline::Text("MaybeProp<String>")],
+                        &[],
+                        &[
+                            Inline::Text(
+                                "Optional CSS class for the button. It renders only with ",
+                            ),
+                            Inline::Code("autoplay"),
+                            Inline::Text("."),
+                        ],
+                    ]],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[&[
+                        &[Inline::Text("class")],
+                        &[Inline::Text("Option<String>")],
+                        &[],
+                        &[
+                            Inline::Text(
+                                "Optional CSS class for the button. It renders only with ",
+                            ),
+                            Inline::Code("autoplay"),
+                            Inline::Text("."),
+                        ],
+                    ]],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "carouselthumbnails-and-carouselthumbnail",
                 label: "CarouselThumbnails and CarouselThumbnail",
                 children: &[Inline::Text("CarouselThumbnails and CarouselThumbnail")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Component", "Prop", "Type", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("CarouselThumbnails")],
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[Inline::Text("The thumbnails.")],
+                        ],
+                        &[
+                            &[Inline::Text("CarouselThumbnails")],
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[
+                                Inline::Text("Optional CSS class, "),
+                                Inline::Code("size-14"),
+                                Inline::Text(" by default."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("CarouselThumbnails")],
+                            &[Inline::Text("aria_label")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[
+                                Inline::Text("Its name, "),
+                                Inline::Code("Go to slide n"),
+                                Inline::Text(" by default."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("CarouselThumbnail")],
+                            &[Inline::Text("index")],
+                            &[Inline::Text("usize")],
+                            &[Inline::Text("The slide it opens.")],
+                        ],
+                        &[
+                            &[Inline::Text("CarouselThumbnail")],
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[Inline::Text("The thumbnails.")],
+                        ],
+                        &[
+                            &[Inline::Text("CarouselThumbnail")],
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[
+                                Inline::Text("Optional CSS class, "),
+                                Inline::Code("size-14"),
+                                Inline::Text(" by default."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("CarouselThumbnail")],
+                            &[Inline::Text("aria_label")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[
+                                Inline::Text("Its name, "),
+                                Inline::Code("Go to slide n"),
+                                Inline::Text(" by default."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Component", "Prop", "Type", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("CarouselThumbnails")],
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[Inline::Text("The thumbnails.")],
+                        ],
+                        &[
+                            &[Inline::Text("CarouselThumbnails")],
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[
+                                Inline::Text("Optional CSS class, "),
+                                Inline::Code("size-14"),
+                                Inline::Text(" by default."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("CarouselThumbnails")],
+                            &[Inline::Text("aria_label")],
+                            &[Inline::Text("String")],
+                            &[
+                                Inline::Text("Its name, "),
+                                Inline::Code("Go to slide n"),
+                                Inline::Text(" by default."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("CarouselThumbnail")],
+                            &[Inline::Text("index")],
+                            &[Inline::Text("usize")],
+                            &[Inline::Text("The slide it opens.")],
+                        ],
+                        &[
+                            &[Inline::Text("CarouselThumbnail")],
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[Inline::Text("The thumbnails.")],
+                        ],
+                        &[
+                            &[Inline::Text("CarouselThumbnail")],
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[
+                                Inline::Text("Optional CSS class, "),
+                                Inline::Code("size-14"),
+                                Inline::Text(" by default."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("CarouselThumbnail")],
+                            &[Inline::Text("aria_label")],
+                            &[Inline::Text("Option<String>")],
+                            &[
+                                Inline::Text("Its name, "),
+                                Inline::Code("Go to slide n"),
+                                Inline::Text(" by default."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "carouselcontent",
                 label: "CarouselContent",
                 children: &[Inline::Text("CarouselContent")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text(
+                                "The sliding elements or items of the carousel.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for additional styling.")],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Signal<Transition>")],
+                            &[Inline::Text(
+                                "Transition::Spring(SpringOptions::physical(90.0, 18.0, 1.0))",
+                            )],
+                            &[Inline::Text(
+                                "Optional motion transition for animating slides.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "The sliding elements or items of the carousel.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for additional styling.")],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Transition")],
+                            &[Inline::Text(
+                                "Transition::Spring(SpringOptions::physical(90.0, 18.0, 1.0))",
+                            )],
+                            &[Inline::Text(
+                                "Optional motion transition for animating slides.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "carouselitem",
                 label: "CarouselItem",
                 children: &[Inline::Text("CarouselItem")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text(
+                                "The individual content item within the carousel.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the carousel item.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "The individual content item within the carousel.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the carousel item.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "usecarousel",
@@ -2027,8 +3939,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "code-tree-viewer",
         title: "Code Tree Viewer - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -2124,11 +4036,113 @@ pub static PAGES: &[DocsPage] = &[
                 label: "CodeTreeViewer",
                 children: &[Inline::Text("CodeTreeViewer")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("files")],
+                            &[Inline::Text("Vec<CodeTreeFile>")],
+                            &[],
+                            &[Inline::Text("The files to show.")],
+                        ],
+                        &[
+                            &[Inline::Text("default_path")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("The file shown on mount.")],
+                        ],
+                        &[
+                            &[Inline::Text("show_line_numbers")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text("Whether each line starts with its number.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the frame, such as its height.")],
+                        ],
+                        &[
+                            &[Inline::Text("aria_label")],
+                            &[Inline::Text("Signal<String>")],
+                            &[Inline::Text("\"Files\"")],
+                            &[Inline::Text("The name of the tree.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("files")],
+                            &[Inline::Text("Vec<CodeTreeFile>")],
+                            &[],
+                            &[Inline::Text("The files to show.")],
+                        ],
+                        &[
+                            &[Inline::Text("default_path")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("The file shown on mount.")],
+                        ],
+                        &[
+                            &[Inline::Text("show_line_numbers")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text("Whether each line starts with its number.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the frame, such as its height.")],
+                        ],
+                        &[
+                            &[Inline::Text("aria_label")],
+                            &[Inline::Text("String")],
+                            &[Inline::Text("\"Files\"")],
+                            &[Inline::Text("The name of the tree.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "codetreefile",
                 label: "CodeTreeFile",
                 children: &[Inline::Text("CodeTreeFile")],
+            },
+            Block::Table {
+                titles: &["Field", "Type", "Description"],
+                rows: &[
+                    &[
+                        &[Inline::Text("path")],
+                        &[Inline::Text("String")],
+                        &[
+                            Inline::Text("The file path with "),
+                            Inline::Code("/"),
+                            Inline::Text(" between folders, such as "),
+                            Inline::Code("src/lib/format-day.ts"),
+                            Inline::Text("."),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Text("code")],
+                        &[Inline::Text("String")],
+                        &[Inline::Text("The content of the file.")],
+                    ],
+                    &[
+                        &[Inline::Text("language")],
+                        &[Inline::Text("Option<String>")],
+                        &[
+                            Inline::Text("The language of the code, such as "),
+                            Inline::Code("rust"),
+                            Inline::Text(". By default it comes from the file extension."),
+                        ],
+                    ],
+                ],
             },
             Block::Heading {
                 level: 2,
@@ -2456,6 +4470,117 @@ pub static PAGES: &[DocsPage] = &[
                 }],
             }),
             Block::Heading {
+                level: 3,
+                id: "confettibutton",
+                label: "ConfettiButton",
+                children: &[Inline::Text("ConfettiButton")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Our "),
+                Inline::Code("Button"),
+                Inline::Text(", with every prop it takes, plus:"),
+            ]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("options")],
+                            &[Inline::Text("ConfettiOptions")],
+                            &[],
+                            &[Inline::Text(
+                                "Options for the burst. The origin is the button unless you set one.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("variant")],
+                            &[Inline::Text("Signal<ButtonVariant>")],
+                            &[],
+                            &[Inline::Text("How the button is drawn.")],
+                        ],
+                        &[
+                            &[Inline::Text("size")],
+                            &[Inline::Text("Signal<ButtonSize>")],
+                            &[],
+                            &[Inline::Text("How large the button is.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the button.")],
+                        ],
+                        &[
+                            &[Inline::Text("disabled")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Whether the button ignores the user.")],
+                        ],
+                        &[
+                            &[Inline::Text("on_click")],
+                            &[Inline::Text("Option<Callback<MouseEvent>>")],
+                            &[],
+                            &[Inline::Text("Runs before the burst is thrown.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text("What the button shows.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("options")],
+                            &[Inline::Text("ConfettiOptions")],
+                            &[],
+                            &[Inline::Text(
+                                "Options for the burst. The origin is the button unless you set one.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("variant")],
+                            &[Inline::Text("ButtonVariant")],
+                            &[],
+                            &[Inline::Text("How the button is drawn.")],
+                        ],
+                        &[
+                            &[Inline::Text("size")],
+                            &[Inline::Text("ButtonSize")],
+                            &[],
+                            &[Inline::Text("How large the button is.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the button.")],
+                        ],
+                        &[
+                            &[Inline::Text("disabled")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Whether the button ignores the user.")],
+                        ],
+                        &[
+                            &[Inline::Text("onclick")],
+                            &[Inline::Text("Option<EventHandler<MouseEvent>>")],
+                            &[],
+                            &[Inline::Text("Runs before the burst is thrown.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("What the button shows.")],
+                        ],
+                    ],
+                }],
+            }),
+            Block::Heading {
                 level: 2,
                 id: "accessibility-and-motion",
                 label: "Accessibility and motion",
@@ -2481,8 +4606,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "cursor",
         title: "Cursor - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -2581,14 +4706,146 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Component API",
                 children: &[Inline::Text("Component API")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("ChildrenFn")],
+                            &[],
+                            &[Inline::Text(
+                                "Children to be rendered within the custom cursor. Mandatory.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the custom cursor container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("spring_config")],
+                            &[Inline::Text("SpringOptions")],
+                            &[Inline::Text(
+                                "SpringOptions { duration: Some(0.0), ..SpringOptions::NONE }",
+                            )],
+                            &[Inline::Text(
+                                "Configuration for the spring physics used in the cursor's movement.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("attach_to_parent")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[
+                                Inline::Text("If "),
+                                Inline::Code("true"),
+                                Inline::Text(
+                                    ", the cursor will only be visible when hovering over its parent component.",
+                                ),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Option<Transition>")],
+                            &[],
+                            &[Inline::Text("Transition settings for animation effects.")],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("Option<CursorVariants>")],
+                            &[],
+                            &[Inline::Text(
+                                "Variants for controlling the animation states with specific properties for initial, animate, and exit states.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("on_position_change")],
+                            &[Inline::Text("Option<Callback<(f64, f64)>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Callback function that is called when the cursor position changes.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "Children to be rendered within the custom cursor. Mandatory.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the custom cursor container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("spring_config")],
+                            &[Inline::Text("SpringOptions")],
+                            &[Inline::Text(
+                                "SpringOptions { duration: Some(0.0), ..SpringOptions::NONE }",
+                            )],
+                            &[Inline::Text(
+                                "Configuration for the spring physics used in the cursor's movement.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("attach_to_parent")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[
+                                Inline::Text("If "),
+                                Inline::Code("true"),
+                                Inline::Text(
+                                    ", the cursor will only be visible when hovering over its parent component.",
+                                ),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Option<Transition>")],
+                            &[],
+                            &[Inline::Text("Transition settings for animation effects.")],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("Option<CursorVariants>")],
+                            &[],
+                            &[Inline::Text(
+                                "Variants for controlling the animation states with specific properties for initial, animate, and exit states.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("on_position_change")],
+                            &[Inline::Text("Option<EventHandler<(f64, f64)>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Callback function that is called when the cursor position changes.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "dialog",
         title: "Dialog - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -2744,50 +5001,434 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Dialog",
                 children: &[Inline::Text("Dialog")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("Signal<DialogVariants>")],
+                            &[],
+                            &[Inline::Text(
+                                "Variants for controlling the animation states with specific properties for initial, animate, and exit states.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Signal<Transition>")],
+                            &[Inline::Text("Transition::tween(0.2, EASE_OUT)")],
+                            &[Inline::Text("Transition settings for animation effects.")],
+                        ],
+                        &[
+                            &[Inline::Text("default_open")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[
+                                Inline::Text("If "),
+                                Inline::Code("true"),
+                                Inline::Text(", the dialog will be open by default."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("on_open_change")],
+                            &[Inline::Text("Option<Callback<bool>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Callback function that is called when the dialog's open state changes.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("open")],
+                            &[Inline::Text("MaybeProp<bool>")],
+                            &[],
+                            &[Inline::Text("Controlled open state of the dialog.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text("Children to be rendered within the dialog.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("DialogVariants")],
+                            &[],
+                            &[Inline::Text(
+                                "Variants for controlling the animation states with specific properties for initial, animate, and exit states.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Transition")],
+                            &[Inline::Text("Transition::tween(0.2, EASE_OUT)")],
+                            &[Inline::Text("Transition settings for animation effects.")],
+                        ],
+                        &[
+                            &[Inline::Text("default_open")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[
+                                Inline::Text("If "),
+                                Inline::Code("true"),
+                                Inline::Text(", the dialog will be open by default."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("on_open_change")],
+                            &[Inline::Text("Option<EventHandler<bool>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Callback function that is called when the dialog's open state changes.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("open")],
+                            &[Inline::Text("Option<bool>")],
+                            &[],
+                            &[Inline::Text("Controlled open state of the dialog.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("Children to be rendered within the dialog.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "dialogtrigger",
                 label: "DialogTrigger",
                 children: &[Inline::Text("DialogTrigger")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the trigger button.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text(
+                                "The content to be rendered inside the trigger button.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the trigger button.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "The content to be rendered inside the trigger button.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "dialogcontent",
                 label: "DialogContent",
                 children: &[Inline::Text("DialogContent")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the dialog content.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("ChildrenFn")],
+                            &[],
+                            &[Inline::Text(
+                                "The content to be rendered inside the dialog.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the dialog content.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "The content to be rendered inside the dialog.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "dialogheader",
                 label: "DialogHeader",
                 children: &[Inline::Text("DialogHeader")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the dialog header.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text(
+                                "The content to be rendered inside the dialog header.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the dialog header.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "The content to be rendered inside the dialog header.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "dialogtitle",
                 label: "DialogTitle",
                 children: &[Inline::Text("DialogTitle")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the dialog title.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text(
+                                "The title content to be rendered inside the dialog.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the dialog title.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "The title content to be rendered inside the dialog.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "dialogdescription",
                 label: "DialogDescription",
                 children: &[Inline::Text("DialogDescription")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the dialog description.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text(
+                                "The description content to be rendered inside the dialog.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the dialog description.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "The description content to be rendered inside the dialog.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "dialogclose",
                 label: "DialogClose",
                 children: &[Inline::Text("DialogClose")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the close button.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("disabled")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("false")],
+                            &[
+                                Inline::Text("If "),
+                                Inline::Code("true"),
+                                Inline::Text(", the close button will be disabled."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Option<Children>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional content to be rendered inside the close button. If not provided, a default close icon will be used.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the close button.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("disabled")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[
+                                Inline::Text("If "),
+                                Inline::Code("true"),
+                                Inline::Text(", the close button will be disabled."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Option<Element>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional content to be rendered inside the close button. If not provided, a default close icon will be used.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "directional-drawer",
         title: "Directional Drawer - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -2904,6 +5545,66 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[Inline::Text(
                 "The root. Open state can be controlled or left to the component.",
             )]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("open")],
+                            &[Inline::Text("MaybeProp<bool>")],
+                            &[],
+                            &[Inline::Text("The open state, when you control it.")],
+                        ],
+                        &[
+                            &[Inline::Text("default_open")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("The open state on mount, when you do not.")],
+                        ],
+                        &[
+                            &[Inline::Text("on_open_change")],
+                            &[Inline::Text("Option<Callback<bool>>")],
+                            &[],
+                            &[Inline::Text("Called when the drawer opens or closes.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text("The trigger and the content.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("open")],
+                            &[Inline::Text("Option<bool>")],
+                            &[],
+                            &[Inline::Text("The open state, when you control it.")],
+                        ],
+                        &[
+                            &[Inline::Text("default_open")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("The open state on mount, when you do not.")],
+                        ],
+                        &[
+                            &[Inline::Text("on_open_change")],
+                            &[Inline::Text("Option<EventHandler<bool>>")],
+                            &[],
+                            &[Inline::Text("Called when the drawer opens or closes.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("The trigger and the content.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "directionaldrawercontent",
@@ -2911,6 +5612,58 @@ pub static PAGES: &[DocsPage] = &[
                 children: &[Inline::Text("DirectionalDrawerContent")],
             },
             Block::Paragraph(&[Inline::Text("The panel.")]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("side")],
+                            &[Inline::Text("Signal<DrawerSide>")],
+                            &[],
+                            &[Inline::Text(
+                                "The edge the drawer opens from and returns to.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the panel.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("ChildrenFn")],
+                            &[],
+                            &[],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("side")],
+                            &[Inline::Text("DrawerSide")],
+                            &[],
+                            &[Inline::Text(
+                                "The edge the drawer opens from and returns to.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the panel.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "parts",
@@ -2973,8 +5726,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "disclosure",
         title: "Disclosure - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -3071,26 +5824,250 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Disclosure",
                 children: &[Inline::Text("Disclosure")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("open")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Controls the visibility of the content.")],
+                        ],
+                        &[
+                            &[Inline::Text("on_open_change")],
+                            &[Inline::Text("Option<Callback<bool>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Callback function to handle changes in the open state.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Additional CSS classes for the container.")],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("Signal<DisclosureVariants>")],
+                            &[],
+                            &[Inline::Text(
+                                "Custom animation variants for expanded and collapsed states.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Signal<Transition>")],
+                            &[Inline::Text(
+                                "Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0))",
+                            )],
+                            &[Inline::Text(
+                                "Custom transition settings for the motion animations.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[
+                                Inline::Text("The content to be toggled, typically includes "),
+                                Inline::Code("DisclosureTrigger"),
+                                Inline::Text(" and "),
+                                Inline::Code("DisclosureContent"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("open")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Controls the visibility of the content.")],
+                        ],
+                        &[
+                            &[Inline::Text("on_open_change")],
+                            &[Inline::Text("Option<EventHandler<bool>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Callback function to handle changes in the open state.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Additional CSS classes for the container.")],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("DisclosureVariants")],
+                            &[],
+                            &[Inline::Text(
+                                "Custom animation variants for expanded and collapsed states.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Transition")],
+                            &[Inline::Text(
+                                "Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0))",
+                            )],
+                            &[Inline::Text(
+                                "Custom transition settings for the motion animations.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[
+                                Inline::Text("The content to be toggled, typically includes "),
+                                Inline::Code("DisclosureTrigger"),
+                                Inline::Text(" and "),
+                                Inline::Code("DisclosureContent"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "disclosuretrigger",
                 label: "DisclosureTrigger",
                 children: &[Inline::Text("DisclosureTrigger")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Additional CSS classes for the trigger element.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("on_click")],
+                            &[Inline::Text("Option<Callback<ev::MouseEvent>>")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "Runs on a click in place of the toggle, for a disclosure whose caller changes ",
+                                ),
+                                Inline::Code("open"),
+                                Inline::Text(" itself."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text(
+                                "The trigger element that will toggle the disclosure.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Additional CSS classes for the trigger element.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("onclick")],
+                            &[Inline::Text("Option<EventHandler<MouseEvent>>")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "Runs on a click in place of the toggle, for a disclosure whose caller changes ",
+                                ),
+                                Inline::Code("open"),
+                                Inline::Text(" itself."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "The trigger element that will toggle the disclosure.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "disclosurecontent",
                 label: "DisclosureContent",
                 children: &[Inline::Text("DisclosureContent")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Additional CSS classes for the content container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("ChildrenFn")],
+                            &[],
+                            &[Inline::Text(
+                                "The content that will be shown or hidden by the disclosure.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Additional CSS classes for the content container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "The content that will be shown or hidden by the disclosure.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "dock",
         title: "Dock - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -3191,24 +6168,308 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Dock",
                 children: &[Inline::Text("Dock")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("distance")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("150.0")],
+                            &[Inline::Text(
+                                "The distance from the center of a dock item at which the magnification animation starts.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("panel_height")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("64.0")],
+                            &[Inline::Text("The height of the panel at rest, in pixels.")],
+                        ],
+                        &[
+                            &[Inline::Text("magnification")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("80.0")],
+                            &[Inline::Text(
+                                "The width of the item under the pointer, in pixels.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("item_size")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("40.0")],
+                            &[Inline::Text(
+                                "The width of an item away from the pointer, in pixels.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("disable_magnification")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[
+                                Inline::Text("Keeps every item at "),
+                                Inline::Code("item_size"),
+                                Inline::Text(". Labels still appear."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("spring")],
+                            &[Inline::Text("DockSpring")],
+                            &[],
+                            &[Inline::Text("Spring options for animation effects.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text("The child elements to be animated.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("distance")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("150.0")],
+                            &[Inline::Text(
+                                "The distance from the center of a dock item at which the magnification animation starts.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("panel_height")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("64.0")],
+                            &[Inline::Text("The height of the panel at rest, in pixels.")],
+                        ],
+                        &[
+                            &[Inline::Text("magnification")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("80.0")],
+                            &[Inline::Text(
+                                "The width of the item under the pointer, in pixels.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("item_size")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("40.0")],
+                            &[Inline::Text(
+                                "The width of an item away from the pointer, in pixels.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("disable_magnification")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[
+                                Inline::Text("Keeps every item at "),
+                                Inline::Code("item_size"),
+                                Inline::Text(". Labels still appear."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("spring")],
+                            &[Inline::Text("DockSpring")],
+                            &[],
+                            &[Inline::Text("Spring options for animation effects.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("The child elements to be animated.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "dockitem",
                 label: "DockItem",
                 children: &[Inline::Text("DockItem")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("href")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Renders the item as a link to this address.")],
+                        ],
+                        &[
+                            &[Inline::Text("on_click")],
+                            &[Inline::Text("Option<Callback<()>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Called when the item is clicked, or activated with Enter or Space.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text("DockLabel and DockIcon")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("href")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Renders the item as a link to this address.")],
+                        ],
+                        &[
+                            &[Inline::Text("onclick")],
+                            &[Inline::Text("Option<EventHandler<()>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Runs when the item is clicked, or pressed with Enter or Space.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("DockLabel and DockIcon")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "docklabel",
                 label: "DockLabel",
                 children: &[Inline::Text("DockLabel")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("ChildrenFn")],
+                            &[],
+                            &[Inline::Text(
+                                "Content of the label, typically a string or formatted text.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "Content of the label, typically a string or formatted text.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "dockicon",
                 label: "DockIcon",
                 children: &[Inline::Text("DockIcon")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text("Icon")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("Icon")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "dockseparator",
@@ -3218,6 +6479,30 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[Inline::Text(
                 "A vertical hairline between two groups of items.",
             )]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[&[
+                        &[Inline::Text("class")],
+                        &[Inline::Text("MaybeProp<String>")],
+                        &[],
+                        &[Inline::Text(
+                            "Classes for the line, for example its height and alignment.",
+                        )],
+                    ]],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[&[
+                        &[Inline::Text("class")],
+                        &[Inline::Text("Option<String>")],
+                        &[],
+                        &[Inline::Text(
+                            "Classes for the line, for example its height and alignment.",
+                        )],
+                    ]],
+                }],
+            }),
             Block::Heading {
                 level: 2,
                 id: "accessibility",
@@ -3382,12 +6667,34 @@ pub static PAGES: &[DocsPage] = &[
                     titles: &["Prop", "Type", "Default", "Description"],
                     rows: &[
                         &[
+                            &[Inline::Text("markers")],
+                            &[Inline::Text("Signal<Vec<DottedMapMarker>>")],
+                            &[],
+                            &[Inline::Text("Points in the primary colour.")],
+                        ],
+                        &[
+                            &[Inline::Text("pulse")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("false")],
+                            &[
+                                Inline::Text("Whether markers pulse. A marker's own "),
+                                Inline::Code("pulse"),
+                                Inline::Text(" wins over this one."),
+                            ],
+                        ],
+                        &[
                             &[Inline::Text("dot_size")],
                             &[Inline::Text("Signal<f64>")],
                             &[Inline::Text("0.5")],
                             &[Inline::Text(
                                 "The diameter of a land dot, in grid units. Dots sit one unit apart.",
                             )],
+                        ],
+                        &[
+                            &[Inline::Text("marker_size")],
+                            &[Inline::Text("Signal<f64>")],
+                            &[Inline::Text("1.1")],
+                            &[Inline::Text("The diameter of a marker, in grid units.")],
                         ],
                         &[
                             &[Inline::Text("class")],
@@ -3417,12 +6724,34 @@ pub static PAGES: &[DocsPage] = &[
                     titles: &["Prop", "Type", "Default", "Description"],
                     rows: &[
                         &[
+                            &[Inline::Text("markers")],
+                            &[Inline::Text("Vec<DottedMapMarker>")],
+                            &[],
+                            &[Inline::Text("Points in the primary colour.")],
+                        ],
+                        &[
+                            &[Inline::Text("pulse")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[
+                                Inline::Text("Whether markers pulse. A marker's own "),
+                                Inline::Code("pulse"),
+                                Inline::Text(" wins over this one."),
+                            ],
+                        ],
+                        &[
                             &[Inline::Text("dot_size")],
                             &[Inline::Text("f64")],
                             &[Inline::Text("0.5")],
                             &[Inline::Text(
                                 "The diameter of a land dot, in grid units. Dots sit one unit apart.",
                             )],
+                        ],
+                        &[
+                            &[Inline::Text("marker_size")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.1")],
+                            &[Inline::Text("The diameter of a marker, in grid units.")],
                         ],
                         &[
                             &[Inline::Text("class")],
@@ -3837,8 +7166,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "glow-effect",
         title: "Glow Effect - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -3948,14 +7277,130 @@ pub static PAGES: &[DocsPage] = &[
                 label: "GlowEffect",
                 children: &[Inline::Text("GlowEffect")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS properties for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("colors")],
+                            &[Inline::Text("Option<Vec<String>>")],
+                            &[],
+                            &[Inline::Text("The colors to use for the glow effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("mode")],
+                            &[Inline::Text("GlowEffectMode")],
+                            &[Inline::Text("GlowEffectMode::Rotate")],
+                            &[Inline::Text("The mode to use for the glow effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("blur")],
+                            &[Inline::Text("GlowEffectBlur")],
+                            &[Inline::Text("GlowEffectBlur::Medium")],
+                            &[Inline::Text("The blur to use for the glow effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Option<Transition>")],
+                            &[],
+                            &[Inline::Text("The transition to use for the glow effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("scale")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text("The scale to use for the glow effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("5.0")],
+                            &[Inline::Text("The duration to use for the glow effect.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS properties for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("colors")],
+                            &[Inline::Text("Option<Vec<String>>")],
+                            &[],
+                            &[Inline::Text("The colors to use for the glow effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("mode")],
+                            &[Inline::Text("GlowEffectMode")],
+                            &[Inline::Text("GlowEffectMode::Rotate")],
+                            &[Inline::Text("The mode to use for the glow effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("blur")],
+                            &[Inline::Text("GlowEffectBlur")],
+                            &[Inline::Text("GlowEffectBlur::Medium")],
+                            &[Inline::Text("The blur to use for the glow effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Option<Transition>")],
+                            &[],
+                            &[Inline::Text("The transition to use for the glow effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("scale")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text("The scale to use for the glow effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("5.0")],
+                            &[Inline::Text("The duration to use for the glow effect.")],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "highlighter",
         title: "Highlighter - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -4091,6 +7536,170 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Highlighter",
                 children: &[Inline::Text("Highlighter")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("action")],
+                            &[Inline::Text("Signal<HighlighterAction>")],
+                            &[Inline::Text("HighlighterAction::Highlight")],
+                            &[Inline::Text("The mark to draw.")],
+                        ],
+                        &[
+                            &[Inline::Text("tone")],
+                            &[Inline::Text("MaybeProp<HighlighterTone>")],
+                            &[],
+                            &[Inline::Text("The colour token of the mark.")],
+                        ],
+                        &[
+                            &[Inline::Text("stroke_width")],
+                            &[Inline::Text("Signal<f64>")],
+                            &[Inline::Text("2.0")],
+                            &[Inline::Text(
+                                "Width of lines and loops, in pixels. The marker band follows the text height.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("padding")],
+                            &[Inline::Text("MaybeProp<f64>")],
+                            &[],
+                            &[Inline::Text(
+                                "Room between the text and the mark, in pixels.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("passes")],
+                            &[Inline::Text("MaybeProp<u32>")],
+                            &[],
+                            &[Inline::Text("How many times the pen goes over the mark.")],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("Signal<f64>")],
+                            &[Inline::Text("0.8")],
+                            &[Inline::Text(
+                                "Seconds to draw the whole mark, shared between the lines it covers.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("delay")],
+                            &[Inline::Text("Signal<f64>")],
+                            &[Inline::Text("0.0")],
+                            &[Inline::Text("Seconds before drawing starts.")],
+                        ],
+                        &[
+                            &[Inline::Text("show")],
+                            &[Inline::Text("MaybeProp<bool>")],
+                            &[],
+                            &[Inline::Text(
+                                "Controls the mark. When it is not set, the mark draws once the text is in view.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes for the wrapping "),
+                                Inline::Code("span"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[
+                                Inline::Text("The words to mark. Keep them inline: text, links, "),
+                                Inline::Code("strong"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("action")],
+                            &[Inline::Text("HighlighterAction")],
+                            &[Inline::Text("HighlighterAction::Highlight")],
+                            &[Inline::Text("The mark to draw.")],
+                        ],
+                        &[
+                            &[Inline::Text("tone")],
+                            &[Inline::Text("Option<HighlighterTone>")],
+                            &[],
+                            &[Inline::Text("The colour token of the mark.")],
+                        ],
+                        &[
+                            &[Inline::Text("stroke_width")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("2.0")],
+                            &[Inline::Text(
+                                "Width of lines and loops, in pixels. The marker band follows the text height.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("padding")],
+                            &[Inline::Text("Option<f64>")],
+                            &[],
+                            &[Inline::Text(
+                                "Room between the text and the mark, in pixels.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("passes")],
+                            &[Inline::Text("Option<u32>")],
+                            &[],
+                            &[Inline::Text("How many times the pen goes over the mark.")],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.8")],
+                            &[Inline::Text(
+                                "Seconds to draw the whole mark, shared between the lines it covers.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("delay")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[Inline::Text("Seconds before drawing starts.")],
+                        ],
+                        &[
+                            &[Inline::Text("show")],
+                            &[Inline::Text("Option<bool>")],
+                            &[],
+                            &[Inline::Text(
+                                "Controls the mark. When it is not set, the mark draws once the text is in view.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes for the wrapping "),
+                                Inline::Code("span"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[
+                                Inline::Text("The words to mark. Keep them inline: text, links, "),
+                                Inline::Code("strong"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 2,
                 id: "accessibility-and-motion",
@@ -4129,8 +7738,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "horizontal-scroll",
         title: "Horizontal Scroll - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -4223,14 +7832,142 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[Inline::Text(
                 "The section is as tall as the frame plus the width the row overflows, so the row has finished its travel exactly when the section ends. With reduced motion, the frame stops pinning and the row becomes a normal horizontally scrollable row. When a card or a link inside it receives keyboard focus, the page scrolls to the point where it is in view.",
             )]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[
+                                Inline::Text("The cards of the row. Give them a fixed width and "),
+                                Inline::Code("shrink-0"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the section.")],
+                        ],
+                        &[
+                            &[Inline::Text("frame_class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes of the pinned frame. Its height should match the height of the scrolling area.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("track_class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes of the row, merged over "),
+                                Inline::Code("flex w-max gap-4 px-6"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("Option<NodeRef<Div>>")],
+                            &[],
+                            &[Inline::Text(
+                                "The scrolling element, when it is not the page. It needs a non-static position.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("show_progress")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Shows a thin bar under the row that fills as the row travels.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("aria_label")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "A name for the section, read by screen readers.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the section.")],
+                        ],
+                        &[
+                            &[Inline::Text("frame_class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes of the pinned frame. Its height should match the height of the scrolling area.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("track_class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes of the row, merged over "),
+                                Inline::Code("flex w-max gap-4 px-6"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("Option<ScrollContainer>")],
+                            &[],
+                            &[Inline::Text(
+                                "The scrolling element, when it is not the page. It needs a non-static position.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("show_progress")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Shows a thin bar under the row that fills as the row travels.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("aria_label")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "A name for the section, read by screen readers.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[
+                                Inline::Text("The cards of the row. Give them a fixed width and "),
+                                Inline::Code("shrink-0"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "hover-cards",
         title: "Hover Cards - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -4373,6 +8110,110 @@ pub static PAGES: &[DocsPage] = &[
                 Inline::Code("rel"),
                 Inline::Text(") passes through."),
             ]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("effect")],
+                            &[Inline::Text("HoverEffect")],
+                            &[],
+                            &[Inline::Text("The hover treatment.")],
+                        ],
+                        &[
+                            &[Inline::Text("href")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Where the card leads.")],
+                        ],
+                        &[
+                            &[Inline::Text("title")],
+                            &[Inline::Text("Signal<String>")],
+                            &[],
+                            &[Inline::Text("The card title.")],
+                        ],
+                        &[
+                            &[Inline::Text("description")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("A short line under the title.")],
+                        ],
+                        &[
+                            &[Inline::Text("meta")],
+                            &[Inline::Text("Option<ViewFn>")],
+                            &[],
+                            &[
+                                Inline::Text("A small row of details. With "),
+                                Inline::Code("rise"),
+                                Inline::Text(", it is the panel that rises in."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("image")],
+                            &[Inline::Text("Option<HoverEffectCardImage>")],
+                            &[],
+                            &[Inline::Text("The card image.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the link.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("effect")],
+                            &[Inline::Text("HoverEffect")],
+                            &[],
+                            &[Inline::Text("The hover treatment.")],
+                        ],
+                        &[
+                            &[Inline::Text("href")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Where the card leads.")],
+                        ],
+                        &[
+                            &[Inline::Text("title")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The card title.")],
+                        ],
+                        &[
+                            &[Inline::Text("description")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("A short line under the title.")],
+                        ],
+                        &[
+                            &[Inline::Text("meta")],
+                            &[Inline::Text("Option<Element>")],
+                            &[],
+                            &[
+                                Inline::Text("A small row of details. With "),
+                                Inline::Code("rise"),
+                                Inline::Text(", it is the panel that rises in."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("image")],
+                            &[Inline::Text("Option<HoverEffectCardImage>")],
+                            &[],
+                            &[Inline::Text("The card image.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the link.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 2,
                 id: "accessibility-and-motion",
@@ -4396,8 +8237,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "image-accordion",
         title: "Image Accordion - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -4466,10 +8307,20 @@ pub static PAGES: &[DocsPage] = &[
                     label: "Vertical",
                     children: &[Inline::Text("Vertical")],
                 },
-                Block::Paragraph(&[
-                    Inline::Code("orientation='vertical'"),
-                    Inline::Text(" keeps the panels stacked at every width, for a narrow column."),
-                ]),
+                Block::ByFlavour(ByFlavour {
+                    leptos: &[Block::Paragraph(&[
+                        Inline::Code("orientation=Orientation::Vertical"),
+                        Inline::Text(
+                            " keeps the panels stacked at every width, for a narrow column.",
+                        ),
+                    ])],
+                    dioxus: &[Block::Paragraph(&[
+                        Inline::Code("orientation: Orientation::Vertical"),
+                        Inline::Text(
+                            " keeps the panels stacked at every width, for a narrow column.",
+                        ),
+                    ])],
+                }),
                 Block::Preview(Example {
                     name: "image-accordion-vertical",
                     title: "Image accordion vertical",
@@ -4520,11 +8371,148 @@ pub static PAGES: &[DocsPage] = &[
                 label: "ImageAccordion",
                 children: &[Inline::Text("ImageAccordion")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("items")],
+                            &[Inline::Text("Signal<Vec<ImageAccordionItem>>")],
+                            &[],
+                            &[Inline::Text("The panels.")],
+                        ],
+                        &[
+                            &[Inline::Text("default_value")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("The panel open first.")],
+                        ],
+                        &[
+                            &[Inline::Text("value")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("The open panel, when controlled.")],
+                        ],
+                        &[
+                            &[Inline::Text("on_value_change")],
+                            &[Inline::Text("Option<Callback<String>>")],
+                            &[],
+                            &[Inline::Text("Called when another panel opens.")],
+                        ],
+                        &[
+                            &[Inline::Text("orientation")],
+                            &[Inline::Text("Signal<Orientation>")],
+                            &[],
+                            &[
+                                Inline::Text("Horizontal stacks below "),
+                                Inline::Code("sm"),
+                                Inline::Text("; vertical stacks at every width."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes of the list. The height lives here ("),
+                                Inline::Code("h-[28rem] sm:h-80"),
+                                Inline::Text(" by default)."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("items")],
+                            &[Inline::Text("Vec<ImageAccordionItem>")],
+                            &[],
+                            &[Inline::Text("The panels.")],
+                        ],
+                        &[
+                            &[Inline::Text("default_value")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("The panel open first.")],
+                        ],
+                        &[
+                            &[Inline::Text("value")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("The open panel, when controlled.")],
+                        ],
+                        &[
+                            &[Inline::Text("on_value_change")],
+                            &[Inline::Text("Option<EventHandler<String>>")],
+                            &[],
+                            &[Inline::Text("Called when another panel opens.")],
+                        ],
+                        &[
+                            &[Inline::Text("orientation")],
+                            &[Inline::Text("Orientation")],
+                            &[],
+                            &[
+                                Inline::Text("Horizontal stacks below "),
+                                Inline::Code("sm"),
+                                Inline::Text("; vertical stacks at every width."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes of the list. The height lives here ("),
+                                Inline::Code("h-[28rem] sm:h-80"),
+                                Inline::Text(" by default)."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "imageaccordionitem",
                 label: "ImageAccordionItem",
                 children: &[Inline::Text("ImageAccordionItem")],
+            },
+            Block::Table {
+                titles: &["Field", "Type", "Description"],
+                rows: &[
+                    &[
+                        &[Inline::Text("id")],
+                        &[Inline::Text("String")],
+                        &[Inline::Text("A unique id.")],
+                    ],
+                    &[
+                        &[Inline::Text("src")],
+                        &[Inline::Text("String")],
+                        &[Inline::Text("The image source.")],
+                    ],
+                    &[
+                        &[Inline::Text("alt")],
+                        &[Inline::Text("String")],
+                        &[Inline::Text("The description of the image.")],
+                    ],
+                    &[
+                        &[Inline::Text("title")],
+                        &[Inline::Text("String")],
+                        &[Inline::Text(
+                            "The caption title, also the name of the panel.",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Text("description")],
+                        &[Inline::Text("Option<String>")],
+                        &[Inline::Text("An optional second line in the caption.")],
+                    ],
+                    &[
+                        &[Inline::Text("href")],
+                        &[Inline::Text("Option<String>")],
+                        &[Inline::Text("Turns the panel into a link.")],
+                    ],
+                ],
             },
             Block::Paragraph(&[
                 Inline::Text("The open panel grows through a "),
@@ -4541,8 +8529,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "image-comparison",
         title: "Image Comparison - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -4662,26 +8650,198 @@ pub static PAGES: &[DocsPage] = &[
                 label: "ImageComparison",
                 children: &[Inline::Text("ImageComparison")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text("ImageComparisonImage components.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("enable_hover")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Controls whether hover effects are enabled.")],
+                        ],
+                        &[
+                            &[Inline::Text("spring_options")],
+                            &[Inline::Text("SpringOptions")],
+                            &[Inline::Text("SpringOptions::timed(0.0, 0.0)")],
+                            &[Inline::Text(
+                                "Options for customizing the spring animation.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("ImageComparisonImage components.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("enable_hover")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Controls whether hover effects are enabled.")],
+                        ],
+                        &[
+                            &[Inline::Text("spring_options")],
+                            &[Inline::Text("SpringOptions")],
+                            &[Inline::Text("SpringOptions::timed(0.0, 0.0)")],
+                            &[Inline::Text(
+                                "Options for customizing the spring animation.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "imagecomparisonimage",
                 label: "ImageComparisonImage",
                 children: &[Inline::Text("ImageComparisonImage")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("alt")],
+                            &[Inline::Text("Signal<String>")],
+                            &[],
+                            &[Inline::Text("The alt text for the image.")],
+                        ],
+                        &[
+                            &[Inline::Text("src")],
+                            &[Inline::Text("Signal<String>")],
+                            &[],
+                            &[Inline::Text("The source URL of the image.")],
+                        ],
+                        &[
+                            &[Inline::Text("position")],
+                            &[Inline::Text("ImageComparisonPosition")],
+                            &[],
+                            &[Inline::Text("The position of the image.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("alt")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The alt text for the image.")],
+                        ],
+                        &[
+                            &[Inline::Text("src")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The source URL of the image.")],
+                        ],
+                        &[
+                            &[Inline::Text("position")],
+                            &[Inline::Text("ImageComparisonPosition")],
+                            &[],
+                            &[Inline::Text("The position of the image.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "imagecomparisonslider",
                 label: "ImageComparisonSlider",
                 children: &[Inline::Text("ImageComparisonSlider")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Option<Children>")],
+                            &[],
+                            &[Inline::Text("The handle.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("The handle.")],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "image-reveal",
         title: "Image Reveal - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -4784,11 +8944,151 @@ pub static PAGES: &[DocsPage] = &[
                 label: "ImageReveal",
                 children: &[Inline::Text("ImageReveal")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("items")],
+                            &[Inline::Text("Signal<Vec<ImageRevealItem>>")],
+                            &[],
+                            &[Inline::Text("The rows.")],
+                        ],
+                        &[
+                            &[Inline::Text("on_select")],
+                            &[Inline::Text("Option<Callback<ImageRevealItem>>")],
+                            &[],
+                            &[
+                                Inline::Text("Called when a row without "),
+                                Inline::Code("href"),
+                                Inline::Text(" is pressed."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes of the wrapper.")],
+                        ],
+                        &[
+                            &[Inline::Text("row_class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes of each row.")],
+                        ],
+                        &[
+                            &[Inline::Text("title_class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes of each title, "),
+                                Inline::Code("text-2xl font-semibold sm:text-3xl"),
+                                Inline::Text(" by default."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("image_class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes of the frame, "),
+                                Inline::Code("aspect-[3/2] w-60"),
+                                Inline::Text(" by default."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("items")],
+                            &[Inline::Text("Vec<ImageRevealItem>")],
+                            &[],
+                            &[Inline::Text("The rows.")],
+                        ],
+                        &[
+                            &[Inline::Text("on_select")],
+                            &[Inline::Text("Option<EventHandler<ImageRevealItem>>")],
+                            &[],
+                            &[
+                                Inline::Text("Called when a row without "),
+                                Inline::Code("href"),
+                                Inline::Text(" is pressed."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes of the wrapper.")],
+                        ],
+                        &[
+                            &[Inline::Text("row_class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes of each row.")],
+                        ],
+                        &[
+                            &[Inline::Text("title_class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes of each title, "),
+                                Inline::Code("text-2xl font-semibold sm:text-3xl"),
+                                Inline::Text(" by default."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("image_class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes of the frame, "),
+                                Inline::Code("aspect-[3/2] w-60"),
+                                Inline::Text(" by default."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "imagerevealitem",
                 label: "ImageRevealItem",
                 children: &[Inline::Text("ImageRevealItem")],
+            },
+            Block::Table {
+                titles: &["Field", "Type", "Description"],
+                rows: &[
+                    &[
+                        &[Inline::Text("id")],
+                        &[Inline::Text("String")],
+                        &[Inline::Text("A unique id.")],
+                    ],
+                    &[
+                        &[Inline::Text("title")],
+                        &[Inline::Text("String")],
+                        &[Inline::Text("The row title.")],
+                    ],
+                    &[
+                        &[Inline::Text("meta")],
+                        &[Inline::Text("Option<String>")],
+                        &[Inline::Text("A short value at the end of the row.")],
+                    ],
+                    &[
+                        &[Inline::Text("src")],
+                        &[Inline::Text("String")],
+                        &[Inline::Text("The picture shown on hover or focus.")],
+                    ],
+                    &[
+                        &[Inline::Text("href")],
+                        &[Inline::Text("Option<String>")],
+                        &[Inline::Text(
+                            "Turns the row into a link, otherwise a button.",
+                        )],
+                    ],
+                ],
             },
             Block::Paragraph(&[Inline::Text(
                 "The frame is decorative and hidden from assistive technology: the row title carries the meaning. It never shows on touch screens. Under reduced motion it jumps to the pointer instead of following it with a spring.",
@@ -4799,8 +9099,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "image-tabs",
         title: "Image Tabs - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -4843,14 +9143,24 @@ pub static PAGES: &[DocsPage] = &[
                     label: "Image thumbnails as tabs",
                     children: &[Inline::Text("Image thumbnails as tabs")],
                 },
-                Block::Paragraph(&[
-                    Inline::Code("variant='thumbnails'"),
-                    Inline::Text(" turns the list into a strip of images. With "),
-                    Inline::Code("transition='clip'"),
-                    Inline::Text(
-                        ", the new image wipes in from the side of the thumbnail that was chosen.",
-                    ),
-                ]),
+                Block::ByFlavour(ByFlavour {
+                    leptos: &[Block::Paragraph(&[
+                        Inline::Code("variant=ImageTabsListVariant::Thumbnails"),
+                        Inline::Text(" turns the list into a strip of images. With "),
+                        Inline::Code("transition=ImageTabsTransition::Clip"),
+                        Inline::Text(
+                            ", the new image wipes in from the side of the thumbnail that was chosen.",
+                        ),
+                    ])],
+                    dioxus: &[Block::Paragraph(&[
+                        Inline::Code("variant: ImageTabsListVariant::Thumbnails"),
+                        Inline::Text(" turns the list into a strip of images. With "),
+                        Inline::Code("transition: ImageTabsTransition::Clip"),
+                        Inline::Text(
+                            ", the new image wipes in from the side of the thumbnail that was chosen.",
+                        ),
+                    ])],
+                }),
                 Block::Preview(Example {
                     name: "image-tabs-thumbnails",
                     title: "Image tabs thumbnails",
@@ -4919,30 +9229,424 @@ pub static PAGES: &[DocsPage] = &[
                 label: "ImageTabs",
                 children: &[Inline::Text("ImageTabs")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes of the root, a grid with a gap by default, for the layout.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("default_value")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The tab selected first.")],
+                        ],
+                        &[
+                            &[Inline::Text("value")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("The selected tab, when controlled.")],
+                        ],
+                        &[
+                            &[Inline::Text("on_value_change")],
+                            &[Inline::Text("Option<Callback<String>>")],
+                            &[],
+                            &[Inline::Text("Called when another tab is chosen.")],
+                        ],
+                        &[
+                            &[Inline::Text("orientation")],
+                            &[Inline::Text("Signal<Orientation>")],
+                            &[Inline::Text("Orientation::Vertical")],
+                            &[Inline::Text(
+                                "Arrow keys follow it, and the clip wipes along it.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text("The list and the frame.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes of the root, a grid with a gap by default, for the layout.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("default_value")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The tab selected first.")],
+                        ],
+                        &[
+                            &[Inline::Text("value")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("The selected tab, when controlled.")],
+                        ],
+                        &[
+                            &[Inline::Text("on_value_change")],
+                            &[Inline::Text("Option<EventHandler<String>>")],
+                            &[],
+                            &[Inline::Text("Called when another tab is chosen.")],
+                        ],
+                        &[
+                            &[Inline::Text("orientation")],
+                            &[Inline::Text("Orientation")],
+                            &[Inline::Text("Orientation::Vertical")],
+                            &[Inline::Text(
+                                "Arrow keys follow it, and the clip wipes along it.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("The list and the frame.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "imagetabslist",
                 label: "ImageTabsList",
                 children: &[Inline::Text("ImageTabsList")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional classes of the list.")],
+                        ],
+                        &[
+                            &[Inline::Text("variant")],
+                            &[Inline::Text("ImageTabsListVariant")],
+                            &[Inline::Text("ImageTabsListVariant::List")],
+                            &[Inline::Text(
+                                "A list of text tabs on a travelling surface, or a strip of thumbnails.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("activate_on_focus")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Arrow keys select the tab they reach. The images are mounted, so no wait.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("aria_label")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("The name of the tab list.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[
+                                Inline::Text("The "),
+                                Inline::Code("ImageTabsTab"),
+                                Inline::Text("s."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional classes of the list.")],
+                        ],
+                        &[
+                            &[Inline::Text("variant")],
+                            &[Inline::Text("ImageTabsListVariant")],
+                            &[Inline::Text("ImageTabsListVariant::List")],
+                            &[Inline::Text(
+                                "A list of text tabs on a travelling surface, or a strip of thumbnails.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("activate_on_focus")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Arrow keys select the tab they reach. The images are mounted, so no wait.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("aria_label")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("The name of the tab list.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[
+                                Inline::Text("The "),
+                                Inline::Code("ImageTabsTab"),
+                                Inline::Text("s."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "imagetabstab",
                 label: "ImageTabsTab",
                 children: &[Inline::Text("ImageTabsTab")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("value")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The value shared with its panel.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional classes of the tab.")],
+                        ],
+                        &[
+                            &[Inline::Text("aria_label")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Required when the tab only holds an image.")],
+                        ],
+                        &[
+                            &[Inline::Text("disabled")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Whether the tab can be chosen.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[
+                                Inline::Code("ImageTabsTitle"),
+                                Inline::Text(" and "),
+                                Inline::Code("ImageTabsDescription"),
+                                Inline::Text(", or an image."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("value")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The value shared with its panel.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional classes of the tab.")],
+                        ],
+                        &[
+                            &[Inline::Text("aria_label")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Required when the tab only holds an image.")],
+                        ],
+                        &[
+                            &[Inline::Text("disabled")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Whether the tab can be chosen.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[
+                                Inline::Code("ImageTabsTitle"),
+                                Inline::Text(" and "),
+                                Inline::Code("ImageTabsDescription"),
+                                Inline::Text(", or an image."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "imagetabsframe",
                 label: "ImageTabsFrame",
                 children: &[Inline::Text("ImageTabsFrame")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes of the frame, "),
+                                Inline::Code("aspect-[3/2]"),
+                                Inline::Text(" by default."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("ImageTabsTransition")],
+                            &[Inline::Text("ImageTabsTransition::Fade")],
+                            &[Inline::Text(
+                                "A 200ms crossfade, or a 320ms wipe. Reduced motion always fades.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[
+                                Inline::Text("One "),
+                                Inline::Code("ImageTabsImage"),
+                                Inline::Text(" or "),
+                                Inline::Code("ImageTabsPanel"),
+                                Inline::Text(" per tab."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes of the frame, "),
+                                Inline::Code("aspect-[3/2]"),
+                                Inline::Text(" by default."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("ImageTabsTransition")],
+                            &[Inline::Text("ImageTabsTransition::Fade")],
+                            &[Inline::Text(
+                                "A 200ms crossfade, or a 320ms wipe. Reduced motion always fades.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[
+                                Inline::Text("One "),
+                                Inline::Code("ImageTabsImage"),
+                                Inline::Text(" or "),
+                                Inline::Code("ImageTabsPanel"),
+                                Inline::Text(" per tab."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "imagetabsimage",
                 label: "ImageTabsImage",
                 children: &[Inline::Text("ImageTabsImage")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("value")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The value of its tab.")],
+                        ],
+                        &[
+                            &[Inline::Text("src")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The image source.")],
+                        ],
+                        &[
+                            &[Inline::Text("alt")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The description of the image.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional classes of the image.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("value")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The value of its tab.")],
+                        ],
+                        &[
+                            &[Inline::Text("src")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The image source.")],
+                        ],
+                        &[
+                            &[Inline::Text("alt")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The description of the image.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional classes of the image.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Paragraph(&[
                 Inline::Code("ImageTabsPanel"),
                 Inline::Text(" takes "),
@@ -4967,8 +9671,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "image-trail",
         title: "Image Trail - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -5090,6 +9794,150 @@ pub static PAGES: &[DocsPage] = &[
                 label: "ImageTrail",
                 children: &[Inline::Text("ImageTrail")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("images")],
+                            &[Inline::Text("Signal<Vec<ImageTrailImage>>")],
+                            &[],
+                            &[Inline::Text(
+                                "The images, used in order and then from the start again.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Option<Children>")],
+                            &[],
+                            &[Inline::Text("The content laid above the trail.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes of the container. Give it a height.")],
+                        ],
+                        &[
+                            &[Inline::Text("image_class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes of each image, "),
+                                Inline::Code("h-40 w-32 rounded-lg"),
+                                Inline::Text(" by default."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("distance")],
+                            &[Inline::Text("Signal<f64>")],
+                            &[Inline::Text("80.0")],
+                            &[Inline::Text(
+                                "The distance in pixels the pointer travels before the next image lands.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("max_visible")],
+                            &[Inline::Text("Signal<usize>")],
+                            &[Inline::Text("5")],
+                            &[Inline::Text(
+                                "How many images stay on screen; older ones leave when a new one lands.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("lifetime")],
+                            &[Inline::Text("Signal<u64>")],
+                            &[Inline::Text("900")],
+                            &[Inline::Text(
+                                "How long, in milliseconds, an image stays before it leaves on its own.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("persist")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("false")],
+                            &[
+                                Inline::Text(
+                                    "Keep images until newer ones push them out, instead of after ",
+                                ),
+                                Inline::Code("lifetime"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("images")],
+                            &[Inline::Text("Vec<ImageTrailImage>")],
+                            &[],
+                            &[Inline::Text(
+                                "The images, used in order and then from the start again.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("The content laid above the trail.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes of the container. Give it a height.")],
+                        ],
+                        &[
+                            &[Inline::Text("image_class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes of each image, "),
+                                Inline::Code("h-40 w-32 rounded-lg"),
+                                Inline::Text(" by default."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("distance")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("80.0")],
+                            &[Inline::Text(
+                                "The distance in pixels the pointer travels before the next image lands.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("max_visible")],
+                            &[Inline::Text("usize")],
+                            &[Inline::Text("5")],
+                            &[Inline::Text(
+                                "How many images stay on screen; older ones leave when a new one lands.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("lifetime")],
+                            &[Inline::Text("u64")],
+                            &[Inline::Text("900")],
+                            &[Inline::Text(
+                                "How long, in milliseconds, an image stays before it leaves on its own.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("persist")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[
+                                Inline::Text(
+                                    "Keep images until newer ones push them out, instead of after ",
+                                ),
+                                Inline::Code("lifetime"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
             Block::Paragraph(&[
                 Inline::Text(
                     "The images are decorative and hidden from assistive technology. The trail recycles a fixed set of ",
@@ -5109,8 +9957,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "in-view",
         title: "In view - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -5209,6 +10057,94 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Component API",
                 children: &[Inline::Text("Component API")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[
+                                Inline::Text("The content inside the "),
+                                Inline::Code("InView"),
+                                Inline::Text(" component."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("InViewVariants")],
+                            &[Inline::Text("InViewVariants::FADE")],
+                            &[Inline::Text("Variants to define the animation states.")],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Option<Transition>")],
+                            &[],
+                            &[Inline::Text("Specifies the animation transitions.")],
+                        ],
+                        &[
+                            &[Inline::Text("view_options")],
+                            &[Inline::Text("InViewOptions")],
+                            &[],
+                            &[Inline::Text("Options to configure the in-view behavior.")],
+                        ],
+                        &[
+                            &[Inline::Text("once")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[
+                                Inline::Text("If "),
+                                Inline::Code("true"),
+                                Inline::Text(", the animation will play only once."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("InViewVariants")],
+                            &[Inline::Text("InViewVariants::FADE")],
+                            &[Inline::Text("Variants to define the animation states.")],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Option<Transition>")],
+                            &[],
+                            &[Inline::Text("Specifies the animation transitions.")],
+                        ],
+                        &[
+                            &[Inline::Text("view_options")],
+                            &[Inline::Text("InViewOptions")],
+                            &[],
+                            &[Inline::Text("Options to configure the in-view behavior.")],
+                        ],
+                        &[
+                            &[Inline::Text("once")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[
+                                Inline::Text("If "),
+                                Inline::Code("true"),
+                                Inline::Text(", the animation will play only once."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[
+                                Inline::Text("The content inside the "),
+                                Inline::Code("InView"),
+                                Inline::Text(" component."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
@@ -5584,8 +10520,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "iphone",
         title: "iPhone - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -5706,6 +10642,210 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Iphone",
                 children: &[Inline::Text("Iphone")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("image_src")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("A picture covering the screen.")],
+                        ],
+                        &[
+                            &[Inline::Text("video_src")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "A muted looping video covering the screen. It wins over ",
+                                ),
+                                Inline::Code("image_src"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("alt")],
+                            &[Inline::Text("Signal<String>")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "The text alternative of the picture or the video. Leave it empty when ",
+                                ),
+                                Inline::Code("label"),
+                                Inline::Text(" already says what the screen shows."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("finish")],
+                            &[Inline::Text("Signal<IphoneFinish>")],
+                            &[Inline::Text("IphoneFinish::Black")],
+                            &[Inline::Text("The titanium of the frame and the buttons.")],
+                        ],
+                        &[
+                            &[Inline::Text("status_bar")],
+                            &[Inline::Text("Signal<IphoneStatusBar>")],
+                            &[Inline::Text("IphoneStatusBar::Auto")],
+                            &[
+                                Inline::Text(
+                                    "The colour of the status bar and the home indicator. ",
+                                ),
+                                Inline::Code("auto"),
+                                Inline::Text(
+                                    " uses the text colour of the theme; set it for a picture.",
+                                ),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("time")],
+                            &[Inline::Text("Signal<String>")],
+                            &[Inline::Text("\"9:41\"")],
+                            &[Inline::Text(
+                                "The time in the status bar. An empty string leaves it out, as on a lock screen.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("safe_area")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Keeps live UI below the status bar and above the home indicator. Turn it off to draw under them.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("label")],
+                            &[Inline::Text("Signal<String>")],
+                            &[Inline::Text("\"Phone screen\"")],
+                            &[Inline::Text("The accessible name of the figure.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for the device. Its width sets the size, up to the 438px of the real device.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Your own inline style, written after the phone's.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Option<Children>")],
+                            &[],
+                            &[Inline::Text(
+                                "Live UI for the screen, drawn above the picture or the video when both are given. It scrolls when it is taller.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("image_src")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("A picture covering the screen.")],
+                        ],
+                        &[
+                            &[Inline::Text("video_src")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "A muted looping video covering the screen. It wins over ",
+                                ),
+                                Inline::Code("image_src"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("alt")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "The text alternative of the picture or the video. Leave it empty when ",
+                                ),
+                                Inline::Code("label"),
+                                Inline::Text(" already says what the screen shows."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("finish")],
+                            &[Inline::Text("IphoneFinish")],
+                            &[Inline::Text("IphoneFinish::Black")],
+                            &[Inline::Text("The titanium of the frame and the buttons.")],
+                        ],
+                        &[
+                            &[Inline::Text("status_bar")],
+                            &[Inline::Text("IphoneStatusBar")],
+                            &[Inline::Text("IphoneStatusBar::Auto")],
+                            &[
+                                Inline::Text(
+                                    "The colour of the status bar and the home indicator. ",
+                                ),
+                                Inline::Code("auto"),
+                                Inline::Text(
+                                    " uses the text colour of the theme; set it for a picture.",
+                                ),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("time")],
+                            &[Inline::Text("String")],
+                            &[Inline::Text("\"9:41\"")],
+                            &[Inline::Text(
+                                "The time in the status bar. An empty string leaves it out, as on a lock screen.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("safe_area")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Keeps live UI below the status bar and above the home indicator. Turn it off to draw under them.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("label")],
+                            &[Inline::Text("String")],
+                            &[Inline::Text("\"Phone screen\"")],
+                            &[Inline::Text("The accessible name of the figure.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for the device. Its width sets the size, up to the 438px of the real device.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Your own inline style, written after the phone's.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Option<Element>")],
+                            &[],
+                            &[Inline::Text(
+                                "Live UI for the screen, drawn above the picture or the video when both are given. It scrolls when it is taller.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Paragraph(&[
                 Inline::Text(
                     "Everything is clipped to the corner radius of the screen. Live UI renders at its own size; the hardware, the status bar and the Dynamic Island scale with the width. The device is a size container, so live UI can scale with it too through ",
@@ -5734,8 +10874,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "lens",
         title: "Lens - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -5839,6 +10979,114 @@ pub static PAGES: &[DocsPage] = &[
                     ". The children are drawn twice: once as they are, once magnified inside the lens. The magnified copy is hidden from assistive technology and cannot be clicked, so keep ids and live regions out of the children.",
                 ),
             ]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("ChildrenFn")],
+                            &[],
+                            &[Inline::Text("The image or content to magnify.")],
+                        ],
+                        &[
+                            &[Inline::Text("zoom")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("2.0")],
+                            &[Inline::Text(
+                                "How many times the content is enlarged inside the lens.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("size")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("160.0")],
+                            &[Inline::Text("The diameter of the lens, in px.")],
+                        ],
+                        &[
+                            &[Inline::Text("default_position")],
+                            &[Inline::Text("Option<LensPosition>")],
+                            &[],
+                            &[Inline::Text(
+                                "Where the lens starts, in px from the top left corner.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("always_visible")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Whether the lens stays shown when the pointer leaves.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("label")],
+                            &[Inline::Text("String")],
+                            &[Inline::Text("\"Magnifier\"")],
+                            &[Inline::Text("The accessible name of the magnifier.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the wrapper.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("The image or content to magnify.")],
+                        ],
+                        &[
+                            &[Inline::Text("zoom")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("2.0")],
+                            &[Inline::Text(
+                                "How many times the content is enlarged inside the lens.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("size")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("160.0")],
+                            &[Inline::Text("The diameter of the lens, in px.")],
+                        ],
+                        &[
+                            &[Inline::Text("default_position")],
+                            &[Inline::Text("Option<LensPosition>")],
+                            &[],
+                            &[Inline::Text(
+                                "Where the lens starts, in px from the top left corner.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("always_visible")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Whether the lens stays shown when the pointer leaves.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("label")],
+                            &[Inline::Text("String")],
+                            &[Inline::Text("\"Magnifier\"")],
+                            &[Inline::Text("The accessible name of the magnifier.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the wrapper.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 2,
                 id: "accessibility-and-motion",
@@ -5865,8 +11113,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "linear-modal",
         title: "Linear Modal - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -5965,11 +11213,112 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[Inline::Text(
                 "Renders the grid of cards and the one modal they share.",
             )]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("features")],
+                            &[Inline::Text("Vec<LinearModalFeature>")],
+                            &[],
+                            &[Inline::Text("One card per feature.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes for the grid. It starts as "),
+                                Inline::Code("grid gap-3 sm:grid-cols-2"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("close_label")],
+                            &[Inline::Text("String")],
+                            &[Inline::Text("\"Close\"")],
+                            &[Inline::Text("The accessible name of the close button.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("features")],
+                            &[Inline::Text("Vec<LinearModalFeature>")],
+                            &[],
+                            &[Inline::Text("One card per feature.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes for the grid. It starts as "),
+                                Inline::Code("grid gap-3 sm:grid-cols-2"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("close_label")],
+                            &[Inline::Text("String")],
+                            &[Inline::Text("\"Close\"")],
+                            &[Inline::Text("The accessible name of the close button.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "linearmodalfeature",
                 label: "LinearModalFeature",
                 children: &[Inline::Text("LinearModalFeature")],
+            },
+            Block::Table {
+                titles: &["Field", "Type", "Description"],
+                rows: &[
+                    &[
+                        &[Inline::Text("id")],
+                        &[Inline::Text("String")],
+                        &[Inline::Text("A stable id for the feature.")],
+                    ],
+                    &[
+                        &[Inline::Text("title")],
+                        &[Inline::Text("String")],
+                        &[Inline::Text("The title on the card and in the modal.")],
+                    ],
+                    &[
+                        &[Inline::Text("summary")],
+                        &[Inline::Text("String")],
+                        &[Inline::Text("One line under the title on the card.")],
+                    ],
+                    &[
+                        &[Inline::Text("description")],
+                        &[Inline::Text("String")],
+                        &[Inline::Text("The paragraph in the modal.")],
+                    ],
+                    &[
+                        &[Inline::Text("image")],
+                        &[Inline::Text("LinearModalImage")],
+                        &[Inline::Text(
+                            "The image on the card and at the top of the modal.",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Text("points")],
+                        &[Inline::Text("Vec<LinearModalPoint>")],
+                        &[
+                            Inline::Text("The list in the modal: "),
+                            Inline::Code("title"),
+                            Inline::Text(", "),
+                            Inline::Code("description"),
+                            Inline::Text(" and an optional "),
+                            Inline::Code("icon"),
+                            Inline::Text("."),
+                        ],
+                    ],
+                ],
             },
             Block::Heading {
                 level: 2,
@@ -6009,8 +11358,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "magic-card",
         title: "Magic Card - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -6132,6 +11481,86 @@ pub static PAGES: &[DocsPage] = &[
                 Inline::Code("div"),
                 Inline::Text(" attribute passes through."),
             ]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("tint")],
+                            &[Inline::Text("MagicCardTint")],
+                            &[Inline::Text("MagicCardTint::Primary")],
+                            &[Inline::Text("The colour of the light.")],
+                        ],
+                        &[
+                            &[Inline::Text("proximity")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("120.0")],
+                            &[Inline::Text(
+                                "How far from the card, in px, the edge starts to light up.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("spread")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("70.0")],
+                            &[Inline::Text(
+                                "Half the width of the lit stretch of border, in degrees around the card.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the card, such as its padding.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text("The card content.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("tint")],
+                            &[Inline::Text("MagicCardTint")],
+                            &[Inline::Text("MagicCardTint::Primary")],
+                            &[Inline::Text("The colour of the light.")],
+                        ],
+                        &[
+                            &[Inline::Text("proximity")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("120.0")],
+                            &[Inline::Text(
+                                "How far from the card, in px, the edge starts to light up.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("spread")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("70.0")],
+                            &[Inline::Text(
+                                "Half the width of the lit stretch of border, in degrees around the card.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the card, such as its padding.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("The card content.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 2,
                 id: "accessibility-and-motion",
@@ -6161,8 +11590,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "magnetic",
         title: "Magnetic - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -6202,15 +11631,26 @@ pub static PAGES: &[DocsPage] = &[
                     label: "Magnetic Nested",
                     children: &[Inline::Text("Magnetic Nested")],
                 },
-                Block::Paragraph(&[
-                    Inline::Text(
-                        "You can nest the Magnetic component to create a more complex effect. Here we use ",
-                    ),
-                    Inline::Code("actionArea='global'"),
-                    Inline::Text(
-                        " to make the magnetic effect apply to the global area. We also use custom range to make the magnetic effect apply to a larger area.",
-                    ),
-                ]),
+                Block::ByFlavour(ByFlavour {
+                    leptos: &[Block::Paragraph(&[
+                        Inline::Text(
+                            "You can nest the Magnetic component to create a more complex effect. Here we use ",
+                        ),
+                        Inline::Code("action_area=MagneticActionArea::Global"),
+                        Inline::Text(
+                            " to make the magnetic effect apply to the global area. We also use custom range to make the magnetic effect apply to a larger area.",
+                        ),
+                    ])],
+                    dioxus: &[Block::Paragraph(&[
+                        Inline::Text(
+                            "You can nest the Magnetic component to create a more complex effect. Here we use ",
+                        ),
+                        Inline::Code("action_area: MagneticActionArea::Global"),
+                        Inline::Text(
+                            " to make the magnetic effect apply to the global area. We also use custom range to make the magnetic effect apply to a larger area.",
+                        ),
+                    ])],
+                }),
                 Block::Preview(Example {
                     name: "magnetic-nested",
                     title: "Magnetic nested",
@@ -6261,14 +11701,106 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Magnetic",
                 children: &[Inline::Text("Magnetic")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text(
+                                "The child elements to be displayed within the magnetic effect.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("intensity")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.6")],
+                            &[Inline::Text(
+                                "The strength of the magnetic effect, scaling the distance effect.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("range")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("100.0")],
+                            &[Inline::Text(
+                                "The effective range in pixels within which the magnetic effect is applied.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("action_area")],
+                            &[Inline::Text("MagneticActionArea")],
+                            &[Inline::Text("MagneticActionArea::Itself")],
+                            &[Inline::Text(
+                                "Determines whether the magnetic effect is triggered by the component, its parent, or globally.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("spring_options")],
+                            &[Inline::Text("SpringOptions")],
+                            &[Inline::Text("SpringOptions::physical(26.7, 4.1, 0.2)")],
+                            &[Inline::Text(
+                                "The spring options to be used for the magnetic effect.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "The child elements to be displayed within the magnetic effect.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("intensity")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.6")],
+                            &[Inline::Text(
+                                "The strength of the magnetic effect, scaling the distance effect.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("range")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("100.0")],
+                            &[Inline::Text(
+                                "The effective range in pixels within which the magnetic effect is applied.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("action_area")],
+                            &[Inline::Text("MagneticActionArea")],
+                            &[Inline::Text("MagneticActionArea::Itself")],
+                            &[Inline::Text(
+                                "Determines whether the magnetic effect is triggered by the component, its parent, or globally.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("spring_options")],
+                            &[Inline::Text("SpringOptions")],
+                            &[Inline::Text("SpringOptions::physical(26.7, 4.1, 0.2)")],
+                            &[Inline::Text(
+                                "The spring options to be used for the magnetic effect.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "magnified-doc",
         title: "Magnified Doc - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -6398,12 +11930,168 @@ pub static PAGES: &[DocsPage] = &[
                 label: "MagnifiedDocDock",
                 children: &[Inline::Text("MagnifiedDocDock")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes of the dock, laid over the bottom of the stage by default.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("magnification")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.6")],
+                            &[Inline::Text(
+                                "The scale of the icon right under the pointer.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("distance")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("120.0")],
+                            &[Inline::Text(
+                                "How far from the pointer, in pixels, the icons still grow.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("aria_label")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("The name of the dock.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[
+                                Inline::Text("The "),
+                                Inline::Code("MagnifiedDocItem"),
+                                Inline::Text(" elements."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes of the dock, laid over the bottom of the stage by default.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("magnification")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.6")],
+                            &[Inline::Text(
+                                "The scale of the icon right under the pointer.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("distance")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("120.0")],
+                            &[Inline::Text(
+                                "How far from the pointer, in pixels, the icons still grow.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("aria_label")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("The name of the dock.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[
+                                Inline::Text("The "),
+                                Inline::Code("MagnifiedDocItem"),
+                                Inline::Text(" elements."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "magnifieddocitem",
                 label: "MagnifiedDocItem",
                 children: &[Inline::Text("MagnifiedDocItem")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("value")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The value of the panel it opens.")],
+                        ],
+                        &[
+                            &[Inline::Text("label")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text(
+                                "The name shown above the icon and read by assistive technology.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional classes of the icon tile.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text("An icon or an image.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("value")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The value of the panel it opens.")],
+                        ],
+                        &[
+                            &[Inline::Text("label")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text(
+                                "The name shown above the icon and read by assistive technology.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional classes of the icon tile.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("An icon or an image.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "magnifieddocstage-magnifieddocpanel-magnifieddocimage",
@@ -6437,8 +12125,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "marquee",
         title: "Marquee - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -6555,6 +12243,142 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Marquee",
                 children: &[Inline::Text("Marquee")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("ChildrenFn")],
+                            &[],
+                            &[Inline::Text("The items of one loop.")],
+                        ],
+                        &[
+                            &[Inline::Text("direction")],
+                            &[Inline::Text("MarqueeDirection")],
+                            &[Inline::Text("MarqueeDirection::Horizontal")],
+                            &[Inline::Text(
+                                "The axis of the loop. A vertical marquee needs a height.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("reverse")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Runs the loop the other way.")],
+                        ],
+                        &[
+                            &[Inline::Text("pause_on_hover")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Pauses under the pointer and while an item inside has focus.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("gap")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("16.0")],
+                            &[Inline::Text("The space between items, in pixels.")],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("Option<f64>")],
+                            &[],
+                            &[Inline::Text(
+                                "Seconds for one loop. Without it, the theme default applies: 40 seconds across, 60 down.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("repeat")],
+                            &[Inline::Text("usize")],
+                            &[Inline::Text("2")],
+                            &[Inline::Text(
+                                "Copies of the items in each half of the loop. Raise it when one copy is narrower than the container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("fade")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text("Fades the items out at both edges.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the container.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("direction")],
+                            &[Inline::Text("MarqueeDirection")],
+                            &[Inline::Text("MarqueeDirection::Horizontal")],
+                            &[Inline::Text(
+                                "The axis of the loop. A vertical marquee needs a height.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("reverse")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Runs the loop the other way.")],
+                        ],
+                        &[
+                            &[Inline::Text("pause_on_hover")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Pauses under the pointer and while an item inside has focus.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("gap")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("16.0")],
+                            &[Inline::Text("The space between items, in pixels.")],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("Option<f64>")],
+                            &[],
+                            &[Inline::Text(
+                                "Seconds for one loop. Without it, the theme default applies: 40 seconds across, 60 down.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("repeat")],
+                            &[Inline::Text("usize")],
+                            &[Inline::Text("2")],
+                            &[Inline::Text(
+                                "Copies of the items in each half of the loop. Raise it when one copy is narrower than the container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("fade")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text("Fades the items out at both edges.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the container.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("The items of one loop.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Paragraph(&[Inline::Text(
                 "Only the first copy is read by screen readers and reached with the keyboard; the copies are hidden from both. Under reduced motion the loop stops: a horizontal marquee shows one copy, wrapped and centred, and a vertical one shows its first items.",
             )]),
@@ -6582,8 +12406,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "masonry-grid",
         title: "Masonry Grid - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -6632,12 +12456,20 @@ pub static PAGES: &[DocsPage] = &[
                     label: "Mixed cards",
                     children: &[Inline::Text("Mixed cards")],
                 },
-                Block::Paragraph(&[
-                    Inline::Code("layout='balanced'"),
-                    Inline::Text(
-                        " keeps the reading order from left to right: each item goes to the bottom of the shortest column. Use it when the order matters, as in a feed.",
-                    ),
-                ]),
+                Block::ByFlavour(ByFlavour {
+                    leptos: &[Block::Paragraph(&[
+                        Inline::Code("layout=MasonryGridLayout::Balanced"),
+                        Inline::Text(
+                            " keeps the reading order from left to right: each item goes to the bottom of the shortest column. Use it when the order matters, as in a feed.",
+                        ),
+                    ])],
+                    dioxus: &[Block::Paragraph(&[
+                        Inline::Code("layout: MasonryGridLayout::Balanced"),
+                        Inline::Text(
+                            " keeps the reading order from left to right: each item goes to the bottom of the shortest column. Use it when the order matters, as in a feed.",
+                        ),
+                    ])],
+                }),
                 Block::Preview(Example {
                     name: "masonry-grid-mixed",
                     title: "Masonry grid mixed",
@@ -6688,6 +12520,118 @@ pub static PAGES: &[DocsPage] = &[
                 label: "MasonryGrid",
                 children: &[Inline::Text("MasonryGrid")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("items")],
+                            &[Inline::Text("Signal<Vec<MasonryGridItem>>")],
+                            &[],
+                            &[Inline::Text("The items, each with a key.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes of the grid.")],
+                        ],
+                        &[
+                            &[Inline::Text("layout")],
+                            &[Inline::Text("Signal<MasonryGridLayout>")],
+                            &[Inline::Text("MasonryGridLayout::Columns")],
+                            &[Inline::Text(
+                                "CSS columns read down each column; balanced keeps the order across the columns.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("column_width")],
+                            &[Inline::Text("Signal<f64>")],
+                            &[Inline::Text("220.0")],
+                            &[Inline::Text(
+                                "The narrowest a column may get, in pixels. It sets how many columns fit.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("max_columns")],
+                            &[Inline::Text("Signal<usize>")],
+                            &[Inline::Text("4")],
+                            &[Inline::Text("The most columns, however wide the grid.")],
+                        ],
+                        &[
+                            &[Inline::Text("gap")],
+                            &[Inline::Text("Signal<f64>")],
+                            &[Inline::Text("16.0")],
+                            &[Inline::Text(
+                                "The space between columns and between items, in pixels.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("reveal_on_view")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Each item fades and rises 12px in 320ms, once, when it first comes into view.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("items")],
+                            &[Inline::Text("Vec<MasonryGridItem>")],
+                            &[],
+                            &[Inline::Text("The items, each with a key.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes of the grid.")],
+                        ],
+                        &[
+                            &[Inline::Text("layout")],
+                            &[Inline::Text("MasonryGridLayout")],
+                            &[Inline::Text("MasonryGridLayout::Columns")],
+                            &[Inline::Text(
+                                "CSS columns read down each column; balanced keeps the order across the columns.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("column_width")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("220.0")],
+                            &[Inline::Text(
+                                "The narrowest a column may get, in pixels. It sets how many columns fit.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("max_columns")],
+                            &[Inline::Text("usize")],
+                            &[Inline::Text("4")],
+                            &[Inline::Text("The most columns, however wide the grid.")],
+                        ],
+                        &[
+                            &[Inline::Text("gap")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("16.0")],
+                            &[Inline::Text(
+                                "The space between columns and between items, in pixels.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("reveal_on_view")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Each item fades and rises 12px in 320ms, once, when it first comes into view.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Paragraph(&[Inline::Text(
                 "The entrance is off by default: inside an application, content should not wait for the scroll to appear. Turn it on for marketing pages. Under reduced motion the items are always shown as they are. Items of the same row enter 40ms apart in the balanced layout.",
             )]),
@@ -6700,8 +12644,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "morphing-dialog",
         title: "Morphing Dialog - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -6806,56 +12750,492 @@ pub static PAGES: &[DocsPage] = &[
                 label: "MorphingDialog",
                 children: &[Inline::Text("MorphingDialog")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Signal<Transition>")],
+                            &[Inline::Text("MORPH_TRANSITION")],
+                            &[Inline::Text("Transition settings for animation effects.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text(
+                                "The content of the dialog which could include triggers and content.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Transition")],
+                            &[Inline::Text("MORPH_TRANSITION")],
+                            &[Inline::Text("Transition settings for animation effects.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "The content of the dialog which could include triggers and content.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "morphingdialogtrigger",
                 label: "MorphingDialogTrigger",
                 children: &[Inline::Text("MorphingDialogTrigger")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the trigger element.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Inline styles for the trigger element.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text(
+                                "Content of the trigger, typically a string or formatted text.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the trigger element.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Inline styles for the trigger element.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "Content of the trigger, typically a string or formatted text.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "morphingdialogcontent",
                 label: "MorphingDialogContent",
                 children: &[Inline::Text("MorphingDialogContent")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the content container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Inline styles for the content container.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text(
+                                "The content displayed within the dialog when it is open.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the content container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Inline styles for the content container.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "The content displayed within the dialog when it is open.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "morphingdialogtitle",
                 label: "MorphingDialogTitle",
                 children: &[Inline::Text("MorphingDialogTitle")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the title element.")],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Inline styles for the title element.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text("The title content of the dialog.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the title element.")],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Inline styles for the title element.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("The title content of the dialog.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "morphingdialogsubtitle",
                 label: "MorphingDialogSubtitle",
                 children: &[Inline::Text("MorphingDialogSubtitle")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the subtitle element.")],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Inline styles for the subtitle element.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text("The subtitle content of the dialog.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the subtitle element.")],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Inline styles for the subtitle element.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("The subtitle content of the dialog.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "morphingdialogdescription",
                 label: "MorphingDialogDescription",
                 children: &[Inline::Text("MorphingDialogDescription")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for the description container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("disable_layout_animation")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "If true, disables layout animations for the description.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("Signal<MorphingDialogVariants>")],
+                            &[],
+                            &[Inline::Text(
+                                "Variants for the animation states of the description.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("ChildrenFn")],
+                            &[],
+                            &[Inline::Text("The descriptive content of the dialog.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for the description container.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("disable_layout_animation")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "If true, disables layout animations for the description.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("MorphingDialogVariants")],
+                            &[],
+                            &[Inline::Text(
+                                "Variants for the animation states of the description.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("The descriptive content of the dialog.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "morphingdialogimage",
                 label: "MorphingDialogImage",
                 children: &[Inline::Text("MorphingDialogImage")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("src")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("Image source URL.")],
+                        ],
+                        &[
+                            &[Inline::Text("alt")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("Alternative text for the image.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the image element.")],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Inline styles for the image element.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("src")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("Image source URL.")],
+                        ],
+                        &[
+                            &[Inline::Text("alt")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("Alternative text for the image.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the image element.")],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Inline styles for the image element.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "morphingdialogclose",
                 label: "MorphingDialogClose",
                 children: &[Inline::Text("MorphingDialogClose")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the close button.")],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("Signal<MorphingDialogVariants>")],
+                            &[],
+                            &[Inline::Text(
+                                "Variants for the animation states of the close button.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Option<ChildrenFn>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional custom content for the close button, defaults to X icon.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the close button.")],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("MorphingDialogVariants")],
+                            &[],
+                            &[Inline::Text(
+                                "Variants for the animation states of the close button.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Option<Element>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional custom content for the close button, defaults to X icon.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "morphing-popover",
         title: "Morphing Popover - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -6971,18 +13351,210 @@ pub static PAGES: &[DocsPage] = &[
                 label: "MorphingPopover",
                 children: &[Inline::Text("MorphingPopover")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Signal<Transition>")],
+                            &[Inline::Text("Transition::spring(0.4, 0.1)")],
+                            &[Inline::Text(
+                                "Custom transition settings for the animations",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("default_open")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Whether the popover is open by default")],
+                        ],
+                        &[
+                            &[Inline::Text("open")],
+                            &[Inline::Text("MaybeProp<bool>")],
+                            &[],
+                            &[Inline::Text("Controlled open state")],
+                        ],
+                        &[
+                            &[Inline::Text("on_open_change")],
+                            &[Inline::Text("Option<Callback<bool>>")],
+                            &[],
+                            &[Inline::Text("Callback fired when open state changes")],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("Signal<MorphingPopoverVariants>")],
+                            &[],
+                            &[Inline::Text("Custom variants for the animation")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Additional CSS classes")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text(
+                                "The content of the popover (trigger and content)",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Transition")],
+                            &[Inline::Text("Transition::spring(0.4, 0.1)")],
+                            &[Inline::Text(
+                                "Custom transition settings for the animations",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("default_open")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Whether the popover is open by default")],
+                        ],
+                        &[
+                            &[Inline::Text("open")],
+                            &[Inline::Text("Option<bool>")],
+                            &[],
+                            &[Inline::Text("Controlled open state")],
+                        ],
+                        &[
+                            &[Inline::Text("on_open_change")],
+                            &[Inline::Text("Option<EventHandler<bool>>")],
+                            &[],
+                            &[Inline::Text("Callback fired when open state changes")],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("MorphingPopoverVariants")],
+                            &[],
+                            &[Inline::Text("Custom variants for the animation")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Additional CSS classes")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "The content of the popover (trigger and content)",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "morphingpopovertrigger",
                 label: "MorphingPopoverTrigger",
                 children: &[Inline::Text("MorphingPopoverTrigger")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("as_child")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Whether to merge props onto the child element",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Additional CSS classes")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text("The trigger element content")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("as_child")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Whether to merge props onto the child element",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Additional CSS classes")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("The trigger element content")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "morphingpopovercontent",
                 label: "MorphingPopoverContent",
                 children: &[Inline::Text("MorphingPopoverContent")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Additional CSS classes")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("ChildrenFn")],
+                            &[],
+                            &[Inline::Text("The content to display in the popover")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Additional CSS classes")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("The content to display in the popover")],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
@@ -7256,8 +13828,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "orbiting-circles",
         title: "Orbiting Circles - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -7360,6 +13932,154 @@ pub static PAGES: &[DocsPage] = &[
                 Inline::Code("overflow: hidden"),
                 Inline::Text(". Every child becomes one item on the orbit."),
             ]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("items")],
+                            &[Inline::Text("Vec<AnyView>")],
+                            &[],
+                            &[Inline::Text("What turns, evenly spread round the circle.")],
+                        ],
+                        &[
+                            &[Inline::Text("radius")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("120.0")],
+                            &[Inline::Text("The radius of the orbit, in px.")],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("24.0")],
+                            &[Inline::Text("Seconds for one full turn.")],
+                        ],
+                        &[
+                            &[Inline::Text("speed")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text(
+                                "A multiplier on the speed: 2 turns twice as fast.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("reverse")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Whether the orbit turns anticlockwise.")],
+                        ],
+                        &[
+                            &[Inline::Text("start_angle")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("-90.0")],
+                            &[Inline::Text(
+                                "Where the first item sits, in degrees. -90 is the top of the circle.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("icon_size")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("40.0")],
+                            &[Inline::Text(
+                                "The width and height of each item slot, in px.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("path")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Whether the orbit is drawn as a hairline circle.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("paused")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Whether the orbit stops where it is.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the orbit circle.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("items")],
+                            &[Inline::Text("Vec<Element>")],
+                            &[],
+                            &[Inline::Text("What turns, evenly spread round the circle.")],
+                        ],
+                        &[
+                            &[Inline::Text("radius")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("120.0")],
+                            &[Inline::Text("The radius of the orbit, in px.")],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("24.0")],
+                            &[Inline::Text("Seconds for one full turn.")],
+                        ],
+                        &[
+                            &[Inline::Text("speed")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text(
+                                "A multiplier on the speed: 2 turns twice as fast.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("reverse")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Whether the orbit turns anticlockwise.")],
+                        ],
+                        &[
+                            &[Inline::Text("start_angle")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("-90.0")],
+                            &[Inline::Text(
+                                "Where the first item sits, in degrees. -90 is the top of the circle.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("icon_size")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("40.0")],
+                            &[Inline::Text(
+                                "The width and height of each item slot, in px.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("path")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Whether the orbit is drawn as a hairline circle.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("paused")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text("Whether the orbit stops where it is.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the orbit circle.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 2,
                 id: "accessibility-and-motion",
@@ -7404,8 +14124,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "post-card",
         title: "Post Card - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -7518,6 +14238,130 @@ pub static PAGES: &[DocsPage] = &[
                 Inline::Code("article"),
                 Inline::Text(" attributes pass through."),
             ]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("author")],
+                            &[Inline::Text("Signal<PostAuthor>")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "Who wrote the post. The handle is written without the ",
+                                ),
+                                Inline::Code("@"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("Signal<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "The post. Line breaks are kept; mentions, hashtags and links take the brand colour.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("date")],
+                            &[Inline::Text("Signal<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "When it was posted. A string is read as an ISO date.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("media")],
+                            &[Inline::Text("Signal<Vec<PostMedia>>")],
+                            &[],
+                            &[Inline::Text("Up to four pictures, laid out in a grid.")],
+                        ],
+                        &[
+                            &[Inline::Text("counts")],
+                            &[Inline::Text("Signal<PostCounts>")],
+                            &[],
+                            &[Inline::Text(
+                                "Replies, reposts, likes, bookmarks and views. Missing counts are not shown.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("href")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "The address of the original post. The time becomes a link to it.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the card.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("author")],
+                            &[Inline::Text("PostAuthor")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "Who wrote the post. The handle is written without the ",
+                                ),
+                                Inline::Code("@"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text(
+                                "The post. Line breaks are kept; mentions, hashtags and links take the brand colour.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("date")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text(
+                                "When it was posted. A string is read as an ISO date.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("media")],
+                            &[Inline::Text("Vec<PostMedia>")],
+                            &[],
+                            &[Inline::Text("Up to four pictures, laid out in a grid.")],
+                        ],
+                        &[
+                            &[Inline::Text("counts")],
+                            &[Inline::Text("PostCounts")],
+                            &[],
+                            &[Inline::Text(
+                                "Replies, reposts, likes, bookmarks and views. Missing counts are not shown.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("href")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "The address of the original post. The time becomes a link to it.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the card.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 2,
                 id: "accessibility-and-motion",
@@ -7548,8 +14392,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "progressive-blur",
         title: "Progressive blur - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -7682,6 +14526,118 @@ pub static PAGES: &[DocsPage] = &[
                 label: "ProgressiveBlur",
                 children: &[Inline::Text("ProgressiveBlur")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("direction")],
+                            &[Inline::Text("ProgressiveBlurDirection")],
+                            &[Inline::Text("ProgressiveBlurDirection::Bottom")],
+                            &[Inline::Text("The edge where the blur is strongest.")],
+                        ],
+                        &[
+                            &[Inline::Text("blur_layers")],
+                            &[Inline::Text("usize")],
+                            &[Inline::Text("8")],
+                            &[Inline::Text("The number of blur layers.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("The class name to apply to the component.")],
+                        ],
+                        &[
+                            &[Inline::Text("blur_intensity")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.25")],
+                            &[
+                                Inline::Text("Pixels of blur added by each layer: layer n blurs "),
+                                Inline::Code("n * blurIntensity"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("blur_levels")],
+                            &[Inline::Text("&'static [f64]")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "The blur of each layer, in pixels, from the clear side to the edge. Replaces ",
+                                ),
+                                Inline::Code("blur_layers"),
+                                Inline::Text(" and "),
+                                Inline::Code("blur_intensity"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("layer_style")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "More inline styles for each layer, such as its opacity and the transition that moves it.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("direction")],
+                            &[Inline::Text("ProgressiveBlurDirection")],
+                            &[Inline::Text("ProgressiveBlurDirection::Bottom")],
+                            &[Inline::Text("The edge where the blur is strongest.")],
+                        ],
+                        &[
+                            &[Inline::Text("blur_layers")],
+                            &[Inline::Text("usize")],
+                            &[Inline::Text("8")],
+                            &[Inline::Text("The number of blur layers.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("The class name to apply to the component.")],
+                        ],
+                        &[
+                            &[Inline::Text("blur_intensity")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.25")],
+                            &[
+                                Inline::Text("Pixels of blur added by each layer: layer n blurs "),
+                                Inline::Code("n * blurIntensity"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("blur_levels")],
+                            &[Inline::Text("&'static [f64]")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "The blur of each layer, in pixels, from the clear side to the edge. Replaces ",
+                                ),
+                                Inline::Code("blur_layers"),
+                                Inline::Text(" and "),
+                                Inline::Code("blur_intensity"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("layer_style")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "More inline styles for each layer, such as its opacity and the transition that moves it.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Paragraph(&[
                 Inline::Text(
                     "The blur is decorative and hidden from assistive technology. Put it over the content with ",
@@ -7695,8 +14651,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "reorder-list",
         title: "Reorder List - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -7815,6 +14771,114 @@ pub static PAGES: &[DocsPage] = &[
                 Inline::Code("on_reorder"),
                 Inline::Text("."),
             ]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("items")],
+                            &[Inline::Text("Signal<Vec<T>>")],
+                            &[],
+                            &[Inline::Text("The items, in their current order.")],
+                        ],
+                        &[
+                            &[Inline::Text("on_reorder")],
+                            &[Inline::Text("Callback<Vec<T>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Called with the new order after a drag step, a button press or a key.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("get_key")],
+                            &[Inline::Text("Callback<T, String>")],
+                            &[],
+                            &[Inline::Text("A stable key for each item.")],
+                        ],
+                        &[
+                            &[Inline::Text("get_label")],
+                            &[Inline::Text("Callback<T, String>")],
+                            &[],
+                            &[Inline::Text(
+                                "The name read in the move buttons and in the announcements.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("render_item")],
+                            &[Inline::Text("Callback<T, AnyView>")],
+                            &[],
+                            &[Inline::Text(
+                                "The content of a row, between the handle and the move buttons.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the list.")],
+                        ],
+                        &[
+                            &[Inline::Text("aria_label")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("The name of the list.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("items")],
+                            &[Inline::Text("Vec<T>")],
+                            &[],
+                            &[Inline::Text("The items, in their current order.")],
+                        ],
+                        &[
+                            &[Inline::Text("on_reorder")],
+                            &[Inline::Text("EventHandler<Vec<T>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Called with the new order after a drag step, a button press or a key.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("get_key")],
+                            &[Inline::Text("Callback<T, String>")],
+                            &[],
+                            &[Inline::Text("A stable key for each item.")],
+                        ],
+                        &[
+                            &[Inline::Text("get_label")],
+                            &[Inline::Text("Callback<T, String>")],
+                            &[],
+                            &[Inline::Text(
+                                "The name read in the move buttons and in the announcements.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("render_item")],
+                            &[Inline::Text("Callback<T, Element>")],
+                            &[],
+                            &[Inline::Text(
+                                "The content of a row, between the handle and the move buttons.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the list.")],
+                        ],
+                        &[
+                            &[Inline::Text("aria_label")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("The name of the list.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 2,
                 id: "accessibility-and-motion",
@@ -7841,8 +14905,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "safari",
         title: "Safari - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -8007,6 +15071,180 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Safari",
                 children: &[Inline::Text("Safari")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("url")],
+                            &[Inline::Text("Signal<String>")],
+                            &[Inline::Text("\"example.com\"")],
+                            &[Inline::Text(
+                                "The address in the field. The protocol and a trailing slash are left out, as Safari shows them.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("image_src")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "A picture for the page, covering the content area from the top.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("video_src")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text("A muted looping video for the page. It wins over "),
+                                Inline::Code("image_src"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("alt")],
+                            &[Inline::Text("Signal<String>")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "The text alternative of the picture or the video. Leave it empty when ",
+                                ),
+                                Inline::Code("label"),
+                                Inline::Text(" already says what the window shows."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("mode")],
+                            &[Inline::Text("Signal<SafariMode>")],
+                            &[Inline::Text("SafariMode::Full")],
+                            &[
+                                Inline::Code("full"),
+                                Inline::Text(
+                                    " draws the sidebar, back, forward, share, new tab and tab overview buttons; ",
+                                ),
+                                Inline::Code("simple"),
+                                Inline::Text(" keeps the address only."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("aspect_ratio")],
+                            &[Inline::Text("MaybeProp<f64>")],
+                            &[],
+                            &[Inline::Text(
+                                "Width over height of the content area. Without it, live UI sets the height of the window.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("label")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("The accessible name of the figure.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for the window. Its width sets the size.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Option<Children>")],
+                            &[],
+                            &[Inline::Text(
+                                "Live UI for the page, drawn above the picture or the video when both are given.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("url")],
+                            &[Inline::Text("String")],
+                            &[Inline::Text("\"example.com\"")],
+                            &[Inline::Text(
+                                "The address in the field. The protocol and a trailing slash are left out, as Safari shows them.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("image_src")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "A picture for the page, covering the content area from the top.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("video_src")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text("A muted looping video for the page. It wins over "),
+                                Inline::Code("image_src"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("alt")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "The text alternative of the picture or the video. Leave it empty when ",
+                                ),
+                                Inline::Code("label"),
+                                Inline::Text(" already says what the window shows."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("mode")],
+                            &[Inline::Text("SafariMode")],
+                            &[Inline::Text("SafariMode::Full")],
+                            &[
+                                Inline::Code("full"),
+                                Inline::Text(
+                                    " draws the sidebar, back, forward, share, new tab and tab overview buttons; ",
+                                ),
+                                Inline::Code("simple"),
+                                Inline::Text(" keeps the address only."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("aspect_ratio")],
+                            &[Inline::Text("Option<f64>")],
+                            &[],
+                            &[Inline::Text(
+                                "Width over height of the content area. Without it, live UI sets the height of the window.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("label")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("The accessible name of the figure.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for the window. Its width sets the size.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Option<Element>")],
+                            &[],
+                            &[Inline::Text(
+                                "Live UI for the page, drawn above the picture or the video when both are given.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Paragraph(&[
                 Inline::Text("The window is a "),
                 Inline::Code("figure"),
@@ -8031,8 +15269,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "scroll-animation",
         title: "Scroll Animation - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -8125,6 +15363,102 @@ pub static PAGES: &[DocsPage] = &[
                 label: "ScrollAnimation",
                 children: &[Inline::Text("ScrollAnimation")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text("The element to reveal.")],
+                        ],
+                        &[
+                            &[Inline::Text("preset")],
+                            &[Inline::Text("ScrollAnimationPreset")],
+                            &[Inline::Text("ScrollAnimationPreset::FadeUp")],
+                            &[Inline::Text(
+                                "Rise 16px and fade in, grow from 96% and fade in, or uncover from the bottom edge.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("delay")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[Inline::Text("Delay before the reveal, in seconds.")],
+                        ],
+                        &[
+                            &[Inline::Text("amount")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.3")],
+                            &[Inline::Text(
+                                "The share of the element that must be visible before it plays.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the wrapper.")],
+                        ],
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("Option<NodeRef<Div>>")],
+                            &[],
+                            &[Inline::Text(
+                                "The scrolling element, when it is not the page.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("preset")],
+                            &[Inline::Text("ScrollAnimationPreset")],
+                            &[Inline::Text("ScrollAnimationPreset::FadeUp")],
+                            &[Inline::Text(
+                                "Rise 16px and fade in, grow from 96% and fade in, or uncover from the bottom edge.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("delay")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[Inline::Text("Delay before the reveal, in seconds.")],
+                        ],
+                        &[
+                            &[Inline::Text("amount")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.3")],
+                            &[Inline::Text(
+                                "The share of the element that must be visible before it plays.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the wrapper.")],
+                        ],
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("Option<ScrollContainer>")],
+                            &[],
+                            &[Inline::Text(
+                                "The scrolling element, when it is not the page.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("The element to reveal.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "scrollparallax",
@@ -8134,14 +15468,102 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[Inline::Text(
                 "A frame that clips a layer, which drifts against the scroll while the frame crosses the view.",
             )]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text(
+                                "The content of the layer, usually an image that fills it.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("strength")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("40.0")],
+                            &[Inline::Text(
+                                "How far the layer drifts each way, in pixels. A negative value moves it with the scroll instead.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes of the frame. Give it a size, for instance an aspect ratio.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("layer_class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes of the moving layer.")],
+                        ],
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("Option<NodeRef<Div>>")],
+                            &[],
+                            &[Inline::Text(
+                                "The scrolling element, when it is not the page. It needs a non-static position.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("strength")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("40.0")],
+                            &[Inline::Text(
+                                "How far the layer drifts each way, in pixels. A negative value moves it with the scroll instead.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes of the frame. Give it a size, for instance an aspect ratio.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("layer_class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes of the moving layer.")],
+                        ],
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("Option<ScrollContainer>")],
+                            &[],
+                            &[Inline::Text(
+                                "The scrolling element, when it is not the page. It needs a non-static position.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "The content of the layer, usually an image that fills it.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "scroll-progress",
         title: "Scroll Progress - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -8244,6 +15666,66 @@ pub static PAGES: &[DocsPage] = &[
                 label: "ScrollProgress",
                 children: &[Inline::Text("ScrollProgress")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the scroll progress.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("spring_options")],
+                            &[Inline::Text("SpringOptions")],
+                            &[Inline::Text("SpringOptions::NONE")],
+                            &[Inline::Text(
+                                "Optional spring options for the scroll progress animation.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("Option<NodeRef<Div>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional Ref object for the container element.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the scroll progress.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("spring_options")],
+                            &[Inline::Text("SpringOptions")],
+                            &[Inline::Text("SpringOptions::NONE")],
+                            &[Inline::Text(
+                                "Optional spring options for the scroll progress animation.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("Option<ScrollContainer>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional Ref object for the container element.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 2,
                 id: "credit",
@@ -8263,8 +15745,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "scroll-text",
         title: "Scroll Text - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -8369,6 +15851,110 @@ pub static PAGES: &[DocsPage] = &[
                 label: "ScrollText",
                 children: &[Inline::Text("ScrollText")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The text.")],
+                        ],
+                        &[
+                            &[Inline::Text("mode")],
+                            &[Inline::Text("ScrollTextMode")],
+                            &[Inline::Text("ScrollTextMode::Word")],
+                            &[Inline::Text(
+                                "Reveal word by word, character by character, or fill a highlight behind each line as it is read.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("as")],
+                            &[Inline::Text("ScrollTextTag")],
+                            &[Inline::Text("ScrollTextTag::P")],
+                            &[
+                                Inline::Text("The element to render. Use "),
+                                Inline::Code("span"),
+                                Inline::Text(" to reveal one phrase inside a paragraph."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("offset")],
+                            &[Inline::Text("ScrollOffset")],
+                            &[Inline::Text("[\"start 0.85\", \"end 0.5\"]")],
+                            &[Inline::Text(
+                                "When the reveal starts and ends: here it starts as the top of the text passes 85% of the viewport and ends when its bottom reaches the middle.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("Option<NodeRef<Div>>")],
+                            &[],
+                            &[Inline::Text(
+                                "A scrolling element to follow instead of the page. It needs a position other than static.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the text element.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The text.")],
+                        ],
+                        &[
+                            &[Inline::Text("mode")],
+                            &[Inline::Text("ScrollTextMode")],
+                            &[Inline::Text("ScrollTextMode::Word")],
+                            &[Inline::Text(
+                                "Reveal word by word, character by character, or fill a highlight behind each line as it is read.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("as")],
+                            &[Inline::Text("ScrollTextTag")],
+                            &[Inline::Text("ScrollTextTag::P")],
+                            &[
+                                Inline::Text("The element to render. Use "),
+                                Inline::Code("span"),
+                                Inline::Text(" to reveal one phrase inside a paragraph."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("offset")],
+                            &[Inline::Text("ScrollOffset")],
+                            &[Inline::Text("[\"start 0.85\", \"end 0.5\"]")],
+                            &[Inline::Text(
+                                "When the reveal starts and ends: here it starts as the top of the text passes 85% of the viewport and ends when its bottom reaches the middle.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("Option<ScrollContainer>")],
+                            &[],
+                            &[Inline::Text(
+                                "A scrolling element to follow instead of the page. It needs a position other than static.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the text element.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Paragraph(&[Inline::Text(
                 "The reveal follows the scroll position, so scrolling back hides the text again. Screen readers get the whole text at once. Under reduced motion the text shows fully and the highlight is already filled.",
             )]),
@@ -8381,8 +15967,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "scroll-text-marquee",
         title: "Scroll Text Marquee - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -8478,6 +16064,138 @@ pub static PAGES: &[DocsPage] = &[
                 label: "ScrollTextMarquee",
                 children: &[Inline::Text("ScrollTextMarquee")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("ChildrenFn")],
+                            &[],
+                            &[Inline::Text(
+                                "The line of text. Add a separator at its end to mark where one copy meets the next.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("speed")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("60.0")],
+                            &[Inline::Text(
+                                "The speed at rest, in pixels per second. Scrolling at 1000 pixels per second makes it five times faster.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("direction")],
+                            &[Inline::Text("ScrollTextMarqueeDirection")],
+                            &[Inline::Text("ScrollTextMarqueeDirection::Left")],
+                            &[Inline::Text("The direction at rest.")],
+                        ],
+                        &[
+                            &[Inline::Text("bidirectional")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Turns the row around while the page scrolls up.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("repeat")],
+                            &[Inline::Text("usize")],
+                            &[Inline::Text("4")],
+                            &[Inline::Text(
+                                "How many copies of the text fill the row. Raise it for short text on wide screens.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("Option<NodeRef<Div>>")],
+                            &[],
+                            &[Inline::Text(
+                                "A scrolling element to follow instead of the page.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "Optional CSS class for the row. The default size is ",
+                                ),
+                                Inline::Code("text-5xl"),
+                                Inline::Text(" and "),
+                                Inline::Code("sm:text-7xl"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("speed")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("60.0")],
+                            &[Inline::Text(
+                                "The speed at rest, in pixels per second. Scrolling at 1000 pixels per second makes it five times faster.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("direction")],
+                            &[Inline::Text("ScrollTextMarqueeDirection")],
+                            &[Inline::Text("ScrollTextMarqueeDirection::Left")],
+                            &[Inline::Text("The direction at rest.")],
+                        ],
+                        &[
+                            &[Inline::Text("bidirectional")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Turns the row around while the page scrolls up.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("repeat")],
+                            &[Inline::Text("usize")],
+                            &[Inline::Text("4")],
+                            &[Inline::Text(
+                                "How many copies of the text fill the row. Raise it for short text on wide screens.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("Option<ScrollContainer>")],
+                            &[],
+                            &[Inline::Text(
+                                "A scrolling element to follow instead of the page.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "Optional CSS class for the row. The default size is ",
+                                ),
+                                Inline::Code("text-5xl"),
+                                Inline::Text(" and "),
+                                Inline::Code("sm:text-7xl"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "The line of text. Add a separator at its end to mark where one copy meets the next.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Paragraph(&[Inline::Text(
                 "The row only moves while it is on screen, and it stays still under reduced motion. The first copy is read by screen readers; the others are hidden from them.",
             )]),
@@ -8490,8 +16208,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "scroll-velocity",
         title: "Scroll Velocity - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -8544,11 +16262,18 @@ pub static PAGES: &[DocsPage] = &[
                     label: "Rows of pictures",
                     children: &[Inline::Text("Rows of pictures")],
                 },
-                Block::Paragraph(&[
-                    Inline::Text("Any content can loop. Pictures keep straight with "),
-                    Inline::Code("lean={false}"),
-                    Inline::Text("."),
-                ]),
+                Block::ByFlavour(ByFlavour {
+                    leptos: &[Block::Paragraph(&[
+                        Inline::Text("Any content can loop. Pictures keep straight with "),
+                        Inline::Code("lean=false"),
+                        Inline::Text("."),
+                    ])],
+                    dioxus: &[Block::Paragraph(&[
+                        Inline::Text("Any content can loop. Pictures keep straight with "),
+                        Inline::Code("lean: false"),
+                        Inline::Text("."),
+                    ])],
+                }),
                 Block::Preview(Example {
                     name: "scroll-velocity-scenes",
                     title: "Scroll velocity scenes",
@@ -8602,12 +16327,204 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[Inline::Text(
                 "Reads the scroll speed once for every row inside it.",
             )]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[
+                                Inline::Text("One or more "),
+                                Inline::Code("ScrollVelocityRow"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("Option<NodeRef<Div>>")],
+                            &[],
+                            &[Inline::Text(
+                                "A scrolling element to follow instead of the page.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("reverse_on_scroll_up")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Turns every row around while the page scrolls up, until it scrolls down again.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("lean")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Slants the rows into their speed, up to 6 degrees.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("fade")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text("Fades both ends of the rows.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes for the group, a vertical flex column.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("Option<ScrollContainer>")],
+                            &[],
+                            &[Inline::Text(
+                                "A scrolling element to follow instead of the page.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("reverse_on_scroll_up")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Turns every row around while the page scrolls up, until it scrolls down again.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("lean")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Slants the rows into their speed, up to 6 degrees.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("fade")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text("Fades both ends of the rows.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes for the group, a vertical flex column.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[
+                                Inline::Text("One or more "),
+                                Inline::Code("ScrollVelocityRow"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "scrollvelocityrow",
                 label: "ScrollVelocityRow",
                 children: &[Inline::Text("ScrollVelocityRow")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("ChildrenFn")],
+                            &[],
+                            &[Inline::Text(
+                                "One copy of the row's content. It is repeated as many times as the row needs to stay filled.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("speed")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("40.0")],
+                            &[Inline::Text(
+                                "Speed at rest, in pixels per second. Scrolling at 1000 pixels per second makes it five times faster.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("direction")],
+                            &[Inline::Text("ScrollVelocityDirection")],
+                            &[Inline::Text("ScrollVelocityDirection::Left")],
+                            &[Inline::Text("The direction at rest.")],
+                        ],
+                        &[
+                            &[Inline::Text("gap")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("32.0")],
+                            &[Inline::Text("Space between two copies, in pixels.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes for the row, for example its text size.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("speed")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("40.0")],
+                            &[Inline::Text(
+                                "Speed at rest, in pixels per second. Scrolling at 1000 pixels per second makes it five times faster.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("direction")],
+                            &[Inline::Text("ScrollVelocityDirection")],
+                            &[Inline::Text("ScrollVelocityDirection::Left")],
+                            &[Inline::Text("The direction at rest.")],
+                        ],
+                        &[
+                            &[Inline::Text("gap")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("32.0")],
+                            &[Inline::Text("Space between two copies, in pixels.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes for the row, for example its text size.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "One copy of the row's content. It is repeated as many times as the row needs to stay filled.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 2,
                 id: "accessibility-and-motion",
@@ -8634,8 +16551,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "shine-border",
         title: "Shine Border - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -8741,15 +16658,118 @@ pub static PAGES: &[DocsPage] = &[
                 label: "ShineBorder",
                 children: &[Inline::Text("ShineBorder")],
             },
-            Block::Paragraph(&[
-                Inline::Text("Place it inside a card with "),
-                Inline::Code("position: relative"),
-                Inline::Text(
-                    ". It takes the card's corner radius and draws over its hairline. With ",
-                ),
-                Inline::Code("trigger='hover'"),
-                Inline::Text(", it listens to the card it sits in."),
-            ]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Paragraph(&[
+                    Inline::Text("Place it inside a card with "),
+                    Inline::Code("position: relative"),
+                    Inline::Text(
+                        ". It takes the card's corner radius and draws over its hairline. With ",
+                    ),
+                    Inline::Code("trigger=ShineTrigger::Hover"),
+                    Inline::Text(", it listens to the card it sits in."),
+                ])],
+                dioxus: &[Block::Paragraph(&[
+                    Inline::Text("Place it inside a card with "),
+                    Inline::Code("position: relative"),
+                    Inline::Text(
+                        ". It takes the card's corner radius and draws over its hairline. With ",
+                    ),
+                    Inline::Code("trigger: ShineTrigger::Hover"),
+                    Inline::Text(", it listens to the card it sits in."),
+                ])],
+            }),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("trigger")],
+                            &[Inline::Text("ShineTrigger")],
+                            &[Inline::Text("ShineTrigger::Loop")],
+                            &[Inline::Text(
+                                "Sweep on a loop, or once when the card is hovered or gets keyboard focus.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.4")],
+                            &[Inline::Text("Seconds for one sweep across the card.")],
+                        ],
+                        &[
+                            &[Inline::Text("interval")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("4.0")],
+                            &[Inline::Text(
+                                "Seconds of rest between two sweeps on a loop.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("width")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text("The thickness of the shining border, in px.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "Classes for the border layer. The colour comes from ",
+                                ),
+                                Inline::Code("text-primary"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("trigger")],
+                            &[Inline::Text("ShineTrigger")],
+                            &[Inline::Text("ShineTrigger::Loop")],
+                            &[Inline::Text(
+                                "Sweep on a loop, or once when the card is hovered or gets keyboard focus.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.4")],
+                            &[Inline::Text("Seconds for one sweep across the card.")],
+                        ],
+                        &[
+                            &[Inline::Text("interval")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("4.0")],
+                            &[Inline::Text(
+                                "Seconds of rest between two sweeps on a loop.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("width")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text("The thickness of the shining border, in px.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "Classes for the border layer. The colour comes from ",
+                                ),
+                                Inline::Code("text-primary"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 2,
                 id: "accessibility-and-motion",
@@ -8776,8 +16796,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "sliding-number",
         title: "Sliding Number - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -8880,14 +16900,70 @@ pub static PAGES: &[DocsPage] = &[
                 label: "SlidingNumber",
                 children: &[Inline::Text("SlidingNumber")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("value")],
+                            &[Inline::Text("Signal<f64>")],
+                            &[],
+                            &[Inline::Text("The numerical value to be displayed.")],
+                        ],
+                        &[
+                            &[Inline::Text("pad_start")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Whether to pad the integer part with a leading zero if it is less than 10.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("decimal_separator")],
+                            &[Inline::Text("String")],
+                            &[Inline::Text("\".\"")],
+                            &[Inline::Text(
+                                "The character to use as the decimal separator.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("value")],
+                            &[Inline::Text("f64")],
+                            &[],
+                            &[Inline::Text("The numerical value to be displayed.")],
+                        ],
+                        &[
+                            &[Inline::Text("pad_start")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Whether to pad the integer part with a leading zero if it is less than 10.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("decimal_separator")],
+                            &[Inline::Text("String")],
+                            &[Inline::Text("\".\"")],
+                            &[Inline::Text(
+                                "The character to use as the decimal separator.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "smooth-scroll",
         title: "Smooth Scroll - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -8994,6 +17070,98 @@ pub static PAGES: &[DocsPage] = &[
                     " on a marketing page to ease the window; without it, the wrapper is the scrolling area and needs a height.",
                 ),
             ]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text("The content.")],
+                        ],
+                        &[
+                            &[Inline::Text("root")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Eases the scrolling of the window instead of the wrapper.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("lerp")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.12")],
+                            &[Inline::Text(
+                                "The share of the remaining distance covered in each frame at 60 fps, between 0.01 and 1.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("enabled")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Turns the easing on or off without unmounting.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes of the wrapper, merged over "),
+                                Inline::Code("relative overflow-y-auto"),
+                                Inline::Text(" when it scrolls itself."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("root")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Eases the scrolling of the window instead of the wrapper.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("lerp")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.12")],
+                            &[Inline::Text(
+                                "The share of the remaining distance covered in each frame at 60 fps, between 0.01 and 1.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("enabled")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Turns the easing on or off without unmounting.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes of the wrapper, merged over "),
+                                Inline::Code("relative overflow-y-auto"),
+                                Inline::Text(" when it scrolls itself."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("The content.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "usesmoothscroll",
@@ -9003,14 +17171,23 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[Inline::Text(
                 "The same behaviour as a hook, for a scrolling element you already have.",
             )]),
+            Block::Table {
+                titles: &["Option", "Type", "Default", "Description"],
+                rows: &[&[
+                    &[Inline::Text("options")],
+                    &[Inline::Text("SmoothScrollOptions")],
+                    &[],
+                    &[],
+                ]],
+            },
         ],
     },
     DocsPage {
         slug: "spinning-text",
         title: "Spinning Text - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -9134,6 +17311,150 @@ pub static PAGES: &[DocsPage] = &[
                 label: "SpinningText",
                 children: &[Inline::Text("SpinningText")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("Signal<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "The text on the circle. End it with a space, so its end and its start stay apart.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Custom styles for the text container.")],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("10.0")],
+                            &[Inline::Text(
+                                "The duration of the full circular rotation animation.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("A custom class name for the text container.")],
+                        ],
+                        &[
+                            &[Inline::Text("reverse")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Determines if the animation should rotate in reverse.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("font_size")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text(
+                                "The font size of the text being animated in rem.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("radius")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("5.0")],
+                            &[Inline::Text(
+                                "The radius of the circular path for the text animation.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Option<Transition>")],
+                            &[],
+                            &[Inline::Text("Custom transition effects for the animation.")],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("SpinningTextVariants")],
+                            &[Inline::Text(
+                                "SpinningTextVariants { hidden: SHOWN, visible: SHOWN, stagger: 0.0, }",
+                            )],
+                            &[Inline::Text("Variants for container and item animations.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text(
+                                "The text on the circle. End it with a space, so its end and its start stay apart.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Custom styles for the text container.")],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("10.0")],
+                            &[Inline::Text(
+                                "The duration of the full circular rotation animation.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("A custom class name for the text container.")],
+                        ],
+                        &[
+                            &[Inline::Text("reverse")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Determines if the animation should rotate in reverse.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("font_size")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text(
+                                "The font size of the text being animated in rem.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("radius")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("5.0")],
+                            &[Inline::Text(
+                                "The radius of the circular path for the text animation.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Option<Transition>")],
+                            &[],
+                            &[Inline::Text("Custom transition effects for the animation.")],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("SpinningTextVariants")],
+                            &[Inline::Text(
+                                "SpinningTextVariants { hidden: SHOWN, visible: SHOWN, stagger: 0.0, }",
+                            )],
+                            &[Inline::Text("Variants for container and item animations.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Paragraph(&[Inline::Text(
                 "Screen readers hear the text once; the letters around the circle are hidden from them. With reduced motion, the ring stands still.",
             )]),
@@ -9156,8 +17477,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "spotlight",
         title: "Spotlight - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -9278,6 +17599,58 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Spotlight",
                 children: &[Inline::Text("Spotlight")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Additional CSS classes for styling")],
+                        ],
+                        &[
+                            &[Inline::Text("size")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("200.0")],
+                            &[Inline::Text("Size of the spotlight effect in pixels")],
+                        ],
+                        &[
+                            &[Inline::Text("spring_options")],
+                            &[Inline::Text("SpringOptions")],
+                            &[Inline::Text(
+                                "SpringOptions { bounce: Some(0.0), ..SpringOptions::NONE }",
+                            )],
+                            &[Inline::Text("Animation spring configuration")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Additional CSS classes for styling")],
+                        ],
+                        &[
+                            &[Inline::Text("size")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("200.0")],
+                            &[Inline::Text("Size of the spotlight effect in pixels")],
+                        ],
+                        &[
+                            &[Inline::Text("spring_options")],
+                            &[Inline::Text("SpringOptions")],
+                            &[Inline::Text(
+                                "SpringOptions { bounce: Some(0.0), ..SpringOptions::NONE }",
+                            )],
+                            &[Inline::Text("Animation spring configuration")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 2,
                 id: "credit",
@@ -9297,8 +17670,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "spotlight-cards",
         title: "Spotlight Cards - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -9403,6 +17776,62 @@ pub static PAGES: &[DocsPage] = &[
                 Inline::Code("class"),
                 Inline::Text("."),
             ]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("tint")],
+                            &[Inline::Text("SpotlightTint")],
+                            &[Inline::Text("SpotlightTint::Primary")],
+                            &[Inline::Text("The colour of the light.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the grid.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[
+                                Inline::Text("The "),
+                                Inline::Code("SpotlightCard"),
+                                Inline::Text(" items."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("tint")],
+                            &[Inline::Text("SpotlightTint")],
+                            &[Inline::Text("SpotlightTint::Primary")],
+                            &[Inline::Text("The colour of the light.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the grid.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[
+                                Inline::Text("The "),
+                                Inline::Code("SpotlightCard"),
+                                Inline::Text(" items."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "spotlightcard",
@@ -9418,6 +17847,54 @@ pub static PAGES: &[DocsPage] = &[
                     " and every other anchor attribute pass through. Its children stack in a column.",
                 ),
             ]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("href")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Where the card leads.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the card.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text("The card content.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("href")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Where the card leads.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the card.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text("The card content.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 2,
                 id: "accessibility-and-motion",
@@ -9441,8 +17918,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "stacking-cards",
         title: "Stacking Cards - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -9535,20 +18012,156 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[Inline::Text(
                 "Each card gets a pinned frame as tall as the scrolling area. The deepest card ends at 90% of its size and the one on top stays at full size; the scale and the fade follow the scroll position directly. With reduced motion, the cards are a plain list at full size.",
             )]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[
+                                Inline::Text("The "),
+                                Inline::Code("StackingCard"),
+                                Inline::Text(" elements."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the stack.")],
+                        ],
+                        &[
+                            &[Inline::Text("frame_class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes of each pinned frame. Its height should match the scrolling area.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("Option<NodeRef<Div>>")],
+                            &[],
+                            &[Inline::Text(
+                                "The scrolling element, when it is not the page. It needs a non-static position.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("peek")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("16.0")],
+                            &[Inline::Text(
+                                "How many pixels of each card stay visible above the next one.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the stack.")],
+                        ],
+                        &[
+                            &[Inline::Text("frame_class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes of each pinned frame. Its height should match the scrolling area.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("Option<ScrollContainer>")],
+                            &[],
+                            &[Inline::Text(
+                                "The scrolling element, when it is not the page. It needs a non-static position.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("peek")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("16.0")],
+                            &[Inline::Text(
+                                "How many pixels of each card stay visible above the next one.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[
+                                Inline::Text("The "),
+                                Inline::Code("StackingCard"),
+                                Inline::Text(" elements."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "stackingcard",
                 label: "StackingCard",
                 children: &[Inline::Text("StackingCard")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text(
+                                "The content of the card. Give every card the same height so the edges line up.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes of the card surface: background, ring, radius and width.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes of the card surface: background, ring, radius and width.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "The content of the card. Give every card the same height so the edges line up.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "sticky-scroll",
         title: "Sticky Scroll - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -9641,6 +18254,126 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[Inline::Text(
                 "The step that crosses the middle of the scrolling area is the active one. The picture of the active step fades in over the previous one, without sliding. The pinned panel repeats the pictures of the steps for sighted readers, so it is hidden from screen readers; below 36rem of width, each step shows its own picture above its text instead.",
             )]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("steps")],
+                            &[Inline::Text("Vec<StickyScrollStep>")],
+                            &[],
+                            &[
+                                Inline::Text("The steps, each with an "),
+                                Inline::Code("id"),
+                                Inline::Text(", a "),
+                                Inline::Code("title"),
+                                Inline::Text(", a "),
+                                Inline::Code("description"),
+                                Inline::Text(" and its "),
+                                Inline::Code("media"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("Option<NodeRef<Div>>")],
+                            &[],
+                            &[Inline::Text(
+                                "The scrolling element, when it is not the page.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("media_side")],
+                            &[Inline::Text("StickyScrollSide")],
+                            &[Inline::Text("StickyScrollSide::End")],
+                            &[Inline::Text(
+                                "The side of the pinned picture on wide layouts.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the root element.")],
+                        ],
+                        &[
+                            &[Inline::Text("frame_class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes of the pinned panel. Its height should match the height of the scrolling area.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("step_class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes of each step. Taller steps keep each picture on screen for longer.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("steps")],
+                            &[Inline::Text("Vec<StickyScrollStep>")],
+                            &[],
+                            &[
+                                Inline::Text("The steps, each with an "),
+                                Inline::Code("id"),
+                                Inline::Text(", a "),
+                                Inline::Code("title"),
+                                Inline::Text(", a "),
+                                Inline::Code("description"),
+                                Inline::Text(" and its "),
+                                Inline::Code("media"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("Option<ScrollContainer>")],
+                            &[],
+                            &[Inline::Text(
+                                "The scrolling element, when it is not the page.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("media_side")],
+                            &[Inline::Text("StickyScrollSide")],
+                            &[Inline::Text("StickyScrollSide::End")],
+                            &[Inline::Text(
+                                "The side of the pinned picture on wide layouts.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the root element.")],
+                        ],
+                        &[
+                            &[Inline::Text("frame_class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes of the pinned panel. Its height should match the height of the scrolling area.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("step_class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes of each step. Taller steps keep each picture on screen for longer.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "stickysections",
@@ -9650,6 +18383,42 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[Inline::Text(
                 "A wrapper for stacked sections. The sections stay pinned until the end of the wrapper, then leave together.",
             )]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the wrapper.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the wrapper.")],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "stickysection",
@@ -9659,14 +18428,58 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[Inline::Text(
                 "A section pinned to the top of the scrolling area. Each section covers the one before it as it arrives; the scroll itself is the only movement.",
             )]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes of the section, merged over "),
+                                Inline::Code("sticky top-0 flex flex-col"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes of the section, merged over "),
+                                Inline::Code("sticky top-0 flex flex-col"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "swap-grid",
         title: "Swap Grid - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -9786,12 +18599,198 @@ pub static PAGES: &[DocsPage] = &[
                 label: "SwapGrid",
                 children: &[Inline::Text("SwapGrid")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("items")],
+                            &[Inline::Text("Signal<Vec<SwapGridItem>>")],
+                            &[],
+                            &[Inline::Text("The items that can be placed in the grid.")],
+                        ],
+                        &[
+                            &[Inline::Text("columns")],
+                            &[Inline::Text("usize")],
+                            &[Inline::Text("3")],
+                            &[Inline::Text(
+                                "The number of columns. Rows follow from the number of slots.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("default_slots")],
+                            &[Inline::Text("Option<SwapGridSlots>")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "The starting layout: one entry per slot, an item id or ",
+                                ),
+                                Inline::Code("None"),
+                                Inline::Text(" when empty."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("on_slots_change")],
+                            &[Inline::Text("Option<Callback<SwapGridSlots>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Called with the new layout after each swap or move.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes for the grid, such as the row height ("),
+                                Inline::Code("auto-rows-[104px]"),
+                                Inline::Text(")."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("item_class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the surface of each item.")],
+                        ],
+                        &[
+                            &[Inline::Text("aria_label")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("The name of the grid.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("items")],
+                            &[Inline::Text("Vec<SwapGridItem>")],
+                            &[],
+                            &[Inline::Text("The items that can be placed in the grid.")],
+                        ],
+                        &[
+                            &[Inline::Text("columns")],
+                            &[Inline::Text("usize")],
+                            &[Inline::Text("3")],
+                            &[Inline::Text(
+                                "The number of columns. Rows follow from the number of slots.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("default_slots")],
+                            &[Inline::Text("Option<SwapGridSlots>")],
+                            &[],
+                            &[
+                                Inline::Text(
+                                    "The starting layout: one entry per slot, an item id or ",
+                                ),
+                                Inline::Code("None"),
+                                Inline::Text(" when empty."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("on_slots_change")],
+                            &[Inline::Text("Option<EventHandler<SwapGridSlots>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Called with the new layout after each swap or move.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes for the grid, such as the row height ("),
+                                Inline::Code("auto-rows-[104px]"),
+                                Inline::Text(")."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("item_class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the surface of each item.")],
+                        ],
+                        &[
+                            &[Inline::Text("aria_label")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("The name of the grid.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "swapgriditem",
                 label: "SwapGridItem",
                 children: &[Inline::Text("SwapGridItem")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Field", "Type", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("id")],
+                            &[Inline::Text("String")],
+                            &[
+                                Inline::Text("A stable id, used in "),
+                                Inline::Code("default_slots"),
+                                Inline::Text(" and "),
+                                Inline::Code("on_slots_change"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("label")],
+                            &[Inline::Text("String")],
+                            &[Inline::Text(
+                                "The name read to screen readers and in the announcements.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("content")],
+                            &[Inline::Text("ViewFn")],
+                            &[Inline::Text(
+                                "What the item shows. Keep controls out: the item is a button.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Field", "Type", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("id")],
+                            &[Inline::Text("String")],
+                            &[
+                                Inline::Text("A stable id, used in "),
+                                Inline::Code("default_slots"),
+                                Inline::Text(" and "),
+                                Inline::Code("on_slots_change"),
+                                Inline::Text("."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("label")],
+                            &[Inline::Text("String")],
+                            &[Inline::Text(
+                                "The name read to screen readers and in the announcements.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("content")],
+                            &[Inline::Text("Element")],
+                            &[Inline::Text(
+                                "What the item shows. Keep controls out: the item is a button.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 2,
                 id: "accessibility-and-motion",
@@ -9844,8 +18843,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "terminal",
         title: "Terminal - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -9935,6 +18934,110 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Terminal",
                 children: &[Inline::Text("Terminal")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("lines")],
+                            &[Inline::Text("Signal<Vec<TerminalLine>>")],
+                            &[],
+                            &[Inline::Text(
+                                "The session, in order: commands are typed, output lines are printed.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("title")],
+                            &[Inline::Text("Signal<String>")],
+                            &[Inline::Text("\"Terminal\"")],
+                            &[Inline::Text("The label at the top left.")],
+                        ],
+                        &[
+                            &[Inline::Text("prompt")],
+                            &[Inline::Text("Signal<String>")],
+                            &[Inline::Text("\"$\"")],
+                            &[Inline::Text(
+                                "The prompt shown before each command, in the muted colour.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("typing_speed")],
+                            &[Inline::Text("Signal<u64>")],
+                            &[Inline::Text("32")],
+                            &[Inline::Text("Milliseconds per typed character.")],
+                        ],
+                        &[
+                            &[Inline::Text("output_delay")],
+                            &[Inline::Text("Signal<u64>")],
+                            &[Inline::Text("120")],
+                            &[
+                                Inline::Text(
+                                    "Milliseconds before the next line when an output line has no ",
+                                ),
+                                Inline::Code("delay"),
+                                Inline::Text(" of its own."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the card.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("lines")],
+                            &[Inline::Text("Vec<TerminalLine>")],
+                            &[],
+                            &[Inline::Text(
+                                "The session, in order: commands are typed, output lines are printed.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("title")],
+                            &[Inline::Text("String")],
+                            &[Inline::Text("\"Terminal\"")],
+                            &[Inline::Text("The label at the top left.")],
+                        ],
+                        &[
+                            &[Inline::Text("prompt")],
+                            &[Inline::Text("String")],
+                            &[Inline::Text("\"$\"")],
+                            &[Inline::Text(
+                                "The prompt shown before each command, in the muted colour.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("typing_speed")],
+                            &[Inline::Text("u64")],
+                            &[Inline::Text("32")],
+                            &[Inline::Text("Milliseconds per typed character.")],
+                        ],
+                        &[
+                            &[Inline::Text("output_delay")],
+                            &[Inline::Text("u64")],
+                            &[Inline::Text("120")],
+                            &[
+                                Inline::Text(
+                                    "Milliseconds before the next line when an output line has no ",
+                                ),
+                                Inline::Code("delay"),
+                                Inline::Text(" of its own."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the card.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "terminalline",
@@ -9955,8 +19058,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "text-3d-flip",
         title: "Text 3D Flip - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -10074,6 +19177,142 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Text3DFlip",
                 children: &[Inline::Text("Text3DFlip")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("Signal<String>")],
+                            &[],
+                            &[Inline::Text("The text to show.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the element.")],
+                        ],
+                        &[
+                            &[Inline::Text("text_class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the front face of every letter.")],
+                        ],
+                        &[
+                            &[Inline::Text("back_class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes for the back face of every letter, for example another colour.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("direction")],
+                            &[Inline::Text("Text3DFlipDirection")],
+                            &[Inline::Text("Text3DFlipDirection::Up")],
+                            &[Inline::Text("Which way the letters turn.")],
+                        ],
+                        &[
+                            &[Inline::Text("stagger_from")],
+                            &[Inline::Text("Text3DFlipStaggerFrom")],
+                            &[Inline::Text("Text3DFlipStaggerFrom::First")],
+                            &[Inline::Text(
+                                "Where the wave starts. A number starts at that letter. Random is a fixed shuffle.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("stagger")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.03")],
+                            &[Inline::Text("Seconds between two letters.")],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.5")],
+                            &[Inline::Text(
+                                "Seconds for one letter to turn. Turning back takes 70% of it, with a shorter stagger.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("flipped")],
+                            &[Inline::Text("MaybeProp<bool>")],
+                            &[],
+                            &[Inline::Text(
+                                "Controls the face shown. When it is set, hover and focus are ignored.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The text to show.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the element.")],
+                        ],
+                        &[
+                            &[Inline::Text("text_class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Classes for the front face of every letter.")],
+                        ],
+                        &[
+                            &[Inline::Text("back_class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Classes for the back face of every letter, for example another colour.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("direction")],
+                            &[Inline::Text("Text3DFlipDirection")],
+                            &[Inline::Text("Text3DFlipDirection::Up")],
+                            &[Inline::Text("Which way the letters turn.")],
+                        ],
+                        &[
+                            &[Inline::Text("stagger_from")],
+                            &[Inline::Text("Text3DFlipStaggerFrom")],
+                            &[Inline::Text("Text3DFlipStaggerFrom::First")],
+                            &[Inline::Text(
+                                "Where the wave starts. A number starts at that letter. Random is a fixed shuffle.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("stagger")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.03")],
+                            &[Inline::Text("Seconds between two letters.")],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.5")],
+                            &[Inline::Text(
+                                "Seconds for one letter to turn. Turning back takes 70% of it, with a shorter stagger.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("flipped")],
+                            &[Inline::Text("Option<bool>")],
+                            &[],
+                            &[Inline::Text(
+                                "Controls the face shown. When it is set, hover and focus are ignored.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 2,
                 id: "accessibility-and-motion",
@@ -10111,8 +19350,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "text-effect",
         title: "Text Effect - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -10299,14 +19538,250 @@ pub static PAGES: &[DocsPage] = &[
                 label: "TextEffect",
                 children: &[Inline::Text("TextEffect")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("Signal<String>")],
+                            &[],
+                            &[Inline::Text("The text to show.")],
+                        ],
+                        &[
+                            &[Inline::Text("per")],
+                            &[Inline::Text("TextEffectPer")],
+                            &[Inline::Text("TextEffectPer::Word")],
+                            &[Inline::Text(
+                                "Defines whether animation applies per word, character, or line.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("as")],
+                            &[Inline::Text("TextEffectAs")],
+                            &[Inline::Text("TextEffectAs::P")],
+                            &[Inline::Text(
+                                "The HTML tag to render, defaults to paragraph.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("Option<TextEffectVariants>")],
+                            &[],
+                            &[Inline::Text(
+                                "Custom variants for container and item animations.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("preset")],
+                            &[Inline::Text("TextEffectPreset")],
+                            &[Inline::Text("TextEffectPreset::Fade")],
+                            &[Inline::Text("Preset animations to apply to the text.")],
+                        ],
+                        &[
+                            &[Inline::Text("delay")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[Inline::Text("Delay before the animation starts.")],
+                        ],
+                        &[
+                            &[Inline::Text("speed_reveal")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text("Controls the speed of the reveal animation.")],
+                        ],
+                        &[
+                            &[Inline::Text("speed_segment")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text("Controls the speed of the animation.")],
+                        ],
+                        &[
+                            &[Inline::Text("trigger")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Controls whether the animation should be triggered.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("on_animation_complete")],
+                            &[Inline::Text("Option<Callback<()>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Callback function when the animation completes.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("on_animation_start")],
+                            &[Inline::Text("Option<Callback<()>>")],
+                            &[],
+                            &[Inline::Text("Callback function when the animation starts.")],
+                        ],
+                        &[
+                            &[Inline::Text("segment_wrapper_class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling segment wrappers.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("container_transition")],
+                            &[Inline::Text("Transition")],
+                            &[Inline::Text(
+                                "Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0))",
+                            )],
+                            &[Inline::Text("Optional transition for the container.")],
+                        ],
+                        &[
+                            &[Inline::Text("segment_transition")],
+                            &[Inline::Text("Option<Transition>")],
+                            &[],
+                            &[Inline::Text("Optional transition for the segments.")],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional inline styles for the component.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The text to show.")],
+                        ],
+                        &[
+                            &[Inline::Text("per")],
+                            &[Inline::Text("TextEffectPer")],
+                            &[Inline::Text("TextEffectPer::Word")],
+                            &[Inline::Text(
+                                "Defines whether animation applies per word, character, or line.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("as")],
+                            &[Inline::Text("TextEffectAs")],
+                            &[Inline::Text("TextEffectAs::P")],
+                            &[Inline::Text(
+                                "The HTML tag to render, defaults to paragraph.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("Option<TextEffectVariants>")],
+                            &[],
+                            &[Inline::Text(
+                                "Custom variants for container and item animations.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("preset")],
+                            &[Inline::Text("TextEffectPreset")],
+                            &[Inline::Text("TextEffectPreset::Fade")],
+                            &[Inline::Text("Preset animations to apply to the text.")],
+                        ],
+                        &[
+                            &[Inline::Text("delay")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[Inline::Text("Delay before the animation starts.")],
+                        ],
+                        &[
+                            &[Inline::Text("speed_reveal")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text("Controls the speed of the reveal animation.")],
+                        ],
+                        &[
+                            &[Inline::Text("speed_segment")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text("Controls the speed of the animation.")],
+                        ],
+                        &[
+                            &[Inline::Text("trigger")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Controls whether the animation should be triggered.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("on_animation_complete")],
+                            &[Inline::Text("Option<EventHandler<()>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Callback function when the animation completes.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("on_animation_start")],
+                            &[Inline::Text("Option<EventHandler<()>>")],
+                            &[],
+                            &[Inline::Text("Callback function when the animation starts.")],
+                        ],
+                        &[
+                            &[Inline::Text("segment_wrapper_class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling segment wrappers.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("container_transition")],
+                            &[Inline::Text("Transition")],
+                            &[Inline::Text(
+                                "Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0))",
+                            )],
+                            &[Inline::Text("Optional transition for the container.")],
+                        ],
+                        &[
+                            &[Inline::Text("segment_transition")],
+                            &[Inline::Text("Option<Transition>")],
+                            &[],
+                            &[Inline::Text("Optional transition for the segments.")],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional inline styles for the component.")],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "text-loop",
         title: "Text Loop - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -10420,14 +19895,142 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Text Loop",
                 children: &[Inline::Text("Text Loop")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("items")],
+                            &[Inline::Text("Vec<ViewFn>")],
+                            &[],
+                            &[Inline::Text("The items, in the order the loop shows them.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Additional CSS classes for styling.")],
+                        ],
+                        &[
+                            &[Inline::Text("interval")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("2.0")],
+                            &[Inline::Text(
+                                "Time interval between text changes in seconds.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Transition")],
+                            &[Inline::Text("Transition::tween(0.3, EASE_OUT)")],
+                            &[Inline::Text(
+                                "Animation transition settings. Can't be more than the interval.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("Signal<TextLoopVariants>")],
+                            &[Inline::Text(
+                                "TextLoopVariants { initial: Target { opacity: Some(0.0), y: Some(20.0), ..Target::NONE }, animate: Target { opacity: Some(1.0), y: Some(0.0), ..Target::NONE }, exit: Target { opacity: Some(0.0), y: Some(-20.0), ..Target::NONE }, }",
+                            )],
+                            &[Inline::Text("Custom animation variants.")],
+                        ],
+                        &[
+                            &[Inline::Text("on_index_change")],
+                            &[Inline::Text("Option<Callback<usize>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Callback function that triggers when the index changes.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("trigger")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text("Whether to trigger the animation.")],
+                        ],
+                        &[
+                            &[Inline::Text("mode")],
+                            &[Inline::Text("PresenceMode")],
+                            &[Inline::Text("PresenceMode::PopLayout")],
+                            &[Inline::Text(
+                                "How the next item enters while the last one leaves.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("items")],
+                            &[Inline::Text("Vec<Element>")],
+                            &[],
+                            &[Inline::Text("The items, in the order the loop shows them.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Additional CSS classes for styling.")],
+                        ],
+                        &[
+                            &[Inline::Text("interval")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("2.0")],
+                            &[Inline::Text(
+                                "Time interval between text changes in seconds.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Transition")],
+                            &[Inline::Text("Transition::tween(0.3, EASE_OUT)")],
+                            &[Inline::Text(
+                                "Animation transition settings. Can't be more than the interval.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("TextLoopVariants")],
+                            &[Inline::Text(
+                                "TextLoopVariants { initial: Target { opacity: Some(0.0), y: Some(20.0), ..Target::NONE }, animate: Target { opacity: Some(1.0), y: Some(0.0), ..Target::NONE }, exit: Target { opacity: Some(0.0), y: Some(-20.0), ..Target::NONE }, }",
+                            )],
+                            &[Inline::Text("Custom animation variants.")],
+                        ],
+                        &[
+                            &[Inline::Text("on_index_change")],
+                            &[Inline::Text("Option<EventHandler<usize>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Callback function that triggers when the index changes.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("trigger")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text("Whether to trigger the animation.")],
+                        ],
+                        &[
+                            &[Inline::Text("mode")],
+                            &[Inline::Text("PresenceMode")],
+                            &[Inline::Text("PresenceMode::PopLayout")],
+                            &[Inline::Text(
+                                "How the next item enters while the last one leaves.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "text-morph",
         title: "Text Morph - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -10517,14 +20120,122 @@ pub static PAGES: &[DocsPage] = &[
                 label: "TextMorph",
                 children: &[Inline::Text("TextMorph")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("Signal<String>")],
+                            &[],
+                            &[Inline::Text("The text to show.")],
+                        ],
+                        &[
+                            &[Inline::Text("as")],
+                            &[Inline::Text("TextMorphAs")],
+                            &[Inline::Text("TextMorphAs::P")],
+                            &[Inline::Text(
+                                "The HTML tag to render, defaults to paragraph.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional inline styles for the component.")],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("TextMorphVariants")],
+                            &[Inline::Text(
+                                "TextMorphVariants { initial: FADED, animate: OPAQUE, exit: FADED, }",
+                            )],
+                            &[Inline::Text(
+                                "How a letter looks before it enters, while it shows, and once it has left.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Transition")],
+                            &[Inline::Text(
+                                "Transition::Spring(SpringOptions::physical(280.0, 18.0, 0.3))",
+                            )],
+                            &[Inline::Text(
+                                "How a letter enters, leaves and slides to its new place.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The text to show.")],
+                        ],
+                        &[
+                            &[Inline::Text("as")],
+                            &[Inline::Text("TextMorphAs")],
+                            &[Inline::Text("TextMorphAs::P")],
+                            &[Inline::Text(
+                                "The HTML tag to render, defaults to paragraph.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional inline styles for the component.")],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("TextMorphVariants")],
+                            &[Inline::Text(
+                                "TextMorphVariants { initial: FADED, animate: OPAQUE, exit: FADED, }",
+                            )],
+                            &[Inline::Text(
+                                "How a letter looks before it enters, while it shows, and once it has left.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Transition")],
+                            &[Inline::Text(
+                                "Transition::Spring(SpringOptions::physical(280.0, 18.0, 0.3))",
+                            )],
+                            &[Inline::Text(
+                                "How a letter enters, leaves and slides to its new place.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "text-roll",
         title: "Text Roll - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -10629,14 +20340,138 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Text Roll",
                 children: &[Inline::Text("Text Roll")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("Signal<String>")],
+                            &[],
+                            &[Inline::Text("The text to show.")],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.5")],
+                            &[Inline::Text("The duration of the animation.")],
+                        ],
+                        &[
+                            &[Inline::Text("get_enter_delay")],
+                            &[Inline::Text("Option<Callback<usize, f64>>")],
+                            &[],
+                            &[Inline::Text(
+                                "The delay of the animation for each character.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("get_exit_delay")],
+                            &[Inline::Text("Option<Callback<usize, f64>>")],
+                            &[],
+                            &[Inline::Text(
+                                "The delay of the animation for each character.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("The class name to apply to the component.")],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Transition")],
+                            &[Inline::Text("Transition::tween(0.5, EASE_IN)")],
+                            &[Inline::Text("The transition of the animation.")],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("TextRollVariants")],
+                            &[Inline::Text(
+                                "TextRollVariants { enter: TextRollFace { initial: FACING, animate: TURNED_AWAY, }, exit: TextRollFace { initial: TURNED_AWAY, animate: FACING, }, }",
+                            )],
+                            &[Inline::Text("The variants of the animation.")],
+                        ],
+                        &[
+                            &[Inline::Text("on_animation_complete")],
+                            &[Inline::Text("Option<Callback<()>>")],
+                            &[],
+                            &[Inline::Text(
+                                "The callback function to call when the animation is complete.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The text to show.")],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.5")],
+                            &[Inline::Text("The duration of the animation.")],
+                        ],
+                        &[
+                            &[Inline::Text("get_enter_delay")],
+                            &[Inline::Text("Option<Callback<usize, f64>>")],
+                            &[],
+                            &[Inline::Text(
+                                "The delay of the animation for each character.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("get_exit_delay")],
+                            &[Inline::Text("Option<Callback<usize, f64>>")],
+                            &[],
+                            &[Inline::Text(
+                                "The delay of the animation for each character.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("The class name to apply to the component.")],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Transition")],
+                            &[Inline::Text("Transition::tween(0.5, EASE_IN)")],
+                            &[Inline::Text("The transition of the animation.")],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("TextRollVariants")],
+                            &[Inline::Text(
+                                "TextRollVariants { enter: TextRollFace { initial: FACING, animate: TURNED_AWAY, }, exit: TextRollFace { initial: TURNED_AWAY, animate: FACING, }, }",
+                            )],
+                            &[Inline::Text("The variants of the animation.")],
+                        ],
+                        &[
+                            &[Inline::Text("on_animation_complete")],
+                            &[Inline::Text("Option<EventHandler<()>>")],
+                            &[],
+                            &[Inline::Text(
+                                "The callback function to call when the animation is complete.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "text-scramble",
         title: "Text Scramble - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -10691,18 +20526,32 @@ pub static PAGES: &[DocsPage] = &[
                     label: "Text Scramble on hover",
                     children: &[Inline::Text("Text Scramble on hover")],
                 },
-                Block::Paragraph(&[
-                    Inline::Code("replay_on_hover"),
-                    Inline::Text(
-                        " scrambles the text again whenever the link or button it sits in is hovered or focused from the keyboard. With ",
-                    ),
-                    Inline::Code("trigger={false}"),
-                    Inline::Text(", it does not scramble on mount. "),
-                    Inline::Code("stable_width"),
-                    Inline::Text(
-                        " keeps every character at the width of its final letter, so the link does not change size while it scrambles.",
-                    ),
-                ]),
+                Block::ByFlavour(ByFlavour {
+                    leptos: &[Block::Paragraph(&[
+                        Inline::Code("replay_on_hover"),
+                        Inline::Text(
+                            " scrambles the text again whenever the link or button it sits in is hovered or focused from the keyboard. With ",
+                        ),
+                        Inline::Code("trigger=false"),
+                        Inline::Text(", it does not scramble on mount. "),
+                        Inline::Code("stable_width"),
+                        Inline::Text(
+                            " keeps every character at the width of its final letter, so the link does not change size while it scrambles.",
+                        ),
+                    ])],
+                    dioxus: &[Block::Paragraph(&[
+                        Inline::Code("replay_on_hover"),
+                        Inline::Text(
+                            " scrambles the text again whenever the link or button it sits in is hovered or focused from the keyboard. With ",
+                        ),
+                        Inline::Code("trigger: false"),
+                        Inline::Text(", it does not scramble on mount. "),
+                        Inline::Code("stable_width"),
+                        Inline::Text(
+                            " keeps every character at the width of its final letter, so the link does not change size while it scrambles.",
+                        ),
+                    ])],
+                }),
                 Block::Preview(Example {
                     name: "text-scramble-hover",
                     title: "Text scramble hover",
@@ -10791,6 +20640,210 @@ pub static PAGES: &[DocsPage] = &[
                 label: "TextScramble",
                 children: &[Inline::Text("TextScramble")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("Signal<String>")],
+                            &[],
+                            &[Inline::Text("The text to show.")],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.8")],
+                            &[Inline::Text("Duration of the effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("speed")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.04")],
+                            &[Inline::Text("Speed of the effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("character_set")],
+                            &[Inline::Text("String")],
+                            &[Inline::Text(
+                                "\"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\"",
+                            )],
+                            &[Inline::Text("Set of characters for the scramble effect")],
+                        ],
+                        &[
+                            &[Inline::Text("as")],
+                            &[Inline::Text("TextScrambleAs")],
+                            &[Inline::Text("TextScrambleAs::P")],
+                            &[Inline::Text(
+                                "The HTML tag to render, defaults to paragraph.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("trigger")],
+                            &[Inline::Text("Signal<bool>")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Controls whether the animation should be triggered.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("start_on_view")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Waits until the text is in view before the first scramble.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("replay_on_hover")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Scrambles again on hover or keyboard focus of the link or button the text sits in.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("delay")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[Inline::Text("Seconds before the scramble starts.")],
+                        ],
+                        &[
+                            &[Inline::Text("stable_width")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Keeps each character at the width of its final letter.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("on_scramble_complete")],
+                            &[Inline::Text("Option<Callback<()>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Callback function when the animation completes.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("on_hover_start")],
+                            &[Inline::Text("Option<Callback<()>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Called when a mouse or a pen comes over the text.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The text to show.")],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.8")],
+                            &[Inline::Text("Duration of the effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("speed")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.04")],
+                            &[Inline::Text("Speed of the effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("character_set")],
+                            &[Inline::Text("String")],
+                            &[Inline::Text(
+                                "\"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\"",
+                            )],
+                            &[Inline::Text("Set of characters for the scramble effect")],
+                        ],
+                        &[
+                            &[Inline::Text("as")],
+                            &[Inline::Text("TextScrambleAs")],
+                            &[Inline::Text("TextScrambleAs::P")],
+                            &[Inline::Text(
+                                "The HTML tag to render, defaults to paragraph.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("trigger")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("true")],
+                            &[Inline::Text(
+                                "Controls whether the animation should be triggered.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("start_on_view")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Waits until the text is in view before the first scramble.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("replay_on_hover")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Scrambles again on hover or keyboard focus of the link or button the text sits in.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("delay")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("0.0")],
+                            &[Inline::Text("Seconds before the scramble starts.")],
+                        ],
+                        &[
+                            &[Inline::Text("stable_width")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Keeps each character at the width of its final letter.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("on_scramble_complete")],
+                            &[Inline::Text("Option<EventHandler<()>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Callback function when the animation completes.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("on_hover_start")],
+                            &[Inline::Text("Option<EventHandler<()>>")],
+                            &[],
+                            &[Inline::Text(
+                                "Called when a mouse or a pen comes over the text.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 2,
                 id: "accessibility-and-motion",
@@ -10819,8 +20872,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "text-shimmer",
         title: "Text Shimmer - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -10917,14 +20970,78 @@ pub static PAGES: &[DocsPage] = &[
                 label: "TextShimmer",
                 children: &[Inline::Text("TextShimmer")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("Signal<String>")],
+                            &[],
+                            &[Inline::Text("The text the light crosses.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("2.0")],
+                            &[Inline::Text("The duration of the shimmer effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("spread")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("2.0")],
+                            &[Inline::Text("The spread of the shimmer effect.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The text the light crosses.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class for styling the component.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("2.0")],
+                            &[Inline::Text("The duration of the shimmer effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("spread")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("2.0")],
+                            &[Inline::Text("The spread of the shimmer effect.")],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "text-shimmer-wave",
         title: "Text Shimmer Wave - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -11015,14 +21132,146 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Component API",
                 children: &[Inline::Text("Component API")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("Signal<String>")],
+                            &[],
+                            &[Inline::Text("The text the wave runs through.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("The class name to apply to the component.")],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text("The duration of the wave effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("z_distance")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("10.0")],
+                            &[Inline::Text("The distance of the wave effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("x_distance")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("2.0")],
+                            &[Inline::Text("The distance of the wave effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("y_distance")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("-2.0")],
+                            &[Inline::Text("The distance of the wave effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("spread")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text("The spread of the wave effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("scale_distance")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.1")],
+                            &[Inline::Text("The scale distance of the wave effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("rotate_y_distance")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("10.0")],
+                            &[Inline::Text("The rotateY distance of the wave effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Option<Transition>")],
+                            &[],
+                            &[Inline::Text("The transition of the wave effect.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("text")],
+                            &[Inline::Text("String")],
+                            &[],
+                            &[Inline::Text("The text the wave runs through.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("The class name to apply to the component.")],
+                        ],
+                        &[
+                            &[Inline::Text("duration")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text("The duration of the wave effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("z_distance")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("10.0")],
+                            &[Inline::Text("The distance of the wave effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("x_distance")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("2.0")],
+                            &[Inline::Text("The distance of the wave effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("y_distance")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("-2.0")],
+                            &[Inline::Text("The distance of the wave effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("spread")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text("The spread of the wave effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("scale_distance")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.1")],
+                            &[Inline::Text("The scale distance of the wave effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("rotate_y_distance")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("10.0")],
+                            &[Inline::Text("The rotateY distance of the wave effect.")],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Option<Transition>")],
+                            &[],
+                            &[Inline::Text("The transition of the wave effect.")],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "tilt",
         title: "Tilt - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -11120,6 +21369,98 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Border Trail",
                 children: &[Inline::Text("Border Trail")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Additional CSS classes for styling the tilt.")],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Additional CSS classes for styling the tilt.")],
+                        ],
+                        &[
+                            &[Inline::Text("rotation_factor")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("15.0")],
+                            &[Inline::Text(
+                                "Controls the maximum rotation angle in degrees.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("is_revese")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Reverses the tilt effect's rotation direction.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("spring_options")],
+                            &[Inline::Text("SpringOptions")],
+                            &[Inline::Text("SpringOptions::NONE")],
+                            &[Inline::Text("Spring options for the tilt effect.")],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Additional CSS classes for styling the tilt.")],
+                        ],
+                        &[
+                            &[Inline::Text("style")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Additional CSS classes for styling the tilt.")],
+                        ],
+                        &[
+                            &[Inline::Text("rotation_factor")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("15.0")],
+                            &[Inline::Text(
+                                "Controls the maximum rotation angle in degrees.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("is_revese")],
+                            &[Inline::Text("bool")],
+                            &[Inline::Text("false")],
+                            &[Inline::Text(
+                                "Reverses the tilt effect's rotation direction.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("spring_options")],
+                            &[Inline::Text("SpringOptions")],
+                            &[Inline::Text("SpringOptions::NONE")],
+                            &[Inline::Text("Spring options for the tilt effect.")],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 2,
                 id: "credits",
@@ -11139,8 +21480,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "timeline-animation",
         title: "Timeline Animation - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -11233,20 +21574,128 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[Inline::Text(
                 "The line fills up to the middle of the scrolling area, and each dot takes the primary colour when the line reaches it. Entries rise 8px and fade in over 300ms the first time they enter the view, then stay. With reduced motion, the line is full and every entry is in place from the start.",
             )]),
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[
+                                Inline::Text("The "),
+                                Inline::Code("TimelineAnimationItem"),
+                                Inline::Text(" elements, in reading order."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the list.")],
+                        ],
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("Option<NodeRef<Div>>")],
+                            &[],
+                            &[Inline::Text(
+                                "The scrolling element, when it is not the page. It needs a non-static position.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text("Optional CSS class for the list.")],
+                        ],
+                        &[
+                            &[Inline::Text("container_ref")],
+                            &[Inline::Text("Option<ScrollContainer>")],
+                            &[],
+                            &[Inline::Text(
+                                "The scrolling element, when it is not the page. It needs a non-static position.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[
+                                Inline::Text("The "),
+                                Inline::Code("TimelineAnimationItem"),
+                                Inline::Text(" elements, in reading order."),
+                            ],
+                        ],
+                    ],
+                }],
+            }),
             Block::Heading {
                 level: 3,
                 id: "timelineanimationitem",
                 label: "TimelineAnimationItem",
                 children: &[Inline::Text("TimelineAnimationItem")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Children")],
+                            &[],
+                            &[Inline::Text(
+                                "The content of the entry. Its first line sits next to the dot.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes of the entry, merged over "),
+                                Inline::Code("relative ps-8 pb-10"),
+                                Inline::Text(". The bottom padding is the gap."),
+                            ],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[
+                                Inline::Text("Classes of the entry, merged over "),
+                                Inline::Code("relative ps-8 pb-10"),
+                                Inline::Text(". The bottom padding is the gap."),
+                            ],
+                        ],
+                        &[
+                            &[Inline::Text("children")],
+                            &[Inline::Text("Element")],
+                            &[],
+                            &[Inline::Text(
+                                "The content of the entry. Its first line sits next to the dot.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
         slug: "toolbar-dynamic",
         title: "Toolbar Dynamic - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -11271,8 +21720,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "toolbar-expandable",
         title: "Toolbar Expandable - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -11297,8 +21746,8 @@ pub static PAGES: &[DocsPage] = &[
         slug: "transition-panel",
         title: "Transition Panel - ndekoui",
         is_ported: ByFlavour {
-            leptos: false,
-            dioxus: false,
+            leptos: true,
+            dioxus: true,
         },
         blocks: &[
             Block::Heading {
@@ -11382,6 +21831,98 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Component API",
                 children: &[Inline::Text("Component API")],
             },
+            Block::ByFlavour(ByFlavour {
+                leptos: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("active_index")],
+                            &[Inline::Text("Signal<usize>")],
+                            &[],
+                            &[Inline::Text(
+                                "The index of the currently active child element to display.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("panel")],
+                            &[Inline::Text("Callback<usize, AnyView>")],
+                            &[],
+                            &[Inline::Text("Draws the panel at a place.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("MaybeProp<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class to apply to the panel container for additional styling.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Signal<Transition>")],
+                            &[Inline::Text(
+                                "Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0))",
+                            )],
+                            &[Inline::Text(
+                                "The transition settings from motion to control the animation effects.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("Signal<TransitionPanelVariants>")],
+                            &[],
+                            &[Inline::Text(
+                                "Variants for each animation state (enter, center, exit) to customize animations.",
+                            )],
+                        ],
+                    ],
+                }],
+                dioxus: &[Block::Table {
+                    titles: &["Prop", "Type", "Default", "Description"],
+                    rows: &[
+                        &[
+                            &[Inline::Text("active_index")],
+                            &[Inline::Text("usize")],
+                            &[],
+                            &[Inline::Text(
+                                "The index of the currently active child element to display.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("panel")],
+                            &[Inline::Text("Callback<usize, Element>")],
+                            &[],
+                            &[Inline::Text("Draws the panel at a place.")],
+                        ],
+                        &[
+                            &[Inline::Text("class")],
+                            &[Inline::Text("Option<String>")],
+                            &[],
+                            &[Inline::Text(
+                                "Optional CSS class to apply to the panel container for additional styling.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("transition")],
+                            &[Inline::Text("Transition")],
+                            &[Inline::Text(
+                                "Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0))",
+                            )],
+                            &[Inline::Text(
+                                "The transition settings from motion to control the animation effects.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("variants")],
+                            &[Inline::Text("TransitionPanelVariants")],
+                            &[],
+                            &[Inline::Text(
+                                "Variants for each animation state (enter, center, exit) to customize animations.",
+                            )],
+                        ],
+                    ],
+                }],
+            }),
         ],
     },
     DocsPage {
