@@ -10,6 +10,7 @@
 //! change that began them, and the reduced motion preference, as ndekoui's
 //! `usePrefersReducedMotion` gives it.
 
+mod ancestor_activity;
 mod drag;
 mod follow;
 mod keyframe_loop;
@@ -27,6 +28,7 @@ mod wheel;
 use dioxus::core::spawn_forever;
 use dioxus::prelude::*;
 
+pub use ancestor_activity::{AncestorActivity, use_ancestor_activity};
 pub use drag::{Drag, DragArea, DragLimits, DragOptions, use_drag, use_drag_area};
 pub use follow::{SpringValue, use_spring_value as use_spring_follow};
 pub use keyframe_loop::{

@@ -10,6 +10,7 @@
 //! reduced motion preference, as ndekoui's `usePrefersReducedMotion` gives
 //! it.
 
+mod ancestor_activity;
 mod drag;
 mod follow;
 mod keyframe_loop;
@@ -30,6 +31,7 @@ use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
 
+pub use ancestor_activity::{AncestorActivity, use_ancestor_activity};
 pub use drag::{Drag, DragArea, DragAreaNode, DragLimits, DragNode, DragOptions, use_drag};
 pub use follow::{SpringValue, use_spring_value as use_spring_follow};
 pub use keyframe_loop::{

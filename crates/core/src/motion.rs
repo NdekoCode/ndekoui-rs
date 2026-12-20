@@ -10,6 +10,7 @@
 
 mod drag;
 mod follow;
+mod interactive_ancestor;
 mod keyframe_loop;
 mod motion_number;
 mod pop;
@@ -30,6 +31,7 @@ pub use drag::{
     PanInfo, PanSample, RELEASE_FRAME, Release, along, constrain, is_drag, release_path,
 };
 pub use follow::SpringFollow;
+pub use interactive_ancestor::INTERACTIVE_ANCESTOR;
 pub use keyframe_loop::{EASE_IN_OUT, KeyframeLoop, LoopTiming, LoopTrack, LoopValue};
 pub use motion_number::{
     CELL_COUNT, DigitWheel, NumberSlot, NumberSlotContent, NumberTrend, NumberTrendState,
