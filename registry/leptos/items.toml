@@ -126,6 +126,9 @@ crates = ["ndekoui-leptos"]
 [motion-iphone]
 crates = ["ndekoui-leptos"]
 
+[motion-lens]
+crates = ["ndekoui-leptos"]
+
 [motion-number]
 crates = ["ndekoui-leptos"]
 

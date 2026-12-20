@@ -63,6 +63,8 @@ pub mod in_view;
 pub mod infinite_slider;
 #[path = "../../../../../registry/leptos/core/iphone.rs"]
 pub mod iphone;
+#[path = "../../../../../registry/leptos/core/lens.rs"]
+pub mod lens;
 #[path = "../../../../../registry/leptos/core/motion_number.rs"]
 pub mod motion_number;
 #[path = "../../../../../registry/leptos/core/text_morph.rs"]

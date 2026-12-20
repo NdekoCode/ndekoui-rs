@@ -189,6 +189,10 @@ mod iphone_tasks;
 mod iphone_screens;
 #[path = "iphone/iphone_finishes.rs"]
 mod iphone_finishes;
+#[path = "lens/lens_image.rs"]
+mod lens_image;
+#[path = "lens/lens_fine_print.rs"]
+mod lens_fine_print;
 #[path = "motion_number/motion_number_price.rs"]
 mod motion_number_price;
 #[path = "motion_number/motion_number_counter.rs"]
@@ -303,6 +307,8 @@ use self::infinite_slider_vertical::InfiniteSliderVertical;
 use self::iphone_finishes::IphoneFinishes;
 use self::iphone_screens::IphoneScreens;
 use self::iphone_tasks::IphoneTasks;
+use self::lens_fine_print::LensFinePrint;
+use self::lens_image::LensImage;
 use self::motion_number_change::MotionNumberChange;
 use self::motion_number_counter::MotionNumberCounter;
 use self::motion_number_price::MotionNumberPrice;
@@ -1070,6 +1076,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: iphone_finishes_demo,
     },
     DocsExample {
+        slug: "lens",
+        example: "lens-image",
+        title: "Over an image",
+        page_title: "Lens",
+        anchor: "over-an-image",
+        demo: lens_image_demo,
+    },
+    DocsExample {
+        slug: "lens",
+        example: "lens-fine-print",
+        title: "Always shown",
+        page_title: "Lens",
+        anchor: "always-shown",
+        demo: lens_fine_print_demo,
+    },
+    DocsExample {
         slug: "motion-number",
         example: "motion-number-price",
         title: "Price with a plan switch",
@@ -1517,6 +1539,14 @@ fn iphone_screens_demo() -> AnyView {
 
 fn iphone_finishes_demo() -> AnyView {
     view! { <IphoneFinishes /> }.into_any()
+}
+
+fn lens_image_demo() -> AnyView {
+    view! { <LensImage /> }.into_any()
+}
+
+fn lens_fine_print_demo() -> AnyView {
+    view! { <LensFinePrint /> }.into_any()
 }
 
 fn motion_number_price_demo() -> AnyView {
