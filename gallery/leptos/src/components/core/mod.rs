@@ -19,6 +19,8 @@ pub mod border_beam;
 pub mod border_trail;
 #[path = "../../../../../registry/leptos/core/carousel.rs"]
 pub mod carousel;
+#[path = "../../../../../registry/leptos/core/code_tree_viewer.rs"]
+pub mod code_tree_viewer;
 #[path = "../../../../../registry/leptos/core/confetti.rs"]
 pub mod confetti;
 #[path = "../../../../../registry/leptos/core/dotted_map.rs"]

@@ -19,6 +19,8 @@ pub mod border_beam;
 pub mod border_trail;
 #[path = "../../../../../registry/dioxus/core/carousel.rs"]
 pub mod carousel;
+#[path = "../../../../../registry/dioxus/core/code_tree_viewer.rs"]
+pub mod code_tree_viewer;
 #[path = "../../../../../registry/dioxus/core/confetti.rs"]
 pub mod confetti;
 #[path = "../../../../../registry/dioxus/core/dotted_map.rs"]

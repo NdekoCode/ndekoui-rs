@@ -69,6 +69,10 @@ mod carousel_slides_per_view;
 mod carousel_vertical;
 #[path = "carousel/carousel_auto_scroll.rs"]
 mod carousel_auto_scroll;
+#[path = "code_tree_viewer/code_tree_viewer_project.rs"]
+mod code_tree_viewer_project;
+#[path = "code_tree_viewer/code_tree_viewer_config.rs"]
+mod code_tree_viewer_config;
 #[path = "infinite_slider/infinite_slider_basic.rs"]
 mod infinite_slider_basic;
 #[path = "infinite_slider/infinite_slider_hover_speed.rs"]
@@ -125,6 +129,8 @@ use self::carousel_slides_per_view::CarouselSlidesPerView;
 use self::carousel_spacing::CarouselSpacing;
 use self::carousel_thumbnails::CarouselThumbnailsExample;
 use self::carousel_vertical::CarouselVertical;
+use self::code_tree_viewer_config::CodeTreeViewerConfig;
+use self::code_tree_viewer_project::CodeTreeViewerProject;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
@@ -413,6 +419,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: carousel_auto_scroll_demo,
     },
     DocsExample {
+        slug: "code-tree-viewer",
+        example: "code-tree-viewer-project",
+        title: "Project",
+        page_title: "Code Tree Viewer",
+        anchor: "project",
+        demo: code_tree_viewer_project_demo,
+    },
+    DocsExample {
+        slug: "code-tree-viewer",
+        example: "code-tree-viewer-config",
+        title: "Without line numbers",
+        page_title: "Code Tree Viewer",
+        anchor: "without-line-numbers",
+        demo: code_tree_viewer_config_demo,
+    },
+    DocsExample {
         slug: "infinite-slider",
         example: "infinite-slider-basic",
         title: "Infinite Slider basic",
@@ -628,6 +650,14 @@ fn carousel_vertical_demo() -> AnyView {
 
 fn carousel_auto_scroll_demo() -> AnyView {
     view! { <CarouselAutoScroll /> }.into_any()
+}
+
+fn code_tree_viewer_project_demo() -> AnyView {
+    view! { <CodeTreeViewerProject /> }.into_any()
+}
+
+fn code_tree_viewer_config_demo() -> AnyView {
+    view! { <CodeTreeViewerConfig /> }.into_any()
 }
 
 fn infinite_slider_basic_demo() -> AnyView {

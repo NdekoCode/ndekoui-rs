@@ -63,6 +63,9 @@ crates = ["ndekoui-leptos"]
 [motion-carousel]
 crates = ["ndekoui-leptos"]
 
+[motion-code-tree-viewer]
+crates = ["ndekoui-leptos"]
+
 [motion-confetti]
 crates = []
 
