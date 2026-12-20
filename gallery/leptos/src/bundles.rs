@@ -3,7 +3,12 @@
 //! group on a tile, each group's items in frames that resize, and each item
 //! full page in a frame of its own.
 
+mod bundle_frame;
+pub mod group_page;
 pub mod index_page;
+mod viewport_switch;
+
+use crate::bundle_pages::{BundleGroup, group_of};
 
 /// What a listing shows: blocks or templates.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -65,4 +70,13 @@ fn kind_of(slug: &str) -> Option<BundleKind> {
 pub fn bundle_kind_at(path: &str) -> Option<BundleKind> {
     let slug = path.strip_prefix('/')?;
     kind_of(slug)
+}
+
+/// The group whose items `path` lists, as in `/blocks/features`.
+pub fn bundle_group_at(path: &str) -> Option<(BundleKind, &'static BundleGroup)> {
+    let rest = path.strip_prefix('/')?;
+    let (kind_slug, group_slug) = rest.split_once('/')?;
+    let kind = kind_of(kind_slug)?;
+    let group = group_of(kind_slug, group_slug)?;
+    Some((kind, group))
 }

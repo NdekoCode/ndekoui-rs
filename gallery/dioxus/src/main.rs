@@ -26,8 +26,9 @@ use dioxus::prelude::*;
 use web_sys as _;
 
 use crate::bundle_pages::{bundle_page_at, bundle_view_page};
+use crate::bundles::group_page::BundleGroupPage;
 use crate::bundles::index_page::BundleIndexPage;
-use crate::bundles::bundle_kind_at;
+use crate::bundles::{bundle_group_at, bundle_kind_at};
 use crate::component_pages::{component_page_at, component_view_page};
 use crate::components::ui::sonner::Toaster;
 use crate::components::ui::tooltip::TooltipProvider;
@@ -108,6 +109,13 @@ fn page_at(path: &str) -> Element {
         return rsx! {
             SiteShell {
                 BundleIndexPage { kind }
+            }
+        };
+    }
+    if let Some((kind, group)) = bundle_group_at(path) {
+        return rsx! {
+            SiteShell {
+                BundleGroupPage { kind, group }
             }
         };
     }

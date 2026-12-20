@@ -28,6 +28,7 @@ web-sys = { workspace = true, features = [
   "HtmlDivElement",
   "HtmlElement",
   "HtmlHeadElement",
+  "HtmlIFrameElement",
   "IntersectionObserver",
   "IntersectionObserverEntry",
   "IntersectionObserverInit",

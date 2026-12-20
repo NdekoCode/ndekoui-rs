@@ -24,8 +24,9 @@ mod worst_case;
 use leptos::prelude::*;
 
 use crate::bundle_pages::{BundleViewPage, bundle_page_at};
+use crate::bundles::group_page::BundleGroupPage;
 use crate::bundles::index_page::BundleIndexPage;
-use crate::bundles::bundle_kind_at;
+use crate::bundles::{bundle_group_at, bundle_kind_at};
 use crate::component_pages::{ComponentViewPage, component_page_at};
 use crate::components::ui::sonner::Toaster;
 use crate::components::ui::tooltip::TooltipProvider;
@@ -101,6 +102,14 @@ fn page_at(path: &str) -> AnyView {
         return view! {
             <SiteShell>
                 <BundleIndexPage kind />
+            </SiteShell>
+        }
+        .into_any();
+    }
+    if let Some((kind, group)) = bundle_group_at(path) {
+        return view! {
+            <SiteShell>
+                <BundleGroupPage kind group />
             </SiteShell>
         }
         .into_any();
