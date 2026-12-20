@@ -1,5 +1,5 @@
-//! The ndekoui mark: the folded N on an indigo tile, as
-//! `components/website/icons/ndekoui-logo.tsx` draws it.
+//! The ndekoui mark: the folded N on a tile, as
+//! `components/website/icons/ndekoui-logo.tsx` draws it, in Rust's oranges.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -54,12 +54,12 @@ const MARK_PATHS: [MarkPath; 8] = [
     },
 ];
 
-const INDIGO_TOP: &str = "#7173F5";
-const INDIGO_BOTTOM: &str = "#4F46E5";
+const TILE_TOP: &str = "#F74C00";
+const TILE_BOTTOM: &str = "#CC3A00";
 const PANEL_LIGHT: &str = "#FFFFFF";
-const PANEL_TINT: &str = "#E0E7FF";
-const EDGE_DARK: &str = "#A5B4FC";
-const EDGE_LIGHT: &str = "#EEF2FF";
+const PANEL_TINT: &str = "#FFE0D1";
+const EDGE_DARK: &str = "#FFB08A";
+const EDGE_LIGHT: &str = "#FFF1EA";
 
 /// Counts the drawn marks.
 static NEXT_MARK_NUMBER: AtomicUsize = AtomicUsize::new(0);
@@ -137,8 +137,8 @@ pub fn NdekoUiLogo(
                     "x2": "46",
                     "y2": "92",
                     "gradientUnits": "userSpaceOnUse",
-                    stop { "stop-color": INDIGO_TOP }
-                    stop { "offset": "1", "stop-color": INDIGO_BOTTOM }
+                    stop { "stop-color": TILE_TOP }
+                    stop { "offset": "1", "stop-color": TILE_BOTTOM }
                 }
                 linearGradient {
                     id: "{ids.left_edge}",
