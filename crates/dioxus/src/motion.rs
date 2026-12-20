@@ -12,6 +12,7 @@
 
 mod ancestor_activity;
 mod drag;
+mod entrance;
 mod follow;
 mod keyframe_loop;
 mod pop;
@@ -30,10 +31,12 @@ use dioxus::prelude::*;
 
 pub use ancestor_activity::{AncestorActivity, use_ancestor_activity};
 pub use drag::{Drag, DragArea, DragLimits, DragOptions, use_drag, use_drag_area};
+pub use entrance::use_entrance;
 pub use follow::{SpringValue, use_spring_value as use_spring_follow};
 pub use keyframe_loop::{
     EASE_IN_OUT, KeyframeLoop, KeyframeLoopMark, LoopTiming, LoopValue, use_keyframe_loop,
 };
+pub use ndekoui_core::motion::{LoopTrack, Look};
 pub use ndekoui_core::motion::{
     BoxSides, CssTiming, CubicBezier, DragAxis, DragDirection, DragElastic, Glide, Length, MeasuredSize,
     NumberSlot, NumberSlotContent, NumberTrend, NumberTrendState, PanInfo, Point, PresenceMode,
