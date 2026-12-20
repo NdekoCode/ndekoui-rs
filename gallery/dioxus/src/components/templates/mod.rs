@@ -28,6 +28,8 @@ pub mod application_11;
 pub mod application_12;
 #[path = "../../../../../registry/dioxus/templates/agent_workspaces/application_13/mod.rs"]
 pub mod application_13;
+#[path = "../../../../../registry/dioxus/templates/workflow_builder/application_14/mod.rs"]
+pub mod application_14;
 #[path = "../../../../../registry/dioxus/templates/dashboards/application_15/mod.rs"]
 pub mod application_15;
 #[path = "../../../../../registry/dioxus/templates/pricing/marketing_03/mod.rs"]

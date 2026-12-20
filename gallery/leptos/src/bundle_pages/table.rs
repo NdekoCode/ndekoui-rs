@@ -167,6 +167,7 @@ use crate::components::templates::application_10::Application10;
 use crate::components::templates::application_11::Application11;
 use crate::components::templates::application_12::Application12;
 use crate::components::templates::application_13::Application13;
+use crate::components::templates::application_14::Application14;
 use crate::components::templates::application_15::Application15;
 use crate::components::templates::marketing_03::Marketing03;
 use crate::components::templates::marketing_04::Marketing04;
@@ -1339,6 +1340,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         title: "Team workspace",
         demo: application_01,
     },
+    BundlePage {
+        kind: "templates",
+        group: "workflow-builder",
+        name: "application-14",
+        title: "Workflow builder",
+        demo: application_14,
+    },
 ];
 
 fn agent_chat_01() -> AnyView {
@@ -2003,4 +2011,8 @@ fn application_03() -> AnyView {
 
 fn application_01() -> AnyView {
     view! { <Application01 /> }.into_any()
+}
+
+fn application_14() -> AnyView {
+    view! { <Application14 /> }.into_any()
 }
