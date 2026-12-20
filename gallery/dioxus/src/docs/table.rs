@@ -349,6 +349,22 @@ mod text_3d_flip_nav;
 mod text_3d_flip_button;
 #[path = "text_3d_flip/text_3d_flip_checklist.rs"]
 mod text_3d_flip_checklist;
+#[path = "text_effect/text_effect_per_char.rs"]
+mod text_effect_per_char;
+#[path = "text_effect/text_effect_per_word.rs"]
+mod text_effect_per_word;
+#[path = "text_effect/text_effect_preset.rs"]
+mod text_effect_preset;
+#[path = "text_effect/text_effect_variants.rs"]
+mod text_effect_variants;
+#[path = "text_effect/text_effect_custom_delay.rs"]
+mod text_effect_custom_delay;
+#[path = "text_effect/text_effect_line.rs"]
+mod text_effect_line;
+#[path = "text_effect/text_effect_exit.rs"]
+mod text_effect_exit;
+#[path = "text_effect/text_effect_speed.rs"]
+mod text_effect_speed;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -538,6 +554,14 @@ use self::terminal_install::TerminalInstall;
 use self::text_3d_flip_button::Text3DFlipButton;
 use self::text_3d_flip_checklist::Text3DFlipChecklist;
 use self::text_3d_flip_nav::Text3DFlipNav;
+use self::text_effect_custom_delay::TextEffectWithCustomDelay;
+use self::text_effect_exit::TextEffectWithExit;
+use self::text_effect_line::TextEffectPerLine;
+use self::text_effect_per_char::TextEffectPerChar;
+use self::text_effect_per_word::TextEffectPerWord;
+use self::text_effect_preset::TextEffectWithPreset;
+use self::text_effect_speed::TextEffectSpeed;
+use self::text_effect_variants::TextEffectWithCustomVariants;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
 use self::word_roll_billing::WordRollBilling;
@@ -1941,6 +1965,70 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: text_3d_flip_checklist_demo,
     },
     DocsExample {
+        slug: "text-effect",
+        example: "text-effect-per-char",
+        title: "Text Effect per character",
+        page_title: "Text Effect",
+        anchor: "text-effect-per-character",
+        demo: text_effect_per_char_demo,
+    },
+    DocsExample {
+        slug: "text-effect",
+        example: "text-effect-per-word",
+        title: "Text Effect per word",
+        page_title: "Text Effect",
+        anchor: "text-effect-per-word",
+        demo: text_effect_per_word_demo,
+    },
+    DocsExample {
+        slug: "text-effect",
+        example: "text-effect-preset",
+        title: "Text Effect with preset",
+        page_title: "Text Effect",
+        anchor: "text-effect-with-preset",
+        demo: text_effect_preset_demo,
+    },
+    DocsExample {
+        slug: "text-effect",
+        example: "text-effect-variants",
+        title: "Text Effect with custom variants",
+        page_title: "Text Effect",
+        anchor: "text-effect-with-custom-variants",
+        demo: text_effect_variants_demo,
+    },
+    DocsExample {
+        slug: "text-effect",
+        example: "text-effect-custom-delay",
+        title: "Text Effect with custom delay",
+        page_title: "Text Effect",
+        anchor: "text-effect-with-custom-delay",
+        demo: text_effect_custom_delay_demo,
+    },
+    DocsExample {
+        slug: "text-effect",
+        example: "text-effect-line",
+        title: "Text Effect per line",
+        page_title: "Text Effect",
+        anchor: "text-effect-per-line",
+        demo: text_effect_line_demo,
+    },
+    DocsExample {
+        slug: "text-effect",
+        example: "text-effect-exit",
+        title: "Text Effect with exit animation",
+        page_title: "Text Effect",
+        anchor: "text-effect-with-exit-animation",
+        demo: text_effect_exit_demo,
+    },
+    DocsExample {
+        slug: "text-effect",
+        example: "text-effect-speed",
+        title: "Text Effect with speed",
+        page_title: "Text Effect",
+        anchor: "text-effect-with-speed",
+        demo: text_effect_speed_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -3031,6 +3119,54 @@ fn text_3d_flip_button_demo() -> Element {
 fn text_3d_flip_checklist_demo() -> Element {
     rsx! {
         Text3DFlipChecklist {}
+    }
+}
+
+fn text_effect_per_char_demo() -> Element {
+    rsx! {
+        TextEffectPerChar {}
+    }
+}
+
+fn text_effect_per_word_demo() -> Element {
+    rsx! {
+        TextEffectPerWord {}
+    }
+}
+
+fn text_effect_preset_demo() -> Element {
+    rsx! {
+        TextEffectWithPreset {}
+    }
+}
+
+fn text_effect_variants_demo() -> Element {
+    rsx! {
+        TextEffectWithCustomVariants {}
+    }
+}
+
+fn text_effect_custom_delay_demo() -> Element {
+    rsx! {
+        TextEffectWithCustomDelay {}
+    }
+}
+
+fn text_effect_line_demo() -> Element {
+    rsx! {
+        TextEffectPerLine {}
+    }
+}
+
+fn text_effect_exit_demo() -> Element {
+    rsx! {
+        TextEffectWithExit {}
+    }
+}
+
+fn text_effect_speed_demo() -> Element {
+    rsx! {
+        TextEffectSpeed {}
     }
 }
 

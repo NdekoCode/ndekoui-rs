@@ -125,6 +125,8 @@ pub mod swap_grid;
 pub mod terminal;
 #[path = "../../../../../registry/leptos/core/text_3d_flip.rs"]
 pub mod text_3d_flip;
+#[path = "../../../../../registry/leptos/core/text_effect.rs"]
+pub mod text_effect;
 #[path = "../../../../../registry/leptos/core/text_morph.rs"]
 pub mod text_morph;
 #[path = "../../../../../registry/leptos/core/word_roll.rs"]
