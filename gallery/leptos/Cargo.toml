@@ -37,6 +37,8 @@ web-sys = { workspace = true, features = [
   "Navigator",
   "Node",
   "ResizeObserver",
+  "ScrollIntoViewOptions",
+  "ScrollLogicalPosition",
   "Storage",
   "StorageEvent",
   "Window",
