@@ -135,6 +135,8 @@ pub mod text_morph;
 pub mod text_roll;
 #[path = "../../../../../registry/dioxus/core/text_scramble.rs"]
 pub mod text_scramble;
+#[path = "../../../../../registry/dioxus/core/text_shimmer.rs"]
+pub mod text_shimmer;
 #[path = "../../../../../registry/dioxus/core/word_roll.rs"]
 pub mod word_roll;
 #[path = "../../../../../registry/dioxus/core/word_rotate.rs"]

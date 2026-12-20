@@ -391,6 +391,10 @@ mod text_scramble_hover;
 mod text_scramble_in_view;
 #[path = "text_scramble/text_scramble_custom_char_duration.rs"]
 mod text_scramble_custom_char_duration;
+#[path = "text_shimmer/text_shimmer_basic.rs"]
+mod text_shimmer_basic;
+#[path = "text_shimmer/text_shimmer_color.rs"]
+mod text_shimmer_color;
 #[path = "word_roll/word_roll_billing.rs"]
 mod word_roll_billing;
 #[path = "word_roll/word_roll_seats.rs"]
@@ -597,6 +601,8 @@ use self::text_scramble_custom_char_duration::TextScrambleCustomCharacterDuratio
 use self::text_scramble_custom_trigger::TextScrambleCustomTrigger;
 use self::text_scramble_hover::TextScrambleHover;
 use self::text_scramble_in_view::TextScrambleInView;
+use self::text_shimmer_basic::TextShimmerBasic;
+use self::text_shimmer_color::TextShimmerColor;
 use self::word_roll_billing::WordRollBilling;
 use self::word_roll_clock::WordRollClock;
 use self::word_roll_seats::WordRollSeats;
@@ -2166,6 +2172,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: text_scramble_custom_char_duration_demo,
     },
     DocsExample {
+        slug: "text-shimmer",
+        example: "text-shimmer-basic",
+        title: "Text Shimmer Basic",
+        page_title: "Text Shimmer",
+        anchor: "text-shimmer-basic",
+        demo: text_shimmer_basic_demo,
+    },
+    DocsExample {
+        slug: "text-shimmer",
+        example: "text-shimmer-color",
+        title: "Text Shimmer Color",
+        page_title: "Text Shimmer",
+        anchor: "text-shimmer-color",
+        demo: text_shimmer_color_demo,
+    },
+    DocsExample {
         slug: "word-roll",
         example: "word-roll-billing",
         title: "Billing period switch",
@@ -2977,6 +2999,14 @@ fn text_scramble_in_view_demo() -> AnyView {
 
 fn text_scramble_custom_char_duration_demo() -> AnyView {
     view! { <TextScrambleCustomCharacterDuration /> }.into_any()
+}
+
+fn text_shimmer_basic_demo() -> AnyView {
+    view! { <TextShimmerBasic /> }.into_any()
+}
+
+fn text_shimmer_color_demo() -> AnyView {
+    view! { <TextShimmerColor /> }.into_any()
 }
 
 fn word_roll_billing_demo() -> AnyView {
