@@ -15,6 +15,7 @@ mod calendar_rac_demo;
 mod call_status_demo;
 mod chat_chain_of_thought_demo;
 mod chat_code_block_demo;
+mod chat_container_demo;
 mod chat_feedback_bar_demo;
 mod chat_file_upload_demo;
 mod chat_image_demo;
@@ -39,6 +40,7 @@ mod combobox_demo;
 mod command_demo;
 mod company_mark_demo;
 mod copy_button_demo;
+mod cropper_demo;
 mod data_display_demos;
 mod datefield_rac_demo;
 mod dialog_demo;
@@ -131,10 +133,9 @@ pub struct KitGroup {
     pub units: &'static [KitUnit],
 }
 
-/// Every primitive of ndekoui's catalogue, in catalogue order. A unit drawn
-/// by `not_ported` has no Rust version yet, and the page shows no tile for
-/// it, since the registry has no item of that name. Each field keeps a line
-/// of its own, so units ported on separate branches merge cleanly.
+/// Every primitive of ndekoui's catalogue, in catalogue order. Each field
+/// keeps a line of its own, so units changed on separate branches merge
+/// cleanly.
 #[rustfmt::skip]
 pub const KIT_GROUPS: &[KitGroup] = &[
     KitGroup {
@@ -242,7 +243,7 @@ pub const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "cropper",
                 width: PreviewWidth::Compact,
-                demo: not_ported,
+                demo: cropper_demo::render,
             },
             KitUnit {
                 name: "calendar",
@@ -474,7 +475,7 @@ pub const KIT_GROUPS: &[KitGroup] = &[
             KitUnit {
                 name: "chat-container",
                 width: PreviewWidth::Wide,
-                demo: not_ported,
+                demo: chat_container_demo::render,
             },
             KitUnit {
                 name: "chat-prompt-input",
@@ -636,11 +637,6 @@ pub const KIT_GROUPS: &[KitGroup] = &[
         ],
     },
 ];
-
-/// The demo of a primitive with no Rust version yet: nothing.
-fn not_ported() -> AnyView {
-    ().into_any()
-}
 
 fn button_demo() -> AnyView {
     view! { <ButtonDemo /> }.into_any()
