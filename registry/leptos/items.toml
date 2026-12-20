@@ -42,6 +42,9 @@ crates = ["ndekoui-leptos"]
 [motion-android]
 crates = ["ndekoui-leptos"]
 
+[motion-animated-background]
+crates = ["ndekoui-leptos"]
+
 [motion-confetti]
 crates = []
 

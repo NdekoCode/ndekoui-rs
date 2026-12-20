@@ -13,6 +13,14 @@ mod android_agenda;
 mod android_dark;
 #[path = "android/android_screens.rs"]
 mod android_screens;
+#[path = "animated_background/animated_tabs.rs"]
+mod animated_tabs;
+#[path = "animated_background/animated_tabs_hover.rs"]
+mod animated_tabs_hover;
+#[path = "animated_background/animated_card_background_hover.rs"]
+mod animated_card_background_hover;
+#[path = "animated_background/segmented_control.rs"]
+mod segmented_control;
 #[path = "motion_number/motion_number_price.rs"]
 mod motion_number_price;
 #[path = "motion_number/motion_number_counter.rs"]
@@ -36,9 +44,13 @@ use self::accordion_variant::AccordionVariant;
 use self::android_agenda::AndroidAgenda;
 use self::android_dark::AndroidDark;
 use self::android_screens::AndroidScreens;
+use self::animated_card_background_hover::AnimatedCardBackgroundHover;
+use self::animated_tabs::AnimatedTabs;
+use self::animated_tabs_hover::AnimatedTabsHover;
 use self::motion_number_change::MotionNumberChange;
 use self::motion_number_counter::MotionNumberCounter;
 use self::motion_number_price::MotionNumberPrice;
+use self::segmented_control::SegmentedControl;
 use self::word_roll_billing::WordRollBilling;
 use self::word_roll_clock::WordRollClock;
 use self::word_roll_seats::WordRollSeats;
@@ -94,6 +106,38 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         page_title: "Android",
         anchor: "changing-screens",
         demo: android_screens_demo,
+    },
+    DocsExample {
+        slug: "animated-background",
+        example: "animated-tabs",
+        title: "Animated Tabs",
+        page_title: "Animated Background",
+        anchor: "animated-tabs",
+        demo: animated_tabs_demo,
+    },
+    DocsExample {
+        slug: "animated-background",
+        example: "animated-tabs-hover",
+        title: "Animated Tabs Hover",
+        page_title: "Animated Background",
+        anchor: "animated-tabs-hover",
+        demo: animated_tabs_hover_demo,
+    },
+    DocsExample {
+        slug: "animated-background",
+        example: "animated-card-background-hover",
+        title: "Animated Card Background",
+        page_title: "Animated Background",
+        anchor: "animated-card-background",
+        demo: animated_card_background_hover_demo,
+    },
+    DocsExample {
+        slug: "animated-background",
+        example: "segmented-control",
+        title: "Segmented Control",
+        page_title: "Animated Background",
+        anchor: "segmented-control",
+        demo: segmented_control_demo,
     },
     DocsExample {
         slug: "motion-number",
@@ -186,6 +230,30 @@ fn android_dark_demo() -> Element {
 fn android_screens_demo() -> Element {
     rsx! {
         AndroidScreens {}
+    }
+}
+
+fn animated_tabs_demo() -> Element {
+    rsx! {
+        AnimatedTabs {}
+    }
+}
+
+fn animated_tabs_hover_demo() -> Element {
+    rsx! {
+        AnimatedTabsHover {}
+    }
+}
+
+fn animated_card_background_hover_demo() -> Element {
+    rsx! {
+        AnimatedCardBackgroundHover {}
+    }
+}
+
+fn segmented_control_demo() -> Element {
+    rsx! {
+        SegmentedControl {}
     }
 }
 
