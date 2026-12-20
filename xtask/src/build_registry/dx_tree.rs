@@ -55,6 +55,8 @@ const DX_ITEM_PATH: &str = "crate::components::";
 /// modules take their file's name, which may not be their item's.
 const CORE_TARGET_FOLDER: &str = "src/components/core/";
 const CORE_ITEM_PATH: &str = "crate::components::core::";
+/// What a core item's name adds to its file's.
+const CORE_ITEM_PREFIX: &str = "motion_";
 /// The repository of the crates and of this tree.
 const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
 /// A release is tagged `v` and its version.
@@ -302,11 +304,13 @@ fn core_rewrites(items: &[Item]) -> Result<Vec<PathRewrite>, String> {
                 continue;
             };
             let module = module_name(&item.info.name)?;
-            let rewrite = PathRewrite {
-                installed: format!("{CORE_ITEM_PATH}{file_module}::"),
-                dx: format!("{DX_ITEM_PATH}{module}::"),
-            };
-            rewrites.push(rewrite);
+            let is_own = is_own_core_module(&module, file_module);
+            let mut dx = format!("{DX_ITEM_PATH}{module}::");
+            if !is_own {
+                dx = format!("{dx}{file_module}::");
+            }
+            let installed = format!("{CORE_ITEM_PATH}{file_module}::");
+            rewrites.push(PathRewrite { installed, dx });
         }
     }
     Ok(rewrites)
@@ -323,6 +327,10 @@ fn folder_files(
     let has_parts = item.files.iter().any(is_part_file);
     if has_parts {
         return component_with_parts_files(item, core_paths);
+    }
+    let is_core = item.files.iter().all(is_core_file);
+    if has_several && is_core {
+        return core_item_files(item, module, core_paths);
     }
     if has_several {
         return folder_item_files(item, module, core_paths);
@@ -394,6 +402,53 @@ fn part_file_name(target: &str) -> Option<&str> {
     let is_file = !file_name.contains('/');
     let is_part = is_parts_folder && is_file;
     is_part.then_some(file_name)
+}
+
+/// Whether `file_module` draws the core item whose folder is `module`:
+/// `dotted_map` does for `motion_dotted_map`, and `dotted_map_points`, a file
+/// beside it, does not.
+fn is_own_core_module(module: &str, file_module: &str) -> bool {
+    let bare_module = module.strip_prefix(CORE_ITEM_PREFIX);
+    let is_bare = bare_module == Some(file_module);
+    is_bare || module == file_module
+}
+
+fn is_core_file(file: &ItemFile) -> bool {
+    file.target.starts_with(CORE_TARGET_FOLDER)
+}
+
+/// The files of a core component that keeps others beside its own, by
+/// their names in its dx folder: its own as `mod.rs`, which declares them,
+/// and each under its name.
+fn core_item_files(
+    item: &Item,
+    module: &str,
+    core_paths: &[PathRewrite],
+) -> Result<Vec<(String, String)>, String> {
+    let name = &item.info.name;
+    let mut own_code = None;
+    let mut files = Vec::new();
+    let mut declarations = String::new();
+    for file in &item.files {
+        let code = dx_paths(&file.content, core_paths, name)?;
+        let file_name = file.target.strip_prefix(CORE_TARGET_FOLDER);
+        let file_module = file_name.and_then(|file_name| file_name.strip_suffix(".rs"));
+        let Some(file_module) = file_module else {
+            return Err(format!("{name} installs {}, no core file", file.target));
+        };
+        let is_own = is_own_core_module(module, file_module);
+        if is_own {
+            own_code = Some(code);
+            continue;
+        }
+        let declaration =
+            format!("\n/// A file of this component alone.\npub mod {file_module};\n");
+        declarations.push_str(&declaration);
+        files.push((format!("{file_module}.rs"), code));
+    }
+    let own_code = own_code.ok_or_else(|| format!("{name} has no core file of its own"))?;
+    files.push((MODULE_FILE.to_string(), format!("{own_code}{declarations}")));
+    Ok(files)
 }
 
 /// Whether the file is one of a category's shared parts.
