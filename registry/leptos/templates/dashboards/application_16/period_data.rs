@@ -615,9 +615,9 @@ fn build_period_data(id: PeriodId) -> PeriodData {
 /// The data of each period, in the order of `PERIODS`, built once.
 static PERIOD_DATA: LazyLock<[PeriodData; 3]> = LazyLock::new(|| {
     [
-        build_period_data(PeriodId::ThreeMonths),
-        build_period_data(PeriodId::SixMonths),
-        build_period_data(PeriodId::TwelveMonths),
+        build_period_data(PeriodId::Quarter),
+        build_period_data(PeriodId::HalfYear),
+        build_period_data(PeriodId::Year),
     ]
 });
 
