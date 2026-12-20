@@ -220,6 +220,8 @@ pub mod notifications_01;
 pub mod notifications_02;
 #[path = "../../../../../registry/leptos/blocks/notifications/notifications_03/mod.rs"]
 pub mod notifications_03;
+#[path = "../../../../../registry/leptos/blocks/notifications/notifications_04/mod.rs"]
+pub mod notifications_04;
 #[path = "../../../../../registry/leptos/blocks/onboarding/onboarding_01/mod.rs"]
 pub mod onboarding_01;
 #[path = "../../../../../registry/leptos/blocks/onboarding/onboarding_02/mod.rs"]

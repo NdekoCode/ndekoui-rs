@@ -115,6 +115,7 @@ use crate::components::blocks::maps_02::Maps02;
 use crate::components::blocks::notifications_01::Notifications01;
 use crate::components::blocks::notifications_02::Notifications02;
 use crate::components::blocks::notifications_03::Notifications03;
+use crate::components::blocks::notifications_04::Notifications04;
 use crate::components::blocks::onboarding_01::Onboarding01;
 use crate::components::blocks::onboarding_02::Onboarding02;
 use crate::components::blocks::onboarding_03::Onboarding03;
@@ -941,6 +942,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "notifications-03",
         title: "In-page notices",
         demo: notifications_03,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "notifications",
+        name: "notifications-04",
+        title: "Inbox with a reading pane",
+        demo: notifications_04,
     },
     BundlePage {
         kind: "blocks",
@@ -1791,6 +1799,10 @@ fn notifications_02() -> AnyView {
 
 fn notifications_03() -> AnyView {
     view! { <Notifications03 /> }.into_any()
+}
+
+fn notifications_04() -> AnyView {
+    view! { <Notifications04 /> }.into_any()
 }
 
 fn onboarding_01() -> AnyView {
