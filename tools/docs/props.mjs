@@ -1,5 +1,3 @@
-// Reads the props of a component, or the fields of a struct, from its Rust
-// file, so the docs' tables always say what the code takes.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -8,13 +6,10 @@ import { REPO } from '../translate/paths.mjs';
 const OPENERS = '([{<';
 const CLOSERS = ')]}>';
 
-/** The wrappers a type adds around the value a caller gives. */
 const VALUE_WRAPPER = /^(?:Signal|MaybeProp|Option|ReadSignal|ReadOnlySignal)<(.*)>$/s;
 
-/** The wrappers whose value may be left out, with nothing in its place. */
 const OPTIONAL_WRAPPER = /^(?:MaybeProp|Option|Signal<Option)</;
 
-/** What code adds around a default without changing its value. */
 const DEFAULT_WRAPPERS = [
   /^Signal::stored\((.*)\)$/s,
   /^String::from\((.*)\)$/s,
@@ -28,7 +23,6 @@ function isQuoteAt(text, index) {
   return text[index] === '"';
 }
 
-/** The index after the string that starts at `start`. */
 function stringEnd(text, start) {
   let index = start + 1;
   while (index < text.length && text[index] !== '"') {
@@ -40,8 +34,6 @@ function stringEnd(text, start) {
   return index + 1;
 }
 
-/** The index of the bracket that closes the one at `start`. Strings and line
- * comments are skipped, and so is the `>` of an arrow. */
 function closingIndex(text, start) {
   let depth = 0;
   let index = start;
@@ -73,7 +65,6 @@ function closingIndex(text, start) {
   throw new Error('a bracket never closes');
 }
 
-/** The parts of a list, cut at the commas outside brackets and strings. */
 function partsOf(text) {
   const parts = [];
   let start = 0;
@@ -106,18 +97,12 @@ function partsOf(text) {
   return trimmed.filter((part) => part !== '');
 }
 
-/** A parameter or a field cut into its doc comment, its attributes, its name
- * and its type. */
 function declarationOf(text) {
-  const docs = [];
   const attributes = [];
   let rest = text.trim();
   while (rest.startsWith('/') || rest.startsWith('#')) {
     if (rest.startsWith('//')) {
       const [line] = rest.split('\n', 1);
-      if (line.startsWith('///')) {
-        docs.push(line.slice(3).trim());
-      }
       rest = rest.slice(line.length).trim();
       continue;
     }
@@ -128,10 +113,9 @@ function declarationOf(text) {
   const separator = rest.indexOf(':');
   const name = rest.slice(0, separator).replace(/^pub /, '').replace(/^mut /, '').replace(/^r#/, '');
   const type = rest.slice(separator + 1).replace(/\s+/g, ' ').trim();
-  return { name: name.trim(), type, docs: docs.join(' '), attributes };
+  return { name: name.trim(), type, attributes };
 }
 
-/** The options of `#[prop(...)]` or `#[props(...)]`, by name. */
 function optionsOf(attributes) {
   const options = new Map();
   for (const attribute of attributes) {
@@ -155,9 +139,7 @@ function sourceOf(flavour, file) {
   return fs.readFileSync(source, 'utf8');
 }
 
-/** One ported component file, in one flavour. */
 export class RustFile {
-  /** The file, or `null` when the component is not ported. */
   static open(flavour, file) {
     const text = sourceOf(flavour, file);
     if (text === null) {
@@ -170,26 +152,21 @@ export class RustFile {
     this.text = text;
   }
 
-  /** Whether the file writes `word` anywhere. */
   has(word) {
     const pattern = new RegExp(`\\b${word}\\b`);
     return pattern.test(this.text);
   }
 
-  /** The names of the components the file exports. */
   components() {
     const matches = this.text.matchAll(/#\[component\]\s*(?:#\[[^\n]*\]\s*)*pub fn (\w+)/g);
     return [...matches].map((match) => match[1]);
   }
 
-  /** Every component, struct, enum and function the file exports. */
   names() {
     const matches = this.text.matchAll(/^pub (?:fn|struct|enum|type) (\w+)/gm);
     return [...matches].map((match) => match[1]);
   }
 
-  /** The value a default stands for: constants of the file are read, and the
-   * calls that only change its type are dropped. */
   valueOf(expression) {
     let value = expression.replace(/\s+/g, ' ').trim();
     let isReduced = true;
@@ -215,8 +192,6 @@ export class RustFile {
     return value.replace(/, \]$/, ']').replace(/^&\[ /, '&[');
   }
 
-  /** The default of a type: what `Default` gives, blank when that is
-   * nothing. */
   defaultOfType(type) {
     if (OPTIONAL_WRAPPER.test(type)) {
       return '';
@@ -252,7 +227,6 @@ export class RustFile {
     return '';
   }
 
-  /** The props of the component `name`, or `null` when the file has none. */
   propsOf(name) {
     const match = new RegExp(`pub fn ${name}(?:<[^(]*>)?\\(`).exec(this.text);
     if (match === null) {
@@ -265,7 +239,6 @@ export class RustFile {
     return named.map((declaration) => ({ ...declaration, value: this.defaultOf(declaration) }));
   }
 
-  /** The value `Default` gives each field of the struct `name`. */
   structDefaults(name) {
     const values = new Map();
     const start = this.text.indexOf(`impl Default for ${name} {`);
@@ -284,7 +257,6 @@ export class RustFile {
     return values;
   }
 
-  /** The body of the first block `opening` starts, or `null`. */
   blockOf(opening) {
     const match = opening.exec(this.text);
     if (match === null) {
@@ -294,23 +266,18 @@ export class RustFile {
     return this.text.slice(start + 1, closingIndex(this.text, start));
   }
 
-  /** The public methods of the type `name`, each with what it takes and
-   * gives, or `null` when the file has none. */
   methodsOf(name) {
     const body = this.blockOf(new RegExp(`impl ${name} \\{`));
     if (body === null) {
       return null;
     }
-    const matches = body.matchAll(/((?:^ *\/\/\/.*\n)*) *pub fn (\w+)\(&self(?:, )?([^)]*)\)(?: -> ([^{]+?))? \{/gm);
-    return [...matches].map(([, comment, method, taken, given]) => {
-      const docs = comment.replace(/^ *\/\/\/ ?/gm, '').replace(/\s+/g, ' ').trim();
+    const matches = body.matchAll(/^ *pub fn (\w+)\(&self(?:, )?([^)]*)\)(?: -> ([^{]+?))? \{/gm);
+    return [...matches].map(([, method, taken, given]) => {
       const result = given === undefined ? '' : ` -> ${given}`;
-      return { name: method, type: `fn(${taken})${result}`, docs, value: '' };
+      return { name: method, type: `fn(${taken})${result}`, value: '' };
     });
   }
 
-  /** The fields of the variants of the enum `name`, each once, or `null`
-   * when the file has no such enum. */
   variantFieldsOf(name) {
     const body = this.blockOf(new RegExp(`pub enum ${name} \\{`));
     if (body === null) {
@@ -325,8 +292,6 @@ export class RustFile {
     return [...fields.values()];
   }
 
-  /** The public fields of the struct `name`, or `null` when the file has
-   * none. */
   fieldsOf(name) {
     const match = new RegExp(`pub struct ${name}(?:<[^{]*>)? \\{`).exec(this.text);
     if (match === null) {
@@ -344,7 +309,6 @@ export class RustFile {
   }
 }
 
-/** The type a caller gives, without the wrapper around it. */
 export function innerTypeOf(type) {
   let inner = type;
   while (VALUE_WRAPPER.test(inner)) {

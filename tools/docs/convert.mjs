@@ -27,6 +27,7 @@ import { RustFile, innerTypeOf } from './props.mjs';
 import { byFlavour, rustOf } from './rust.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const PROP_DOCS = JSON.parse(fs.readFileSync(path.join(HERE, 'prop-docs.json'), 'utf8'));
 const DOCS = path.join(NDEKOUI, 'app/docs');
 const OUTPUT = path.join(REPO, 'gallery/docs/pages.rs');
 const DOCS_ROUTE = '/docs';
@@ -34,16 +35,12 @@ const TITLE_SUFFIX = ' - ndekoui';
 const MOTION_ITEM_PREFIX = 'motion-';
 const COMPONENT_PATH = /^components\/core\/(.+)\.tsx?$/;
 
-/** Words that have no place in the Rust docs. */
 const LEFTOVER =
   /\bReact\b(?! edition)|Next\.js|shadcn|\bnpx\b|\bnpm\b|\bJSX\b|\bTSX\b|\.tsx?\b|JavaScript|TypeScript|framer|Base UI|Shiki|=\{|='|re-render|\bnull\b|\bundefined\b/;
 
-/** Attributes of the page's own HTML, which no component declares. */
 const HTML_ATTRIBUTES = ['role'];
 
 const overridesUsed = new Set();
-
-// --- Names ----------------------------------------------------------------
 
 function snakeOf(name) {
   const dashed = name.replaceAll('-', '_');
@@ -62,19 +59,16 @@ function comparableOf(name) {
   return name.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
-/** The anchor ndekoui gives a heading (`lib/heading-id.ts`). */
 function headingIdOf(text) {
   const dashed = text.toLowerCase().replace(/\s+/g, '-');
   return dashed.replace(/[^\w-]+/g, '');
 }
 
-/** `apple-style-dock` as `Apple style dock` (`lib/sentence-of-slug.ts`). */
 function sentenceOf(slug) {
   const sentence = slug.split('-').join(' ');
   return sentence.charAt(0).toUpperCase() + sentence.slice(1);
 }
 
-/** The registry name of a motion component (`lib/site.ts`). */
 function motionItemOf(slug) {
   if (slug.startsWith(MOTION_ITEM_PREFIX)) {
     return slug;
@@ -86,7 +80,6 @@ function rustFileOf(name) {
   return `${name.replaceAll('-', '_')}.rs`;
 }
 
-/** A text value as Rust writes it: a string, or a variant of the enum. */
 function textValueOf(type, value) {
   const isString = type === 'String' || type.endsWith('str');
   if (isString) {
@@ -95,14 +88,11 @@ function textValueOf(type, value) {
   return `${type}::${pascalOf(value)}`;
 }
 
-// --- One page in one flavour ----------------------------------------------
-
 class PageConverter {
   constructor(slug, flavour, constants, file) {
     this.slug = slug;
     this.flavour = flavour;
     this.constants = constants;
-    /** The page's component, or `null` while it is not ported. */
     this.file = file;
     this.heading = '';
     this.notes = [];
@@ -112,10 +102,6 @@ class PageConverter {
     this.notes.push(`${this.flavour}: ${text}`);
   }
 
-  // Inline content
-
-  /** `orientation='vertical'` as the flavour writes it, from the type the
-   * component gives the prop. */
   attributeSnippet({ text, component, name, value, isText }) {
     const isHtml = HTML_ATTRIBUTES.includes(name);
     if (isHtml) {
@@ -129,7 +115,6 @@ class PageConverter {
     const props = components.flatMap((candidate) => this.file?.propsOf(candidate) ?? []);
     const prop = props.find((candidate) => candidate.name === rustName);
     if (prop === undefined) {
-      // Left as ndekoui writes it, for the report to list.
       return text;
     }
     const type = innerTypeOf(prop.type);
@@ -155,8 +140,6 @@ class PageConverter {
     return `${name}: ${value}`;
   }
 
-  /** A piece of code in a sentence: a prop's or a hook's name in snake case,
-   * and an attribute as the flavour writes it. */
   codeOf(text) {
     const isCamelCase = /^[a-z]+(?:[A-Z][a-zA-Z0-9]*)+$/.test(text);
     if (isCamelCase) {
@@ -206,8 +189,6 @@ class PageConverter {
     return nodes.map((node) => this.inlineOf(node));
   }
 
-  // Headings
-
   headingOf(node, level) {
     const written = textOf(node).trim();
     const id = headingIdOf(written.replace(/\s*\n\s*/g, ' '));
@@ -222,9 +203,6 @@ class PageConverter {
     return { level, id, label: label.trim(), children };
   }
 
-  /** A step of an installation: ndekoui draws it as a numbered `h3`. Its
-   * text is drawn without the paragraph MDX puts around a text on a line of
-   * its own, which would move it away from its number. */
   stepOf(node) {
     const [first] = node.children;
     let source = node;
@@ -234,8 +212,6 @@ class PageConverter {
     const { id, label, children } = this.headingOf(source, 3);
     return { kind: 'step', id, label, children };
   }
-
-  // Tables
 
   descriptionsOf(table) {
     const [head, ...rows] = table.children;
@@ -250,8 +226,6 @@ class PageConverter {
     return { titles, descriptions };
   }
 
-  /** The component or the struct a table is about: the one the heading above
-   * it names, or the page's own. */
   subjectsOf(titles, table) {
     const names = this.file.names();
     if (titles[0] === 'Component') {
@@ -273,13 +247,18 @@ class PageConverter {
     return [];
   }
 
+  propDocOf(subject, name) {
+    const text = PROP_DOCS[this.slug]?.[`${subject}.${name}`] ?? '';
+    return text[this.flavour] ?? text;
+  }
+
   rowOf(declaration, titles, subject, descriptions) {
     const described = descriptions.get(declaration.name);
     const cells = {
       Component: [{ kind: 'text', text: subject }],
       Type: [{ kind: 'text', text: declaration.type }],
       Default: [{ kind: 'text', text: declaration.value }],
-      Description: this.inlinesOf(described?.children ?? parseInline(declaration.docs)),
+      Description: this.inlinesOf(described?.children ?? parseInline(this.propDocOf(subject, declaration.name))),
     };
     const name = [{ kind: 'text', text: declaration.name }];
     return titles.map((title) => cells[title] ?? name);
@@ -295,8 +274,6 @@ class PageConverter {
   tableOf(node) {
     const { titles, descriptions } = this.descriptionsOf(node);
     if (this.file === null) {
-      // Nothing to read yet: the page waits for its component. The texts are
-      // still read, so an unknown mark stops the converter today.
       for (const cell of descriptions.values()) {
         this.inlinesOf(cell.children);
       }
@@ -323,8 +300,6 @@ class PageConverter {
     }
     return [{ kind: 'table', titles, rows }];
   }
-
-  // Blocks
 
   codeBlockOf(attributes) {
     const { filePath, code, lang = 'tsx', className = '', ...others } = attributes;
@@ -361,7 +336,6 @@ class PageConverter {
     }
   }
 
-  /** The two ways to install a component, one per tab. */
   installTabsOf(node) {
     const contents = {};
     for (const child of this.elementsIn(node)) {
@@ -378,8 +352,6 @@ class PageConverter {
     return { kind: 'tabs', cli: contents.cli, manual: contents.manual };
   }
 
-  /** The elements of a node, those on a line of their own included, which
-   * the parser puts in a paragraph. */
   elementsIn(node) {
     const nodes = node.children.flatMap((child) => {
       if (child.type === 'paragraph') {
@@ -410,8 +382,6 @@ class PageConverter {
     }
   }
 
-  /** The elements of a paragraph that holds nothing else: MDX draws them
-   * without the paragraph. */
   loneElementsOf(node) {
     const drawn = node.children.filter((child) => {
       const isBlank = child.type === 'text' && child.value.trim() === '';
@@ -467,7 +437,6 @@ class PageConverter {
     return nodes.flatMap((node) => this.blockOf(node));
   }
 
-  /** Whether a heading names a part the Rust component does not have. */
   isMissingPart(heading) {
     const isPartName = heading.level === 3 && /^[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*)+$/.test(heading.label);
     if (this.file === null || !isPartName) {
@@ -477,8 +446,6 @@ class PageConverter {
     return !names.includes(comparableOf(heading.label));
   }
 
-  /** The page's blocks, each heading's own under it: a section that shows
-   * examples is one block, drawn when the gallery has one of them. */
   pageOf(root) {
     const sections = [];
     for (const block of this.blocksOf(root.children)) {
@@ -504,8 +471,6 @@ class PageConverter {
   }
 }
 
-// --- The pages ------------------------------------------------------------
-
 function overriddenText(text, slug, flavour) {
   let corrected = text;
   for (const override of OVERRIDES) {
@@ -520,7 +485,6 @@ function overriddenText(text, slug, flavour) {
   return corrected;
 }
 
-/** The credits are in THIRD_PARTY_NOTICES.md, for the whole library. */
 const CREDITS_SECTION = /^## Credits?\n[\s\S]*?(?=^## |(?![\s\S]))/m;
 
 function metadataTitleOf(text, slug) {
@@ -558,8 +522,6 @@ async function convertPage(slug) {
   return { slug, title, notes, leptos: sides.leptos, dioxus: sides.dioxus };
 }
 
-/** The texts of the blocks that still speak of React. A code block is Rust
- * or a command, and is read too. */
 function leftoversOf(value) {
   if (typeof value === 'string') {
     return [value].filter((text) => LEFTOVER.test(text));

@@ -1,0 +1,103 @@
+{
+  "android": {
+    "Android.style": "Your own inline style, written after the phone's."
+  },
+  "animated-beam": {
+    "BeamNode.node_ref": {
+      "leptos": "The tile's element, which an `AnimatedBeam` finds it by.",
+      "dioxus": "The tile's anchor, which an `AnimatedBeam` finds it by."
+    }
+  },
+  "animated-group": {
+    "AnimatedGroup.items": "The items, in order."
+  },
+  "border-trail": {
+    "BorderTrail.style": "More inline styles for the light."
+  },
+  "confetti": {
+    "ConfettiButton.variant": "How the button is drawn.",
+    "ConfettiButton.size": "How large the button is.",
+    "ConfettiButton.class": "Classes for the button.",
+    "ConfettiButton.disabled": "Whether the button ignores the user.",
+    "ConfettiButton.on_click": {
+      "leptos": "Runs before the burst is thrown."
+    },
+    "ConfettiButton.children": "What the button shows.",
+    "ConfettiButton.onclick": {
+      "dioxus": "Runs before the burst is thrown."
+    }
+  },
+  "disclosure": {
+    "DisclosureTrigger.on_click": {
+      "leptos": "Runs on a click in place of the toggle, for a disclosure whose caller changes `open` itself."
+    },
+    "DisclosureTrigger.onclick": {
+      "dioxus": "Runs on a click in place of the toggle, for a disclosure whose caller changes `open` itself."
+    }
+  },
+  "dock": {
+    "DockItem.onclick": {
+      "dioxus": "Runs when the item is clicked, or pressed with Enter or Space."
+    }
+  },
+  "hover-cards": {
+    "HoverEffectCard.href": "Where the card leads."
+  },
+  "image-comparison": {
+    "ImageComparisonSlider.children": "The handle."
+  },
+  "image-tabs": {
+    "ImageTabsList.children": "The `ImageTabsTab`s."
+  },
+  "iphone": {
+    "Iphone.style": "Your own inline style, written after the phone's."
+  },
+  "masonry-grid": {
+    "MasonryGrid.items": "The items, each with a key."
+  },
+  "orbiting-circles": {
+    "OrbitingCircles.items": "What turns, evenly spread round the circle."
+  },
+  "progressive-blur": {
+    "ProgressiveBlur.layer_style": "More inline styles for each layer, such as its opacity and the transition that moves it."
+  },
+  "scroll-text": {
+    "ScrollText.text": "The text."
+  },
+  "spinning-text": {
+    "SpinningText.text": "The text on the circle. End it with a space, so its end and its start stay apart."
+  },
+  "spotlight-cards": {
+    "SpotlightCard.href": "Where the card leads."
+  },
+  "text-3d-flip": {
+    "Text3DFlip.text": "The text to show."
+  },
+  "text-effect": {
+    "TextEffect.text": "The text to show."
+  },
+  "text-loop": {
+    "TextLoop.items": "The items, in the order the loop shows them."
+  },
+  "text-morph": {
+    "TextMorph.text": "The text to show.",
+    "TextMorph.variants": "How a letter looks before it enters, while it shows, and once it has left.",
+    "TextMorph.transition": "How a letter enters, leaves and slides to its new place."
+  },
+  "text-roll": {
+    "TextRoll.text": "The text to show."
+  },
+  "text-scramble": {
+    "TextScramble.text": "The text to show.",
+    "TextScramble.on_hover_start": "Called when a mouse or a pen comes over the text."
+  },
+  "text-shimmer": {
+    "TextShimmer.text": "The text the light crosses."
+  },
+  "text-shimmer-wave": {
+    "TextShimmerWave.text": "The text the wave runs through."
+  },
+  "transition-panel": {
+    "TransitionPanel.panel": "Draws the panel at a place."
+  }
+}
