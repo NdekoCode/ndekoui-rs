@@ -423,6 +423,12 @@ mod word_roll_seats;
 mod word_roll_clock;
 #[path = "word_roll/word_roll_status.rs"]
 mod word_roll_status;
+#[path = "word_rotate/word_rotate_headline.rs"]
+mod word_rotate_headline;
+#[path = "word_rotate/word_rotate_tips.rs"]
+mod word_rotate_tips;
+#[path = "word_rotate/word_rotate_pause.rs"]
+mod word_rotate_pause;
 
 use dioxus::prelude::*;
 
@@ -637,6 +643,9 @@ use self::word_roll_billing::WordRollBilling;
 use self::word_roll_clock::WordRollClock;
 use self::word_roll_seats::WordRollSeats;
 use self::word_roll_status::WordRollStatus;
+use self::word_rotate_headline::WordRotateHeadline;
+use self::word_rotate_pause::WordRotatePause;
+use self::word_rotate_tips::WordRotateTips;
 use super::DocsExample;
 
 /// The examples whose motion item is ported, in ndekoui's order.
@@ -2329,6 +2338,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         anchor: "status-label",
         demo: word_roll_status_demo,
     },
+    DocsExample {
+        slug: "word-rotate",
+        example: "word-rotate-headline",
+        title: "In a headline",
+        page_title: "Word Rotate",
+        anchor: "in-a-headline",
+        demo: word_rotate_headline_demo,
+    },
+    DocsExample {
+        slug: "word-rotate",
+        example: "word-rotate-tips",
+        title: "Whole sentences",
+        page_title: "Word Rotate",
+        anchor: "whole-sentences",
+        demo: word_rotate_tips_demo,
+    },
+    DocsExample {
+        slug: "word-rotate",
+        example: "word-rotate-pause",
+        title: "With a pause control",
+        page_title: "Word Rotate",
+        anchor: "with-a-pause-control",
+        demo: word_rotate_pause_demo,
+    },
 ];
 
 fn accordion_basic_demo() -> Element {
@@ -3594,5 +3627,23 @@ fn word_roll_clock_demo() -> Element {
 fn word_roll_status_demo() -> Element {
     rsx! {
         WordRollStatus {}
+    }
+}
+
+fn word_rotate_headline_demo() -> Element {
+    rsx! {
+        WordRotateHeadline {}
+    }
+}
+
+fn word_rotate_tips_demo() -> Element {
+    rsx! {
+        WordRotateTips {}
+    }
+}
+
+fn word_rotate_pause_demo() -> Element {
+    rsx! {
+        WordRotatePause {}
     }
 }
