@@ -69,6 +69,8 @@ pub mod lens;
 pub mod linear_modal;
 #[path = "../../../../../registry/dioxus/core/magic_card.rs"]
 pub mod magic_card;
+#[path = "../../../../../registry/dioxus/core/magnetic.rs"]
+pub mod magnetic;
 #[path = "../../../../../registry/dioxus/core/motion_number.rs"]
 pub mod motion_number;
 #[path = "../../../../../registry/dioxus/core/text_morph.rs"]

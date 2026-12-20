@@ -201,6 +201,10 @@ mod linear_modal_release_notes;
 mod magic_card_usage;
 #[path = "magic_card/magic_card_neutral.rs"]
 mod magic_card_neutral;
+#[path = "magnetic/magnetic_basic.rs"]
+mod magnetic_basic;
+#[path = "magnetic/magnetic_nested.rs"]
+mod magnetic_nested;
 #[path = "motion_number/motion_number_price.rs"]
 mod motion_number_price;
 #[path = "motion_number/motion_number_counter.rs"]
@@ -321,6 +325,8 @@ use self::linear_modal_features::LinearModalFeatures;
 use self::linear_modal_release_notes::LinearModalReleaseNotes;
 use self::magic_card_neutral::MagicCardNeutral;
 use self::magic_card_usage::MagicCardUsage;
+use self::magnetic_basic::MagneticBasic;
+use self::magnetic_nested::MagneticNested;
 use self::motion_number_change::MotionNumberChange;
 use self::motion_number_counter::MotionNumberCounter;
 use self::motion_number_price::MotionNumberPrice;
@@ -1136,6 +1142,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: magic_card_neutral_demo,
     },
     DocsExample {
+        slug: "magnetic",
+        example: "magnetic-basic",
+        title: "Magnetic Basic",
+        page_title: "Magnetic",
+        anchor: "magnetic-basic",
+        demo: magnetic_basic_demo,
+    },
+    DocsExample {
+        slug: "magnetic",
+        example: "magnetic-nested",
+        title: "Magnetic Nested",
+        page_title: "Magnetic",
+        anchor: "magnetic-nested",
+        demo: magnetic_nested_demo,
+    },
+    DocsExample {
         slug: "motion-number",
         example: "motion-number-price",
         title: "Price with a plan switch",
@@ -1806,6 +1828,18 @@ fn magic_card_usage_demo() -> Element {
 fn magic_card_neutral_demo() -> Element {
     rsx! {
         MagicCardNeutral {}
+    }
+}
+
+fn magnetic_basic_demo() -> Element {
+    rsx! {
+        MagneticBasic {}
+    }
+}
+
+fn magnetic_nested_demo() -> Element {
+    rsx! {
+        MagneticNested {}
     }
 }
 
