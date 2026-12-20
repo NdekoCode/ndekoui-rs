@@ -6,6 +6,8 @@
 mod bundle_frame;
 pub mod group_page;
 pub mod index_page;
+pub mod present_page;
+mod presentation_layout;
 mod viewport_switch;
 
 use crate::bundle_pages::{BundleGroup, group_of};

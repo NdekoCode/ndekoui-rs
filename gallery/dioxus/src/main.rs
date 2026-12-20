@@ -4,7 +4,8 @@
 //! docs page whose motion item is ported, at `/view/docs/<slug>/<example>`,
 //! each component the translator ported, at
 //! `/view/components/<category>/<name>`, and each block and template it
-//! ported, alone, at `/view/<kind>/<group>/<name>`. The blocks and the templates are
+//! ported, alone, at `/view/<kind>/<group>/<name>` and full page at
+//! `/view/<kind>/<group>/<name>/present`. The blocks and the templates are
 //! listed at `/blocks` and `/templates`, and each of their groups under it.
 //! With the `worst-case` feature, the motion items also show worst-case data
 //! at `/view/worst-case/<item>`.
@@ -25,9 +26,10 @@ use dioxus::prelude::*;
 // Completes the browser APIs dioxus-web asks for (see `Cargo.toml`).
 use web_sys as _;
 
-use crate::bundle_pages::{bundle_page_at, bundle_view_page};
+use crate::bundle_pages::{bundle_page_at, bundle_view_page, presented_bundle_at};
 use crate::bundles::group_page::BundleGroupPage;
 use crate::bundles::index_page::BundleIndexPage;
+use crate::bundles::present_page::BundlePresentPage;
 use crate::bundles::{bundle_group_at, bundle_kind_at};
 use crate::component_pages::{component_page_at, component_view_page};
 use crate::components::ui::sonner::Toaster;
@@ -117,6 +119,11 @@ fn page_at(path: &str) -> Element {
             SiteShell {
                 BundleGroupPage { kind, group }
             }
+        };
+    }
+    if let Some(page) = presented_bundle_at(path) {
+        return rsx! {
+            BundlePresentPage { page }
         };
     }
     if let Some(page) = bundle_page_at(path) {

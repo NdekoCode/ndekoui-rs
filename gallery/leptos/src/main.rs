@@ -4,7 +4,8 @@
 //! docs page whose motion item is ported, at `/view/docs/<slug>/<example>`,
 //! each component the translator ported, at
 //! `/view/components/<category>/<name>`, and each block and template it
-//! ported, alone, at `/view/<kind>/<group>/<name>`. The blocks and the templates are
+//! ported, alone, at `/view/<kind>/<group>/<name>` and full page at
+//! `/view/<kind>/<group>/<name>/present`. The blocks and the templates are
 //! listed at `/blocks` and `/templates`, and each of their groups under it.
 //! With the `worst-case` feature, the motion items also show worst-case data
 //! at `/view/worst-case/<item>`.
@@ -23,9 +24,10 @@ mod worst_case;
 
 use leptos::prelude::*;
 
-use crate::bundle_pages::{BundleViewPage, bundle_page_at};
+use crate::bundle_pages::{BundleViewPage, bundle_page_at, presented_bundle_at};
 use crate::bundles::group_page::BundleGroupPage;
 use crate::bundles::index_page::BundleIndexPage;
+use crate::bundles::present_page::BundlePresentPage;
 use crate::bundles::{bundle_group_at, bundle_kind_at};
 use crate::component_pages::{ComponentViewPage, component_page_at};
 use crate::components::ui::sonner::Toaster;
@@ -113,6 +115,9 @@ fn page_at(path: &str) -> AnyView {
             </SiteShell>
         }
         .into_any();
+    }
+    if let Some(page) = presented_bundle_at(path) {
+        return view! { <BundlePresentPage page /> }.into_any();
     }
     if let Some(page) = bundle_page_at(path) {
         return view! { <BundleViewPage page /> }.into_any();
