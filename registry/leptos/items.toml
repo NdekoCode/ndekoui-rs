@@ -168,6 +168,9 @@ crates = ["ndekoui-leptos"]
 [motion-reorder-list]
 crates = ["ndekoui-leptos"]
 
+[motion-safari]
+crates = ["ndekoui-leptos"]
+
 [motion-text-morph]
 crates = ["ndekoui-leptos"]
 

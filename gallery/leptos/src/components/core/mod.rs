@@ -91,6 +91,8 @@ pub mod post_card;
 pub mod progressive_blur;
 #[path = "../../../../../registry/leptos/core/reorder_list.rs"]
 pub mod reorder_list;
+#[path = "../../../../../registry/leptos/core/safari.rs"]
+pub mod safari;
 #[path = "../../../../../registry/leptos/core/text_morph.rs"]
 pub mod text_morph;
 #[path = "../../../../../registry/leptos/core/word_roll.rs"]
