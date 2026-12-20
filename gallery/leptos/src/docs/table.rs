@@ -289,6 +289,10 @@ mod scroll_text_highlight;
 mod scroll_text_marquee_unidirectional;
 #[path = "scroll_text_marquee/scroll_text_marquee_bidirectional.rs"]
 mod scroll_text_marquee_bidirectional;
+#[path = "scroll_velocity/scroll_velocity_text.rs"]
+mod scroll_velocity_text;
+#[path = "scroll_velocity/scroll_velocity_scenes.rs"]
+mod scroll_velocity_scenes;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -447,6 +451,8 @@ use self::scroll_text_highlight::ScrollTextHighlight;
 use self::scroll_text_marquee_bidirectional::ScrollTextMarqueeBidirectional;
 use self::scroll_text_marquee_unidirectional::ScrollTextMarqueeUnidirectional;
 use self::scroll_text_word::ScrollTextWord;
+use self::scroll_velocity_scenes::ScrollVelocityScenes;
+use self::scroll_velocity_text::ScrollVelocityText;
 use self::segmented_control::SegmentedControl;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
@@ -1611,6 +1617,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: scroll_text_marquee_bidirectional_demo,
     },
     DocsExample {
+        slug: "scroll-velocity",
+        example: "scroll-velocity-text",
+        title: "Two rows of text",
+        page_title: "Scroll Velocity",
+        anchor: "two-rows-of-text",
+        demo: scroll_velocity_text_demo,
+    },
+    DocsExample {
+        slug: "scroll-velocity",
+        example: "scroll-velocity-scenes",
+        title: "Rows of pictures",
+        page_title: "Scroll Velocity",
+        anchor: "rows-of-pictures",
+        demo: scroll_velocity_scenes_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -2234,6 +2256,14 @@ fn scroll_text_marquee_unidirectional_demo() -> AnyView {
 
 fn scroll_text_marquee_bidirectional_demo() -> AnyView {
     view! { <ScrollTextMarqueeBidirectional /> }.into_any()
+}
+
+fn scroll_velocity_text_demo() -> AnyView {
+    view! { <ScrollVelocityText /> }.into_any()
+}
+
+fn scroll_velocity_scenes_demo() -> AnyView {
+    view! { <ScrollVelocityScenes /> }.into_any()
 }
 
 fn text_morph_button_demo() -> AnyView {
