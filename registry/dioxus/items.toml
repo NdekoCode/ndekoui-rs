@@ -150,6 +150,9 @@ crates = ["ndekoui-dioxus"]
 [motion-morphing-dialog]
 crates = ["ndekoui-dioxus"]
 
+[motion-morphing-popover]
+crates = ["ndekoui-dioxus"]
+
 [motion-number]
 crates = ["ndekoui-dioxus"]
 

@@ -225,6 +225,12 @@ mod morphing_dialog_basic_1;
 mod morphing_dialog_basic_2;
 #[path = "morphing_dialog/morphing_dialog_image.rs"]
 mod morphing_dialog_image;
+#[path = "morphing_popover/morphing_popover_basic.rs"]
+mod morphing_popover_basic;
+#[path = "morphing_popover/morphing_popover_custom_transition_variants.rs"]
+mod morphing_popover_custom_transition_variants;
+#[path = "morphing_popover/morphing_popover_textarea.rs"]
+mod morphing_popover_textarea;
 #[path = "motion_number/motion_number_price.rs"]
 mod motion_number_price;
 #[path = "motion_number/motion_number_counter.rs"]
@@ -357,6 +363,9 @@ use self::masonry_grid_mixed::MasonryGridMixed;
 use self::morphing_dialog_basic_1::MorphingDialogBasicOne;
 use self::morphing_dialog_basic_2::MorphingDialogBasicTwo;
 use self::morphing_dialog_image::MorphingDialogBasicImage;
+use self::morphing_popover_basic::MorphingPopoverBasic;
+use self::morphing_popover_custom_transition_variants::MorphingPopoverCustomTransitionVariants;
+use self::morphing_popover_textarea::MorphingPopoverTextarea;
 use self::motion_number_change::MotionNumberChange;
 use self::motion_number_counter::MotionNumberCounter;
 use self::motion_number_price::MotionNumberPrice;
@@ -1268,6 +1277,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: morphing_dialog_image_demo,
     },
     DocsExample {
+        slug: "morphing-popover",
+        example: "morphing-popover-basic",
+        title: "Morphing popover basic",
+        page_title: "Morphing Popover",
+        anchor: "morphing-popover-basic",
+        demo: morphing_popover_basic_demo,
+    },
+    DocsExample {
+        slug: "morphing-popover",
+        example: "morphing-popover-custom-transition-variants",
+        title: "Morphing popover with custom transition variants",
+        page_title: "Morphing Popover",
+        anchor: "morphing-popover-with-custom-transition-variants",
+        demo: morphing_popover_custom_transition_variants_demo,
+    },
+    DocsExample {
+        slug: "morphing-popover",
+        example: "morphing-popover-textarea",
+        title: "Morphing popover with textarea",
+        page_title: "Morphing Popover",
+        anchor: "morphing-popover-with-textarea",
+        demo: morphing_popover_textarea_demo,
+    },
+    DocsExample {
         slug: "motion-number",
         example: "motion-number-price",
         title: "Price with a plan switch",
@@ -1787,6 +1820,18 @@ fn morphing_dialog_basic_2_demo() -> AnyView {
 
 fn morphing_dialog_image_demo() -> AnyView {
     view! { <MorphingDialogBasicImage /> }.into_any()
+}
+
+fn morphing_popover_basic_demo() -> AnyView {
+    view! { <MorphingPopoverBasic /> }.into_any()
+}
+
+fn morphing_popover_custom_transition_variants_demo() -> AnyView {
+    view! { <MorphingPopoverCustomTransitionVariants /> }.into_any()
+}
+
+fn morphing_popover_textarea_demo() -> AnyView {
+    view! { <MorphingPopoverTextarea /> }.into_any()
 }
 
 fn motion_number_price_demo() -> AnyView {

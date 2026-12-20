@@ -79,6 +79,8 @@ pub mod marquee;
 pub mod masonry_grid;
 #[path = "../../../../../registry/leptos/core/morphing_dialog.rs"]
 pub mod morphing_dialog;
+#[path = "../../../../../registry/leptos/core/morphing_popover.rs"]
+pub mod morphing_popover;
 #[path = "../../../../../registry/leptos/core/motion_number.rs"]
 pub mod motion_number;
 #[path = "../../../../../registry/leptos/core/text_morph.rs"]

@@ -79,6 +79,8 @@ pub mod marquee;
 pub mod masonry_grid;
 #[path = "../../../../../registry/dioxus/core/morphing_dialog.rs"]
 pub mod morphing_dialog;
+#[path = "../../../../../registry/dioxus/core/morphing_popover.rs"]
+pub mod morphing_popover;
 #[path = "../../../../../registry/dioxus/core/motion_number.rs"]
 pub mod motion_number;
 #[path = "../../../../../registry/dioxus/core/text_morph.rs"]
