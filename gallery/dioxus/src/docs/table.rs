@@ -333,6 +333,12 @@ mod stacking_cards_principles;
 mod sticky_scroll_tour;
 #[path = "sticky_scroll/sticky_scroll_sections.rs"]
 mod sticky_scroll_sections;
+#[path = "swap_grid/swap_grid_dashboard.rs"]
+mod swap_grid_dashboard;
+#[path = "swap_grid/swap_grid_shortcuts.rs"]
+mod swap_grid_shortcuts;
+#[path = "swap_grid/swap_grid_moodboard.rs"]
+mod swap_grid_moodboard;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -514,6 +520,9 @@ use self::stacking_cards_principles::StackingCardsPrinciples;
 use self::stacking_cards_projects::StackingCardsProjects;
 use self::sticky_scroll_sections::StickyScrollSections;
 use self::sticky_scroll_tour::StickyScrollTour;
+use self::swap_grid_dashboard::SwapGridDashboard;
+use self::swap_grid_moodboard::SwapGridMoodboard;
+use self::swap_grid_shortcuts::SwapGridShortcuts;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
 use self::word_roll_billing::WordRollBilling;
@@ -1853,6 +1862,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: sticky_scroll_sections_demo,
     },
     DocsExample {
+        slug: "swap-grid",
+        example: "swap-grid-dashboard",
+        title: "Dashboard widgets",
+        page_title: "Swap Grid",
+        anchor: "dashboard-widgets",
+        demo: swap_grid_dashboard_demo,
+    },
+    DocsExample {
+        slug: "swap-grid",
+        example: "swap-grid-shortcuts",
+        title: "Shortcuts with empty slots",
+        page_title: "Swap Grid",
+        anchor: "shortcuts-with-empty-slots",
+        demo: swap_grid_shortcuts_demo,
+    },
+    DocsExample {
+        slug: "swap-grid",
+        example: "swap-grid-moodboard",
+        title: "Moodboard",
+        page_title: "Swap Grid",
+        anchor: "moodboard",
+        demo: swap_grid_moodboard_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -2895,6 +2928,24 @@ fn sticky_scroll_tour_demo() -> Element {
 fn sticky_scroll_sections_demo() -> Element {
     rsx! {
         StickyScrollSections {}
+    }
+}
+
+fn swap_grid_dashboard_demo() -> Element {
+    rsx! {
+        SwapGridDashboard {}
+    }
+}
+
+fn swap_grid_shortcuts_demo() -> Element {
+    rsx! {
+        SwapGridShortcuts {}
+    }
+}
+
+fn swap_grid_moodboard_demo() -> Element {
+    rsx! {
+        SwapGridMoodboard {}
     }
 }
 

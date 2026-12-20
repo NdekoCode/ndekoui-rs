@@ -119,6 +119,8 @@ pub mod spotlight_cards;
 pub mod stacking_cards;
 #[path = "../../../../../registry/dioxus/core/sticky_scroll.rs"]
 pub mod sticky_scroll;
+#[path = "../../../../../registry/dioxus/core/swap_grid.rs"]
+pub mod swap_grid;
 #[path = "../../../../../registry/dioxus/core/text_morph.rs"]
 pub mod text_morph;
 #[path = "../../../../../registry/dioxus/core/word_roll.rs"]
