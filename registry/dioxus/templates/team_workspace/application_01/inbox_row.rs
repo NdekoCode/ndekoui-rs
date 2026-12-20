@@ -1,0 +1,235 @@
+use dioxus::prelude::*;
+use ndekoui_dioxus::cn;
+use ndekoui_dioxus::icons::{ArchiveIcon, CheckIcon, MailIcon};
+use ndekoui_dioxus::motion::{
+    CubicBezier, Length, PresenceMotion, PresenceRow, Target, Transition, use_row_presence,
+};
+use ndekoui_dioxus::use_prefers_reduced_motion;
+
+use crate::components::ui::tooltip::{
+    TOOLTIP_GLIDE_CLOSE_DELAY, Tooltip, TooltipContent, TooltipPayload, TooltipStore,
+    TooltipTrigger, use_tooltip_handle,
+};
+
+use super::data::{InboxItem, PEOPLE, Person, TEAM_KEY};
+use super::inbox_glyphs::SenderAvatar;
+use super::task_glyphs::IssueTypeGem;
+
+const EASE_OUT_STRONG: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);
+
+const ENTER: Transition = Transition::tween(0.2, EASE_OUT_STRONG);
+
+const EXIT: Transition = Transition::tween(0.16, EASE_OUT_STRONG);
+
+const ROW_PRESENCE: PresenceMotion = PresenceMotion {
+    initial: Target {
+        height: Some(Length::Px(0.0)),
+        opacity: Some(0.0),
+        ..Target::NONE
+    },
+    animate: Target {
+        height: Some(Length::Auto),
+        opacity: Some(1.0),
+        ..Target::NONE
+    },
+    exit: Target {
+        height: Some(Length::Px(0.0)),
+        opacity: Some(0.0),
+        ..Target::NONE
+    },
+    transition: ENTER,
+    delay: 0.0,
+    exit_transition: EXIT,
+    exit_delay: 0.0,
+};
+
+const ROW_FADE: PresenceMotion = PresenceMotion {
+    initial: Target {
+        opacity: Some(0.0),
+        ..Target::NONE
+    },
+    animate: Target {
+        opacity: Some(1.0),
+        ..Target::NONE
+    },
+    exit: Target {
+        opacity: Some(0.0),
+        ..Target::NONE
+    },
+    transition: ENTER,
+    delay: 0.0,
+    exit_transition: EXIT,
+    exit_delay: 0.0,
+};
+
+const ACTION_BUTTON: &str = "inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none transition-colors duration-150 hover:bg-foreground/5 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/25";
+
+const TITLE: &str = "truncate text-[13px] font-medium";
+
+/// The action a row's button hands to the row's tooltip, whose label
+/// follows the row's read state.
+#[derive(Clone, Copy, PartialEq)]
+enum RowAction {
+    ReadToggle,
+    Archive,
+}
+
+fn row_presence_of(should_reduce_motion: bool) -> PresenceMotion {
+    if should_reduce_motion {
+        return ROW_FADE;
+    }
+    ROW_PRESENCE
+}
+
+fn sender_of(item: &InboxItem) -> Person {
+    let found = PEOPLE.iter().find(|person| person.id == item.sender_id);
+    let Some(found) = found else {
+        return PEOPLE[0];
+    };
+    *found
+}
+
+fn read_toggle_label_of(is_unread: bool) -> &'static str {
+    if is_unread {
+        return "Mark as read";
+    }
+    "Mark as unread"
+}
+
+fn hint_label_of(action: RowAction, is_unread: bool) -> &'static str {
+    if action == RowAction::Archive {
+        return "Archive";
+    }
+    read_toggle_label_of(is_unread)
+}
+
+fn first_name_of(name: &str) -> &str {
+    let mut words = name.split(' ');
+    let first = words.next();
+    first.unwrap_or_default()
+}
+
+fn event_line_of(sender_name: &str, item: &InboxItem) -> String {
+    let first_name = first_name_of(sender_name);
+    let Some(excerpt) = item.excerpt else {
+        return format!("{first_name} {}", item.event);
+    };
+    format!("{first_name} {}: {excerpt}", item.event)
+}
+
+fn title_tone_of(is_unread: bool) -> &'static str {
+    if is_unread {
+        return "";
+    }
+    "text-muted-foreground"
+}
+
+/// One notification: the sender, the task and what happened, opening on a
+/// press, with read and archive actions that show on hover or focus. It
+/// folds open as it arrives and closed as it is archived.
+#[component]
+pub fn InboxRow(
+    item: InboxItem,
+    presence: PresenceRow,
+    on_open: EventHandler<&'static str>,
+    on_toggle_read: EventHandler<&'static str>,
+    on_archive: EventHandler<&'static str>,
+) -> Element {
+    let should_reduce_motion = use_prefers_reduced_motion();
+    let motion = row_presence_of(should_reduce_motion());
+    let presence = use_row_presence(presence, motion);
+    let item_id = item.id;
+    let is_unread = item.is_unread;
+    let sender = sender_of(&item);
+    let key = format!("{TEAM_KEY}-{}", item.task_number);
+    let event_line = event_line_of(sender.name, &item);
+    let read_label = read_toggle_label_of(is_unread);
+    let title_tone = title_tone_of(is_unread);
+    let title_class = cn(&[TITLE, title_tone]);
+    let action_hint = use_tooltip_handle::<RowAction>();
+    let action = action_hint.payload();
+    let hint = action.map(|action| hint_label_of(action, is_unread));
+    rsx! {
+        li {
+            class: "overflow-hidden",
+            style: presence.style(),
+            "data-ndekoui-presence": presence.mark(),
+            onmounted: move |event| presence.on_mounted(event),
+            div { class: "group/row hover:bg-foreground/[0.03] focus-within:bg-foreground/[0.03] relative flex items-start gap-3 rounded-lg px-2.5 py-2.5",
+                if is_unread {
+                    span {
+                        aria_hidden: "true",
+                        class: "bg-primary absolute start-1 top-[1.15rem] size-1.5 rounded-full",
+                    }
+                }
+                SenderAvatar { person: sender, kind: item.kind }
+                button {
+                    r#type: "button",
+                    aria_haspopup: "dialog",
+                    onclick: move |_| on_open.call(item_id),
+                    class: "focus-visible:after:ring-ring/25 min-w-0 flex-1 cursor-pointer text-left outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-[3px]",
+                    span { class: "flex min-w-0 items-center gap-1.5",
+                        IssueTypeGem { kind: item.task_type }
+                        span { class: "text-muted-foreground shrink-0 text-xs tabular-nums",
+                            "{key}"
+                        }
+                        span { class: title_class, "{item.task_title}" }
+                    }
+                    span { class: "text-muted-foreground mt-0.5 line-clamp-1 block text-xs",
+                        span {
+                            aria_hidden: "true",
+                            class: "hidden pointer-coarse:inline",
+                            "{item.age} · "
+                        }
+                        "{event_line}"
+                    }
+                    span { class: "sr-only",
+                        ", {item.age}"
+                        if is_unread {
+                            ", unread"
+                        }
+                    }
+                }
+                span { class: "relative z-10 flex h-5 shrink-0 items-center",
+                    span {
+                        aria_hidden: "true",
+                        class: "text-muted-foreground text-xs tabular-nums transition-opacity duration-150 group-focus-within/row:opacity-0 group-hover/row:opacity-0 pointer-coarse:hidden",
+                        "{item.age}"
+                    }
+                    span { class: "absolute end-0 flex items-center gap-0.5 opacity-0 transition-opacity duration-150 group-focus-within/row:opacity-100 group-hover/row:opacity-100 pointer-coarse:static pointer-coarse:opacity-100",
+                        TooltipTrigger {
+                            handle: TooltipStore::from(action_hint),
+                            payload: TooltipPayload::new(RowAction::ReadToggle),
+                            close_delay: TOOLTIP_GLIDE_CLOSE_DELAY,
+                            aria_label: read_label,
+                            onclick: move |_| on_toggle_read.call(item_id),
+                            class: ACTION_BUTTON,
+                            if is_unread {
+                                CheckIcon { class: "size-3.5" }
+                            }
+                            if !is_unread {
+                                MailIcon { class: "size-3.5" }
+                            }
+                        }
+                        TooltipTrigger {
+                            handle: TooltipStore::from(action_hint),
+                            payload: TooltipPayload::new(RowAction::Archive),
+                            close_delay: TOOLTIP_GLIDE_CLOSE_DELAY,
+                            aria_label: "Archive",
+                            onclick: move |_| on_archive.call(item_id),
+                            class: ACTION_BUTTON,
+                            ArchiveIcon { class: "size-3.5" }
+                        }
+                        Tooltip { handle: TooltipStore::from(action_hint),
+                            TooltipContent { glide: true,
+                                if let Some(label) = hint {
+                                    "{label}"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

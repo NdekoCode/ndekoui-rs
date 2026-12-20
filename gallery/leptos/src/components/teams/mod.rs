@@ -18,6 +18,8 @@ pub mod teams_06;
 pub mod teams_07;
 #[path = "../../../../../registry/leptos/components/teams/teams_08.rs"]
 pub mod teams_08;
+#[path = "../../../../../registry/leptos/components/teams/teams_09.rs"]
+pub mod teams_09;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.

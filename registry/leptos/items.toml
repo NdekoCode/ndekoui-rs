@@ -3308,3 +3308,120 @@ crates = ["ndekoui-leptos"]
 
 [application-03]
 crates = ["ndekoui-leptos"]
+
+[calendar-date-picker-13]
+crates = ["ndekoui-leptos"]
+
+[calendar-date-picker-30]
+crates = ["ndekoui-leptos"]
+
+[illustration-12]
+crates = ["ndekoui-leptos"]
+
+[input-28]
+crates = ["ndekoui-leptos"]
+
+[input-29]
+crates = ["ndekoui-leptos"]
+
+[prompt-10]
+crates = ["ndekoui-leptos"]
+
+[table-16]
+crates = ["ndekoui-leptos"]
+
+[teams-09]
+crates = ["ndekoui-leptos"]
+
+[tree-07]
+crates = ["ndekoui-leptos"]
+
+[agent-ops-05]
+crates = ["ndekoui-leptos"]
+
+[agent-ops-09]
+crates = ["ndekoui-leptos"]
+
+[agent-review-05]
+crates = ["ndekoui-leptos"]
+
+[ai-data-02]
+crates = ["ndekoui-leptos"]
+
+[app-shells-02]
+crates = ["ndekoui-leptos"]
+
+[auth-01]
+crates = ["ndekoui-leptos"]
+
+[auth-03]
+crates = ["ndekoui-leptos"]
+
+[boards-01]
+crates = ["ndekoui-leptos"]
+
+[boards-02]
+crates = ["ndekoui-leptos"]
+
+[boards-03]
+crates = ["ndekoui-leptos"]
+
+[chat-03]
+crates = ["ndekoui-leptos"]
+
+[docs-01]
+crates = ["ndekoui-leptos"]
+
+[heroes-07]
+crates = ["ndekoui-leptos"]
+
+[heroes-12]
+crates = ["ndekoui-leptos"]
+
+[settings-06]
+crates = ["ndekoui-leptos"]
+
+[task-detail-02]
+crates = ["ndekoui-leptos"]
+
+[application-07]
+crates = ["ndekoui-leptos"]
+
+[application-06]
+crates = ["ndekoui-leptos"]
+
+[application-10]
+crates = ["ndekoui-leptos"]
+
+[application-12]
+crates = ["ndekoui-leptos"]
+
+[application-13]
+crates = ["ndekoui-leptos"]
+
+[application-04]
+crates = ["ndekoui-leptos"]
+
+[application-05]
+crates = ["ndekoui-leptos"]
+
+[application-08]
+crates = ["ndekoui-leptos"]
+
+[application-02]
+crates = ["ndekoui-leptos"]
+
+[application-09]
+crates = ["ndekoui-leptos"]
+
+[application-15]
+crates = ["ndekoui-leptos"]
+
+[application-11]
+crates = ["ndekoui-leptos"]
+
+[application-01]
+crates = ["ndekoui-leptos"]
+
+[application-14]
+crates = ["ndekoui-leptos"]

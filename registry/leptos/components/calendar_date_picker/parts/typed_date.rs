@@ -83,7 +83,7 @@ const FIRST_FULL_YEAR: i32 = 100;
 
 /// The days JavaScript's `Date` reaches from today; a reach beyond it reads
 /// as nothing.
-const LONGEST_REACH_DAYS: i64 = 100_000_000;
+pub const LONGEST_REACH_DAYS: i64 = 100_000_000;
 
 const DAYS_PER_UNIT_DAY: i64 = 1;
 
@@ -114,6 +114,10 @@ pub struct TypedDateOptions {
     pub with_time: bool,
     /// Which of day and month comes first in numbers such as 14/11.
     pub is_day_first: bool,
+    /// Whether a date with no year lands the last time it came round
+    /// rather than the next time it comes round, as React's
+    /// `direction: 'past'`.
+    pub looks_back: bool,
 }
 
 /// What the text reads as.
@@ -462,7 +466,7 @@ fn is_short_number(text: &str) -> bool {
     is_short && is_digits
 }
 
-fn has_digits_only(text: &str, length: usize) -> bool {
+pub fn has_digits_only(text: &str, length: usize) -> bool {
     let is_length = text.len() == length;
     let is_digits = text.chars().all(|character| character.is_ascii_digit());
     is_length && is_digits
@@ -478,10 +482,35 @@ fn date_of_parts(year: i32, month: u32, day: u32) -> Option<CalendarDate> {
     CalendarDate::new(year, month, day)
 }
 
-/// With no year, `14 nov` typed in December means next year.
-fn with_nearest_year(month: u32, day: u32, today: CalendarDate) -> Option<CalendarDate> {
+/// With no year, `14 dec` typed in November means last year when the
+/// field looks back in time.
+fn with_past_year(
+    this_years_date: CalendarDate,
+    month: u32,
+    day: u32,
+    today: CalendarDate,
+) -> Option<CalendarDate> {
+    let is_behind = this_years_date <= today;
+    if is_behind {
+        return Some(this_years_date);
+    }
+    let last_year = today.year() - 1;
+    date_of_parts(last_year, month, day)
+}
+
+/// With no year, `14 nov` typed in December means next year, unless the
+/// field looks back in time.
+fn with_nearest_year(
+    month: u32,
+    day: u32,
+    today: CalendarDate,
+    looks_back: bool,
+) -> Option<CalendarDate> {
     let this_year = today.year();
     let this_years_date = date_of_parts(this_year, month, day)?;
+    if looks_back {
+        return with_past_year(this_years_date, month, day, today);
+    }
     let is_ahead = this_years_date >= today;
     if is_ahead {
         return Some(this_years_date);
@@ -491,7 +520,7 @@ fn with_nearest_year(month: u32, day: u32, today: CalendarDate) -> Option<Calend
 }
 
 /// The month a word starts (`nov`), from 1 for January.
-fn month_number_of(word: &str) -> Option<u32> {
+pub fn month_number_of(word: &str) -> Option<u32> {
     let length = word.chars().count();
     if length < SHORTEST_NAME {
         return None;
@@ -545,7 +574,7 @@ pub fn weekday_date_of(today: CalendarDate, weekday: u32, is_next: bool) -> Cale
     today.add_days(gap_days)
 }
 
-fn days_per_unit_of(unit: &str) -> i64 {
+pub fn days_per_unit_of(unit: &str) -> i64 {
     if unit.starts_with('w') {
         return DAYS_PER_UNIT_WEEK;
     }
@@ -708,17 +737,17 @@ fn date_parts_date_of(
     day: u32,
     month: u32,
     raw_year: Option<&str>,
-    today: CalendarDate,
+    options: TypedDateOptions,
 ) -> Option<CalendarDate> {
     let Some(raw_year) = raw_year else {
-        return with_nearest_year(month, day, today);
+        return with_nearest_year(month, day, options.today, options.looks_back);
     };
     let year = full_year_of(raw_year)?;
     date_of_parts(year, month, day)
 }
 
 /// `14 nov`, `nov 14th`, `14th of nov 2026`.
-fn month_name_date_of(text: &str, today: CalendarDate) -> Option<CalendarDate> {
+fn month_name_date_of(text: &str, options: TypedDateOptions) -> Option<CalendarDate> {
     let words: Vec<&str> = text.split(' ').filter(|word| *word != "of").collect();
     let (first, second, third) = match words.as_slice() {
         [first, second] => (*first, *second, None),
@@ -728,12 +757,12 @@ fn month_name_date_of(text: &str, today: CalendarDate) -> Option<CalendarDate> {
     let day_first = day_number_of(first);
     let month_second = month_number_of(second);
     if let (Some(day), Some(month)) = (day_first, month_second) {
-        return date_parts_date_of(day, month, third, today);
+        return date_parts_date_of(day, month, third, options);
     }
     let month_first = month_number_of(first);
     let day_second = day_number_of(second);
     if let (Some(month), Some(day)) = (month_first, day_second) {
-        return date_parts_date_of(day, month, third, today);
+        return date_parts_date_of(day, month, third, options);
     }
     None
 }
@@ -756,9 +785,9 @@ fn date_of_text(text: &str, options: TypedDateOptions) -> Option<CalendarDate> {
     }
     if let Some((first, second, raw_year)) = numeric_parts_of(text) {
         let ordered = day_and_month_of(first, second, options.is_day_first);
-        return date_parts_date_of(ordered.day, ordered.month, raw_year, today);
+        return date_parts_date_of(ordered.day, ordered.month, raw_year, options);
     }
-    month_name_date_of(text, today)
+    month_name_date_of(text, options)
 }
 
 /// Reads `text` as a day, with a time when `with_time` allows one.
@@ -790,7 +819,8 @@ fn month_label_of(date: CalendarDate) -> &'static str {
     MONTH_LABELS[index as usize]
 }
 
-fn short_month_label_of(date: CalendarDate) -> &'static str {
+/// `MMM`: `Nov`.
+pub fn short_month_label_of(date: CalendarDate) -> &'static str {
     let index = date.month() - 1;
     SHORT_MONTH_LABELS[index as usize]
 }

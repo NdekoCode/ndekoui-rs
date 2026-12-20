@@ -14,14 +14,18 @@ use crate::components::blocks::agent_ops_01::AgentOps01;
 use crate::components::blocks::agent_ops_02::AgentOps02;
 use crate::components::blocks::agent_ops_03::AgentOps03;
 use crate::components::blocks::agent_ops_04::AgentOps04;
+use crate::components::blocks::agent_ops_05::AgentOps05;
 use crate::components::blocks::agent_ops_06::AgentOps06;
 use crate::components::blocks::agent_ops_07::AgentOps07;
 use crate::components::blocks::agent_ops_08::AgentOps08;
+use crate::components::blocks::agent_ops_09::AgentOps09;
 use crate::components::blocks::agent_review_01::AgentReview01;
 use crate::components::blocks::agent_review_02::AgentReview02;
 use crate::components::blocks::agent_review_03::AgentReview03;
 use crate::components::blocks::agent_review_04::AgentReview04;
+use crate::components::blocks::agent_review_05::AgentReview05;
 use crate::components::blocks::ai_data_01::AiData01;
+use crate::components::blocks::ai_data_02::AiData02;
 use crate::components::blocks::ai_data_03::AiData03;
 use crate::components::blocks::ai_product_01::AiProduct01;
 use crate::components::blocks::ai_product_02::AiProduct02;
@@ -31,19 +35,26 @@ use crate::components::blocks::ai_product_05::AiProduct05;
 use crate::components::blocks::ai_product_06::AiProduct06;
 use crate::components::blocks::ai_product_07::AiProduct07;
 use crate::components::blocks::app_shells_01::AppShells01;
+use crate::components::blocks::app_shells_02::AppShells02;
 use crate::components::blocks::app_shells_03::AppShells03;
+use crate::components::blocks::auth_01::Auth01;
 use crate::components::blocks::auth_02::Auth02;
+use crate::components::blocks::auth_03::Auth03;
 use crate::components::blocks::auth_04::Auth04;
 use crate::components::blocks::automations_01::Automations01;
 use crate::components::blocks::billing_01::Billing01;
 use crate::components::blocks::blog_01::Blog01;
 use crate::components::blocks::blog_02::Blog02;
+use crate::components::blocks::boards_01::Boards01;
+use crate::components::blocks::boards_02::Boards02;
+use crate::components::blocks::boards_03::Boards03;
 use crate::components::blocks::calendars_01::Calendars01;
 use crate::components::blocks::changelog_01::Changelog01;
 use crate::components::blocks::changelog_02::Changelog02;
 use crate::components::blocks::changelog_03::Changelog03;
 use crate::components::blocks::chat_01::Chat01;
 use crate::components::blocks::chat_02::Chat02;
+use crate::components::blocks::chat_03::Chat03;
 use crate::components::blocks::contact_01::Contact01;
 use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
@@ -52,6 +63,7 @@ use crate::components::blocks::dashboards_01::Dashboards01;
 use crate::components::blocks::dashboards_02::Dashboards02;
 use crate::components::blocks::dashboards_03::Dashboards03;
 use crate::components::blocks::dashboards_04::Dashboards04;
+use crate::components::blocks::docs_01::Docs01;
 use crate::components::blocks::empty_states_01::EmptyStates01;
 use crate::components::blocks::empty_states_02::EmptyStates02;
 use crate::components::blocks::empty_states_03::EmptyStates03;
@@ -83,10 +95,12 @@ use crate::components::blocks::heroes_03::Heroes03;
 use crate::components::blocks::heroes_04::Heroes04;
 use crate::components::blocks::heroes_05::Heroes05;
 use crate::components::blocks::heroes_06::Heroes06;
+use crate::components::blocks::heroes_07::Heroes07;
 use crate::components::blocks::heroes_08::Heroes08;
 use crate::components::blocks::heroes_09::Heroes09;
 use crate::components::blocks::heroes_10::Heroes10;
 use crate::components::blocks::heroes_11::Heroes11;
+use crate::components::blocks::heroes_12::Heroes12;
 use crate::components::blocks::integrations_01::Integrations01;
 use crate::components::blocks::integrations_02::Integrations02;
 use crate::components::blocks::integrations_03::Integrations03;
@@ -116,10 +130,12 @@ use crate::components::blocks::settings_02::Settings02;
 use crate::components::blocks::settings_03::Settings03;
 use crate::components::blocks::settings_04::Settings04;
 use crate::components::blocks::settings_05::Settings05;
+use crate::components::blocks::settings_06::Settings06;
 use crate::components::blocks::settings_07::Settings07;
 use crate::components::blocks::stats_01::Stats01;
 use crate::components::blocks::stats_02::Stats02;
 use crate::components::blocks::task_detail_01::TaskDetail01;
+use crate::components::blocks::task_detail_02::TaskDetail02;
 use crate::components::blocks::task_detail_03::TaskDetail03;
 use crate::components::blocks::task_detail_04::TaskDetail04;
 use crate::components::blocks::task_lists_01::TaskLists01;
@@ -138,7 +154,21 @@ use crate::components::blocks::testimonials_04::Testimonials04;
 use crate::components::blocks::testimonials_05::Testimonials05;
 use crate::components::blocks::workflows_01::Workflows01;
 use crate::components::blocks::workflows_02::Workflows02;
+use crate::components::templates::application_01::Application01;
+use crate::components::templates::application_02::Application02;
 use crate::components::templates::application_03::Application03;
+use crate::components::templates::application_04::Application04;
+use crate::components::templates::application_05::Application05;
+use crate::components::templates::application_06::Application06;
+use crate::components::templates::application_07::Application07;
+use crate::components::templates::application_08::Application08;
+use crate::components::templates::application_09::Application09;
+use crate::components::templates::application_10::Application10;
+use crate::components::templates::application_11::Application11;
+use crate::components::templates::application_12::Application12;
+use crate::components::templates::application_13::Application13;
+use crate::components::templates::application_14::Application14;
+use crate::components::templates::application_15::Application15;
 use crate::components::templates::marketing_03::Marketing03;
 use crate::components::templates::marketing_04::Marketing04;
 use crate::components::templates::marketing_05::Marketing05;
@@ -207,6 +237,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     BundlePage {
         kind: "blocks",
         group: "agent-ops",
+        name: "agent-ops-05",
+        title: "MCP install",
+        demo: agent_ops_05,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "agent-ops",
         name: "agent-ops-06",
         title: "Webhooks",
         demo: agent_ops_06,
@@ -224,6 +261,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "agent-ops-08",
         title: "Agent board",
         demo: agent_ops_08,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "agent-ops",
+        name: "agent-ops-09",
+        title: "Run pivot",
+        demo: agent_ops_09,
     },
     BundlePage {
         kind: "blocks",
@@ -255,10 +299,24 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "agent-review",
+        name: "agent-review-05",
+        title: "Agents in a document",
+        demo: agent_review_05,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "ai-data",
         name: "ai-data-01",
         title: "Table you can ask",
         demo: ai_data_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "ai-data",
+        name: "ai-data-02",
+        title: "Calendar with an assistant",
+        demo: ai_data_02,
     },
     BundlePage {
         kind: "blocks",
@@ -326,6 +384,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     BundlePage {
         kind: "blocks",
         group: "app-shells",
+        name: "app-shells-02",
+        title: "Icon rail sidebar",
+        demo: app_shells_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "app-shells",
         name: "app-shells-03",
         title: "Settings mode",
         demo: app_shells_03,
@@ -333,9 +398,23 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     BundlePage {
         kind: "blocks",
         group: "auth",
+        name: "auth-01",
+        title: "Sign in with a one-time code",
+        demo: auth_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "auth",
         name: "auth-02",
         title: "Sign up with live password rules",
         demo: auth_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "auth",
+        name: "auth-03",
+        title: "Reset password",
+        demo: auth_03,
     },
     BundlePage {
         kind: "blocks",
@@ -371,6 +450,27 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "blog-02",
         title: "Blog post",
         demo: blog_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "boards",
+        name: "boards-01",
+        title: "Kanban board",
+        demo: boards_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "boards",
+        name: "boards-02",
+        title: "Board with hidden columns and filters",
+        demo: boards_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "boards",
+        name: "boards-03",
+        title: "Board with limits and swimlanes",
+        demo: boards_03,
     },
     BundlePage {
         kind: "blocks",
@@ -413,6 +513,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "chat-02",
         title: "Prompt composer",
         demo: chat_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "chat",
+        name: "chat-03",
+        title: "Reasoning and tool calls",
+        demo: chat_03,
     },
     BundlePage {
         kind: "blocks",
@@ -469,6 +576,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "dashboards-04",
         title: "Retention cohorts",
         demo: dashboards_04,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "docs",
+        name: "docs-01",
+        title: "Docs page",
+        demo: docs_01,
     },
     BundlePage {
         kind: "blocks",
@@ -690,6 +804,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     BundlePage {
         kind: "blocks",
         group: "heroes",
+        name: "heroes-07",
+        title: "Hero with a chat box",
+        demo: heroes_07,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "heroes",
         name: "heroes-08",
         title: "Hero on a grid",
         demo: heroes_08,
@@ -714,6 +835,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "heroes-11",
         title: "Typographic hero",
         demo: heroes_11,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "heroes",
+        name: "heroes-12",
+        title: "Hero with a drawn agent",
+        demo: heroes_12,
     },
     BundlePage {
         kind: "blocks",
@@ -921,6 +1049,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     BundlePage {
         kind: "blocks",
         group: "settings",
+        name: "settings-06",
+        title: "License keys",
+        demo: settings_06,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "settings",
         name: "settings-07",
         title: "Billing",
         demo: settings_07,
@@ -945,6 +1080,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "task-detail-01",
         title: "Task drawer",
         demo: task_detail_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "task-detail",
+        name: "task-detail-02",
+        title: "Task page with a property rail",
+        demo: task_detail_02,
     },
     BundlePage {
         kind: "blocks",
@@ -1074,10 +1216,66 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "templates",
+        group: "agent-operations",
+        name: "application-07",
+        title: "Agent operations",
+        demo: application_07,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "agent-workspaces",
+        name: "application-06",
+        title: "Agent workspace",
+        demo: application_06,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "agent-workspaces",
+        name: "application-10",
+        title: "Research agent",
+        demo: application_10,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "agent-workspaces",
+        name: "application-12",
+        title: "Coding agent",
+        demo: application_12,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "agent-workspaces",
+        name: "application-13",
+        title: "Agent start screen",
+        demo: application_13,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "auth",
+        name: "application-04",
+        title: "Sign in",
+        demo: application_04,
+    },
+    BundlePage {
+        kind: "templates",
         group: "changelog",
         name: "marketing-04",
         title: "Changelog page",
         demo: marketing_04,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "chat",
+        name: "application-05",
+        title: "Assistant",
+        demo: application_05,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "chat",
+        name: "application-08",
+        title: "Chat with run details",
+        demo: application_08,
     },
     BundlePage {
         kind: "templates",
@@ -1088,10 +1286,38 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "templates",
+        group: "dashboards",
+        name: "application-09",
+        title: "AI app dashboard",
+        demo: application_09,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "dashboards",
+        name: "application-15",
+        title: "CRM overview",
+        demo: application_15,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "dashboards",
+        name: "application-02",
+        title: "Analytics",
+        demo: application_02,
+    },
+    BundlePage {
+        kind: "templates",
         group: "docs",
         name: "marketing-06",
         title: "Docs site",
         demo: marketing_06,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "inbox",
+        name: "application-11",
+        title: "Support inbox",
+        demo: application_11,
     },
     BundlePage {
         kind: "templates",
@@ -1106,6 +1332,20 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "application-03",
         title: "Settings",
         demo: application_03,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "team-workspace",
+        name: "application-01",
+        title: "Team workspace",
+        demo: application_01,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "workflow-builder",
+        name: "application-14",
+        title: "Workflow builder",
+        demo: application_14,
     },
 ];
 
@@ -1157,6 +1397,12 @@ fn agent_ops_04() -> Element {
     }
 }
 
+fn agent_ops_05() -> Element {
+    rsx! {
+        AgentOps05 {}
+    }
+}
+
 fn agent_ops_06() -> Element {
     rsx! {
         AgentOps06 {}
@@ -1172,6 +1418,12 @@ fn agent_ops_07() -> Element {
 fn agent_ops_08() -> Element {
     rsx! {
         AgentOps08 {}
+    }
+}
+
+fn agent_ops_09() -> Element {
+    rsx! {
+        AgentOps09 {}
     }
 }
 
@@ -1199,9 +1451,21 @@ fn agent_review_04() -> Element {
     }
 }
 
+fn agent_review_05() -> Element {
+    rsx! {
+        AgentReview05 {}
+    }
+}
+
 fn ai_data_01() -> Element {
     rsx! {
         AiData01 {}
+    }
+}
+
+fn ai_data_02() -> Element {
+    rsx! {
+        AiData02 {}
     }
 }
 
@@ -1259,15 +1523,33 @@ fn app_shells_01() -> Element {
     }
 }
 
+fn app_shells_02() -> Element {
+    rsx! {
+        AppShells02 {}
+    }
+}
+
 fn app_shells_03() -> Element {
     rsx! {
         AppShells03 {}
     }
 }
 
+fn auth_01() -> Element {
+    rsx! {
+        Auth01 {}
+    }
+}
+
 fn auth_02() -> Element {
     rsx! {
         Auth02 {}
+    }
+}
+
+fn auth_03() -> Element {
+    rsx! {
+        Auth03 {}
     }
 }
 
@@ -1298,6 +1580,24 @@ fn blog_01() -> Element {
 fn blog_02() -> Element {
     rsx! {
         Blog02 {}
+    }
+}
+
+fn boards_01() -> Element {
+    rsx! {
+        Boards01 {}
+    }
+}
+
+fn boards_02() -> Element {
+    rsx! {
+        Boards02 {}
+    }
+}
+
+fn boards_03() -> Element {
+    rsx! {
+        Boards03 {}
     }
 }
 
@@ -1334,6 +1634,12 @@ fn chat_01() -> Element {
 fn chat_02() -> Element {
     rsx! {
         Chat02 {}
+    }
+}
+
+fn chat_03() -> Element {
+    rsx! {
+        Chat03 {}
     }
 }
 
@@ -1382,6 +1688,12 @@ fn dashboards_03() -> Element {
 fn dashboards_04() -> Element {
     rsx! {
         Dashboards04 {}
+    }
+}
+
+fn docs_01() -> Element {
+    rsx! {
+        Docs01 {}
     }
 }
 
@@ -1571,6 +1883,12 @@ fn heroes_06() -> Element {
     }
 }
 
+fn heroes_07() -> Element {
+    rsx! {
+        Heroes07 {}
+    }
+}
+
 fn heroes_08() -> Element {
     rsx! {
         Heroes08 {}
@@ -1592,6 +1910,12 @@ fn heroes_10() -> Element {
 fn heroes_11() -> Element {
     rsx! {
         Heroes11 {}
+    }
+}
+
+fn heroes_12() -> Element {
+    rsx! {
+        Heroes12 {}
     }
 }
 
@@ -1769,6 +2093,12 @@ fn settings_05() -> Element {
     }
 }
 
+fn settings_06() -> Element {
+    rsx! {
+        Settings06 {}
+    }
+}
+
 fn settings_07() -> Element {
     rsx! {
         Settings07 {}
@@ -1790,6 +2120,12 @@ fn stats_02() -> Element {
 fn task_detail_01() -> Element {
     rsx! {
         TaskDetail01 {}
+    }
+}
+
+fn task_detail_02() -> Element {
+    rsx! {
+        TaskDetail02 {}
     }
 }
 
@@ -1901,9 +2237,57 @@ fn workflows_02() -> Element {
     }
 }
 
+fn application_07() -> Element {
+    rsx! {
+        Application07 {}
+    }
+}
+
+fn application_06() -> Element {
+    rsx! {
+        Application06 {}
+    }
+}
+
+fn application_10() -> Element {
+    rsx! {
+        Application10 {}
+    }
+}
+
+fn application_12() -> Element {
+    rsx! {
+        Application12 {}
+    }
+}
+
+fn application_13() -> Element {
+    rsx! {
+        Application13 {}
+    }
+}
+
+fn application_04() -> Element {
+    rsx! {
+        Application04 {}
+    }
+}
+
 fn marketing_04() -> Element {
     rsx! {
         Marketing04 {}
+    }
+}
+
+fn application_05() -> Element {
+    rsx! {
+        Application05 {}
+    }
+}
+
+fn application_08() -> Element {
+    rsx! {
+        Application08 {}
     }
 }
 
@@ -1913,9 +2297,33 @@ fn marketing_05() -> Element {
     }
 }
 
+fn application_09() -> Element {
+    rsx! {
+        Application09 {}
+    }
+}
+
+fn application_15() -> Element {
+    rsx! {
+        Application15 {}
+    }
+}
+
+fn application_02() -> Element {
+    rsx! {
+        Application02 {}
+    }
+}
+
 fn marketing_06() -> Element {
     rsx! {
         Marketing06 {}
+    }
+}
+
+fn application_11() -> Element {
+    rsx! {
+        Application11 {}
     }
 }
 
@@ -1928,5 +2336,17 @@ fn marketing_03() -> Element {
 fn application_03() -> Element {
     rsx! {
         Application03 {}
+    }
+}
+
+fn application_01() -> Element {
+    rsx! {
+        Application01 {}
+    }
+}
+
+fn application_14() -> Element {
+    rsx! {
+        Application14 {}
     }
 }
