@@ -1,14 +1,15 @@
 //! The last call to action, as `app/_home/closing-band.tsx` draws it,
-//! without its links to a repository and to a hosted MCP server.
+//! without its link to a repository.
 
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
-use ndekoui_leptos::icons::{ArrowRightIcon, StarIcon};
+use ndekoui_leptos::icons::{ArrowRightIcon, ArrowUpRightIcon, StarIcon};
 
 use super::reveal::Reveal;
 use super::section_heading::{Eyebrow, SECTION_LEAD, SECTION_TITLE, STAGGER_MS};
 use super::tile_field::TileField;
 use crate::components::ui::button::{Button, ButtonSize};
+use crate::mcp::content::MCP_PAGE_PATH;
 
 /// The same grain wash as the hero, poured from the bottom centre of the
 /// band.
@@ -45,6 +46,13 @@ pub fn ClosingBand() -> impl IntoView {
                         <ArrowRightIcon />
                     </Button>
                 </div>
+                <a
+                    href=MCP_PAGE_PATH
+                    class="text-muted-foreground hover:text-foreground focus-visible:ring-ring/25 inline-flex items-center gap-1 rounded-sm text-sm transition-colors outline-none focus-visible:ring-[3px]"
+                >
+                    "Connect your editor through MCP"
+                    <ArrowUpRightIcon class="size-3.5" />
+                </a>
             </div>
         </section>
     }
