@@ -11,6 +11,7 @@ use super::component_tile::ComponentTile;
 use super::{aria_current_of, category_path_of};
 use crate::components::ui::button::{Button, ButtonVariant};
 use crate::kit::page::count_label_of;
+use crate::site::framework_switch::FrameworkSupport;
 use crate::site::scroll::use_scroll_to_named_target;
 
 /// Where someone asks for a component that is missing.
@@ -54,12 +55,15 @@ pub fn CategoryPage(category: Category) -> Element {
     let count = count_label_of(pages.len(), "component", "components");
     let intro = category_intro_of(slug);
     rsx! {
-        document::Title { "{name} components for Dioxus and Tailwind CSS - ndekoui" }
+        document::Title { "{name} components for Leptos, Dioxus and Tailwind CSS - ndekoui" }
         div { class: "grid gap-10 lg:grid-cols-[12.5rem_minmax(0,1fr)]",
             CatalogRail { current_slug: slug }
             div { class: "flex min-w-0 flex-col gap-8",
                 header { class: "flex flex-col gap-1",
-                    p { class: "text-primary-ink text-xs font-medium", "{count}" }
+                    div { class: "flex flex-wrap items-center gap-x-4 gap-y-1",
+                        p { class: "text-primary-ink text-xs font-medium", "{count}" }
+                        FrameworkSupport {}
+                    }
                     h1 { class: "text-2xl font-semibold text-balance sm:text-3xl", "{name}" }
                     p { class: "text-muted-foreground max-w-xl text-[13px] text-balance",
                         "{intro}"

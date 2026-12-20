@@ -8,6 +8,7 @@ use super::BundleKind;
 use crate::bundle_pages::{BundleGroup, entries_of, groups_of, view_path_of};
 use crate::kit::page::count_label_of;
 use crate::site::bundle_tiles::{BundleTile, BundleTileGrid};
+use crate::site::framework_switch::FrameworkSupport;
 
 /// The tile of `group`, previewed with its first item.
 fn tile_of(kind: BundleKind, group: &'static BundleGroup) -> Option<BundleTile> {
@@ -54,7 +55,10 @@ pub fn BundleIndexPage(kind: BundleKind) -> Element {
         div { class: "flex flex-col gap-12",
             header { class: "grid gap-6 md:grid-cols-2 md:items-end",
                 div { class: "flex flex-col gap-2",
-                    p { class: "text-primary-ink text-xs font-medium", "{count}" }
+                    div { class: "flex flex-wrap items-center gap-x-4 gap-y-1",
+                        p { class: "text-primary-ink text-xs font-medium", "{count}" }
+                        FrameworkSupport {}
+                    }
                     h1 { class: "text-3xl font-semibold text-balance sm:text-4xl",
                         "{copy.title}"
                     }

@@ -10,6 +10,7 @@ use crate::bundle_pages::{
     BundleGroup, BundlePage, details_of, entries_of, present_path_of, view_path_of,
 };
 use crate::kit::page::count_label_of;
+use crate::site::framework_switch::FrameworkSupport;
 use crate::site::scroll::use_scroll_to_named_target;
 
 /// The height of a frame whose item sets none.
@@ -49,10 +50,13 @@ pub fn BundleGroupPage(kind: BundleKind, group: &'static BundleGroup) -> Element
         document::Title { "{page_title}" }
         div { class: "flex flex-col gap-12",
             header { class: "flex flex-col gap-1",
-                a {
-                    href: "/{group.kind}",
-                    class: "text-primary-ink w-fit text-xs font-medium hover:underline",
-                    "{count}"
+                div { class: "flex flex-wrap items-center gap-x-4 gap-y-1",
+                    a {
+                        href: "/{group.kind}",
+                        class: "text-primary-ink w-fit text-xs font-medium hover:underline",
+                        "{count}"
+                    }
+                    FrameworkSupport {}
                 }
                 h1 { class: "text-2xl font-semibold text-balance sm:text-3xl", "{group.name}" }
             }

@@ -12,6 +12,7 @@ use super::{aria_current_of, category_path_of};
 use crate::component_pages::ComponentPage;
 use crate::components::ui::button::{Button, ButtonVariant};
 use crate::kit::page::count_label_of;
+use crate::site::framework_switch::FrameworkSupport;
 use crate::site::scroll::scroll_to_named_target;
 
 /// Where someone asks for a component that is missing.
@@ -57,7 +58,7 @@ fn SuggestComponent(category_name: &'static str) -> impl IntoView {
 #[component]
 pub fn CategoryPage(category: Category) -> impl IntoView {
     let page_title = format!(
-        "{} components for Leptos and Tailwind CSS - ndekoui",
+        "{} components for Leptos, Dioxus and Tailwind CSS - ndekoui",
         category.name
     );
     document().set_title(&page_title);
@@ -73,7 +74,10 @@ pub fn CategoryPage(category: Category) -> impl IntoView {
             <CatalogRail current_slug=category.slug />
             <div class="flex min-w-0 flex-col gap-8">
                 <header class="flex flex-col gap-1">
-                    <p class="text-primary-ink text-xs font-medium">{count}</p>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                        <p class="text-primary-ink text-xs font-medium">{count}</p>
+                        <FrameworkSupport />
+                    </div>
                     <h1 class="text-2xl font-semibold text-balance sm:text-3xl">{category.name}</h1>
                     <p class="text-muted-foreground max-w-xl text-[13px] text-balance">
                         {category_intro_of(category.slug)}

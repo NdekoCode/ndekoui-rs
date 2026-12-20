@@ -10,9 +10,10 @@ use super::catalog::{
 use super::category_path_of;
 use super::category_thumbnail::CategoryThumbnail;
 use crate::kit::page::count_label_of;
+use crate::site::framework_switch::FrameworkSupport;
 use crate::site::scroll::use_scroll_to_named_target;
 
-const PAGE_TITLE: &str = "Dioxus components for Tailwind CSS - ndekoui";
+const PAGE_TITLE: &str = "Leptos and Dioxus components for Tailwind CSS - ndekoui";
 
 const CARD: &str = "group bg-card hairline-ring ring-border hover:bg-foreground/[0.015] focus-visible:ring-ring/25 flex flex-col gap-3 rounded-xl p-2 pb-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[background-color,box-shadow] outline-none focus-visible:ring-[3px]";
 
@@ -69,7 +70,10 @@ pub fn ComponentsIndexPage() -> Element {
         div { class: "flex flex-col gap-14",
             header { class: "grid gap-6 md:grid-cols-2 md:items-end",
                 div { class: "flex flex-col gap-2",
-                    p { class: "text-primary-ink text-xs font-medium", "{phrase}" }
+                    div { class: "flex flex-wrap items-center gap-x-4 gap-y-1",
+                        p { class: "text-primary-ink text-xs font-medium", "{phrase}" }
+                        FrameworkSupport {}
+                    }
                     h1 { class: "text-3xl font-semibold text-balance sm:text-4xl",
                         "Components for the screens you build every week"
                     }
