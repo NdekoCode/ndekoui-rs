@@ -1,9 +1,9 @@
 //! The links of the site's bar and footer, as `app/_site/site-header.tsx` and
 //! `app/_site/site-footer.tsx` list them. Both galleries include this file.
 //!
-//! Left out until they have somewhere to lead: the MCP pages, the registry
-//! index, which the galleries do not serve, and everything on GitHub, since
-//! the repository of ndekoui-rs is not published yet.
+//! Left out until they have somewhere to lead: the registry index, which the
+//! galleries do not serve, and everything on GitHub, since the repository of
+//! ndekoui-rs is not published yet.
 
 use std::cmp::Reverse;
 
@@ -41,6 +41,10 @@ pub const NAVIGATION: &[SectionLink] = &[
     SectionLink {
         href: "/docs",
         label: "Motion",
+    },
+    SectionLink {
+        href: "/mcp/connect",
+        label: "MCP",
     },
 ];
 
@@ -119,7 +123,10 @@ pub fn footer_columns() -> Vec<FooterColumn> {
         footer_link("/templates", "Templates"),
         footer_link("/docs", "Motion"),
     ];
-    let resources = vec![footer_link("/docs/installation", "Installation")];
+    let resources = vec![
+        footer_link("/docs/installation", "Installation"),
+        footer_link("/mcp/connect", "MCP server"),
+    ];
     vec![
         FooterColumn {
             title: "Library",
