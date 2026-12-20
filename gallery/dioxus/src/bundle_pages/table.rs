@@ -37,6 +37,7 @@ use crate::components::blocks::ai_product_07::AiProduct07;
 use crate::components::blocks::app_shells_01::AppShells01;
 use crate::components::blocks::app_shells_02::AppShells02;
 use crate::components::blocks::app_shells_03::AppShells03;
+use crate::components::blocks::auth_01::Auth01;
 use crate::components::blocks::auth_02::Auth02;
 use crate::components::blocks::auth_04::Auth04;
 use crate::components::blocks::automations_01::Automations01;
@@ -369,6 +370,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "app-shells-03",
         title: "Settings mode",
         demo: app_shells_03,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "auth",
+        name: "auth-01",
+        title: "Sign in with a one-time code",
+        demo: auth_01,
     },
     BundlePage {
         kind: "blocks",
@@ -1332,6 +1340,12 @@ fn app_shells_02() -> Element {
 fn app_shells_03() -> Element {
     rsx! {
         AppShells03 {}
+    }
+}
+
+fn auth_01() -> Element {
+    rsx! {
+        Auth01 {}
     }
 }
 
