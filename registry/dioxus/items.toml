@@ -3376,3 +3376,6 @@ crates = ["ndekoui-dioxus"]
 
 [heroes-12]
 crates = ["ndekoui-dioxus"]
+
+[settings-06]
+crates = ["ndekoui-dioxus"]

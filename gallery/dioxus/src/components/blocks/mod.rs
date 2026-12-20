@@ -250,6 +250,8 @@ pub mod settings_03;
 pub mod settings_04;
 #[path = "../../../../../registry/dioxus/blocks/settings/settings_05/mod.rs"]
 pub mod settings_05;
+#[path = "../../../../../registry/dioxus/blocks/settings/settings_06/mod.rs"]
+pub mod settings_06;
 #[path = "../../../../../registry/dioxus/blocks/settings/settings_07/mod.rs"]
 pub mod settings_07;
 #[path = "../../../../../registry/dioxus/blocks/stats/stats_01/mod.rs"]

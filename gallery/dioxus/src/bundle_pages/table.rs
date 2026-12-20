@@ -130,6 +130,7 @@ use crate::components::blocks::settings_02::Settings02;
 use crate::components::blocks::settings_03::Settings03;
 use crate::components::blocks::settings_04::Settings04;
 use crate::components::blocks::settings_05::Settings05;
+use crate::components::blocks::settings_06::Settings06;
 use crate::components::blocks::settings_07::Settings07;
 use crate::components::blocks::stats_01::Stats01;
 use crate::components::blocks::stats_02::Stats02;
@@ -1029,6 +1030,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "settings-05",
         title: "Security",
         demo: settings_05,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "settings",
+        name: "settings-06",
+        title: "License keys",
+        demo: settings_06,
     },
     BundlePage {
         kind: "blocks",
@@ -1962,6 +1970,12 @@ fn settings_04() -> Element {
 fn settings_05() -> Element {
     rsx! {
         Settings05 {}
+    }
+}
+
+fn settings_06() -> Element {
+    rsx! {
+        Settings06 {}
     }
 }
 
