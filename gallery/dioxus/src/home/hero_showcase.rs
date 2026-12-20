@@ -2,7 +2,7 @@
 //! picker that re-themes all of them at once, as
 //! `app/_home/hero-showcase.tsx` draws them. All of them answer clicks,
 //! except the notification stack, shown still. ndekoui's stage also holds a
-//! task card of its first board, a block the gallery does not have yet.
+//! task card of `boards-01`, which waits for that block (see `COLUMNS`).
 
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
@@ -102,6 +102,7 @@ const COLUMNS: [Column; 3] = [
         visibility: "flex",
         groups: &[
             &[surface_piece("notification-16")],
+            // The task card of `boards-01` goes here once the block is ported.
             &[piece("slider-26")],
             &[piece("switch-12"), piece("button-35")],
             &[piece("comment-03")],
