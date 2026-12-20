@@ -66,13 +66,11 @@ fn Settle(
     }
 }
 
-/// Behind the header and the hero: the brand glow and the tiles. Nothing
-/// between it and the page is positioned, so it starts at the top of the
-/// page and spans it; the page's content is positioned and draws over it.
+/// Behind the header and the hero: the brand glow and the tiles.
 #[component]
 pub fn HeroBackdrop() -> Element {
     rsx! {
-        PauseOffscreen { class: "pointer-events-none absolute inset-x-0 top-0 h-[64rem] mask-b-from-60%",
+        PauseOffscreen { class: "pointer-events-none absolute inset-x-0 top-0 -z-10 h-[64rem] mask-b-from-60%",
             div { aria_hidden: "true", class: HERO_WASH }
             TileField { class: "top-24" }
         }
@@ -126,7 +124,7 @@ pub fn HomeHero(component_phrase: String, children: Element) -> Element {
     rsx! {
         section {
             aria_labelledby: "home-title",
-            class: "flex flex-col items-center pt-10 text-center sm:pt-14",
+            class: "flex flex-col items-center px-4 pt-10 text-center sm:pt-14",
             div { class: "flex flex-col items-center gap-5",
                 Settle { step: 0,
                     p { class: "bg-card/80 text-primary-ink hairline-ring ring-border rounded-full px-3 py-1 text-xs font-medium shadow-[0_1px_2px_rgb(0_0_0/0.04)] backdrop-blur-sm",
@@ -153,7 +151,7 @@ pub fn HomeHero(component_phrase: String, children: Element) -> Element {
                     ArrowRightIcon {}
                 }
             }
-            Settle { step: 5, entrance: Entrance::Large, class: "mt-12 w-full max-w-7xl sm:mt-14",
+            Settle { step: 5, entrance: Entrance::Large, class: "mt-12 w-full max-w-7xl sm:mt-14 md:px-4",
                 {children}
             }
             Settle { step: 7, class: "mt-20 sm:mt-24", WorksWith {} }

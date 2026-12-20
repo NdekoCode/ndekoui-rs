@@ -2,11 +2,9 @@
 //! showcase, a statement, the AI kit, the primitives to try, a replay of an
 //! install, the editors, the questions and a closing band.
 //!
-//! The site's frame draws the header and centres the page, so the sections
-//! leave their width and their side padding to it. The section that plays
-//! components through their states waits for registry items that export
-//! their parts, and the links to the repository and to a hosted MCP server
-//! wait for both to exist.
+//! The page draws its own header instead of taking the site's
+//! frame, so its bands run across the window. The links to the repository
+//! and to a hosted MCP server wait for both to exist.
 
 mod ai_kit;
 mod announcement_bar;
@@ -49,14 +47,17 @@ use crate::bundle_pages::BUNDLE_PAGES;
 use crate::component_pages::COMPONENT_PAGES;
 use crate::components::ui::button::{Button, ButtonVariant};
 use crate::kit::page::{count_label_of, shown_primitive_count};
+use crate::site::site_header::SiteHeader;
 
 const PAGE_TITLE: &str = "ndekoui - Animated UI component library for Leptos and Dioxus";
 
 /// One rhythm for the whole page: the same space between sections, the same
 /// space under a heading.
-const PAGE_RHYTHM: &str = "relative flex flex-col gap-24 lg:gap-32";
+const PAGE_RHYTHM: &str = "flex flex-col gap-24 lg:gap-32";
 
-const SECTION_STACK: &str = "flex flex-col gap-10 lg:gap-12";
+const SECTION: &str = "mx-auto w-full max-w-7xl px-4 md:px-8";
+
+const SECTION_STACK: &str = "mx-auto w-full max-w-7xl px-4 md:px-8 flex flex-col gap-10 lg:gap-12";
 
 const BLOCK_KIND: &str = "blocks";
 
@@ -99,67 +100,70 @@ pub fn HomePage() -> Element {
     };
     rsx! {
         document::Title { "{PAGE_TITLE}" }
-        HeroBackdrop {}
-        div { class: PAGE_RHYTHM,
-            div { class: "flex flex-col",
-                AnnouncementBar {}
+        div { class: "relative isolate",
+            HeroBackdrop {}
+            AnnouncementBar {}
+            SiteHeader { is_wide: true }
+            main { class: PAGE_RHYTHM,
                 HomeHero { component_phrase: phrase.clone(),
                     PauseOffscreen { HeroShowcase {} }
                 }
-            }
-            Statement { component_phrase: phrase, blocks, templates }
-            PauseOffscreen { AiKitSection { class: SECTION_STACK } }
-            section { aria_labelledby: "primitives-title", class: SECTION_STACK,
-                SectionHeading {
-                    id: "primitives-title",
-                    icon: rsx! {
-                        LayersIcon { class: "size-4" }
-                    },
-                    eyebrow: primitives,
-                    lead: "Try the pieces",
-                    title: "before you install them",
-                    description: "Every component is built from these primitives, which follow Base UI's behaviour. Press, slide and open them here: the motion you feel is the motion you install.",
-                    action: every_primitive,
+                div { class: SECTION,
+                    Statement { component_phrase: phrase, blocks, templates }
                 }
-                Reveal { is_large: true,
-                    PauseOffscreen { PrimitivesShowcase {} }
-                }
-            }
-            section { aria_labelledby: "replay-title", class: SECTION_STACK,
-                SectionHeading {
-                    id: "replay-title",
-                    icon: rsx! {
-                        PlayIcon { class: "size-4" }
-                    },
-                    eyebrow: "From prompt to page",
-                    lead: "Ask in your editor",
-                    title: "and it lands in your project",
-                    description: "A replay of the whole path in Claude Code: the ndekoui server finds the component, cargo ndekoui installs it, and it shows up on the page. The tools, the command and the files it writes are the real ones.",
-                }
-                Reveal { is_large: true,
-                    PauseOffscreen { ProjectReplay {} }
-                }
-            }
-            section {
-                aria_labelledby: "editor-title",
-                class: "dark bg-background text-foreground flex flex-col gap-12 overflow-hidden rounded-3xl py-16 lg:gap-16 lg:py-24",
-                PauseOffscreen { EditorMarquee {} }
-                div { class: "flex flex-col gap-10 px-4 md:px-8 lg:gap-12",
+                PauseOffscreen { AiKitSection { class: SECTION_STACK } }
+                section { aria_labelledby: "primitives-title", class: SECTION_STACK,
                     SectionHeading {
-                        id: "editor-title",
+                        id: "primitives-title",
                         icon: rsx! {
-                            CpuIcon { class: "size-4" }
+                            LayersIcon { class: "size-4" }
                         },
-                        eyebrow: "MCP server",
-                        lead: "Connect Claude, Codex and Cursor",
-                        title: "to ndekoui with MCP",
-                        description: "The ndekoui server lets your editor search the catalogue, read the full source and install what a screen needs, with the theme it follows.",
+                        eyebrow: primitives,
+                        lead: "Try the pieces",
+                        title: "before you install them",
+                        description: "Every component is built from these primitives, which follow Base UI's behaviour. Press, slide and open them here: the motion you feel is the motion you install.",
+                        action: every_primitive,
                     }
-                    Reveal { is_large: true, EditorGrid {} }
+                    Reveal { is_large: true,
+                        PauseOffscreen { PrimitivesShowcase {} }
+                    }
                 }
+                section { aria_labelledby: "replay-title", class: SECTION_STACK,
+                    SectionHeading {
+                        id: "replay-title",
+                        icon: rsx! {
+                            PlayIcon { class: "size-4" }
+                        },
+                        eyebrow: "From prompt to page",
+                        lead: "Ask in your editor",
+                        title: "and it lands in your project",
+                        description: "A replay of the whole path in Claude Code: the ndekoui server finds the component, cargo ndekoui installs it, and it shows up on the page. The tools, the command and the files it writes are the real ones.",
+                    }
+                    Reveal { is_large: true,
+                        PauseOffscreen { ProjectReplay {} }
+                    }
+                }
+                section {
+                    aria_labelledby: "editor-title",
+                    class: "dark bg-background text-foreground flex flex-col gap-12 overflow-hidden py-16 lg:gap-16 lg:py-24",
+                    PauseOffscreen { EditorMarquee {} }
+                    div { class: SECTION_STACK,
+                        SectionHeading {
+                            id: "editor-title",
+                            icon: rsx! {
+                                CpuIcon { class: "size-4" }
+                            },
+                            eyebrow: "MCP server",
+                            lead: "Connect Claude, Codex and Cursor",
+                            title: "to ndekoui with MCP",
+                            description: "The ndekoui server lets your editor search the catalogue, read the full source and install what a screen needs, with the theme it follows.",
+                        }
+                        Reveal { is_large: true, EditorGrid {} }
+                    }
+                }
+                div { class: SECTION, HomeFaq {} }
+                PauseOffscreen { ClosingBand {} }
             }
-            HomeFaq {}
-            PauseOffscreen { ClosingBand {} }
         }
     }
 }
