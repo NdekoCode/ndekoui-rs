@@ -22,9 +22,6 @@ import { ICONS, UPSTREAM } from './paths.mjs';
 import { FloatParam, HashedEnum, OwnedTextProp, ReactiveProp, Skip, translateFile } from './translate.mjs';
 
 const KINDS = ['blocks', 'templates'];
-// TRANSLATE_ALL_STOPS=1: an item goes on past a file that stops, so its
-// report row lists the stop of every file (`stops`), not only the first.
-// A file importing a stopped file is left out: it waits on that one.
 const LISTS_EVERY_STOP = process.env.TRANSLATE_ALL_STOPS === '1';
 const FLAVOURS = ['leptos', 'dioxus'];
 const INDEX = 'index';
@@ -56,8 +53,6 @@ function iconNames(file) {
   return names;
 }
 
-/** `registry/ndeko/blocks/features/features-02/index.tsx`: the kind, the
- * group, the item's folder and the file's name. */
 function placeOf(upstreamPath) {
   const parts = upstreamPath.split('/');
   const [, , kind, group, folder, fileName] = parts;
@@ -68,7 +63,6 @@ function placeOf(upstreamPath) {
   return { kind, group, folder, fileName };
 }
 
-/** `brand-mark` for `brand-mark.tsx`. */
 function stemOf(fileName) {
   for (const extension of SCRIPT_EXTENSIONS) {
     const isScript = fileName.endsWith(extension);
@@ -79,8 +73,6 @@ function stemOf(fileName) {
   return null;
 }
 
-/** The Rust module of a file: `mod` for the index, else its name in
- * snake_case. */
 function moduleOf(stem) {
   if (stem === INDEX) {
     return INDEX_MODULE;
@@ -89,7 +81,6 @@ function moduleOf(stem) {
   return snake(words);
 }
 
-/** The blocks and templates of ndekoui's registry, by name. */
 function bundleItems(root) {
   const registry = JSON.parse(fs.readFileSync(path.join(root, 'registry.json'), 'utf8'));
   const items = new Map();
@@ -112,13 +103,8 @@ function bundleItems(root) {
   return items;
 }
 
-/** The relative modules a file imports, as written: `./data`. With
- * `typesOnly`, those it imports only types from. */
 function relativeImports(source, typesOnly = false) {
   const specifiers = [];
-  // `[^;]` keeps each match inside one statement: a lazy match across
-  // lines would run from `import type … from 'react'` to a later relative
-  // import and take it for a type-only one.
   for (const match of source.matchAll(/^import\s+(type\s+)?[^;]*?\s+from\s+'([^']*)';/gm)) {
     const isTypeOnly = match[1] !== undefined;
     const isRelative = match[2].startsWith('.');
@@ -131,7 +117,6 @@ function relativeImports(source, typesOnly = false) {
   return specifiers;
 }
 
-/** The item's files, read, with their places and modules. */
 function itemFiles(root, item) {
   const files = [];
   for (const file of item.files) {
@@ -151,7 +136,6 @@ function itemFiles(root, item) {
   return files;
 }
 
-/** The file of the item a relative specifier names, or null. */
 function importedFile(files, specifier) {
   const isSameFolder = specifier.startsWith('./') && !specifier.slice(2).includes('/');
   if (!isSameFolder) {
@@ -162,7 +146,6 @@ function importedFile(files, specifier) {
   return found ?? null;
 }
 
-/** The files in an order where each comes after those it imports. */
 function inImportOrder(files) {
   const ordered = [];
   const state = new Map();
@@ -182,8 +165,6 @@ function inImportOrder(files) {
       }
       visit(imported);
     }
-    // A file that only takes types from another comes after it when it can,
-    // so it knows its enums and structs; a cycle through types is let be.
     for (const specifier of relativeImports(file.source, true)) {
       const imported = importedFile(files, specifier);
       const isVisiting = state.get(imported) === 'visiting';
@@ -201,10 +182,6 @@ function inImportOrder(files) {
   return ordered;
 }
 
-/** How a file reaches another of its item: the index as `self::data`,
- * the others as `super::data`. */
-/** The first file of the item that `file` imports and that stopped, or
- * null. */
 function stoppedImport(files, file, stopped) {
   const typeImports = relativeImports(file.source, true);
   const valueImports = relativeImports(file.source);
@@ -225,10 +202,8 @@ function pathFrom(importer, imported) {
   return `super::${imported.module}`;
 }
 
-/** The rows of the files a file imports, by the specifiers it writes. */
 function siblingRows(item, files, file, exportsOf) {
   const rows = {};
-  // The files it takes types from, when they come before it.
   for (const specifier of relativeImports(file.source, true)) {
     const imported = importedFile(files, specifier);
     const translated = exportsOf.get(imported);
@@ -269,8 +244,6 @@ function siblingRows(item, files, file, exportsOf) {
   return rows;
 }
 
-/** The output path of a file, as under `registry/<flavour>/`: the group
- * and the folder in snake_case, `logo_clouds/logo_clouds_02`. */
 function outputPath(file) {
   const { kind, group, folder } = file.place;
   const groupModule = moduleOf(group);
@@ -278,7 +251,6 @@ function outputPath(file) {
   return path.join(kind, groupModule, folderModule, `${file.module}.rs`);
 }
 
-/** What the attributes of `markUnread` say. */
 const UNBUILT_REASON = "listed by React's type, never built here";
 const UNREAD_REASON = "React reads it, this flavour does not";
 const WRITTEN_OUT_REASON = "React reads it, this item writes its value out instead";
@@ -287,8 +259,6 @@ function deadCodeAttribute(indent, reason) {
   return `${indent}#[allow(dead_code, reason = "${reason}")]`;
 }
 
-/** The text of the item's files without the methods no file calls, whose
- * reads of fields do not count. */
 function withoutUncalledMethods(text, uncalled) {
   let kept = text;
   for (const name of uncalled) {
@@ -298,11 +268,6 @@ function withoutUncalledMethods(text, uncalled) {
   return kept;
 }
 
-/** The public items of an item's files that no file of the item uses, as
- * rustc reports them once the item's module is private: a method no file
- * calls, a field no file reads, a variant no file builds, a constant no
- * file names. Each gets an
- * `allow(dead_code)` saying why it is there. */
 function markUnread(codes) {
   const all = codes.map((entry) => entry.code).join('\n');
   const uncalled = new Set();
@@ -327,8 +292,6 @@ function markUnread(codes) {
       if (line === '}') {
         owner = null;
       }
-      // A constant whose value another file wrote out, as `COLUMNS` in a
-      // style text: no file names it any more.
       const constant = /^pub const ([A-Z_0-9]+): /.exec(line);
       if (constant !== null) {
         const mentions = all.match(new RegExp(`\\b${constant[1]}\\b`, 'g')) ?? [];
@@ -365,8 +328,6 @@ function markUnread(codes) {
   }
 }
 
-/** The types an item's files hold in a state, as `Change` for
- * `useState<Change>(…)`: a struct among them is copied, in every file. */
 function stateTypesOf(files) {
   const names = new Set();
   for (const file of files) {
@@ -377,7 +338,6 @@ function stateTypesOf(files) {
   return names;
 }
 
-/** The name of the component the index exports by default. */
 function componentOf(code) {
   const match = code.match(/^#\[component\]\npub fn ([A-Za-z0-9_]+)\(/m);
   return match?.[1] ?? null;
@@ -401,8 +361,6 @@ function translateItem(root, item, icons) {
     const ownedTextProps = new Set();
     const hashedEnums = new Set();
     const floatParams = new Set();
-    // The structs whose comparison by address a file already wrote: one
-    // `impl PartialEq` for the whole item.
     const comparedStructs = new Set();
     const stopped = new Set();
     const stops = [];
@@ -433,8 +391,6 @@ function translateItem(root, item, icons) {
       try {
         translated = translateFile(input, flavour);
       } catch (error) {
-        // A component of the item must take a prop as a Signal: the files
-        // are translated again from the first, the component told so.
         const isNewReactiveProp = error instanceof ReactiveProp && !reactiveProps.has(error.reactiveProp);
         if (isNewReactiveProp) {
           reactiveProps.add(error.reactiveProp);
@@ -444,7 +400,6 @@ function translateItem(root, item, icons) {
           position = -1;
           continue;
         }
-        // A text prop given an owned `String`: the same, the prop told so.
         const isNewOwnedTextProp = error instanceof OwnedTextProp && !ownedTextProps.has(error.ownedTextProp);
         if (isNewOwnedTextProp) {
           ownedTextProps.add(error.ownedTextProp);
@@ -454,8 +409,6 @@ function translateItem(root, item, icons) {
           position = -1;
           continue;
         }
-        // A module function's parameter handed a float: the same, the
-        // parameter told so.
         const isNewFloatParam = error instanceof FloatParam && !floatParams.has(error.floatParam);
         if (isNewFloatParam) {
           floatParams.add(error.floatParam);
@@ -465,7 +418,6 @@ function translateItem(root, item, icons) {
           position = -1;
           continue;
         }
-        // A sibling's enum keys rows: the same, the enum told so.
         const isNewHashedEnum = error instanceof HashedEnum && !hashedEnums.has(error.hashedEnum);
         if (isNewHashedEnum) {
           hashedEnums.add(error.hashedEnum);
@@ -504,7 +456,6 @@ function translateItem(root, item, icons) {
   return { outputs, files, index, component };
 }
 
-/** One item's result, translated or why not. */
 function resultOf(root, item, icons) {
   const [first] = item.files;
   const place = placeOf(first.path);
@@ -530,8 +481,6 @@ function writeOutputs(out, result) {
   }
 }
 
-/** A result as the report writes it: the index stands for the item, as
- * check.py and commit.py read a file of its own. */
 function reportEntry(result) {
   const entry = {
     item: result.item,

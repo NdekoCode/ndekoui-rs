@@ -1,32 +1,19 @@
-// What ndekoui's docs say that would be false in Rust, with what the Rust
-// docs say instead: one entry per sentence or snippet. `find` is the text of
-// the page's own source. `replace` is one text, or one per flavour when they
-// differ. An entry whose `find` is gone from ndekoui stops the converter.
-
-/** The entry applies to every page. */
 export const EVERY_PAGE = '*';
 
-/** Pages written for Rust, in place of ndekoui's. The registry, its CLI and
- * its setup have nothing in common with the shadcn CLI's. */
 export const OWN_PAGES = { installation: 'installation.mdx' };
 
-/** The Rust struct or component behind a table, where the heading above the
- * table does not name it. */
 export const TABLE_SOURCES = {
   carousel: { useCarousel: 'CarouselContext', use_carousel: 'CarouselContext' },
   confetti: { 'confetti(options)': 'ConfettiOptions' },
   tilt: { 'Border Trail': 'Tilt' },
 };
 
-/** The types whose table lists what they do, not what they hold. */
 export const METHOD_SOURCES = new Set(['CarouselContext']);
 
 export const OVERRIDES = [
-  // Every page
   { page: EVERY_PAGE, find: ' from motion for ', replace: ' for ' },
   { page: EVERY_PAGE, find: ' from framer-motion for ', replace: ' for ' },
 
-  // Introduction
   {
     page: '',
     find: 'ndekoui offers a collection of reusable animated components built with Motion and Tailwind CSS.',
@@ -44,7 +31,6 @@ export const OVERRIDES = [
     replace: '',
   },
 
-  // Component pages
   { page: 'animated-background', find: "feedback is important.',", replace: 'feedback is important.' },
   { page: 'animated-beam', find: 'Renders a `<div>` and accepts a `ref`.', replace: 'Renders a `<div>`.' },
   { page: 'code-tree-viewer', find: 'Highlighting runs in the browser with Shiki, in light', replace: 'Highlighting runs in the browser, in light' },

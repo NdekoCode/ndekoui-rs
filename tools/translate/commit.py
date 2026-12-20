@@ -30,7 +30,6 @@ FLAVOURS = ["leptos", "dioxus"]
 CHECKS = ["lint=passed", "same as ndekoui=passed", "unit tests=n/a"]
 LISTS = ["parity.json", "registry/leptos/items.toml", "registry/dioxus/items.toml"]
 
-# What pages.mjs writes in each gallery.
 GALLERY_PATHS = [
     "gallery/leptos/src/component_pages",
     "gallery/leptos/src/bundle_pages",
@@ -40,7 +39,6 @@ GALLERY_PATHS = [
     "gallery/dioxus/src/components",
 ]
 
-# The kinds of items that keep a folder each, by the folder of their files.
 BUNDLE_KINDS = ["blocks", "templates"]
 
 
@@ -220,8 +218,6 @@ def main():
     parser.add_argument("--ndekoui", default=str(ndekoui_directory()))
     parser.add_argument("--results", required=True)
     parser.add_argument("--upstream", default=UPSTREAM)
-    # --no-registry: one `cargo xtask build-registry` after the whole wave
-    # instead of one per item.
     parser.add_argument("--no-registry", action="store_true")
     parser.add_argument("items", nargs="*")
     arguments = parser.parse_args()

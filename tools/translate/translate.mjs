@@ -1,12 +1,3 @@
-// Translates one ndekoui React file into a Leptos or a Dioxus Rust module.
-// It reads the file with the TypeScript compiler API, and writes Rust for
-// the constructs it knows: JSX elements and attributes, class strings,
-// `cn(...)` and `[...].join(' ')` recipes, module constants (texts, numbers,
-// arrays of objects as a struct), `.map` lists, `useState` with its
-// handlers, `useId`, helper functions, icons, and the parts of
-// `table.mjs`. Anything else stops it with a `Skip` that says why: it never
-// writes code it is not sure of.
-
 import { ndekouiRequire } from './paths.mjs';
 import { MODULES, REACT_EXPORTS } from './table.mjs';
 import {
@@ -20,8 +11,6 @@ const K = ts.SyntaxKind;
 const { clsx } = require('clsx');
 const { extendTailwindMerge } = require('tailwind-merge');
 
-/** ndekoui's own class merge (`lib/utils.ts`): Tailwind's, with the
- * theme's hairline utilities in the width groups they replace. */
 const mergeClasses = extendTailwindMerge({
   extend: {
     classGroups: {
@@ -39,7 +28,6 @@ const mergeClasses = extendTailwindMerge({
   },
 });
 
-/** React's `cn(...)` of known texts, as the page gets it. */
 function mergedClasses(texts) {
   const joined = clsx(texts);
   return mergeClasses(joined);
@@ -53,9 +41,6 @@ export class Skip extends Error {
   }
 }
 
-/** A prop of a component of the item given a value that follows state,
- * which the component's Leptos file takes as a `Signal` once told: the
- * item's files are then translated again. */
 export class ReactiveProp extends Skip {
   constructor(component, prop) {
     super(`${prop} on ${component} follows state`);
@@ -63,9 +48,6 @@ export class ReactiveProp extends Skip {
   }
 }
 
-/** A `number` parameter of a module function of the item that a later
- * call hands a float, after a first call set it whole: the item's files
- * are then translated again, the parameter an `f64`. */
 export class FloatParam extends Skip {
   constructor(key) {
     super(`${key} takes a float`);
@@ -73,9 +55,6 @@ export class FloatParam extends Skip {
   }
 }
 
-/** A text prop of a component of the item given an owned `String`, as
- * an id from `useId`, which the component then takes as a `String`: the
- * item's files are then translated again. */
 export class OwnedTextProp extends Skip {
   constructor(component, prop) {
     super(`${prop} on ${component} set to a String`);
@@ -83,9 +62,6 @@ export class OwnedTextProp extends Skip {
   }
 }
 
-/** A list prop of a component of the item given an owned list, as a
- * session's steps, which the component then takes as a `Vec`: the item's
- * files are translated again, as for an owned text. */
 export class OwnedListProp extends OwnedTextProp {
   constructor(component, prop) {
     super(component, prop);
@@ -93,8 +69,6 @@ export class OwnedListProp extends OwnedTextProp {
   }
 }
 
-/** An enum of another file of the item keys rows, which Leptos hashes:
- * the item's files are translated again, its own file deriving `Hash`. */
 export class HashedEnum extends Skip {
   constructor(name) {
     super(`${name} keys rows in another file`);
@@ -102,7 +76,6 @@ export class HashedEnum extends Skip {
   }
 }
 
-// `TRANSLATE_TRACE=1` prints where each skip comes from.
 const TRACES_SKIPS = process.env.TRANSLATE_TRACE === '1';
 
 function skip(reason) {
@@ -113,8 +86,6 @@ function skip(reason) {
   throw failure;
 }
 
-/** A callback a Leptos row helper takes as a parameter, and each row
- * around that row. */
 function markCapturedUsed(binding) {
   let current = binding;
   while (current !== undefined && current.isCaptured === true) {
@@ -123,10 +94,8 @@ function markCapturedUsed(binding) {
   }
 }
 
-/** The lists of numbers a helper function fills. */
 const NUMBER_LISTS = new Set(['vec:i32', 'vec:f64', 'vec:usize']);
 
-/** `const lines: number[] = []`: an empty list typed as a list. */
 function isEmptyTypedList(declaration) {
   const initializer = declaration.initializer;
   const isList = initializer !== undefined && ts.isArrayLiteralExpression(unwrap(initializer));
@@ -135,8 +104,6 @@ function isEmptyTypedList(declaration) {
   return isEmpty && hasListType;
 }
 
-/** Whether `node` holds a `continue`, which would skip the step the
- * translated `while` runs last. */
 function hasContinue(node) {
   if (ts.isContinueStatement(node)) {
     return true;
@@ -148,16 +115,8 @@ function kindName(node) {
   return K[node.kind];
 }
 
-/** React's wrappers that change when React draws again, never what it
- * draws: `memo(function Row(…) {…})` is the component `Row`,
- * `useCallback(handler, deps)` the handler, `useMemo(() => value, deps)`
- * the value. */
 const MEMO_WRAPPERS = new Set(['memo', 'useCallback', 'useMemo']);
 
-/** The file's text with React's memo wrappers written out, and their
- * names dropped from the React import once no call of them is left. A
- * wrapper in another place than a module constant, a `const` or a
- * `return` stays, and stops the file as before. */
 function withoutMemoWrappers(fileName, text) {
   let current = text;
   for (;;) {
@@ -179,8 +138,6 @@ function withoutMemoWrappers(fileName, text) {
   }
 }
 
-/** The local names the file's React import gives `memo`, `useCallback`
- * and `useMemo`, each with the wrapper it names. */
 function reactWrapperNames(source) {
   const names = new Map();
   for (const statement of source.statements) {
@@ -203,7 +160,6 @@ function reactWrapperNames(source) {
   return names;
 }
 
-/** The edits that write out the outermost memo wrappers of `source`. */
 function memoWrapperEdits(source, wrappers) {
   const edits = [];
   const visit = (node) => {
@@ -218,7 +174,6 @@ function memoWrapperEdits(source, wrappers) {
   return edits;
 }
 
-/** The edit that writes out `node`, a memo wrapper, or null. */
 function memoWrapperEdit(node, source, wrappers) {
   if (ts.isVariableStatement(node)) {
     return memoComponentEdit(node, source, wrappers);
@@ -251,8 +206,6 @@ function memoWrapperEdit(node, source, wrappers) {
   return { start, end: node.end, text: value.getText(source) };
 }
 
-/** `export const Row = memo(function Row(…) {…});` written as `export
- * function Row(…) {…}`, or null. */
 function memoComponentEdit(statement, source, wrappers) {
   const declarations = statement.declarationList.declarations;
   if (declarations.length !== 1) {
@@ -289,8 +242,6 @@ function memoComponentEdit(statement, source, wrappers) {
   return { start: statement.getStart(source), end: statement.end, text };
 }
 
-/** Whether `call` is a whole value: a `const`'s value or what a `return`
- * gives, where its argument's text can stand in its place as it is. */
 function isWholeValueSlot(call) {
   const parent = call.parent;
   const isDeclared = ts.isVariableDeclaration(parent) && parent.initializer === call;
@@ -298,8 +249,6 @@ function isWholeValueSlot(call) {
   return isDeclared || isReturned;
 }
 
-/** The value `useMemo(() => value, deps)` works out: the arrow's body, or
- * the one `return` of its block. Null for another function. */
 function memoValueOf(node) {
   const isArrow = ts.isArrowFunction(node) && node.parameters.length === 0;
   if (!isArrow) {
@@ -317,8 +266,6 @@ function memoValueOf(node) {
   return only.expression ?? null;
 }
 
-/** `source`'s text without the React import's wrapper names that no code
- * reads any more. */
 function withoutUnusedWrapperImports(source, wrappers) {
   const read = new Set();
   const visit = (node) => {
@@ -367,8 +314,6 @@ function withoutUnusedWrapperImports(source, wrappers) {
   return text;
 }
 
-/** The local names an import declaration binds by name, as `collapse` and
- * `rowOf` in `import { collapse, rowOf as rowOf } from '…'`. */
 function namedImports(statement) {
   const names = [];
   const bindings = statement.importClause?.namedBindings;
@@ -382,9 +327,6 @@ function namedImports(statement) {
   return names;
 }
 
-/** A look of a `Variants` constant as a `Target`. When the transition that
- * moves the element to it gives opacity a transition of its own, the look
- * carries that one as its `opacity_transition`. */
 function lookCode(look, transition) {
   const fields = [...look.fields];
   const hasOpacityTransition = transition !== null && transition.opacity !== undefined;
@@ -396,7 +338,6 @@ function lookCode(look, transition) {
   return `Target { ${fields.join(', ')} }`;
 }
 
-/** Whether `node` is a call of one of `functions`: `rowOf(isReduced)`. */
 function callsOneOf(node, functions) {
   const isCall = ts.isCallExpression(node) && ts.isIdentifier(node.expression);
   if (!isCall) {
@@ -405,11 +346,6 @@ function callsOneOf(node, functions) {
   return functions.has(node.expression.text);
 }
 
-/** The labels and transition of the motion elements of an importing file
- * whose `variants` come from the module it imports: a function the module
- * exports, called in the attribute or in a constant the attribute names.
- * `importer` holds the file, its source and the specifiers naming the
- * module. */
 function importerFileSpecs(importer) {
   const source = ts.createSourceFile(importer.file, importer.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const takenNames = new Set();
@@ -471,8 +407,6 @@ function importerFileSpecs(importer) {
   return specs;
 }
 
-/** One motion element's labels and transition name when its `variants`
- * come from the imported module, else null. */
 function importerElementSpec(opening, source, playsModuleLooks) {
   const spec = { initial: null, animate: null, exit: null, transition: null };
   let takesModuleLooks = false;
@@ -510,11 +444,6 @@ function importerElementSpec(opening, source, playsModuleLooks) {
   return spec;
 }
 
-/** The type `T | null` holds besides null, or null when `node` is no such
- * union: `number | null` gives the `number` node. */
-/** The type of a handler's `parameter` declared `T | null` when the
- * handler starts by returning for null: `if (page === null) { return; }`;
- * null otherwise. */
 function nullGuardedType(statement, parameter) {
   const inner = nullableInner(parameter.type);
   if (inner === null) {
@@ -569,8 +498,6 @@ function nullableInner(node) {
   return first;
 }
 
-/** The type `T | undefined` or `T | null` holds besides the missing
- * value, else null. */
 function optionalInner(node) {
   const isPair = node !== undefined && ts.isUnionTypeNode(node) && node.types.length === 2;
   if (!isPair) {
@@ -586,8 +513,6 @@ function optionalInner(node) {
   return first;
 }
 
-/** Whether a node is a name or a chain of property reads, which an `if`
- * can bind by name. */
 function isReadableNode(node) {
   if (ts.isIdentifier(node)) {
     return true;
@@ -598,7 +523,6 @@ function isReadableNode(node) {
   return isReadableNode(unwrap(node.expression));
 }
 
-/** Whether an expression is `null` or `undefined`. */
 function isAbsentLiteral(node) {
   const inner = unwrap(node);
   if (isNullLiteral(inner)) {
@@ -614,8 +538,6 @@ const ABSENCE_OPERATORS = new Map([
   [K.ExclamationEqualsToken, true],
 ]);
 
-/** `x === null`, `x !== undefined` and the like: the tested node, and
- * whether the test holds when the value is there. Null otherwise. */
 function absenceTestOf(node) {
   if (!ts.isBinaryExpression(node)) {
     return null;
@@ -633,15 +555,10 @@ function absenceTestOf(node) {
   return null;
 }
 
-/** Whether an expression is the literal `null`. */
 function isNullLiteral(node) {
   return node.kind === K.NullKeyword;
 }
 
-/** The node under parentheses and type assertions. */
-/** The type a constant is declared or cast with: `React.CSSProperties`
- * for `const A: React.CSSProperties = …` and `const B = { … } as
- * React.CSSProperties`, else undefined. */
 function declaredOrCastType(declaration) {
   if (declaration.type !== undefined) {
     return declaration.type;
@@ -657,7 +574,6 @@ function declaredOrCastType(declaration) {
   return current.type;
 }
 
-/** Whether `typeNode` is React's style type, `CSSProperties`. */
 function isStyleType(typeNode) {
   if (typeNode === undefined) {
     return false;
@@ -674,9 +590,6 @@ function isStyleType(typeNode) {
   return isReactMember && typeName.right.text === 'CSSProperties';
 }
 
-/** One style declaration React writes for a literal: `--gem:var(--primary)`,
- * `width:12px`, `opacity:0.5`, else null. A number takes `px` unless the
- * property is unitless or the number is 0, as React writes it. */
 function literalStyleDeclaration(key, valueNode) {
   const cssName = cssProperty(key);
   if (ts.isStringLiteral(valueNode)) {
@@ -716,7 +629,6 @@ function isJsx(node) {
   return ts.isJsxElement(inner) || ts.isJsxSelfClosingElement(inner) || ts.isJsxFragment(inner);
 }
 
-/** Whether a function body returns JSX anywhere. */
 function returnsJsx(body) {
   let found = false;
   function visit(node) {
@@ -740,19 +652,14 @@ function returnsJsx(body) {
 
 const NUMBER_TYPES = new Set(['i32', 'f64', 'usize']);
 const UNSIGNED_TYPES = new Set(['usize', 'u32', 'u64']);
-/** The struct a function's returned object builds: `Range` for
- * `rangeOf`, `Totals` for `totals`. */
 function returnStructNameOf(node, rust) {
   const name = node.name?.text ?? rust;
   const stem = name.replace(/Of$/, '');
   return pascal(stem);
 }
 
-// The `Math` functions that round or drop the sign of one number.
 const MATH_ROUNDINGS = new Set(['ceil', 'floor', 'round', 'abs']);
 
-/** `Signal::derive` of a reading: a closure called with nothing,
- * `is_first_step()`, goes in as itself, as clippy asks. */
 function derivedSignal(code) {
   const called = /^([a-z_][a-z0-9_]*)\(\)$/.exec(code);
   if (called !== null) {
@@ -761,9 +668,6 @@ function derivedSignal(code) {
   return `Signal::derive(move || ${code})`;
 }
 
-/** Whether a value is a whole number written as is, such as `1`, which
- * reads as a `usize` next to one. */
-/** A whole `i32`, or a float a rounding made whole. */
 function isWholeNumber(item) {
   const isInteger = item.type === 'i32';
   const isRoundedFloat = item.type === 'f64' && item.isWhole === true;
@@ -780,7 +684,6 @@ function isNumber(type) {
   return NUMBER_TYPES.has(type);
 }
 
-/** `ReactNode`, the type of a component's `children` prop. */
 function isReactNode(typeNode) {
   const isReference = typeNode !== undefined && ts.isTypeReferenceNode(typeNode);
   if (!isReference) {
@@ -794,9 +697,6 @@ function isText(type) {
   return TEXT_TYPES.has(type);
 }
 
-/** What a lazily made row hands its helper for a captured name: an id
- * kept in a `StoredValue`, read with `get_value()`, or a state's signal
- * as it is. */
 function lazyArgumentOf(entry) {
   if (entry.isCaptured === true) {
     return entry.argument;
@@ -804,7 +704,6 @@ function lazyArgumentOf(entry) {
   return `${entry.rust}.get_value()`;
 }
 
-/** The function name `f` of a call `f(…)`, else null. */
 function calleeNameOf(node) {
   if (node === undefined) {
     return null;
@@ -817,8 +716,6 @@ function calleeNameOf(node) {
   return inner.expression.text;
 }
 
-/** The texts a function returns, when every return gives a text written
- * as is (`'outline'`, `'outline' as const`), else null. */
 function returnedTextsOf(node) {
   const texts = [];
   let isPlain = true;
@@ -845,11 +742,8 @@ function returnedTextsOf(node) {
   return texts;
 }
 
-/** The list searches `rowTest` translates. */
 const ROW_SEARCHES = new Set(['find', 'some', 'findIndex']);
 
-/** `iterator.position(test)` as JavaScript's `findIndex`: an `i32`, -1
- * when nothing passes. */
 function positionOf(iterator, closure, reads) {
   const code = `${iterator}.position(${closure}).map_or(-1, |index| index as i32)`;
   const found = value(code, 'i32', 9, reads);
@@ -857,7 +751,6 @@ function positionOf(iterator, closure, reads) {
   return found;
 }
 
-/** Whether `node` names `name` anywhere. */
 function mentionsName(node, name) {
   if (ts.isIdentifier(node)) {
     return node.text === name;
@@ -871,8 +764,6 @@ function mentionsName(node, name) {
   return found;
 }
 
-/** The other side of `tag === value` (or `value === tag`), where `tag`
- * is the test's parameter, else null. */
 function searchedValueOf(body, name) {
   const test = unwrap(body);
   const isEquality = ts.isBinaryExpression(test) && test.operatorToken.kind === K.EqualsEqualsEqualsToken;
@@ -892,8 +783,6 @@ function searchedValueOf(body, name) {
   return null;
 }
 
-/** A type Rust copies out of a borrow: a static text, a number, a
- * flag or an enum. */
 function isCopyType(type) {
   const isStaticText = type === 'str';
   const isFlag = type === 'bool';
@@ -901,8 +790,6 @@ function isCopyType(type) {
   return isStaticText || isFlag || isNumber(type) || isEnum;
 }
 
-/** A value child in Dioxus markup. A number is no node of its own, so it
- * goes through a format string, as React prints it. */
 function dioxusChildValue(code, type) {
   if (!isNumber(type)) {
     return `{${code}}`;
@@ -914,8 +801,6 @@ function dioxusChildValue(code, type) {
   return `{${code}.to_string()}`;
 }
 
-/** The Rust spelling of a translator type in a constant's type, where
- * references are `'static` already. */
 function constType(type) {
   if (type === 'str') {
     return '&str';
@@ -929,7 +814,6 @@ function constType(type) {
   return rustType(type);
 }
 
-/** The Rust spelling of a translator type. */
 function rustType(type) {
   if (type === 'str') {
     return "&'static str";
@@ -949,16 +833,12 @@ function rustType(type) {
   if (type.startsWith('option:')) {
     return `Option<${rustType(type.slice('option:'.length))}>`;
   }
-  // An owned list, as `Vec<BrandSlug>`.
   if (type.startsWith('vec:')) {
     return `Vec<${rustType(type.slice('vec:'.length))}>`;
   }
   return rustTypeOf(type);
 }
 
-/** `if condition { if let … { … } }`, whose inner `if` is the whole body,
- * as one `if condition && let … { … }`, as clippy asks. Null when the
- * body holds more, or when the condition has an `||` a chain refuses. */
 function collapsedIf(conditionCode, inner) {
   const last = inner.length - 1;
   const opensInner = last > 0 && inner[0].startsWith('    if ');
@@ -976,7 +856,6 @@ function collapsedIf(conditionCode, inner) {
   return [`if ${conditionCode} && ${innerHead}`, ...bodyLines, '}'];
 }
 
-/** A JSX text child holding only spaces and line breaks. */
 function isBlankText(child) {
   if (!ts.isJsxText(child)) {
     return false;
@@ -984,8 +863,6 @@ function isBlankText(child) {
   return jsxText(child.text) === '';
 }
 
-/** A value as the Leptos `Signal` a motion part takes: a derived closure
- * as it is, anything else read inside `Signal::derive`. */
 function signalOf(item) {
   const derivedCall = /^([a-z_][a-z0-9_]*)\(\)$/.exec(item.code);
   const followsState = item.reads.length > 0;
@@ -996,8 +873,6 @@ function signalOf(item) {
   return `Signal::derive(move || ${item.code})`;
 }
 
-/** The Rust type of a motion type: a `Variants` constant becomes the
- * `PresenceMotion` its elements play. */
 function motionTypeOf(name) {
   if (name === 'Variants') {
     return 'PresenceMotion';
@@ -1005,38 +880,27 @@ function motionTypeOf(name) {
   return name;
 }
 
-/** The SVG elements a component may draw outside an `<svg>` of its own,
- * as a shape that another component's `<svg>` holds. */
 const SVG_CHILD_TAGS = new Set([
   'circle', 'ellipse', 'line', 'path', 'polygon', 'polyline', 'rect', 'g', 'defs', 'linearGradient',
   'radialGradient', 'stop', 'clipPath', 'mask',
 ]);
 
-/** Whether `code` reads the local `name`, not a longer name holding it. */
 function readsName(code, name) {
   const pattern = new RegExp(`(^|[^A-Za-z0-9_.])${name}($|[^A-Za-z0-9_])`);
   return pattern.test(code);
 }
 
-/** Whether a module path is the item's own, as `self::data` or
- * `super::data`, rather than under `crate::components::`. */
 function isRelativePath(path) {
   const isChild = path.startsWith('self::');
   const isSibling = path.startsWith('super::');
   return isChild || isSibling;
 }
 
-/** `pub ` for an item other modules reach, else nothing. */
-/** Whether `Name::Variant` appears in `text` as a value, not only as a
- * pattern (followed by `=>` or `|`). */
 function variantIsBuilt(text, name, variant) {
   const pattern = new RegExp(`\\b${name}::${variant}\\b(?!\\s*(=>|\\|))`);
   return pattern.test(text);
 }
 
-/** A whole number of zero or more, as `1` in `[1, 2, 3]`: a step or a
- * count, which Rust holds as `usize`. */
-/** `(_, index) => index`: an arrow giving back its second parameter. */
 function isIndexArrow(node) {
   const isArrow = node !== undefined && ts.isArrowFunction(node);
   const hasTwoParameters = isArrow && node.parameters.length === 2;
@@ -1052,7 +916,6 @@ function isIndexArrow(node) {
   return second.text === body.text;
 }
 
-/** `number[]`, a list of numbers a prop takes. */
 function isNumberListType(node) {
   const isList = node !== undefined && ts.isArrayTypeNode(node);
   if (!isList) {
@@ -1061,15 +924,11 @@ function isNumberListType(node) {
   return node.elementType.kind === K.NumberKeyword;
 }
 
-/** `readonly Slide[]`: a list nobody changes, which every Rust list is
- * already. */
 function isReadonlyType(node) {
   const isOperator = ts.isTypeOperatorNode(node);
   return isOperator && node.operator === K.ReadonlyKeyword;
 }
 
-/** A tuple member with a label, a `?` or a rest, which a list cannot
- * carry. */
 function isMarkedTupleMember(element) {
   const isNamed = ts.isNamedTupleMember(element);
   const isOptional = ts.isOptionalTypeNode(element);
@@ -1077,7 +936,6 @@ function isMarkedTupleMember(element) {
   return isNamed || isOptional || isRest;
 }
 
-/** `key: …` in an object literal. */
 function isEntryOf(node, key) {
   const isNamedEntry = ts.isPropertyAssignment(node) && ts.isIdentifier(node.name);
   return isNamedEntry && node.name.text === key;
@@ -1090,7 +948,6 @@ function isCountLiteral(element) {
   return /^[0-9]+$/.test(element.text);
 }
 
-/** Whether a JSX attribute's value is `{key}` or `{row.key}`. */
 function attributeReads(attribute, key) {
   const initializer = attribute.initializer;
   const isExpression = initializer !== undefined && ts.isJsxExpression(initializer);
@@ -1107,11 +964,8 @@ function attributeReads(attribute, key) {
   return false;
 }
 
-/** The types a constant read from module rows may hold: values Rust
- * copies out of a constant. */
 const SCALAR_CONSTANT_TYPES = new Set(['str', 'i32', 'f64', 'bool', 'u64', 'usize']);
 
-/** The text pattern a call's target names, else null. */
 function textPatternBinding(target, context) {
   if (!ts.isIdentifier(target)) {
     return null;
@@ -1124,8 +978,6 @@ function textPatternBinding(target, context) {
   return binding;
 }
 
-/** A separator `split` cuts a text at: a `char` for one plain character,
- * as clippy prefers, else a text. */
 function splitSeparator(separator) {
   const isPlainCharacter = separator.length === 1 && separator !== "'" && separator !== '\\';
   if (isPlainCharacter) {
@@ -1141,9 +993,6 @@ function visibilityOf(isPublic) {
   return '';
 }
 
-/** The key and value of a record type: `Record<K, V>`, `Partial<Record<K,
- * V>>`, or `Record<Exclude<K, 'a'>, V>`, the last two partial since a key
- * of `K` can miss. Null for another type. */
 function recordShapeOf(typeNode, source) {
   const recordNode = partialInner(typeNode, source);
   const isPartial = recordNode !== typeNode;
@@ -1160,7 +1009,6 @@ function recordShapeOf(typeNode, source) {
   return { keyNode, valueNode, isPartial };
 }
 
-/** `Record<K, V>` in `Partial<Record<K, V>>`, else the type itself. */
 function partialInner(typeNode, source) {
   const isPartial = isGenericNamed(typeNode, 'Partial', source);
   if (!isPartial) {
@@ -1173,7 +1021,6 @@ function partialInner(typeNode, source) {
   return inner;
 }
 
-/** Whether a type annotation is `name<…>`. */
 function isGenericNamed(typeNode, name, source) {
   const isReference = typeNode !== undefined && ts.isTypeReferenceNode(typeNode);
   if (!isReference) {
@@ -1182,9 +1029,6 @@ function isGenericNamed(typeNode, name, source) {
   return typeNode.typeName.getText(source) === name;
 }
 
-/** The type a struct record's function returns: its icon or value as it
- * is, a text or a struct's value borrowed for the whole program, in an
- * `Option` when a key can miss. */
 function recordReturnTypeOf(record) {
   const entryType = recordEntryTypeOf(record);
   if (record.isOptional === true) {
@@ -1193,8 +1037,6 @@ function recordReturnTypeOf(record) {
   return entryType;
 }
 
-/** The translator type of one value of a struct record, and whether it is
- * borrowed: a list is a `&'static [T]`, a struct's value a `&'static`. */
 function recordEntryOf(record) {
   const holdsValues = record.valueType !== undefined;
   if (holdsValues) {
@@ -1208,7 +1050,6 @@ function recordEntryOf(record) {
   return { type: `struct:${record.structName}`, isRef: true };
 }
 
-/** The type of one value of a struct record (recordReturnTypeOf). */
 function recordEntryTypeOf(record) {
   const holdsIcons = record.valueType === 'Icon';
   if (holdsIcons) {
@@ -1225,10 +1066,6 @@ function recordEntryTypeOf(record) {
   return `&'static ${record.structName}`;
 }
 
-/** The texts of a property that every member of a union of object types
- * gives as one text of its own: `kind` in
- * `{ kind: 'word'; text: string } | { kind: 'mark'; mark: MarkId }`,
- * with each member's text, or null for another union. */
 function unionTagOf(members) {
   const areObjects = members.every((member) => ts.isTypeLiteralNode(member));
   if (!areObjects) {
@@ -1255,8 +1092,6 @@ function unionTagOf(members) {
   return null;
 }
 
-/** The text a member of a union gives a property, `'word'` for
- * `kind: 'word'`, or null when it types it otherwise. */
 function tagTextOf(member, key) {
   for (const property of member.members) {
     const isNamed = ts.isPropertySignature(property) && ts.isIdentifier(property.name) && property.name.text === key;
@@ -1273,16 +1108,12 @@ function tagTextOf(member, key) {
   return null;
 }
 
-/** The types a union of object types reads alike in each member, through
- * a method of its enum: texts, numbers, flags and enums, all copied. */
 function isSharedFieldType(type) {
   const isPlain = ['str', 'i32', 'f64', 'usize', 'bool'].includes(type);
   const isEnum = type.startsWith('enum:');
   return isPlain || isEnum;
 }
 
-/** One arm's value in a struct record's function: a text as it is, a
- * struct's value borrowed. */
 function recordValueOf(record, code) {
   const holdsValues = record.valueType !== undefined;
   if (holdsValues) {
@@ -1295,26 +1126,20 @@ function recordValueOf(record, code) {
   return `&${code}`;
 }
 
-/** The locales of the flavour crates' number format, by their tags. */
 const NUMBER_LOCALES = { en: 'En', 'en-US': 'EnUs', 'en-IE': 'EnIe' };
 
-/** The marks around a field of a struct value, `fieldInit`'s. */
 const FIELD_OPEN = '\u0001';
 const FIELD_KEY = '\u0003';
 const FIELD_TEXT = '\u0002';
 const FIELD_CLOSE = '\u0004';
 const FIELD_INIT_PATTERN = /\u0001([^\u0003]*)\u0003([^\u0002]*)\u0002([^\u0001\u0004]*)\u0004(, )?/g;
 
-/** The compound assignments a helper function may make, by their Rust
- * operators. */
 const COMPOUND_ASSIGNMENTS = {
   [K.PlusEqualsToken]: '+=',
   [K.MinusEqualsToken]: '-=',
   [K.AsteriskEqualsToken]: '*=',
 };
 
-/** The text options of `Intl.NumberFormat` the number format takes, with
- * their Rust field and the variant of each value. */
 const NUMBER_FORMAT_CHOICES = {
   notation: { field: 'notation', variants: { standard: 'Notation::Standard', compact: 'Notation::Compact' } },
   signDisplay: {
@@ -1333,19 +1158,14 @@ const NUMBER_FORMAT_CHOICES = {
   },
 };
 
-/** The digit options of `Intl.NumberFormat`, by their Rust fields. */
 const NUMBER_FORMAT_DIGITS = {
   minimumIntegerDigits: 'minimum_integer_digits',
   minimumFractionDigits: 'minimum_fraction_digits',
   maximumFractionDigits: 'maximum_fraction_digits',
 };
 
-/** The units of `style: 'unit'` the number format writes, as its
- * `MeasureUnit`. */
 const NUMBER_UNITS = { gigabyte: 'Gigabyte', percent: 'Percent' };
 
-/** The keys an untyped constant of number format options may hold, as
- * `{ style: 'unit', unit: 'gigabyte' } as const`. */
 const NUMBER_FORMAT_KEYS = new Set([
   'style',
   'currency',
@@ -1355,8 +1175,6 @@ const NUMBER_FORMAT_KEYS = new Set([
   ...Object.keys(NUMBER_FORMAT_DIGITS),
 ]);
 
-/** An object of `Intl.NumberFormat` options without its type: every key
- * one the number format takes, with a `style`. */
 function isUntypedNumberFormatOptions(node) {
   const isObject = node !== undefined && ts.isObjectLiteralExpression(node);
   if (!isObject) {
@@ -1376,8 +1194,6 @@ function isUntypedNumberFormatOptions(node) {
     if (key === 'style') {
       hasStyle = true;
     }
-    // `{ minimumFractionDigits: 3, maximumFractionDigits: 3 }`, a money
-    // amount's digits: options too.
     const isDigits = key === 'minimumFractionDigits' || key === 'maximumFractionDigits';
     if (isDigits) {
       hasDigits = true;
@@ -1386,12 +1202,8 @@ function isUntypedNumberFormatOptions(node) {
   return hasStyle || hasDigits;
 }
 
-/** `useGrouping`'s texts, as the number format's `Grouping`. */
 const GROUPINGS = { auto: 'Grouping::Auto', always: 'Grouping::Always', min2: 'Grouping::Min2' };
 
-/** The enums a number format's field names: `style:
- * NumberStyle::Currency(Currency::Usd),` names `NumberStyle` and
- * `Currency`. */
 function enumsOfField(field) {
   const names = [];
   for (const match of field.matchAll(/\b([A-Z][A-Za-z]*)::/g)) {
@@ -1400,8 +1212,6 @@ function enumsOfField(field) {
   return names;
 }
 
-/** The module function of a number format: its options, the format, and
- * the number written, or as Rust prints it if the options were refused. */
 function numberFormatHelper(binding) {
   const lines = [`fn ${binding.rust}(value: f64) -> String {`];
   const hasFields = binding.fields.length > 0;
@@ -1427,8 +1237,6 @@ function numberFormatHelper(binding) {
   return lines.join('\n');
 }
 
-/** `const PRICE_FORMAT: Intl.NumberFormatOptions = { … }`: the module
- * constant of the options, built over `NumberFormatOptions::new()`. */
 function numberFormatOptionsConstant(binding) {
   const lines = [`const ${binding.rust}: NumberFormatOptions = NumberFormatOptions {`];
   for (const field of binding.fields) {
@@ -1439,7 +1247,6 @@ function numberFormatOptionsConstant(binding) {
   return lines.join('\n');
 }
 
-/** Whether a written type is `Intl.NumberFormatOptions`. */
 function isNumberFormatOptionsType(typeNode) {
   const isReference = typeNode !== undefined && ts.isTypeReferenceNode(typeNode);
   if (!isReference) {
@@ -1454,11 +1261,8 @@ function isNumberFormatOptionsType(typeNode) {
   return isIntl && isOptions;
 }
 
-/** The currencies of the number format, by their codes. */
 const NUMBER_CURRENCIES = { USD: 'Usd', EUR: 'Eur' };
 
-/** `value.toLocaleString(locale)`, with Intl's default options, which the
- * number format always takes. */
 const LOCALE_TEXT_HELPER = `fn locale_text(value: f64, locale: NumberLocale) -> String {
     let options = NumberFormatOptions::new();
     let format = NumberFormat::new(locale, &options);
@@ -1468,10 +1272,8 @@ const LOCALE_TEXT_HELPER = `fn locale_text(value: f64, locale: NumberLocale) -> 
     format.format(value)
 }`;
 
-/** The number props of an icon, by their Rust names. */
 const ICON_NUMBER_PROPS = { size: 'size', strokeWidth: 'stroke_width' };
 
-/** JavaScript's case methods, by their Rust names. */
 const CASE_METHODS = { toUpperCase: 'to_uppercase', toLowerCase: 'to_lowercase' };
 
 const PRECEDENCE = { '||': 1, '&&': 2, '==': 3, '!=': 3, '<': 3, '>': 3, '<=': 3, '>=': 3, '+': 4, '-': 4, '*': 5, '/': 5, '%': 5 };
@@ -1493,10 +1295,6 @@ const OPERATORS = {
   [K.BarBarToken]: '||',
 };
 
-/** A value: its Rust code, its type, and its precedence (9 for a value
- * that needs no parentheses). `reads` lists the state it reads, so Leptos
- * knows to follow it. */
-/** The statement at the top of the file that holds a node. */
 function topStatementOf(node) {
   let statement = node;
   while (!ts.isSourceFile(statement.parent)) {
@@ -1539,8 +1337,6 @@ class Scope {
     this.names.set(name, binding);
   }
 
-  /** Whether a binding here or above is written `rust` in Rust, like an
-   * imported `meterOf` for `meter_of`. */
   hasRust(rust) {
     for (const binding of this.names.values()) {
       const isWritten = binding?.rust === rust;
@@ -1555,7 +1351,6 @@ class Scope {
   }
 }
 
-/** The lets one function body gathers before its view, with unique names. */
 class Frame {
   constructor(taken = new Set()) {
     this.lines = [];
@@ -1563,7 +1358,6 @@ class Frame {
   }
 
   name(given) {
-    // A keyword cannot name a binding that a Dioxus format string reads.
     let base = given;
     const isKeyword = ident(given) !== given;
     if (isKeyword) {
@@ -1586,7 +1380,6 @@ class Frame {
   }
 }
 
-/** Every use of the name `name` inside `node`, but its declaration. */
 function refUses(node, name) {
   const uses = [];
   const visit = (child) => {
@@ -1601,17 +1394,14 @@ function refUses(node, name) {
   return uses;
 }
 
-/** The digit counts of number format options, by their Rust field. */
 const DIGIT_OPTIONS = {
   minimumIntegerDigits: 'minimum_integer_digits',
   minimumFractionDigits: 'minimum_fraction_digits',
   maximumFractionDigits: 'maximum_fraction_digits',
 };
 
-/** The states `useAutoplay` gives, by their Rust field. */
 const AUTOPLAY_SIGNALS = { isAutoplaying: 'is_autoplaying', isInView: 'is_in_view' };
 
-/** The fields of one autoplay step, `{ after, run }`, else null. */
 function autoplayStepFields(element) {
   const node = unwrap(element);
   const isObject = node !== undefined && ts.isObjectLiteralExpression(node);
@@ -1633,10 +1423,6 @@ function autoplayStepFields(element) {
   return fields;
 }
 
-/** `ORDER.map(() => ({ after: SWAP_EVERY_MS, run: advance }))`, or
- * `DEMO_ORDER.flatMap((fact) => [{ after, run }, …])`: the same steps for
- * each entry of a list, as `{ list, steps, parameter, isFlat }`, else
- * null. `parameter` names the entry, or is null. */
 function mappedAutoplayStep(node) {
   if (node === undefined) {
     return null;
@@ -1667,7 +1453,6 @@ function mappedAutoplayStep(node) {
   if (parameters.length > 0) {
     parameter = parameters[0].name.text;
   }
-  // `(value, index) =>`: the entry's place too.
   let indexParameter = null;
   if (parameters.length === 2) {
     indexParameter = parameters[1].name.text;
@@ -1688,8 +1473,6 @@ function mappedAutoplayStep(node) {
   return { list: call.expression.expression, steps, parameter, indexParameter, isFlat };
 }
 
-/** Whether `node` is a list of autoplay steps, `[{ after, run }, …]`, or
- * the same step mapped over a list. */
 function isAutoplayStepList(node) {
   const mapped = mappedAutoplayStep(node);
   if (mapped !== null) {
@@ -1706,7 +1489,6 @@ function isAutoplayStepList(node) {
   return node.elements.every((element) => autoplayStepFields(element) !== null);
 }
 
-/** Whether `node` names a component handler anywhere inside it. */
 function namesHandler(node, scope) {
   if (node === undefined) {
     return false;
@@ -1726,7 +1508,6 @@ function namesHandler(node, scope) {
   return found;
 }
 
-/** Whether a use of a ref is `ref={inputRef}` or `inputRef.current?.focus()`. */
 function isFocusRefUse(use) {
   const holder = use.parent;
   const isRefAttribute = ts.isJsxExpression(holder) && ts.isJsxAttribute(holder.parent) && holder.parent.name.getText() === 'ref';
@@ -1741,7 +1522,6 @@ function isFocusRefUse(use) {
   return focusTarget(call) === use.text;
 }
 
-/** The ref a call `inputRef.current?.focus()` focuses, else null. */
 function focusTarget(call) {
   const callee = call.expression;
   const isMethod = ts.isPropertyAccessExpression(callee) && callee.name.text === 'focus';
@@ -1761,7 +1541,6 @@ function focusTarget(call) {
   return holder.expression.text;
 }
 
-/** What differs between the flavours, word for word. */
 const FLAVOUR_TEXTS = {
   leptos: {
     crateName: 'ndekoui_leptos',
@@ -1777,8 +1556,6 @@ const FLAVOUR_TEXTS = {
   },
 };
 
-/** The statements of an arrow's body: its block's, or one statement
- * holding the expression it returns. */
 function statementsOf(body) {
   if (ts.isBlock(body)) {
     return body.statements;
@@ -1787,17 +1564,11 @@ function statementsOf(body) {
   return [statement];
 }
 
-/** An optional flag an attribute writes as React does: `"true"` or
- * `"false"` when it is there, no attribute when it is not. */
 function optionalFlagText(item) {
   const code = `${item.code}.map(|flag| flag.to_string())`;
   return value(code, 'option:String', 9, item.reads);
 }
 
-/** A length as the number type the translator gives JavaScript's numbers,
- * as hand-written Rust in the repository does: `MARKS.len() as i32`. */
-/** `onValueChange={setFramework}`: an attribute whose value is the
- * setter `name` itself. */
 function isSetterHandedToEvent(node, name) {
   const isAttribute = ts.isJsxAttribute(node) && node.initializer !== undefined;
   if (!isAttribute) {
@@ -1813,24 +1584,17 @@ function isSetterHandedToEvent(node, name) {
   return isName;
 }
 
-/** Text tests and their Rust names. */
-/** The regular expressions of ndekoui's files that the core crate's
- * `text_pattern` module tests, by their source: `PATTERN.test(text)` is
- * the function called with the text. */
 const TEXT_PATTERNS = { '/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/': 'is_email_shaped' };
 
 const TEXT_TESTS = { startsWith: 'starts_with', endsWith: 'ends_with', includes: 'contains' };
 
-/** The translator type of a click's event, as a handler's parameter. */
 const MOUSE_EVENT = 'mouse-event';
 const POINTER_EVENT = 'pointer-event';
 const KEYBOARD_EVENT = 'keyboard-event';
 const SUBMIT_EVENT = 'submit-event';
 
-/** The DOM's own text unions, which no file declares: a text in Rust. */
 const DOM_TEXT_TYPES = new Set(['ScrollBehavior']);
 
-/** `window.scrollTo({ … })`: its one object argument, else null. */
 function windowScrollOptions(call) {
   const callee = call.expression;
   const isMember = ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression);
@@ -1858,8 +1622,6 @@ const ARITHMETIC_OPERATORS = {
   [K.SlashToken]: '/',
 };
 
-/** What `left operator right` gives, or undefined when a side is
- * unknown. */
 function workedOutNumber(left, operator, right) {
   const isEitherUnknown = left === undefined || right === undefined;
   if (isEitherUnknown) {
@@ -1877,9 +1639,6 @@ function workedOutNumber(left, operator, right) {
   return left / right;
 }
 
-/** A part of a worked-out constant as a `type`: a whole literal gains
- * `.0` as a float, and another type is cast with `as`, which Rust allows
- * in a constant. */
 function constantOperand(term, type) {
   if (term.type === type) {
     return term.code;
@@ -1911,8 +1670,6 @@ function lengthAsNumber(item) {
   return cast;
 }
 
-/** A length as the `i32` JavaScript counts it in, any other number as
- * it is. */
 function numberOfLength(item) {
   if (item.type === 'usize') {
     return lengthAsNumber(item);
@@ -1920,7 +1677,6 @@ function numberOfLength(item) {
   return item;
 }
 
-/** Whether one of an icon's props reads state. */
 function iconReadsState(props) {
   for (const prop of props) {
     const items = [prop.value, prop.expr, prop.flag, prop.boolText, prop.optionalBoolText, prop.optionalText];
@@ -1934,7 +1690,6 @@ function iconReadsState(props) {
   return false;
 }
 
-/** Orders `[key, value]` pairs by their keys. */
 function byFirst(first, second) {
   if (first[0] < second[0]) {
     return -1;
@@ -1945,13 +1700,11 @@ function byFirst(first, second) {
   return 0;
 }
 
-/** A doc comment holding `text`, wrapped as the repository wraps them. */
 function docLines(text) {
   const lines = commentLines('///', text);
   return `${lines.join('\n')}\n`;
 }
 
-/** The attributes of a tag after its name, or nothing. */
 function attributesText(attrs) {
   if (attrs.length === 0) {
     return '';
@@ -1959,7 +1712,6 @@ function attributesText(attrs) {
   return ` ${attrs.join(' ')}`;
 }
 
-/** A line after `pad`, or an empty line as it is. */
 function padded(line, pad) {
   if (line === '') {
     return line;
@@ -1967,8 +1719,6 @@ function padded(line, pad) {
   return `${pad}${line}`;
 }
 
-/** The struct a translator type holds (`struct:Tab`, `array:struct:Tab`,
- * `option:struct:Tab`), or `null`. */
 function structNameOf(type) {
   const match = /^(?:option:)?(?:array:)?struct:([A-Za-z0-9_]+)$/.exec(type);
   if (match === null) {
@@ -1977,9 +1727,6 @@ function structNameOf(type) {
   return match[1];
 }
 
-/** `PartialEq` by address for a struct whose values are rows of static
- * constants: the same row is the same value, whatever its fields hold
- * (an icon is a function, which Rust does not compare). */
 function identityEquality(name) {
   const lines = [
     `impl PartialEq for ${name} {`,
@@ -1991,7 +1738,6 @@ function identityEquality(name) {
   return lines.join('\n');
 }
 
-/** `true` or `false` for a boolean literal. */
 function booleanText(node) {
   if (node.kind === K.TrueKeyword) {
     return 'true';
@@ -1999,7 +1745,6 @@ function booleanText(node) {
   return 'false';
 }
 
-/** `text` after a separator, or nothing for an empty list. */
 function argumentsText(args) {
   if (args.length === 0) {
     return '';
@@ -2007,8 +1752,6 @@ function argumentsText(args) {
   return `, ${args.join(', ')}`;
 }
 
-/** The format text and the arguments of `format!("{}ms", a * b)`, so that
- * a style can take them into its own format, or null for other code. */
 function formatParts(code) {
   const start = /^format!\("/.exec(code);
   const ends = code.endsWith(')');
@@ -2065,8 +1808,6 @@ function formatParts(code) {
   return { format, args };
 }
 
-/** `setTimeout(…)` or `window.setTimeout(…)` for one of `names`: the
- * name, else null. */
 function timerKindOf(node, names) {
   if (!ts.isCallExpression(node)) {
     return null;
@@ -2088,8 +1829,6 @@ function timerKindOf(node, names) {
   return name;
 }
 
-/** The start of a list-of-texts state: `vec!["center".to_string()]` for
- * `['center']`, `Vec::new()` for `[]` typed `string[]`, else null. */
 function textListStart(initial, typeArgument) {
   if (!ts.isArrayLiteralExpression(initial)) {
     return null;
@@ -2112,7 +1851,6 @@ function textListStart(initial, typeArgument) {
   return `vec![${texts.join(', ')}]`;
 }
 
-/** Whether a type node is `string[]`. */
 function isTextArrayType(typeNode) {
   const isArray = ts.isArrayTypeNode(typeNode);
   if (!isArray) {
@@ -2121,7 +1859,6 @@ function isTextArrayType(typeNode) {
   return typeNode.elementType.kind === K.StringKeyword;
 }
 
-/** `X` in `(typeof X)[number]`, else null. */
 function listUnionSourceOf(typeNode) {
   const isIndexed = ts.isIndexedAccessTypeNode(typeNode);
   if (!isIndexed) {
@@ -2139,8 +1876,6 @@ function listUnionSourceOf(typeNode) {
   return object.exprName.text;
 }
 
-/** The texts of the module constant `name`, `['merge', 'squash'] as
- * const`, else null. */
 function textListOfConstant(statements, name) {
   for (const statement of statements) {
     if (!ts.isVariableStatement(statement)) {
@@ -2165,7 +1900,6 @@ function textListOfConstant(statements, name) {
   return null;
 }
 
-/** Whether a handler takes one value, of an enum. */
 function isEnumHandler(handler) {
   const hasOneParam = handler.params.length === 1;
   if (!hasOneParam) {
@@ -2174,7 +1908,6 @@ function isEnumHandler(handler) {
   return handler.params[0].type.startsWith('enum:');
 }
 
-/** A handler that takes one number, as `selectPage(page: number)`. */
 function isNumberHandler(handler) {
   const hasOneParam = handler.params.length === 1;
   if (!hasOneParam) {
@@ -2183,8 +1916,6 @@ function isNumberHandler(handler) {
   return NUMBER_TYPES.has(handler.params[0].type);
 }
 
-/** The name `window.setTimeout(finishLoading, delay)` hands its callback
- * by, else null. */
 function delayedHandlerName(node) {
   const kind = timerKindOf(node, ['setTimeout']);
   if (kind === null) {
@@ -2198,8 +1929,6 @@ function delayedHandlerName(node) {
   return callback.text;
 }
 
-/** The names a function body reads before any callback it makes: the
- * reads an effect follows. */
 function directNames(body) {
   const names = new Set();
   const visit = (node) => {
@@ -2216,7 +1945,6 @@ function directNames(body) {
   return names;
 }
 
-/** `head move || line tail`, or the closure over several lines. */
 function closureCall(head, lines, tail) {
   const isOneLine = lines.length === 1;
   if (isOneLine) {
@@ -2227,10 +1955,6 @@ function closureCall(head, lines, tail) {
   return [`${head}move || {`, ...body, `}${tail}`];
 }
 
-/** A function whose every return is an object with a literal `key` and
- * JSX in its other fields, as `copyGlyphOf` returning
- * `{ key: 'copied', icon: <CheckIcon /> }`: its keys and, per field, the
- * JSX each key draws. Else null. */
 function glyphOf(statement) {
   if (statement.body === undefined) {
     return null;
@@ -2278,8 +2002,6 @@ function glyphOf(statement) {
   return { fields, views: new Map() };
 }
 
-/** `{ key: 'copied', icon: <CheckIcon /> }`: its key and its JSX
- * fields, else null. */
 function glyphEntryOf(object) {
   let key = null;
   const views = [];
@@ -2310,7 +2032,6 @@ function glyphEntryOf(object) {
   return { key, views };
 }
 
-/** The key a glyph function's `return { key: … }` gives, else null. */
 function glyphKeyOf(expression, glyph) {
   const isGlyph = glyph !== undefined && glyph !== null;
   if (!isGlyph) {
@@ -2328,10 +2049,6 @@ function glyphKeyOf(expression, glyph) {
   return entry.key;
 }
 
-/** The glyph function a component value holds, else null. */
-/** `ROWS.map((row) => ({ value: row.value, label: <Label row={row} /> }))`:
- * the rows' name, the parameter, the field the value reads and the label's
- * JSX, or null for another shape. */
 function labelViewsOf(expression, scope) {
   const call = unwrap(expression);
   const isMap =
@@ -2383,8 +2100,6 @@ function labelViewsOf(expression, scope) {
   return { rowsName, parameter, valueField, label };
 }
 
-/** Whether `node` calls a function of the module that returns an empty
- * text on some path, `return '';`. */
 function callsEmptyTextFunction(node, scope) {
   const isCall = ts.isCallExpression(node) && ts.isIdentifier(node.expression);
   if (!isCall) {
@@ -2398,8 +2113,6 @@ function callsEmptyTextFunction(node, scope) {
   return returnsEmptyText(binding.node.body);
 }
 
-/** Whether `node` reads a field, `state.announcement`, that an object of
- * the module sets to an empty text, `announcement: ''`. */
 function readsEmptyTextField(node, source) {
   if (!ts.isPropertyAccessExpression(node)) {
     return false;
@@ -2408,7 +2121,6 @@ function readsEmptyTextField(node, source) {
   return setsEmptyTextField(source, name);
 }
 
-/** Whether an object in `node` sets the field `name` to an empty text. */
 function setsEmptyTextField(node, name) {
   const isEmptyField =
     ts.isPropertyAssignment(node) &&
@@ -2429,7 +2141,6 @@ function setsEmptyTextField(node, name) {
   return found;
 }
 
-/** Whether a `return ''` lies in `node`, outside its inner functions. */
 function returnsEmptyText(node) {
   const isEmptyReturn =
     ts.isReturnStatement(node) &&
@@ -2453,8 +2164,6 @@ function returnsEmptyText(node) {
   return found;
 }
 
-/** The function a `map` is given: an arrow, or a function of the module
- * named, `COUNTRIES.map(countryItemOf)`. Null for another argument. */
 function labelFunctionOf(argument, scope) {
   if (ts.isArrowFunction(argument)) {
     return argument;
@@ -2470,8 +2179,6 @@ function labelFunctionOf(argument, scope) {
   return binding.node;
 }
 
-/** The object a function body gives: `({ … })` or a block that only
- * returns it. Null for another body. */
 function returnedObjectOf(body) {
   let returned = body;
   const isBlock = ts.isBlock(body);
@@ -2490,8 +2197,6 @@ function returnedObjectOf(body) {
   return object;
 }
 
-/** `CONTINENTS.flatMap((continent) => continent.countries)`: the rows'
- * name, the parameter and the field whose lists are joined, or null. */
 function joinedListsOf(expression) {
   const call = unwrap(expression);
   const isFlatMap =
@@ -2520,7 +2225,6 @@ function joinedListsOf(expression) {
   return { rowsName: call.expression.expression.text, parameter, field: body.name.text };
 }
 
-/** The name of the state whose Rust name is `rust`, or null. */
 function stateNameOf(rust, scope) {
   for (let current = scope; current !== null; current = current.parent) {
     for (const [name, binding] of current.names) {
@@ -2540,7 +2244,6 @@ function glyphFunctionOfBinding(binding) {
   return binding.glyphFunction ?? null;
 }
 
-/** `await navigator.clipboard.writeText(text);`: the text, else null. */
 function clipboardTextOf(statement) {
   const isStatement = statement !== undefined && ts.isExpressionStatement(statement);
   if (!isStatement) {
@@ -2563,15 +2266,11 @@ function clipboardTextOf(statement) {
   return call.arguments[0];
 }
 
-/** Whether a function declaration is `async`. */
 function isAsyncFunction(node) {
   const modifiers = node.modifiers ?? [];
   return modifiers.some((modifier) => modifier.kind === K.AsyncKeyword);
 }
 
-/** A string literal, quoted or in backticks without parts. */
-/** `function isRole(value: unknown): value is Role`: the parameter's name
- * and the type it tests for, else null. */
 function typeGuardOf(node) {
   const predicate = node.type;
   const isPredicate = predicate !== undefined && ts.isTypePredicateNode(predicate);
@@ -2593,7 +2292,6 @@ function typeGuardOf(node) {
   return { name: parameter.name.text, type: predicate.type };
 }
 
-/** `[{ … }, { … }]`: a list literal whose elements are all objects. */
 function isObjectList(node) {
   if (!ts.isArrayLiteralExpression(node)) {
     return false;
@@ -2603,15 +2301,12 @@ function isObjectList(node) {
   return hasElements && areObjects;
 }
 
-/** The types an optional prop may have, besides an enum. */
 const OPTIONAL_PROP_TYPES = new Set(['str', 'i32', 'f64', 'bool']);
 
 function isTextLiteral(node) {
   return ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
 }
 
-/** `ChangeEvent<HTMLInputElement>` or of a textarea: a handler that
- * reads the new value. */
 function isChangeEventType(typeNode) {
   const isReference = typeNode !== undefined && ts.isTypeReferenceNode(typeNode);
   if (!isReference) {
@@ -2621,8 +2316,6 @@ function isChangeEventType(typeNode) {
   return name === 'ChangeEvent' || name === 'React.ChangeEvent';
 }
 
-/** `KeyboardEvent<HTMLInputElement>`, a key press's event. */
-/** `React.FormEvent<HTMLFormElement>`, a form's submit event. */
 function isSubmitEventType(typeNode) {
   const isReference = typeNode !== undefined && ts.isTypeReferenceNode(typeNode);
   if (!isReference) {
@@ -2641,8 +2334,6 @@ function isKeyboardEventType(typeNode) {
   return name === 'KeyboardEvent' || name === 'React.KeyboardEvent';
 }
 
-/** The Rust type of a translator type, as a closure's parameter spells
- * it. */
 function rustTypeOf(type) {
   if (type === 'vec:f64') {
     return 'Vec<f64>';
@@ -2650,27 +2341,22 @@ function rustTypeOf(type) {
   if (type === 'vec:String') {
     return 'Vec<String>';
   }
-  // A local component's callback that hands an enum, as `onPick`.
   const isEnum = type.startsWith('enum:');
   if (isEnum) {
     return type.slice('enum:'.length);
   }
-  // A session action, as `NewsAction`.
   const isAction = type.startsWith('action:');
   if (isAction) {
     return type.slice('action:'.length);
   }
-  // A session's steps, as `Vec<Step>`.
   const isSteps = type.startsWith('steps:');
   if (isSteps) {
     return `Vec<${type.slice('steps:'.length)}>`;
   }
-  // A session state, as `NewsState`.
   const isState = type.startsWith('state:');
   if (isState) {
     return type.slice('state:'.length);
   }
-  // A list of copied numbers, as the places a rotation visits.
   const isNumberList = type.startsWith('vec:') && isNumber(type.slice('vec:'.length));
   if (isNumberList) {
     return `Vec<${type.slice('vec:'.length)}>`;
@@ -2678,8 +2364,6 @@ function rustTypeOf(type) {
   return type;
 }
 
-/** `{ reducer, initial: INITIAL, resting: RESTING, script: SCRIPT,
- * loopAfter: LOOP_AFTER_MS }`, what `useSession` takes. */
 function isSessionConfigNode(node) {
   if (!ts.isObjectLiteralExpression(node)) {
     return false;
@@ -2694,14 +2378,12 @@ function isSessionConfigNode(node) {
   return keys.has('reducer') && keys.has('script') && keys.has('initial');
 }
 
-/** The fields `useSession` hands as signals of a flag, by name. */
 const SESSION_FLAGS = new Map([
   ['isAutoplaying', 'is_autoplaying'],
   ['isFinished', 'is_finished'],
   ['isInView', 'is_in_view'],
 ]);
 
-/** A copied value handed on: read out of a borrow, `*row`, else as it is. */
 function copiedCode(item, code) {
   if (item.isRef === true) {
     return `*${code}`;
@@ -2709,7 +2391,6 @@ function copiedCode(item, code) {
   return item.code;
 }
 
-/** A value lent to a call: as it is when already a borrow, else `&`. */
 function lentCode(item, code) {
   if (item.isRef === true) {
     return item.code;
@@ -2717,11 +2398,6 @@ function lentCode(item, code) {
   return `&${code}`;
 }
 
-/** Whether the number `name` counts places in a list in `body`: it picks
- * an entry (`CUSTOMERS[index]`), or it, or a local worked out from it
- * (`const next = index + 1`), is worked out with a list's `.length`
- * (`next % CUSTOMERS.length`). A comparison with a length alone, as
- * `index >= MARKS.length`, keeps the caller's number. */
 const ARITHMETIC_TOKENS = new Set([K.PercentToken, K.PlusToken, K.MinusToken, K.AsteriskToken, K.SlashToken]);
 
 function isPlaceParameter(body, name) {
@@ -2753,8 +2429,6 @@ function isPlaceParameter(body, name) {
   return isPlace;
 }
 
-/** `(_, index) => …` with an expression body: an arrow that only reads
- * the place of each entry. */
 function isIndexOnlyArrow(node) {
   const arrow = unwrap(node);
   const isTwoParameterArrow = ts.isArrowFunction(arrow) && arrow.parameters.length === 2;
@@ -2768,8 +2442,6 @@ function isIndexOnlyArrow(node) {
   return isUnusedEntry && isNamedIndex && isExpressionBody;
 }
 
-/** The object literal of the module constant `name` in `source`, else
- * null. */
 function moduleObjectOf(source, name) {
   for (const statement of source.statements) {
     if (!ts.isVariableStatement(statement)) {
@@ -2791,8 +2463,6 @@ function moduleObjectOf(source, name) {
   return null;
 }
 
-/** Whether a derived value's line stays: read by the component, or by a
- * derived value whose line stays. */
 function isDerivedKept(binding, seen = new Set()) {
   if (binding.isRead === true) {
     return true;
@@ -2810,14 +2480,12 @@ function isDerivedKept(binding, seen = new Set()) {
   return false;
 }
 
-/** Whether `node` is `() => value`, an arrow that ignores its entry. */
 function isFillArrow(node) {
   const arrow = unwrap(node);
   const isArrow = ts.isArrowFunction(arrow) && arrow.parameters.length === 0;
   return isArrow && ts.isExpression(arrow.body);
 }
 
-/** Whether `node` calls `Array.from`. */
 function isArrayFromCall(node) {
   const isCall = ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression);
   if (!isCall) {
@@ -2828,8 +2496,6 @@ function isArrayFromCall(node) {
   return isArray && callee.name.text === 'from';
 }
 
-/** `export { MorphingLabel };`: a list of the module's own names, exported
- * as they are named, with no source and no renaming. */
 function isLocalExportList(statement) {
   const isExport = ts.isExportDeclaration(statement);
   const hasNoSource = isExport && statement.moduleSpecifier === undefined;
@@ -2842,7 +2508,6 @@ function isLocalExportList(statement) {
   return clause.elements.every((element) => element.propertyName === undefined && !element.isTypeOnly);
 }
 
-/** The names the module's `export { … }` lists export. */
 function listedExportsOf(statements) {
   const names = new Set();
   for (const statement of statements) {
@@ -2857,7 +2522,6 @@ function listedExportsOf(statements) {
   return names;
 }
 
-/** The name a module statement declares, or null. */
 function declaredNameOf(node) {
   if (ts.isVariableStatement(node)) {
     const declarations = node.declarationList.declarations;
@@ -2874,8 +2538,6 @@ function declaredNameOf(node) {
   return node.name.text;
 }
 
-/** `const page = index + 1;`: its one named declaration with a value,
- * else null. */
 function singleConstDeclaration(statement) {
   const isVariables = ts.isVariableStatement(statement);
   if (!isVariables) {
@@ -2893,8 +2555,6 @@ function singleConstDeclaration(statement) {
   return declaration;
 }
 
-/** Whether the JSX `node` holds a part, an element whose tag starts with
- * a capital or names a member, as `<DrawnCheck />` or `<motion.span>`. */
 function holdsPart(node) {
   let opening = null;
   if (ts.isJsxElement(node)) {
@@ -2919,7 +2579,6 @@ function holdsPart(node) {
   return found;
 }
 
-/** Whether a type node is `React.CSSProperties` or `CSSProperties`. */
 function isStyleTypeNode(node) {
   const isReference = ts.isTypeReferenceNode(node);
   if (!isReference) {
@@ -2929,12 +2588,10 @@ function isStyleTypeNode(node) {
   return name === 'React.CSSProperties' || name === 'CSSProperties';
 }
 
-/** Whether `type` is an owned list of one enum's values, `vec:enum:…`. */
 function isEnumListType(type) {
   return type.startsWith('vec:enum:');
 }
 
-/** The type of an entry of a constant or owned list, else null. */
 function listEntryType(type) {
   if (type.startsWith('array:')) {
     return type.slice('array:'.length);
@@ -2945,8 +2602,6 @@ function listEntryType(type) {
   return null;
 }
 
-/** `{...presence}`, or `initial={lift.initial}` and the like: an
- * attribute through which a motion element plays a presence. */
 function isPresenceAttribute(attribute) {
   if (ts.isJsxSpreadAttribute(attribute)) {
     return true;
@@ -2958,7 +2613,6 @@ function isPresenceAttribute(attribute) {
   return isAccess && expression.name.text === name;
 }
 
-/** `x = value;` on its own, or alone in a block: the value, else null. */
 function soleAssignmentTo(statement, name) {
   let inner = statement;
   const isBlock = ts.isBlock(inner);
@@ -2981,7 +2635,6 @@ function soleAssignmentTo(statement, name) {
   return assignment.right;
 }
 
-/** Whether `node` assigns `name` anywhere. */
 function assignsName(node, name) {
   const isAssignment = ts.isBinaryExpression(node) && node.operatorToken.kind === K.EqualsToken;
   const isToName = isAssignment && ts.isIdentifier(node.left) && node.left.text === name;
@@ -2997,10 +2650,6 @@ function assignsName(node, name) {
   return found;
 }
 
-/** A component's `let x = a;` followed by `if (test) { x = b; }`
- * statements and no other assignment to `x`: a `const` whose value the
- * tests pick, the last passing test winning, as `{ statement, ifCount }`;
- * else null. */
 function letChoiceOf(statements, index) {
   const statement = statements[index];
   const isVariables = ts.isVariableStatement(statement);
@@ -3054,8 +2703,6 @@ function letChoiceOf(statements, index) {
   return { statement: synthetic, ifCount: tests.length };
 }
 
-/** `{ initial: {…}, animate: {…}, exit: {…} }`, with an optional
- * `transition`: the looks of a presence written in place. */
 function isPresenceObject(node) {
   const names = new Set();
   for (const property of node.properties) {
@@ -3071,7 +2718,6 @@ function isPresenceObject(node) {
   return isKnown && hasLooks;
 }
 
-/** `Pick<MotionProps, 'initial' | 'animate' | 'exit' | 'transition'>`. */
 function isPresencePropsType(type) {
   const isPick = ts.isTypeReferenceNode(type) && ts.isIdentifier(type.typeName) && type.typeName.text === 'Pick';
   if (!isPick) {
@@ -3082,10 +2728,8 @@ function isPresencePropsType(type) {
   return isMotionProps;
 }
 
-/** Where a block finds the session hook and its types. */
 const SESSION_PATH = 'hooks::use_session';
 
-/** The text a string literal holds, or null. */
 function textLiteralOf(node) {
   const isText = ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
   if (!isText) {
@@ -3094,8 +2738,6 @@ function textLiteralOf(node) {
   return node.text;
 }
 
-/** The state and action types of `SessionStep<NewsState, NewsAction>`, or
- * null when `type` is no session step. */
 function sessionStepArgsOf(type) {
   const isReference = ts.isTypeReferenceNode(type) && ts.isIdentifier(type.typeName);
   const isStep = isReference && type.typeName.text === 'SessionStep';
@@ -3107,7 +2749,6 @@ function sessionStepArgsOf(type) {
   return args;
 }
 
-/** The return statement a case holds alone, or null. */
 function soleReturnOf(statements) {
   let list = statements;
   const isBlock = list.length === 1 && ts.isBlock(list[0]);
@@ -3121,7 +2762,6 @@ function soleReturnOf(statements) {
   return list[0];
 }
 
-/** The fields of `actionName` a node reads, as `action.id`. */
 function actionFieldsRead(node, actionName) {
   const read = new Set();
   const visit = (child) => {
@@ -3135,9 +2775,6 @@ function actionFieldsRead(node, actionName) {
   return read;
 }
 
-/** The names of the types a session holds as its state: the first type
- * argument of `SessionStep<S, A>` or `SessionConfig<S, A>`, and the type of
- * a `reducer`'s first parameter. */
 function sessionStateTypesOf(source) {
   const states = new Set();
   const addName = (typeNode) => {
@@ -3163,8 +2800,6 @@ function sessionStateTypesOf(source) {
   return states;
 }
 
-/** A field type as a value a person or a script fills holds it: a text
- * owned, a list of texts owned. Lists of rows are not owned yet. */
 function ownedType(type, owner) {
   if (type === 'str') {
     return 'String';
@@ -3172,8 +2807,6 @@ function ownedType(type, owner) {
   if (type === 'array:str') {
     return 'vec:String';
   }
-  // A list of an enum's values, as each step's status: owned, the values
-  // copied.
   const isEnumList = type.startsWith('array:enum:');
   if (isEnumList) {
     return `vec:${type.slice('array:'.length)}`;
@@ -3190,7 +2823,6 @@ function ownedType(type, owner) {
   return type;
 }
 
-/** `React.MouseEvent<HTMLAnchorElement>`, a click's event. */
 function isMouseEventType(typeNode) {
   const isReference = typeNode !== undefined && ts.isTypeReferenceNode(typeNode);
   if (!isReference) {
@@ -3200,7 +2832,6 @@ function isMouseEventType(typeNode) {
   return name === 'MouseEvent' || name === 'React.MouseEvent';
 }
 
-/** `React.PointerEvent<HTMLDivElement>`, a pointer's event. */
 function isPointerEventType(typeNode) {
   const isReference = typeNode !== undefined && ts.isTypeReferenceNode(typeNode);
   if (!isReference) {
@@ -3229,82 +2860,43 @@ class Unit {
     this.icons = new Set();
     this.itemUses = new Map();
     this.items = [];
-    // The module's own enums no other file sees, whose unbuilt variants
-    // rustc reports (markUnbuiltVariants).
     this.privateEnums = [];
     this.helpers = [];
-    // Derived values swapped rows or effects work out again: see
-    // withoutSwapOnlyValues.
     this.swapDerivedSources = [];
     this.helperNames = new Set();
-    // The module's own structs no other file sees, whose fields Leptos may
-    // drop (dropsField).
     this.privateStructs = new Set();
-    // How many components the Leptos view is inside: their children are a
-    // closure, which cannot borrow a row.
     this.partDepth = 0;
-    // The part depth at which the Leptos view entered children drawn more
-    // than once: a component nested deeper moves what it captures into its
-    // own closure, so an owned text there is kept in a `StoredValue`.
     this.calledDepth = 0;
     this.structs = new Map();
-    // The structs of object types written inside a field, by type node.
     this.inlineStructs = new Map();
     this.comparedStructs = new Set();
-    // The structs a function returns that hold only numbers and flags,
-    // copied like them (ownReturnStruct).
     this.copiedStructs = new Set();
-    // A session's states, which own their values and are cloned.
     this.stateStructs = new Set();
-    // The module of each struct another file of the item defines, by name.
     this.structModules = new Map();
-    // The module of each enum another file of the item defines, so a use
-    // line names it when this file writes its name.
     this.enumModules = new Map();
-    // Enums whose module is the first sibling that gave them, until the
-    // sibling that declares them comes.
     this.enumGuesses = new Set();
-    // The names `if let Some(name)` binds around the Dioxus nodes being
-    // written: a value that reads one stays in place, not hoisted above.
     this.optionLocals = [];
-    // The enums of unions of texts, by name: the module's own, built when
-    // first used, and those of the item's other files.
     this.enums = new Map();
-    // The part each enum taken from a part comes from, by name.
     this.enumOrigins = new Map();
-    // The unions of object types, by the name of their enum (unionOfType).
     this.unions = new Map();
-    // The structs of record fields, `RowSeats` for `seats: Record<PlanId,
-    // number>`, with their key's enum and value type (recordFieldStruct).
     this.recordStructs = new Map();
-    // Session actions by enum name: each tag's variant and owned fields.
     this.actionEnums = new Map();
-    // The file each action enum another file gives comes from.
     this.actionModules = new Map();
     this.actionGuesses = new Set();
     this.missing = [];
     this.needsIconTypes = false;
     this.functions = new Map();
     this.component = null;
-    // What the file is: a `component` file of its own, the `index` of an
-    // item of several files, or one of its other `module`s. The last two
-    // export names for the item's other files (`siblings`, by the
-    // specifier that imports them), and the index declares the others.
     this.kind = input.kind ?? 'component';
     this.siblings = input.siblings ?? {};
     this.reactiveProps = input.reactiveProps ?? new Set();
     this.ownedTextProps = input.ownedTextProps ?? new Set();
     this.hashedEnums = input.hashedEnums ?? new Set();
-    // The module functions' parameters a call hands a float, by
-    // `file:function.index`.
     this.floatParamKeys = input.floatParams ?? new Set();
     this.fileKey = String(input.file ?? '');
-    // The structs another file of the item already compares by address.
     this.itemComparedStructs = input.comparedStructs ?? new Set();
     this.childModules = input.modules ?? [];
     this.exports = {};
-    // The plain functions a module file exports, translated even when the
-    // file itself never calls them.
     this.exportedFunctions = [];
     this.namedComponents = [];
     this.currentFrame = null;
@@ -3323,8 +2915,6 @@ class Unit {
     return { code, namesCrate, exports };
   }
 
-  /** The file's components in their order: its default export and the
-   * components it exports by name. */
   translateComponents() {
     const nodes = [...this.namedComponents];
     if (this.component !== null) {
@@ -3339,8 +2929,6 @@ class Unit {
     return components;
   }
 
-  /** What the file gives the item's other files, as a table row gives
-   * its exports, with the structs their fields read through. */
   exportRow() {
     const structs = [...this.structs.entries()];
     const enums = [...this.enums.entries()];
@@ -3348,13 +2936,10 @@ class Unit {
     const records = [...this.recordStructs.entries()];
     const actions = [...this.actionEnums.entries()];
     const enumOrigins = [...this.enumOrigins.entries()];
-    // The enums the file declares, not the ones it took from a sibling.
     const ownEnums = [...this.enums.keys()].filter((name) => !this.enumModules.has(name));
     const ownActions = [...this.actionEnums.keys()].filter((name) => !this.actionModules.has(name));
     return { exports: this.exports, structs, enums, unions, records, actions, enumOrigins, ownEnums, ownActions };
   }
-
-  // ----- module level -----
 
   collect() {
     const statements = this.source.statements;
@@ -3391,7 +2976,6 @@ class Unit {
       return;
     }
     const sibling = this.siblings[module];
-    // The types a file may import: another file's, or a part's enum.
     const typeRow = MODULES[module] ?? sibling;
     if (clause.isTypeOnly) {
       if (typeRow !== undefined) {
@@ -3432,8 +3016,6 @@ class Unit {
     }
   }
 
-  /** `import type { ShapeId } from './data'`: the types another file of the
-   * item exports, which this one reads. */
   bindTypeImports(module, row, clause) {
     const bindings = clause.namedBindings;
     const isNamed = bindings !== undefined && ts.isNamedImports(bindings);
@@ -3447,8 +3029,6 @@ class Unit {
     }
   }
 
-  /** One type of another file of the item, when it gave the type a Rust
-   * form: its enum or its struct. */
   bindTypeImport(module, row, exported, local) {
     const exportRow = row.exports[exported];
     if (exportRow === undefined) {
@@ -3464,7 +3044,6 @@ class Unit {
       return;
     }
     this.scope.set(local, { ...exportRow, module, row });
-    // A part's types are its enums: its structs come with its values.
     const isPart = MODULES[module] !== undefined;
     if (isPart) {
       this.adoptEnums(row, true);
@@ -3552,8 +3131,6 @@ class Unit {
     this.adoptStructs(row);
   }
 
-  /** The structs another file of the item defines, so the fields of its
-   * constants read here. */
   adoptStructs(row) {
     const structs = row.structs ?? [];
     for (const [name, fields] of structs) {
@@ -3571,8 +3148,6 @@ class Unit {
     const actions = row.actions ?? [];
     for (const [name, action] of actions) {
       this.actionEnums.set(name, action);
-      // The file that declares the action enum, as `./session`, is its
-      // module; else the first file that gives it.
       const isKnown = this.actionModules.has(name);
       const isOwn = row.ownActions === undefined || row.ownActions.includes(name);
       const isGuess = this.actionGuesses.has(name);
@@ -3595,8 +3170,6 @@ class Unit {
 
   adoptEnums(row, isPart = false) {
     const enums = row.enums ?? [];
-    // A sibling names the part each enum it took from a part comes from,
-    // as `BrandSlug` from `lib::brand_logos`: it is imported from there.
     const origins = new Map(row.enumOrigins ?? []);
     for (const [name, enumType] of enums) {
       this.enums.set(name, enumType);
@@ -3609,9 +3182,6 @@ class Unit {
         this.enumModules.set(name, origin);
         continue;
       }
-      // A sibling lists the enums it took from another file too: the file
-      // that declares the enum, as `./session`, is its module; else the
-      // first file that gives it, as `./data`.
       const isKnown = this.enumModules.has(name);
       const isOwn = row.ownEnums === undefined || row.ownEnums.includes(name);
       const isGuess = this.enumGuesses.has(name);
@@ -3682,8 +3252,6 @@ class Unit {
     skip(`module statement ${kindName(statement)}`);
   }
 
-  /** Whether `node` is exported: by its `export` keyword, or by name in
-   * an `export { … }` list of the module. */
   isExported(node) {
     const modifiers = ts.getModifiers(node) ?? [];
     const hasKeyword = modifiers.some((modifier) => modifier.kind === K.ExportKeyword);
@@ -3700,9 +3268,6 @@ class Unit {
     return modifiers.some((modifier) => modifier.kind === K.DefaultKeyword);
   }
 
-  /** The texts of a union of texts, with the texts of each union of the
-   * file it names spread in: `'all' | CategoryId`. Null when a member is
-   * something else. */
   unionTexts(members) {
     const values = [];
     for (const member of members) {
@@ -3728,8 +3293,6 @@ class Unit {
   collectTypeAlias(statement) {
     const name = statement.name.text;
     const type = statement.type;
-    // `type PresenceProps = Pick<MotionProps, 'initial' | 'animate' | …>`:
-    // what a motion element spreads to come and go.
     const isPresenceProps = isPresencePropsType(type);
     if (isPresenceProps) {
       this.scope.set(name, { kind: 'motion-type', name: 'PresenceProps' });
@@ -3742,7 +3305,6 @@ class Unit {
     }
     const isListUnion = listUnionSourceOf(type) !== null;
     if (isListUnion) {
-      // Registered with its list by collectListUnions.
       return;
     }
     if (ts.isUnionTypeNode(type)) {
@@ -3777,8 +3339,6 @@ class Unit {
         return;
       }
     }
-    // `type UsageAction = { type: 'periodPicked'; period: PeriodId }`: a
-    // session action of one kind.
     const singleTag = ts.isTypeLiteralNode(type) ? tagTextOf(type, 'type') : null;
     if (singleTag !== null) {
       const tag = { key: 'type', values: [singleTag] };
@@ -3792,10 +3352,6 @@ class Unit {
     this.scope.set(name, { kind: 'type-unknown', name });
   }
 
-  /** `type MergeMethod = (typeof MERGE_METHODS)[number]` over a module
-   * list of texts: the union of those texts, an enum, and the list holds
-   * its variants. Registered before the module's statements, since the
-   * list comes first. */
   collectListUnions(statements) {
     this.listUnions = new Map();
     for (const statement of statements) {
@@ -3818,9 +3374,6 @@ class Unit {
     }
   }
 
-  /** The enum of a union of texts, written once a field, a constant or a
-   * prop declares it: `type ShapeId = 'orbit' | 'peaks'` is `ShapeId`, with
-   * `'orbit'` as `ShapeId::Orbit`. */
   enumOfType(binding) {
     if (binding.enumType !== null) {
       return binding.enumType;
@@ -3843,7 +3396,6 @@ class Unit {
     const isExported = this.isExported(statement);
     const visibility = visibilityOf(isExported);
     const lines = Object.values(variants).map((variant) => `    ${variant},`);
-    // Another file keys rows by it (HashedEnum).
     let derives = 'Clone, Copy, PartialEq, Eq';
     if (this.hashedEnums.has(name)) {
       derives = `${derives}, Hash`;
@@ -3863,8 +3415,6 @@ class Unit {
     return enumType;
   }
 
-  /** The enum a type name stands for, the module's own or another file's,
-   * or null. */
   enumTypeOf(typeName) {
     const binding = this.scope.get(typeName);
     if (binding === undefined) {
@@ -3880,7 +3430,6 @@ class Unit {
     return null;
   }
 
-  /** The enum of a type annotation that names one, or null. */
   declaredEnum(typeNode) {
     const isNamed = typeNode !== undefined && ts.isTypeReferenceNode(typeNode) && ts.isIdentifier(typeNode.typeName);
     if (!isNamed) {
@@ -3893,8 +3442,6 @@ class Unit {
     return this.enumTypeOf(typeNode.typeName.text);
   }
 
-  /** A text written where an enum is expected, as its variant:
-   * `'peaks'` is `ShapeId::Peaks`. */
   enumValue(type, node, owner) {
     const name = type.slice('enum:'.length);
     const enumType = this.enums.get(name);
@@ -3903,10 +3450,8 @@ class Unit {
     }
     const inner = unwrap(node);
     const isText = ts.isStringLiteral(inner) || ts.isNoSubstitutionTemplateLiteral(inner);
-    // A number union, as `SeriesSlot`, names its variants by number.
     const isNumber = ts.isNumericLiteral(inner);
     const isKey = isText || isNumber;
-    // `from: FIRST_AGENT`, a constant of the same enum: its name.
     const constant = this.enumConstantOf(inner, type);
     if (constant !== null) {
       return constant;
@@ -3922,7 +3467,6 @@ class Unit {
     return `${name}::${variant}`;
   }
 
-  /** Imports the enum `name` when another file of the item gives it. */
   useSiblingEnum(name) {
     const module = this.enumModules.get(name);
     if (module !== undefined) {
@@ -3930,8 +3474,6 @@ class Unit {
     }
   }
 
-  /** The Rust name of the module constant `node` names when it holds a
-   * value of the enum `type`, else null. */
   enumConstantOf(node, type) {
     if (!ts.isIdentifier(node)) {
       return null;
@@ -3945,8 +3487,6 @@ class Unit {
     return binding.rust;
   }
 
-  /** The struct of an object type, written once a constant or a field
-   * declares it, since a type of props is no data. */
   structOfType(binding) {
     if (binding.struct === null) {
       this.collectStructType(binding);
@@ -3954,9 +3494,6 @@ class Unit {
     return binding.struct;
   }
 
-  /** `type NewsState = { isOpen: boolean; readIds: string[] }`, a
-   * session's state: a struct that owns its values, cloned as the reducer
-   * makes the next one. */
   collectStateStruct(binding, isExported) {
     const { statement, literal, rust: name } = binding;
     const fieldTypes = new Map();
@@ -3982,9 +3519,6 @@ class Unit {
     }
   }
 
-  /** Whether a component of the item holds the struct `name` in a state,
-   * as `useState<Change>`, and every field of it is copied: the struct is
-   * then copied too, a value rather than a borrowed row. */
   isStateCopy(name) {
     const stateTypes = this.input.stateTypes;
     const isHeld = stateTypes !== undefined && stateTypes.has(name);
@@ -3998,11 +3532,9 @@ class Unit {
     return [...fields.values()].every((field) => isCopyType(field.type));
   }
 
-  /** Imports each struct of another file that `spelled` names. */
   useSiblingStructs(spelled) {
     for (const match of spelled.matchAll(/[A-Z][A-Za-z0-9]*/g)) {
       const name = match[0];
-      // A type the file imports by name comes from that file.
       const imported = this.scope.get(name);
       const isImported = imported !== undefined && imported.row !== undefined;
       if (isImported) {
@@ -4014,12 +3546,10 @@ class Unit {
         this.useItem(module, name);
         continue;
       }
-      // An enum a list of the signature holds, as `Vec<BrandSlug>`.
       this.useSiblingEnum(name);
     }
   }
 
-  /** The state struct `typeNode` names, written once, or null. */
   stateStructOf(typeNode) {
     const isNamed = typeNode !== undefined && ts.isTypeReferenceNode(typeNode) && ts.isIdentifier(typeNode.typeName);
     if (!isNamed) {
@@ -4042,10 +3572,6 @@ class Unit {
     return this.structOfType(binding);
   }
 
-  /** The enum of a session's actions, a union of objects tagged by
-   * `type`, or null when `binding` is none: `{ type: 'read'; id: string }`
-   * is the variant `Read { id: String }`, and its fields own their values,
-   * since a person's typing or a script fills them. */
   actionEnumOf(binding) {
     if (binding === undefined) {
       return null;
@@ -4111,8 +3637,6 @@ class Unit {
     return name;
   }
 
-  /** `type Feature = { title: string; shortcut?: string }`: a struct, with
-   * an `Option` for each optional field. */
   collectStructType(binding) {
     const { statement, literal, rust: name } = binding;
     const isExported = this.isExported(statement);
@@ -4145,12 +3669,6 @@ class Unit {
     }
   }
 
-  /** The enum of a union of object types, written once a constant or a
-   * field declares it: each member is a struct named after its tag and the
-   * union (`WordToken` for `kind: 'word'` in `Token`), held by a variant
-   * (`Token::Word`). The fields every member has alike are the enum's
-   * methods, so that `token.id` is `token.id()`; `as_word()` gives the
-   * member when the value is one. */
   unionOfType(binding) {
     if (binding.struct !== null) {
       return binding.struct;
@@ -4215,9 +3733,6 @@ class Unit {
     return name;
   }
 
-  /** The Rust of a union of object types: its enum, with the methods of
-   * the fields its members share and, for each member the module tests
-   * for (all when other files may), its `as_` method. */
   unionCode(union) {
     const { name, variants, shared, isExported } = union;
     const visibility = visibilityOf(isExported);
@@ -4263,8 +3778,6 @@ class Unit {
     return `${enumCode}\n\nimpl ${name} {\n${methods.join('\n\n')}\n}`;
   }
 
-  /** One value of a union of object types, `Token::Word(WordToken { … })`
-   * for `{ kind: 'word', … }`. */
   unionValue(union, node, owner) {
     if (!ts.isObjectLiteralExpression(node)) {
       skip(`${owner} is no object`);
@@ -4287,8 +3800,6 @@ class Unit {
     return `${union.name}::${member.variant}(${code})`;
   }
 
-  /** `token.kind === 'mark'` on a union of object types: the row, its
-   * member and the `as_` call that gives it, or null for another test. */
   unionTest(node, context) {
     const isEquality = ts.isBinaryExpression(node) && node.operatorToken.kind === K.EqualsEqualsEqualsToken;
     if (!isEquality) {
@@ -4321,7 +3832,6 @@ class Unit {
     return { name: tested.expression.text, call, struct: member.struct };
   }
 
-  /** The type of a field a type alias declares. */
   declaredFieldType(node, owner) {
     if (node === undefined) {
       skip(`${owner} has no type`);
@@ -4401,9 +3911,6 @@ class Unit {
     skip(`${owner} has the type ${typeName}`);
   }
 
-  /** `items: { term: string; text: string }[]` in `ListContentBlock`: a
-   * struct of its own, named after the type and the field,
-   * `ListContentBlockItem`. */
   fieldInlineStruct(node, owner) {
     const known = this.inlineStructs.get(node);
     if (known !== undefined) {
@@ -4422,8 +3929,6 @@ class Unit {
     return this.structOfType(binding);
   }
 
-  /** A tuple whose members share one type (`[string, string, string]`) as
-   * a list of that type. */
   tupleFieldType(node, owner) {
     const hasLabels = node.elements.some(isMarkedTupleMember);
     const isEmpty = node.elements.length === 0;
@@ -4440,10 +3945,6 @@ class Unit {
     return `array:${first}`;
   }
 
-  /** `seats: Record<PlanId, number>` in a type of the module: a struct
-   * named after the type and the field, `RowSeats`, with one field per
-   * variant of the key's enum and a `get(key)` method (recordGetCode), as
-   * public as the type. Null for another type. */
   recordFieldStruct(node, owner) {
     const isRecord = node.typeName.text === 'Record';
     const hasTwoArguments = node.typeArguments?.length === 2;
@@ -4473,7 +3974,6 @@ class Unit {
     }
     const fieldTypes = new Map();
     for (const [text, variant] of Object.entries(enumType.variants)) {
-      // `get` reads every field, so Leptos keeps them all.
       fieldTypes.set(text, { rust: localName(variant), type: valueType, isRead: true });
     }
     const statement = topStatementOf(node);
@@ -4483,8 +3983,6 @@ class Unit {
     return name;
   }
 
-  /** The object literals the module writes under a key, as the values of
-   * every `seats: { … }`. */
   objectsUnderKey(key) {
     const objects = [];
     const visit = (node) => {
@@ -4498,9 +3996,6 @@ class Unit {
     return objects;
   }
 
-  /** The `impl` of a record struct (recordFieldStruct): `get(key)` gives
-   * the field of the key's variant, a struct borrowed, another value as
-   * it is. */
   recordGetCode(name, fieldTypes, isPublic) {
     const { enumType, valueType } = this.recordStructs.get(name);
     const visibility = visibilityOf(isPublic);
@@ -4528,9 +4023,6 @@ class Unit {
     return lines.join('\n');
   }
 
-  /** `kind: 'dimension' | 'measure'` in a type of the module: the enum of
-   * that union, named after the type and the field, `FieldKind`, as
-   * public as the type. Null for another type. */
   inlineUnionEnum(node, owner) {
     if (!ts.isUnionTypeNode(node)) {
       return null;
@@ -4567,9 +4059,6 @@ class Unit {
     return this.enumOfType(binding);
   }
 
-  /** The enum of a union the module declares that holds every one of
-   * `values`, as `Answer` for `'yes' | 'no'` beside `type Answer = 'none'
-   * | 'yes' | 'no'`, or null: a narrower union reads as the wider one. */
   widerUnionOfNode(node) {
     if (!ts.isUnionTypeNode(node)) {
       return null;
@@ -4593,7 +4082,6 @@ class Unit {
         return this.enumOfType(binding);
       }
     }
-    // An enum another file of the item gives, as `Answer` from `./session`.
     for (const [name, module] of this.enumModules) {
       const enumType = this.enums.get(name);
       const texts = Object.keys(enumType.variants);
@@ -4607,9 +4095,6 @@ class Unit {
     return null;
   }
 
-  /** `number` for a field `key`: `i32` when every number the module
-   * writes under `key`, alone or in a list, is whole, `f64` when one has a
-   * fraction. */
   numberFieldType(key) {
     let hasFraction = false;
     const noteNumber = (node) => {
@@ -4645,8 +4130,6 @@ class Unit {
     return 'i32';
   }
 
-  /** Whether a field `key` is given to a part's prop that takes a `usize`,
-   * as `step={step}` or `step={item.step}` on `StepperItem`. */
   passesAsCount(key, number = 'usize') {
     let found = false;
     const visit = (node) => {
@@ -4663,8 +4146,6 @@ class Unit {
     return found;
   }
 
-  /** Whether the name `name` is the index of an entry of a module list
-   * constant somewhere in the file, as `TIPS[tipIndex]`. */
   indexesConstantList(name) {
     let found = false;
     const visit = (node) => {
@@ -4686,7 +4167,6 @@ class Unit {
     return found;
   }
 
-  /** Whether a JSX attribute sets an imported part's `usize` prop. */
   isCountProp(attribute, number = 'usize') {
     const opening = attribute.parent.parent;
     const hasNamedTag = ts.isIdentifier(opening.tagName);
@@ -4705,7 +4185,6 @@ class Unit {
     return prop.number === number;
   }
 
-  /** Whether the file imports `name` as the icons' `Icon` type. */
   importsIconType(name) {
     for (const statement of this.source.statements) {
       const isIconsImport =
@@ -4726,8 +4205,6 @@ class Unit {
     return false;
   }
 
-  /** A struct the module writes, at `order`, public with public fields
-   * when another module reads it. */
   defineStruct(name, fieldTypes, isPublic, order) {
     const binding = this.scope.get(name);
     const isOwnType = binding !== undefined && binding.kind === 'object-type';
@@ -4742,16 +4219,12 @@ class Unit {
     this.items.push({ order, struct: { name, fieldTypes, isPublic } });
   }
 
-  /** Whether the Leptos module drops a field of its own struct, which only
-   * a row's `key` reads in React: Leptos draws no keys. */
   dropsField(structName, field) {
     const isOwn = this.privateStructs.has(structName);
     const isUnread = field.isRead !== true;
     return this.isLeptos && isOwn && isUnread;
   }
 
-  /** `name: value` of a struct value, marked so that `render` drops it
-   * with its field when no code reads the field. */
   fieldInit(structName, key, text) {
     const isOwn = this.privateStructs.has(structName);
     const mayDrop = this.isLeptos && isOwn;
@@ -4761,9 +4234,6 @@ class Unit {
     return `${FIELD_OPEN}${structName}${FIELD_KEY}${key}${FIELD_TEXT}${text}${FIELD_CLOSE}`;
   }
 
-  /** The module's text without the marks of `fieldInit`: each marked
-   * field kept, or dropped with its separator. Inner values first, so that
-   * a struct inside a struct resolves before its owner. */
   resolveFieldInits(text) {
     let resolved = text;
     for (;;) {
@@ -4808,7 +4278,6 @@ class Unit {
     return `${derive}${visibility}struct ${name} {\n${lines.join('\n')}\n}`;
   }
 
-  /** The translator type of a type annotation, with its Rust spelling. */
   typeOf(node, owner) {
     if (node === undefined) {
       skip(`${owner} has no type`);
@@ -4894,9 +4363,6 @@ class Unit {
     skip(`${owner} has the type ${node.getText(this.source)}`);
   }
 
-  /** `onPick: (fact: FactId) => void`: a callback the component calls
-   * with the one value it hands over, or with nothing. Leptos's
-   * `Callback`, Dioxus's `EventHandler`. Null for another type. */
   callbackProp(node, name, key) {
     const isFunction = node !== undefined && ts.isFunctionTypeNode(node);
     if (!isFunction) {
@@ -4916,8 +4382,6 @@ class Unit {
     const [parameter] = node.parameters;
     if (parameter !== undefined) {
       param = this.typeOf(parameter.type, `the value the prop ${name} hands over`);
-      // A text the component hands from an owned one, as what the person
-      // types: owned (callbackPropCall).
       const isOwnedText = param.type === 'str' && this.ownedTextProps.has(key);
       if (isOwnedText) {
         param = { type: 'String', rust: 'String' };
@@ -4932,7 +4396,6 @@ class Unit {
     return { name, isClass: false, rust: localName(name), type, spelled, isReactive: false, isCallback: true, param };
   }
 
-  /** `onPick(next)` on a callback prop: Leptos runs it, Dioxus calls it. */
   callbackPropCall(binding, args, context) {
     markCapturedUsed(binding);
     let expected = 0;
@@ -4947,8 +4410,6 @@ class Unit {
     if (binding.param !== null) {
       const item = this.expression(args[0], context);
       reads.push(...item.reads);
-      // An owned text handed to a callback of static text: the callback
-      // takes a `String`, once the item's files are translated again.
       const isOwnedText = item.type === 'String' && binding.param.type === 'str' && binding.component !== undefined;
       if (isOwnedText) {
         throw new OwnedTextProp(binding.component, binding.name);
@@ -4962,8 +4423,6 @@ class Unit {
     return value(`${binding.rust}.${method}(${argument})`, 'unit', 9, reads);
   }
 
-  /** `onClick={onEdit}`: the event calls the callback prop, with the
-   * value the event gives when the callback takes one. */
   callbackPropHandler(binding, name, valueType) {
     markCapturedUsed(binding);
     let method = 'call';
@@ -4979,9 +4438,6 @@ class Unit {
     return value(`move |value: ${rustType(valueType)}| ${binding.rust}.${method}(value)`, 'handler', 0);
   }
 
-  /** A prop's type: `FactId | null` as an optional enum and `string |
-   * null` as an optional owned text, as `usePress` gives them; else its
-   * type. */
   propTypeOf(node, name) {
     const owner = `the prop ${name}`;
     const inner = nullableInner(node);
@@ -5002,7 +4458,6 @@ class Unit {
     return { type: `option:${typed.type}`, rust: `Option<${typed.rust}>` };
   }
 
-  /** `App['id']`: the type of a field of a struct, else null. */
   indexedFieldType(node) {
     if (!ts.isIndexedAccessTypeNode(node)) {
       return null;
@@ -5024,8 +4479,6 @@ class Unit {
     return { type: field.type, rust: rustType(field.type) };
   }
 
-  /** `boolean | null`, what `usePrefersReducedMotion` gives before it
-   * knows: a `bool` in Rust, false until then. */
   isNullableBool(node) {
     if (!ts.isUnionTypeNode(node)) {
       return false;
@@ -5039,8 +4492,6 @@ class Unit {
     return startsWithBool && isNull;
   }
 
-  /** The struct a type names, a local one or one the item's other files
-   * export, or null. */
   namedStruct(node) {
     const isNamed = ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName);
     if (!isNamed) {
@@ -5075,9 +4526,6 @@ class Unit {
     }
   }
 
-  /** A constant other files of the item import. */
-  /** The step type `typeNode` names (`Step`), written once as the alias
-   * `type Step = SessionStep<NewsState, NewsAction>`, or null. */
   stepTypeOf(typeNode) {
     const isNamed = typeNode !== undefined && ts.isTypeReferenceNode(typeNode) && ts.isIdentifier(typeNode.typeName);
     if (!isNamed) {
@@ -5109,7 +4557,6 @@ class Unit {
     return binding;
   }
 
-  /** The step type of a list type, `Step[]` or `readonly Step[]`, or null. */
   scriptStepOf(typeNode) {
     let list = typeNode;
     const isReadonly = list !== undefined && ts.isTypeOperatorNode(list) && list.operator === K.ReadonlyKeyword;
@@ -5123,9 +4570,6 @@ class Unit {
     return this.stepTypeOf(list.elementType);
   }
 
-  /** `export const SCRIPT: Step[] = [ … ]`: the steps a session plays, as
-   * a function that builds them, `script()`, since an action owns its
-   * values and a test may hold a closure. */
   collectScript(name, step, node, order, isExported) {
     if (!ts.isArrayLiteralExpression(node)) {
       skip(`${name} is no list of steps`);
@@ -5141,9 +4585,6 @@ class Unit {
     this.exportConstant(name, binding, isExported);
   }
 
-  /** A written list of steps: `vec![…]`, or, with spread step lists in it
-   * (`...typing(REASON, 1100)`), the runs of steps and the spread lists
-   * joined, `[vec![…], typing(REASON, 1100)].concat()`. */
   stepsList(node, step, context, indent) {
     const parts = [];
     const reads = [];
@@ -5184,9 +4625,6 @@ class Unit {
     return value(`[${parts.join(', ')}].concat()`, type, 9, [...new Set(reads)]);
   }
 
-  /** The steps a function returns for a list of steps, or null: a written
-   * list, or `prefixes.map((value, index) => ({ … }))`, a step per text,
-   * as the demonstration types it. */
   stepsOf(node, step, context) {
     if (ts.isArrayLiteralExpression(node)) {
       return this.stepsList(node, step, context, '    ');
@@ -5227,9 +4665,6 @@ class Unit {
     return value(`${iterator}.map(${closure} ${code}).collect()`, `steps:${step.rust}`, 9, list.reads);
   }
 
-  /** One step of a script: `{ after: 2000, by: 'demo', press: 'trigger',
-   * action: { type: 'opened' } }` as `SessionStep::new(2000.0,
-   * NewsAction::Opened).by(StepBy::Demo).press("trigger")`. */
   scriptStep(node, step, context) {
     const inner = unwrap(node);
     if (!ts.isObjectLiteralExpression(inner)) {
@@ -5286,7 +4721,6 @@ class Unit {
     return `SessionStep::new(${after}, ${action})${calls.join('')}`;
   }
 
-  /** A step's delay as an `f64`: `2000.0` for `2000`. */
   stepDelay(node, context) {
     const isNumber = ts.isNumericLiteral(node);
     if (isNumber) {
@@ -5301,8 +4735,6 @@ class Unit {
     return this.convert(item, 'f64', 'a step delay');
   }
 
-  /** A test on the state a step or a hold reads, `hasRetried`: the module
-   * function that takes the state, named as it is. */
   stateTest(node, step) {
     if (!ts.isIdentifier(node)) {
       skip(`${step.rust}.isAnswered holds ${kindName(node)}`);
@@ -5316,9 +4748,6 @@ class Unit {
     return binding.rust;
   }
 
-  /** An action written for `enumName`: `{ type: 'read', id }` as
-   * `NewsAction::Read { id: id.to_string() }`, any other value as it
-   * converts. */
   actionValue(node, enumName, context) {
     const inner = unwrap(node);
     if (!ts.isObjectLiteralExpression(inner)) {
@@ -5390,8 +4819,6 @@ class Unit {
     return value(`${enumName}::${variant.variant} { ${parts.join(', ')} }`, `action:${enumName}`, 9, [...new Set(reads)]);
   }
 
-  /** `export const INITIAL: NewsState = { … }`: a state owns its values,
-   * which no constant holds, so a function gives it, `initial()`. */
   collectStateConstant(name, stateName, node, order, isExported) {
     const rust = snake(name.toLowerCase());
     const type = `state:${stateName}`;
@@ -5544,7 +4971,6 @@ class Unit {
     if (structRecord !== null) {
       this.scope.set(name, structRecord);
       if (isExported) {
-        // Other files call its function, so it is written now, public.
         structRecord.isExported = true;
         this.structRecordFunction(structRecord);
         this.exports[name] = structRecord;
@@ -5581,8 +5007,6 @@ class Unit {
       return;
     }
     let constant = this.literalConstant(inner);
-    // `toolCountOf(…)`, or a template that reads such calls: worked out
-    // by a function, as React works it out when the module loads.
     const isWorkedOut = ts.isCallExpression(inner) || ts.isTemplateExpression(inner);
     const isComputed = constant === null && isWorkedOut;
     if (isComputed) {
@@ -5608,9 +5032,6 @@ class Unit {
     this.exportConstant(name, binding, isExported);
   }
 
-  /** `const BRAND = { '--gem': 'var(--primary)' } as React.CSSProperties`,
-   * or a constant declared `CSSProperties`, whose values are literal texts
-   * and numbers: the style text React writes, else null. */
   styleConstantOf(declaration, inner) {
     const typeNode = declaredOrCastType(declaration);
     const isStyle = isStyleType(typeNode);
@@ -5642,9 +5063,6 @@ class Unit {
     return declarations.join(';');
   }
 
-  /** One style declaration whose value the module works out, as
-   * `` `calc(var(--cell) * ${COLUMNS})` `` or a text constant: the text
-   * React writes, else null. */
   constantStyleDeclaration(key, node) {
     const constant = this.literalConstant(node);
     if (constant === null) {
@@ -5667,10 +5085,6 @@ class Unit {
     return `${cssName}:${constant.number}${unit}`;
   }
 
-  /** `const RESTING = restingOf()`: a constant a call works out when the
-   * module loads, as a function without parameters, `fn resting()`, which
-   * each read calls. The call's functions are pure, so every read gives
-   * the same value. */
   collectComputedConstant(name, declaration, order, isExported) {
     const returned = ts.factory.createReturnStatement(declaration.initializer);
     const body = ts.factory.createBlock([returned]);
@@ -5686,8 +5100,6 @@ class Unit {
     this.exportConstant(name, binding, isExported);
   }
 
-  /** `Transition` or `Variants` when a constant is declared with motion's
-   * type, else null. */
   motionTypeName(typeNode) {
     if (typeNode === undefined) {
       return null;
@@ -5704,9 +5116,6 @@ class Unit {
     return binding.name;
   }
 
-  /** `const SWAP: Transition = { duration: 0.15, ease: [0.2, 0, 0, 1] }`
-   * becomes a `Transition` constant; `const LOOKS: Variants = { … }` the
-   * `PresenceMotion` the file's motion elements play with those looks. */
   collectMotionConstant(name, rust, motionType, node, order, isExported) {
     if (!ts.isObjectLiteralExpression(node)) {
       skip(`motion constant ${name} that is not an object`);
@@ -5736,8 +5145,6 @@ class Unit {
     this.exportConstant(name, binding, isExported);
   }
 
-  /** A motion transition's Rust form, and the delay it waits, which the
-   * presence carries apart. */
   motionTransition(node, owner) {
     const fields = new Map();
     for (const property of node.properties) {
@@ -5795,9 +5202,6 @@ class Unit {
     return { code: `Transition::tween(${duration}, ${curve})`, delay };
   }
 
-  /** `{ ...SIZE_SPRING, opacity: { duration: 0.2, ease } }`: a transition
-   * constant spread, with the transition opacity takes instead. Its parts,
-   * or null for a transition that spreads nothing. */
   spreadTransition(node, owner) {
     const spreads = node.properties.filter((property) => ts.isSpreadAssignment(property));
     if (spreads.length === 0) {
@@ -5833,9 +5237,6 @@ class Unit {
     return { base, opacityNode };
   }
 
-  /** A spread transition as two constants: the one it spreads, under its
-   * own name, and `<NAME>_OPACITY`, the one opacity moves with. A look
-   * that carries it gives the second as its `opacity_transition`. */
   collectSpreadTransition(name, rust, spread, order) {
     const opacity = this.motionTransition(spread.opacityNode, `${name}.opacity`);
     const hasOwnDelay = opacity.delay !== '0.0';
@@ -5852,11 +5253,6 @@ class Unit {
     this.items.push({ order, code: `const ${opacityRust}: Transition = ${opacity.code};` });
   }
 
-  /** An ease that names a curve constant, as `ease: EASE_OUT_STRONG`
-   * from the motion presets: the constant's Rust name, or null. */
-  /** `const EASE: [number, number, number, number] = [0.23, 1, 0.32, 1]`:
-   * a cubic bezier's points, as motion's `CubicBezier`. Null for another
-   * constant. */
   curveConstantOf(node, typeNode, name) {
     const isTuple = typeNode !== undefined && ts.isTupleTypeNode(typeNode);
     if (!isTuple) {
@@ -5887,7 +5283,6 @@ class Unit {
     return binding.rust;
   }
 
-  /** A number literal of a motion value, as a Rust `f64`. */
   motionNumber(node, owner) {
     const inner = unwrap(node);
     const isNegative = ts.isPrefixUnaryExpression(inner) && inner.operator === K.MinusToken;
@@ -5908,10 +5303,6 @@ class Unit {
     return `${sign}${text}`;
   }
 
-  /** The labels and the transition the file's motion elements play their
-   * looks with: `initial`, `animate` and `exit` name a look of their
-   * `variants`. Every element of the file must give the same ones, as a
-   * `Variants` constant becomes one `PresenceMotion`. */
   motionSpec() {
     if (this.foundMotionSpec !== undefined) {
       return this.foundMotionSpec;
@@ -5932,7 +5323,6 @@ class Unit {
     return first;
   }
 
-  /** The labels and transitions of the file's own motion elements. */
   ownMotionSpecs() {
     const specs = [];
     const visit = (node) => {
@@ -5949,10 +5339,6 @@ class Unit {
     return specs;
   }
 
-  /** The labels a `Variants` constant is played with: the file's own
-   * motion elements', or, in a module that holds looks and draws none,
-   * those of the files that import it and play its looks. There, every
-   * element whose labels name looks of the constant must give the same. */
   lookSpecOf(node, owner) {
     const ownSpecs = this.ownMotionSpecs();
     const importers = this.input.importers ?? [];
@@ -5993,9 +5379,6 @@ class Unit {
     return first;
   }
 
-  /** The labels and transitions of the motion elements, in the files that
-   * import this module, whose `variants` come from it: a function it
-   * exports, called in the attribute or in a constant the attribute names. */
   importerMotionSpecs() {
     if (this.foundImporterSpecs !== undefined) {
       return this.foundImporterSpecs;
@@ -6009,8 +5392,6 @@ class Unit {
     return specs;
   }
 
-  /** A `motion.*` element's labels and transition name, or null for
-   * another element. */
   elementMotionSpec(opening) {
     const tag = opening.tagName;
     const isMember = ts.isPropertyAccessExpression(tag) && ts.isIdentifier(tag.expression);
@@ -6022,8 +5403,6 @@ class Unit {
     if (!isMotion) {
       return null;
     }
-    // An element that plays a presence, `{...presence}` or
-    // `initial={lift.initial}`, names no labels.
     const playsPresence = opening.attributes.properties.some(isPresenceAttribute);
     if (playsPresence) {
       return null;
@@ -6060,9 +5439,6 @@ class Unit {
     return spec;
   }
 
-  /** A `Variants` constant as the `PresenceMotion` the file's elements
-   * play: its looks by their labels, the element's transition unless the
-   * look carries its own. */
   presenceMotionOf(node, owner) {
     const spec = this.lookSpecOf(node, owner);
     const looks = new Map();
@@ -6115,8 +5491,6 @@ class Unit {
     return `PresenceMotion { ${fields.join(', ')} }`;
   }
 
-  /** `const FADE_PRESENCE: PresenceProps = { initial, animate, exit,
-   * transition }`: the `PresenceMotion` a motion element spreads. */
   collectPresenceProps(name, rust, node, order, isExported) {
     if (!ts.isObjectLiteralExpression(node)) {
       skip(`presence ${name} that is not an object`);
@@ -6129,8 +5503,6 @@ class Unit {
     this.exportConstant(name, binding, isExported);
   }
 
-  /** `{ initial, animate, exit, transition }`, the looks a motion element
-   * spreads to come and go, as a `PresenceMotion`. */
   presenceCode(node, name) {
     const fields = new Map();
     for (const property of node.properties) {
@@ -6189,8 +5561,6 @@ class Unit {
     return `PresenceMotion { ${parts.join(', ')} }`;
   }
 
-  /** One look of a `Variants` constant: its `Target`, and the transition
-   * constant it carries, if any. */
   motionLook(node, owner) {
     const fields = [];
     let transition = null;
@@ -6221,7 +5591,6 @@ class Unit {
     return { fields, transition, setsOpacity };
   }
 
-  /** One value of a look, as a field of `Target`. */
   targetField(key, node, owner) {
     const numbers = new Set(['opacity', 'x', 'y', 'scale']);
     if (numbers.has(key)) {
@@ -6262,10 +5631,6 @@ class Unit {
     skip(`${owner} sets ${key}`);
   }
 
-  /** `const SHAPES: Record<ShapeId, () => ReactNode> = { orbit: OrbitShape }`:
-   * the module's components by a variant of an enum, which becomes a
-   * function from the variant to its view, `shape_of`, on first use. Null
-   * for another constant. */
   viewRecordOf(declaration, node, order) {
     const typeNode = declaration.type;
     const isRecord = typeNode !== undefined && ts.isTypeReferenceNode(typeNode) && typeNode.typeName.getText(this.source) === 'Record';
@@ -6296,10 +5661,6 @@ class Unit {
     return { kind: 'view-record', name: declaration.name.text, base, enumType, entries, order, rust: null };
   }
 
-  /** `const MESSAGES: Record<MatchState, { text: string; tone: string }>
-   * = { empty: { … }, … }`: one value of a shared struct (`Message`) for
-   * each variant of an enum. It becomes a function from the variant to its
-   * value, `message_of`, written on first use. Null for another constant. */
   structRecordOf(declaration, node, order) {
     const typeNode = declaration.type;
     const shape = recordShapeOf(typeNode, this.source);
@@ -6329,8 +5690,6 @@ class Unit {
       skip(`${name} is no object literal`);
     }
     const base = snake(singularPascal(name));
-    // A text key or a partial record can miss a key: its function gives
-    // an `Option`.
     const isOptional = isTextKeyed || isPartial;
     const holds = { holdsTexts, holdsIcons, valueType, holdsNamedObjects, namedStruct };
     const record = this.structRecordValues(name, base, enumType, node, order, holds);
@@ -6338,8 +5697,6 @@ class Unit {
     return record;
   }
 
-  /** The record of `structRecordOf` with its values: texts, icons,
-   * values of `valueType`, or structs. */
   structRecordValues(name, base, enumType, node, order, holds) {
     const { holdsTexts, holdsIcons, valueType, holdsNamedObjects, namedStruct } = holds;
     if (holdsTexts) {
@@ -6373,9 +5730,6 @@ class Unit {
     return { kind: 'struct-record', name, base, enumType, structName, values, order, rust: null };
   }
 
-  /** `const LABELS: Record<Status, string> = { idle: 'Join', … }`: a text
-   * for each variant of an enum, as a struct record whose values are
-   * static texts: `label_of(status)` gives a `&'static str`. */
   textsRecordOf(name, base, enumType, node, order) {
     const values = new Map();
     for (const [key, entryNode] of this.objectEntries(node, name)) {
@@ -6394,9 +5748,6 @@ class Unit {
     return { kind: 'struct-record', name, base, enumType, structName: null, values, order, rust: null };
   }
 
-  /** The translator type of a record's values that are numbers, flags,
-   * enum variants or lists, `i32` for `Record<PlanId, number>` whose
-   * numbers are whole, or null for another value type. */
   recordValueType(valueNode, node, owner) {
     if (valueNode === undefined) {
       return null;
@@ -6418,7 +5769,6 @@ class Unit {
     return null;
   }
 
-  /** `f64` when one value of the objects has a fraction, else `i32`. */
   recordNumberType(objects) {
     for (const node of objects) {
       if (!ts.isObjectLiteralExpression(node)) {
@@ -6439,9 +5789,6 @@ class Unit {
     return 'i32';
   }
 
-  /** `const PLAN_RANK: Record<PlanId, number> = { free: 0, … }`: a value
-   * of `valueType` for each variant of an enum, as a struct record whose
-   * function gives the value itself: `plan_rank_of(plan)`. */
   valuesRecordOf(name, base, enumType, valueType, node, order) {
     const values = new Map();
     for (const [key, entryNode] of this.objectEntries(node, name)) {
@@ -6451,7 +5798,6 @@ class Unit {
     return { kind: 'struct-record', name, base, enumType, structName: null, valueType, values, order, rust: null };
   }
 
-  /** Whether a type annotation names the icons' `Icon` type. */
   isIconTypeNode(typeNode) {
     const isNamed = typeNode !== undefined && ts.isTypeReferenceNode(typeNode) && ts.isIdentifier(typeNode.typeName);
     if (!isNamed) {
@@ -6460,9 +5806,6 @@ class Unit {
     return this.importsIconType(typeNode.typeName.text);
   }
 
-  /** `const MARK_ICONS: Record<MarkId, Icon> = { plan: RouteIcon, … }`: an
-   * icon for each variant of an enum, as a struct record whose values are
-   * icons: `mark_icon_of(mark)` gives the `Icon`. */
   iconsRecordOf(name, base, enumType, node, order) {
     const values = new Map();
     for (const [key, entryNode] of this.objectEntries(node, name)) {
@@ -6480,9 +5823,6 @@ class Unit {
     return { kind: 'struct-record', name, base, enumType, structName: null, valueType: 'Icon', values, order, rust: null };
   }
 
-  /** The struct of `Meta` in `Record<Presence, Meta>`, when `Meta` names
-   * an object type of the file or of another file of the item, else
-   * null. */
   namedObjectType(typeNode) {
     if (typeNode === undefined) {
       return null;
@@ -6503,8 +5843,6 @@ class Unit {
     return null;
   }
 
-  /** The function of a struct record, written once: a match from each
-   * variant to its value, borrowed for the whole program. */
   structRecordFunction(record) {
     if (record.rust !== null) {
       return record.rust;
@@ -6532,9 +5870,6 @@ class Unit {
     return rust;
   }
 
-  /** The parameter and the match arms of a struct record's function: one
-   * arm per variant of its enum, or per text key, each value in `Some`
-   * when a key can miss, then `_ => None` for the keys it lacks. */
   structRecordArms(record) {
     const isOptional = record.isOptional === true;
     const isTextKeyed = record.enumType === null;
@@ -6572,8 +5907,6 @@ class Unit {
     return { parameter: snake(enumName), parameterType: enumName, arms };
   }
 
-  /** The function of a record of components, written once: a match from
-   * each variant to its component's view. */
   viewRecordFunction(record) {
     if (record.rust !== null) {
       return record.rust;
@@ -6615,8 +5948,6 @@ class Unit {
     return rust;
   }
 
-  /** `SHAPES[shape]` in a component, kept as the call that draws the
-   * component it picks, or null for another initializer. */
   viewPick(initializer, context) {
     const inner = unwrap(initializer);
     if (!ts.isElementAccessExpression(inner)) {
@@ -6643,7 +5974,6 @@ class Unit {
     return { kind: 'view-pick', code: `${rust}(${key.code})` };
   }
 
-  /** The struct a constant declares as its type, or null without one. */
   declaredStruct(typeNode, owner) {
     if (typeNode === undefined) {
       return null;
@@ -6666,9 +5996,6 @@ class Unit {
     skip(`${owner} has the type ${typeNode.getText(this.source)}`);
   }
 
-  /** `const MOODS: { value: Mood; label: string }[]`: the struct its
-   * written type makes, named after the constant (`Mood`), or `MoodItem`
-   * when the file already has that name. */
   inlineStruct(literal, owner) {
     let statement = literal.parent;
     while (statement !== undefined && !ts.isVariableStatement(statement)) {
@@ -6686,8 +6013,6 @@ class Unit {
     return this.structOfType(binding);
   }
 
-  /** The struct of the rows a constant declares, `Feature` for
-   * `Feature[]`, or null without a type. */
   declaredRowStruct(typeNode, owner) {
     if (typeNode === undefined) {
       return null;
@@ -6698,8 +6023,6 @@ class Unit {
     skip(`${owner} has the type ${typeNode.getText(this.source)}`);
   }
 
-  /** `const HERO = { title: '…', announcement: { … } }`: one value of a
-   * struct, the declared one or one named after the constant. */
   collectObject(name, rust, node, order, typeNode, isExported) {
     let structName = this.declaredStruct(typeNode, name);
     let code = '';
@@ -6717,7 +6040,6 @@ class Unit {
     this.exportConstant(name, binding, isExported);
   }
 
-  /** The plain properties of an object literal, as `[key, value node]`. */
   objectEntries(node, owner) {
     const entries = [];
     for (const property of node.properties) {
@@ -6738,11 +6060,6 @@ class Unit {
     return entries;
   }
 
-  /** The struct of an object literal that declares no type, named
-   * `structName`, and the literal as its value. A nested object gets a
-   * struct of its own, `HeroAnnouncement` for `HERO.announcement`, unless
-   * every field holds an object of the same keys: those share one struct,
-   * `Action` for `ACTIONS.primary` and `ACTIONS.secondary`. */
   objectStruct(structName, node, owner, isPublic, order, entryStruct = null) {
     const entries = this.objectEntries(node, owner);
     let sharedName = entryStruct;
@@ -6775,15 +6092,12 @@ class Unit {
     return `${structName} { ${values.join(', ')} }`;
   }
 
-  /** A list of objects that declares no type of rows, as `CARD.links`. */
   isPlainObjectList(node) {
     const isList = isObjectList(unwrap(node));
     const declaresRows = this.declaredRows(node) !== null;
     return isList && !declaresRows;
   }
 
-  /** A list of objects inside an object constant, as `CARD.links`: one
-   * struct for its elements, `CardLink`, and the list as `&[…]`. */
   nestedList(structName, node, owner, isPublic, order) {
     const codes = [];
     node.elements.forEach((element, index) => {
@@ -6795,8 +6109,6 @@ class Unit {
     return { code, type: `array:struct:${structName}` };
   }
 
-  /** The one struct the fields of an object share when each holds an
-   * object with the same keys, or null. */
   sharedShapeName(entries, owner) {
     const hasSeveral = entries.length > 1;
     if (!hasSeveral) {
@@ -6822,7 +6134,6 @@ class Unit {
     return singularPascal(owner);
   }
 
-  /** A nested object: a new struct, or a value of the shared one. */
   nestedObject(structName, node, owner, isPublic, order) {
     const type = `struct:${structName}`;
     const isKnown = this.structs.has(structName);
@@ -6834,8 +6145,6 @@ class Unit {
     return { code, type };
   }
 
-  /** An object literal as a value of the known struct `structName`: its
-   * fields in the struct's order, `None` for an optional one left out. */
   structValue(structName, node, owner, tagKey = null) {
     const union = this.unions.get(structName);
     if (union !== undefined) {
@@ -6861,8 +6170,6 @@ class Unit {
     return `${structName} { ${values.join(', ')} }`;
   }
 
-  /** A value written as a field of `type`: `Some(…)` for an optional
-   * one, `None` when it is left out. */
   fieldCode(type, valueNode, owner) {
     const isOptional = type.startsWith('option:');
     if (valueNode === undefined) {
@@ -6896,8 +6203,6 @@ class Unit {
       const field = this.fieldValue(valueNode, owner);
       const isSame = field.type === inner;
       const isWidened = field.type === 'i32' && inner === 'f64';
-      // `id: 1` where the field counts in `u32`, as a step: the literal
-      // is never below zero, so it is written as it is.
       const isUnsigned = UNSIGNED_TYPES.has(inner);
       const isCountLiteral = isUnsigned && isWholeLiteral(field);
       const fits = isSame || isWidened || isCountLiteral;
@@ -6912,8 +6217,6 @@ class Unit {
     return code;
   }
 
-  /** A list written as a field: `&[FooterLink { … }, …]`, each element as
-   * a field of the list's element type. */
   listFieldCode(element, node, owner) {
     const codes = [];
     node.elements.forEach((elementNode, index) => {
@@ -6923,8 +6226,6 @@ class Unit {
     return `&[${codes.join(', ')}]`;
   }
 
-  /** `SECTION.caption.split(' ')` on a text the module knows: its
-   * pieces, else null. */
   splitTextOf(node) {
     const isCall = ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression);
     const isSplit = isCall && node.expression.name.text === 'split' && node.arguments.length === 1;
@@ -6940,8 +6241,6 @@ class Unit {
     return text.split(separator);
   }
 
-  /** A literal text, a text constant, or a text field of an object
-   * constant the module writes, as `SECTION.caption`: its text, else null. */
   moduleText(node) {
     const known = this.knownText(node);
     if (known !== null) {
@@ -6971,8 +6270,6 @@ class Unit {
     return null;
   }
 
-  /** A module list of texts the module works out, as `&str`s; an exported
-   * one is a slice, which other files import. */
   collectTexts(name, rust, words, order, isExported) {
     const texts = words.map(rustString);
     const count = words.length;
@@ -6987,8 +6284,6 @@ class Unit {
     this.items.push({ order, code: `const ${rust}: [&str; ${count}] = [${texts.join(', ')}];` });
   }
 
-  /** A module list of counts the module works out, as
-   * `[usize; 25]`; an exported one is a slice, which other files import. */
   collectCounts(name, rust, values, order, isExported) {
     const count = values.length;
     const counts = values.map(String);
@@ -7003,9 +6298,6 @@ class Unit {
     this.items.push({ order, code: `const ${rust}: [usize; ${count}] = [${counts.join(', ')}];` });
   }
 
-  /** `Array.from({ length: TICK_COUNT }, (_, index) => index + 1)`: the
-   * counts each index below a whole number the module knows works out
-   * to, else null. */
   indexValuesOf(node) {
     const indexCount = this.indexCountOf(node);
     if (indexCount !== null) {
@@ -7035,8 +6327,6 @@ class Unit {
     return values;
   }
 
-  /** `Array.from({ length: CODE_LENGTH }, (_, index) => index)`, the
-   * indexes below a whole number the module knows: how many, else null. */
   indexCountOf(node) {
     const isCall = ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression);
     if (!isCall) {
@@ -7062,7 +6352,6 @@ class Unit {
     return count;
   }
 
-  /** `{ length: 4 }` or `{ length: CODE_LENGTH }`: the whole number, else null. */
   lengthOfShape(shape) {
     const isObject = ts.isObjectLiteralExpression(shape);
     const hasOneEntry = isObject && shape.properties.length === 1;
@@ -7095,8 +6384,6 @@ class Unit {
     return binding.number;
   }
 
-  /** `MAX_MONTHS + 1`: the whole number at least zero it works out to
-   * from module constants, else null. */
   workedOutCount(node) {
     const worked = this.constantArithmetic(node, 'i32');
     if (worked === null) {
@@ -7110,8 +6397,6 @@ class Unit {
     return worked.number;
   }
 
-  /** `FIRST_GROUP.map((index) => index + GROUP_SIZE)` over a module
-   * array of counts: the counts it works out to, else null. */
   mappedCountsOf(node) {
     const isCall = ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression);
     if (!isCall) {
@@ -7149,8 +6434,6 @@ class Unit {
     return counts;
   }
 
-  /** Takes out each module constant `mapping` reads once every read of
-   * it sits in a module array of counts written out as its numbers. */
   dropWrittenOutConstants(mapping) {
     const names = new Set();
     const visit = (node) => {
@@ -7177,9 +6460,6 @@ class Unit {
     }
   }
 
-  /** Each private text constant a style constant wrote out, as `LINE` in
-   * `` `linear-gradient(to right, ${LINE})` ``, when every use of it sits in
-   * such written-out styles: Rust warns of an unused one. */
   dropFoldedTexts(style) {
     const names = new Set();
     const visit = (node) => {
@@ -7206,8 +6486,6 @@ class Unit {
     }
   }
 
-  /** Whether `use` sits in the value of a module style constant the
-   * module wrote out as its text. */
   isInWrittenOutStyle(use) {
     let current = use.parent;
     while (current !== undefined) {
@@ -7223,8 +6501,6 @@ class Unit {
     return false;
   }
 
-  /** Whether `use` sits in the value of a module array of counts the
-   * module writes out as numbers. */
   isInWrittenOutCounts(use) {
     let current = use.parent;
     while (current !== undefined) {
@@ -7239,15 +6515,11 @@ class Unit {
     return false;
   }
 
-  /** The number `node` works out to when `parameter` is `entry`, from
-   * numbers and module constants; undefined for anything else. */
   countTerm(node, parameter, entry) {
     const known = new Map([[parameter, entry]]);
     return this.knownTerm(node, known);
   }
 
-  /** The number `node` works out to from the numbers `known` names,
-   * number literals and module constants; undefined for anything else. */
   knownTerm(node, known) {
     const isKnown = ts.isIdentifier(node) && known.has(node.text);
     if (isKnown) {
@@ -7272,10 +6544,6 @@ class Unit {
     return workedOutNumber(left, operator, right);
   }
 
-  /** `Array.from({ length: TOTAL_PAGES }, (_, index) => { const page =
-   * index + 1; return { value: page, label: `Page ${page}` }; })`: the
-   * object literals it builds, written out, when each field is a text, a
-   * number the index works out to or a text of such numbers; else null. */
   builtRowsOf(node) {
     const isTwoArgumentFrom = isArrayFromCall(node) && node.arguments.length === 2;
     if (!isTwoArgumentFrom) {
@@ -7304,8 +6572,6 @@ class Unit {
     return statement.expression.elements;
   }
 
-  /** The object literal `body` returns, written out with the numbers
-   * `known` names and the ones its `const` lines work out; else null. */
   builtRowText(body, known) {
     const inner = unwrap(body);
     if (ts.isObjectLiteralExpression(inner)) {
@@ -7337,8 +6603,6 @@ class Unit {
     return null;
   }
 
-  /** `{ value: page, label: `Page ${page}` }` written out with the
-   * numbers `known` names, else null. */
   builtObjectText(object, known) {
     const fields = [];
     for (const property of object.properties) {
@@ -7360,8 +6624,6 @@ class Unit {
     return `{ ${fields.join(', ')} }`;
   }
 
-  /** A text, a number `known` works out, or a template of such numbers,
-   * written out as a literal; else null. */
   builtValueText(node, known) {
     const isText = ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
     if (isText) {
@@ -7386,7 +6648,6 @@ class Unit {
     return String(number);
   }
 
-  /** `Array.from(LABEL)` for a text constant: its characters. */
   charsSource(node) {
     const isCall = ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression);
     if (!isCall) {
@@ -7411,11 +6672,6 @@ class Unit {
     return binding.rust;
   }
 
-  /** `const STATUS_VARIANTS = { Active: 'success', … } as const`: a text
-   * for each value of a union the module declares, keyed by those values,
-   * which only `STATUS_VARIANTS[account.status]` reads. It becomes a
-   * function from the union's enum, written on first use. Null for
-   * another constant. */
   textRecordOf(node, typeNode, isExported, name) {
     const isPlainObject = ts.isObjectLiteralExpression(node) && typeNode === undefined && !isExported;
     if (!isPlainObject) {
@@ -7442,10 +6698,6 @@ class Unit {
     return { kind: 'text-record', name, rust: snake(name), union, texts };
   }
 
-  /** `const LABELS: Record<MorphState, string> = { idle: '…', … }`, the
-   * labels of a part's states, which the part takes as one value:
-   * `MorphLabels::new("…", …)`, built where it is read. Null for another
-   * constant. */
   partLabelsOf(node, typeNode) {
     const isRecord = typeNode !== undefined && ts.isTypeReferenceNode(typeNode) && typeNode.typeName.getText(this.source) === 'Record';
     const hasTwoTypes = isRecord && typeNode.typeArguments?.length === 2;
@@ -7486,8 +6738,6 @@ class Unit {
     return { kind: 'field', code: `${struct}::new(${values.join(', ')})`, type: `struct:${struct}` };
   }
 
-  /** The union of texts the module declares whose values are exactly the
-   * keys of `texts`, or null. */
   unionKeyedBy(texts) {
     for (const binding of this.scope.names.values()) {
       const isUnion = binding.kind === 'union-type';
@@ -7504,9 +6754,6 @@ class Unit {
     return null;
   }
 
-  /** `STATUS_VARIANTS[account.status]` given to an enum prop: the text
-   * record's function, from the key's enum to the prop's. Null when the
-   * prop is set to something else. */
   textRecordProp(binding, name, prop, initializer, context) {
     const isExpression = initializer !== undefined && ts.isJsxExpression(initializer) && initializer.expression !== undefined;
     if (!isExpression) {
@@ -7547,13 +6794,9 @@ class Unit {
     return { kind: 'enum', rust: prop.rust, code: call, isCall: true };
   }
 
-  /** A value of a union's enum drawn as text, as React draws the union's
-   * text: `status_text(account.status)`, through a function written on
-   * first use. */
   enumText(item) {
     const enumName = item.type.slice('enum:'.length);
     const enumType = this.enums.get(enumName);
-    // A part's enum, from a table row: its texts are not known here.
     if (enumType === undefined) {
       skip(`${enumName} written as text`);
     }
@@ -7579,7 +6822,6 @@ class Unit {
     return value(`${helperName}(${item.code})`, 'str', 9, item.reads);
   }
 
-  /** The text record `node` names, or null. */
   textRecordBinding(node, context) {
     const target = unwrap(node);
     if (!ts.isIdentifier(target)) {
@@ -7593,8 +6835,6 @@ class Unit {
     return binding;
   }
 
-  /** The key a text record is read by: a value of its union's enum that
-   * follows no state. */
   textRecordKey(record, node, context) {
     const key = this.expression(node, context);
     const enumType = this.enumOfType(record.union);
@@ -7609,10 +6849,6 @@ class Unit {
     return key;
   }
 
-  /** `const AMOUNT_FORMAT = new Intl.NumberFormat('en-US', { … })`: a
-   * number format, which `AMOUNT_FORMAT.format(value)` calls as the module
-   * function `amount_format(value)`, written on first use. Null for another
-   * constant. */
   numberFormatOf(node, name) {
     const isNew = ts.isNewExpression(node);
     if (!isNew) {
@@ -7642,8 +6878,6 @@ class Unit {
     return { kind: 'number-format', rust: snake(name), name, locale, fields, options: null };
   }
 
-  /** The module's constant of number format options a node names, else
-   * null. */
   numberFormatOptionsOf(node) {
     if (node === undefined) {
       return null;
@@ -7660,10 +6894,6 @@ class Unit {
     return binding;
   }
 
-  /** `formatOf(result.fractionDigits)`, a module function that returns
-   * `{ minimumFractionDigits: digits, … }`: the options written at the
-   * call, each digit count read from its argument. Null for another
-   * expression. */
   builtNumberFormat(node, context) {
     const call = unwrap(node);
     const isNamedCall = call !== undefined && ts.isCallExpression(call) && ts.isIdentifier(call.expression);
@@ -7701,8 +6931,6 @@ class Unit {
     return value(code, 'number-format-options', 9, reads);
   }
 
-  /** One digit count of built number format options: a literal, or the
-   * argument a parameter names, as a `u8`. */
   digitOption(node, parameters, args, context, reads) {
     const inner = unwrap(node);
     const isLiteral = ts.isNumericLiteral(inner);
@@ -7719,8 +6947,6 @@ class Unit {
     return `u8::try_from(${item.code}).unwrap_or_default()`;
   }
 
-  /** Writes a constant of number format options on its first use, with
-   * the enums its fields name. */
   useNumberFormatOptions(binding) {
     this.useCrate('number_format::NumberFormatOptions');
     for (const field of binding.fields) {
@@ -7731,7 +6957,6 @@ class Unit {
     this.addHelper(binding.rust, numberFormatOptionsConstant(binding));
   }
 
-  /** The Rust fields of a number format's options object, in its order. */
   numberFormatFields(node, name) {
     if (node === undefined) {
       return [];
@@ -7788,7 +7013,6 @@ class Unit {
     return fields;
   }
 
-  /** `useGrouping`'s value, as the number format's `Grouping`. */
   groupingOf(node, name) {
     if (node.kind === K.FalseKeyword) {
       return 'Grouping::Off';
@@ -7807,8 +7031,6 @@ class Unit {
     return variant;
   }
 
-  /** `style` and `currency`, as the number format's `NumberStyle`; null for
-   * the default, `decimal`. */
   numberStyleOf(texts, name) {
     const style = texts.style ?? 'decimal';
     const hasCurrency = texts.currency !== undefined;
@@ -7845,8 +7067,6 @@ class Unit {
     return `NumberStyle::Currency(Currency::${currency})`;
   }
 
-  /** `AMOUNT_FORMAT.format(value)`: the module function of the number
-   * format, added on first use. */
   numberFormatCall(binding, args, context) {
     const hasOneArgument = args.length === 1;
     if (!hasOneArgument) {
@@ -7873,8 +7093,6 @@ class Unit {
     return value(`${binding.rust}(${float.code})`, 'String', 9, item.reads);
   }
 
-  /** A module constant's value: a text, a number, a boolean or a joined
-   * list of class strings. Null for anything else. */
   literalConstant(node) {
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
       return { code: rustString(node.text), type: 'str', literal: node.text };
@@ -7905,9 +7123,6 @@ class Unit {
     return this.constantRead(node);
   }
 
-  /** `QUESTION_GROUPS[0].questions[0].id`: a text, a number or a flag
-   * read from module rows by literal indexes and fields, as the same
-   * constant expression in Rust. Null for anything else. */
   constantRead(node) {
     const isPath = ts.isElementAccessExpression(node) || ts.isPropertyAccessExpression(node);
     if (!isPath) {
@@ -7925,8 +7140,6 @@ class Unit {
     return { code: path.code, type: path.type };
   }
 
-  /** `OWNERS[0]`: a row of the module's rows by a literal index, as a
-   * borrowed row, `&OWNERS[0]`. Null for anything else. */
   constantRowOf(node) {
     if (!ts.isElementAccessExpression(node)) {
       return null;
@@ -7945,8 +7158,6 @@ class Unit {
     return { code: path.code, type: path.type, struct, binding: path.binding };
   }
 
-  /** One step of a constant read: a module constant, a literal index into
-   * its rows, or a field of a row. Null when a step is something else. */
   constantPath(node) {
     if (ts.isIdentifier(node)) {
       const binding = this.scope.get(node.text);
@@ -7988,11 +7199,6 @@ class Unit {
     return null;
   }
 
-  /** `SEGMENTS.length - 1`, `54 * HOUR_MS`, `SLIDE_MS / 1000`: a number
-   * worked out from numbers, other module constants and module arrays'
-   * lengths, as a Rust constant expression, else null. Whole numbers are
-   * `wholeType`; a division that leaves a remainder, or a float, makes
-   * the whole a `f64`, as JavaScript would. */
   constantArithmetic(node, wholeType) {
     const term = this.constantTerm(node, wholeType);
     if (term === null) {
@@ -8007,8 +7213,6 @@ class Unit {
     return { code, type, number: term.number, isArithmetic: true };
   }
 
-  /** One part of a worked-out constant: its code, its type, its number
-   * when known, and its precedence. Null for anything else. */
   constantTerm(node, wholeType) {
     if (ts.isParenthesizedExpression(node)) {
       const inner = this.constantTerm(node.expression, wholeType);
@@ -8029,7 +7233,6 @@ class Unit {
     if (isLength) {
       return this.constantLength(node.expression.text);
     }
-    // `Math.PI`, a float the standard library holds as a constant.
     const isPi = isAccess && node.expression.text === 'Math' && node.name.text === 'PI';
     if (isPi) {
       return { code: 'std::f64::consts::PI', type: 'f64', number: Math.PI, precedence: 9 };
@@ -8063,8 +7266,6 @@ class Unit {
     return { code, type, number, precedence: PRECEDENCE[operator] };
   }
 
-  /** A module constant holding a number, as a part of a worked-out
-   * constant, else null. */
   constantName(name) {
     const binding = this.scope.get(name);
     const isConstant = binding !== undefined && binding.kind === 'const';
@@ -8077,8 +7278,6 @@ class Unit {
     return { code: binding.rust, type: binding.type, number: binding.number, precedence: 9 };
   }
 
-  /** `MARKS.length` on a module array, as a part of a worked-out
-   * constant, else null. */
   constantLength(name) {
     const binding = this.scope.get(name);
     const isConstant = binding !== undefined && binding.kind === 'const';
@@ -8089,8 +7288,6 @@ class Unit {
     return { code: `${binding.rust}.len()`, type: 'usize', number: binding.length, precedence: 9 };
   }
 
-  /** `\`Copy ${INSTALL_COMMAND}\`` at module level, every part a known
-   * text: the text it makes, else null. */
   filledTemplate(node) {
     if (!ts.isTemplateExpression(node)) {
       return null;
@@ -8107,9 +7304,6 @@ class Unit {
     return text;
   }
 
-  /** `cn('a b', FOCUS_RING)` at module level: every argument a known
-   * text, so the merged text is the same on every render and the constant
-   * holds it, as React's page shows it. */
   mergedConstant(node) {
     const isCn = ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'cn';
     if (!isCn) {
@@ -8126,7 +7320,6 @@ class Unit {
     return mergedClasses(texts);
   }
 
-  /** A literal text, or a text constant whose text is known. */
   knownText(node) {
     const isLiteral = ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
     if (isLiteral) {
@@ -8136,8 +7329,6 @@ class Unit {
       return null;
     }
     const binding = this.scope.get(node.text);
-    // A number constant whose value is known, as `COLUMNS`: the text a
-    // template writes for it.
     const isKnownNumber = binding !== undefined && binding.kind === 'const' && isNumber(binding.type) && typeof binding.number === 'number';
     if (isKnownNumber) {
       return String(binding.number);
@@ -8149,8 +7340,6 @@ class Unit {
     return binding.literal ?? null;
   }
 
-  /** `Plan ready, ${PLAN_STEPS.length} steps`, a template whose every
-   * part the module knows: its text, else null. */
   foldedTemplate(node) {
     if (!ts.isTemplateExpression(node)) {
       return null;
@@ -8166,8 +7355,6 @@ class Unit {
     return text;
   }
 
-  /** A known text or number, or the length of a constant list: as a
-   * template writes it, else null. */
   knownPart(node) {
     const known = this.knownText(node);
     if (known !== null) {
@@ -8218,9 +7405,6 @@ class Unit {
     return { code: `${sign}${decimal}`, type: 'f64', number: Number(`${sign}${decimal}`) };
   }
 
-  /** `['a b', 'c'].join(' ')`: `concat!("a b ", "c")`, each class whole,
-   * with the joined text. A module constant of literal text in the list
-   * gives its text, since `concat!` takes only literals. */
   joinedClasses(node) {
     const isJoin =
       ts.isCallExpression(node) &&
@@ -8295,7 +7479,6 @@ class Unit {
       this.collectVariantList(name, rust, elements, order, listUnion, isExported);
       return;
     }
-    // `const DEMO_ORDER: FactId[] = ['hourly', …]`: a list of the enum.
     let declaredItem = null;
     const isArrayType = typeNode !== undefined && ts.isArrayTypeNode(typeNode);
     if (isArrayType) {
@@ -8338,8 +7521,6 @@ class Unit {
     skip(`module array ${name} of mixed values`);
   }
 
-  /** A module list declared as a list of an enum, as `FactId[]`: its
-   * variants, in order. */
   collectDeclaredEnumList(name, rust, elements, order, enumType, isExported) {
     const variants = [];
     for (const element of elements) {
@@ -8350,7 +7531,6 @@ class Unit {
       variants.push(`${enumType.name}::${variant}`);
     }
     const count = elements.length;
-    // An exported one is a slice, which other files import.
     if (isExported) {
       const binding = { kind: 'const', rust, type: `array:enum:${enumType.name}`, length: count, isSlice: true };
       this.scope.set(name, binding);
@@ -8362,8 +7542,6 @@ class Unit {
     this.items.push({ order, code: `const ${rust}: [${enumType.name}; ${count}] = [${variants.join(', ')}];` });
   }
 
-  /** `MERGE_METHODS` when a union spells its entries: the variants of
-   * that union's enum, in order. */
   collectVariantList(name, rust, elements, order, union, isExported) {
     if (isExported) {
       skip(`exports ${name}, the entries of the union ${union.rust}`);
@@ -8375,9 +7553,6 @@ class Unit {
     this.items.push({ order, code: `const ${rust}: [${enumType.name}; ${count}] = [${variants.join(', ')}];` });
   }
 
-  /** A module array of number literals: whole ones (`[3, 5]`) as counts,
-   * `usize`, any other numbers as `f64`. An exported one is a slice,
-   * which other files import. */
   collectNumbers(name, rust, elements, order, isExported) {
     const areCounts = elements.every(isCountLiteral);
     let type = 'f64';
@@ -8405,8 +7580,6 @@ class Unit {
     this.exportConstant(name, binding, isExported);
   }
 
-  /** `[AMA, JONAS]`: module rows, or texts, each named by a module
-   * constant of the same type. Null for anything else. */
   namedElementsOf(elements) {
     const bindings = [];
     for (const element of elements) {
@@ -8439,8 +7612,6 @@ class Unit {
     return { type, bindings };
   }
 
-  /** A module array of named rows or texts, as a slice of the constants:
-   * `&[AMA, JONAS]`, which Rust copies in when it compiles. */
   collectNamedElements(name, rust, named, order, isExported) {
     for (const element of named.bindings) {
       this.useConstant(element);
@@ -8458,9 +7629,6 @@ class Unit {
     this.exportConstant(name, binding, isExported);
   }
 
-  /** `const LOOP = [...MARKS, ...MARKS]`: the rows of other arrays one
-   * after the other. A list walks them as `MARKS.iter().chain(MARKS.iter())`,
-   * so the array has no Rust item of its own. */
   collectChain(name, elements, isExported) {
     if (isExported) {
       skip(`exports the joined array ${name}`);
@@ -8486,8 +7654,6 @@ class Unit {
     this.scope.set(name, { kind: 'chain', parts, type: first.type, struct: first.struct, row: first.row });
   }
 
-  /** `const LINKS: FooterLink[] = [...]`: rows of the declared struct, as
-   * a slice another file can read. */
   collectDeclaredRows(name, rust, elements, order, structName, isExported) {
     const rowLines = [];
     for (const element of elements) {
@@ -8605,8 +7771,6 @@ class Unit {
     return field.code;
   }
 
-  /** A value inside a module array: texts, numbers, booleans, icons, text
-   * constants and lists of texts. */
   fieldValue(node, owner) {
     const inner = unwrap(node);
     if (ts.isStringLiteral(inner) || ts.isNoSubstitutionTemplateLiteral(inner)) {
@@ -8658,8 +7822,6 @@ class Unit {
     skip(`${owner} holds ${kindName(inner)}`);
   }
 
-  /** `icon: <SendIcon className='opacity-60' />` in a module constant: a
-   * function that draws the element, which `{state.icon}` calls. */
   viewField(node, owner) {
     const path = owner.split('.').slice(1).join('_');
     const helper = this.helperName(`${snake(path)}_view`);
@@ -8690,8 +7852,6 @@ class Unit {
     return { code: helper, type };
   }
 
-  /** `Mark: MastercardMark`, a component of the file without props held
-   * by a row: a function that draws it, which `<card.Mark />` calls. */
   componentField(binding) {
     const helper = `${snake(binding.rust)}_view`;
     let lines = [
@@ -8712,8 +7872,6 @@ class Unit {
     return { code: helper, type };
   }
 
-  /** The struct each field of an object holds when the object declares
-   * `satisfies Record<string, TileCopy>`, or null. */
   declaredEntryStruct(node) {
     const parent = node.parent;
     const isTyped = parent !== undefined && ts.isSatisfiesExpression(parent);
@@ -8738,8 +7896,6 @@ class Unit {
     return this.structOfType(binding);
   }
 
-  /** The struct of rows a list declares with `satisfies InvoiceLine[]` or
-   * `as InvoiceLine[]`, or null. */
   declaredRows(node) {
     let current = node;
     while (ts.isParenthesizedExpression(current)) {
@@ -8788,8 +7944,6 @@ class Unit {
       this.namedComponents.push(statement);
       const row = this.componentRow(statement);
       this.exports[name] = row;
-      // The module's other components draw it too, as `LogoLink` draws
-      // `Logo`.
       this.scope.set(name, { ...row, isLocal: true });
       return;
     }
@@ -8818,8 +7972,6 @@ class Unit {
     }
   }
 
-  /** A module function, translated on its first use, so its return type is
-   * known to the calls. */
   translateFunction(binding) {
     if (binding.translated) {
       return;
@@ -8842,8 +7994,6 @@ class Unit {
         skip(`function ${binding.rust} has an optional parameter`);
       }
       let typed = null;
-      // `progress: number | undefined`: an `Option` the body reads once
-      // an `if` finds it. A `boolean | null` stays a flag.
       let optional = optionalInner(parameter.type);
       const isNullableBool = this.isNullableBool(parameter.type);
       if (isNullableBool) {
@@ -8865,14 +8015,11 @@ class Unit {
       if (isOptionalParam) {
         typed = { type: `option:${typed.type}`, rust: `Option<${typed.rust}>` };
       }
-      // A place in a list, read against its length or picking an entry.
       const isPlaceParam = typed.type === 'i32' && isPlaceParameter(node.body, parameter.name.text);
       if (isPlaceParam) {
         typed = { type: 'usize', rust: 'usize' };
       }
       const rust = localName(parameter.name.text);
-      // In a session's module, texts come from its state and its actions:
-      // borrowed for the call, `&str` and `&[String]`.
       const isSessionModule = this.stateTypes !== undefined && this.stateTypes.size > 0;
       const isSessionText = isSessionModule && typed.type === 'str';
       if (isSessionText) {
@@ -8886,14 +8033,12 @@ class Unit {
         params.push({ rust, type: 'vec:String', spelled: '&[String]', isBorrowed: true });
         continue;
       }
-      // A session's state or action, as the reducer takes them: borrowed.
       const isSessionValue = typed.type.startsWith('state:') || typed.type.startsWith('action:');
       if (isSessionValue) {
         scope.set(parameter.name.text, { kind: 'local', rust, type: typed.type, isRef: true });
         params.push({ rust, type: typed.type, spelled: `&${typed.rust}` });
         continue;
       }
-      // A list of an enum's values, a constant's or a state's: borrowed.
       const isEnumList = typed.type.startsWith('array:enum:');
       if (isEnumList) {
         const entryRust = rustType(typed.type.slice('array:'.length));
@@ -8902,8 +8047,6 @@ class Unit {
         continue;
       }
       const paramBinding = { kind: 'local', rust, type: typed.type };
-      // A whole number this function hands on to a float parameter: told
-      // so, the file is translated again, this parameter an `f64` too.
       const isWhole = typed.type === 'i32' || typed.type === 'option:i32';
       if (isWhole) {
         paramBinding.floatKey = this.floatParamKey(binding, index);
@@ -8942,7 +8085,6 @@ class Unit {
     }
     binding.params = params;
     binding.returnType = returnType.type;
-    // A struct another file of the item gives, named in the signature.
     const signature = [returnText, ...params.map((param) => param.spelled)].join(' ');
     this.useSiblingStructs(signature);
     binding.returnsRef = returnType.isRef === true;
@@ -8954,10 +8096,6 @@ class Unit {
     binding.translated = true;
   }
 
-  /** The enum a type guard tests for, as `PackageManagerId` for
-   * `(value: unknown): value is PackageManagerId`, else null. The guard
-   * takes the enum: a text becomes one before the test, where an `if`
-   * narrows with it. */
   guardEnumOf(node, owner) {
     const guard = typeGuardOf(node);
     if (guard === null) {
@@ -8974,11 +8112,9 @@ class Unit {
     if (returns.length === 0) {
       return { type: 'unit', rust: null };
     }
-    // `React.CSSProperties`: the style the function returns says its type.
     const isDeclared = node.type !== undefined && !isStyleTypeNode(node.type);
     if (isDeclared) {
       const declared = this.typeOf(node.type, `${owner}'s return`);
-      // A struct built by the function, `return { low, high }`, is its own.
       const isStruct = declared.type.startsWith('struct:');
       const isAnyBuilt = returns.some((entry) => entry.value.isBuilt === true);
       const isAnyRow = returns.some((entry) => entry.value.isRef === true);
@@ -8994,7 +8130,6 @@ class Unit {
       if (isBuiltStruct) {
         return { type: declared.type, rust: rustType(declared.type) };
       }
-      // `PlanStatus[]` the function builds: an owned list.
       const isEnumList = declared.type.startsWith('array:enum:');
       const ownedList = `vec:${declared.type.slice('array:'.length)}`;
       const isAllOwned = returns.every((entry) => entry.value.type === ownedList);
@@ -9026,8 +8161,6 @@ class Unit {
     if (areNumbers) {
       return { type: 'f64', rust: 'f64' };
     }
-    // `return role.name` or `return roleId`: static texts and an enum's
-    // value, written as the text React shows.
     const enumTypes = [...types].filter((type) => type.startsWith('enum:'));
     const areTextsOrEnum = enumTypes.length === 1 && types.has('str') && types.size === 2;
     if (areTextsOrEnum) {
@@ -9036,8 +8169,6 @@ class Unit {
     skip(`${owner} returns values of different types`);
   }
 
-  /** The enum of the part prop a chooser function feeds: each returned
-   * text becomes its variant, `ButtonVariant::Outline`. */
   variantReturnType(choice, returns) {
     const { part, prop } = choice;
     this.useEnum(part, prop);
@@ -9048,16 +8179,12 @@ class Unit {
     return { type: `enum:${prop.enum}`, rust: prop.enum };
   }
 
-  /** A function that returns `undefined` on some paths and one type on
-   * the others: an `Option` of that type. */
   optionalReturnType(types, owner) {
     const others = [...types].filter((type) => type !== 'undefined');
     if (others.length !== 1) {
       skip(`${owner} returns undefined beside values of different types`);
     }
     const [type] = others;
-    // A value that may already be missing, as another `…Of` that returns
-    // undefined: the same `Option`.
     const isOptional = type.startsWith('option:');
     if (isOptional) {
       return { type, rust: rustType(type) };
@@ -9066,7 +8193,6 @@ class Unit {
     return { type: optional, rust: rustType(optional) };
   }
 
-  /** Each return written with the function's return type. */
   fixReturns(lines, returns, returnType) {
     let fixed = lines.join('\n');
     for (const entry of returns) {
@@ -9076,7 +8202,6 @@ class Unit {
     return fixed.split('\n');
   }
 
-  /** The variant of the enum `type` that `text` names. */
   variantOfText(type, text, owner) {
     const name = type.slice('enum:'.length);
     const enumType = this.enums.get(name);
@@ -9091,9 +8216,7 @@ class Unit {
     return `${name}::${variant}`;
   }
 
-  /** `value` as `type`, or a skip when Rust cannot take it as is. */
   convert(item, type, owner) {
-    // A borrowed state, or an owned field read in place, used by value.
     const isOwnedText = type === 'String' || type === 'vec:String' || type.startsWith('option:String');
     const isOwned = type.startsWith('state:') || isOwnedText || isEnumListType(type);
     const isBorrowed = item.isRef === true || item.isPlace === true;
@@ -9113,12 +8236,10 @@ class Unit {
       const converted = this.convert(item, inner, owner);
       return `Some(${converted})`;
     }
-    // `[]`, written where a list of enum values goes.
     const isEmptyForList = item.isEmptyList === true && isEnumListType(type);
     if (isEmptyForList) {
       return 'Vec::new()';
     }
-    // `READ_AT_START`, a module list of texts, where a state owns them.
     const isTextListOwning = item.type === 'array:str' && type === 'vec:String';
     if (isTextListOwning) {
       return `${this.parenthesised(item, 9)}.iter().map(|text| text.to_string()).collect()`;
@@ -9131,13 +8252,10 @@ class Unit {
     if (isNumberWidening) {
       return `f64::from(${item.code})`;
     }
-    // `PRESS_LEAD_MS` where a delay in `f64` goes: a few hundred
-    // milliseconds, exact as a float.
     const isDelayWidening = item.type === 'u64' && type === 'f64';
     if (isDelayWidening) {
       return `${this.parenthesised(item, 9)} as f64`;
     }
-    // `Math.floor(seconds / 60)` where an `i32` goes: already whole.
     const isRoundedFloat = item.type === 'f64' && item.isWhole === true;
     const isWholeNumber = isRoundedFloat && type === 'i32';
     if (isWholeNumber) {
@@ -9152,24 +8270,15 @@ class Unit {
     if (isLengthAsNumber) {
       return lengthAsNumber(item).code;
     }
-    // A constant whole number where a count goes, as a state counting in
-    // `usize` that starts at `FIRST_STEP`: its value is known, and never
-    // below zero.
-    // A whole number where a delay in `u64` goes, as `startAfter`: never
-    // below zero.
     const isNumberAsDelay = item.type === 'i32' && type === 'u64';
     if (isNumberAsDelay) {
       return `u64::try_from(${item.code}).unwrap_or_default()`;
     }
-    // A constant whole number never below zero, as `WORD_MS`, where a
-    // `u32` goes.
     const isKnownUnsigned = item.type === 'i32' && type === 'u32' && Number.isInteger(item.number) && item.number >= 0;
     if (isKnownUnsigned) {
       return `u32::try_from(${item.code}).unwrap_or_default()`;
     }
     const isNumberAsCount = item.type === 'i32' && type === 'usize';
-    // A `findIndex` result used as a place: React reads an entry there,
-    // so it found one.
     const isFoundPlace = isNumberAsCount && item.isPosition === true;
     if (isFoundPlace) {
       return `usize::try_from(${item.code}).unwrap_or_default()`;
@@ -9179,7 +8288,6 @@ class Unit {
     if (isCountConstant) {
       return `usize::try_from(${item.code}).unwrap_or_default()`;
     }
-    // `return 'match'` where the union `MatchState` goes: its variant.
     const isEnum = type.startsWith('enum:');
     const isVariantText = isEnum && item.type === 'str' && item.literal !== undefined;
     if (isVariantText) {
@@ -9189,7 +8297,6 @@ class Unit {
     if (isTextNarrowing) {
       skip(`${owner} gives a String where a static text goes`);
     }
-    // An enum's value where a static text goes: the text React shows.
     const isEnumAsText = item.type.startsWith('enum:') && type === 'str';
     if (isEnumAsText) {
       return this.enumText(item).code;
@@ -9204,12 +8311,7 @@ class Unit {
     return `(${item.code})`;
   }
 
-  // ----- statements -----
-
-  /** The lines of a block, indented by `depth` levels. */
   block(statements, outerContext, depth) {
-    // A guard narrows the rest of its block only, so each block reads
-    // through its own copy of the narrowed names.
     const narrowed = new Map(outerContext.narrowed ?? []);
     const context = { ...outerContext, narrowed };
     const lines = [];
@@ -9266,8 +8368,6 @@ class Unit {
         lines.push(...patternLines);
         continue;
       }
-      // `const { company, result } = CUSTOMERS[index]`: each field reads
-      // in place.
       const isFieldPattern = ts.isObjectBindingPattern(declaration.name) && declaration.initializer !== undefined;
       if (isFieldPattern) {
         this.constantFields(declaration.name, declaration.initializer, context);
@@ -9300,9 +8400,6 @@ class Unit {
     return lines;
   }
 
-  /** `const lines: number[] = [];` in a helper function: a list the
-   * function fills with `push`. Its entries are floats once a float is
-   * pushed (FloatParam). */
   filledList(declaration, context) {
     const name = declaration.name.text;
     const floatKey = `${this.fileKey}:let@${declaration.pos}`;
@@ -9316,7 +8413,6 @@ class Unit {
     return `let mut ${rust}: Vec<${entry.rust}> = Vec::new();`;
   }
 
-  /** `lines.push(hours)` on a list the function fills. */
   listPush(call, context) {
     const callee = call.expression;
     const isMethod = ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression);
@@ -9340,8 +8436,6 @@ class Unit {
     return [`${binding.rust}.push(${code});`];
   }
 
-  /** A float stored where a `let` local or a filled list holds whole
-   * numbers: the file is translated again with it a float. */
   widenWholeLocal(binding, type, item) {
     const isWholeSlot = type === 'i32' && binding.floatKey !== undefined;
     const isFloatItem = item.type === 'f64';
@@ -9351,8 +8445,6 @@ class Unit {
     }
   }
 
-  /** `for (let index = 0; index < count; index += 1) { … }`: the counter
-   * as a mutable local and a `while` loop that steps it last. */
   countedFor(statement, context) {
     const list = statement.initializer;
     const isLetList = list !== undefined && ts.isVariableDeclarationList(list) && (list.flags & ts.NodeFlags.Let) !== 0;
@@ -9385,9 +8477,6 @@ class Unit {
     return lines;
   }
 
-  /** `const [next] = values;` on a list of texts, as a toggle group's
-   * pressed values: each named entry as an owned text, empty past the end
-   * where JavaScript gives `undefined`. */
   textListPattern(declaration, context) {
     const split = this.splitPattern(declaration, context);
     if (split !== null) {
@@ -9420,9 +8509,6 @@ class Unit {
     return lines;
   }
 
-  /** `const [firstName] = person.name.split(' ');`: each named entry of
-   * a text cut at a fixed separator, borrowed from the text, empty past the
-   * end where JavaScript gives `undefined`. Null for another pattern. */
   splitPattern(declaration, context) {
     const initializer = unwrap(declaration.initializer);
     const isCall = ts.isCallExpression(initializer) && ts.isPropertyAccessExpression(initializer.expression);
@@ -9463,8 +8549,6 @@ class Unit {
     return lines;
   }
 
-  /** `let total = 0;` in a helper function: a mutable local, which only
-   * compound assignments change. */
   mutableVariables(statement, context) {
     const isFunction = context.mode === 'function';
     if (!isFunction) {
@@ -9484,7 +8568,6 @@ class Unit {
         item = this.floatLiteral(item);
       }
       const isNumeric = isNumber(item.type);
-      // A list of an enum's values worked out again below.
       const isEnumList = isEnumListType(item.type);
       if (!isNumeric && !isEnumList) {
         skip(`let variable ${name} of a ${item.type}`);
@@ -9496,7 +8579,6 @@ class Unit {
     return lines;
   }
 
-  /** `for (const line of lines) { … }` over rows of a struct. */
   forOfStatement(statement, context) {
     const list = statement.initializer;
     const isConstDeclaration = ts.isVariableDeclarationList(list) && (list.flags & ts.NodeFlags.Const) !== 0;
@@ -9533,7 +8615,6 @@ class Unit {
     }
     const isBare = statement.expression === undefined;
     const isHandler = context.mode === 'handler';
-    // `if (event.key !== 'Enter') { return; }` in a handler: an early exit.
     const isHandlerExit = isBare && isHandler && context.returns === undefined;
     if (isHandlerExit) {
       return ['return;'];
@@ -9562,8 +8643,6 @@ class Unit {
     return [`return ${marker};`];
   }
 
-  /** What a return gives: an object literal a function returns builds a
-   * struct when it can, else it is a style, as any other object. */
   returnedValue(expression, context) {
     const isFunction = context.mode === 'function';
     const isObject = ts.isObjectLiteralExpression(unwrap(expression));
@@ -9592,8 +8671,6 @@ class Unit {
     return this.expression(expression, context);
   }
 
-  /** The struct a function declares it returns, as `Domain` for
-   * `(): Domain`, else null. */
   declaredReturnStruct(node) {
     const declared = node.type;
     if (declared === undefined) {
@@ -9618,11 +8695,6 @@ class Unit {
     return typed.type.slice('struct:'.length);
   }
 
-  /** `return { firstRow, lastRow }`: the struct the function declares it
-   * returns, or one of its own named after it (`Range` for `rangeOf`),
-   * whose fields take the types of the values. Null when the object
-   * holds something else than numbers and flags and no struct is declared:
-   * a style, as `{ transitionDelay: `${delay}ms` }`. */
   returnedObject(node, context) {
     const entries = [];
     for (const property of node.properties) {
@@ -9674,9 +8746,6 @@ class Unit {
     return built;
   }
 
-  /** The struct of its own a function returns, defined on its first
-   * return: only numbers and flags, so it is copied like them. Null for
-   * an object that holds anything else. */
   ownReturnStruct(entries, context) {
     const name = context.returnStructName;
     const known = this.structs.get(name);
@@ -9736,12 +8805,6 @@ class Unit {
     return lines;
   }
 
-  /** `if (person)` or `if (meter.overagePrice !== null)` on an optional
-   * value: `if let Some(person) = person`, the value read by that name
-   * inside. `if (meter.overagePrice === null) { return …; }` with no else:
-   * `let Some(overage_price) = meter.overage_price else { return …; };`,
-   * the value read by that name in the rest of the block. Null for
-   * another test. */
   optionIf(statement, context) {
     const test = this.optionTest(statement.expression, context);
     if (test === null) {
@@ -9761,8 +8824,6 @@ class Unit {
     const binding = { kind: 'local', rust: local, type: innerType };
     binding.isRef = subject.isRef === true;
     binding.floatKey = subject.floatKey;
-    // A row held in the Option (a field of a borrowed row) derives no
-    // Copy: the `if let` borrows it instead of moving it out.
     const isRow = innerType.startsWith('struct:');
     const needsBorrow = isRow && !binding.isRef;
     let subjectCode = subject.code;
@@ -9807,8 +8868,6 @@ class Unit {
     return lines;
   }
 
-  /** The context of a block that reads `node`, an optional value, by the
-   * local `binding`. */
   narrowedContext(context, node, text, binding) {
     const scope = new Scope(context.scope);
     const narrowed = new Map(context.narrowed ?? []);
@@ -9820,9 +8879,6 @@ class Unit {
     return { ...context, scope, narrowed, isTop: false };
   }
 
-  /** The optional value an `if` tests and whether it holds when the value
-   * is there: `person` (a row or an enum), `x !== null`, `x === null`,
-   * `x !== undefined`, `!person`. Null for another test. */
   optionTest(expression, context) {
     const inner = unwrap(expression);
     const isNegation = ts.isPrefixUnaryExpression(inner) && inner.operator === K.ExclamationToken;
@@ -9856,7 +8912,6 @@ class Unit {
     if (!isOptional) {
       return null;
     }
-    // A text, a number or a flag can be there and still be falsy.
     const innerType = subject.type.slice('option:'.length);
     const isAlwaysTruthy = innerType.startsWith('struct:') || innerType.startsWith('enum:');
     if (!isAlwaysTruthy) {
@@ -9865,10 +8920,6 @@ class Unit {
     return { subject, isPresent: true, node: inner, isTruth: true };
   }
 
-  /** `if (isPackageManagerId(value))` on a text: the text as the enum,
-   * then the guard's test, as
-   * `let Some(value) = package_manager_id_from_text(&value) && is_package_manager_id(value)`,
-   * with `value` the enum inside. Null for another test. */
   guardNarrowing(expression, context) {
     const inner = unwrap(expression);
     const isCall = ts.isCallExpression(inner) && ts.isIdentifier(inner.expression);
@@ -9910,9 +8961,6 @@ class Unit {
     return { code, name: argument.text, binding: narrowed };
   }
 
-  /** The enum value a text spells, as React's union does, through
-   * `package_manager_id_from_text`, a function written on first use: the
-   * name of that function. */
   enumFromTextHelper(enumName) {
     const enumType = this.enumTypeOf(enumName);
     if (enumType === null) {
@@ -9987,8 +9035,6 @@ class Unit {
     return [`${item.code};`];
   }
 
-  /** `window.scrollTo({ top: 0, behavior })` in a handler: the flavour
-   * crate's `scroll_window_to(top, behavior)`, else null. */
   windowScrollCall(call, context) {
     const options = windowScrollOptions(call);
     if (options === null) {
@@ -10043,8 +9089,6 @@ class Unit {
     return [`scroll_window_to(${top}, ${behavior});`];
   }
 
-  /** `steps = withStep(steps, next, 'running');` on a let variable of a
-   * helper function: its new value. */
   letAssignment(node, context) {
     const target = unwrap(node.left);
     if (!ts.isIdentifier(target)) {
@@ -10061,7 +9105,6 @@ class Unit {
     return [`${binding.rust} = ${code};`];
   }
 
-  /** `total += lineTotalOf(line);` on a mutable local. */
   compoundAssignment(node, context) {
     const target = unwrap(node.left);
     if (!ts.isIdentifier(target)) {
@@ -10102,8 +9145,6 @@ class Unit {
     }
     const item = this.expression(argument, context);
     let code = this.convert(item, state.type, `${state.rust}'s new value`);
-    // A local text the handler reads again after the set: the state takes
-    // a copy.
     const isLocalText = item.type === 'String' && /^[a-z_][a-z0-9_]*$/.test(item.code);
     if (isLocalText) {
       code = `${item.code}.clone()`;
@@ -10157,8 +9198,6 @@ class Unit {
     return [`${state.rust}.with_mut(|current| *current = ${code});`];
   }
 
-  /** `setProgress(nextProgressOf)`: the module function the setter
-   * takes as its updater, else null. */
   updaterFunctionOf(node, context) {
     if (!ts.isIdentifier(node)) {
       return null;
@@ -10171,7 +9210,6 @@ class Unit {
     return binding;
   }
 
-  /** The state set to what the function makes of its current value. */
   functionUpdaterCall(state, binding) {
     this.translateFunction(binding);
     const takesOne = binding.params.length === 1;
@@ -10190,8 +9228,6 @@ class Unit {
     return [`${state.rust}.with_mut(|current| *current = ${binding.rust}(*current));`];
   }
 
-  /** `(current) => { const lower = current - 1; return Math.max(MIN, lower); }`:
-   * the constants, then the value returned as the new state. */
   blockUpdaterCall(state, updater, context) {
     const [parameter] = updater.parameters;
     const statements = updater.body.statements;
@@ -10228,9 +9264,6 @@ class Unit {
     return [`${state.rust}.${method}(|current| {`, ...body, '});'];
   }
 
-  /** `if (isChecked) { return [...others, value]; }` inside an updater
-   * block: the state takes that value and the closure ends there. Null
-   * for another statement. */
   earlyUpdaterReturn(state, statement, context) {
     const isPlainIf = ts.isIfStatement(statement) && statement.elseStatement === undefined;
     if (!isPlainIf) {
@@ -10254,9 +9287,6 @@ class Unit {
     return [`if ${test.code} {`, `    *current = ${code};`, '    return;', '}'];
   }
 
-  /** `setStep((previous) => previous + stepCount)` on a `usize` state with
-   * an `i32` name that can be below zero, as `moveBy(-1)`: a signed add
-   * that stops at zero, else null. */
   signedCountStep(state, step, amount) {
     const isCountState = state.type === 'usize';
     const isSignedName = amount.type === 'i32' && /^[a-z_][a-z0-9_]*$/.test(amount.code);
@@ -10274,8 +9304,6 @@ class Unit {
     return [offsetLine, `${state.rust}.with_mut(|current| ${assignment});`];
   }
 
-  /** `(step) => step + 1`: the compound assignment it makes, `+=` with
-   * the amount, or null for another update. */
   updaterStep(body, parameterName) {
     const isBinary = ts.isBinaryExpression(body);
     if (!isBinary) {
@@ -10295,8 +9323,6 @@ class Unit {
     }
     return null;
   }
-
-  // ----- expressions -----
 
   expression(node, context) {
     const inner = unwrap(node);
@@ -10324,8 +9350,6 @@ class Unit {
     if (inner.kind === K.FalseKeyword) {
       return value('false', 'bool');
     }
-    // `return null;` or `null` where an optional value goes: `None`, as
-    // `undefined` is.
     if (inner.kind === K.NullKeyword) {
       return value('None', 'undefined');
     }
@@ -10352,7 +9376,6 @@ class Unit {
       if (stateObject !== null) {
         return stateObject;
       }
-      // `{ initial, animate, exit }` returned by a function, as `liftOf`.
       const isPresence = isPresenceObject(inner);
       if (isPresence) {
         return value(this.presenceCode(inner, 'presence'), 'PresenceMotion');
@@ -10378,9 +9401,6 @@ class Unit {
     skip(`expression ${kindName(inner)}`);
   }
 
-  /** `test ? picked : otherwise`, as the value a component's `let` and its
-   * `if`s pick: `if test { picked } else { otherwise }`, an `Option` when
-   * one side is `undefined`. */
   choice(node, context) {
     const test = this.expression(node.condition, context);
     if (test.type !== 'bool') {
@@ -10407,9 +9427,6 @@ class Unit {
     return value(code, type, 0, reads);
   }
 
-  /** `[...current, id]`, a list of enum values written in place: the
-   * lists spread in it, copied, and the values, in order. Null when an
-   * element is no value or list of one enum. */
   enumListValue(node, context) {
     let entryType = null;
     const parts = [];
@@ -10458,7 +9475,6 @@ class Unit {
     return value(`[${parts.join(', ')}].concat()`, type, 9, allReads);
   }
 
-  /** One side of a choice: `undefined` is a missing value there. */
   choiceSide(node, context) {
     const inner = unwrap(node);
     const isUndefined = ts.isIdentifier(inner) && inner.text === 'undefined';
@@ -10468,10 +9484,6 @@ class Unit {
     return this.expression(node, context);
   }
 
-  /** A list of texts or enums written in place in a function body:
-   * `['center']` as `vec!["center".to_string()]`, `[]` as `Vec::new()`, and
-   * `[...others, value]` as `[others, vec![value.to_string()]].concat()`.
-   * Null when an element is no text and no list of texts. */
   textListValue(node, context) {
     if (node.elements.length === 0) {
       const empty = value('Vec::new()', 'vec:String');
@@ -10495,7 +9507,6 @@ class Unit {
         }
         reads.push(...list.reads);
         closePlain();
-        // A state's list read in place, as `...state.readIds`: a copy.
         let listCode = list.code;
         if (list.isPlace === true) {
           listCode = `${this.parenthesised(list, 9)}.clone()`;
@@ -10509,7 +9520,6 @@ class Unit {
         continue;
       }
       let item = this.expression(element, context);
-      // An enum, as a toggle group's `[picked]`: its text.
       const isEnum = item.type.startsWith('enum:');
       if (isEnum) {
         item = this.enumText(item);
@@ -10528,9 +9538,6 @@ class Unit {
     return value(`[${parts.join(', ')}].concat()`, 'vec:String', 9, allReads);
   }
 
-  /** `inputValues[0]`, a text of a list of owned texts, as a hook's
-   * signal holds: a copy, and the borrow a `&str` parameter takes. Null
-   * for another list. */
   textListEntry(node, context) {
     const target = unwrap(node.expression);
     if (!ts.isIdentifier(target)) {
@@ -10551,9 +9558,6 @@ class Unit {
     return text;
   }
 
-  /** `PAYMENTS[0]`: a row of a struct list at a fixed index, borrowed.
-   * `BRANDS[brand]`: a record of a part by an enum, as its method,
-   * `brand.brand()`. */
   elementAccess(node, context) {
     const record = this.enumRecordOf(node.expression, context);
     if (record !== null) {
@@ -10588,9 +9592,6 @@ class Unit {
     return row;
   }
 
-  /** `TIPS[tipIndex]`: a row of a constant list at an index worked out
-   * when the page runs, borrowed; an entry of a list of copied values,
-   * as `RATINGS[index]`, copied. */
   computedEntry(node, context) {
     const list = this.expression(node.expression, context);
     const isRows = list.type.startsWith('array:struct:');
@@ -10615,8 +9616,6 @@ class Unit {
     return row;
   }
 
-  /** `MESSAGES[state]` on a struct record: its function called with the
-   * variant, else null. */
   structRecordEntry(node, context) {
     const object = unwrap(node.expression);
     if (!ts.isIdentifier(object)) {
@@ -10640,8 +9639,6 @@ class Unit {
     return this.structRecordCall(record, key);
   }
 
-  /** A text key of a record (`VALUE_BRAND[label]`) as the `&str` its
-   * function takes. */
   textKeyCode(record, key) {
     if (key.borrow !== undefined) {
       return key.borrow;
@@ -10655,8 +9652,6 @@ class Unit {
     skip(`${record.name} read with a ${key.type}`);
   }
 
-  /** `row.seats[plan]` on a record field (recordFieldStruct): its `get`
-   * called with the variant, else null. */
   recordFieldEntry(node, context) {
     const index = unwrap(node.argumentExpression);
     const isFixed = ts.isNumericLiteral(index);
@@ -10687,8 +9682,6 @@ class Unit {
     return entry;
   }
 
-  /** `DIMENSION_VALUES.day` on a struct record: its function called with
-   * the variant of the key, else null. */
   structRecordField(node, context) {
     const object = unwrap(node.expression);
     if (!ts.isIdentifier(object)) {
@@ -10713,8 +9706,6 @@ class Unit {
     return this.structRecordCall(record, key);
   }
 
-  /** A struct record's function called with a key of its enum, or a text
-   * key: its value, in an `Option` when a key can miss. */
   structRecordCall(record, key) {
     const isImported = record.module !== undefined;
     if (isImported) {
@@ -10734,8 +9725,6 @@ class Unit {
     return entry;
   }
 
-  /** The local that holds an optional value inside the JSX drawn when it
-   * is there, as `shortcut` for `feature.shortcut`. */
   narrowedBinding(node, context) {
     const narrowed = context.narrowed;
     if (narrowed === undefined) {
@@ -10809,8 +9798,6 @@ class Unit {
     }
   }
 
-  /** A read of a computed constant: a call of its function, imported
-   * with the constant when another file of the item exports it. */
   computedRead(binding, context) {
     let computer = binding.computer;
     const isImported = binding.module !== undefined;
@@ -10842,7 +9829,6 @@ class Unit {
     return value(`${binding.rust}.${method}()`, binding.type, 9, [binding.rust]);
   }
 
-  /** The caller's class: a closure Leptos follows, a text in Dioxus. */
   readClassProp(binding, context) {
     if (context.mode === 'function' || context.mode === 'list') {
       skip('className read outside the component body');
@@ -10854,9 +9840,6 @@ class Unit {
     return value(`${binding.rust}()`, 'String', 9, ['class']);
   }
 
-  /** `tip` in a swapped row keyed by `tipIndex`, where `tip` is
-   * `TIPS[tipIndex]`: worked out again from the row's own key, once per
-   * row, so a leaving row keeps the value it entered with. */
   readSwapDerived(binding, context) {
     const frame = context.frame;
     frame.swapDerived ??= new Map();
@@ -10875,9 +9858,6 @@ class Unit {
     return local;
   }
 
-  /** A value of the component a Leptos row helper reads: worked out
-   * again at the top of the helper, as a closure over the states the row
-   * takes, so it follows them as the component's own does. */
   readRowDerived(binding, context) {
     const frame = context.frame;
     frame.rowDerived ??= new Map();
@@ -10888,7 +9868,6 @@ class Unit {
     const item = this.expression(binding.node, context);
     frame.taken.add(binding.rust);
     frame.lines.push(`let ${binding.rust} = move || ${item.code};`);
-    // The component's own line may go unread: see withoutSwapOnlyValues.
     this.swapDerivedSources.push({ binding: binding.source, frame: binding.source.frame });
     const local = value(`${binding.rust}()`, item.type, 9, item.reads);
     frame.rowDerived.set(binding.rust, local);
@@ -10901,8 +9880,6 @@ class Unit {
     if (isOutside && !isRowValue) {
       skip(`${binding.rust} read outside the component body`);
     }
-    // An effect computes the derived values it reads at its start, under
-    // the same names: the component's own line may go unread.
     const isInEffect = context.effect !== undefined;
     if (isInEffect) {
       this.swapDerivedSources.push({ binding, frame: binding.frame });
@@ -10912,7 +9889,6 @@ class Unit {
     if (reader === null) {
       binding.isRead = true;
     } else {
-      // A derived value made elsewhere, as a row's, starts its readers here.
       binding.readers ??= new Set();
       binding.readers.add(reader);
     }
@@ -10920,8 +9896,6 @@ class Unit {
     if (!this.isLeptos) {
       code = binding.rust;
     }
-    // In Leptos, a handler calls the derived closure when it runs, so it
-    // reads the value of that moment.
     const derived = value(code, binding.type, 9, binding.reads);
     derived.isWhole = binding.isWhole === true;
     return derived;
@@ -10930,7 +9904,6 @@ class Unit {
   prefix(node, context) {
     const operand = this.expression(node.operand, context);
     if (node.operator === K.ExclamationToken) {
-      // `!needle` on a text: whether it is empty.
       const isTextTest = isText(operand.type);
       if (isTextTest) {
         return value(`${this.parenthesised(operand, 9)}.is_empty()`, 'bool', 9, operand.reads);
@@ -11003,9 +9976,6 @@ class Unit {
     return value(this.joined(pair[0], operator, pair[1], precedence), pair[0].type, precedence, reads);
   }
 
-  /** `pressed === 'phrase'` on an optional value: the other side in
-   * `Some`, an optional text read with `as_deref()`. Null when no side
-   * or both sides are optional. */
   optionalComparison(node, left, operator, right, precedence, reads) {
     const isEquality = operator === '==' || operator === '!=';
     const isLeftOptional = left.type.startsWith('option:');
@@ -11035,8 +10005,6 @@ class Unit {
     return value(this.joined(optionalSide, operator, someSide, precedence), 'bool', precedence, reads);
   }
 
-  /** The value an optional value is compared with, as its inner type
-   * reads it: an enum's variant for a text, a borrowed text. */
   optionalComparisonSide(inner, other, otherNode, node) {
     const isEnumInner = inner.startsWith('enum:');
     const isVariantText = isEnumInner && isTextLiteral(unwrap(otherNode));
@@ -11056,9 +10024,6 @@ class Unit {
     return other.code;
   }
 
-  /** `meter.overagePrice === null` on an optional value:
-   * `meter.overage_price.is_none()`, `is_some()` for `!==`. Null for
-   * another comparison. */
   absenceTest(node, context) {
     const absence = absenceTestOf(node);
     if (absence === null) {
@@ -11076,17 +10041,12 @@ class Unit {
     return value(`${this.parenthesised(subject, 9)}.${method}()`, 'bool', 9, subject.reads);
   }
 
-  /** `hours / CHART.maxHours`: JavaScript divides numbers as floats, so
-   * both sides are `f64`, a length as its `i32` first. */
   division(left, right, precedence, reads) {
     const dividend = this.floatLiteral(numberOfLength(left));
     const divisor = this.floatLiteral(numberOfLength(right));
     return value(this.joined(dividend, '/', divisor, precedence), 'f64', precedence, reads);
   }
 
-  /** `found ?? fallback`: the optional value, else the other one, as
-   * `found.unwrap_or(fallback)`. A row found in a list is borrowed, so the
-   * fallback row is too. */
   fallback(node, context) {
     const left = this.expression(node.left, context);
     const isOptional = left.type.startsWith('option:');
@@ -11109,8 +10069,6 @@ class Unit {
     return result;
   }
 
-  /** `theme === 'light'` on an enum: the text as the enum's variant,
-   * `ThemeName::Light`, on whichever side it stands. */
   variantSides(node, left, right) {
     const isLeftEnum = left.type.startsWith('enum:');
     const isRightText = isTextLiteral(unwrap(node.right));
@@ -11129,8 +10087,6 @@ class Unit {
     return [left, right];
   }
 
-  /** `next.length > 0` on an owned list: `!next.is_empty()`, as clippy
-   * asks; `=== 0` is `is_empty()`. Null for another comparison. */
   emptyListTest(left, operator, right, reads) {
     const list = left.lengthOf;
     const isZeroRight = right.code === '0';
@@ -11149,8 +10105,6 @@ class Unit {
     return value(`!${test}`, 'bool', 8, reads);
   }
 
-  /** `query !== ''` on a text: `!query.is_empty()`, as clippy asks.
-   * Null for another comparison. */
   emptyTextTest(left, operator, right, reads) {
     const isEquality = operator === '==' || operator === '!=';
     const isEmptyRight = right.code === '""';
@@ -11166,8 +10120,6 @@ class Unit {
     return value(`!${test}`, 'bool', 8, reads);
   }
 
-  /** Two values of one type, an integer widened next to a float, and a
-   * length next to an i32 written as one, as `MARKS.len() as i32`. */
   comparable(left, right) {
     if (left.type === right.type) {
       return [left, right];
@@ -11206,15 +10158,12 @@ class Unit {
   }
 
   joined(left, operator, right, precedence) {
-    // Comparisons do not chain in Rust: both sides of one need parentheses
-    // around another comparison.
     const isComparison = precedence === 3;
     let leftPrecedence = precedence;
     if (isComparison) {
       leftPrecedence = precedence + 1;
     }
     let leftCode = this.parenthesised(left, leftPrecedence);
-    // `x as i32 < y` reads `i32<` as the start of generic arguments.
     const isCastBeforeLess = left.isCast === true && operator.startsWith('<');
     if (isCastBeforeLess) {
       leftCode = `(${leftCode})`;
@@ -11223,19 +10172,16 @@ class Unit {
     return `${leftCode} ${operator} ${rightCode}`;
   }
 
-  /** A template literal: `format!`, with names written inline. */
   template(node, context) {
     let text = formatText(node.head.text);
     const args = [];
     const parts = [value('', 'str')];
     for (const span of node.templateSpans) {
       let item = this.expression(span.expression, context);
-      // `connect-${app.id}` on an enum: the text React writes.
       const isEnum = item.type.startsWith('enum:');
       if (isEnum) {
         item = this.enumText(item);
       }
-      // A float, as `${seconds}s`: written as React writes a number.
       const isFloat = item.type === 'f64';
       if (isFloat) {
         this.useCrate('progress::number_text');
@@ -11268,7 +10214,6 @@ class Unit {
       return changed;
     }
     if (ts.isIdentifier(target)) {
-      // A union's value read as the member a test found, `token.mark`.
       const narrowed = this.narrowedBinding(target, context);
       const isMember = narrowed !== undefined && narrowed.kind === 'item';
       let binding = context.scope.get(target.text);
@@ -11342,7 +10287,6 @@ class Unit {
         length.lengthOf = object;
         return length;
       }
-      // JavaScript counts a text in UTF-16 units.
       const isTextLength = isText(object.type);
       if (isTextLength) {
         const units = `${this.parenthesised(object, 9)}.encode_utf16().count()`;
@@ -11361,10 +10305,6 @@ class Unit {
     skip(`property ${name} of a ${object.type}`);
   }
 
-  /** `lane?.label` on a row found or not: `lane.map(|lane| lane.label)`,
-   * the field when there is a row. Only fields Rust copies out of a
-   * borrowed row. A row held in an Option of its own, `meter.owner`, is
-   * read through `as_ref()`, so the map does not move it out. */
   optionalField(object, name) {
     const structName = object.type.slice('option:struct:'.length);
     const fields = this.structs.get(structName);
@@ -11386,8 +10326,6 @@ class Unit {
     return value(code, `option:${field.type}`, 9, object.reads);
   }
 
-  /** `event.currentTarget.value` of a change handler's event: the new
-   * value the part gives, else null. */
   changedValue(target, name, context) {
     const isElement = ts.isPropertyAccessExpression(target) && ts.isIdentifier(target.expression);
     if (!isElement) {
@@ -11406,7 +10344,6 @@ class Unit {
     return value(`${binding.rust}.clone()`, 'String');
   }
 
-  /** A field of a struct value, such as `HERO.announcement`. */
   structField(object, name) {
     const structName = object.type.slice('struct:'.length);
     const fields = this.structs.get(structName);
@@ -11415,14 +10352,12 @@ class Unit {
       skip(`no field ${name} on ${structName}`);
     }
     field.isRead = true;
-    // `&CUSTOMERS[index]`: a field read borrows by itself.
     let receiver = this.parenthesised(object, 9);
     const borrowed = /^&([A-Z][A-Z0-9_]*\[[a-z_][a-z0-9_]*\])$/.exec(object.code);
     if (borrowed !== null) {
       receiver = borrowed[1];
     }
     const fieldValue = value(`${receiver}.${field.rust}`, field.type, 9, object.reads);
-    // A list field is a `&'static [Row]`, already borrowed.
     fieldValue.isRef = field.type.startsWith('array:');
     return fieldValue;
   }
@@ -11452,8 +10387,6 @@ class Unit {
     skip(`call of ${kindName(callee)}`);
   }
 
-  /** `Math.max(a, b)` or `Math.min(a, b)` on numbers of one type:
-   * `a.max(b)`. */
   mathCall(name, args, context) {
     const isRounding = MATH_ROUNDINGS.has(name);
     if (isRounding) {
@@ -11474,8 +10407,6 @@ class Unit {
     }
     let type = first.type;
     const isWidened = first.type !== second.type;
-    // `Math.min(totalPages, atLeastFirst)` with `totalPages` a rounded
-    // float: both are whole, so the pair stays whole.
     const areWhole = isWholeNumber(first) && isWholeNumber(second);
     const hasInteger = first.type === 'i32' || second.type === 'i32';
     const staysWhole = isWidened && areWhole && hasInteger;
@@ -11490,7 +10421,6 @@ class Unit {
     let receiver = firstCode;
     const isConverted = firstCode !== first.code;
     const isNegative = firstCode.startsWith('-');
-    // `total_pages() as i32` takes the method after the cast.
     const isCast = isConverted && firstCode.includes(' as ');
     if (!isConverted) {
       receiver = this.parenthesised(first, 9);
@@ -11503,10 +10433,6 @@ class Unit {
     return value(`${receiver}.${name}(${secondCode})`, type, 9, reads);
   }
 
-  /** `Math.ceil(x)`, `Math.floor(x)`, `Math.round(x)`, `Math.abs(x)` on
-   * one number. A whole number is already rounded, so it stays as it is.
-   * JavaScript rounds a half up, toward the larger number, where Rust's
-   * `round` goes away from zero: `Math.round(x)` is `(x + 0.5).floor()`. */
   mathRounding(name, args, context) {
     if (args.length !== 1) {
       skip(`Math.${name} of ${args.length} values`);
@@ -11538,7 +10464,6 @@ class Unit {
     }
     const receiver = this.parenthesised(number, 9);
     const rounded = value(`${receiver}.${name}()`, 'f64', 9, number.reads);
-    // A float rounded to a whole number fits where an `i32` goes.
     rounded.isWhole = name !== 'abs';
     return rounded;
   }
@@ -11591,8 +10516,6 @@ class Unit {
     skip(`calls ${name} (${binding.kind})`);
   }
 
-  /** `seriesColorOf(agent.series)`: a function of a ported library item,
-   * its arguments converted to the types its Rust form takes. */
   libraryCall(binding, args, context) {
     const isTooMany = args.length > binding.params.length;
     const leftOut = binding.params.slice(args.length);
@@ -11607,8 +10530,6 @@ class Unit {
       const item = this.expression(argument, context);
       reads.push(...item.reads);
       const type = binding.params[index];
-      // `spokenUnless(isAutoplaying, state.spoken)`: a text the function
-      // borrows and may hand back, lent, and the result owned.
       const isLentText = index === binding.lends && item.type === 'String';
       if (isLentText) {
         codes.push(lentCode(item, this.parenthesised(item, 9)));
@@ -11617,7 +10538,6 @@ class Unit {
       }
       codes.push(this.convert(item, type, `${binding.rust}'s argument`));
     }
-    // An optional parameter the call leaves out is `None`.
     for (const _type of leftOut) {
       codes.push('None');
     }
@@ -11650,8 +10570,6 @@ class Unit {
         parts.push(`&${this.parenthesised(item, 9)}`);
         continue;
       }
-      // `wipeClassOf(hasChanged)`, a class or `undefined`: clsx leaves out
-      // the absent one, as `cn` leaves out an empty part.
       const isOptionalClass = item.type === 'option:str';
       if (isOptionalClass) {
         parts.push(`${this.parenthesised(item, 9)}.unwrap_or_default()`);
@@ -11662,9 +10580,6 @@ class Unit {
     return value(`cn(&[${parts.join(', ')}])`, 'String', 9, [...new Set(reads)]);
   }
 
-  /** `isRepeated && 'motion-reduce:hidden'` in a `cn`: the class when the
-   * flag is set and nothing otherwise, through the module's `class_when`.
-   * Null for another argument. */
   conditionalClass(argument, context) {
     const inner = unwrap(argument);
     const isAnd = ts.isBinaryExpression(inner) && inner.operatorToken.kind === K.AmpersandAmpersandToken;
@@ -11684,14 +10599,12 @@ class Unit {
     return value(`${helper}(${flag.code}, ${classes.code})`, 'str', 9, reads);
   }
 
-  /** The module's `class_when`, written on first use. */
   classWhenHelper() {
     if (this.classWhenName !== undefined) {
       return this.classWhenName;
     }
     const name = this.helperName('class_when');
     const lines = [
-      '/// `class` when `is_set`, else nothing, as `is_set && class` gives `cn`.',
       `fn ${name}(is_set: bool, class: &'static str) -> &'static str {`,
       '    if is_set {',
       '        return class;',
@@ -11727,8 +10640,6 @@ class Unit {
         continue;
       }
       this.checkHandedOn(item, param);
-      // A whole number handed to a place, as an action's `step`: React
-      // reads an entry there, so it is never below zero.
       const isPlaceNumber = param.isPlace === true && item.type === 'i32';
       if (isPlaceNumber) {
         codes.push(`usize::try_from(${item.code}).unwrap_or_default()`);
@@ -11743,15 +10654,10 @@ class Unit {
     return result;
   }
 
-  /** The key of a module function's parameter among the ones a call
-   * hands a float. */
   floatParamKey(binding, index) {
     return `${this.fileKey}:${binding.rust}.${index}`;
   }
 
-  /** The argument a call hands a parameter; a float a whole `number`
-   * parameter of a module function of this file cannot take: the file is
-   * translated again, the parameter an `f64`. */
   floatArgument(binding, index, item, param) {
     try {
       return this.argument(item, param.type, binding.rust);
@@ -11768,8 +10674,6 @@ class Unit {
     }
   }
 
-  /** A parameter or a prop handed as it is to a float parameter: a float
-   * too. */
   checkHandedOn(item, param) {
     const isFloatParam = param.type === 'f64' || param.type === 'option:f64';
     const isWhole = item.type === 'i32' || item.type === 'option:i32';
@@ -11779,7 +10683,6 @@ class Unit {
     }
   }
 
-  /** Translates the file again with the number `key` names an `f64`. */
   widen(key) {
     if (this.floatParamKeys.has(key)) {
       return;
@@ -11787,14 +10690,10 @@ class Unit {
     throw new FloatParam(key);
   }
 
-  /** The key of a component's number prop among the ones a float
-   * parameter takes as they are. */
   floatPropKey(node, name) {
     return `${this.fileKey}:${node.name.text}.${name}`;
   }
 
-  /** A module function's `number` parameter that its first call hands a
-   * float, as `shownOf(isRolled, result.value)`: an `f64` parameter. */
   markFloatParams(binding, items) {
     const isLocal = binding.node !== undefined && binding.translated !== true;
     if (!isLocal) {
@@ -11804,7 +10703,6 @@ class Unit {
     const parameters = binding.node.parameters;
     for (let index = 0; index < items.length; index++) {
       const parameter = parameters[index];
-      // `number | undefined` counts as its number.
       let typeNode = parameter?.type;
       const optional = optionalInner(typeNode);
       if (optional !== null) {
@@ -11820,13 +10718,11 @@ class Unit {
   }
 
   argument(item, type, owner) {
-    // An owned list of an enum's values lent where a list is read.
     const isLentEnumList = type.startsWith('array:enum:') && item.type === `vec:${type.slice('array:'.length)}`;
     if (isLentEnumList) {
       return `&${this.parenthesised(item, 9)}`;
     }
     const isText = type === 'str';
-    // A text already borrowed, as a match arm binds it: handed on.
     const isBorrowedText = isText && item.type === 'String' && item.isRef === true;
     if (isBorrowedText) {
       return item.code;
@@ -11835,14 +10731,12 @@ class Unit {
       return `&${this.parenthesised(item, 9)}`;
     }
     const isSameType = item.type === type;
-    // A copied struct, as a state holds `Change`: handed as a value.
     const isCopiedStruct = isSameType && type.startsWith('struct:') && this.isStateCopy(type.slice('struct:'.length));
     if (isCopiedStruct) {
       return copiedCode(item, this.parenthesised(item, 8));
     }
     const isSessionValue = type.startsWith('state:') || type.startsWith('action:');
     const isBorrowed = type.startsWith('struct:') || type.startsWith('array:struct:') || isSessionValue;
-    // A borrowed state handed on as it is, `retried(state)`.
     const isHandedOn = isSameType && isSessionValue && item.isRef === true;
     if (isHandedOn) {
       return item.code;
@@ -11872,8 +10766,6 @@ class Unit {
     return value(`${binding.rust}(${codes.join(', ')})`, 'unit');
   }
 
-  /** `CUSTOMERS.map((_, index) => indexAfter(index))`: a value worked out
-   * from each row's place, in a list of copied values. */
   rowIndexMap(rows, argument, context) {
     const mapper = unwrap(argument);
     const indexName = mapper.parameters[1].name.text;
@@ -11885,7 +10777,6 @@ class Unit {
       skip(`map of row places to a ${item.type}`);
     }
     const range = `(0..${this.parenthesised(rows, 9)}.len())`;
-    // `indexAfter(index)`: the function itself.
     let closure = `|${rust}| ${item.code}`;
     const called = new RegExp(`^([a-z_][a-z0-9_]*)\\(${rust}\\)$`).exec(item.code);
     if (called !== null) {
@@ -11895,8 +10786,6 @@ class Unit {
     return value(code, `vec:${item.type}`, 9, rows.reads);
   }
 
-  /** `ACCOUNTS.map((account) => account.id)` outside a view: the text
-   * each row gives, in a list of owned texts. */
   rowTextsMap(rows, argument, context) {
     const mapper = unwrap(argument);
     const isArrow = ts.isArrowFunction(mapper) && mapper.parameters.length === 1;
@@ -11923,8 +10812,6 @@ class Unit {
     return value(code, 'vec:String', 9, rows.reads);
   }
 
-  /** `selection.includes(option.value)` on a list of owned texts: an
-   * `any` over its entries for a `&str`, `contains` for a `String`. */
   textListIncludes(list, argument, context) {
     const item = this.expression(argument, context);
     const reads = [...new Set([...list.reads, ...item.reads])];
@@ -11938,8 +10825,6 @@ class Unit {
     return value(`${receiver}.iter().any(|entry| entry == ${item.code})`, 'bool', 9, reads);
   }
 
-  /** `PLAN_STEPS.map(() => status)`: the same copied value once for each
-   * entry, `vec![status; PLAN_STEPS.len()]`. */
   listFill(list, argument, context) {
     const mapper = unwrap(argument);
     const item = this.expression(mapper.body, context);
@@ -11951,8 +10836,6 @@ class Unit {
     return value(code, `vec:${item.type}`, 9, reads);
   }
 
-  /** `state.tasks.filter((status) => status === 'done')` on a list of an
-   * enum's values: the ones that pass, copied into a new list. */
   enumListFilter(list, argument, context) {
     const test = unwrap(argument);
     const isArrow = ts.isArrowFunction(test) && test.parameters.length === 1;
@@ -11974,9 +10857,6 @@ class Unit {
     return value(code, `vec:${entryType}`, 9, reads);
   }
 
-  /** `state.tasks.map((current, position) => { … })` on a list of an
-   * enum's values: each entry worked out again, as a reducer replaces one,
-   * into a new list. */
   enumListMap(list, argument, context) {
     const mapper = unwrap(argument);
     let named;
@@ -12020,8 +10900,6 @@ class Unit {
     return value(code, `vec:${entryType}`, 9, list.reads);
   }
 
-  /** `roleIds.map(roleNameOf)`: each entry handed to a module function,
-   * whose values make a new list. */
   enumListMapByName(list, binding, context) {
     const entryType = listEntryType(list.type);
     const scope = new Scope(context.scope);
@@ -12032,8 +10910,6 @@ class Unit {
     return value(code, `vec:${call.type}`, 9, list.reads);
   }
 
-  /** `current.filter((widget) => widget !== value)` on a list of owned
-   * texts: the entries that pass, copied into a new list. */
   textListFilter(list, argument, context) {
     const test = unwrap(argument);
     const isArrow = ts.isArrowFunction(test) && test.parameters.length === 1;
@@ -12078,7 +10954,6 @@ class Unit {
       return this.numberFormatCall(formatBinding, args, context);
     }
     const object = this.expression(callee.expression, context);
-    // A click, a submit or a key press: each event cancels the same way.
     const isClickOrSubmit = object.type === MOUSE_EVENT || object.type === SUBMIT_EVENT || object.type === KEYBOARD_EVENT;
     const isPreventDefault = isClickOrSubmit && method === 'preventDefault' && args.length === 0;
     if (isPreventDefault) {
@@ -12098,8 +10973,6 @@ class Unit {
     if (isLocaleText) {
       return this.localeText(object, args);
     }
-    // An owned copy: a `&str` trimmed from a value read in a closure would
-    // not outlive it.
     const isTrim = method === 'trim' && isText(object.type) && args.length === 0;
     if (isTrim) {
       return value(`${this.parenthesised(object, 9)}.trim().to_string()`, 'String', 9, object.reads);
@@ -12171,7 +11044,6 @@ class Unit {
     if (isFixed) {
       return this.fixedText(object, args);
     }
-    // `names.join(' or ')` on a list of texts: one text.
     const isTexts = object.type === 'vec:str' || object.type === 'vec:String' || object.type === 'array:str';
     const isJoin = isTexts && method === 'join' && args.length === 1;
     if (isJoin) {
@@ -12185,8 +11057,6 @@ class Unit {
     skip(`method ${method} on a ${object.type}`);
   }
 
-  /** `BUDGET_USD.toFixed(2)` on a number the module knows: the text
-   * JavaScript writes, worked out here. */
   fixedText(object, args) {
     const [digits] = args;
     const isKnownDigits = args.length === 1 && ts.isNumericLiteral(unwrap(digits));
@@ -12201,10 +11071,6 @@ class Unit {
     return fixed;
   }
 
-  /** `FEATURES.some((feature) => feature.id === value)`, `.find(…)` and
-   * `.findIndex(…)` on rows of a struct or on a list of copied values:
-   * `iter().any(…)`, `iter().find(…)`, which gives a row or nothing, and
-   * `iter().position(…)`, -1 when nothing passes, as in JavaScript. */
   rowTest(object, method, argument, context) {
     const isRows = object.type.startsWith('array:struct:');
     if (!isRows) {
@@ -12242,8 +11108,6 @@ class Unit {
     return found;
   }
 
-  /** `NOTES.filter((note) => !readIds.includes(note.id))` on rows of a
-   * struct, read for its length: the passing rows, counted as they pass. */
   rowsFilter(object, argument, context) {
     const arrow = unwrap(argument);
     const isArrow = ts.isArrowFunction(arrow) && arrow.parameters.length === 1;
@@ -12268,8 +11132,6 @@ class Unit {
     return value(code, `passing:struct:${struct}`, 9, reads);
   }
 
-  /** `FIELD_ORDER.some((field) => field === value)` on a list of texts,
-   * numbers or enums: each value copied out, `iter().any(|&field| …)`. */
   listTest(object, method, argument, context) {
     const arrow = unwrap(argument);
     const isArrow = ts.isArrowFunction(arrow);
@@ -12307,12 +11169,6 @@ class Unit {
     return value(`${iterator}.copied().find(${closure})`, `option:${elementType}`, 9, reads);
   }
 
-  /** `TAGS.some((tag) => tag === value)`: `TAGS.contains(&value)`, as
-   * clippy asks. */
-  /** `ORDER.indexOf(cellIndex)` or `STEPS.includes(step)` on a list of
-   * copied values: `position` as an `i32`, -1 when missing, or `contains`. */
-  /** `AREAS.flatMap((area) => area.brands)`: the entries of a list each
-   * row holds, one after the other, copied into one list. */
   rowsFlatMap(object, argument, context) {
     const arrow = unwrap(argument);
     const isArrow = ts.isArrowFunction(arrow) && arrow.parameters.length === 1;
@@ -12340,8 +11196,6 @@ class Unit {
     return value(code, `vec:${entryType}`, 9, readsOf(object, held));
   }
 
-  /** `brands.slice(0, SLOTS.length)`: the first entries of a list, at
-   * most as many as it has, as JavaScript stops at its end. */
   listSlice(object, args, context) {
     const [start, end] = args;
     const startsAtZero = start !== undefined && start.kind === K.NumericLiteral && start.text === '0';
@@ -12371,8 +11225,6 @@ class Unit {
     const candidate = value('candidate', elementType, 9);
     let compared = candidate.code;
     const isSameType = searched.type === elementType;
-    // A count list searched for a whole number, as `ORDER.indexOf(cellIndex)`:
-    // each count read as the number, so a negative one matches nothing.
     const isCountForNumber = elementType === 'usize' && searched.type === 'i32';
     if (isCountForNumber) {
       compared = this.convert(candidate, 'i32', 'indexOf');
@@ -12402,8 +11254,6 @@ class Unit {
     return value(`${this.parenthesised(object, 9)}.contains(${argument})`, 'bool', 9, reads);
   }
 
-  /** `day.label.charAt(0)`: the character at a whole index, as an owned
-   * text, empty past the end as in JavaScript. */
   charAt(object, argument, context) {
     const index = this.expression(argument, context);
     const isWholeIndex = isWholeLiteral(index);
@@ -12419,8 +11269,6 @@ class Unit {
     return value(code, 'String', 9, object.reads);
   }
 
-  /** `password.startsWith(confirmation)`: Rust's test of the same name
-   * on the text, given a borrowed text. */
   textTest(object, rustMethod, argument, context) {
     const item = this.expression(argument, context);
     if (!isText(item.type)) {
@@ -12436,7 +11284,6 @@ class Unit {
     return value(code, 'bool', 9, reads);
   }
 
-  /** The part's record by an enum that `node` names, or null. */
   enumRecordOf(node, context) {
     const target = unwrap(node);
     if (!ts.isIdentifier(target)) {
@@ -12450,7 +11297,6 @@ class Unit {
     return binding;
   }
 
-  /** `BRANDS[brand]`: the entry of a variant, as the enum's method. */
   enumRecordEntry(record, indexNode, context) {
     const key = this.expression(indexNode, context);
     const isKey = key.type === `enum:${record.enum}`;
@@ -12460,10 +11306,6 @@ class Unit {
     return value(`${this.parenthesised(key, 9)}.${record.method}()`, `struct:${record.struct}`, 9, key.reads);
   }
 
-  /** The number format `target` names, or null. */
-  /** `const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/`: a pattern the
-   * core crate tests, kept as a binding with no Rust item. Null for
-   * another constant. */
   textPatternOf(node, name, isExported) {
     if (!ts.isRegularExpressionLiteral(node)) {
       return null;
@@ -12478,8 +11320,6 @@ class Unit {
     return { kind: 'text-pattern', name, rust };
   }
 
-  /** `EMAIL_PATTERN.test(trimmed)`: the core crate's test of the pattern,
-   * a flag. */
   textPatternCall(pattern, args, context) {
     const isOneText = args.length === 1;
     if (!isOneText) {
@@ -12510,8 +11350,6 @@ class Unit {
     return binding;
   }
 
-  /** `count.toLocaleString('en-US')`: the number as Intl writes it, through
-   * the flavour crate's number format, with Intl's default options. */
   localeText(object, args) {
     const [localeNode] = args;
     const hasOneText = args.length === 1 && ts.isStringLiteral(localeNode);
@@ -12531,7 +11369,6 @@ class Unit {
     return value(code, 'String', 9, object.reads);
   }
 
-  /** A helper the module needs once, whatever uses it. */
   addHelper(name, code) {
     const isAdded = this.helperNames.has(name);
     if (isAdded) {
@@ -12541,7 +11378,6 @@ class Unit {
     this.helpers.push(code);
   }
 
-  /** `{ transitionDelay: `${delay}ms` }`: the style text React writes. */
   styleObject(node, context) {
     const pieces = [];
     const reads = [];
@@ -12564,8 +11400,6 @@ class Unit {
       isFirst = false;
       if (item.type === 'str') {
         const literal = /^"(.*)"$/.exec(item.code);
-        // A text read from a row or a constant, as `swatch.color`: its
-        // value goes in as it is.
         const isReadText = literal === null;
         if (isReadText) {
           pieces.push({ text: `${separator}${cssName}:` });
@@ -12608,7 +11442,6 @@ class Unit {
         format += inlined[1];
         continue;
       }
-      // A worked-out text, `format!("{}ms", …)`, joins the style's format.
       let parts = null;
       if (piece.isFormat) {
         parts = formatParts(piece.code);
@@ -12635,10 +11468,6 @@ class Unit {
     return value(`format!("${format}"${argText})`, 'style', 9, reads);
   }
 
-  // ----- the component -----
-
-  /** The row another file of the item, or this one, draws a component
-   * by. */
   componentRow(node) {
     const props = {};
     let takesChildren = false;
@@ -12680,7 +11509,6 @@ class Unit {
         passedType = prop.passedType;
       }
       const row = { kind: 'value', rust: prop.rust, type: passedType, required: isRequired, isReactive };
-      // A whole number a caller may hand a float, as a tile's `cost`.
       const isWhole = passedType === 'i32' || passedType === 'option:i32';
       if (isWhole) {
         row.floatKey = this.floatPropKey(node, prop.name);
@@ -12691,11 +11519,6 @@ class Unit {
     return { kind: 'component', rust: node.name.text, props, attributes, children: takesChildren };
   }
 
-  /** A component's props, from its one destructured parameter and the
-   * object type that parameter declares: `className`, and props of a text,
-   * a flag, a number or an enum. An optional one (`note?: string`) is an
-   * Option the caller may leave out; one with a default (`size = 'md'`)
-   * takes the default when left out. */
   propsOf(node) {
     const props = [];
     if (node.parameters.length === 0) {
@@ -12753,8 +11576,6 @@ class Unit {
         continue;
       }
       let typed = this.propTypeOf(member.type, name);
-      // A list of an enum's values a caller hands from a state, as a
-      // session's steps: owned (OwnedListProp).
       const isEnumList = typed.type.startsWith('array:enum:');
       const isOwnedList = isEnumList && this.ownedTextProps.has(`${node.name.text}.${name}`);
       if (isOwnedList) {
@@ -12784,9 +11605,6 @@ class Unit {
     return props;
   }
 
-  /** An optional prop of a text, a flag, a number or an enum. With a
-   * default it keeps its type and the default fills it; without one it
-   * is an Option. */
   optionalProp(node, name, member, defaultNode) {
     let typed = this.typeOf(member.type, `the prop ${name}`);
     const isFloat = typed.type === 'i32' && this.floatParamKeys.has(this.floatPropKey(node, name));
@@ -12816,8 +11634,6 @@ class Unit {
     return { ...prop, type: typed.type, spelled, defaultCode };
   }
 
-  /** The Rust value of a prop's default: `'md'` of an enum is its
-   * variant, a text, a whole number or a flag as written. */
   propDefault(typed, node, name) {
     const inner = unwrap(node);
     const isEnum = typed.type.startsWith('enum:');
@@ -12841,8 +11657,6 @@ class Unit {
     skip(`the default of ${name} is not a literal of its type`);
   }
 
-  /** The members of the object type a component's props declare, by
-   * name: an inline type or a type alias of the file. */
   propMembers(typeNode) {
     const members = new Map();
     if (typeNode === undefined) {
@@ -12870,9 +11684,6 @@ class Unit {
     return members;
   }
 
-  /** The Rust parameters of a component's props, with their bindings in
-   * its scope. A caller's class reads through `caller_classes`; another
-   * prop is a plain value. */
   componentProps(node, scope) {
     const props = [];
     for (const prop of this.propsOf(node)) {
@@ -12905,12 +11716,10 @@ class Unit {
       if (isWhole) {
         binding.floatKey = this.floatPropKey(node, prop.name);
       }
-      // A row prop is a `&'static Row`, already borrowed.
       const isBorrowedRow = prop.type.startsWith('struct:') && String(prop.spelled).startsWith('&');
       if (isBorrowedRow) {
         binding.isRef = true;
       }
-      // A `Signal` prop reads as a state nothing here sets.
       if (prop.isReactive) {
         binding = { kind: 'state', rust: prop.rust, type: prop.type, isSet: false, spelled: null, signalType: 'Signal' };
       }
@@ -12921,10 +11730,6 @@ class Unit {
     return props;
   }
 
-  /** `variant={actionVariant}` on a part, where the component wrote
-   * `const actionVariant = actionVariantOf(plan)` and the module function
-   * returns only texts the prop takes, as `'outline' as const`: the
-   * function returns the prop's enum instead of a text. */
   markVariantFunctions(node) {
     const callees = new Map();
     const choices = [];
@@ -13016,8 +11821,6 @@ class Unit {
         handlers.push(this.declareHandler(statement, scope));
         continue;
       }
-      // `let tabIndex = -1; if (isTabStop) { tabIndex = 0; }`: one value
-      // picked by its tests, as `isTabStop ? 0 : -1`.
       const choice = letChoiceOf(statements, index);
       if (choice !== null) {
         this.componentVariables(choice.statement, context, states);
@@ -13057,9 +11860,6 @@ class Unit {
     return { name, states, handlerLines, effectLines, frame, view, props, isDefault, isLocal, branches };
   }
 
-  /** `if (state === 'match') { return <CheckIcon />; }` before the
-   * component's last return: its test, read once from the props, and the
-   * view it draws instead. */
   earlyReturn(statement, context) {
     if (statement.elseStatement !== undefined) {
       skip('component if with an else');
@@ -13079,8 +11879,6 @@ class Unit {
     if (test.type !== 'bool') {
       skip(`component if on a ${test.type}`);
     }
-    // The component runs once in Leptos: a test that follows state is
-    // asked again in a closure around the whole view (componentCode).
     const followsState = test.reads.length > 0;
     const view = this.jsxRoot(returned, context);
     return { test, view, followsState };
@@ -13140,8 +11938,6 @@ class Unit {
       if (!ts.isIdentifier(declaration.name)) {
         skip('component constant with a pattern');
       }
-      // `const steps = [{ after, run }, …]`: read where `useAutoplay`
-      // takes it.
       const isSteps = isAutoplayStepList(initializer);
       if (isSteps) {
         context.scope.set(declaration.name.text, { kind: 'autoplay-steps', node: initializer });
@@ -13178,8 +11974,6 @@ class Unit {
     skip(`hook ${hookName}`);
   }
 
-  /** `const { person } = QUOTE;` on a module constant: each field reads
-   * as the constant's field, `QUOTE.person`, wherever it is used. */
   constantFields(pattern, initializer, context) {
     const object = this.expression(initializer, context);
     const isStruct = object.type.startsWith('struct:');
@@ -13205,11 +11999,6 @@ class Unit {
     }
   }
 
-  /** `const { ref, isAutoplaying } = useAutoplay(steps, { loopAfter, onReset })`:
-   * the flavour's `use_autoplay`, the steps as `AutoplayStep`s, the
-   * options through `AutoplayOptions`' builders. `ref` marks the element
-   * it follows; `isAutoplaying` and `isInView` read as states. Its
-   * closures come after the handlers they hand over or call. */
   autoplay(binding, declaration, call, context) {
     const pattern = declaration.name;
     if (!ts.isObjectBindingPattern(pattern)) {
@@ -13274,10 +12063,6 @@ class Unit {
     }
   }
 
-  /** `const { ref, state, act, pressed } = useSession(SESSION)`: the
-   * session played into its reducer, `use_session(SessionConfig::new(…))`,
-   * each field read from it: the state and the pressed control as
-   * signals, `act` handing an action over. */
   session(binding, declaration, call, context) {
     const pattern = declaration.name;
     if (!ts.isObjectBindingPattern(pattern)) {
@@ -13355,9 +12140,6 @@ class Unit {
     }
   }
 
-  /** What `useSession` takes, as `SessionConfig::new(reducer, initial(),
-   * resting(), script(), f64::from(LOOP_AFTER_MS))`, with the state type
-   * and the action enum it plays. */
   sessionConfig(node, context) {
     let config = unwrap(node);
     if (ts.isIdentifier(config)) {
@@ -13427,7 +12209,6 @@ class Unit {
     return { code, state: initial.type, action: actions[0] };
   }
 
-  /** A module function a session names, as `reducer`: its Rust name. */
   sessionFunction(node, key) {
     const isName = node !== undefined && ts.isIdentifier(node);
     if (!isName) {
@@ -13446,7 +12227,6 @@ class Unit {
     return binding.rust;
   }
 
-  /** Whether `node` reads a session's state signal, `state`. */
   isSessionState(node, context) {
     if (!ts.isIdentifier(node)) {
       return false;
@@ -13455,8 +12235,6 @@ class Unit {
     return binding !== undefined && binding.kind === 'state' && String(binding.type).startsWith('state:');
   }
 
-  /** `state.isOpen` on a session's state signal: the field read inside
-   * it, a copy of it when the state owns it. */
   sessionStateField(binding, name, context) {
     const isOutside = context.mode === 'function' || context.mode === 'list';
     if (isOutside) {
@@ -13483,8 +12261,6 @@ class Unit {
     return value(`${binding.rust}.${method}(|state| state.${field.rust}${copy})`, field.type, 9, [binding.rust]);
   }
 
-  /** `const { isOpen, readIds } = state;` on a session's state: each field
-   * a value that follows the state. */
   sessionStateFields(pattern, initializer, context) {
     const binding = context.scope.get(initializer.text);
     for (const element of pattern.elements) {
@@ -13511,10 +12287,7 @@ class Unit {
     }
   }
 
-  /** A field of a value that follows state, as `const { person } =
-   * customer` on a prop: a derived value, a closure in Leptos. */
   derivedField(name, item, node, context) {
-    // A struct field, as `person`, is lent from its row.
     const isStruct = item.type.startsWith('struct:');
     if (isStruct) {
       item = value(`&${this.parenthesised(item, 8)}`, item.type, 8, item.reads);
@@ -13535,8 +12308,6 @@ class Unit {
     context.frame.lines.push(`let ${rust} = ${item.code};`);
   }
 
-  /** `act({ type: 'closed' })`: the action handed to the session,
-   * `act.run(NewsAction::Closed)`. */
   sessionAct(binding, args, context) {
     const hasOne = args.length === 1;
     if (!hasOne) {
@@ -13549,8 +12320,6 @@ class Unit {
     return value(`${binding.session}.act(${action.code})`, 'unit', 9, action.reads);
   }
 
-  /** The steps `useAutoplay` plays: the array literal it is given, or
-   * the one a component constant holds. */
   autoplayStepsNode(argument, context) {
     const node = unwrap(argument);
     if (node === undefined) {
@@ -13570,7 +12339,6 @@ class Unit {
     return binding.node;
   }
 
-  /** Each `{ after, run }` as `AutoplayStep::new(after, run)`. */
   autoplaySteps(list, context) {
     const mapped = mappedAutoplayStep(list);
     if (mapped !== null) {
@@ -13586,9 +12354,6 @@ class Unit {
     return `vec![${steps.join(', ')}]`;
   }
 
-  /** The same steps for each entry of a list:
-   * `ORDER.iter().map(|_| AutoplayStep::new(…)).collect()`, or
-   * `flat_map(|&fact| [AutoplayStep::new(…), …])` for several. */
   mappedAutoplaySteps(mapped, context) {
     const plainContext = { ...context, mode: 'function' };
     const list = this.expression(mapped.list, plainContext);
@@ -13613,7 +12378,6 @@ class Unit {
       stepContext = { ...context, scope };
       entry = `&${rust}`;
     }
-    // `(value, index) =>`: the place counted from 0, as a list row's.
     const hasIndex = mapped.indexParameter !== null;
     let iterator = `${this.parenthesised(list, 9)}.iter()`;
     if (hasIndex) {
@@ -13635,7 +12399,6 @@ class Unit {
     return `${iterator}.map(|${entry}| ${steps[0]}).collect::<Vec<_>>()`;
   }
 
-  /** A delay of the autoplay, in milliseconds as `f64`, fixed once. */
   autoplayDelay(node, context) {
     const plainContext = { ...context, mode: 'function' };
     const item = this.expression(node, plainContext);
@@ -13646,8 +12409,6 @@ class Unit {
     return this.convert(item, 'f64', 'useAutoplay');
   }
 
-  /** A step's `run` or the `onReset` option: an arrow as a closure that
-   * takes nothing, a component handler that takes nothing as itself. */
   autoplayAction(node, name, context) {
     const expression = unwrap(node);
     if (ts.isIdentifier(expression)) {
@@ -13669,8 +12430,6 @@ class Unit {
     return `move || {\n${lines.join('\n')}\n}`;
   }
 
-  /** A component handler handed over as a closure that takes nothing: it
-   * counts as called elsewhere, so it takes no event. */
   handedHandler(name, owner, context) {
     const binding = context.scope.get(name.text);
     const isHandler = binding !== undefined && binding.kind === 'handler';
@@ -13686,7 +12445,6 @@ class Unit {
     return binding.rust;
   }
 
-  /** `{ loopAfter, onReset }` through `AutoplayOptions`' builders. */
   autoplayOptions(argument, context) {
     let code = 'AutoplayOptions::new()';
     if (argument === undefined) {
@@ -13722,8 +12480,6 @@ class Unit {
     return code;
   }
 
-  /** `isEnabled: !isReading`: a flag the demonstration plays under. Leptos
-   * follows it as a signal; Dioxus reads it again at each render. */
   autoplayEnabled(node, context) {
     const item = this.expression(node, context);
     if (item.type !== 'bool') {
@@ -13737,8 +12493,6 @@ class Unit {
     return item.code;
   }
 
-  /** The element a `ref` from `useAutoplay` marks, which Leptos's
-   * `NodeRef` names. Its other uses can only be `useKeptHeight(ref)`. */
   autoplayTag(body, pattern, context) {
     let tag = null;
     for (const use of refUses(body, 'ref')) {
@@ -13781,10 +12535,6 @@ class Unit {
     return tag;
   }
 
-  /** `useKeptHeight(ref)` on the `ref` of `useAutoplay`: Leptos hands the
-   * autoplay's `NodeRef` to `use_kept_height`; Dioxus keeps a box whose
-   * mark and `onmounted` event go on the same element. False for another
-   * statement. */
   keptHeight(statement, context) {
     if (!ts.isExpressionStatement(statement)) {
       return false;
@@ -13820,9 +12570,6 @@ class Unit {
     return true;
   }
 
-  /** `ref={ref}` from `useAutoplay` on an element: Leptos's `node_ref`;
-   * Dioxus's marks, the kept box's too, and the `onmounted` event that
-   * starts them. */
   autoplayRefAttrs(initializer, context) {
     const expression = initializer?.expression;
     const isName = expression !== undefined && ts.isIdentifier(expression);
@@ -13853,9 +12600,6 @@ class Unit {
     return attrs;
   }
 
-  /** `const { pressed, press } = usePress<'phrase'>()`: the flavour's
-   * `use_press`, keyed by a `String` for texts or by the enum it names.
-   * `pressed` reads as an optional state; `press(key)` runs the callback. */
   press(binding, declaration, call, context) {
     const pattern = declaration.name;
     if (!ts.isObjectBindingPattern(pattern)) {
@@ -13891,7 +12635,6 @@ class Unit {
     context.frame.lines.push(`let ${pair} = use_press::<${key.rust}>();`);
   }
 
-  /** The key type of `usePress`: `String` for texts, else its enum. */
   pressKey(call) {
     const [typeArgument] = call.typeArguments ?? [];
     if (typeArgument === undefined) {
@@ -13911,7 +12654,6 @@ class Unit {
     return typed;
   }
 
-  /** `press('phrase')`: Leptos runs the callback, Dioxus calls it. */
   pressCall(binding, args, context) {
     if (args.length !== 1) {
       skip(`${binding.rust} called with ${args.length} arguments`);
@@ -13933,10 +12675,6 @@ class Unit {
     return value(`${binding.rust}.${method}(${code})`, 'unit', 9, item.reads);
   }
 
-  /** `const { sliderValue, … } = useSliderWithInput({ minValue: 0, … })`:
-   * the hook's call into one local (the row's `local`), its options as the
-   * row's struct, each `signal` field as a local copy of its signal read as
-   * a state, each `method` field as a call on the local. */
   structHook(binding, declaration, call, context) {
     const pattern = declaration.name;
     if (!ts.isObjectBindingPattern(pattern)) {
@@ -13971,8 +12709,6 @@ class Unit {
     }
   }
 
-  /** `const { schedule, clearAll } = useTimeouts()`: the component's
-   * timers, whose fields are methods on `use_timeouts()`'s value. */
   timeouts(binding, declaration, context) {
     const pattern = declaration.name;
     if (!ts.isObjectBindingPattern(pattern)) {
@@ -14001,8 +12737,6 @@ class Unit {
     }
   }
 
-  /** The options object of a struct hook, as the row's struct literal:
-   * every field written, the left-out ones at the row's default. */
   structHookOptions(binding, call, context) {
     const [argument] = call.arguments;
     const isObject = argument !== undefined && ts.isObjectLiteralExpression(unwrap(argument));
@@ -14053,8 +12787,6 @@ class Unit {
     skip(`${binding.rust} option of type ${field.type}`);
   }
 
-  /** The number literals of `[25]` or of a module constant that holds
-   * such a list, as `INITIAL_COMPRESSION`. */
   constantNumbers(binding, name, initializer) {
     let inner = unwrap(initializer);
     if (ts.isIdentifier(inner)) {
@@ -14071,8 +12803,6 @@ class Unit {
     return [...inner.elements];
   }
 
-  /** Takes the module constant `name` out of the file once its numbers
-   * are written where the file reads it, its only use. */
   dropInlinedConstant(binding, name) {
     const uses = refUses(this.source, name);
     const isOnlyUse = uses.length === 1;
@@ -14085,7 +12815,6 @@ class Unit {
     this.items = this.items.filter(isOther);
   }
 
-  /** The value of the module constant `name`, or null. */
   moduleInitializerOf(name) {
     for (const statement of this.source.statements) {
       if (!ts.isVariableStatement(statement)) {
@@ -14101,8 +12830,6 @@ class Unit {
     return null;
   }
 
-  /** `validateAndUpdateValue(inputValues[0], 0)`: a struct hook's method,
-   * each argument in the Rust type it takes. */
   hookMethodCall(binding, args, context) {
     const takesAll = args.length === binding.params.length;
     if (!takesAll) {
@@ -14112,7 +12839,6 @@ class Unit {
     const reads = [];
     for (const [index, argument] of args.entries()) {
       const type = binding.params[index];
-      // A task run later, `() => setStep(entry.step)`: a closure.
       if (type === 'task') {
         codes.push(this.autoplayAction(argument, 'task', context));
         continue;
@@ -14146,8 +12872,6 @@ class Unit {
     skip(`${binding.rust} given a ${item.type} for a ${type}`);
   }
 
-  /** A struct hook's method handed to an event as a name, as
-   * `onValueChange={handleSliderChange}` or `onClick={resetToDefault}`. */
   hookMethodHandler(binding, name, valueType, context) {
     const takesNothing = binding.params.length === 0;
     if (takesNothing) {
@@ -14165,9 +12889,6 @@ class Unit {
     return value(hoisted, 'handler');
   }
 
-  /** `onChange={(event) => handleInputChange(event, 0)}` on a field whose
-   * row has a `rawEvent`: the element's own input event, handed on to a
-   * struct hook's method that reads it. Null for another handler. */
   rawEventHandler(prop, name, initializer, context) {
     if (prop.rawEvent === undefined) {
       return null;
@@ -14215,10 +12936,6 @@ class Unit {
     return { kind: 'event', rust: prop.rawEvent[this.flavour], handler };
   }
 
-  /** `const inputRef = useRef<HTMLInputElement>(null)`, which the file
-   * only hands to an `Input` (`ref={inputRef}`) and focuses
-   * (`inputRef.current?.focus()`): Leptos's `NodeRef`, Dioxus's signal of
-   * the mounted element. */
   focusRef(declaration, call, context) {
     if (!ts.isIdentifier(declaration.name)) {
       skip('useRef into a pattern');
@@ -14245,8 +12962,6 @@ class Unit {
     context.frame.lines.push(`let mut ${rust} = use_signal(|| None::<std::rc::Rc<MountedData>>);`);
   }
 
-  /** `inputRef.current?.focus();` on a focus ref: the lines that focus
-   * the element, else null. */
   focusCall(call, context) {
     const target = focusTarget(call);
     if (target === null) {
@@ -14273,8 +12988,6 @@ class Unit {
     ];
   }
 
-  /** `useEffect(…);` as a statement of the component: its call, else
-   * null. */
   effectCall(statement, scope) {
     if (!ts.isExpressionStatement(statement)) {
       return null;
@@ -14292,13 +13005,6 @@ class Unit {
     return call;
   }
 
-  /** `useEffect(() => { … }, [deps])`: an effect that runs after the
-   * render and again when a dependency changes. Leptos: `Effect::new`,
-   * whose `on_cleanup` runs before the next run and on unmount. Dioxus:
-   * `use_effect`, or the crate's `use_cleanup_effect` when the effect
-   * returns a cleanup. The effect follows what it reads: its derived
-   * values are computed at its start, and a dependency it does not read
-   * is tracked on its own. */
   effect(call, context) {
     const [callback, dependencies] = call.arguments;
     const callbackNode = unwrap(callback);
@@ -14344,9 +13050,6 @@ class Unit {
     return [opening, ...leadLines, ...lines, '});'];
   }
 
-  /** The lines an effect starts with: the derived values it reads, in
-   * the order the component declares them, then a read of each state
-   * dependency the body does not read before any callback. */
   effectLead(body, list, context) {
     const derived = this.effectDerived(body, list, context);
     const lines = [];
@@ -14381,8 +13084,6 @@ class Unit {
     return lines;
   }
 
-  /** The derived values an effect reads, with those they read, in the
-   * order the component declares them. */
   effectDerived(body, list, context) {
     const found = new Set();
     const visit = (node) => {
@@ -14404,7 +13105,6 @@ class Unit {
     return ordered;
   }
 
-  /** A state read for its change alone. */
   trackLine(state) {
     if (this.isLeptos) {
       return `${state.rust}.track();`;
@@ -14412,8 +13112,6 @@ class Unit {
     return `let _ = ${state.rust}.read();`;
   }
 
-  /** `return;` ends the effect's run; `return () => …` hands its cleanup
-   * to the flavour's `on_cleanup`. */
   effectReturn(statement, context) {
     const returned = statement.expression;
     if (returned === undefined) {
@@ -14434,9 +13132,6 @@ class Unit {
     return closureCall('on_cleanup(', lines, ');');
   }
 
-  /** `window.setTimeout(() => …, delay)` or `setInterval` in an effect:
-   * the crate's timer, as lines whose first line follows `let name = `,
-   * else null. */
   timerStart(node, context) {
     const call = unwrap(node);
     const kind = timerKindOf(call, ['setTimeout', 'setInterval']);
@@ -14471,9 +13166,6 @@ class Unit {
     return closureCall(`${start}(`, lines, `, ${delayCode});`);
   }
 
-  /** `window.setTimeout(finishLoading, SAVE_DELAY_MS)` in a handler: the
-   * handler runs once after the delay and nothing clears it, as in React,
-   * `start_timeout(finish_loading, SAVE_DELAY_MS);`, else null. */
   delayedHandlerCall(call, context) {
     if (context.isEffectBody === true) {
       return null;
@@ -14500,8 +13192,6 @@ class Unit {
     return `start_timeout(${binding.rust}, ${delayCode});`;
   }
 
-  /** `window.clearTimeout(timer)` or `clearInterval` of a timer the
-   * effect started: its `clear()`, else null. */
   timerClear(call, context) {
     const kind = timerKindOf(call, ['clearTimeout', 'clearInterval']);
     if (kind === null) {
@@ -14521,8 +13211,6 @@ class Unit {
     return `${binding.rust}.clear();`;
   }
 
-  /** Whether the file hands the constant `name` to `setTimeout` or
-   * `setInterval` as its delay: such a constant counts in `u64`. */
   isTimerDelay(name) {
     let found = false;
     const visit = (node) => {
@@ -14540,8 +13228,6 @@ class Unit {
     return found;
   }
 
-  /** The glyph function `node` calls, as `copyGlyphOf(isCopied)`, else
-   * null. */
   glyphFunctionOf(node, context) {
     const call = unwrap(node);
     const isNamedCall = ts.isCallExpression(call) && ts.isIdentifier(call.expression);
@@ -14556,8 +13242,6 @@ class Unit {
     return binding;
   }
 
-  /** `{glyph.icon}` inside the swap keyed by `glyph.key`: the call that
-   * draws the icon of the row's key, else null. */
   glyphView(node, context) {
     const isProperty = ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression);
     if (!isProperty) {
@@ -14577,8 +13261,6 @@ class Unit {
     return { type: 'view-call', code: `${rust}(${binding.rust})` };
   }
 
-  /** The function drawing one JSX field of a glyph function from its key,
-   * written once: a match from each key to its view. */
   glyphViewFunction(binding, field) {
     const glyph = binding.glyph;
     const known = glyph.views.get(field);
@@ -14616,7 +13298,6 @@ class Unit {
     return rust;
   }
 
-  /** One arm of a glyph's view function. */
   glyphArm(pattern, tree) {
     const pad = '        ';
     if (!this.isLeptos) {
@@ -14633,10 +13314,6 @@ class Unit {
     return [`${pad}${pattern} => ${first}`, ...middle, `${pad}}.into_any(),`];
   }
 
-  /** An async handler that copies a text first:
-   * `await navigator.clipboard.writeText(text)`, inside `try` or not. The
-   * copy runs in a task; when it fails, the `catch` statements run and
-   * the rest does not, as the thrown error stops React's handler. */
   clipboardHandlerBody(statements, context) {
     let attempted = statements;
     let caught = [];
@@ -14695,14 +13372,11 @@ class Unit {
     ];
   }
 
-  /** A `use` line from outside the flavour crate, as `spawn_local`. */
   useExternal(line) {
     this.externalUses = this.externalUses ?? new Set();
     this.externalUses.add(line);
   }
 
-  /** `usePrefersReducedMotion()`: the flavour crate's hook, read as a
-   * state that nothing sets. */
   reducedMotion(declaration, context) {
     if (!ts.isIdentifier(declaration.name)) {
       skip('usePrefersReducedMotion into a pattern');
@@ -14741,14 +13415,11 @@ class Unit {
       this.textListState(valueElement, setterElement, texts, context, states);
       return;
     }
-    // `useState<AppId[]>([])`: a list of enum values, `Vec<AppId>`.
     const enumList = this.emptyEnumListType(unwrap(initial), typeArgument);
     if (enumList !== null) {
       this.textListState(valueElement, setterElement, 'Vec::new()', context, states, enumList);
       return;
     }
-    // `useState<RoleId[]>(INITIAL_ROLES)`: a copy of a constant list of
-    // enum values.
     const constantEnumList = this.constantEnumListState(unwrap(initial), typeArgument, plainContext);
     if (constantEnumList !== null) {
       const { enumType, item } = constantEnumList;
@@ -14758,7 +13429,6 @@ class Unit {
     const start = this.expression(initial, plainContext);
     let type = start.type;
     let spelled = null;
-    // `useState<AppId | null>(null)`: an `Option` of the type.
     const nullable = nullableInner(typeArgument);
     if (nullable !== null) {
       const typed = this.typeOf(nullable, 'useState');
@@ -14772,31 +13442,22 @@ class Unit {
       spelled = typed.rust;
     }
     const name = valueElement.name.text;
-    // A state given to a part's `usize` prop, as `value={currentStep}` on
-    // `Stepper`, counts in `usize`.
     const isWholeNumber = type === 'i32';
     const isCount = isWholeNumber && this.passesAsCount(name);
     if (isCount) {
       type = 'usize';
     }
-    // A state that picks an entry of a constant list, as `TIPS[tipIndex]`,
-    // counts in `usize` too.
     const isListIndex = isWholeNumber && this.indexesConstantList(name);
     if (isListIndex) {
       type = 'usize';
     }
-    // A text state the component sets from a value it reads, as an
-    // input's new value, holds a `String`.
     const isText = type === 'str';
     const isOwned = isText && this.setsFromValue(setterElement.name.text);
     if (isOwned) {
       type = 'String';
     }
     const isSimple = ['bool', 'i32', 'usize', 'f64', 'str', 'String'].includes(type);
-    // A union of texts, as `useState<CopyState>('idle')`: its enum, which
-    // is `Copy` like the other simple states.
     const isEnum = type.startsWith('enum:');
-    // An optional one of those, as `Option<AppId>`, is `Copy` too.
     const isOptional = type.startsWith('option:');
     let optionalInner = '';
     if (isOptional) {
@@ -14805,7 +13466,6 @@ class Unit {
     const isSimpleInner = ['bool', 'i32', 'usize', 'f64', 'str'].includes(optionalInner);
     const isEnumInner = optionalInner.startsWith('enum:');
     const isOptionalState = isSimpleInner || isEnumInner;
-    // A copied struct, as `useState<Change>(INITIAL_CHANGE)`.
     const isStructState = type.startsWith('struct:') && this.isStateCopy(type.slice('struct:'.length));
     const isStateType = isSimple || isEnum || isOptionalState || isStructState;
     if (!isStateType) {
@@ -14821,8 +13481,6 @@ class Unit {
     states.push(binding);
   }
 
-  /** `useState(['center'])` or `useState<string[]>([])`: a state that
-   * holds a list of owned texts, `Vec<String>`. */
   textListState(valueElement, setterElement, start, context, states, enumType = null) {
     const name = valueElement.name.text;
     const rust = localName(name);
@@ -14837,8 +13495,6 @@ class Unit {
     context.scope.set(setterElement.name.text, { kind: 'setter', state: binding });
     context.frame.taken.add(rust);
     binding.start = start;
-    // An empty list says nothing of its entries: the type is written, and
-    // Dioxus takes `Vec::new` itself, as clippy asks.
     const isEmpty = start === 'Vec::new()';
     if (isEmpty) {
       binding.spelled = `Vec<${entry}>`;
@@ -14847,8 +13503,6 @@ class Unit {
     states.push(binding);
   }
 
-  /** The enum and the constant of `useState<RoleId[]>(INITIAL_ROLES)`,
-   * else null. */
   constantEnumListState(initial, typeArgument, context) {
     const isArrayType = typeArgument !== undefined && ts.isArrayTypeNode(typeArgument);
     const isName = ts.isIdentifier(initial);
@@ -14867,8 +13521,6 @@ class Unit {
     return { enumType, item };
   }
 
-  /** The enum of `useState<AppId[]>([])`, a list of one enum's values that
-   * starts empty, else null. */
   emptyEnumListType(initial, typeArgument) {
     const isEmpty = ts.isArrayLiteralExpression(initial) && initial.elements.length === 0;
     const isArrayType = typeArgument !== undefined && ts.isArrayTypeNode(typeArgument);
@@ -14878,9 +13530,6 @@ class Unit {
     return this.declaredEnum(typeArgument.elementType);
   }
 
-  /** Whether the file calls the setter `name` with something else than
-   * a literal text, or hands it to an event, as
-   * `onValueChange={setFramework}`, which sets it from the event's value. */
   setsFromValue(name) {
     let found = false;
     const visit = (node) => {
@@ -14909,8 +13558,6 @@ class Unit {
       return;
     }
     const rust = localName(name);
-    // The derived values this one reads count as read only while its own
-    // line stays (withoutSwapOnlyValues).
     const binding = { kind: 'derived', rust, readers: new Set() };
     const outer = this.derivingFrom;
     this.derivingFrom = binding;
@@ -14923,7 +13570,6 @@ class Unit {
     const readsState = item.reads.length > 0;
     context.frame.taken.add(rust);
     if (!readsState) {
-      // `toggleGlyphOf(isOpen)` on a plain prop: its key and its views.
       const plainGlyph = this.glyphFunctionOf(declaration.initializer, context);
       context.scope.set(name, { kind: 'local', rust, type: item.type, isPosition: item.isPosition === true, glyphFunction: plainGlyph });
       context.frame.lines.push(`let ${rust} = ${item.code};`);
@@ -14934,9 +13580,7 @@ class Unit {
     const glyphFunction = this.glyphFunctionOf(node, context);
     Object.assign(binding, { type: item.type, reads: item.reads, node, order, glyphFunction });
     binding.frame = context.frame;
-    // `Math.ceil(TOTAL_ROWS / rowsPerPage)`: a rounded float stays whole.
     binding.isWhole = item.isWhole === true;
-    // Declared in a Leptos row helper, from a state the row was handed.
     binding.inRow = context.mode === 'list';
     context.scope.set(name, binding);
     if (this.isLeptos) {
@@ -14984,25 +13628,17 @@ class Unit {
         params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: SUBMIT_EVENT, spelled });
         continue;
       }
-      // `value: unknown` from a part's change event, as Tabs' value: the
-      // text the event gives, which a type guard then tests.
       const isUnknown = parameter.type !== undefined && parameter.type.kind === K.UnknownKeyword;
       if (isUnknown) {
         params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: 'String', spelled: 'String' });
         continue;
       }
-      // `nextAlignment: string[]` from a part's change event, as a toggle
-      // group's pressed values: an owned list of texts. `values: unknown[]`
-      // is the same list, which a type guard then tests.
       const isTextList = parameter.type !== undefined && isTextArrayType(parameter.type);
       const isUnknownList = parameter.type !== undefined && ts.isArrayTypeNode(parameter.type) && parameter.type.elementType.kind === K.UnknownKeyword;
       if (isTextList || isUnknownList) {
         params.push({ name: parameter.name.text, rust: localName(parameter.name.text), type: 'vec:String', spelled: 'Vec<String>' });
         continue;
       }
-      // `function selectPage(page: number | null) { if (page === null) {
-      // return; } ... }`: the handler takes the value, and the event that
-      // calls it leaves out the absent one.
       const guarded = nullGuardedType(statement, parameter);
       if (guarded !== null) {
         const typed = this.typeOf(guarded, `parameter ${parameter.name.text}`);
@@ -15024,10 +13660,6 @@ class Unit {
     return binding;
   }
 
-  /** `{ ...state, isOpen: true }` on a session's state, or an object
-   * written for `structName` whole: the struct, with the fields it does not
-   * write taken from the spread one (`..state.clone()`). Null when the
-   * object builds no state. */
   stateObjectOf(node, structName, context) {
     if (!ts.isObjectLiteralExpression(node)) {
       return null;
@@ -15109,8 +13741,6 @@ class Unit {
     return value(`${name} { ${parts.join(', ')}, ..${rest} }`, base.type, 9, [...new Set(reads)]);
   }
 
-  /** The value a state's field takes: a text of its enum as the variant,
-   * anything else converted to the field's owned type. */
   stateFieldValue(type, node, owner, context) {
     const inner = unwrap(node);
     const isEnumText = type.startsWith('enum:') && (ts.isStringLiteral(inner) || ts.isNoSubstitutionTemplateLiteral(inner));
@@ -15121,7 +13751,6 @@ class Unit {
     if (isAbsent) {
       return value('None', type, 9, []);
     }
-    // `['done', 'waiting']` for a list of an enum's values: its variants.
     const isEnumTexts = isEnumListType(type) && ts.isArrayLiteralExpression(inner);
     if (isEnumTexts) {
       const entryType = listEntryType(type);
@@ -15137,9 +13766,6 @@ class Unit {
     return value(code, type, 9, item.reads);
   }
 
-  /** `switch (action.type) { case 'opened': return …; }` closing a
-   * reducer: a `match` on the action, each case's return as its arm, the
-   * fields its return reads bound by name. */
   actionSwitch(statement, context, isTail) {
     const subject = unwrap(statement.expression);
     const isTagRead = ts.isPropertyAccessExpression(subject) && subject.name.text === 'type' && ts.isIdentifier(subject.expression);
@@ -15211,7 +13837,6 @@ class Unit {
     return lines;
   }
 
-  /** The variants of the action enum `enumName`, by the text of their type. */
   actionVariants(enumName) {
     const known = this.actionEnums.get(enumName);
     if (known === undefined) {
@@ -15224,8 +13849,6 @@ class Unit {
     return known.variants;
   }
 
-  /** One variant as a `match` pattern: its name alone, or with the fields
-   * the arm reads (`Read { id }`), `..` for the others. */
   actionPattern(enumName, variant, read, labelCount) {
     const hasFields = variant.fields.size > 0;
     if (!hasFields) {
@@ -15243,8 +13866,6 @@ class Unit {
     return `${enumName}::${variant.variant} { ${bound.join(', ')} }`;
   }
 
-  /** `state.readIds` on a session's state: the field in place, which a
-   * use by value clones. */
   stateField(binding, name) {
     const structName = binding.type.slice('state:'.length);
     const fields = this.structs.get(structName);
@@ -15257,8 +13878,6 @@ class Unit {
     return read;
   }
 
-  /** `event.key`, the key a press names, as a text: Leptos's
-   * `KeyboardEvent::key`, Dioxus's `Key` written out. */
   keyEventField(binding, name) {
     const isShift = name === 'shiftKey';
     if (isShift) {
@@ -15273,8 +13892,6 @@ class Unit {
     return value(`${binding.rust}.key().to_string()`, 'String', 9, []);
   }
 
-  /** `event.shiftKey`, whether Shift is held: Leptos's `shift_key()`,
-   * Dioxus's modifiers. */
   shiftKeyField(binding) {
     if (this.isLeptos) {
       return value(`${binding.rust}.shift_key()`, 'bool', 9, []);
@@ -15282,10 +13899,6 @@ class Unit {
     return value(`${binding.rust}.modifiers().shift()`, 'bool', 9, []);
   }
 
-  /** Whether the number parameter `name` of the component's function
-   * `statement` only picks a list's entry (`inputValues[index]`) or goes
-   * on as an argument, and some use, here or in a function of the
-   * component it goes to, picks an entry: it then counts in `usize`. */
   isIndexParameter(statement, name, depth, scope = null) {
     const isTooDeep = depth > 3;
     if (isTooDeep) {
@@ -15303,7 +13916,6 @@ class Unit {
       if (!isArgument) {
         return false;
       }
-      // `setFeaturedIndex(index)`: it sets a state that counts places.
       const setter = this.setterOfCallee(parent.expression, scope);
       const setsPlace = setter !== null && setter.state.type === 'usize';
       if (setsPlace) {
@@ -15325,7 +13937,6 @@ class Unit {
     return picks;
   }
 
-  /** The state setter `callee` names in `scope`, or null. */
   setterOfCallee(callee, scope) {
     const isName = scope !== null && ts.isIdentifier(callee);
     if (!isName) {
@@ -15339,8 +13950,6 @@ class Unit {
     return binding;
   }
 
-  /** The function declared next to `statement` in the component that
-   * `callee` names, or null. */
   componentFunctionOf(statement, callee) {
     if (!ts.isIdentifier(callee)) {
       return null;
@@ -15355,7 +13964,6 @@ class Unit {
     return null;
   }
 
-  /** The Rust type of a key press's event in this flavour. */
   keyboardEventType() {
     if (this.isLeptos) {
       return 'leptos::ev::KeyboardEvent';
@@ -15370,7 +13978,6 @@ class Unit {
     return 'FormEvent';
   }
 
-  /** The Rust type of a pointer's event in this flavour. */
   pointerEventType() {
     if (this.isLeptos) {
       return 'leptos::ev::PointerEvent';
@@ -15378,7 +13985,6 @@ class Unit {
     return 'Event<PointerData>';
   }
 
-  /** `event.pointerType`, `'mouse'`, `'pen'` or `'touch'`, as a text. */
   pointerEventField(binding, name) {
     if (name !== 'pointerType') {
       skip(`${binding.rust}.${name} on a pointer event`);
@@ -15389,7 +13995,6 @@ class Unit {
     return value(`${binding.rust}.data().pointer_type()`, 'String', 9, []);
   }
 
-  /** The Rust type of a click's event in this flavour. */
   mouseEventType() {
     if (this.isLeptos) {
       return 'leptos::ev::MouseEvent';
@@ -15397,7 +14002,6 @@ class Unit {
     return 'Event<MouseData>';
   }
 
-  /** Which handlers JSX hands to an event, and which other code calls. */
   markHandlerUses(body, scope) {
     const visit = (node) => {
       if (ts.isJsxAttribute(node) && node.initializer !== undefined && ts.isJsxExpression(node.initializer)) {
@@ -15409,8 +14013,6 @@ class Unit {
           if (isHandler) {
             binding.asEvent = true;
           }
-          // An enum or number handler a part's text event calls through a
-          // wrapper.
           const eventType = this.eventValueType(node, scope);
           const isEnumFromText = isHandler && eventType === 'String' && isEnumHandler(binding);
           const givesText = eventType === 'String' || eventType === 'option:String';
@@ -15428,7 +14030,6 @@ class Unit {
           binding.calls += 1;
         }
       }
-      // `window.setTimeout(finishLoading, delay)` calls the handler later.
       const delayed = delayedHandlerName(node);
       if (delayed !== null) {
         const binding = scope.get(delayed);
@@ -15443,9 +14044,6 @@ class Unit {
     ts.forEachChild(body, visit);
   }
 
-  /** The value type of the part event the JSX attribute `attribute`
-   * sets, as `'String'` for `onValueChange` on DropdownMenuRadioGroup, or
-   * undefined. */
   eventValueType(attribute, scope) {
     const opening = attribute.parent.parent;
     const isNamedTag = ts.isIdentifier(opening.tagName);
@@ -15470,8 +14068,6 @@ class Unit {
     const lines = [];
     for (const handler of ordered) {
       const isBoth = handler.asEvent && handler.calls > 0;
-      // One that takes a value, as `pick(agent)`, is both: its value is
-      // the one the event hands over.
       const isBothWithParams = isBoth && handler.params.length > 1;
       if (isBothWithParams) {
         skip(`handler ${handler.rust} is both called and handed to an event`);
@@ -15482,8 +14078,6 @@ class Unit {
       }
       const hasParams = handler.params.length > 0;
       const hasOneParam = handler.params.length === 1;
-      // A handler that takes one value is checked where JSX hands it to
-      // an event: only a part's event that gives that value accepts it.
       const readsEvent = handler.asEvent && hasParams && !hasOneParam;
       if (readsEvent) {
         skip(`handler ${handler.rust} reads its event`);
@@ -15509,7 +14103,6 @@ class Unit {
       }
       handler.mutates = body.some((line) => /\.(set|update|toggle|with_mut)\(/.test(line)) || this.callsMutating(body, ordered);
       const isCalled = handler.calls > 0;
-      // A handler other code calls takes no event, so no parameter.
       let paramText = '_';
       if (isCalled) {
         paramText = '';
@@ -15518,7 +14111,6 @@ class Unit {
         const params = handler.params.map((param) => `${param.rust}: ${param.spelled}`);
         paramText = params.join(', ');
       }
-      // A handler only handed to `start_timeout` moves there: no `mut`.
       const wrappedCalls = handler.wrappedCalls ?? 0;
       const directCalls = handler.calls - (handler.delayedCalls ?? 0) + wrappedCalls;
       const isCalledHere = directCalls > 0;
@@ -15556,7 +14148,6 @@ class Unit {
     return false;
   }
 
-  /** Handlers after the handlers they call, as closures need. */
   orderHandlers(handlers) {
     const ordered = [];
     const placed = new Set();
@@ -15591,8 +14182,6 @@ class Unit {
     return ordered;
   }
 
-  // ----- JSX -----
-
   jsxRoot(node, context) {
     const inner = unwrap(node);
     const nodes = this.jsxNode(inner, context);
@@ -15605,7 +14194,6 @@ class Unit {
     return nodes[0];
   }
 
-  /** The view nodes one JSX node draws. */
   jsxNode(node, context) {
     if (ts.isJsxFragment(node)) {
       return this.jsxChildren(node.children, context);
@@ -15697,8 +14285,6 @@ class Unit {
     return [{ type: 'value', value: item }];
   }
 
-  /** A text that may be empty, given to Leptos as no text when it is:
-   * Leptos draws an empty text as a space, React draws nothing. */
   shownText(item) {
     const lines = [
       "fn shown_text(text: &'static str) -> Option<&'static str> {",
@@ -15712,14 +14298,11 @@ class Unit {
     return value(`shown_text(${item.code})`, 'str', 9, item.reads);
   }
 
-  /** `{isCopied && 'Link copied'}`: the text while the test holds,
-   * nothing otherwise, through the module's `text_when`. */
   textWhen(left, right, context) {
     const test = this.expression(left, context);
     if (test.type !== 'bool') {
       skip(`&& between ${test.type} and str`);
     }
-    // Leptos draws an empty text as a space, so it gets no text at all.
     let lines = [
       "fn text_when(is_shown: bool, text: &'static str) -> &'static str {",
       '    if is_shown {',
@@ -15743,8 +14326,6 @@ class Unit {
     return { type: 'value', value: value(code, 'str', 9, test.reads) };
   }
 
-  /** `{feature.shortcut && <Kbd>{feature.shortcut}</Kbd>}`: the JSX drawn
-   * when an optional value is there, reading it by a local name. */
   optionalNode(left, right, context) {
     const unionTest = this.unionTest(unwrap(left), context);
     if (unionTest !== null) {
@@ -15755,7 +14336,6 @@ class Unit {
     if (isBool) {
       return this.whenNode(test, right, context);
     }
-    // `plan.isPopular && …` on an optional flag draws only when it is true.
     const isOptionalFlag = test.type === 'option:bool';
     if (isOptionalFlag) {
       const precedence = PRECEDENCE['=='];
@@ -15784,9 +14364,6 @@ class Unit {
     return { type: 'option', test, local, nodes };
   }
 
-  /** `{token.kind === 'mark' && <MarkTile mark={token.mark} />}`: the JSX
-   * drawn when a union's value is one member, reading that member by the
-   * value's own name, as an optional value is read. */
   memberNode(unionTest, right, context) {
     const { name, call, struct } = unionTest;
     const followsState = call.reads.length > 0;
@@ -15810,11 +14387,8 @@ class Unit {
     return { type: 'option', test: call, local, nodes, hoist };
   }
 
-  /** `{step < STEPS.length && <StepperSeparator />}`: the JSX drawn when a
-   * condition that follows no state holds. */
   whenNode(test, right, context) {
     const followsState = test.reads.length > 0;
-    // In a list row, the row's closures are built elsewhere.
     const isInRow = context.mode === 'list';
     if (followsState && isInRow) {
       skip('&& on a bool that follows state');
@@ -15883,8 +14457,6 @@ class Unit {
     skip(`JSX tag ${tag} (${binding.kind})`);
   }
 
-  /** `<Fragment key={token.id}>…</Fragment>`, a list's row of several
-   * nodes: its children, keyed in Dioxus. */
   keyedFragment(opening, children, context) {
     let key = null;
     for (const { name, initializer } of this.attributesOf(opening.attributes)) {
@@ -15897,7 +14469,6 @@ class Unit {
     return { type: 'fragment', nodes, key };
   }
 
-  /** Whether a member tag is a motion element, `<motion.span>`. */
   isMotionTag(opening, context) {
     const tag = opening.tagName;
     const isMember = ts.isPropertyAccessExpression(tag) && ts.isIdentifier(tag.expression);
@@ -15908,8 +14479,6 @@ class Unit {
     return binding !== undefined && binding.kind === 'motion';
   }
 
-  /** `initial={lift.initial}`, `animate={lift.animate}` or
-   * `exit={lift.exit}` on a `PresenceMotion` value: that value, else null. */
   presenceLookOf(name, initializer, context) {
     const isLook = name === 'initial' || name === 'animate' || name === 'exit';
     const expression = initializer?.expression;
@@ -15928,7 +14497,6 @@ class Unit {
     return owner;
   }
 
-  /** Whether the JSX `node` is, or holds, a `<motion.…>` element. */
   holdsMotionNode(node, context) {
     if (this.isMotionNode(node, context)) {
       return true;
@@ -15942,7 +14510,6 @@ class Unit {
     return found;
   }
 
-  /** Whether the JSX `node` is a `<motion.…>` element. */
   isMotionNode(node, context) {
     let opening = null;
     if (ts.isJsxElement(node)) {
@@ -15961,9 +14528,6 @@ class Unit {
     return this.isMotionTag(opening, context);
   }
 
-  /** `<AnimatePresence initial={false}>` around one motion element: shown
-   * under a condition, it becomes the presence part; keyed inside
-   * `mode='popLayout'`, the swap part. */
   animatePresence(opening, children, context) {
     let mode = null;
     let startsAtRest = false;
@@ -15987,9 +14551,6 @@ class Unit {
       }
       skip(`AnimatePresence with ${name}`);
     }
-    // A Rust presence starts at rest on the first render, so the server
-    // render and the hydration agree: a child shown at once skips its
-    // entrance, as under `initial={false}`.
     const isSwap = mode !== null;
     const playsFirstChildren = !startsAtRest && isSwap;
     if (playsFirstChildren) {
@@ -16014,8 +14575,6 @@ class Unit {
     skip(`AnimatePresence mode ${mode}`);
   }
 
-  /** `{isShown && <motion.span …>}`: the presence part keeps the element
-   * until its exit look is reached. */
   presence(child, context) {
     if (!ts.isJsxExpression(child)) {
       skip('AnimatePresence around an element shown always');
@@ -16030,9 +14589,6 @@ class Unit {
       skip('AnimatePresence around something else than a condition');
     }
     const drawn = unwrap(inner.right);
-    // `{isConnected && <span>…</span>}`: an element of the page that holds
-    // only elements of the page shows and hides at once. A motion element
-    // or a part inside may play an exit React waits for.
     const isPlainElement = isJsx(drawn) && !this.holdsMotionNode(drawn, context) && !holdsPart(drawn);
     if (isPlainElement) {
       return this.optionalNode(inner.left, unwrap(inner.right), context);
@@ -16055,11 +14611,6 @@ class Unit {
     return { type: 'presence', name, element };
   }
 
-  /** `<motion.span key={label}>{label}</motion.span>` inside
-   * `mode='popLayout'`: the swap part keeps each keyed value in a row of
-   * its own, drawn by a row component, so the leaving value stays as it
-   * was while the new one enters. The row sees the keyed value only.
-   * Behind `{isShown && …}`, the swap holds no value while hidden. */
   swap(child, context) {
     const shown = this.swapCondition(child, context);
     let drawn = child;
@@ -16132,7 +14683,6 @@ class Unit {
     if (isDerivedKey) {
       keyOf = derivedKey.keyOf;
     }
-    // Leptos' `For` keys its rows by a hashed key.
     if (isEnumKey) {
       this.deriveHash(keyType.slice('enum:'.length));
     }
@@ -16156,7 +14706,6 @@ class Unit {
       motionCode = context.frame.hoist(`${name}_motion`, signalOf(motion));
     } else {
       const rows = context.frame.hoist(`${name}_rows`, `${name}.rows()`);
-      // Dioxus keys its rows by a text, which an enum is written as.
       let keyText = 'row.key';
       if (isEnumKey) {
         keyText = this.enumText(value('row.key', keyType)).code;
@@ -16166,8 +14715,6 @@ class Unit {
     return { type: 'swap', name, keyType, itemName, itemType: keyItem.type, motion: motionCode, element: motionElement.element, frame: rowFrame };
   }
 
-  /** `{isShown && <motion.span key={…}>…</motion.span>}`: the test and the
-   * element it draws, or null for an element drawn always. */
   swapCondition(child, context) {
     if (!ts.isJsxExpression(child)) {
       return null;
@@ -16189,8 +14736,6 @@ class Unit {
     return { test, drawn };
   }
 
-  /** The lines of a swap whose value shows while `test` holds: a list of
-   * that value alone, or of nothing, whose leaving row pops. */
   optionalSwapLines(name, test, keyItem, keyOf, context) {
     this.useCrate('motion::use_presence_list');
     this.useCrate('motion::PresenceMode');
@@ -16218,16 +14763,11 @@ class Unit {
     context.frame.lines.push(`let ${name} = use_presence_list(&${items}, ${keyOf}, PresenceMode::PopLayout);`);
   }
 
-  /** A swap keyed by a field of a derived value that reads one state
-   * alone, `key={selectedOption.value}`: its rows carry the state's value,
-   * as React's leaving element keeps the value it was drawn with, and the
-   * key is worked out from that value. Null for any other key. */
   derivedSwapKey(keyExpression, context) {
     const isField = ts.isPropertyAccessExpression(keyExpression) && ts.isIdentifier(keyExpression.expression);
     if (!isField) {
       return null;
     }
-    // `glyph.key` keeps the glyph rows' own path.
     const isGlyphKey = keyExpression.name.text === 'key';
     if (isGlyphKey) {
       return null;
@@ -16266,8 +14806,6 @@ class Unit {
     return { stateName, type: key.type, keyOf };
   }
 
-  /** Adds `Hash` to the derives of the file's enum `name`, written
-   * already, as a key of rows needs it. */
   deriveHash(name) {
     const plain = `#[derive(Clone, Copy, PartialEq, Eq)]\n`;
     const hashed = `#[derive(Clone, Copy, PartialEq, Eq, Hash)]\n`;
@@ -16285,8 +14823,6 @@ class Unit {
       item.code = item.code.replace(plain, hashed);
       return;
     }
-    // A sibling's enum, as `./data`'s: hashed there once the item's files
-    // are translated again.
     const isSibling = this.enumModules.has(name) && !this.enumOrigins.has(name);
     if (!isSibling) {
       skip(`${name} keys rows but the file does not declare it`);
@@ -16296,8 +14832,6 @@ class Unit {
     }
   }
 
-  /** In a row keyed by the state `keyName`, each derived value that
-   * reads that state alone is worked out again from the row's key. */
   bindSwapDerived(keyName, rowScope, context) {
     const keyBinding = context.scope.get(keyName);
     const isStateKey = keyBinding !== undefined && keyBinding.kind === 'state';
@@ -16317,7 +14851,6 @@ class Unit {
     }
   }
 
-  /** The name a swapped motion element is keyed by: `key={label}`. */
   swapKey(opening) {
     for (const attribute of opening.attributes.properties) {
       const isKey = ts.isJsxAttribute(attribute) && attribute.name.getText(this.source) === 'key';
@@ -16344,10 +14877,6 @@ class Unit {
     skip('swapped motion element without a key');
   }
 
-  /** A `<motion.span>` drawn as its plain element, with the `PresenceMotion`
-   * its `variants` give. Its labels and transition are the file's, which
-   * the `Variants` constants already carry. The `variants` read in
-   * `context`; the element and its children in `elementContext`. */
   motionElement(node, context, elementContext) {
     const isElement = ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node);
     if (!isElement) {
@@ -16369,8 +14898,6 @@ class Unit {
     let motion = null;
     let key = null;
     for (const attribute of opening.attributes.properties) {
-      // `{...presence}`, a `PresenceMotion` a preset gives: the looks the
-      // element plays.
       if (ts.isJsxSpreadAttribute(attribute)) {
         const spread = this.expression(attribute.expression, context);
         const isPresence = spread.type === 'PresenceMotion' && motion === null;
@@ -16381,8 +14908,6 @@ class Unit {
         continue;
       }
       const name = attribute.name.getText(this.source);
-      // `initial={lift.initial}`, … on a `PresenceMotion` the component
-      // worked out: its looks.
       const presenceLook = this.presenceLookOf(name, attribute.initializer, context);
       if (presenceLook !== null) {
         const isSame = motion === null || motion.code === presenceLook.code;
@@ -16416,8 +14941,6 @@ class Unit {
     if (!playsLooks) {
       skip('motion element without Variants');
     }
-    // Checks that the element plays the file's labels, when it plays
-    // `Variants` by their names.
     const playsPresence = opening.attributes.properties.some(isPresenceAttribute);
     if (!playsPresence) {
       this.motionSpec();
@@ -16426,8 +14949,6 @@ class Unit {
     return { element, motion, key, opening };
   }
 
-  /** `<TabsPrimitive.List>`: a part of a namespace a primitive library
-   * exports, such as Base UI's `Tabs`, or null for another member tag. */
   namespacePart(tagName, context) {
     const owner = tagName.expression;
     if (!ts.isIdentifier(owner)) {
@@ -16458,8 +14979,6 @@ class Unit {
     return list;
   }
 
-  /** An attribute's value: a literal text, `true` when written alone, or
-   * an expression. */
   attributeValue(initializer, context) {
     if (initializer === undefined) {
       return { isPresent: true, value: value('true', 'bool') };
@@ -16481,9 +15000,6 @@ class Unit {
     skip(`attribute value ${kindName(initializer)}`);
   }
 
-  /** A row's `key`. Dioxus writes it as text, which an enum has not, so a
-   * row keyed by an enum is keyed by its index, as unique in a fixed list,
-   * or by the enum's text in a list without an index. */
   keyValue(initializer, context) {
     if (this.isLeptos) {
       return null;
@@ -16549,7 +15065,6 @@ class Unit {
     return { type: 'element', tag, attrs, children: nodes, key, isSvg };
   }
 
-  /** A native select's `defaultValue`: the texts of the options it selects. */
   optionDefaults(name, initializer) {
     const isLiteral = initializer !== undefined && ts.isStringLiteral(initializer);
     if (isLiteral) {
@@ -16574,7 +15089,6 @@ class Unit {
     return texts;
   }
 
-  /** Gives an `<option>` `selected` when its value is one of `defaults`. */
   markSelected(attrs, defaults) {
     const valueAttr = attrs.find((attr) => attr.name === 'value');
     if (valueAttr === undefined) {
@@ -16619,13 +15133,11 @@ class Unit {
     skip(`attribute ${name} on <${tag}>`);
   }
 
-  /** An attribute's text, as React writes it, or its absence. */
   attrValue(htmlName, parsed) {
     if (parsed.literal !== undefined) {
       return { literal: parsed.literal };
     }
     let item = parsed.value;
-    // `data-app-item={app.id}` on an enum: the text React writes.
     const isEnum = item.type.startsWith('enum:');
     if (isEnum) {
       item = this.enumText(item);
@@ -16653,10 +15165,8 @@ class Unit {
       }
       return { optionalBoolText: item };
     }
-    // `data-state={rowStateOf(isSelected)}`: a text or no attribute.
     const isOptionalText = item.type === 'option:str' || item.type === 'option:String';
     if (isOptionalText) {
-      // A missing class writes no class, in both libraries.
       const isClass = htmlName === 'class';
       const takesOptional = isWrittenAsText || isClass;
       if (!takesOptional) {
@@ -16674,8 +15184,6 @@ class Unit {
         const printed = String(Number(item.code));
         return { literal: printed };
       }
-      // A worked-out float, as `CIRCUMFERENCE`: written as React writes a
-      // number, `326.7256359733385`, `52` for a whole one.
       this.useCrate('progress::number_text');
       const printed = value(`number_text(${item.code})`, 'String', 9, item.reads);
       return { expr: printed };
@@ -16688,8 +15196,6 @@ class Unit {
       return { literal: parsed.literal };
     }
     let item = parsed.value;
-    // `style={slot}`, a row whose fields are CSS properties: each field
-    // written as its property.
     const isStruct = item.type.startsWith('struct:');
     if (isStruct) {
       item = this.structStyle(item);
@@ -16701,8 +15207,6 @@ class Unit {
     return { expr: item };
   }
 
-  /** A row whose fields are CSS properties with texts, as `{ left: '50%',
-   * top: '15%' }`: the style that sets them. */
   structStyle(item) {
     const structName = item.type.slice('struct:'.length);
     const fields = this.structs.get(structName);
@@ -16742,16 +15246,11 @@ class Unit {
     return { kind: 'event', event, handler };
   }
 
-  /** The Rust handler of an event attribute: a handler of the component by
-   * name, or an inline arrow that ignores its event, or that hands a
-   * click's event on when `givesClick`, as
-   * `onClick={(event) => goToPage(event, nextPage)}`. */
   handlerOf(initializer, name, context, valueType, givesClick = false, givesChange = false) {
     const isExpression = initializer !== undefined && ts.isJsxExpression(initializer) && initializer.expression !== undefined;
     if (!isExpression) {
       skip(`event ${name} without a handler`);
     }
-    // A Leptos row helper takes the handlers its events call.
     const isRenderOrRow = context.mode === 'render' || context.mode === 'list';
     if (!isRenderOrRow) {
       skip(`event ${name} inside a list`);
@@ -16775,18 +15274,14 @@ class Unit {
       if (!isHandler) {
         skip(`event ${name} set to ${expression.text}`);
       }
-      // A Leptos row helper takes the handler it hands on.
       if (binding.isCaptured === true) {
         binding.used = true;
       }
-      // A handler that other code calls too takes no event: the event
-      // calls it.
       const isAlsoCalled = binding.calls > 0;
       if (isAlsoCalled) {
         const takesOne = binding.params.length === 1;
         if (takesOne) {
           this.checkValueHandler(binding, valueType);
-          // Dioxus takes the closure as it is; Leptos's view wraps it.
           if (!this.isLeptos) {
             return value(binding.rust, 'handler');
           }
@@ -16832,9 +15327,6 @@ class Unit {
     return value(hoisted, 'handler');
   }
 
-  /** The parameter of an inline event arrow: `_` when it takes none, the
-   * click's event, bound in `scope`, when it takes one and the event gives
-   * a click. */
   clickParameter(arrow, name, givesClick, scope, valueType, givesChange = false) {
     const parameters = arrow.parameters;
     if (parameters.length === 0) {
@@ -16849,8 +15341,6 @@ class Unit {
       scope.set(parameter.name.text, { kind: 'local', rust, type: KEYBOARD_EVENT });
       return `${rust}: ${this.keyboardEventType()}`;
     }
-    // `(checked) => toggleOne(account.id, checked)`: the value the event
-    // gives, as a checkbox's state.
     const readsPointer = isNamed && valueType === POINTER_EVENT;
     if (readsPointer) {
       const rust = localName(parameter.name.text);
@@ -16860,8 +15350,6 @@ class Unit {
     const isEventObject = valueType === MOUSE_EVENT || valueType === KEYBOARD_EVENT || valueType === POINTER_EVENT;
     const isValueEvent = valueType !== undefined && !isEventObject;
     const readsValue = isNamed && !givesClick && isValueEvent;
-    // `(event) => onType(event.target.value)` on a part whose change
-    // event React hands: the value the Rust part gives.
     const readsChange = readsValue && givesChange && valueType === 'String';
     if (readsChange) {
       const rust = localName(parameter.name.text);
@@ -16882,12 +15370,8 @@ class Unit {
     return `${rust}: ${this.mouseEventType()}`;
   }
 
-  /** A state's setter handed to an event, as `onValueChange={setStep}`:
-   * the event must give a value of the state's type. */
   setterHandler(state, name, valueType) {
     const isSameType = valueType !== undefined && state.type === valueType;
-    // `onValueChange={setRating}` on radios whose values are the numbers
-    // the state holds, written as text: the handler reads the number back.
     const readsNumber = valueType === 'String' && NUMBER_TYPES.has(state.type);
     const isSettable = isSameType || readsNumber;
     if (!isSettable) {
@@ -16899,15 +15383,11 @@ class Unit {
     }
     if (readsNumber) {
       const parsed = `value.parse::<${state.type}>()`;
-      // In braces: a view attribute does not take a bare `if let` body.
       return value(`move |value: String| { if let Ok(number) = ${parsed} { ${state.rust}.set(number) } }`, 'handler', 0);
     }
     return value(`move |value: ${rustTypeOf(valueType)}| ${state.rust}.set(value)`, 'handler', 0);
   }
 
-  /** `onValueChange={selectMethod}` where `selectMethod` takes a
-   * `MergeMethod` and the part gives a text: the handler runs with the
-   * variant the text spells, and not for another text. */
   enumFromTextHandler(binding) {
     const [param] = binding.params;
     const enumName = param.type.slice('enum:'.length);
@@ -16917,18 +15397,13 @@ class Unit {
     return value(code, 'handler', 0);
   }
 
-  /** `onValueChange={selectPage}` where `selectPage` takes a number and
-   * the part gives its text: the handler runs with the number the text
-   * writes, and not for another text. */
   numberFromTextHandler(binding, valueType) {
     const [param] = binding.params;
     const call = `${binding.rust}(${param.rust})`;
     const parsed = `value.parse::<${param.type}>()`;
-    // A select's value, which is nothing once cleared: nothing to run.
     const isOptional = valueType === 'option:String';
     if (isOptional) {
       let code = `move |value: Option<String>| { let Some(value) = value else { return; }; if let Ok(${param.rust}) = ${parsed} { ${call} } }`;
-      // A Leptos view reads `<` in an attribute as a tag: in braces.
       if (this.isLeptos) {
         code = `{${code}}`;
       }
@@ -16938,9 +15413,6 @@ class Unit {
     return value(code, 'handler', 0);
   }
 
-  /** A handler with parameters handed to an event: the event must give
-   * one value of the type its one parameter takes, as a checkbox's
-   * `onCheckedChange` gives a `bool`. */
   checkValueHandler(binding, valueType) {
     const hasOneParam = binding.params.length === 1;
     if (!hasOneParam) {
@@ -16974,7 +15446,6 @@ class Unit {
     return { type: 'icon', rust, props, key };
   }
 
-  /** `<feature.icon />`: the icon a struct field holds. */
   memberIcon(opening, children, context) {
     const item = this.expression(opening.tagName, context);
     const isComponentField = item.type === 'fn() -> AnyView' || item.type === 'fn() -> Element';
@@ -16991,8 +15462,6 @@ class Unit {
     return { type: 'dynamic-icon', code: item.code, props };
   }
 
-  /** `<card.Mark />`: the component a row holds, drawn by calling the
-   * function the row keeps for it. */
   memberComponent(item, opening, children) {
     const hasAttributes = opening.attributes.properties.length > 0;
     if (hasAttributes) {
@@ -17014,8 +15483,6 @@ class Unit {
     return { type: 'dynamic-icon', code: binding.code ?? binding.rust, props };
   }
 
-  /** The props of an icon; its `key`, in a list, goes to `keys` when the
-   * caller takes one. */
   iconProps(attributes, context, keys = undefined) {
     const props = [];
     for (const { name, initializer } of this.attributesOf(attributes)) {
@@ -17069,11 +15536,7 @@ class Unit {
     return this.widenedToFloat(item);
   }
 
-  /** A whole number as an `f64`: `f64::from(x)`, or `x as f64` for a
-   * `usize`, which has no lossless `From`. */
   widenedToFloat(item) {
-    // Below a comparison: `x as f64 < y` reads `<` as a generic, so a
-    // comparison or an operator puts it in parentheses.
     if (item.type === 'usize') {
       const receiver = this.parenthesised(item, 9);
       return value(`${receiver} as f64`, 'f64', 2.5, item.reads);
@@ -17086,8 +15549,6 @@ class Unit {
       return { literal: parsed.literal };
     }
     const item = parsed.value;
-    // A text or nothing, as `aria-label={slotLabelOf(index)}`: the part's
-    // optional text prop takes it as it is.
     const isOptionalText = item.type === 'option:String' || item.type === 'option:str';
     if (isOptionalText) {
       return { expr: item };
@@ -17096,8 +15557,6 @@ class Unit {
     if (isEnum) {
       return { expr: this.enumText(item) };
     }
-    // `value={star}` on a radio: a whole number, written as React writes
-    // it.
     const isWholeNumber = item.type === 'i32' || item.type === 'usize';
     if (isWholeNumber) {
       const receiver = this.parenthesised(item, 9);
@@ -17205,11 +15664,6 @@ class Unit {
     return { type: 'part', rust: binding.rust, props, children: nodes, key, takesChildren, callsChildren };
   }
 
-  /** `<ComboboxList>{(framework: Framework) => <ComboboxItem …/>}</ComboboxList>`:
-   * the only child of a part whose row has `eachChild` is a function that
-   * draws one item. It becomes a function of the module that takes the
-   * item as the row's struct (`ItemLabel`), handed to the part's `each`
-   * prop. Null for a part without the row, or with other children. */
   eachChild(binding, children) {
     const each = binding.eachChild;
     if (each === undefined) {
@@ -17281,8 +15735,6 @@ class Unit {
     return lines.join('\n');
   }
 
-  /** `value={framework}` on an item an `eachChild` function draws: the
-   * item's own value, `framework.value`. */
   itemValueProp(binding, name, prop, initializer, context) {
     const expression = unwrap(initializer?.expression);
     const isName = expression !== undefined && ts.isIdentifier(expression);
@@ -17364,17 +15816,12 @@ class Unit {
     if (prop.kind === 'number') {
       const item = parsed.value;
       const isGiven = item !== undefined;
-      // A row field typed after the prop, as `step: u32`.
       const isPropNumber = isGiven && item.type === prop.number;
       const isKnownNumber = isGiven && isNumber(item.type);
       const isNumberItem = isKnownNumber || isPropNumber;
       if (!isNumberItem) {
         skip(`${name} on ${binding.rust} is not a number`);
       }
-      // A count prop, as `length={CODE_LENGTH}` on `OTPField`, takes a
-      // `usize`.
-      // A whole number a library item counts in `u32`, as `wordMs`.
-      // A number written as is, as `delay={0}`, already fits.
       const isNamedUnsigned = prop.number === 'u32' && !isWholeLiteral(item);
       const isCountProp = prop.number === 'usize' || isNamedUnsigned;
       const isOtherNumber = item.type !== prop.number;
@@ -17404,8 +15851,6 @@ class Unit {
     skip(`prop kind ${prop.kind}`);
   }
 
-  /** `value={sliderValue}`: a struct hook's signal the part follows, the
-   * signal itself in Leptos, its value in Dioxus. */
   hookSignalProp(binding, name, prop, initializer, context) {
     const expression = unwrap(initializer?.expression);
     const isName = expression !== undefined && ts.isIdentifier(expression);
@@ -17423,8 +15868,6 @@ class Unit {
     return { kind: 'value', rust: prop.rust, value: value(`${signal.rust}()`, prop.type, 9, [signal.rust]) };
   }
 
-  /** `value={rowsPerPage}` on a select the caller controls, whose value
-   * is a text or nothing: the value written as a text, in `Some`. */
   optionalTextProp(binding, name, prop, initializer, context) {
     const parsed = this.attributeValue(initializer, context);
     const text = this.textProp(parsed, name);
@@ -17445,8 +15888,6 @@ class Unit {
     return { kind: 'value', rust: prop.rust, value: value(code, 'option:String', 9, item.reads) };
   }
 
-  /** `format={PRICE_FORMAT}`: a module constant of number format
-   * options, handed on as is. */
   numberFormatOptionsProp(binding, name, prop, initializer, context) {
     const expression = initializer?.expression;
     const built = this.builtNumberFormat(expression, context);
@@ -17461,7 +15902,6 @@ class Unit {
     return { kind: 'value', rust: prop.rust, value: value(options.rust, 'number-format-options') };
   }
 
-  /** `ref={inputRef}` on a part: the focus ref it fills. */
   nodeRefProp(binding, initializer, context) {
     const expression = initializer?.expression;
     const isName = expression !== undefined && ts.isIdentifier(expression);
@@ -17476,8 +15916,6 @@ class Unit {
     return { kind: 'node-ref', rust: ref.rust };
   }
 
-  /** A prop of a component of the item, which takes a value of its own
-   * type as is. */
   valueProp(binding, name, prop, parsed, initializer) {
     let item = parsed.value;
     if (item === undefined) {
@@ -17485,7 +15923,6 @@ class Unit {
     }
     const isEnum = prop.type.startsWith('enum:');
     const isText = item.type === 'str' && /^"/.test(item.code);
-    // `size='lg'` on a prop of the enum `Size`: its variant, `Size::Lg`.
     const isEnumText = isEnum && isText;
     if (isEnumText) {
       let written = initializer;
@@ -17508,21 +15945,16 @@ class Unit {
       const widened = value(this.convert(item, 'String', `${name} on ${binding.rust}`), 'String', 9, item.reads);
       return { kind: 'value', rust: prop.rust, value: widened };
     }
-    // An owned text the component keeps using, as an id: a copy.
     const isNamedText = item.type === 'String' && /^[a-z_][a-z0-9_]*$/.test(item.code);
     if (isNamedText) {
       const copy = value(`${item.code}.clone()`, 'String', 9, item.reads);
       return { kind: 'value', rust: prop.rust, value: copy };
     }
-    // A place in a list where the component counts in another number,
-    // as `position={featuredIndex}`.
     const isPlaceAsNumber = item.type === 'usize' && isNumber(prop.type);
     if (isPlaceAsNumber) {
       const code = this.convert(item, prop.type, `${name} on ${binding.rust}`);
       item = value(code, prop.type, 9, item.reads);
     }
-    // A float handed to a whole number prop of the item: the prop takes
-    // floats, once the component is translated again.
     const isFloatToWhole = item.type === 'f64' && prop.floatKey !== undefined;
     if (isFloatToWhole) {
       this.widen(prop.floatKey);
@@ -17533,8 +15965,6 @@ class Unit {
     if (item.reads.length > 0) {
       return this.stateProp(binding, name, prop, item);
     }
-    // `copy={TILES.plan}`, a constant struct where the component borrows
-    // one for good: lent.
     const isConstantStruct = prop.type.startsWith('struct:') && /^[A-Z][A-Z0-9_]*(\.[a-z_][a-z0-9_]*)*$/.test(item.code);
     const isLent = isConstantStruct && !this.isStateCopy(prop.type.slice('struct:'.length));
     if (isLent) {
@@ -17543,9 +15973,6 @@ class Unit {
     return { kind: 'value', rust: prop.rust, value: item };
   }
 
-  /** A prop of a component of the item given a value that follows state.
-   * Dioxus draws the component again with the new value. Leptos runs the
-   * component once, so it hands a `Signal` the component reads. */
   stateProp(binding, name, prop, item) {
     if (!this.isLeptos) {
       return { kind: 'value', rust: prop.rust, value: item };
@@ -17557,7 +15984,6 @@ class Unit {
     return { kind: 'value', rust: prop.rust, value: value(code, prop.type) };
   }
 
-  /** The binding of a module text constant a node names, else null. */
   textConstantOf(node) {
     const inner = unwrap(node);
     if (!ts.isIdentifier(inner)) {
@@ -17571,9 +15997,6 @@ class Unit {
     return binding;
   }
 
-  /** `value={alignment}`: a list of texts the component holds, as a
-   * state. Leptos follows it through a derived signal, Dioxus reads it
-   * when it draws. */
   textsStateProp(binding, name, prop, node, context) {
     const item = this.expression(node, context);
     if (item.type !== 'vec:String') {
@@ -17586,8 +16009,6 @@ class Unit {
     return { kind: 'value', rust: prop.rust, value: item };
   }
 
-  /** A prop that takes a list of texts written in place, as an
-   * accordion's `defaultValue={['export']}`: a `Vec<String>`. */
   textsProp(binding, name, prop, initializer, context) {
     const isExpression = initializer !== undefined && ts.isJsxExpression(initializer) && initializer.expression !== undefined;
     if (!isExpression) {
@@ -17616,8 +16037,6 @@ class Unit {
     return { kind: 'value', rust: prop.rust, value: value(code, 'vec:String') };
   }
 
-  /** `keys={['⌘', 'E']}` on a component of the file that takes a
-   * `string[]`: a borrowed array of static texts. */
   textSliceProp(binding, name, prop, initializer) {
     const isExpression = initializer !== undefined && ts.isJsxExpression(initializer) && initializer.expression !== undefined;
     if (!isExpression) {
@@ -17640,8 +16059,6 @@ class Unit {
     return { kind: 'value', rust: prop.rust, value: value(code, 'array:str', 8) };
   }
 
-  /** `slots={FIRST_GROUP}` on a component of the file that takes a
-   * `number[]`: a module array of counts, borrowed. */
   countSliceProp(binding, name, prop, initializer) {
     const expression = initializer?.expression;
     const isName = expression !== undefined && ts.isIdentifier(unwrap(expression));
@@ -17657,7 +16074,6 @@ class Unit {
     return { kind: 'value', rust: prop.rust, value: value(`&${list.rust}`, 'array:usize', 8) };
   }
 
-  /** A prop that takes something to draw: one icon that reads no state. */
   viewProp(binding, name, prop, parsed, context) {
     if (parsed.jsx === undefined) {
       skip(`${name} on ${binding.rust} is not an element`);
@@ -17674,8 +16090,6 @@ class Unit {
     return { kind: 'view', rust: prop.rust, node };
   }
 
-  /** The `render` prop of a part the translator draws as its render
-   * element, or null. */
   renderedElementProp(binding, attributes) {
     const prop = binding.props.render;
     const drawsElement = prop !== undefined && prop.kind === 'render-element';
@@ -17690,8 +16104,6 @@ class Unit {
     return null;
   }
 
-  /** `<Badge render={<a href='#' />} className={…}>`: the render element,
-   * with the part's slot and classes, then the caller's attributes. */
   renderedPart(binding, prop, attributes, children, context) {
     let element = null;
     let variantCode = null;
@@ -17738,8 +16150,6 @@ class Unit {
     return { ...caller, attrs };
   }
 
-  /** The render element of a part: an intrinsic element without children,
-   * whose attributes the translator reads as on any element. */
   renderElement(binding, initializer, context) {
     const parsed = this.attributeValue(initializer, context);
     const jsx = parsed.jsx;
@@ -17760,7 +16170,6 @@ class Unit {
     return element;
   }
 
-  /** `cn(classes(variant), className)`, as the part merges its classes. */
   renderedClasses(prop, variantCode, classProp) {
     const variantClasses = `&${prop.classes}(${variantCode})`;
     const pieces = [variantClasses];
@@ -17783,8 +16192,6 @@ class Unit {
   }
 
   enumProp(binding, name, prop, parsed) {
-    // `<FieldError match>`: a prop written alone, which the row gives one
-    // variant (`present`).
     const isPresentAlone = parsed.isPresent === true && prop.present !== undefined;
     if (isPresentAlone) {
       this.useEnum(binding, prop);
@@ -17798,7 +16205,6 @@ class Unit {
       this.useEnum(binding, prop);
       return { kind: 'enum', rust: prop.rust, code: chosen.code };
     }
-    // A variant that follows state, on a prop Leptos takes as a signal.
     const isFollowedChoice = isChosenVariant && prop.reactive === true;
     if (isFollowedChoice) {
       this.useEnum(binding, prop);
@@ -17845,8 +16251,6 @@ class Unit {
     return { kind: 'event', rust, handler };
   }
 
-  /** `render={<div />}` on a part whose Rust form takes the element it
-   * draws as an enum prop: the tag's variant, from the row's `tags`. */
   renderTag(binding, prop, parsed) {
     const jsx = parsed.jsx;
     const isSelfClosing = jsx !== undefined && ts.isJsxSelfClosingElement(jsx);
@@ -17891,9 +16295,6 @@ class Unit {
     return { kind: 'string', rust: 'href', ...href };
   }
 
-  /** `render={<Button variant='outline' />}` on a part that takes a
-   * button's classes: `button_variants(variant, size)`, then the Button's
-   * own className, as Base UI merges them. */
   renderButton(binding, prop, parsed, context) {
     const jsx = parsed.jsx;
     const isSelfClosing = jsx !== undefined && ts.isJsxSelfClosingElement(jsx);
@@ -17949,15 +16350,11 @@ class Unit {
     const classes = { classes: 'button_variants' };
     this.useItem(buttonRow.path, classes.classes);
     const variants = `${variantCode}, ${sizeCode}`;
-    // Always merged, as React's Button merges its own classes: a size's
-    // `rounded-md` replaces the base `rounded-full`.
     const merged = this.renderedClasses(classes, variants, classProp);
     const buttonClass = { kind: 'string', rust: prop.rust, expr: merged };
     return [buttonClass, ...passed];
   }
 
-  /** `disabled={isCopied}` on a render Button: the part's own bool prop
-   * for it, from the row's `buttonProps`. */
   renderButtonBool(binding, name, rust, parsed) {
     const item = parsed.value;
     const isBool = item !== undefined && item.type === 'bool';
@@ -17967,9 +16364,6 @@ class Unit {
     return { kind: 'bool', rust, value: item };
   }
 
-  /** `items={FRAMEWORKS}`: rows of the module with a `value` and a
-   * `label` text, as the `ItemLabel` list the part takes, through a
-   * module helper (`frameworks_item_labels()`). */
   itemLabelsProp(binding, name, prop, initializer) {
     const expression = initializer?.expression;
     if (expression === undefined) {
@@ -17997,7 +16391,6 @@ class Unit {
     const valueField = fields.get('value');
     const labelField = fields.get('label');
     const hasTextValue = valueField !== undefined && valueField.type === 'str';
-    // `{ value: 25, label: '25' }`: a number the item writes as its text.
     const hasNumberValue = valueField !== undefined && (valueField.type === 'i32' || valueField.type === 'usize');
     const hasValue = hasTextValue || hasNumberValue;
     const hasLabel = labelField !== undefined && labelField.type === 'str';
@@ -18013,7 +16406,6 @@ class Unit {
     labelField.isRead = true;
     this.useConstant(rows);
     this.useItem(binding.row.path, 'ItemLabel');
-    // The row helper names the struct: another file's is imported.
     const structModule = this.structModules.get(structName);
     if (structModule !== undefined) {
       this.useItem(structModule, structName);
@@ -18021,7 +16413,6 @@ class Unit {
     const helper = `${rows.rust.toLowerCase()}_item_labels`;
     const rowHelper = `${snake(structName)}_item_label`;
     const rowLines = [
-      `/// The label the trigger shows for one row's value.`,
       `fn ${rowHelper}(row: &${structName}) -> ItemLabel {`,
       `    ItemLabel::new(${valueCode}, row.${labelField.rust})`,
       '}',
@@ -18037,12 +16428,6 @@ class Unit {
     return { kind: 'value', rust: prop.rust, value: value(`${helper}()`, 'vec:ItemLabel') };
   }
 
-  /** `items={STATUS_ITEMS}`, where `STATUS_ITEMS = STATUSES.map((status) =>
-   * ({ value: status.value, label: <StatusName status={status} /> }))`:
-   * labels drawn as views, as Base UI's items take any node. The select
-   * takes a function of the module that draws the label of a value: the
-   * row that holds it, drawn as its label, else the value itself, as Base
-   * UI falls back to. */
   labelViewProp(binding, name, itemsName, computed) {
     const returned = computed.computer.node.body.statements[0].expression;
     const labels = labelViewsOf(returned, this.scope);
@@ -18077,7 +16462,6 @@ class Unit {
     const find = finds.join('\n    ');
     const doc = [
       `/// The label the trigger shows for a value of \`${rows.name}\`, or the value`,
-      '/// itself when no row holds it.',
     ];
     const outerFrame = this.currentFrame;
     this.currentFrame = frame;
@@ -18103,9 +16487,6 @@ class Unit {
     return { kind: 'value', rust: 'label_view', value: value(handed, 'handler') };
   }
 
-  /** The rows a select's label views are drawn from: a constant list,
-   * `STATUSES.iter()`, or the lists of a constant's rows joined,
-   * `CONTINENTS.flatMap((continent) => continent.countries)`. */
   labelRows(rowsName, itemsName) {
     const rows = this.scope.get(rowsName);
     const isConstant = rows?.kind === 'const' && rows.type.startsWith('array:struct:');
@@ -18144,7 +16525,6 @@ class Unit {
     return { name: rows.computer.rust.toUpperCase(), iterator, structName, isJoined: true };
   }
 
-  /** The fields of the struct `structName`, which the file declares. */
   labelStructOf(structName, itemsName) {
     const fields = this.structs.get(structName);
     if (fields === undefined) {
@@ -18153,9 +16533,6 @@ class Unit {
     return fields;
   }
 
-  /** `defaultValue={[20, 70]}`: a literal list of numbers, given as a
-   * `vec!` of `f64`. A bare number is a list of one when the prop takes
-   * one (`single`), as Base UI reads `defaultValue={25}`. */
   numbersProp(binding, name, prop, initializer) {
     const expression = initializer?.expression;
     if (expression === undefined) {
@@ -18184,7 +16561,6 @@ class Unit {
     return { kind: 'value', rust: prop.rust, value: value(code, 'vec:f64') };
   }
 
-  /** A number literal of a list, as an `f64` literal: `25.0`, `-0.5`. */
   numberLiteralCode(binding, name, element) {
     const inner = unwrap(element);
     const isNumber = ts.isNumericLiteral(inner);
@@ -18207,8 +16583,6 @@ class Unit {
     return digits;
   }
 
-  /** `onClick` on a part's render element: the part's own click event,
-   * which runs it as the element's does. */
   renderClick(binding, initializer, context) {
     const clickProp = binding.props.onClick;
     const takesClick = clickProp !== undefined && clickProp.kind === 'event';
@@ -18218,13 +16592,8 @@ class Unit {
     return this.eventProp(clickProp, 'onClick', initializer, context);
   }
 
-  /** `render={<button type='button' className=… />}` on a part drawn as a
-   * button: the element's classes in place of a Button's, its click and
-   * its aria and data attributes given to the part. */
   renderPlainButton(binding, prop, jsx, context) {
     const passed = [];
-    // A part that draws its own button by default takes a flag to draw
-    // the bare element instead.
     if (prop.plain !== undefined) {
       passed.push({ kind: 'bool', rust: prop.plain, value: value('true', 'bool') });
     }
@@ -18256,8 +16625,6 @@ class Unit {
     return passed;
   }
 
-  /** `ITEMS.map((item, index) => <… />)`: a helper per row in Leptos, a
-   * keyed `for` in Dioxus. */
   list(call, context) {
     const source = this.listSource(call.expression.expression, context);
     const [callback] = call.arguments;
@@ -18271,8 +16638,6 @@ class Unit {
       skip('map callback with three parameters');
     }
     const rowName = this.rowName(itemParameter, source);
-    // A Leptos row is a helper function of the module, which sees the
-    // module's names only; a Dioxus row stays in the component.
     let outerScope = context.scope;
     if (this.isLeptos) {
       outerScope = this.scope;
@@ -18290,8 +16655,6 @@ class Unit {
         skip('map index with a pattern');
       }
       indexName = localName(indexParameter.name.text);
-      // A row's place is never negative: read as a place, as `SLOTS[index]`,
-      // it is a count.
       scope.set(indexParameter.name.text, { kind: 'local', rust: indexName, type: 'i32', isPosition: true });
     }
     let frame = context.frame;
@@ -18302,8 +16665,6 @@ class Unit {
       frame = new Frame([rowName, indexName, ...fieldNames, ...capturedNames]);
       mode = 'list';
     }
-    // A Dioxus row that declares constants is a closure of its own, whose
-    // lines bind them before its `rsx!`.
     const hasDeclarations = declarations.length > 0;
     const hasOwnFrame = !this.isLeptos && hasDeclarations;
     if (hasOwnFrame) {
@@ -18329,11 +16690,6 @@ class Unit {
     return { type: 'for', pattern: this.dioxusPattern(rowName, indexName), iterator, row, lines };
   }
 
-  /** The ids `useId` gave the component and its states, which a Leptos
-   * row helper sees only as parameters: each one is bound afresh in the
-   * row's scope, so the helper takes those its row reads. An id goes in
-   * as a `String` copy, a state as its `RwSignal`, which is `Copy`, with
-   * its setter. */
   capturedIds(componentScope, rowScope) {
     const captured = [];
     const seen = new Set();
@@ -18355,19 +16711,12 @@ class Unit {
           captured.push(rowBinding);
           continue;
         }
-        // A number, a flag, an enum or a static text the component holds,
-        // as a local component's `rating` prop: `Copy`, so it goes in as
-        // it is.
         const isPlainLocal = binding.kind === 'local' && binding.isDeref !== true;
-        // An optional one, as a `pressed: FactId | null` prop, is `Copy` too.
         let valueType = binding.type ?? '';
         const isOptional = valueType.startsWith('option:');
         if (isOptional) {
           valueType = valueType.slice('option:'.length);
         }
-        // A list of an enum's values the component was handed, as a
-        // plan's steps: each row takes its own copy.
-        // A constant one, `&'static [PlanStatus]`, is `Copy`.
         const isConstantEnumList = isPlainLocal && String(binding.type).startsWith('array:enum:');
         if (isConstantEnumList) {
           const parameterType = rustType(binding.type);
@@ -18394,7 +16743,6 @@ class Unit {
         }
         const isState = binding.kind === 'state';
         if (isState) {
-          // A hook's signal is read-only: its own type, as `Signal<bool>`.
           const wrapper = binding.signalType ?? 'RwSignal';
           const parameterType = `${wrapper}<${rustType(binding.type)}>`;
           const rowBinding = { ...binding, isCaptured: true, used: false, parameterType, argument: binding.rust };
@@ -18407,16 +16755,11 @@ class Unit {
         if (isSetter) {
           setters.push({ name, binding });
         }
-        // A value the component works out from its states, as
-        // `shownRating`: the row works it out again from the states it
-        // takes, when it reads it.
         const isDerived = binding.kind === 'derived';
         if (isDerived) {
           rowScope.set(name, { kind: 'row-derived', rust: binding.rust, node: binding.node, type: binding.type, source: binding });
           continue;
         }
-        // A callback the component was handed, as `onNavigate`: Leptos's
-        // `Callback` is `Copy`.
         const isCallbackProp = binding.kind === 'callback-prop';
         if (isCallbackProp) {
           let inner = '()';
@@ -18425,14 +16768,11 @@ class Unit {
           }
           const parameterType = `Callback<${inner}>`;
           const rowBinding = { ...binding, isCaptured: true, used: false, parameterType, argument: binding.rust };
-          // A row inside a row: the outer row takes it too.
           rowBinding.outer = binding;
           rowScope.set(name, rowBinding);
           captured.push(rowBinding);
           continue;
         }
-        // A handler the row's events call, as `toggleOne(account.id,
-        // checked)`: a `Copy` closure, taken through a named generic.
         const isHandler = binding.kind === 'handler';
         if (isHandler) {
           const generic = pascal(binding.rust);
@@ -18455,8 +16795,6 @@ class Unit {
     return captured;
   }
 
-  /** A map callback's row: the JSX it returns, after the constants it
-   * declares first. */
   callbackParts(callback) {
     const body = callback.body;
     if (isJsx(body)) {
@@ -18488,8 +16826,6 @@ class Unit {
     return { declarations, jsx: unwrap(last.expression) };
   }
 
-  /** What a list maps over: a module array, a list a row holds, or the
-   * characters of a text. */
   listSource(node, context) {
     const inner = unwrap(node);
     if (ts.isPropertyAccessExpression(inner)) {
@@ -18516,7 +16852,6 @@ class Unit {
     if (isCountListProp) {
       return { kind: 'counts', array: binding.rust, type: 'usize', name: inner.text, isSlice: true };
     }
-    // A list of numbers a helper function filled.
     const isNumberVec = NUMBER_LISTS.has(binding.type);
     const isNumberList = binding.kind === 'local' && isNumberVec;
     if (isNumberList) {
@@ -18533,7 +16868,6 @@ class Unit {
       const element = binding.type.slice('array:'.length);
       return { kind: 'enums', array: binding.rust, type: element, name: inner.text, isSlice: true };
     }
-    // A prop of rows, as `links: MenuLink[]`: a slice of them.
     const isRowList = binding.type !== undefined && binding.type.startsWith('array:struct:');
     const isRowListProp = binding.kind === 'local' && isRowList;
     if (isRowListProp) {
@@ -18559,9 +16893,6 @@ class Unit {
     return { kind: 'structs', array: binding.rust, struct: binding.struct, type: element, name: inner.text, module };
   }
 
-  /** `group.questions`: the rows a field holds, walked as
-   * `group.questions.iter()`. `plan.features`, the texts a field holds,
-   * as `plan.features.iter().copied()`. */
   fieldListSource(node, context) {
     const list = this.expression(node, context);
     if (list.reads.length > 0) {
@@ -18590,7 +16921,6 @@ class Unit {
     return { kind: 'structs', array: null, items, struct, type: element, name, module };
   }
 
-  /** The rows of a joined array, as one iterator over its parts. */
   chainSource(binding, name) {
     const iterators = [];
     for (const part of binding.parts) {
@@ -18764,16 +17094,11 @@ class Unit {
     const rowsBase = snake(source.name ?? `${rowName}s`);
     const isLazy = context.inContext === true;
     const readsIds = readIds.length > 0;
-    // Rows that call a handler come after it: the handlers go before the
-    // first such list.
     const callsHandler = generics.length > 0;
     if (callsHandler) {
       context.frame.handlerMark ??= context.frame.lines.length;
     }
     if (readsIds && isLazy) {
-      // Made lazily inside a part that gives a context: the closure keeps
-      // each id in a `StoredValue`, so the ids stay usable after it, and
-      // the closure stays a copy that children drawn again can call.
       const rowsName = context.frame.name(rowsBase);
       const storedIds = readIds.filter((entry) => entry.isCaptured !== true);
       const copies = storedIds.map((entry) => `    let ${entry.rust} = StoredValue::new(${entry.rust}.clone());`);
@@ -18799,8 +17124,6 @@ class Unit {
       return { type: 'value', value: value(rows, 'view') };
     }
     if (isLazy) {
-      // Drawn inside a part that gives its children a context: the rows
-      // are made when the part draws them, not before it exists.
       const rowsName = context.frame.name(rowsBase);
       const closure = [
         `move || {`,
@@ -18816,8 +17139,6 @@ class Unit {
     return { type: 'value', value: value(rows, 'view') };
   }
 
-  /** Whether a module item already holds the Rust name: a helper, a
-   * binding of that name, or one written that way. */
   isNameTaken(name) {
     if (this.helperNames.has(name)) {
       return true;
@@ -18846,9 +17167,6 @@ class Unit {
     return indented.join('\n');
   }
 
-  // ----- Leptos output -----
-
-  /** The `view!` of a node, as leptosfmt lays it out, at `depth`. */
   leptosView(node, depth) {
     const tree = this.leptosNode(node);
     return this.leptosTreeView(tree, depth);
@@ -18915,8 +17233,6 @@ class Unit {
     }
   }
 
-  /** An element the presence part keeps until it has left: drawn under a
-   * `Show`, with the presence's style and node. */
   leptosPresence(node) {
     const name = node.name;
     const outerCalls = this.inCalledChildren;
@@ -18934,7 +17250,6 @@ class Unit {
     return { kind: 'tag', name: 'Show', attrs, children: [element] };
   }
 
-  /** The rows of a swap, each drawn by its row component. */
   leptosSwap(node) {
     const row = this.swapRowName();
     this.rowComponents.push(this.leptosSwapRow(row, node));
@@ -18948,8 +17263,6 @@ class Unit {
     return { kind: 'tag', name: 'For', attrs, children: [rowTag] };
   }
 
-  /** The component of a swap's row: it plays its presence on the
-   * element, which draws the row's value. */
   leptosSwapRow(row, node) {
     const outerFrame = this.currentFrame;
     this.currentFrame = node.frame;
@@ -18964,10 +17277,9 @@ class Unit {
     const parameters = `${node.itemName}: ${itemType}, presence: PresenceRow, motion: Signal<PresenceMotion>`;
     const lines = ['let presence = use_row_presence(presence, motion);', ...node.frame.lines];
     const body = lines.map((line) => this.indent(line, 1)).join('\n');
-    return `/// One value of the swap, entering and leaving its place.\n#[component]\nfn ${row}(${parameters}) -> impl IntoView {\n${body}\n${viewLines.join('\n')}\n}`;
+    return `#[component]\nfn ${row}(${parameters}) -> impl IntoView {\n${body}\n${viewLines.join('\n')}\n}`;
   }
 
-  /** A unique name for the next swap row component of the module. */
   swapRowName() {
     this.swapRows = (this.swapRows ?? 0) + 1;
     if (this.swapRows === 1) {
@@ -18976,8 +17288,6 @@ class Unit {
     return `SwapRow${this.swapRows}`;
   }
 
-  /** The view of an optional value, hoisted as
-   * `let shortcut = feature.shortcut.map(|shortcut| view! { … });`. */
   leptosOption(node) {
     if (node.nodes.length !== 1) {
       skip('&& drawing several nodes');
@@ -18995,9 +17305,6 @@ class Unit {
     return `{${name}}`;
   }
 
-  /** The view drawn when a condition holds, hoisted as
-   * `let shows_separator = …;` then
-   * `let separator = shows_separator.then(|| view! { … });`. */
   leptosWhen(node) {
     if (node.nodes.length !== 1) {
       skip('&& drawing several nodes');
@@ -19011,7 +17318,6 @@ class Unit {
       base = drawn.tag;
     }
     const outerFrame = this.currentFrame;
-    // A test that follows state is read again inside the closure.
     let condition = this.parenthesised(node.test, 9);
     if (node.followsState !== true) {
       condition = outerFrame.hoist(`shows_${base}`, node.test.code);
@@ -19035,7 +17341,6 @@ class Unit {
     return children.map((child) => this.leptosNode(child));
   }
 
-  /** A value the view reads: a closure when it follows state. */
   leptosReactive(item, needsText) {
     let code = item.code;
     const isBool = item.type === 'bool';
@@ -19083,8 +17388,6 @@ class Unit {
         return `{${this.storedCopy(item.code, 'text')}}`;
       }
       const hoisted = this.leptosHoisted(item, 'text');
-      // A part that calls its children more than once (`ChildrenFn`) needs
-      // a copy of an owned text each time.
       const isCalledAgain = this.inCalledChildren === true;
       const needsCopy = isOwnedText && isCalledAgain;
       if (needsCopy) {
@@ -19095,24 +17398,17 @@ class Unit {
     return `{${this.leptosReactive(item, false)}}`;
   }
 
-  /** Whether the Leptos view is inside a component nested in children
-   * drawn more than once: that component's own children closure would move
-   * an owned text out of the repeated closure. */
   copiesThroughPart() {
     const isCalledAgain = this.inCalledChildren === true;
     const isNested = this.partDepth > this.calledDepth;
     return isCalledAgain && isNested;
   }
 
-  /** An owned text kept in a `StoredValue`, which every closure copies, and
-   * read anew each time the children are drawn. */
   storedCopy(code, base) {
     const stored = this.currentFrame.hoist(base, `StoredValue::new(${code})`);
     return `${stored}.get_value()`;
   }
 
-  /** A static expression for the view: a name or a path as is, anything
-   * else bound first. */
   leptosHoisted(item, base) {
     const isPlain = /^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*$/.test(item.code) || /^"/.test(item.code) || /^-?[0-9.]+$/.test(item.code);
     if (isPlain) {
@@ -19168,8 +17464,6 @@ class Unit {
       return `${code}.clone()`;
     }
     const hoisted = this.leptosHoisted(value(code, item.type), base);
-    // Children drawn more than once, such as a `Show`'s, copy an owned
-    // text each time.
     const isOwned = item.type === 'String';
     const isCalledAgain = this.inCalledChildren === true;
     const needsCopy = isOwned && isCalledAgain;
@@ -19191,8 +17485,6 @@ class Unit {
         continue;
       }
       const base = snake(attr.name.replaceAll('-', '_').replaceAll(':', '_'));
-      // Leptos writes `class=""` for a missing class; a custom attribute
-      // writes none, as React.
       const isOptionalClass = attr.name === 'class' && attr.optionalText !== undefined;
       if (isOptionalClass) {
         this.useExternal('use leptos::attr::custom::custom_attribute;');
@@ -19215,7 +17507,6 @@ class Unit {
   leptosPartProp(prop) {
     switch (prop.kind) {
       case 'enum': {
-        // A call is bound first: the view may hold it in a closure.
         if (prop.isCall === true) {
           return `${prop.rust}=${this.currentFrame.hoist(snake(prop.rust), prop.code)}`;
         }
@@ -19257,7 +17548,6 @@ class Unit {
         return `node_ref=${prop.rust}`;
       case 'value': {
         const hoisted = this.leptosHoisted(prop.value, prop.rust);
-        // Children drawn more than once copy an owned value each time.
         const isOwnedText = prop.value.type === 'String';
         const isOwnedList = prop.value.type.startsWith('vec:');
         const isOwned = isOwnedText || isOwnedList;
@@ -19282,14 +17572,11 @@ class Unit {
     }
   }
 
-  /** A number given to a part's prop, as the type the prop takes. */
   numberProp(prop, item) {
     const takesFloat = prop.number === 'f64';
     if (takesFloat) {
       return this.floatLiteral(item);
     }
-    // `delay=0` on an `Option<u32>` taken through `into`: a bare literal
-    // would be an i32.
     const isUnsignedLiteral = prop.number === 'u32' && /^[0-9]+$/.test(item.code);
     if (isUnsignedLiteral) {
       return value(`${item.code}u32`, 'u32');
@@ -19297,7 +17584,6 @@ class Unit {
     return item;
   }
 
-  /** A class given as a literal or as an expression. */
   classCode(prop) {
     if (prop.literal !== undefined) {
       return rustString(prop.literal);
@@ -19312,7 +17598,6 @@ class Unit {
     return item.code;
   }
 
-  /** A short name for a value: the name it reads, or `value`. */
   baseOf(item) {
     const name = /^([a-z_][a-z0-9_]*)(\(\)|\.get\(\))?$/.exec(item.code);
     if (name !== null) {
@@ -19328,7 +17613,6 @@ class Unit {
   leptosIconAttrs(props) {
     const attrs = [];
     for (const prop of props) {
-      // An icon's class is a prop, which takes a signal, not a closure.
       const followsState = prop.expr !== undefined && prop.expr.reads.length > 0;
       const isReactiveClass = prop.kind === 'class' && followsState;
       if (isReactiveClass) {
@@ -19377,7 +17661,6 @@ class Unit {
     return `{${this.currentFrame.hoist('glyph', call)}}`;
   }
 
-  /** A node on one line, or null when it has to break. */
   leptosOneLine(tree) {
     if (tree.kind === 'text' || tree.kind === 'block') {
       return tree.code;
@@ -19442,8 +17725,6 @@ class Unit {
     return lines;
   }
 
-  // ----- Dioxus output -----
-
   dioxusNode(node, depth) {
     const pad = '    '.repeat(depth);
     switch (node.type) {
@@ -19507,8 +17788,6 @@ class Unit {
     }
   }
 
-  /** An element the presence part keeps until it has left: drawn while
-   * mounted, with the presence's style and the mark it finds it by. */
   dioxusPresence(node, depth) {
     const pad = '    '.repeat(depth);
     const name = node.name;
@@ -19523,7 +17802,6 @@ class Unit {
     return lines;
   }
 
-  /** The rows of a swap, each drawn by its row component. */
   dioxusSwap(node, depth) {
     const pad = '    '.repeat(depth);
     const row = this.swapRowName();
@@ -19541,8 +17819,6 @@ class Unit {
     ];
   }
 
-  /** The component of a swap's row: it plays its presence on the
-   * element, which draws the row's value. */
   dioxusSwapRow(row, node) {
     const outerFrame = this.currentFrame;
     this.currentFrame = node.frame;
@@ -19561,11 +17837,9 @@ class Unit {
     const lines = ['let presence = use_row_presence(presence, motion);', ...node.frame.lines];
     const body = lines.map((line) => this.indent(line, 1)).join('\n');
     const view = ['    rsx! {', ...tagLines, '    }'].join('\n');
-    return `/// One value of the swap, entering and leaving its place.\n#[component]\nfn ${row}(${parameters}) -> Element {\n${body}\n${view}\n}`;
+    return `#[component]\nfn ${row}(${parameters}) -> Element {\n${body}\n${view}\n}`;
   }
 
-  /** A row's key as a format string: a template as its own text,
-   * `"{mark.name}-{index}"`, another value inside one. */
   dioxusKeyText(key) {
     const formatString = this.dioxusFormatString(key.code);
     if (formatString !== null) {
@@ -19574,9 +17848,6 @@ class Unit {
     return this.dioxusFormat([{ type: 'value', value: key }]);
   }
 
-  /** A list whose rows declare constants: an iterator of rows, each a
-   * closure that binds them before its `rsx!`, since a `for` in `rsx!`
-   * holds nodes only. */
   dioxusMappedRows(node, depth) {
     const pad = '    '.repeat(depth);
     const lines = [`${pad}{`, `${pad}    ${node.iterator}`, `${pad}        .map(|${node.pattern}| {`];
@@ -19609,16 +17880,12 @@ class Unit {
     return lines;
   }
 
-  /** Children, with each run of texts and printable values joined into one
-   * format string. */
   dioxusChildren(children, depth) {
     const pad = '    '.repeat(depth);
     const lines = [];
     for (const child of children) {
       const isText = child.type === 'text';
       const isInlineValue = child.type === 'value' && this.isFormatName(child.value);
-      // Each child is a text node of its own, as React draws `Sign in with
-      // {name}`: one format string would make them one node.
       if (isText || isInlineValue) {
         lines.push(`${pad}${this.dioxusFormat([child])}`);
         continue;
@@ -19633,7 +17900,6 @@ class Unit {
     return lines;
   }
 
-  /** Whether Dioxus can write a value inside a format string. */
   isFormatName(item) {
     const isName = /^[a-z_][a-z0-9_]*(\.[a-z_][a-z0-9_]*)*$/.test(item.code);
     const isConstant = /^[A-Z_][A-Z0-9_]*(\.[a-z_][a-z0-9_]*)*$/.test(item.code);
@@ -19701,8 +17967,6 @@ class Unit {
     return this.dioxusValueText(attr.expr, base);
   }
 
-  /** A value written into an attribute: a format string for names, a
-   * bound value for the rest. */
   dioxusValueText(item, base) {
     const isNumberLiteral = /^-?[0-9]+$/.test(item.code);
     if (isNumberLiteral) {
@@ -19731,8 +17995,6 @@ class Unit {
     return hoisted;
   }
 
-  /** `format!("Sign in with {}", provider.name)` as Dioxus writes it in
-   * place: `"Sign in with {provider.name}"`. Null for another call. */
   dioxusFormatString(code) {
     const match = /^format!\("((?:[^"\\]|\\.)*)"((?:, [^,()]+(?:\(\))?)*)\)$/.exec(code);
     if (match === null) {
@@ -19777,8 +18039,6 @@ class Unit {
     return attrs;
   }
 
-  /** An attribute's name on a Dioxus element. SVG elements know no aria
-   * attributes, so those take their HTML name in quotes there. */
   dioxusKey(name, isSvg) {
     const isSvgAria = isSvg && name.startsWith('aria-');
     if (isSvgAria) {
@@ -19834,8 +18094,6 @@ class Unit {
       case 'attr': {
         const base = snake(prop.name.replaceAll('-', '_'));
         let attributeName = dioxusAttribute(prop.name);
-        // An element attribute that a part extending only the global ones
-        // takes by its quoted name, as `"placeholder": …`.
         if (prop.quoted === true) {
           attributeName = JSON.stringify(prop.name);
         }
@@ -19890,8 +18148,6 @@ class Unit {
     if (fields.length === 0) {
       return `${callee}(IconProps::default())`;
     }
-    // `dx fmt` cannot format a struct literal inside the `rsx!` of a row
-    // closure, so there the props come from their builder.
     const isInRowClosure = (this.mappedRowsDepth ?? 0) > 0;
     if (isInRowClosure) {
       return `${callee}(${this.dioxusIconBuilder(node)})`;
@@ -19899,8 +18155,6 @@ class Unit {
     return `${callee}(IconProps { ${fields.join(', ')}, ..Default::default() })`;
   }
 
-  /** `IconProps::builder().class("size-4").build()`: the props of an icon
-   * from a list, set one by one. */
   dioxusIconBuilder(node) {
     const setters = [];
     for (const prop of node.props) {
@@ -19912,8 +18166,6 @@ class Unit {
     }
     return `IconProps::builder()${setters.join('')}.build()`;
   }
-
-  // ----- output -----
 
   render(components) {
     this.rowComponents = [];
@@ -19935,10 +18187,6 @@ class Unit {
     return this.markUnbuiltVariants(resolved);
   }
 
-  /** React's union may list a value no row uses (`'Inactive'`): its variant
-   * stays, as in React's type, with an attribute that tells rustc why. A
-   * variant is built when it appears outside a pattern (`=>` or `|` after
-   * it). */
   markUnbuiltVariants(text) {
     let marked = text;
     for (const { name, variants } of this.privateEnums) {
@@ -19955,14 +18203,12 @@ class Unit {
     return marked;
   }
 
-  /** `pub mod data;` for each other file of an item, in its index. */
   moduleDeclarations() {
     const names = [...this.childModules].sort();
     const lines = names.map((name) => `pub mod ${name};`);
     return lines.join('\n');
   }
 
-  /** The lines that read a component's props, before its body. */
   propLines(props) {
     const lines = [];
     for (const prop of props) {
@@ -19982,7 +18228,6 @@ class Unit {
     return lines;
   }
 
-  /** The parameter of a component's `children` prop. */
   childrenParameter() {
     if (this.isLeptos) {
       return 'children: Children';
@@ -19990,9 +18235,6 @@ class Unit {
     return 'children: Element';
   }
 
-  /** The parameter of an optional prop that takes something to draw,
-   * such as a card's `actions?: ReactNode`: a view the caller may leave
-   * out, `|| view! { … }` in Leptos and `rsx! { … }` in Dioxus. */
   slotParameter(prop) {
     if (this.isLeptos) {
       return `#[prop(into, optional)] ${prop.rust}: Option<ViewFn>`;
@@ -20000,8 +18242,6 @@ class Unit {
     return `${prop.rust}: Option<Element>`;
   }
 
-  /** The attribute of an optional prop: Leptos marks it, Dioxus leaves
-   * an Option bare; a default goes in both. Empty for a required prop. */
   optionalAttribute(prop) {
     if (prop.isOptional !== true) {
       return '';
@@ -20019,7 +18259,6 @@ class Unit {
     return '';
   }
 
-  /** The Rust parameters of a component's props. */
   parameterText(props) {
     const parameters = [];
     for (const prop of props) {
@@ -20064,8 +18303,6 @@ class Unit {
     if (hasBranches) {
       viewLines = [...this.branchLines(branches), ...this.anyView(viewLines, '')];
     }
-    // A Leptos test that follows state, as a glyph's `status`: the
-    // branches and the view in a closure Leptos runs again.
     const followsState = this.isLeptos && branches.some((branch) => branch.followsState);
     if (followsState) {
       const inner = viewLines.map((line) => `    ${line}`);
@@ -20097,7 +18334,6 @@ class Unit {
     return `${docs}#[component]\n${visibility}fn ${name}(${parameters}) -> ${returnType} {\n${body}${separator}${viewLines.join('\n')}\n}`;
   }
 
-  /** Each early return of a component: `if test { return view; }`. */
   branchLines(branches) {
     const lines = [];
     for (const branch of branches) {
@@ -20119,8 +18355,6 @@ class Unit {
     return lines;
   }
 
-  /** A view among several a component returns: Leptos erases its type
-   * with `.into_any()`; then `ending` closes the line. */
   anyView(viewLines, ending) {
     const head = viewLines.slice(0, -1);
     const last = viewLines[viewLines.length - 1];
@@ -20131,11 +18365,6 @@ class Unit {
     return [...head, `${erased}${ending}`];
   }
 
-  /** States first, then the component's own lines and handlers in the order
-   * they were met, then what the view binds. */
-  /** The component's lines, with null in place of each derived value
-   * only swapped rows read, as `tip` in rows keyed by `tipIndex`: they
-   * work it out again, and Rust warns of an unused one. */
   withoutSwapOnlyValues(frame) {
     const lines = frame.lines.slice(0, frame.lines.length);
     for (const source of this.swapDerivedSources) {
@@ -20184,8 +18413,6 @@ class Unit {
     return ['    rsx! {', ...lines, '    }'];
   }
 
-  /** A Dioxus prop of a struct of the file: Dioxus compares props, so
-   * the struct gets a `PartialEq`. */
   compareStructOf(type) {
     if (this.isLeptos) {
       return;
@@ -20230,9 +18457,6 @@ class Unit {
       }
       codes.push(item.code);
     }
-    // A row struct of another file of the item, which a Dioxus prop here
-    // takes: its comparison by address is written here, where it is
-    // needed, since the file declaring it does not know.
     const declared = new Set();
     for (const item of sorted) {
       if (item.struct !== undefined) {
@@ -20241,7 +18465,6 @@ class Unit {
     }
     for (const name of [...this.comparedStructs].sort()) {
       const isImported = !declared.has(name);
-      // A copied struct a state holds compares by its fields already.
       const isStateCopy = this.isStateCopy(name);
       const isWritten = this.itemComparedStructs.has(name);
       const writesEquality = isImported && !isStateCopy && !isWritten;
@@ -20253,9 +18476,6 @@ class Unit {
     return codes;
   }
 
-  /** The flavour crate's names the module uses, by module: `cn` at the
-   * crate's root, `number_format` and `icons` grouped. The crate's root
-   * comes first, then its modules in the order of their names. */
   crateModules() {
     const modules = new Map();
     const add = (module, name) => {

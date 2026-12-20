@@ -37,8 +37,6 @@ const PAGE_PREFIX = '/view/worst-case/';
 const SETTLE_MS = 600;
 const BOX_TOLERANCE = 1;
 const PIXEL_TOLERANCE = 0;
-// A sheet shows at most this much of a page across, so its text stays
-// readable; the probe measures any overflow past it.
 const SHEET_WIDTH_LIMIT = 760;
 const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -86,7 +84,6 @@ function isFile(candidate) {
   return statSync(candidate).isFile();
 }
 
-// Serves a build folder, and its index for any other address.
 async function serveFolder(context, origin, root) {
   const resolvedRoot = path.resolve(root);
   const index = path.join(resolvedRoot, 'index.html');
@@ -107,9 +104,6 @@ async function serveFolder(context, origin, root) {
   });
 }
 
-// --- What the page measures -------------------------------------------------
-
-// Runs in the page: the boxes and the faults of each case.
 function probe() {
   const viewportWidth = window.innerWidth;
   const main = document.querySelector('main');
@@ -127,8 +121,6 @@ function probe() {
     const style = getComputedStyle(element);
     const isInvisible = style.visibility === 'hidden';
     const isTransparent = Number(style.opacity) === 0;
-    // Base UI's visually hidden inputs (slider thumbs, checkboxes) keep
-    // their size and are clipped away instead.
     const isClippedAway = style.clipPath === 'inset(50%)';
     const isRectClipped = style.clip === 'rect(0px, 0px, 0px, 0px)';
     return isTiny || isInvisible || isTransparent || isClippedAway || isRectClipped;
@@ -141,8 +133,6 @@ function probe() {
     }
     return false;
   };
-  // A box cut by every ancestor that clips its overflow. `cutsText` keeps
-  // only hidden and clip, since a scroll box lets its content be reached.
   const visibleBox = (box, from, onlyCutting) => {
     const visible = { left: box.left, top: box.top, right: box.right, bottom: box.bottom, ellipsis: false };
     for (let current = from; current && current !== document.body; current = current.parentElement) {
@@ -276,8 +266,6 @@ function probe() {
       contentRight = Math.max(contentRight, visible.right);
     }
 
-    // Every drawn element sets how far the case reaches, as a gradient
-    // avatar has no text, icon or control to measure.
     for (const element of section.querySelectorAll('*')) {
       const isInLabel = label.contains(element);
       if (isInLabel) {
@@ -387,8 +375,6 @@ function probe() {
   return { viewportWidth, scrollWidth, column, sections };
 }
 
-// --- Comparing ------------------------------------------------------------
-
 function sameBoxes(first, second) {
   const isSameCount = first.length === second.length;
   if (!isSameCount) {
@@ -412,8 +398,6 @@ function sameBoxes(first, second) {
   return { same: true, why: '' };
 }
 
-// Counts, per band of the page, the pixels whose colour differs from
-// React's by more than 40 on a channel, in a Chromium page.
 async function differingPixels(diffPage, react, other, bands) {
   return diffPage.evaluate(async ({ first, second, regions }) => {
     const load = async (base64) => {
@@ -456,8 +440,6 @@ async function differingPixels(diffPage, react, other, bands) {
   }, { first: react.toString('base64'), second: other.toString('base64'), regions: bands });
 }
 
-// React, Leptos and Dioxus side by side, cut to the columns the content
-// reaches, scaled to at most 1800 pixels across.
 async function sheetOf(diffPage, captures, crop) {
   return diffPage.evaluate(async ({ images, cut }) => {
     const bitmaps = [];
@@ -497,8 +479,6 @@ async function sheetOf(diffPage, captures, crop) {
   }, { images: captures.map((capture) => capture.toString('base64')), cut: crop });
 }
 
-// Stops each endless animation, such as a spinner's, at its start, so the
-// three sides are measured and captured at the same angle.
 function holdEndlessAnimations() {
   for (const animation of document.getAnimations()) {
     const timing = animation.effect?.getComputedTiming();
@@ -511,8 +491,6 @@ function holdEndlessAnimations() {
   }
 }
 
-// React's cases that the probe cannot judge, such as text order right to
-// left, saved one by one at phone width for a person to read.
 const CLOSE_UP_WIDTH = 375;
 const CLOSE_UP_CASES = ['arabic', 'number', 'list-500'];
 const CLOSE_UP_HEIGHT = 320;

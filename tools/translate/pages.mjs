@@ -42,28 +42,23 @@ const ts = require('typescript');
 
 const FLAVOURS = ['leptos', 'dioxus'];
 
-/** `PreviewWidth`'s values, by the names `preview-widths.ts` gives them. */
 const WIDTHS = { compact: 'Compact', wide: 'Wide', full: 'Full' };
 
-/** The room of a preview that neither its entry nor its category sets. */
 const DEFAULT_WIDTH = 'compact';
 
 const CATALOG = 'app/components/_generated/catalog.ts';
 
-/** The blocks and templates, each kind with its index of groups. */
 const BUNDLE_INDEXES = {
   blocks: 'app/blocks/_generated/index.ts',
   templates: 'app/templates/_generated/index.ts',
 };
 const PREVIEW_WIDTHS = 'app/components/_catalog/preview-widths.ts';
 
-/** Where the formatters live, as the lane tools find them. */
 const TOOL_PATHS = [
   path.join(process.env.HOME, '.cache/ndekoui-rs-tools/bin'),
   path.join(process.env.HOME, '.cargo/bin'),
 ];
 
-/** What each flavour's table spells differently. */
 const FLAVOUR_TEXTS = {
   leptos: {
     framework: 'use leptos::prelude::*;',
@@ -86,7 +81,6 @@ function parseArguments(argv) {
   return options;
 }
 
-/** `calendar-date-picker` is `calendar_date_picker`. */
 function moduleName(text) {
   const underscored = text.replaceAll('-', '_');
   return snake(underscored);
@@ -97,7 +91,6 @@ function sourceOf(file) {
   return ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
 }
 
-/** The value of the module constant `name`. */
 function constantOf(source, name) {
   for (const statement of source.statements) {
     if (!ts.isVariableStatement(statement)) {
@@ -113,7 +106,6 @@ function constantOf(source, name) {
   throw new Error(`${source.fileName} has no constant ${name}`);
 }
 
-/** The start of a node's text, for an error message. */
 function excerptOf(node) {
   const text = node.getText();
   return text.slice(0, 40);
@@ -127,7 +119,6 @@ function keyOf(name) {
   return name.text;
 }
 
-/** The properties of an object literal, by name. */
 function propertiesOf(object) {
   if (!ts.isObjectLiteralExpression(object)) {
     throw new Error(`not an object literal: ${excerptOf(object)}`);
@@ -143,7 +134,6 @@ function propertiesOf(object) {
   return properties;
 }
 
-/** A property that holds a text. */
 function textOf(properties, name) {
   const node = properties.get(name);
   const isText = node !== undefined && ts.isStringLiteralLike(node);
@@ -153,7 +143,6 @@ function textOf(properties, name) {
   return node.text;
 }
 
-/** An object literal whose values are all texts, as a map. */
 function textMapOf(object) {
   const texts = new Map();
   for (const [key, node] of propertiesOf(object)) {
@@ -165,7 +154,6 @@ function textMapOf(object) {
   return texts;
 }
 
-/** The categories of the catalogue, each with its entries, in order. */
 function catalogOf(upstream) {
   const file = path.join(upstream, CATALOG);
   const source = sourceOf(file);
@@ -188,7 +176,6 @@ function catalogOf(upstream) {
   return categories;
 }
 
-/** The widths `previewWidthOf` reads: by entry, then by category. */
 function widthsOf(upstream) {
   const file = path.join(upstream, PREVIEW_WIDTHS);
   const source = sourceOf(file);
@@ -199,7 +186,6 @@ function widthsOf(upstream) {
   return { byCategory, byEntry };
 }
 
-/** `previewWidthOf(entry)`, as a `PreviewWidth` value. */
 function widthOf(widths, category, name) {
   let width = DEFAULT_WIDTH;
   const categoryWidth = widths.byCategory.get(category);
@@ -217,14 +203,12 @@ function widthOf(widths, category, name) {
   return value;
 }
 
-/** The registry file of a component in one flavour. */
 function registryFile(repo, flavour, category, name) {
   const fileName = `${moduleName(name)}.rs`;
   const folder = moduleName(category);
   return path.join(repo, 'registry', flavour, 'components', folder, fileName);
 }
 
-/** The component a registry file exports: its one `pub fn`. */
 function componentOf(file) {
   const text = fs.readFileSync(file, 'utf8');
   const matches = [...text.matchAll(/^pub fn ([A-Z][A-Za-z0-9]*)\(/gm)];
@@ -235,7 +219,6 @@ function componentOf(file) {
   return names[0];
 }
 
-/** Whether a component is ported in both flavours, under one name. */
 function portedComponent(repo, category, name) {
   const files = FLAVOURS.map((flavour) => registryFile(repo, flavour, category, name));
   const exists = files.every((file) => fs.existsSync(file));
@@ -249,7 +232,6 @@ function portedComponent(repo, category, name) {
   return leptosName;
 }
 
-/** Every ported component's page, in catalogue order. */
 function pagesOf(upstream, repo) {
   const widths = widthsOf(upstream);
   const pages = [];
@@ -274,8 +256,6 @@ function pagesOf(upstream, repo) {
   return pages;
 }
 
-/** The modules of a category's shared parts in the registry, sorted:
- * `registry/<flavour>/components/<category>/parts/<module>.rs`. */
 function partModulesOf(repo, flavour, categoryModule) {
   const folder = path.join(repo, 'registry', flavour, 'components', categoryModule, 'parts');
   const exists = fs.existsSync(folder);
@@ -288,21 +268,14 @@ function partModulesOf(repo, flavour, categoryModule) {
   return modules.sort();
 }
 
-/** The `parts` module of a category, as `cargo ndekoui add` makes it in a
- * project: one module per part file, inside the category's module. */
 function partsModuleLines(flavour, categoryModule, partModules) {
   const hasParts = partModules.length > 0;
   if (!hasParts) {
     return [];
   }
-  // The module names the parts' folder itself: a path through
-  // `<category>/parts/`, which the gallery has no folder for, does not
-  // resolve.
   const folder = `../../../../../registry/${flavour}/components/${categoryModule}/parts`;
   const lines = [
     '',
-    '/// The parts the components of the category share. Some serve',
-    '/// components not ported yet, which would read the rest.',
     '#[allow(dead_code)]',
     `#[path = "${folder}"]`,
     'pub mod parts {',
@@ -315,7 +288,6 @@ function partsModuleLines(flavour, categoryModule, partModules) {
   return lines;
 }
 
-/** `gallery/<flavour>/src/components/<category>/mod.rs`. */
 function categoryModuleText(flavour, categoryModule, pages, partModules) {
   const doc = [
     `The components of the \`${categoryModule}\` category, read from the registry`,
@@ -334,7 +306,6 @@ function categoryModuleText(flavour, categoryModule, pages, partModules) {
   return `${lines.join('\n')}\n`;
 }
 
-/** `components/mod.rs` with a line for each category, beside the others. */
 function componentsModuleText(text, categoryModules) {
   const trimmed = text.trimEnd();
   const lines = trimmed.split('\n');
@@ -362,7 +333,6 @@ function componentsModuleText(text, categoryModules) {
   return `${allLines.join('\n')}\n`;
 }
 
-/** A property that holds a whole number, or null without it. */
 function optionalNumberOf(properties, name) {
   const node = properties.get(name);
   if (node === undefined) {
@@ -374,7 +344,6 @@ function optionalNumberOf(properties, name) {
   return Number(node.text);
 }
 
-/** The groups of one kind of bundle and their entries, in order. */
 function bundleIndexOf(upstream, kind) {
   const file = path.join(upstream, BUNDLE_INDEXES[kind]);
   const source = sourceOf(file);
@@ -399,7 +368,6 @@ function bundleIndexOf(upstream, kind) {
   return { groups, entries };
 }
 
-/** The name of the function a file exports by default. */
 function defaultExportOf(file) {
   const source = sourceOf(file);
   for (const statement of source.statements) {
@@ -419,14 +387,12 @@ function defaultExportOf(file) {
   throw new Error(`${file} exports nothing by default`);
 }
 
-/** The `mod.rs` of a bundle's folder in one flavour. */
 function bundleFile(repo, flavour, bundle) {
   const groupModule = moduleName(bundle.group);
   const folderModule = moduleName(bundle.name);
   return path.join(repo, 'registry', flavour, bundle.kind, groupModule, folderModule, 'mod.rs');
 }
 
-/** The component a bundle's folder names: `Chat01` for `chat-01`. */
 function folderComponentOf(name) {
   const words = name.split('-');
   const capitalized = words.map((word) => word.charAt(0).toUpperCase() + word.slice(1));
@@ -439,9 +405,6 @@ function definesComponent(file, component) {
   return definition.test(text);
 }
 
-/** The component of a bundle ported in both flavours, or null: the name of
- * ndekoui's default export, or its folder's name when ndekoui's differs
- * from it (`chat-01` exports `Conversation01`). */
 function portedBundle(upstream, repo, bundle) {
   const files = FLAVOURS.map((flavour) => bundleFile(repo, flavour, bundle));
   const exists = files.every((file) => fs.existsSync(file));
@@ -457,8 +420,6 @@ function portedBundle(upstream, repo, bundle) {
   return component;
 }
 
-/** Every ported block's and template's page, in the order of their
- * indexes. */
 function bundlePagesOf(upstream, repo) {
   const pages = [];
   const modules = new Set();
@@ -481,7 +442,6 @@ function bundlePagesOf(upstream, repo) {
   return pages;
 }
 
-/** The demo function of a page, as the flavour draws a component. */
 function demoFunction(flavour, page) {
   const type = FLAVOUR_TEXTS[flavour].demoType;
   if (flavour === 'leptos') {
@@ -500,7 +460,6 @@ function demoFunction(flavour, page) {
   ].join('\n');
 }
 
-/** One row of the table, one field per line. */
 function pageRow(page) {
   return [
     '    ComponentPage {',
@@ -514,14 +473,8 @@ function pageRow(page) {
   ].join('\n');
 }
 
-/** `gallery/<flavour>/src/component_pages/table.rs`. */
 function tableText(flavour, pages) {
   const header = [
-    '//! The page of each component the translator ported, in the order of',
-    '//! ndekoui\'s catalogue, with the title and the category name that',
-    '//! `app/components/_generated/catalog.ts` gives it, and the room that',
-    '//! `app/components/_catalog/preview-widths.ts` gives its preview. The',
-    '//! translator\'s `pages.mjs` writes this file: never edit it by hand.',
     '',
     FLAVOUR_TEXTS[flavour].framework,
     '',
@@ -535,8 +488,6 @@ function tableText(flavour, pages) {
     ...uses,
     'use crate::kit::PreviewWidth;',
     '',
-    '/// Every ported component\'s page, in catalogue order. Each field keeps a',
-    '/// line of its own.',
     '#[rustfmt::skip]',
     'pub const COMPONENT_PAGES: &[ComponentPage] = &[',
     ...rows,
@@ -546,7 +497,6 @@ function tableText(flavour, pages) {
   return `${parts.join('\n\n')}\n`;
 }
 
-/** `gallery/<flavour>/src/components/<kind>/mod.rs`. */
 function bundleModuleText(flavour, kind, pages) {
   const doc = [
     `The ${kind} the translator ported, each read from its folder in the`,
@@ -563,7 +513,6 @@ function bundleModuleText(flavour, kind, pages) {
   return `${lines.join('\n')}\n`;
 }
 
-/** One row of the bundle table, one field per line. */
 function bundleRow(page) {
   return [
     '    BundlePage {',
@@ -576,13 +525,8 @@ function bundleRow(page) {
   ].join('\n');
 }
 
-/** `gallery/<flavour>/src/bundle_pages/table.rs`. */
 function bundleTableText(flavour, pages) {
   const header = [
-    '//! The page of each block and template the translator ported, in the',
-    '//! order of ndekoui\'s `app/blocks/_generated/index.ts` and',
-    '//! `app/templates/_generated/index.ts`, with the title each has there.',
-    '//! The translator\'s `pages.mjs` writes this file: never edit it by hand.',
     '',
   ];
   const hasPages = pages.length > 0;
@@ -598,8 +542,6 @@ function bundleTableText(flavour, pages) {
     ...header,
     ...uses,
     '',
-    '/// Every ported block\'s and template\'s page, in the order of their',
-    '/// indexes. Each field keeps a line of its own.',
     '#[rustfmt::skip]',
     'pub const BUNDLE_PAGES: &[BundlePage] = &[',
     ...rows,
@@ -609,7 +551,6 @@ function bundleTableText(flavour, pages) {
   return `${parts.join('\n\n')}\n`;
 }
 
-/** One group of the details, one field per line. */
 function bundleGroupRow(group) {
   return [
     '    BundleGroup {',
@@ -627,7 +568,6 @@ function rustOption(value) {
   return `Some(${value})`;
 }
 
-/** One entry of the details, one field per line. */
 function bundleDetailsRow(entry) {
   return [
     '    BundleDetails {',
@@ -638,27 +578,20 @@ function bundleDetailsRow(entry) {
   ].join('\n');
 }
 
-/** `gallery/<flavour>/src/bundle_pages/details.rs`. */
 function bundleDetailsText(upstream) {
   const kinds = Object.keys(BUNDLE_INDEXES);
   const indexes = kinds.map((kind) => bundleIndexOf(upstream, kind));
   const groups = indexes.flatMap((index) => index.groups);
   const entries = indexes.flatMap((index) => index.entries);
   const lines = [
-    '//! What ndekoui\'s `app/blocks/_generated/index.ts` and',
-    '//! `app/templates/_generated/index.ts` say of each group and each entry,',
-    '//! ported or not, for the pages that list them. The translator\'s',
-    '//! `pages.mjs` writes this file: never edit it by hand.',
     '',
     'use super::{BundleDetails, BundleGroup};',
     '',
-    '/// Every group, in the order of the indexes.',
     '#[rustfmt::skip]',
     'pub const BUNDLE_GROUPS: &[BundleGroup] = &[',
     ...groups.map(bundleGroupRow),
     '];',
     '',
-    '/// Every entry, in the order of the indexes.',
     '#[rustfmt::skip]',
     'pub const BUNDLE_DETAILS: &[BundleDetails] = &[',
     ...entries.map(bundleDetailsRow),
@@ -667,7 +600,6 @@ function bundleDetailsText(upstream) {
   return `${lines.join('\n')}\n`;
 }
 
-/** Groups the bundle pages by kind, in order. */
 function byKind(pages) {
   const groups = new Map();
   for (const page of pages) {
@@ -687,11 +619,6 @@ function format(file, flavour) {
   }
 }
 
-/**
- * What each file was last written from and formatted to, so a file whose
- * text did not change is not formatted again (one item at a time, the
- * formatters took most of the run). Kept outside the repository.
- */
 const FORMAT_CACHE = path.join(process.env.HOME, '.cache/ndekoui-rs-tools/pages-format-cache.json');
 
 function readFormatCache() {
@@ -731,7 +658,6 @@ function write(file, text, flavour) {
   formatCache[file] = { raw: rawHash, formatted: formattedHash };
 }
 
-/** Groups the pages by their category's module, in catalogue order. */
 function byCategory(pages) {
   const groups = new Map();
   for (const page of pages) {

@@ -54,10 +54,9 @@ def copy_hand(hand, repo, slug):
 
 
 def write_core_module(repo, flavour):
-    """`components/core/mod.rs`: its own comment, then every core file."""
+    """`components/core/mod.rs`: every core file."""
     path = repo / "gallery" / flavour / "src/components/core/mod.rs"
-    comment = [line for line in path.read_text().splitlines() if line.startswith("//!")]
-    lines = [*comment, ""]
+    lines = []
     for file in sorted((repo / "registry" / flavour / "core").glob("*.rs")):
         lines.append(f'#[path = "../../../../../registry/{flavour}/core/{file.name}"]')
         lines.append(f"pub mod {file.stem};")
@@ -152,8 +151,6 @@ def write_docs_table(repo, flavour, examples):
         ]
         demos += demo_lines(flavour, f"{module}_demo", component)
     lines = [
-        "//! The examples whose motion item is ported, in ndekoui's order.",
-        "//! Written by tools/translate/motion.py: run it again, never edit it.",
         "",
         *modules,
         "",
@@ -162,7 +159,6 @@ def write_docs_table(repo, flavour, examples):
         *sorted(uses),
         "use super::DocsExample;",
         "",
-        "/// The examples whose motion item is ported, in ndekoui's order.",
         "pub const DOCS_EXAMPLES: &[DocsExample] = &[",
         *rows,
         "];",

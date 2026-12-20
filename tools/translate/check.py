@@ -21,8 +21,9 @@ import tomllib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(HERE.parent)]
 from paths import REPO, lanes_directory  # noqa: E402
+from strip_comments import without_comments  # noqa: E402
 LANES = lanes_directory()
 TOOLS_PATH = os.path.expanduser("~/.cache/ndekoui-rs-tools/bin")
 SKIPPED_DEPENDENCIES = {"console_error_panic_hook", "wasm-bindgen-test"}
@@ -41,7 +42,6 @@ def environment(target):
 
 
 def in_slot(command):
-    # One heavy job at a time is loadguard's work, around the whole run.
     return command
 
 
@@ -245,6 +245,7 @@ def lint(repo, work, flavour, files, target, wasm, owners):
 def format_files(paths, flavour, target):
     results = {}
     for path in paths:
+        path.write_text(without_comments(path.read_text()))
         formatted = subprocess.run(["rustfmt", "--edition", "2024", str(path)], capture_output=True, text=True, env=environment(target))
         if formatted.returncode != 0:
             results[path] = "rustfmt: " + formatted.stderr.strip().splitlines()[0]

@@ -18,14 +18,13 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-# `python3 -I` leaves the script's folder out of sys.path: put it back for paths.py.
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(HERE.parent)]
 from paths import REPO, UPSTREAM  # noqa: E402
+from strip_comments import without_comments  # noqa: E402
 
 TOOLS_PATH = os.path.expanduser("~/.cache/ndekoui-rs-tools/bin")
 CARGO_PATH = os.path.expanduser("~/.cargo/bin")
 FLAVOURS = ["leptos", "dioxus"]
-# Each translator script, the registry folders its output lands in.
 RUNS = [
     ("components", "run.mjs", ["components"]),
     ("blocks and templates", "items.mjs", ["blocks", "templates"]),
@@ -53,6 +52,7 @@ def translate(script, upstream, out):
 
 def format_file(path, flavour):
     env = environment()
+    path.write_text(without_comments(path.read_text()))
     subprocess.run(["rustfmt", "--edition", "2024", str(path)], check=True, capture_output=True, cwd=REPO, env=env)
     if flavour == "dioxus":
         subprocess.run(["dx", "fmt", "--file", str(path)], check=True, capture_output=True, cwd=REPO, env=env)

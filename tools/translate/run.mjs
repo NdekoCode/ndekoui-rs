@@ -18,8 +18,6 @@ import { snake } from './names.mjs';
 import { MODULES, REACT_EXPORTS } from './table.mjs';
 
 const FOLDERS = ['components', 'blocks', 'templates'];
-// A category's shared parts: `registry/ndeko/components/<category>/_parts/`,
-// the category's `parts` module in Rust.
 const PARTS_FOLDER = '_parts';
 const PARTS_MODULE = 'parts';
 const PART_EXTENSIONS = ['.tsx', '.ts'];
@@ -41,7 +39,6 @@ function parseArguments(argv) {
   return options;
 }
 
-/** Every `.tsx` file under `folder`, relative to the checkout. */
 function scripts(root, folder) {
   const found = [];
   const walk = (relative) => {
@@ -72,7 +69,6 @@ function iconNames(file) {
   return names;
 }
 
-/** The registry items of ndekoui, by the path of each of their files. */
 function registryItems(root) {
   const registry = JSON.parse(fs.readFileSync(path.join(root, 'registry.json'), 'utf8'));
   const byFile = new Map();
@@ -84,8 +80,6 @@ function registryItems(root) {
   return byFile;
 }
 
-/** `registry/ndeko/components/badge/badge-01.tsx` is
- * `components/badge/badge_01.rs`, as under `registry/<flavour>/`. */
 function outputPath(relative) {
   const parts = relative.split('/').slice(2);
   const fileName = parts.pop();
@@ -98,7 +92,6 @@ function folderOf(relative) {
   return relative.split('/')[2];
 }
 
-/** A reason without its names, to count alike reasons together. */
 function reasonKind(reason) {
   const isNeeds = reason.startsWith('needs ');
   if (isNeeds) {
@@ -109,7 +102,6 @@ function reasonKind(reason) {
   return withoutNames.replace(/'[^']*'/g, 'X');
 }
 
-/** The modules a file imports, with the names it takes from each. */
 function importsOf(source) {
   const imports = [];
   for (const match of source.matchAll(/^import\s+(type\s+)?([\s\S]*?)\s+from\s+'([^']+)';/gm)) {
@@ -125,14 +117,11 @@ function importsOf(source) {
   return imports;
 }
 
-/** A hook or a function React exports, such as `useState` or `memo`: not
- * a type, nor the `type` keyword of `import { type ReactNode }`. */
 function isReactValue(name) {
   const isLowerCase = /^use[A-Z]|^[a-z]/.test(name);
   return isLowerCase && name !== 'type';
 }
 
-/** The survey's class of one import. */
 function importClass(entry) {
   const { module, names } = entry;
   if (MODULES[module] !== undefined) {
@@ -167,7 +156,6 @@ function importClass(entry) {
   return 'other packages';
 }
 
-/** The classes of a file's imports, type-only imports left out. */
 function classesOf(source) {
   const classes = new Set();
   for (const entry of importsOf(source)) {
@@ -181,7 +169,6 @@ function classesOf(source) {
 
 const PORTABLE_CLASSES = new Set(['ported parts', 'react useState/useId']);
 
-/** Whether a file's imports are all ported parts, or React's state. */
 function isPortable(classes) {
   for (const name of classes) {
     if (!PORTABLE_CLASSES.has(name)) {
@@ -212,7 +199,6 @@ function translateOne(root, relative, items, icons) {
   return { ...result, ...facts, parts };
 }
 
-/** The category folder of a component file: `registry/ndeko/components/notification`. */
 function categoryFolderOf(relative) {
   const parts = relative.split('/');
   const isComponent = parts.length === 5 && parts[2] === 'components';
@@ -222,9 +208,6 @@ function categoryFolderOf(relative) {
   return parts.slice(0, 4).join('/');
 }
 
-/** The stem of the part a specifier names from a file of the category, or
- * null: `collapse` for `./_parts/collapse`, or for
- * `@/registry/ndeko/components/<category>/_parts/collapse`. */
 function partStemOf(categoryFolder, specifier) {
   const prefixes = [`./${PARTS_FOLDER}/`, `@/${categoryFolder}/${PARTS_FOLDER}/`];
   for (const prefix of prefixes) {
@@ -241,13 +224,11 @@ function partStemOf(categoryFolder, specifier) {
   return null;
 }
 
-/** The stem a part names another part by: `swap` for `./swap`. */
 function siblingStemOf(specifier) {
   const match = specifier.match(/^\.\/([a-z0-9-]+)$/);
   return match?.[1] ?? null;
 }
 
-/** A part of the category, read: its file, stem, module and source. */
 function readPart(root, categoryFolder, stem) {
   for (const extension of PART_EXTENSIONS) {
     const file = `${categoryFolder}/${PARTS_FOLDER}/${stem}${extension}`;
@@ -263,8 +244,6 @@ function readPart(root, categoryFolder, stem) {
   throw new Skip(`needs ${PARTS_FOLDER}/${stem}, which has no file`, [`${PARTS_FOLDER}/${stem}`]);
 }
 
-/** The specifiers by which a file of the category names the part `stem`:
- * `./_parts/collapse` from a component, `./collapse` from another part. */
 function specifiersOfPart(categoryFolder, source, stem, isPart) {
   const specifiers = [];
   for (const entry of importsOf(source)) {
@@ -282,10 +261,6 @@ function specifiersOfPart(categoryFolder, source, stem, isPart) {
   return specifiers;
 }
 
-/** Every file of the category that imports the part `stem`, components and
- * parts alike, each with its source and the specifiers naming the part. A
- * part that holds only looks takes their labels from these files, so it
- * reads the same from whichever item it is translated with. */
 function partImporters(root, categoryFolder, stem) {
   const folder = path.join(root, categoryFolder);
   const componentFiles = fs.readdirSync(folder).filter((name) => name.endsWith('.tsx'));
@@ -316,8 +291,6 @@ function partImporters(root, categoryFolder, stem) {
   return importers;
 }
 
-/** The parts a component file imports, with those they import in turn,
- * each after the parts it imports. Each part holds its specifiers. */
 function partFiles(root, relative, source) {
   const categoryFolder = categoryFolderOf(relative);
   if (categoryFolder === null) {
@@ -337,7 +310,6 @@ function partFiles(root, relative, source) {
     const part = readPart(root, categoryFolder, stem);
     part.imports = new Map();
     for (const entry of importsOf(part.source)) {
-      // `./nav-links`, or `@/registry/ndeko/components/navbar/_parts/nav-links`.
       let siblingStem = siblingStemOf(entry.module);
       if (siblingStem === null) {
         siblingStem = partStemOf(categoryFolder, entry.module);
@@ -361,7 +333,6 @@ function partFiles(root, relative, source) {
   return ordered;
 }
 
-/** The rows of the parts a file imports, by the specifiers it writes. */
 function partRows(item, specifiers, partsByStem, exportsOf, pathPrefix) {
   const rows = {};
   for (const [specifier, stem] of specifiers) {
@@ -378,7 +349,6 @@ function partRows(item, specifiers, partsByStem, exportsOf, pathPrefix) {
   return rows;
 }
 
-/** The component file's specifiers of parts, with the stem each names. */
 function componentPartSpecifiers(relative, source) {
   const categoryFolder = categoryFolderOf(relative);
   const specifiers = new Map();
@@ -394,9 +364,6 @@ function componentPartSpecifiers(relative, source) {
   return specifiers;
 }
 
-/** One flavour of a component and its parts: the parts first, as modules
- * of the category's `parts` module, reaching each other as `super::swap`,
- * then the component, which reaches them as `super::parts::collapse`. */
 function translateWithParts(source, relative, item, description, icons, parts, flavour) {
   const partsByStem = new Map(parts.map((part) => [part.stem, part]));
   const exportsOf = new Map();
@@ -442,15 +409,12 @@ function translateFlavours(source, relative, item, description, icons, parts) {
   return { status: 'translated', outputs, item: item?.name, namesCrate };
 }
 
-/** Whether the component or one of its parts names the flavour's crate. */
 function namesCrateWithParts(output, flavour) {
   const crateName = `ndekoui_${flavour}::`;
   const partNames = output.parts.some((entry) => entry.code.includes(crateName));
   return output.namesCrate || partNames;
 }
 
-/** `components/notification/parts/collapse.rs` for a part of
- * `registry/ndeko/components/notification/`. */
 function partOutputPath(part) {
   const parts = part.file.split('/').slice(2, 4);
   const folders = parts.map((name) => snake(name.replaceAll('-', '_')));
@@ -501,7 +465,6 @@ function main() {
   }
 }
 
-/** A result as the report writes it, with its Rust path once translated. */
 function reportEntry(result) {
   const entry = {
     file: result.file,
@@ -530,13 +493,11 @@ function countOf(results, test) {
   return matching.length;
 }
 
-/** Adds one to the count of `key`. */
 function countIn(counts, key) {
   const count = counts.get(key) ?? 0;
   counts.set(key, count + 1);
 }
 
-/** Orders `[key, count]` pairs from the largest count. */
 function byCountDown(first, second) {
   return second[1] - first[1];
 }

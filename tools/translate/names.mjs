@@ -1,5 +1,3 @@
-// Names, literals and JSX text, shared by the translator's parts.
-
 const RUST_KEYWORDS = new Set([
   'as', 'async', 'await', 'break', 'const', 'continue', 'crate', 'dyn', 'else', 'enum', 'extern',
   'false', 'fn', 'for', 'gen', 'if', 'impl', 'in', 'let', 'loop', 'match', 'mod', 'move', 'mut',
@@ -8,7 +6,6 @@ const RUST_KEYWORDS = new Set([
   'override', 'priv', 'typeof', 'unsized', 'virtual', 'yield',
 ]);
 
-/** `isOpen` is `is_open`, `HTMLElement` is `html_element`. */
 export function snake(name) {
   const isScreaming = /^[A-Z0-9_]+$/.test(name);
   if (isScreaming) {
@@ -20,22 +17,16 @@ export function snake(name) {
   return split.toLowerCase();
 }
 
-/** A module constant: `segment` and `SEGMENT` are `SEGMENT`. */
 export function screaming(name) {
   return snake(name).toUpperCase();
 }
 
-/** `provider` is `Provider`, `team_member` is `TeamMember`. */
 export function pascal(name) {
   const words = snake(name).split('_');
   const capitalised = words.map((word) => word.charAt(0).toUpperCase() + word.slice(1));
   return capitalised.join('');
 }
 
-/** The variant a text names: `'run.completed'` is `RunCompleted`,
- * `'Earlier this week'` is `EarlierThisWeek`, and a text that starts with
- * a digit takes a `V` first (`'24h'` is `V24h`). The text itself stays in
- * the text function. */
 export function variantName(text) {
   const words = text.replace(/[^A-Za-z0-9]+/g, '_');
   const variant = pascal(words);
@@ -46,7 +37,6 @@ export function variantName(text) {
   return variant;
 }
 
-/** A name Rust can bind: keywords take the raw form. */
 export function ident(name) {
   if (RUST_KEYWORDS.has(name)) {
     return `r#${name}`;
@@ -54,12 +44,10 @@ export function ident(name) {
   return name;
 }
 
-/** A local name: `isOpen` is `is_open`. */
 export function localName(name) {
   return ident(snake(name));
 }
 
-/** `PROVIDERS` is `Provider`, `TEAM` is `TeamEntry`. */
 export function singularPascal(name) {
   const words = snake(name);
   const isPlural = words.endsWith('s') && !words.endsWith('ss');
@@ -74,11 +62,8 @@ export function singularPascal(name) {
   return `${pascal(words)}Entry`;
 }
 
-/** The longest comment line, as the repository wraps them. */
 const COMMENT_WIDTH = 80;
 
-/** The lines of a comment holding `text`, each starting with `prefix`
- * (`///` or `//!`), its words wrapped at `COMMENT_WIDTH`. */
 export function commentLines(prefix, text) {
   const lines = [];
   let line = prefix;
@@ -97,7 +82,6 @@ export function commentLines(prefix, text) {
   return lines;
 }
 
-/** A Rust string literal holding `text`. */
 export function rustString(text) {
   let escaped = '';
   for (const character of text) {
@@ -119,7 +103,6 @@ export function rustString(text) {
   return `"${escaped}"`;
 }
 
-/** Text for a Dioxus format string: braces doubled. */
 export function formatText(text) {
   const escaped = rustString(text).slice(1, -1);
   return escaped.replaceAll('{', '{{').replaceAll('}', '}}');
@@ -148,8 +131,6 @@ function decodeEntities(text) {
   });
 }
 
-/** JSX text as React reads it: lines trimmed and joined with a space,
- * blank lines dropped, entities decoded. Empty when nothing is left. */
 export function jsxText(raw) {
   const lines = raw.split(/\r\n|\n|\r/);
   let lastNonEmpty = -1;
@@ -182,7 +163,6 @@ export function jsxText(raw) {
   return decodeEntities(text);
 }
 
-/** React's names for DOM attributes that differ from HTML's. */
 export const REACT_ATTRIBUTES = {
   className: 'class',
   htmlFor: 'for',
@@ -237,15 +217,12 @@ export const REACT_ATTRIBUTES = {
   xmlnsXlink: 'xmlns:xlink',
 };
 
-/** Attributes React draws as present or absent. */
 export const BOOLEAN_ATTRIBUTES = new Set([
   'disabled', 'hidden', 'checked', 'readonly', 'required', 'multiple', 'open', 'selected',
   'autofocus', 'inert', 'novalidate', 'reversed', 'default', 'loop', 'muted', 'playsinline',
   'controls', 'autoplay', 'async', 'defer', 'formnovalidate', 'itemscope', 'nomodule',
 ]);
 
-/** HTML attributes Dioxus names with an identifier: the rest are written
- * with their HTML name in quotes. */
 export const DIOXUS_ATTRIBUTES = new Set([
   'class', 'id', 'for', 'type', 'href', 'role', 'title', 'placeholder', 'name', 'value', 'tabindex',
   'style', 'src', 'alt', 'target', 'rel', 'disabled', 'hidden', 'lang', 'dir', 'width', 'height',
@@ -254,8 +231,6 @@ export const DIOXUS_ATTRIBUTES = new Set([
   'maxlength', 'minlength', 'inputmode', 'pattern', 'action', 'method', 'loading', 'decoding',
 ]);
 
-/** The Dioxus name of an HTML attribute on an element: `aria-label` is
- * `aria_label`, `for` is `r#for`, `data-slot` stays `"data-slot"`. */
 export function dioxusAttribute(name) {
   const isAria = name.startsWith('aria-');
   if (isAria) {
@@ -268,14 +243,12 @@ export function dioxusAttribute(name) {
   return JSON.stringify(name);
 }
 
-/** Properties React writes without a unit when given a number. */
 const UNITLESS = new Set([
   'opacity', 'zIndex', 'fontWeight', 'lineHeight', 'flex', 'flexGrow', 'flexShrink', 'order',
   'scale', 'zoom', 'gridRow', 'gridColumn', 'columnCount', 'fillOpacity', 'strokeOpacity',
   'animationIterationCount', 'aspectRatio', 'tabSize', 'orphans', 'widows', 'strokeWidth',
 ]);
 
-/** `transitionDelay` is `transition-delay`; `--chip` stays. */
 export function cssProperty(name) {
   const isCustom = name.startsWith('--');
   if (isCustom) {
@@ -289,7 +262,6 @@ export function cssProperty(name) {
   return kebab;
 }
 
-/** Whether React adds `px` to a number given for `name`. */
 export function takesPixels(name) {
   const isCustom = name.startsWith('--');
   if (isCustom) {

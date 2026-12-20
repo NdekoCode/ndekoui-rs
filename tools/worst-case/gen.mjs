@@ -77,8 +77,6 @@ function gitShow(ndekoui, commit, file) {
   return execFileSync('git', ['-C', ndekoui, 'show', spec], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 }
 
-// --- Finding what a demo shows -------------------------------------------
-
 function unwrapped(ts, node) {
   let current = node;
   const K = ts.SyntaxKind;
@@ -100,8 +98,6 @@ function isNumberText(text) {
   return /^[\d.,\s]+$/.test(text);
 }
 
-// The places of a demo that a case swaps: texts, numbers and lists, each
-// as a range of the source.
 function swapPlaces(ts, source, file, table) {
   const K = ts.SyntaxKind;
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -230,8 +226,6 @@ function swapPlaces(ts, source, file, table) {
   return { places, tree };
 }
 
-// --- Writing the variants -------------------------------------------------
-
 function applyEdits(source, edits) {
   const ordered = [...edits].sort((first, second) => second.start - first.start);
   let text = source;
@@ -256,8 +250,6 @@ function textEdits(places, value) {
     if (isJsx) {
       text = value;
     }
-    // An element left with no child at all has no Leptos children to
-    // build, so an empty text stays as an empty expression.
     const isEmptyJsx = isJsx && isEmpty;
     if (isEmptyJsx) {
       text = "{''}";
@@ -307,7 +299,6 @@ function assertJsxSafe(value) {
   }
 }
 
-// The variants of one demo: its cases that apply, each with its source.
 function variantsOf(ts, source, file, table) {
   const { places, tree } = swapPlaces(ts, source, file, table);
   if (!places.component) {
@@ -350,11 +341,6 @@ function variantsOf(ts, source, file, table) {
   return { variants, places, reason };
 }
 
-// --- Translating them -----------------------------------------------------
-
-// Lint and rustfmt passes over a committed port reorder its imports, drop
-// a one-class `cn` call and reword an `allow` reason; none of them changes
-// what the demo renders.
 const USE_STATEMENT = /^(pub )?use [^;]*;/gm;
 const SINGLE_CN = /\bcn\(&\[&([^\[\]]*?)\]\)/g;
 const CN_IMPORT = /^usendekoui_(leptos|dioxus)::cn;$/;
@@ -400,14 +386,10 @@ function rustOutputOf(out, flavour, relative) {
   return path.join(out, flavour, 'components', category, `${stem}.rs`);
 }
 
-// A variant's module sits in the gallery's generated folder, so its parts
-// are the registry's, through the gallery's `components` module.
 function galleryModuleOf(code, category) {
   const partsPath = `crate::components::${snake(category)}::parts::`;
   return code.replaceAll('super::parts::', partsPath);
 }
-
-// --- The pages ------------------------------------------------------------
 
 function reactPage(item, variants) {
   const lines = [];
@@ -558,8 +540,6 @@ function rustIndex(flavour, pages) {
   }
   return `${lines.join('\n')}\n`;
 }
-
-// --- The run --------------------------------------------------------------
 
 function main() {
   const options = parseArguments(process.argv.slice(2));

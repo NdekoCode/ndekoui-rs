@@ -1,77 +1,3 @@
-// The mapping table of the translator: every ndekoui module a translated
-// file may import, with what each of its exports becomes in Rust.
-//
-// A file whose imports are all in this table (plus React's `useState` and
-// `useId`) can be translated. Every other import makes the translator skip
-// the file with the reason `needs <module>`, so `run.mjs --report` counts,
-// for each missing module, the files it would unlock.
-//
-// When another lane merges a primitive, add its row here: the module
-// specifier ndekoui imports, the registry item, the Rust module path (the
-// same in both flavours, under `crate::components::`), and its exports.
-//
-// An export is one of:
-//   - `component`: a component drawn in JSX. `props` maps each React prop to
-//     its Rust form; a prop missing from `props` is refused, unless it is an
-//     attribute the component passes on to its element (`attributes`).
-//   - `const`: a class string or another constant, used by name, with its
-//     Rust type: `str` for a `&str` constant.
-//   - `function`: a helper called with the same arguments.
-//
-// A prop is one of:
-//   - `{ kind: 'enum', rust, enum, values }`: a string union, as the enum
-//     `enum` with one variant per value (`'icon-sm'` is `ButtonSize::IconSm`).
-//   - `{ kind: 'string', rust }`: a text; `rust` is the Rust prop name.
-//   - `{ kind: 'bool', rust }`, `{ kind: 'number', rust, number }`: `number`
-//     is the Rust type the prop takes (`f64` or `i32`).
-//   - `{ kind: 'event', leptos, dioxus, event }`: a handler prop, named per
-//     flavour, with the React event it receives (`MouseEvent`).
-//   - `{ kind: 'drop' }`: a prop with no Rust form that changes nothing
-//     drawn, such as `nativeButton` next to `href`.
-//   - `{ kind: 'selected-options' }`: a native select's `defaultValue`, a
-//     text or an array of texts: each `<option>` child whose value matches
-//     gets `selected`, as React's server markup does.
-//   - `{ kind: 'render-button', rust }`: `render={<Button variant=… />}` on
-//     a trigger that takes a button's look as its `rust` class prop:
-//     `button_variants(variant, size)`, merged with the Button's className;
-//     its aria and data attributes go to the part. Optional `buttonProps`
-//     maps a Button's bool prop to the part's (`disabled` to
-//     `button_disabled`), and `plain` names the bool prop the part takes to
-//     draw a bare `<button type='button'>` render.
-//   - `{ kind: 'render-link' }`: `render={<a href=… />}`, which becomes the
-//     component's `href` prop.
-//   - `{ kind: 'render-tag', rust, enum, tags }`: `render={<div />}` on a
-//     part that takes the element it draws as the enum `enum`; `tags` maps
-//     each tag to its variant.
-//   - `{ kind: 'render-element', classes, variant, defaultVariant, slot }`:
-//     `render={<a … />}`
-//     on a part whose Rust form draws one element: the translator draws the
-//     render element itself, with the part's `data-slot` and its classes,
-//     `cn(classes(variant), className)`, as Base UI's `useRender` does.
-//     `classes` is the part's class function, `variant` its enum prop and
-//     `defaultVariant` the enum's default value.
-//   - `{ kind: 'node-ref' }`: `ref={inputRef}`, a `useRef` the file only
-//     focuses: Leptos's `node_ref`, Dioxus's `onmounted` keeping the element.
-//   - `{ kind: 'view', rust }`: a prop that takes something to draw, such
-//     as an orb's `glyph={<MailIcon strokeWidth={2.25} />}`: one icon that
-//     reads no state, given as `|| view! { … }` to Leptos and as
-//     `rsx! { … }` to Dioxus.
-//
-// `attributes` says how the component passes other attributes on:
-//   - `leptos: 'attr'`: Leptos takes them as `attr:<name>`;
-//   - `dioxus: 'global'`: Dioxus takes the global attributes
-//     (`extends = GlobalAttributes`), and `dioxusExtra` names the element
-//     attributes it also takes (`extends = textarea`).
-// `children` is false for a component that takes none. `childrenFn: true`
-// marks a Leptos part that calls its children more than once (`ChildrenFn`),
-// so an owned text drawn inside it is copied each time.
-// `context: true` marks a part that gives its children a context (Leptos's
-// `provide_context`): what its children draw is made inside it, lazily.
-//
-// Each Rust path is relative to `crate::components::`; icons, `cn` and
-// `use_id` come from the flavour crate (`ndekoui_leptos`, `ndekoui_dioxus`).
-
-/** The variants of `Button`, as `ButtonVariant`. */
 const BUTTON_VARIANTS = {
   default: 'Default',
   destructive: 'Destructive',
@@ -81,7 +7,6 @@ const BUTTON_VARIANTS = {
   link: 'Link',
 };
 
-/** The sizes of `Button`, as `ButtonSize`. */
 const BUTTON_SIZES = {
   sm: 'Sm',
   default: 'Default',
@@ -103,7 +28,6 @@ const BADGE_VARIANTS = {
 
 const CONTROL_SIZES = { sm: 'Sm', default: 'Default', lg: 'Lg' };
 
-/** The tones of `StatusOrb`, as `StatusOrbTone`. */
 const STATUS_ORB_TONES = {
   success: 'Success',
   error: 'Error',
@@ -114,16 +38,12 @@ const STATUS_ORB_TONES = {
   brand: 'Brand',
 };
 
-/** The sizes of `StatusOrb`, as `StatusOrbSize`. */
 const STATUS_ORB_SIZES = { md: 'Md', sm: 'Sm' };
 
 const CLASS = { kind: 'string', rust: 'class' };
 
-/** The variants of `Toggle`, as `ToggleVariant`, which `ui::toggle`
- * exports for the toggle group too. */
 const TOGGLE_VARIANTS = { default: 'Default', outline: 'Outline' };
 
-/** The sizes of `Toggle`, as `ToggleSize`. */
 const TOGGLE_SIZES = { sm: 'Sm', default: 'Default', lg: 'Lg' };
 
 const TOGGLE_VARIANT = { kind: 'enum', rust: 'variant', enum: 'ToggleVariant', enumPath: 'ui::toggle', values: TOGGLE_VARIANTS };
@@ -132,7 +52,6 @@ const TOGGLE_SIZE = { kind: 'enum', rust: 'size', enum: 'ToggleSize', enumPath: 
 
 const GLOBAL_ATTRIBUTES = { leptos: 'attr', dioxus: 'global' };
 
-/** A part of the alert dialog: a class, children, no other attribute. */
 function alertDialogPart(rust) {
   return {
     kind: 'component',
@@ -143,7 +62,6 @@ function alertDialogPart(rust) {
   };
 }
 
-/** A menu part that takes a class and `inset`, drawn with children. */
 function menuInsetPart(rust) {
   return {
     kind: 'component',
@@ -154,7 +72,6 @@ function menuInsetPart(rust) {
   };
 }
 
-/** A menu popup's side, from the flavour crate's position module. */
 const MENU_SIDE = {
   kind: 'enum',
   rust: 'side',
@@ -163,7 +80,6 @@ const MENU_SIDE = {
   values: { top: 'Top', right: 'Right', bottom: 'Bottom', left: 'Left' },
 };
 
-/** A menu popup's alignment, from the flavour crate's position module. */
 const MENU_ALIGN = {
   kind: 'enum',
   rust: 'align',
@@ -172,7 +88,6 @@ const MENU_ALIGN = {
   values: { start: 'Start', center: 'Center', end: 'End' },
 };
 
-/** An alert dialog button: a `Button`'s look that closes the dialog. */
 function alertDialogButton(rust) {
   return {
     kind: 'component',
@@ -189,7 +104,6 @@ function alertDialogButton(rust) {
   };
 }
 
-/** A component that draws one element, with a class merged by `cn`. */
 function plainPart(rust) {
   return {
     kind: 'component',
@@ -200,9 +114,6 @@ function plainPart(rust) {
   };
 }
 
-/** A pagination link: a `Button`'s look drawn as an `<a>`. `PaginationLink`
- * takes a size and an active state; the previous and next links take a
- * label in their place. */
 function paginationLink(rust, isPlainLink) {
   const props = {
     className: CLASS,
@@ -226,25 +137,16 @@ function paginationLink(rust, isPlainLink) {
   };
 }
 
-/** The products of `lib::brand_logos`, by their keys in ndekoui's
- * `BRANDS`, as `BrandSlug` variants. */
-/** A brand tile's sizes, as `BrandTileSize`'s variants. */
 const BRAND_TILE_SIZES = { sm: 'Sm', md: 'Md', lg: 'Lg', xl: 'Xl', '2xl': 'Xxl' };
 
-/** The edge an inline sheet rises from, as `InlineSheetSide`'s variants. */
 const INLINE_SHEET_SIDES = { bottom: 'Bottom', start: 'Start', center: 'Center' };
 
-/** The control that closes an inline sheet, as `InlineSheetCloser`'s
- * variants. */
 const INLINE_SHEET_CLOSERS = { button: 'Button', grip: 'Grip', none: 'None' };
 
-/** Where a morph button's work stands, as `MorphState`'s variants. */
 const MORPH_STATES = { idle: 'Idle', busy: 'Busy', done: 'Done' };
 
-/** A tool call's status, `CallStatus` in `lib::agent_run`. */
 const CALL_STATUSES = { queued: 'Queued', running: 'Running', waiting: 'Waiting', done: 'Done', failed: 'Failed' };
 
-/** A mesh tile's sizes, as `MeshTileSize`'s variants. */
 const MESH_TILE_SIZES = { sm: 'Sm', md: 'Md', lg: 'Lg' };
 const COMPANY_MARK_SIZES = { sm: 'Sm', md: 'Md', lg: 'Lg' };
 
@@ -326,22 +228,17 @@ const BRAND_SLUGS = {
   mcp: 'Mcp',
 };
 
-/** The fields of `lib::brand_logos::Brand` an item reads. */
 const BRAND_FIELDS = new Map([
   ['slug', { rust: 'slug', type: 'str' }],
   ['title', { rust: 'title', type: 'str' }],
   ['hex', { rust: 'hex', type: 'str' }],
 ]);
 
-/** The fields of `ItemLabel`, the value and the label of an item a
- * combobox's list draws. */
 const ITEM_LABEL_FIELDS = new Map([
   ['value', { rust: 'value', type: 'String' }],
   ['label', { rust: 'label', type: 'String' }],
 ]);
 
-/** A part of `ui::table`: one element, with a class merged by `cn`, the
- * global attributes and those of its element in `elementProps`. */
 function tablePart(rust, elementProps) {
   return {
     kind: 'component',
@@ -352,7 +249,6 @@ function tablePart(rust, elementProps) {
   };
 }
 
-/** The props of `Tabs`: the chosen tab, a string value. */
 const TABS_ROOT_PROPS = {
   value: { kind: 'string', rust: 'value' },
   defaultValue: { kind: 'string', rust: 'default_value' },
@@ -373,7 +269,6 @@ const TABS_ROOT_PROPS = {
   className: CLASS,
 };
 
-/** `TabsTab`, also exported as `TabsTrigger`. */
 function tabsTab() {
   return {
     kind: 'component',
@@ -389,7 +284,6 @@ function tabsTab() {
   };
 }
 
-/** `TabsPanel`, also exported as `TabsContent`. */
 function tabsPanel() {
   return {
     kind: 'component',
@@ -406,7 +300,6 @@ function tabsPanel() {
   };
 }
 
-/** `CollapsibleContent`, also exported as `CollapsiblePanel`. */
 function collapsibleContent() {
   return {
     ...plainPart('CollapsibleContent'),
@@ -420,7 +313,6 @@ function collapsibleContent() {
   };
 }
 
-/** A part of `ui::field` that draws one element with a class and an `id`. */
 function fieldPart(rust) {
   return {
     kind: 'component',
@@ -518,8 +410,6 @@ export const MODULES = {
   '@/registry/ndeko/ui/avatar': {
     item: 'avatar',
     path: 'ui::avatar',
-    // `AvatarImage` and the fallback's `delay` get their rows with the first
-    // file that needs them and nothing else missing, so a check covers each.
     exports: {
       Avatar: {
         kind: 'component',
@@ -559,7 +449,6 @@ export const MODULES = {
     path: 'ui::skeleton',
     exports: { Skeleton: plainPart('Skeleton') },
   },
-  // Ink with grain behind a surface's content. It takes no other attribute.
   '@/registry/ndeko/ui/wash': {
     item: 'wash',
     path: 'ui::wash',
@@ -583,7 +472,6 @@ export const MODULES = {
       },
     },
   },
-  // The round check on a chosen row; a label makes it spoken.
   '@/registry/ndeko/ui/selected-mark': {
     item: 'selected-mark',
     path: 'ui::selected_mark',
@@ -597,7 +485,6 @@ export const MODULES = {
       },
     },
   },
-  // A small ghost button that copies a text.
   '@/registry/ndeko/ui/copy-button': {
     item: 'copy-button',
     path: 'ui::copy_button',
@@ -615,7 +502,6 @@ export const MODULES = {
       },
     },
   },
-  // A check in a chip that draws itself.
   '@/registry/ndeko/ui/drawn-check': {
     item: 'drawn-check',
     path: 'ui::drawn_check',
@@ -650,8 +536,6 @@ export const MODULES = {
       },
     },
   },
-  // A chat's motion: `Swap` trades its content when its key changes, `Fold`
-  // folds its content open and shut. Swap's `variants` has no row.
   '@/registry/ndeko/ui/chat-motion': {
     item: 'chat-motion',
     path: 'ui::chat_motion',
@@ -681,8 +565,6 @@ export const MODULES = {
       },
     },
   },
-  // A site's main menu, with a panel under each trigger. A link's other
-  // attributes (`href`) go on its `<a>`.
   '@/registry/ndeko/ui/navigation-menu': {
     item: 'navigation-menu',
     path: 'ui::navigation_menu',
@@ -810,7 +692,6 @@ export const MODULES = {
         children: true,
       },
       CollapsibleContent: collapsibleContent(),
-      // ndekoui exports `CollapsibleContent` under this name too.
       CollapsiblePanel: collapsibleContent(),
     },
   },
@@ -821,7 +702,6 @@ export const MODULES = {
       ToggleGroup: {
         kind: 'component',
         rust: 'ToggleGroup',
-        // Its items read the group's pressed values from its context.
         context: true,
         props: {
           variant: TOGGLE_VARIANT,
@@ -830,7 +710,6 @@ export const MODULES = {
           travel: { kind: 'bool', rust: 'travel' },
           indicatorClassName: { kind: 'string', rust: 'indicator_class' },
           multiple: { kind: 'bool', rust: 'multiple' },
-          // The pressed values, as a list of texts the caller holds.
           value: { kind: 'texts', rust: 'value' },
           onValueChange: {
             kind: 'event',
@@ -867,7 +746,6 @@ export const MODULES = {
       },
     },
   },
-  // One toggle button on its own.
   '@/registry/ndeko/ui/toggle': {
     item: 'toggle',
     path: 'ui::toggle',
@@ -966,8 +844,6 @@ export const MODULES = {
             dioxus: 'on_value_change',
             event: 'change',
             value: 'String',
-            // `(event) => handleInputChange(event, 0)`: a hook's method that
-            // reads the field's event itself takes the element's input event.
             rawEvent: { leptos: 'on:input', dioxus: 'oninput' },
           },
           onBlur: { kind: 'event', leptos: 'on:blur', dioxus: 'onblur', event: 'FocusEvent' },
@@ -1351,7 +1227,6 @@ export const MODULES = {
     structs: [['Brand', BRAND_FIELDS]],
     exports: {
       BrandSlug: { kind: 'enum-type', rust: 'BrandSlug' },
-      // `BRANDS[slug]` is `slug.brand()`.
       BRANDS: { kind: 'enum-record', enum: 'BrandSlug', method: 'brand', struct: 'Brand' },
       BrandLogo: {
         kind: 'component',
@@ -1365,8 +1240,6 @@ export const MODULES = {
       },
     },
   },
-  // A button whose label and icon follow its work: idle, busy, done. A
-  // `Record<MorphState, string>` constant of the file is its `MorphLabels`.
   '@/registry/ndeko/ui/morph-button': {
     item: 'morph-button',
     path: 'ui::morph_button',
@@ -1392,7 +1265,6 @@ export const MODULES = {
       MorphState: { kind: 'enum-type', rust: 'MorphState', labels: { struct: 'MorphLabels', keys: ['idle', 'busy', 'done'] } },
     },
   },
-  // A tool call's status: its glyph and its word, swapped as it changes.
   '@/registry/ndeko/ui/call-status': {
     item: 'call-status',
     path: 'ui::call_status',
@@ -1401,7 +1273,6 @@ export const MODULES = {
         kind: 'component',
         rust: 'CallStatusMark',
         props: {
-          // Leptos takes it as a signal: it may follow state.
           status: { kind: 'enum', rust: 'status', enum: 'CallStatus', enumPath: 'lib::agent_run', values: CALL_STATUSES, reactive: true },
           className: CLASS,
         },
@@ -1410,7 +1281,6 @@ export const MODULES = {
       },
     },
   },
-  // A turning loader that says what it waits for to screen readers.
   '@/registry/ndeko/ui/spinner': {
     item: 'spinner',
     path: 'ui::spinner',
@@ -1427,7 +1297,6 @@ export const MODULES = {
       },
     },
   },
-  // A sheet that rises inside its block rather than over the page.
   '@/registry/ndeko/ui/inline-sheet': {
     item: 'inline-sheet',
     path: 'ui::inline_sheet',
@@ -1459,7 +1328,6 @@ export const MODULES = {
       InlineSheetCloser: { kind: 'enum-type', rust: 'InlineSheetCloser' },
     },
   },
-  // A product's mark on a key cap tile (blocks' integration rows).
   '@/registry/ndeko/ui/brand-tile': {
     item: 'brand-tile',
     path: 'ui::brand_tile',
@@ -1479,7 +1347,6 @@ export const MODULES = {
       BrandTileSize: { kind: 'enum-type', rust: 'BrandTileSize' },
     },
   },
-  // The mark of a company that has no logo: a shape and a colour drawn from its name.
   '@/registry/ndeko/ui/company-mark': {
     item: 'company-mark',
     path: 'ui::company_mark',
@@ -1499,7 +1366,6 @@ export const MODULES = {
       CompanyMarkSize: { kind: 'enum-type', rust: 'CompanyMarkSize' },
     },
   },
-  // A picture drawn from a name, for an entity without a logo.
   '@/registry/ndeko/ui/mesh-tile': {
     item: 'mesh-tile',
     path: 'ui::mesh_tile',
@@ -1519,7 +1385,6 @@ export const MODULES = {
       MeshTileSize: { kind: 'enum-type', rust: 'MeshTileSize' },
     },
   },
-  // The button that plays a demonstration again once it ends.
   '@/registry/ndeko/ui/replay-button': {
     item: 'replay-button',
     path: 'ui::replay_button',
@@ -1895,7 +1760,6 @@ export const MODULES = {
       },
     },
   },
-  // Base UI's menu link, drawn inside a dropdown menu's content.
   '@base-ui/react/menu': {
     item: 'dropdown-menu',
     crate: true,
@@ -1920,7 +1784,6 @@ export const MODULES = {
       },
     },
   },
-  // Base UI's bare input, inside a group the item draws around it.
   '@base-ui/react/input': {
     item: 'input',
     crate: true,
@@ -1952,7 +1815,6 @@ export const MODULES = {
       },
     },
   },
-  // Base UI's switch drawn by an item with its own track and thumb.
   '@base-ui/react/switch': {
     item: 'switch',
     crate: true,
@@ -2037,8 +1899,6 @@ export const MODULES = {
       PaginationEllipsis: { ...plainPart('PaginationEllipsis'), children: false },
     },
   },
-  // The styled dialog: Base UI's parts behind ndekoui's look. The trigger
-  // takes a button's look as its class, as the alert dialog's does.
   '@/registry/ndeko/ui/dialog': {
     item: 'dialog',
     path: 'ui::dialog',
@@ -2116,8 +1976,6 @@ export const MODULES = {
       },
     },
   },
-  // A dialog that slides in from an edge: the dialog's parts, with the
-  // content's side.
   '@/registry/ndeko/ui/sheet': {
     item: 'sheet',
     path: 'ui::sheet',
@@ -2362,8 +2220,6 @@ export const MODULES = {
       },
     },
   },
-  // A timeline of numbered steps, each done once the timeline reaches it.
-  // `value`, `onValueChange` and `orientation` have no row yet.
   '@/registry/ndeko/ui/timeline': {
     item: 'timeline',
     path: 'ui::timeline',
@@ -2398,7 +2254,6 @@ export const MODULES = {
       TimelineSeparator: { ...plainPart('TimelineSeparator'), children: false },
     },
   },
-  // Lets the live durations inside it tick only while it is on screen.
   '@/registry/ndeko/ui/live-duration': {
     item: 'live-duration',
     path: 'ui::live_duration',
@@ -2442,10 +2297,6 @@ export const MODULES = {
       },
     },
   },
-  // Motion's shared curves and transitions. The `…Of` helpers that pick a
-  // transition by reduced motion have no row yet.
-  // `seriesColorOf` and the formats of an agent run. `SeriesSlot` is the
-  // number union `1 | 2 | 3 | 4 | 5`, whose numbers name its variants.
   '@/registry/ndeko/lib/agent-run': {
     item: 'agent-run',
     path: 'lib::agent_run',
@@ -2462,8 +2313,6 @@ export const MODULES = {
       formatDuration: { kind: 'lib-fn', rust: 'format_duration', params: ['f64'], returns: 'String' },
     },
   },
-  // A select with the labels of its values. `value` and `onValueChange`
-  // have no row yet.
   '@/registry/ndeko/ui/select': {
     item: 'select',
     path: 'ui::select',
@@ -2554,10 +2403,6 @@ export const MODULES = {
       },
     },
   },
-  // A field that filters a list of labelled values. The list draws its
-  // items with the function the item gives it as its only child, which
-  // takes each item as an `ItemLabel`. `value`, `onValueChange`, the chips
-  // and `ComboboxValue` have no row yet.
   '@/registry/ndeko/ui/combobox': {
     item: 'combobox',
     path: 'ui::combobox',
@@ -2628,7 +2473,6 @@ export const MODULES = {
       },
     },
   },
-  // A popover opened by its trigger. `onOpenChange` has no row yet.
   '@/registry/ndeko/ui/popover': {
     item: 'popover',
     path: 'ui::popover',
@@ -2686,8 +2530,6 @@ export const MODULES = {
       },
     },
   },
-  // A slider with its literal values: `value`, `onValueChange` and
-  // `thumbContent` have no row yet.
   '@/registry/ndeko/ui/slider': {
     item: 'slider',
     path: 'ui::slider',
@@ -2722,11 +2564,6 @@ export const MODULES = {
       },
     },
   },
-  // A piece's own demonstration: the classes of a pressed control (empty at
-  // rest, where React gives `undefined` to `cn`) and what a live region says.
-  // `usePress`, `hiddenIf`, `prefixesOf`, `keyDelayOf`, `hold` and
-  // `PRESS_LEAD_MS` have no row yet: they go with a session or autoplay.
-  // Counted nouns and words of a phrase. A plural left out is `None`.
   '@/registry/ndeko/lib/words': {
     item: 'words',
     path: 'lib::words',
@@ -2777,10 +2614,6 @@ export const MODULES = {
     crate: true,
     exports: 'icons',
   },
-  // motion's elements and `AnimatePresence` become the flavour crate's
-  // motion module: `use_presence` for one element shown under a condition,
-  // `use_swap` for one keyed child of `mode='popLayout'`. `Transition` and
-  // `Variants` constants become `Transition` and `PresenceMotion` constants.
   'motion/react': {
     item: 'motion',
     crate: true,
@@ -2791,12 +2624,6 @@ export const MODULES = {
       Variants: { kind: 'motion-type', name: 'Variants' },
     },
   },
-  // A hook that returns an object: `const { sliderValue, … } = useSliderWithInput({…})`
-  // becomes `let slider = use_slider_with_input(SliderWithInputOptions {…})`.
-  // Each `signal` field becomes a local copy of the hook's signal, read as
-  // a state; each `method` a call on the hook's value. A method's `params`
-  // are the Rust types it takes: `&str`, `usize`, `vec:f64`, or
-  // `input-event` for the field's own input event.
   '@/registry/ndeko/hooks/use-slider-with-input': {
     item: 'use-slider-with-input',
     path: 'hooks::use_slider_with_input',
@@ -2826,8 +2653,6 @@ export const MODULES = {
       },
     },
   },
-  // A piece's own demonstration: its steps play while it is on screen.
-  // Plays a scripted session into a reducer while the block is on screen.
   '@/registry/ndeko/hooks/use-session': {
     item: 'use-session',
     path: 'hooks::use_session',
@@ -2838,14 +2663,11 @@ export const MODULES = {
     path: 'hooks::use_autoplay',
     exports: { useAutoplay: { kind: 'autoplay-hook' } },
   },
-  // Timers that belong to the component: `schedule(task, delay)` runs a
-  // task once later, `clearAll()` drops the ones still waiting.
   '@/registry/ndeko/hooks/use-timeouts': {
     item: 'use-timeouts',
     path: 'hooks::use_timeouts',
     exports: { useTimeouts: { kind: 'timeouts-hook' } },
   },
-  // The tallest height a looping piece reached, kept as its minimum.
   '@/registry/ndeko/hooks/use-kept-height': {
     item: 'use-kept-height',
     path: 'hooks::use_kept_height',
@@ -2858,11 +2680,8 @@ export const MODULES = {
   },
 };
 
-/** React's own exports the translator reads. */
 export const REACT_EXPORTS = new Set(['useState', 'useId', 'useEffect', 'useRef']);
 
-/** The parts a file may need that the table does not hold yet, by module,
- * for the report: the lane that owns each one. */
 export function ownerOf(module) {
   const match = /\/ui\/([^/]+)$/.exec(module);
   if (match === null) {

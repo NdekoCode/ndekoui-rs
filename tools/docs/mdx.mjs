@@ -1,13 +1,9 @@
-// Reads an MDX page of ndekoui with the parser its own site uses: remark
-// with the MDX and GitHub tables extensions, from ndekoui's node_modules.
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { NDEKOUI, ndekouiRequire } from '../translate/paths.mjs';
 
-/** pnpm keeps a package's own dependencies out of the project's reach, so
- * each step resolves from the package before it. */
 const loaderRequire = createRequire(ndekouiRequire.resolve('@mdx-js/loader'));
 const mdxRequire = createRequire(loaderRequire.resolve('@mdx-js/mdx'));
 
@@ -29,7 +25,6 @@ export function parseMdx(text) {
   return mdxParser.parse(text);
 }
 
-/** The nodes of a line of markdown, such as a Rust doc comment. */
 export function parseInline(text) {
   const root = markdownParser.parse(text);
   const [paragraph] = root.children;
@@ -39,8 +34,6 @@ export function parseInline(text) {
   return paragraph.children;
 }
 
-/** The text of a constant expression: a string, or a template with nothing
- * to fill in. `undefined` for any other. */
 function constantOf(expression) {
   if (expression.type === 'Literal') {
     return expression.value;
@@ -52,8 +45,6 @@ function constantOf(expression) {
   return undefined;
 }
 
-/** The constants a page can name in its JSX: those it exports, and those it
- * imports from a file beside it. */
 export async function constantsOf(root, slug) {
   const constants = new Map();
   const modules = root.children.filter((node) => node.type === 'mdxjsEsm');
@@ -77,8 +68,6 @@ export async function constantsOf(root, slug) {
   return constants;
 }
 
-/** The attributes of a JSX element, by name. A bare attribute is `true`; one
- * that draws an element, such as `component`, is left out. */
 export function attributesOf(node, constants) {
   const attributes = {};
   for (const attribute of node.attributes) {
@@ -110,7 +99,6 @@ export function attributesOf(node, constants) {
   return attributes;
 }
 
-/** The text a node draws, its marks dropped. */
 export function textOf(node) {
   if (typeof node.value === 'string') {
     return node.value;
