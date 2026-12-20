@@ -463,7 +463,7 @@ fn current_call_of(calls: &[ToolCall], fallback: &ToolCall) -> ToolCall {
 /// A group of tool calls that folds under one line: how many ran, how many
 /// failed and how long they took.
 #[component]
-fn ToolCallGroup(
+pub fn ToolCallGroup(
     #[prop(into)] calls: Signal<Vec<ToolCall>>,
     #[prop(into)] attempts: Signal<BTreeMap<String, u32>>,
     on_retry: Option<Callback<String>>,

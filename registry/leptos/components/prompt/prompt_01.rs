@@ -436,7 +436,7 @@ fn StatusLine(
 /// answer runs, after it lands, and while the microphone listens. A
 /// demonstration's line is shown but not read aloud.
 #[component]
-fn StatusTray(
+pub fn StatusTray(
     run: Signal<RunSnapshot>,
     #[prop(into)] listening_since: Signal<Option<f64>>,
     listening_intensity: Signal<f64>,
@@ -492,7 +492,7 @@ fn StatusTray(
 
 /// What the tray's key does now.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum TrayKeyMode {
+pub enum TrayKeyMode {
     Mic,
     Send,
     Stop,
@@ -543,7 +543,7 @@ fn tray_key_mode_of(is_listening: bool, is_answering: bool, has_text: bool) -> T
 /// One key for the tray: it dictates, sends, stops the answer or stops
 /// listening, and its glyph swaps with what it does.
 #[component]
-fn TrayKey(
+pub fn TrayKey(
     mode: Signal<TrayKeyMode>,
     on_press: Callback<TrayKeyMode>,
     is_pressed: Signal<bool>,

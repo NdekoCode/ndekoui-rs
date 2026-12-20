@@ -31,7 +31,7 @@ use crate::components::ui::popover::{
 
 /// How long a model thinks before it answers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Effort {
+pub enum Effort {
     Low,
     Medium,
     High,
@@ -52,14 +52,14 @@ impl Effort {
 /// A model and what one answer costs it, at Low and at Max effort; the
 /// stops between grow geometrically.
 #[derive(Clone, Copy, Debug, PartialEq)]
-struct EffortModel {
-    id: &'static str,
-    name: &'static str,
-    lab: LabId,
+pub struct EffortModel {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub lab: LabId,
     /// Seconds per answer at Low and at Max effort.
-    seconds: (f64, f64),
+    pub seconds: (f64, f64),
     /// Dollars per answer at Low and at Max effort.
-    cost: (f64, f64),
+    pub cost: (f64, f64),
 }
 
 const EFFORTS: [Effort; 4] = [Effort::Low, Effort::Medium, Effort::High, Effort::Max];
@@ -561,7 +561,7 @@ fn focus(target: Option<Rc<MountedData>>) {
 /// Moves the knob from outside, for a demonstration: it glides to a stop,
 /// held the way a finger holds it, and catches there.
 #[derive(Clone, Copy, PartialEq)]
-struct EffortHandle {
+pub struct EffortHandle {
     glide: CopyValue<Option<Callback<Effort>>>,
 }
 
@@ -931,7 +931,7 @@ fn ModelRows(
 /// A model and how hard it thinks, with the time and the cost of one
 /// answer for each model at the chosen effort.
 #[component]
-fn EffortControl(
+pub fn EffortControl(
     models: &'static [EffortModel],
     model_id: &'static str,
     on_model_change: Callback<&'static str>,
