@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use crate::npm::{Locked, Tarball};
+use crate::npm::Locked;
 
 pub const PACKAGE: &str = "@hugeicons/core-free-icons";
 const SCRIPT_FOLDER: &str = "package/dist/esm/";
@@ -19,25 +19,19 @@ pub struct Element {
 
 /// The package, read from its tarball.
 pub struct Package {
-    /// The copyright line of its MIT licence.
-    pub copyright: String,
     exports: HashMap<String, String>,
     scripts: HashMap<String, String>,
 }
 
 impl Package {
     pub fn open(tarball: &Path, locked: &Locked) -> Result<Self, String> {
-        let Tarball { copyright, files } = locked.open(tarball, is_script)?;
+        let files = locked.open(tarball, is_script)?;
         let scripts = scripts_by_stem(files);
         let index = scripts
             .get(INDEX)
             .ok_or("The tarball has no dist/esm/index.js")?;
         let exports = parse_index(index)?;
-        Ok(Self {
-            copyright,
-            exports,
-            scripts,
-        })
+        Ok(Self { exports, scripts })
     }
 
     /// The elements of the glyph that the package exports as `name`.

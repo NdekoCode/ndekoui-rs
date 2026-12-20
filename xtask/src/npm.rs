@@ -16,7 +16,6 @@ use sha2::{Digest, Sha512};
 const MANIFEST: &str = "package/package.json";
 const LICENCE: &str = "package/LICENSE.md";
 const MIT_TITLE: &str = "MIT License";
-const COPYRIGHT_PREFIX: &str = "Copyright ";
 const INTEGRITY_PREFIX: &str = "resolution: {integrity: ";
 const SHA512_PREFIX: &str = "sha512-";
 
@@ -25,13 +24,6 @@ pub struct Locked {
     pub package: &'static str,
     pub version: String,
     integrity: String,
-}
-
-/// The files of a package's tarball, with the copyright line of its MIT
-/// licence.
-pub struct Tarball {
-    pub copyright: String,
-    pub files: HashMap<String, String>,
 }
 
 /// Finds a package in ndekoui's lockfile.
@@ -90,7 +82,11 @@ impl Locked {
 
     /// Reads the tarball, checked against the lockfile, and keeps the files
     /// `is_wanted` accepts.
-    pub fn open(&self, tarball: &Path, is_wanted: fn(&str) -> bool) -> Result<Tarball, String> {
+    pub fn open(
+        &self,
+        tarball: &Path,
+        is_wanted: fn(&str) -> bool,
+    ) -> Result<HashMap<String, String>, String> {
         let shown = tarball.display();
         let bytes = fs::read(tarball).map_err(|error| format!("Cannot read {shown}: {error}"))?;
         check_integrity(&bytes, &self.integrity)?;
@@ -111,8 +107,8 @@ impl Locked {
         let licence = files
             .remove(LICENCE)
             .ok_or("The tarball has no package/LICENSE.md")?;
-        let copyright = mit_copyright(&licence, package)?;
-        Ok(Tarball { copyright, files })
+        check_licence(&licence, package)?;
+        Ok(files)
     }
 }
 
@@ -130,19 +126,15 @@ fn check_integrity(bytes: &[u8], integrity: &str) -> Result<(), String> {
     ))
 }
 
-/// The copyright line of the package's licence, which must stay MIT for its
-/// data to ship in ndekoui-rs.
-fn mit_copyright(licence: &str, package: &str) -> Result<String, String> {
-    let mut lines = licence.lines();
-    let title = lines.next().map(str::trim);
-    if title != Some(MIT_TITLE) {
-        return Err(format!(
-            "{package} is no longer under the MIT licence. Stop and check its new licence."
-        ));
+/// The package must stay under MIT for its data to ship in ndekoui-rs.
+fn check_licence(licence: &str, package: &str) -> Result<(), String> {
+    let title = licence.lines().next().map(str::trim);
+    if title == Some(MIT_TITLE) {
+        return Ok(());
     }
-    let copyright = lines.find(|line| line.starts_with(COPYRIGHT_PREFIX));
-    let copyright = copyright.ok_or("The licence of the package has no copyright line")?;
-    Ok(copyright.trim().to_string())
+    Err(format!(
+        "{package} is no longer under the MIT licence. Stop and check its new licence."
+    ))
 }
 
 /// The manifest, the licence and the files `is_wanted` accepts.

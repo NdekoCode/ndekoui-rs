@@ -2,8 +2,7 @@
 //! `registry/ndeko/lib/icons.tsx` and the Hugeicons package it locks.
 //! Do not edit by hand.
 //!
-//! SVG data: `@hugeicons/core-free-icons` 4.4.0, MIT License, Copyright (c) 2025 Hugeicons.
-//! THIRD_PARTY_NOTICES.md holds the full notice.
+//! SVG data: `@hugeicons/core-free-icons` 4.4.0. THIRD_PARTY_NOTICES.md holds the notice.
 
 #![allow(non_snake_case)]
 

@@ -2,8 +2,7 @@
 //! tailwind-merge and the extension in ndekoui's
 //! `registry/ndeko/lib/utils.ts`. Do not edit by hand.
 //!
-//! Class groups: `tailwind-merge` 3.7.0, MIT License, Copyright (c) 2021 Dany Castillo.
-//! THIRD_PARTY_NOTICES.md holds the full notice.
+//! Class groups: `tailwind-merge` 3.7.0. THIRD_PARTY_NOTICES.md holds the notice.
 
 use super::config::{Config, Definition as D};
 use super::validators::Validator as V;

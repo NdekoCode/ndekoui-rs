@@ -149,7 +149,7 @@ pub fn run(options: &[String]) -> Result<(), String> {
     let icon_file = read_text(&upstream, ICON_FILE)?;
     let icons = named_icons(&icon_file)?;
     let glyphs = drawn_glyphs(&icons, &package)?;
-    let header = header(&locked.version, &package.copyright);
+    let header = header(&locked.version);
     let leptos = render_leptos(&header, &icons, &glyphs);
     let dioxus = render_dioxus(&header, &icons, &glyphs);
     let files = [(LEPTOS_TARGET, leptos), (DIOXUS_TARGET, dioxus)];
@@ -399,9 +399,9 @@ fn draw_element(glyph: &str, element: &Element) -> Result<DrawnElement, String> 
     })
 }
 
-/// The top of each generated file: where it comes from, and the licence of
-/// the SVG data it holds.
-fn header(version: &str, copyright: &str) -> String {
+/// The top of each generated file: where it comes from, and where the notice
+/// of its SVG data is.
+fn header(version: &str) -> String {
     let package = hugeicons::PACKAGE;
     format!(
         "\
@@ -409,8 +409,7 @@ fn header(version: &str, copyright: &str) -> String {
 //! `registry/ndeko/lib/icons.tsx` and the Hugeicons package it locks.
 //! Do not edit by hand.
 //!
-//! SVG data: `{package}` {version}, MIT License, {copyright}.
-//! THIRD_PARTY_NOTICES.md holds the full notice.
+//! SVG data: `{package}` {version}. THIRD_PARTY_NOTICES.md holds the notice.
 
 #![allow(non_snake_case)]
 "
