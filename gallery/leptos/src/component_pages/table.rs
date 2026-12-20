@@ -778,6 +778,7 @@ use crate::components::teams::teams_05::Teams05;
 use crate::components::teams::teams_06::Teams06;
 use crate::components::teams::teams_07::Teams07;
 use crate::components::teams::teams_08::Teams08;
+use crate::components::teams::teams_09::Teams09;
 use crate::components::text_effect::text_effect_01::TextEffect01;
 use crate::components::text_effect::text_effect_02::TextEffect02;
 use crate::components::text_effect::text_effect_03::TextEffect03;
@@ -7022,6 +7023,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: teams_08,
     },
     ComponentPage {
+        category: "teams",
+        category_name: "Teams",
+        name: "teams-09",
+        title: "Team picker with search",
+        width: PreviewWidth::Wide,
+        demo: teams_09,
+    },
+    ComponentPage {
         category: "text-effect",
         category_name: "Text effect",
         name: "text-effect-01",
@@ -10657,6 +10666,10 @@ fn teams_07() -> AnyView {
 
 fn teams_08() -> AnyView {
     view! { <Teams08 /> }.into_any()
+}
+
+fn teams_09() -> AnyView {
+    view! { <Teams09 /> }.into_any()
 }
 
 fn text_effect_01() -> AnyView {
