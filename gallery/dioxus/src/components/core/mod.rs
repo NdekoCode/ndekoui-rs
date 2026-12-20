@@ -61,6 +61,8 @@ pub mod image_trail;
 pub mod in_view;
 #[path = "../../../../../registry/dioxus/core/infinite_slider.rs"]
 pub mod infinite_slider;
+#[path = "../../../../../registry/dioxus/core/iphone.rs"]
+pub mod iphone;
 #[path = "../../../../../registry/dioxus/core/motion_number.rs"]
 pub mod motion_number;
 #[path = "../../../../../registry/dioxus/core/text_morph.rs"]

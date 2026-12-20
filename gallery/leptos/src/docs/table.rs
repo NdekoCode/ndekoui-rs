@@ -183,6 +183,12 @@ mod infinite_slider_basic;
 mod infinite_slider_hover_speed;
 #[path = "infinite_slider/infinite_slider_vertical.rs"]
 mod infinite_slider_vertical;
+#[path = "iphone/iphone_tasks.rs"]
+mod iphone_tasks;
+#[path = "iphone/iphone_screens.rs"]
+mod iphone_screens;
+#[path = "iphone/iphone_finishes.rs"]
+mod iphone_finishes;
 #[path = "motion_number/motion_number_price.rs"]
 mod motion_number_price;
 #[path = "motion_number/motion_number_counter.rs"]
@@ -294,6 +300,9 @@ use self::in_view_images_grid::InViewImagesGrid;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
+use self::iphone_finishes::IphoneFinishes;
+use self::iphone_screens::IphoneScreens;
+use self::iphone_tasks::IphoneTasks;
 use self::motion_number_change::MotionNumberChange;
 use self::motion_number_counter::MotionNumberCounter;
 use self::motion_number_price::MotionNumberPrice;
@@ -1037,6 +1046,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: infinite_slider_vertical_demo,
     },
     DocsExample {
+        slug: "iphone",
+        example: "iphone-tasks",
+        title: "Live UI",
+        page_title: "iPhone",
+        anchor: "live-ui",
+        demo: iphone_tasks_demo,
+    },
+    DocsExample {
+        slug: "iphone",
+        example: "iphone-screens",
+        title: "Changing screens",
+        page_title: "iPhone",
+        anchor: "changing-screens",
+        demo: iphone_screens_demo,
+    },
+    DocsExample {
+        slug: "iphone",
+        example: "iphone-finishes",
+        title: "Finishes",
+        page_title: "iPhone",
+        anchor: "finishes",
+        demo: iphone_finishes_demo,
+    },
+    DocsExample {
         slug: "motion-number",
         example: "motion-number-price",
         title: "Price with a plan switch",
@@ -1472,6 +1505,18 @@ fn infinite_slider_hover_speed_demo() -> AnyView {
 
 fn infinite_slider_vertical_demo() -> AnyView {
     view! { <InfiniteSliderVertical /> }.into_any()
+}
+
+fn iphone_tasks_demo() -> AnyView {
+    view! { <IphoneTasks /> }.into_any()
+}
+
+fn iphone_screens_demo() -> AnyView {
+    view! { <IphoneScreens /> }.into_any()
+}
+
+fn iphone_finishes_demo() -> AnyView {
+    view! { <IphoneFinishes /> }.into_any()
 }
 
 fn motion_number_price_demo() -> AnyView {

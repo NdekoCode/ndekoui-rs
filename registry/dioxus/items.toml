@@ -123,6 +123,9 @@ crates = ["ndekoui-dioxus"]
 [motion-infinite-slider]
 crates = ["ndekoui-dioxus"]
 
+[motion-iphone]
+crates = ["ndekoui-dioxus"]
+
 [motion-number]
 crates = ["ndekoui-dioxus"]
 
