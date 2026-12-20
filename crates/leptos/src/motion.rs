@@ -16,6 +16,7 @@ mod entrance;
 mod follow;
 mod keyframe_loop;
 mod morph;
+mod page;
 mod pop;
 mod presence;
 mod presence_list;
@@ -54,6 +55,9 @@ pub use ndekoui_core::motion::{
     words_of_text,
 };
 pub use ndekoui_core::transition_status::{TransitionOptions, TransitionState, TransitionStatus};
+pub use page::{
+    PlayTiming, PlayedKeyframes, listen, observe_screen, observe_size, register_property,
+};
 pub use presence::{Presence, PresenceNode, PresenceRow, use_presence, use_row_presence};
 pub use presence_list::{
     PresenceItem, PresenceList, use_entering_presence_list, use_presence_list, use_swap,
