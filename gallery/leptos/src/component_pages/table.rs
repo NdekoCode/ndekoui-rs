@@ -553,6 +553,7 @@ use crate::components::prompt::prompt_06::Prompt06;
 use crate::components::prompt::prompt_07::Prompt07;
 use crate::components::prompt::prompt_08::Prompt08;
 use crate::components::prompt::prompt_09::Prompt09;
+use crate::components::prompt::prompt_10::Prompt10;
 use crate::components::prompt::prompt_11::Prompt11;
 use crate::components::prompt::prompt_12::Prompt12;
 use crate::components::prompt::prompt_13::Prompt13;
@@ -5222,6 +5223,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "prompt",
         category_name: "Prompt",
+        name: "prompt-10",
+        title: "Conversation list",
+        width: PreviewWidth::Wide,
+        demo: prompt_10,
+    },
+    ComponentPage {
+        category: "prompt",
+        category_name: "Prompt",
         name: "prompt-11",
         title: "Prompt deck",
         width: PreviewWidth::Wide,
@@ -9739,6 +9748,10 @@ fn prompt_08() -> AnyView {
 
 fn prompt_09() -> AnyView {
     view! { <Prompt09 /> }.into_any()
+}
+
+fn prompt_10() -> AnyView {
+    view! { <Prompt10 /> }.into_any()
 }
 
 fn prompt_11() -> AnyView {

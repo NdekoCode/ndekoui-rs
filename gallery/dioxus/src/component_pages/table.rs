@@ -553,6 +553,7 @@ use crate::components::prompt::prompt_06::Prompt06;
 use crate::components::prompt::prompt_07::Prompt07;
 use crate::components::prompt::prompt_08::Prompt08;
 use crate::components::prompt::prompt_09::Prompt09;
+use crate::components::prompt::prompt_10::Prompt10;
 use crate::components::prompt::prompt_11::Prompt11;
 use crate::components::prompt::prompt_12::Prompt12;
 use crate::components::prompt::prompt_13::Prompt13;
@@ -5218,6 +5219,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Queued prompts",
         width: PreviewWidth::Wide,
         demo: prompt_09,
+    },
+    ComponentPage {
+        category: "prompt",
+        category_name: "Prompt",
+        name: "prompt-10",
+        title: "Conversation list",
+        width: PreviewWidth::Wide,
+        demo: prompt_10,
     },
     ComponentPage {
         category: "prompt",
@@ -10830,6 +10839,12 @@ fn prompt_08() -> Element {
 fn prompt_09() -> Element {
     rsx! {
         Prompt09 {}
+    }
+}
+
+fn prompt_10() -> Element {
+    rsx! {
+        Prompt10 {}
     }
 }
 
