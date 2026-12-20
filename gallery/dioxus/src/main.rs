@@ -4,11 +4,14 @@
 //! example of a docs page whose motion item is ported, at
 //! `/view/docs/<slug>/<example>`, each component the translator ported, at
 //! `/view/components/<category>/<name>`, and each block and template it
-//! ported, alone, at `/view/<kind>/<group>/<name>`.
+//! ported, alone, at `/view/<kind>/<group>/<name>`. `/components` lists the
+//! categories of components in their families, and `/components/<category>`
+//! shows every component of one.
 //! With the `worst-case` feature, the motion items also show worst-case data
 //! at `/view/worst-case/<item>`.
 
 mod bundle_pages;
+mod component_catalog;
 mod component_pages;
 mod components;
 mod docs;
@@ -25,6 +28,7 @@ use dioxus::prelude::*;
 use web_sys as _;
 
 use crate::bundle_pages::{bundle_page_at, bundle_view_page};
+use crate::component_catalog::component_catalog_page_at;
 use crate::component_pages::{component_page_at, component_view_page};
 use crate::components::ui::sonner::Toaster;
 use crate::components::ui::tooltip::TooltipProvider;
@@ -83,8 +87,8 @@ fn docs_item_at(path: &str) -> Option<(&'static RegistryItem, &'static DocsExamp
 
 /// The page `path` asks for: the home page or the catalogue in the site's
 /// frame, as `app/kit/layout.tsx` frames it, a primitive's own page, the page
-/// of a docs example, a component's own page, a block's or a template's, or
-/// the page that says it does not exist.
+/// of a docs example, a page of the component catalogue, a component's own
+/// page, a block's or a template's, or the page that says it does not exist.
 fn page_at(path: &str) -> Element {
     if path == HOME_PATH {
         return rsx! {
@@ -101,6 +105,9 @@ fn page_at(path: &str) -> Element {
     }
     if let Some((item, entry)) = docs_item_at(path) {
         return docs_view_page(item, entry);
+    }
+    if let Some(page) = component_catalog_page_at(path) {
+        return page;
     }
     if let Some(page) = component_page_at(path) {
         return component_view_page(page);

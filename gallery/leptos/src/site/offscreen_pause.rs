@@ -23,13 +23,19 @@ use super::reflect::{field_of, method_of, set_field};
 const VIEW_MARGIN: &str = "100px 0px";
 
 /// An intersection observer that stops watching when it is dropped.
-struct ViewWatch {
+pub struct ViewWatch {
     observer: IntersectionObserver,
     _on_entries: Closure<dyn FnMut(Array)>,
 }
 
 impl ViewWatch {
-    fn new(element: &Element, on_change: impl FnMut(bool) + 'static) -> Option<Self> {
+    /// Watches `element` until it is `margin` away from the window, and tells
+    /// `on_change` whether it is on screen, at first and at each change.
+    pub fn new(
+        element: &Element,
+        margin: &str,
+        on_change: impl FnMut(bool) + 'static,
+    ) -> Option<Self> {
         let mut on_change = on_change;
         let read_entries = move |entries: Array| {
             let Some(is_in_view) = latest_intersection_of(&entries) else {
@@ -40,7 +46,7 @@ impl ViewWatch {
         let on_entries = Closure::<dyn FnMut(Array)>::new(read_entries);
         let callback = on_entries.as_ref().unchecked_ref();
         let options = IntersectionObserverInit::new();
-        options.set_root_margin(VIEW_MARGIN);
+        options.set_root_margin(margin);
         let observer = IntersectionObserver::new_with_options(callback, &options).ok()?;
         observer.observe(element);
         Some(Self {
@@ -145,7 +151,7 @@ pub fn use_offscreen_pause(region: NodeRef<Div>) -> RwSignal<bool> {
             return;
         };
         let report = move |is_on_screen| is_in_view.set(is_on_screen);
-        let Some(watch) = ViewWatch::new(&element, report) else {
+        let Some(watch) = ViewWatch::new(&element, VIEW_MARGIN, report) else {
             return;
         };
         // Kept until this effect runs again or goes away: the watch is then

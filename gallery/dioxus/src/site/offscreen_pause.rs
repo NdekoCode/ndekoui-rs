@@ -91,7 +91,7 @@ if (region !== null) {
 /// Counts the regions watched, so each has an id of its own.
 static NEXT_REGION_NUMBER: AtomicUsize = AtomicUsize::new(0);
 
-fn next_region_id() -> String {
+pub fn next_region_id() -> String {
     let region_number = NEXT_REGION_NUMBER.fetch_add(1, Ordering::Relaxed);
     format!("ndekoui-region-{region_number}")
 }

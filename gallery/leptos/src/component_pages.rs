@@ -48,6 +48,11 @@ pub fn component_page_at(path: &str) -> Option<&'static ComponentPage> {
     pages.find(|page| is_page(page, category, name))
 }
 
+/// The address of a component's own page, as `fullPagePathOf` gives it.
+pub fn full_page_path_of(category: &str, name: &str) -> String {
+    format!("{COMPONENT_VIEW_PREFIX}{category}{PATH_SEPARATOR}{name}")
+}
+
 /// Where the link back from a component's page points: the component in
 /// its category's catalogue, as `catalogAnchorPathOf` gives it.
 fn catalog_anchor_path_of(category: &str, name: &str) -> String {

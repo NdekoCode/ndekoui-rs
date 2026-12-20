@@ -10,13 +10,18 @@ use super::copy_button::CopyButton;
 
 const ADD_COMMAND: &str = "cargo ndekoui add";
 
+/// The command that adds `item_name` to a project.
+pub fn install_command_of(item_name: &str) -> String {
+    format!("{ADD_COMMAND} {item_name}")
+}
+
 #[component]
 pub fn InstallCommand(
     /// The item the command adds, such as `button`.
     item_name: &'static str,
     #[prop(optional)] class: &'static str,
 ) -> impl IntoView {
-    let command = format!("{ADD_COMMAND} {item_name}");
+    let command = install_command_of(item_name);
     let container_class = cn(&[
         "bg-foreground/[0.04] flex min-w-0 items-center rounded-lg p-0.5",
         class,

@@ -2,10 +2,9 @@
 //! the title and a line about them, then each group in its section.
 //!
 //! ndekoui's page also holds a switch between the light and the dark theme,
-//! built on the segmented tabs, and its line goes on to invite people to open
-//! the code of each primitive from its tile. The tabs and the code dialog are
-//! primitives still to port: until then the site's bar switches the theme,
-//! and the line stops before the invitation.
+//! built on the segmented tabs, and its line ends by inviting people to use
+//! it. Here the site's bar switches the theme, and the line stops before
+//! that.
 
 use dioxus::prelude::*;
 
@@ -78,10 +77,10 @@ async fn scroll_to_named_target(id: String) {
     let _ = scroll.await;
 }
 
-#[component]
-pub fn KitPage() -> Element {
-    // Dioxus's history holds the address wherever the gallery runs, and its
-    // effects run once the tiles are on the page.
+/// Makes that jump once the calling page is drawn. Dioxus's history holds
+/// the address wherever the gallery runs, and its effects run once the tiles
+/// are on the page.
+pub fn use_named_target() {
     let route = history().current_route();
     let named_target = fragment_of(&route);
     let named_target = named_target.map(String::from);
@@ -91,6 +90,11 @@ pub fn KitPage() -> Element {
         };
         spawn(scroll_to_named_target(id));
     });
+}
+
+#[component]
+pub fn KitPage() -> Element {
+    use_named_target();
     let shown_count = shown_primitive_count();
     let count = count_label_of(shown_count, "primitive", "primitives");
     rsx! {
@@ -103,7 +107,7 @@ pub fn KitPage() -> Element {
                         "Primitives"
                     }
                     p { class: "text-muted-foreground max-w-xl text-[13px] text-balance",
-                        "Base UI behaviour, drawn on one design language."
+                        "Base UI behaviour, drawn on one design language. Open the code of any of them to copy it or the command that installs it."
                     }
                 }
             }

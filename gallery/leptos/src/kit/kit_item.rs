@@ -11,12 +11,12 @@ use crate::registry::RegistryItem;
 use crate::site::preview_stage::PreviewStage;
 use crate::site::tile_header::{TileHeader, TitleTag};
 
-const TRAY: &str = "bg-foreground/[0.025] flex min-w-0 scroll-mt-20 flex-col rounded-2xl p-1.5";
+pub const TRAY: &str = "bg-foreground/[0.025] flex min-w-0 scroll-mt-20 flex-col rounded-2xl p-1.5";
 
-const STAGE: &str = "bg-card hairline-ring ring-border min-h-48 flex-1 rounded-[calc(var(--radius-2xl)-0.375rem)] shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
+pub const STAGE: &str = "bg-card hairline-ring ring-border min-h-48 flex-1 rounded-[calc(var(--radius-2xl)-0.375rem)] shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
 /// The columns a tile spans, as `widthClassOf` gives them.
-fn width_class_of(width: PreviewWidth) -> &'static str {
+pub fn width_class_of(width: PreviewWidth) -> &'static str {
     match width {
         PreviewWidth::Compact => "sm:col-span-3 xl:col-span-2",
         PreviewWidth::Wide => "sm:col-span-6 xl:col-span-3",
