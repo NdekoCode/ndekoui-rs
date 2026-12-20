@@ -339,6 +339,10 @@ mod swap_grid_dashboard;
 mod swap_grid_shortcuts;
 #[path = "swap_grid/swap_grid_moodboard.rs"]
 mod swap_grid_moodboard;
+#[path = "terminal/terminal_install.rs"]
+mod terminal_install;
+#[path = "terminal/terminal_deploy.rs"]
+mod terminal_deploy;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -523,6 +527,8 @@ use self::sticky_scroll_tour::StickyScrollTour;
 use self::swap_grid_dashboard::SwapGridDashboard;
 use self::swap_grid_moodboard::SwapGridMoodboard;
 use self::swap_grid_shortcuts::SwapGridShortcuts;
+use self::terminal_deploy::TerminalDeploy;
+use self::terminal_install::TerminalInstall;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
 use self::word_roll_billing::WordRollBilling;
@@ -1886,6 +1892,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: swap_grid_moodboard_demo,
     },
     DocsExample {
+        slug: "terminal",
+        example: "terminal-install",
+        title: "Install a component",
+        page_title: "Terminal",
+        anchor: "install-a-component",
+        demo: terminal_install_demo,
+    },
+    DocsExample {
+        slug: "terminal",
+        example: "terminal-deploy",
+        title: "Deploy log",
+        page_title: "Terminal",
+        anchor: "deploy-log",
+        demo: terminal_deploy_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -2609,6 +2631,14 @@ fn swap_grid_shortcuts_demo() -> AnyView {
 
 fn swap_grid_moodboard_demo() -> AnyView {
     view! { <SwapGridMoodboard /> }.into_any()
+}
+
+fn terminal_install_demo() -> AnyView {
+    view! { <TerminalInstall /> }.into_any()
+}
+
+fn terminal_deploy_demo() -> AnyView {
+    view! { <TerminalDeploy /> }.into_any()
 }
 
 fn text_morph_button_demo() -> AnyView {

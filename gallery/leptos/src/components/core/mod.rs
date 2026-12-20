@@ -121,6 +121,8 @@ pub mod stacking_cards;
 pub mod sticky_scroll;
 #[path = "../../../../../registry/leptos/core/swap_grid.rs"]
 pub mod swap_grid;
+#[path = "../../../../../registry/leptos/core/terminal.rs"]
+pub mod terminal;
 #[path = "../../../../../registry/leptos/core/text_morph.rs"]
 pub mod text_morph;
 #[path = "../../../../../registry/leptos/core/word_roll.rs"]

@@ -213,6 +213,9 @@ crates = ["ndekoui-leptos"]
 [motion-swap-grid]
 crates = ["ndekoui-leptos"]
 
+[motion-terminal]
+crates = ["ndekoui-leptos"]
+
 [motion-text-morph]
 crates = ["ndekoui-leptos"]
 

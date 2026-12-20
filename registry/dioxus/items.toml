@@ -213,6 +213,9 @@ crates = ["ndekoui-dioxus"]
 [motion-swap-grid]
 crates = ["ndekoui-dioxus"]
 
+[motion-terminal]
+crates = ["ndekoui-dioxus"]
+
 [motion-text-morph]
 crates = ["ndekoui-dioxus"]
 
