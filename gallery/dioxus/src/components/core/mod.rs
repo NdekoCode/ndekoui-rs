@@ -23,6 +23,8 @@ pub mod carousel;
 pub mod code_tree_viewer;
 #[path = "../../../../../registry/dioxus/core/confetti.rs"]
 pub mod confetti;
+#[path = "../../../../../registry/dioxus/core/cursor.rs"]
+pub mod cursor;
 #[path = "../../../../../registry/dioxus/core/dotted_map.rs"]
 pub mod dotted_map;
 #[path = "../../../../../registry/dioxus/core/dotted_map_points.rs"]

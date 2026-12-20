@@ -77,6 +77,12 @@ mod code_tree_viewer_config;
 mod confetti_button_example;
 #[path = "confetti/confetti_checklist.rs"]
 mod confetti_checklist;
+#[path = "cursor/cursor_1.rs"]
+mod cursor_1;
+#[path = "cursor/cursor_2.rs"]
+mod cursor_2;
+#[path = "cursor/cursor_3.rs"]
+mod cursor_3;
 #[path = "infinite_slider/infinite_slider_basic.rs"]
 mod infinite_slider_basic;
 #[path = "infinite_slider/infinite_slider_hover_speed.rs"]
@@ -137,6 +143,9 @@ use self::code_tree_viewer_config::CodeTreeViewerConfig;
 use self::code_tree_viewer_project::CodeTreeViewerProject;
 use self::confetti_button_example::ConfettiButtonExample;
 use self::confetti_checklist::ConfettiChecklist;
+use self::cursor_1::Cursor1;
+use self::cursor_2::Cursor2;
+use self::cursor_3::Cursor3;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
@@ -457,6 +466,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: confetti_checklist_demo,
     },
     DocsExample {
+        slug: "cursor",
+        example: "cursor-1",
+        title: "Cursor with image and spring",
+        page_title: "Cursor",
+        anchor: "cursor-with-image-and-spring",
+        demo: cursor_1_demo,
+    },
+    DocsExample {
+        slug: "cursor",
+        example: "cursor-2",
+        title: "Cursor with custom component",
+        page_title: "Cursor",
+        anchor: "cursor-with-custom-component",
+        demo: cursor_2_demo,
+    },
+    DocsExample {
+        slug: "cursor",
+        example: "cursor-3",
+        title: "Cursor with image and spring",
+        page_title: "Cursor",
+        anchor: "cursor-with-image-and-spring",
+        demo: cursor_3_demo,
+    },
+    DocsExample {
         slug: "infinite-slider",
         example: "infinite-slider-basic",
         title: "Infinite Slider basic",
@@ -763,6 +796,24 @@ fn confetti_button_example_demo() -> Element {
 fn confetti_checklist_demo() -> Element {
     rsx! {
         ConfettiChecklist {}
+    }
+}
+
+fn cursor_1_demo() -> Element {
+    rsx! {
+        Cursor1 {}
+    }
+}
+
+fn cursor_2_demo() -> Element {
+    rsx! {
+        Cursor2 {}
+    }
+}
+
+fn cursor_3_demo() -> Element {
+    rsx! {
+        Cursor3 {}
     }
 }
 

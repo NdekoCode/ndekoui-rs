@@ -69,6 +69,9 @@ crates = ["ndekoui-leptos"]
 [motion-confetti]
 crates = []
 
+[motion-cursor]
+crates = ["ndekoui-leptos"]
+
 [motion-dotted-map]
 crates = ["ndekoui-leptos"]
 

@@ -23,6 +23,8 @@ pub mod carousel;
 pub mod code_tree_viewer;
 #[path = "../../../../../registry/leptos/core/confetti.rs"]
 pub mod confetti;
+#[path = "../../../../../registry/leptos/core/cursor.rs"]
+pub mod cursor;
 #[path = "../../../../../registry/leptos/core/dotted_map.rs"]
 pub mod dotted_map;
 #[path = "../../../../../registry/leptos/core/dotted_map_points.rs"]
