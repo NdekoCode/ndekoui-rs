@@ -3,6 +3,7 @@
 //! with the tools of ndekoui's hosted server. It never changes a project.
 
 mod catalogue;
+mod categories;
 mod install;
 mod item;
 mod list;

@@ -10,6 +10,7 @@ use rmcp::{ErrorData, ServerHandler, tool, tool_handler, tool_router};
 use tokio::task;
 
 use super::Sources;
+use super::categories::{self, CategoriesArguments};
 use super::install::{self, InstallArguments};
 use super::item::{self, ItemArguments};
 use super::list::{self, ListArguments};
@@ -21,7 +22,7 @@ pub const NAME: &str = "ndeko-ui-rs";
 const TITLE: &str = "ndekoui for Rust";
 const INSTRUCTIONS: &str = concat!(
     "ndekoui for Rust brings ndekoui, an open-source component library on Tailwind CSS 4, to Leptos and Dioxus. Its pieces share one theme and install with cargo ndekoui.\n",
-    "Find pieces with search_items, or browse with list_items. Read one with get_item, then install with the command from get_install_command. Each tool reads the framework of the project the server runs in, unless the call names one.\n",
+    "Find pieces with search_items, or browse with list_categories and list_items. Read one with get_item, then install with the command from get_install_command. Each tool reads the framework of the project the server runs in, unless the call names one.\n",
     "The server is read-only: it returns data and commands, and never changes a project.",
 );
 
@@ -59,7 +60,7 @@ impl Server {
 
     #[tool(
         title = "List items",
-        description = "List ndekoui registry items of one kind. Kinds: primitive (building blocks such as button or dialog), component (ready compositions such as accordion-01), block (product sections such as heroes-01), template (whole pages), motion (animation components) and lib (theme, utilities, icons, sample images, hooks). Narrow with category: a category or group slug such as accordion, heroes or application. Paged with offset and limit.",
+        description = "List ndekoui registry items of one kind. Kinds: primitive (building blocks such as button or dialog), component (ready compositions such as accordion-01), block (product sections such as heroes-01), template (whole pages), motion (animation components) and lib (theme, utilities, icons, sample images, hooks). Narrow with category: a category or group slug such as accordion, heroes or application, or a component family such as forms or overlays. Paged with offset and limit.",
         annotations(
             title = "List items",
             read_only_hint = true,
@@ -134,6 +135,26 @@ impl Server {
     ) -> Result<CallToolResult, ErrorData> {
         let sources = Arc::clone(&self.sources);
         let work = move || theme::answer(&sources, &arguments);
+        answer_off_thread(work).await
+    }
+
+    #[tool(
+        title = "List categories",
+        description = "The map of the ndekoui catalogue with counts: primitive groups, component families and their categories, block groups, template groups, motion groups and library items. Use the slugs it returns as the category of list_items.",
+        annotations(
+            title = "List categories",
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
+    )]
+    async fn list_categories(
+        &self,
+        Parameters(arguments): Parameters<CategoriesArguments>,
+    ) -> Result<CallToolResult, ErrorData> {
+        let sources = Arc::clone(&self.sources);
+        let work = move || categories::answer(&sources, &arguments);
         answer_off_thread(work).await
     }
 }

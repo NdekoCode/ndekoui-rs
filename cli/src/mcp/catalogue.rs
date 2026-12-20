@@ -23,6 +23,75 @@ pub enum ItemKind {
     Lib,
 }
 
+/// A family of component categories, as the site groups them.
+pub struct Family {
+    pub name: &'static str,
+    pub slugs: &'static [&'static str],
+}
+
+pub const FAMILIES: &[Family] = &[
+    Family {
+        name: "AI",
+        slugs: &["prompt", "answer", "agent", "run", "review", "voice"],
+    },
+    Family {
+        name: "Actions",
+        slugs: &["button", "dropdown"],
+    },
+    Family {
+        name: "Forms",
+        slugs: &[
+            "input",
+            "textarea",
+            "select",
+            "checkbox",
+            "radio",
+            "switch",
+            "slider",
+            "calendar-date-picker",
+            "file-upload",
+            "image-cropper",
+        ],
+    },
+    Family {
+        name: "Overlays",
+        slugs: &["dialog", "modal", "aside", "popover", "tooltip"],
+    },
+    Family {
+        name: "Navigation",
+        slugs: &["navbar", "breadcrumb", "pagination", "tabs", "stepper"],
+    },
+    Family {
+        name: "Data display",
+        slugs: &[
+            "table",
+            "tree",
+            "timeline",
+            "card",
+            "accordion",
+            "avatar",
+            "badge",
+            "event-calendar",
+        ],
+    },
+    Family {
+        name: "Charts",
+        slugs: &["chart"],
+    },
+    Family {
+        name: "Collaboration",
+        slugs: &["subtask", "comment", "activity", "teams"],
+    },
+    Family {
+        name: "Feedback",
+        slugs: &["alert", "banner", "notification", "loading"],
+    },
+    Family {
+        name: "Motion and effects",
+        slugs: &["illustration", "background", "text-effect", "effect"],
+    },
+];
+
 /// The items of one flavour, in the registry's order.
 pub struct Catalogue {
     pub flavour: Flavour,
@@ -117,11 +186,26 @@ impl Entry {
     }
 
     /// Whether the item sits in `category`, given as a slug or as a name:
-    /// `Empty states` finds `empty-states`.
+    /// `Empty states` finds `empty-states`. A component also sits in the
+    /// family of its category, such as `forms`.
     pub fn is_in(&self, category: &str) -> bool {
         let lowered = category.to_lowercase();
         let wanted = words_joined(&lowered, '-');
-        self.category == wanted
+        if self.category == wanted {
+            return true;
+        }
+        let is_component = self.kind == ItemKind::Component;
+        is_component && self.is_in_family(&wanted)
+    }
+
+    fn is_in_family(&self, wanted: &str) -> bool {
+        let mut families = FAMILIES.iter();
+        let family = families.find(|family| family.slugs.contains(&self.category.as_str()));
+        let Some(family) = family else {
+            return false;
+        };
+        let lowered = family.name.to_lowercase();
+        words_joined(&lowered, '-') == wanted
     }
 }
 
